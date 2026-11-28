@@ -12,7 +12,7 @@
 <button class="alt" id="clearSession">退出/清除此页房间凭证</button><p id="status" class="muted">准备就绪</p></main>
 <script>
 (()=>{'use strict';
-const URL='https://qhvjirspzbuqwkeiijzg.supabase.co',KEY='sb_publishable-i-_WfRxf5PH23cHAXjcXUw_QdkUC7z-',$=id=>document.getElementById(id);
+const URL='https://qhvjirspzbuqwkeiijzg.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFodmppcnNwemJ1cXdrZWlpanpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjYxMjUsImV4cCI6MjExMTQ0MjEyNX0.nWV8hg23eLuwzyp_1b9UKIfkM4NszAo05O3REhjPSKI',$=id=>document.getElementById(id);
 let s={mode:'',code:'',host:'',screen:'',player:'',me:null},timer=null,busy=false,hostPlayerCount=0,hostHydrated=false;
 function persist(){try{sessionStorage.setItem('acho_ww_session_v1',JSON.stringify(s))}catch(e){}}
 function restore(){try{const x=JSON.parse(sessionStorage.getItem('acho_ww_session_v1')||'null');if(x&&x.mode&&x.code){s={...s,...x};return true}}catch(e){}return false}
