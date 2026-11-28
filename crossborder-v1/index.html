@@ -5,9 +5,9 @@
 *{box-sizing:border-box}body{margin:0;background:#10131d;color:#eef1f8;font:16px system-ui;padding:22px}main{max-width:850px;margin:auto}h1{color:#e8c879}section,.panel{background:#1b2130;border:1px solid #343d50;border-radius:14px;padding:18px;margin:14px 0}input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #4b5870;background:#111827;color:#fff;margin:4px}button{background:#8b6a2e;border:0;cursor:pointer}button.alt{background:#39465e}.hidden{display:none}.grid{display:flex;gap:10px;flex-wrap:wrap}.grid>*{flex:1;min-width:140px}.role-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,1fr);align-items:end;gap:10px}
 .role-tools label{min-width:0}
 .role-tools input{width:68px;max-width:100%;display:block;margin:4px 0 0}
-.role-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.role-grid label{display:block;min-width:0}
-.role-grid input{display:block;width:100%;min-width:0;max-width:100%;margin:4px 0 0}
+.role-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;min-width:0}
+.role-grid label{display:block;min-width:0;width:100%}
+.role-grid input{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:4px 0 0}
 @media(max-width:620px){.role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.role-tools{grid-template-columns:minmax(0,1fr)}.role-tools button{width:100%}}.muted{color:#9eabc0}pre{white-space:pre-wrap;overflow-wrap:anywhere}.seat{padding:8px;background:#293449;border-radius:8px;margin:5px}.dead{opacity:.45;text-decoration:line-through}#screen{min-height:70vh;text-align:center;padding-top:8vh}#screen h1{font-size:clamp(32px,7vw,64px)}
 </style><main>
 <h1>Acho 狼人杀</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p>
