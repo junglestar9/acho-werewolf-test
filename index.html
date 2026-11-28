@@ -32,8 +32,9 @@ main{max-width:760px;margin:0 auto}.brand{color:var(--gold);letter-spacing:.16em
 <section class="panel"><b>实时事件记录</b><p class="note">其他设备加入或发送消息时，这里应即时出现记录。</p><div id="log" class="log"><div>等待连接……</div></div></section>
 <section class="panel"><b>测试说明</b><p class="note">先由一个地区创建房间，另一个地区输入房间码加入；再反向测试。请分别测试主持端、投屏端和玩家端。记录地区、网络运营商、设备及失败时间。请勿输入真实密码或敏感资料。</p></section>
 </main>
-<script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+<script src="./supabase.min.js"></script>
+<script>
+const { createClient } = window.supabase;
 const SUPABASE_URL = "https://jpbznjuurickjydzdepg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_-92We97GqZcwGERevn068Q_15ArbTwc";
 const client = createClient(SUPABASE_URL, SUPABASE_KEY, {realtime:{params:{eventsPerSecond:10}}});
