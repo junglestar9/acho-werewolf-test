@@ -134,7 +134,7 @@ function playerActions(d){let a=$('actions'),p=d.publicState||{},alive=d.me?.ali
  const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
  if(d.role==='wolf'&&d.wolfTurnDeadline&&p.phase==='night'&&alive){
   const timer=$('wolfCountdown'),deadline=Number(d.wolfTurnDeadline);
-  const tick=()=>{const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));if(timer)timer.textContent+(d.wolfRunoff?'第二轮投票剩余：':'狼人回合剩余：')+left+' 秒';if(left===0&&!window.__wolfTimeoutSent){window.__wolfTimeoutSent=true;api('player',{roomCode:s.code,playerToken:s.player,action:'wolf_turn_timeout'}).then(()=>{window.__wolfTimeoutSent=false;return refresh()}).catch(e=>{if(e.message!=='role_turn_not_expired'&&e.message!=='state_conflict_retry')say('狼人回合自动结束失败：'+e.message);setTimeout(()=>{window.__wolfTimeoutSent=false},1200)})}};
+  const tick=()=>{const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));if(timer)timer.textContent=(d.wolfRunoff?'第二轮投票剩余：':'狼人回合剩余：')+left+' 秒';if(left===0&&!window.__wolfTimeoutSent){window.__wolfTimeoutSent=true;api('player',{roomCode:s.code,playerToken:s.player,action:'wolf_turn_timeout'}).then(()=>{window.__wolfTimeoutSent=false;return refresh()}).catch(e=>{if(e.message!=='role_turn_not_expired'&&e.message!=='state_conflict_retry')say('狼人回合自动结束失败：'+e.message);setTimeout(()=>{window.__wolfTimeoutSent=false},1200)})}};
   tick();if(window.__wolfCountdownInterval)clearInterval(window.__wolfCountdownInterval);window.__wolfCountdownInterval=setInterval(tick,250);
  }else{if(window.__wolfCountdownInterval)clearInterval(window.__wolfCountdownInterval);window.__wolfTimeoutSent=false;}
  if((d.role==='seer'||d.role==='witch')&&roleDeadline&&p.phase==='night'&&alive&&(d.canSeerCheck||d.canWitchSave||d.canWitchPoison)){
