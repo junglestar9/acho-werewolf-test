@@ -42,3 +42,8 @@ await bridge.connect();
 - 玩家端输入房间码和名称，调用 join_room，再读取自己的 player state 并订阅玩家私有 topic。
 
 本测试台目前只验证房间创建/加入、三端状态读取及 Realtime 订阅接线。它没有开始游戏、分配身份或提交夜间/投票动作，也不代表完整对局验收。屏幕投屏只展示公开快照，不显示玩家身份。
+
+
+## 安全边界说明
+
+当前数据库触发器使用 `realtime.send(..., false)`，因此 Realtime topic 是公开订阅模式；安全性依赖随机高熵 topic 作为 bearer capability，而不是 Supabase Auth/RLS 的 private-channel 授权。hostTopic、screenTopic 和玩家派生 topic 都必须视为秘密凭证，不得写入公开 URL、分析日志或第三方页面。screenTopic 只通过同源 postMessage 交给独立投屏窗口。正式上线前仍需评估是否迁移到 private channel + Realtime Authorization，且必须先为当前无 Supabase Auth 的访客身份设计安全授权，不能简单打开 private=true。
