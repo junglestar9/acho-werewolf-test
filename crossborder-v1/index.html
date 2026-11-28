@@ -49,6 +49,6 @@ $('start').onclick=()=>host('start_game').then(refresh).catch(e=>say(e.message))
 $('vote').onclick=()=>day('start_voting').then(refresh).catch(e=>say(e.message));$('resolveVote').onclick=()=>day('resolve_vote').then(refresh).catch(e=>say(e.message));
 $('copy').onclick=()=>navigator.clipboard.writeText($('screenLink').value).then(()=>say('投屏链接已复制')).catch(()=>say('复制失败，请手动复制链接'));
 $('probe').onclick=async()=>{try{let t=Date.now();await api('state',{mode:'invalid',roomCode:'000000'});$('probeOut').textContent='Unexpected success'}catch(e){$('probeOut').textContent='网关响应已收到或网络异常：'+e.message+'\n若返回 invalid_input，代表已连接网关；若 fetch/network 错误，代表此网络连接失败。'}};
-const q=new URLSearchParams(location.hash.slice(1));$('clearSession').onclick=clearSession;if(q.get('view')==='screen'&&q.get('room')&&q.get('t')){Object.assign(s,{mode:'screen',code:q.get('room'),screen:q.get('t')});persist();show('screen');poll()}
+const q=new URLSearchParams(location.hash.slice(1));$('clearSession').onclick=clearSession;if(q.get('view')==='screen'&&q.get('room')&&q.get('t')){Object.assign(s,{mode:'screen',code:q.get('room'),screen:q.get('t')});persist();show('screen');poll()}else if(restore()){show(s.mode==='host'?'host':s.mode==='player'?'player':'screen');if(s.mode==='host'){sceneButtons();$('screenLink').value=location.origin+location.pathname+'#view=screen&room='+s.code+'&t='+encodeURIComponent(s.screen)}poll();say('已恢复本标签页房间连接')}
 })();
 </script></main></html>
