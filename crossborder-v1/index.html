@@ -9,6 +9,32 @@
 .role-grid label{display:block;min-width:0;width:100%}
 .role-grid input{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:4px 0 0}
 @media(max-width:620px){.role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.role-tools{grid-template-columns:minmax(0,1fr)}.role-tools button{width:100%}}.muted{color:#9eabc0}pre{white-space:pre-wrap;overflow-wrap:anywhere}.seat{padding:8px;background:#293449;border-radius:8px;margin:5px}.dead{opacity:.45;text-decoration:line-through}#screen{min-height:70vh;text-align:center;padding-top:8vh}#screen h1{font-size:clamp(32px,7vw,64px)}
+
+/* Animated public projection */
+body:has(#screen:not(.hidden)){padding:clamp(10px,2vw,28px)}
+body:has(#screen:not(.hidden)) main{max-width:1600px}
+#screen:not(.hidden){min-height:90vh;margin:0;padding:clamp(18px,3vw,44px);background:radial-gradient(ellipse at top,#28334c 0%,#171d2b 48%,#111620 100%);border:1px solid #59627a;overflow:hidden}
+#screen #sceneTitle{font-size:clamp(34px,5vw,68px);margin:0 0 12px;color:#f2d28a;text-shadow:0 0 24px #d7a84a55;animation:screenTitleIn .8s ease both}
+#screen #sceneMessage{font-size:clamp(18px,2.2vw,30px);font-weight:500;color:#f3e6c8;min-height:1.5em;margin:10px 0 30px;animation:messageIn .7s .15s both}
+#screenPlayers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:clamp(12px,2vw,24px);width:100%;max-width:1400px;margin:24px auto 32px}
+.screen-player{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:clamp(150px,17vw,220px);padding:18px 10px;border:1px solid #68738c;border-radius:22px;background:linear-gradient(155deg,#303d56,#1b2435 70%);box-shadow:0 12px 28px #0005;animation:playerEnter .65s both;transition:transform .25s,border-color .25s,opacity .25s}
+.screen-player:nth-child(2n){animation-delay:.08s}.screen-player:nth-child(3n){animation-delay:.16s}
+.screen-avatar{display:grid;place-items:center;width:clamp(58px,6vw,82px);height:clamp(58px,6vw,82px);border-radius:50%;border:2px solid #e6c47e;background:radial-gradient(circle at 35% 28%,#657899,#293750 68%);color:#fff0c9;font-size:clamp(22px,3vw,34px);font-weight:800;box-shadow:0 0 0 7px #e7c77b12,0 0 25px #e7c77b25;animation:avatarFloat 3s ease-in-out infinite}
+.screen-player:nth-child(2n) .screen-avatar{animation-delay:-1.2s}
+.screen-seat{position:absolute;top:10px;left:12px;padding:4px 9px;border-radius:20px;background:#e4c17a;color:#27202a;font-size:13px;font-weight:800}
+.screen-name{max-width:100%;font-size:clamp(17px,2vw,24px);font-weight:750;overflow-wrap:anywhere;color:#fff;text-shadow:0 2px 8px #0008}
+.screen-alive{font-size:13px;color:#a8dfbd;letter-spacing:.08em}
+.screen-player.is-dead{opacity:.48;filter:grayscale(.9);border-color:#697080}
+.screen-player.is-dead .screen-avatar{animation:none;background:#414653;border-color:#8b929f}
+.screen-player.is-dead .screen-alive{color:#e4a2a2}
+#screenEvents{font-size:clamp(16px,2vw,24px);color:#f1d69a;min-height:1.5em;line-height:1.7}
+#screenState{display:none}
+@keyframes playerEnter{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes avatarFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes screenTitleIn{from{opacity:0;transform:translateY(-18px);letter-spacing:.18em}to{opacity:1;transform:translateY(0);letter-spacing:normal}}
+@keyframes messageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){#screenPlayers{grid-template-columns:repeat(2,minmax(0,1fr))}.screen-player{min-height:145px}}
+@media(prefers-reduced-motion:reduce){.screen-player,.screen-avatar,#screen #sceneTitle,#screen #sceneMessage,#screenEvents{animation:none!important;transition:none!important}}
 </style><main>
 <h1>Acho 狼人杀</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p>
 <div id="home" class="panel"><h2>主持人创建房间</h2><button id="create">创建测试房间</button><hr><h2>玩家加入房间</h2><input id="code" placeholder="6 位房间号" maxlength="6"><input id="name" placeholder="玩家昵称" maxlength="16"><button id="join">加入房间</button><hr><h2>投屏端</h2><p class="muted">由主持人在控制台点击「打开投屏窗口」即可显示。</p><button class="alt" id="probe">测试网络连接</button><pre id="probeOut"></pre></div>
@@ -32,7 +58,7 @@ function poll(){if(timer)clearInterval(timer);timer=setInterval(refresh,3000);re
 async function refresh(){if(busy||!s.mode)return;busy=true;try{
  if(s.mode==='host'){let d=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host}),p=d.publicState||{},h=d.hostState||{};$('hostInfo').textContent='房间 '+s.code+' · '+p.status+' / '+p.phase+' · 第 '+(d.engineState?.round||0)+' 轮 · 当前行动：'+(h.activeRole||'无');hostPlayerCount=(h.players||[]).length;if(!hostHydrated){const cfg=h.roleConfig||d.engineState?.roleConfig||{};for(const k of ['wolf','seer','witch','hunter','villager'])if(cfg[k]!==undefined)$(k).value=cfg[k];const rr=d.engineState?.rules||h.rules||{};for(const k of ['witchSelfSave','hunterPoisonShot','lastWordsEnabled','wolfSelfAttack','revealVotes'])if(rr[k]!==undefined)$(k).checked=!!rr[k];if(rr.victoryMode)$('victoryMode').value=rr.victoryMode;if(rr.tieMode)$('tieMode').value=rr.tieMode;hostHydrated=true}$('players').innerHTML=(h.players||[]).map(x=>'<div class="seat">'+x.seat+'号 '+esc(x.name)+' · '+(x.alive===false?'出局':'存活')+' · '+(x.roleName||'未分配')+'</div>').join('');$('hostState').textContent=JSON.stringify({activeRole:h.activeRole,nightQueue:h.nightQueue,nightComplete:h.nightComplete,version:d.version},null,2);}
  if(s.mode==='player'){let d=await api('state',{mode:'player',roomCode:s.code,playerToken:s.player}),p=d.publicState||{};s.me=d.me;$('playerInfo').textContent='房间 '+s.code+' · '+d.me.seat+' 号 '+d.me.name+' · '+p.phase;$('role').textContent=d.roleName||'等待分配身份';$('playerState').textContent=JSON.stringify({players:p.players,events:p.events,privateState:d.privateState},null,2);playerActions(d)}
- if(s.mode==='screen'){let d=await api('state',{mode:'screen',roomCode:s.code,screenTopic:s.screen}),p=d.publicState||{};$('sceneTitle').textContent=p.screenTitle||p.screenScene||'Acho 狼人杀';$('sceneMessage').textContent=p.screenMessage||'';$('screenPlayers').innerHTML=(p.players||[]).map(x=>'<div class="seat">'+x.seat+'号 '+esc(x.name)+' · '+(x.alive?'存活':'出局')+'</div>').join('');$('screenEvents').textContent=(p.events||[]).map(x=>typeof x==='string'?x:(x.text||'')).filter(Boolean).join('　');$('screenState').textContent=JSON.stringify({phase:p.phase,round:p.round,voteProgress:p.voteProgress,winner:p.winner},null,2)}
+ if(s.mode==='screen'){let d=await api('state',{mode:'screen',roomCode:s.code,screenTopic:s.screen}),p=d.publicState||{};$('sceneTitle').textContent=p.screenTitle||p.screenScene||'Acho 狼人杀';$('sceneMessage').textContent=p.screenMessage||'';const roster=(p.players||[]),sig=roster.map(x=>[x.seat,x.name,x.alive].join(':')).join('|');if($('screenPlayers').dataset.signature!==sig){$('screenPlayers').dataset.signature=sig;$('screenPlayers').innerHTML=roster.map(x=>'<div class="screen-player '+(x.alive?'':'is-dead')+'"><span class="screen-seat">'+x.seat+' 号</span><div class="screen-avatar">'+esc(String(x.seat))+'</div><div class="screen-name">'+esc(x.name||'玩家')+'</div><div class="screen-alive">'+(x.alive?'● 存活':'○ 已出局')+'</div></div>').join('')}$('screenEvents').textContent=(p.events||[]).map(x=>typeof x==='string'?x:(x.text||'')).filter(Boolean).join('　');$('screenState').textContent=''}
  }catch(e){say('刷新失败：'+e.message)}finally{busy=false}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function act(action,extra={}){try{await api('player',{roomCode:s.code,playerToken:s.player,action,...extra});say('操作已提交：'+action);refresh()}catch(e){say('操作失败：'+e.message)}}
