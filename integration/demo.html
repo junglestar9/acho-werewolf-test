@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Acho 狼人杀 · 三端接入测试</title>
+<style>
+:root{color-scheme:dark;--bg:#10131c;--panel:#1b2130;--line:#30394c;--gold:#e8c77b;--muted:#aab3c5;--green:#79d6a2}
+*{box-sizing:border-box}body{margin:0;padding:22px;background:radial-gradient(ellipse at top,#29334b,#10131c 62%);color:#f4f5f8;font:16px system-ui;min-height:100vh}main{max-width:760px;margin:auto}.brand{color:var(--gold);font-size:12px;letter-spacing:.15em;font-weight:800}h1{font-size:28px}.muted{color:var(--muted);line-height:1.6}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}.row{display:flex;gap:10px;flex-wrap:wrap}input{min-width:0;flex:1;background:#111724;border:1px solid #414b60;color:white;border-radius:11px;padding:13px;font-size:16px}button{background:var(--gold);color:#171717;border:0;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer}button.alt{background:#30394c;color:#fff;border:1px solid #4a566d}.status{color:var(--green);font-size:13px}.room{font-size:34px;color:var(--gold);letter-spacing:.15em;font-weight:900}.log{background:#101724;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:100px;max-height:260px;overflow:auto;font-size:13px;line-height:1.7}.log div{border-bottom:1px solid #273043;padding:4px 0}.hide{display:none!important}
+</style></head><body><main>
+<div class="brand">ACHO · WEREWOLF INTEGRATION LAB</div><h1>三端接入测试台</h1>
+<p class="muted">独立测试页，不是正式游戏。用于检查房间创建、玩家加入、主持端/投屏端/玩家端状态读取与 Realtime 订阅。不会修改 V3.2 正式页面。</p>
+<section class="card" id="hostCard"><b>主持端</b><p class="muted">创建独立测试房间，生成主持凭证及投屏凭证。</p><button id="create">创建测试房间</button><div id="hostInfo" class="hide"><p>房间码</p><div id="roomCode" class="room"></div><p class="status" id="hostStatus">等待连接</p><div class="row"><button class="alt" id="openScreen">打开独立投屏窗口</button><button class="alt" id="copyCode">复制房间码</button></div></div></section>
+<section class="card"><b>玩家端</b><p class="muted">输入主持端房间码和玩家名称，加入测试房间。</p><div class="row"><input id="joinCode" maxlength="6" placeholder="六位房间码"><input id="playerName" maxlength="16" placeholder="玩家名称"><button id="join">加入</button></div><p id="playerStatus" class="status"></p></section>
+<section class="card"><b>本窗口连接状态</b><p id="connection" class="status">尚未连接</p><div id="snapshot" class="muted">等待状态快照</div></section>
+<section class="card"><b>Realtime 事件记录</b><div id="log" class="log">等待事件……</div></section>
+</main>
+<script src="../supabase.min.js"></script><script src="./acho-werewolf-realtime-bridge.js"></script>
+<script>
+(() => {
+ const URL="https://jpbznjuurickjydzdepg.supabase.co";
+ const KEY="sb_publishable_-92We97GqZcwGERevn068Q_15ArbTwc";
+ const client=window.supabase.createClient(URL,KEY);
+ const $=id=>document.getElementById(id);
+ let hostCred=null,hostBridge=null,playerBridge=null,screenBridge=null,screenPopup=null;
+ function log(s){const d=document.createElement("div");d.textContent=new Date().toLocaleTimeString()+" · "+s;$("log").prepend(d);}
+ function stateText(s){$("snapshot").textContent=JSON.stringify(s,null,2).slice(0,1800);}
+ async function api(name,body){const r=await fetch(URL+"/functions/v1/"+name,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify(body),cache:"no-store"});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||name+"_failed");return d;}
+ function makeBridge(mode,creds){
+  return new AchoWerewolfRealtimeBridge({supabase:client,apiKey:KEY,roomCode:creds.roomCode,mode,hostToken:creds.hostToken,playerToken:creds.playerToken,screenTopic:creds.screenTopic,
+   onStatus:s=>{$("connection").textContent=mode+" · "+s;log(mode+" 连接状态："+s);},
+   onEvent:e=>log(mode+" 收到事件："+e.type),
+   onResync:s=>{stateText(s);log(mode+" 状态已重新同步");}});
+ }
+ async function connectHost(data){
+  hostCred=data.credentials;const roomCode=data.room.roomCode;
+  hostBridge=makeBridge("host",{roomCode,hostToken:hostCred.hostToken});
+  const snap=await hostBridge.connect();stateText(snap);$("hostStatus").textContent="主持端已连接";log("主持端已连接，房间 "+roomCode);
+ }
+ $("create").onclick=async()=>{
+  $("create").disabled=true;
+  try{const d=await api("acho-werewolf-room",{action:"create_room",maxPlayers:12});$("hostInfo").classList.remove("hide");$("roomCode").textContent=d.room.roomCode;$("joinCode").value=d.room.roomCode;await connectHost(d);}
+  catch(e){$("hostStatus").textContent="创建失败："+e.message;$("create").disabled=false;log("创建失败："+e.message);}
+ };
+ $("join").onclick=async()=>{
+  try{const roomCode=$("joinCode").value.trim(),name=$("playerName").value.trim();const d=await api("acho-werewolf-room",{action:"join_room",roomCode,name});playerBridge=makeBridge("player",{roomCode,playerToken:d.playerToken});const snap=await playerBridge.connect();stateText(snap);$("playerStatus").textContent="玩家端已连接，座位 "+d.player.seat;log(name+" 已加入，座位 "+d.player.seat);}
+  catch(e){$("playerStatus").textContent="加入失败："+e.message;log("玩家加入失败："+e.message);}
+ };
+ $("openScreen").onclick=()=>{
+  if(!hostCred)return;
+  screenPopup=window.open(location.pathname+"?screen=1","acho-werewolf-screen","popup,width=1100,height=760");
+  if(!screenPopup){log("浏览器阻止了弹窗，请允许此站点打开窗口");return;}
+  const targetOrigin=location.origin;
+  const send=()=>screenPopup.postMessage({type:"ACHO_WW_SCREEN_INIT",roomCode:$("roomCode").textContent,screenTopic:hostCred.screenTopic},targetOrigin);
+  const timer=setInterval(()=>{if(screenPopup.closed){clearInterval(timer);return;}send();},400);
+  setTimeout(()=>clearInterval(timer),5000);
+  log("已向独立投屏窗口发送一次性初始化凭证（不写入网址）");
+ };
+ $("copyCode").onclick=()=>navigator.clipboard?.writeText($("roomCode").textContent).then(()=>log("房间码已复制")).catch(()=>log("复制失败"));
+ if(new URLSearchParams(location.search).get("screen")==="1"){
+  $("hostCard").classList.add("hide");
+  $("playerStatus").parentElement.classList.add("hide");
+  $("snapshot").textContent="等待主持窗口发送投屏凭证……";
+  window.addEventListener("message",async ev=>{
+   if(ev.origin!==location.origin||ev.data?.type!=="ACHO_WW_SCREEN_INIT"||screenBridge)return;
+   try{screenBridge=makeBridge("screen",{roomCode:ev.data.roomCode,screenTopic:ev.data.screenTopic});const snap=await screenBridge.connect();stateText(snap);log("投屏窗口已连接");}
+   catch(e){$("connection").textContent="投屏连接失败："+e.message;log("投屏连接失败："+e.message);}
+  });
+ }
+})();
+</script></body></html>
