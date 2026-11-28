@@ -32,3 +32,13 @@ await bridge.connect();
 - 游戏动作仍通过各自 Edge Function 的 POST 接口提交。
 - 投屏端状态接口必须带 screenTopic；不得把玩家/主持凭证写入投屏 URL、DOM 或日志。
 - 本阶段没有宣称完成三端联机验收。需要在连接真实游戏 UI 后分别验证主持端、玩家端、投屏端的事件范围及断线恢复。
+
+
+## 三端接入测试台
+
+打开 `integration/demo.html`（需通过 GitHub Pages/本地静态 HTTP 服务访问，不建议直接 file:// 打开）：
+- 点击创建测试房间，主持端读取 host state 并订阅 host topic。
+- 点击“打开独立投屏窗口”，主持窗口通过同源 postMessage 把 screenTopic 传给弹出窗口；凭证不写入 URL。
+- 玩家端输入房间码和名称，调用 join_room，再读取自己的 player state 并订阅玩家私有 topic。
+
+本测试台目前只验证房间创建/加入、三端状态读取及 Realtime 订阅接线。它没有开始游戏、分配身份或提交夜间/投票动作，也不代表完整对局验收。屏幕投屏只展示公开快照，不显示玩家身份。
