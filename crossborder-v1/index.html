@@ -17,7 +17,7 @@ body:has(#screen:not(.hidden)){padding:clamp(10px,2vw,28px)}
 body:has(#screen:not(.hidden)) main{max-width:1600px}
 #screen:not(.hidden){min-height:90vh;margin:0;padding:clamp(18px,3vw,44px);background:radial-gradient(ellipse at top,#28334c 0%,#171d2b 48%,#111620 100%);border:1px solid #59627a;overflow:hidden}
 #screen #sceneTitle{font-size:clamp(34px,5vw,68px);margin:0 0 12px;color:#f2d28a;text-shadow:0 0 24px #d7a84a55;animation:screenTitleIn .8s ease both}
-#screen #sceneMessage{font-size:clamp(18px,2.2vw,30px);font-weight:500;color:#f3e6c8;min-height:1.5em;margin:10px 0 30px;animation:messageIn .7s .15s both}
+#screen #sceneMessage{font-size:clamp(18px,2.2vw,30px);font-weight:500;color:#f3e6c8;white-space:pre-line;line-height:1.65;min-height:1.5em;margin:10px 0 30px;animation:messageIn .7s .15s both}
 #screenPlayers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:clamp(12px,2vw,24px);width:100%;max-width:1400px;margin:24px auto 32px}
 .screen-player{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:clamp(150px,17vw,220px);padding:18px 10px;border:1px solid #68738c;border-radius:22px;background:linear-gradient(155deg,#303d56,#1b2435 70%);box-shadow:0 12px 28px #0005;animation:playerEnter .65s both;transition:transform .25s,border-color .25s,opacity .25s}
 .screen-player:nth-child(2n){animation-delay:.08s}.screen-player:nth-child(3n){animation-delay:.16s}
