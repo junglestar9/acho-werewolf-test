@@ -16,7 +16,8 @@ const URL='https://qhvjirspzbuqwkeiijzg.supabase.co',KEY='sb_publishable-i-_WfRx
 let s={mode:'',code:'',host:'',screen:'',player:'',me:null},timer=null,busy=false,hostPlayerCount=0,hostHydrated=false;
 function persist(){try{sessionStorage.setItem('acho_ww_session_v1',JSON.stringify(s))}catch(e){}}
 function restore(){try{const x=JSON.parse(sessionStorage.getItem('acho_ww_session_v1')||'null');if(x&&x.mode&&x.code){s={...s,...x};return true}}catch(e){}return false}
-function clearSession(){try{sessionStorage.removeItem('acho_ww_session_v1')}catch(e){}if(timer)clearInterval(timer);timer=null;s={mode:'',code:'',host:'',screen:'',player:'',me:null};hostHydrated=false;show('home');say('已退出本次房间，本页凭证已清除')}\nconst say=t=>$('status').textContent=t,show=id=>{['home','host','player','screen'].forEach(x=>$(x).classList.toggle('hidden',x!==id))};
+function clearSession(){try{sessionStorage.removeItem('acho_ww_session_v1')}catch(e){}if(timer)clearInterval(timer);timer=null;s={mode:'',code:'',host:'',screen:'',player:'',me:null};hostHydrated=false;show('home');say('已退出本次房间，本页凭证已清除')}
+const say=t=>$('status').textContent=t,show=id=>{['home','host','player','screen'].forEach(x=>$(x).classList.toggle('hidden',x!==id))};
 async function api(fn,b){let r;try{r=await fetch(URL+'/functions/v1/acho-werewolf-'+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify(b),cache:'no-store'})}catch(e){throw Error('连接失败：'+e.message+'。请检查当前网络/DNS。')}let d=await r.json();if(!r.ok||d.error)throw Error(d.error||('HTTP '+r.status));return d}
 const room=(action,extra={})=>api('room',{action,...extra});
 const host=(action,extra={})=>api('host',{roomCode:s.code,hostToken:s.host,action,...extra});
