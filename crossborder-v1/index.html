@@ -153,6 +153,29 @@ body:has(#screen:not(.hidden)) main{box-sizing:border-box!important;width:100vw!
  #screen .screen-left,#screen .screen-right{display:none!important}
  #screen .screen-table-stage{height:60vh!important;max-height:60vh!important}
 }
+
+/* 16:9 livestream mode: remove the app chrome above the projection */
+body:has(#screen:not(.hidden)) .acho-topbar{display:none!important}
+body:has(#screen:not(.hidden)){width:100vw!important;height:100vh!important;min-height:100vh!important}
+body:has(#screen:not(.hidden)) main{height:100vh!important;min-height:100vh!important}
+#screen:not(.hidden){height:100vh!important;min-height:100vh!important;padding:12px 18px!important;gap:10px!important}
+#screen .screen-header{flex:0 0 46px!important;min-height:46px!important}
+#screen .screen-layout{grid-template-columns:minmax(170px,14%) minmax(0,1fr) minmax(170px,14%)!important;gap:12px!important}
+#screen .screen-table-stage{height:63vh!important;min-height:0!important;max-height:63vh!important}
+#screen .screen-table-ring{width:72%!important;height:72%!important}
+#screen .screen-player{width:clamp(76px,6vw,104px)!important;min-height:clamp(86px,7.5vw,112px)!important;padding:7px 5px!important}
+#screen .screen-avatar{width:clamp(36px,3.4vw,52px)!important;height:clamp(36px,3.4vw,52px)!important}
+#screen .screen-name{font-size:clamp(11px,1vw,15px)!important}
+#screen .screen-alive{font-size:clamp(9px,.75vw,12px)!important}
+#screen .screen-side{padding:12px 10px!important}
+#screen .screen-side h3{font-size:clamp(14px,1.2vw,19px)!important}
+#screen .screen-stat,#screen .screen-flow-step{font-size:clamp(10px,.85vw,13px)!important;padding:8px 2px!important}
+#screen .screen-current-phase{font-size:clamp(15px,1.35vw,21px)!important}
+#screen .screen-footer{flex:0 0 48px!important;min-height:48px!important}
+@media(max-aspect-ratio:4/3){
+ #screen .screen-layout{grid-template-columns:minmax(120px,13%) minmax(0,1fr) minmax(120px,13%)!important}
+ #screen .screen-player{width:clamp(64px,7vw,88px)!important}
+}
 </style><main>
 <div class="acho-topbar"><div><h1>Acho 狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
