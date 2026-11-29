@@ -90,4 +90,16 @@ require("count<=6?39:count<=12?43:47" in page and
         "count<=6?39:count<=12?44:48" in page,
         "player seat ellipse expands for larger rosters")
 
+
+require("#screen.preset-three:not(.hidden)" in page and
+        "aspect-ratio:16/9!important" in page and
+        "width:min(100vw,177.7778vh)!important" in page,
+        "third preset projection canvas keeps a centered 16:9 aspect ratio")
+require("@media(max-height:420px) and (orientation:landscape)" in page and
+        "#screen.preset-three #screenPlayers.roster-compact .screen-player" in page,
+        "third preset includes short-landscape and compact mobile casting rules")
+require("count<=6?39:count<=12?45:49" in page and
+        "count<=6?39:count<=12?46:49" in page,
+        "third preset increases seat ellipse spacing for larger player counts")
+
 print("All projection security and control checks passed.")
