@@ -256,7 +256,6 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
    if(home&&hostPanel){home.classList.add('hidden');hostPanel.classList.remove('hidden');}
    if(credentialButton)credentialButton.classList.add('hidden');
    if(roomDisplay)roomDisplay.textContent=code;
-   if(hostInfo)hostInfo.textContent='房间 '+code+' · 正在恢复连接';
    btn.disabled=false;
   }catch(err){status.textContent='恢复失败：'+(err&&err.message?err.message:String(err));btn.disabled=false;}
  },true);
