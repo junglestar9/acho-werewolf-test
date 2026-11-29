@@ -341,6 +341,51 @@ body:has(#screen.preset-three:not(.hidden)) main{width:100vw!important;max-width
 }
 @media(prefers-reduced-motion:reduce){#screen.preset-three .screen-player{animation:none!important}}
 
+
+/* PRESET 3 MOBILE FIX: keep title, player grid and footer in separate rows */
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden){
+  display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;
+  justify-content:stretch!important;align-content:stretch!important;
+  gap:8px!important;height:100dvh!important;min-height:100dvh!important;
+  padding:18px 14px 12px!important;overflow:hidden!important;
+ }
+ #screen.preset-three .screen-header{
+  position:relative!important;z-index:5!important;display:flex!important;
+  flex:0 0 auto!important;min-height:54px!important;height:auto!important;
+  width:100%!important;margin:0!important;padding:4px 8px 10px!important;
+  box-sizing:border-box!important;background:rgba(255,250,240,.96)!important;
+ }
+ #screen.preset-three .screen-brand{min-width:0!important}
+ #screen.preset-three .screen-brand strong{font-size:clamp(21px,6vw,30px)!important}
+ #screen.preset-three .screen-round{position:static!important;flex:0 0 auto!important;max-width:42%;padding:6px 9px!important;white-space:normal!important;text-align:center!important;font-size:11px!important}
+ #screen.preset-three .screen-layout{
+  display:block!important;position:relative!important;z-index:1!important;
+  flex:initial!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:100%!important;overflow:hidden!important;
+ }
+ #screen.preset-three .screen-table-stage{
+  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+  align-items:stretch!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:100%!important;overflow-y:auto!important;
+  overflow-x:hidden!important;padding:4px 2px 12px!important;box-sizing:border-box!important;
+ }
+ #screen.preset-three .screen-center-panel{
+  flex:0 0 auto!important;width:100%!important;margin:0 auto 8px!important;
+  padding:4px 4px 8px!important;
+ }
+ #screen.preset-three #sceneTitle{margin:0 auto 5px!important}
+ #screen.preset-three #sceneMessage{max-height:20vh!important;overflow:auto!important}
+ #screen.preset-three #screenPlayers{
+  flex:0 0 auto!important;display:grid!important;position:relative!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  align-content:start!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;margin:0 auto!important;padding:8px 2px 14px!important;
+  box-sizing:border-box!important;
+ }
+ #screen.preset-three .screen-player{position:relative!important;inset:auto!important;transform:none!important;min-height:76px!important}
+ #screen.preset-three .screen-footer{position:relative!important;z-index:5!important;flex:0 0 auto!important;width:100%!important;margin:0!important}
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
