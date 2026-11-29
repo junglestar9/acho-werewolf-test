@@ -90,11 +90,7 @@ async function api(fn,b){let r;try{r=await fetch(URL+'/functions/v1/acho-werewol
 const room=(action,extra={})=>api('room',{action,...extra});
 const host=(action,extra={})=>api('host',{roomCode:s.code,hostToken:s.host,action,...extra});
 const day=(action,extra={})=>api('day',{roomCode:s.code,role:'host',token:s.host,action,...extra});
-$('autoModeBtn').addEventListener('click',async()=>{
- const btn=$('autoModeBtn');if(btn.disabled||!s.mode||s.mode!=='host')return;
- btn.disabled=true;const label=btn.textContent;btn.textContent='正在切换…';
- try{
-  const d=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host});
+$('autoModeBtn').addEventListener('click',async()=>{const btn=$('autoModeBtn');if(btn.disabled||s.mode!=='host')return;btn.disabled=true;const label=btn.textContent;btn.textContent='正在切换…';try{await host('set_auto_role_mode');say('已切换为自动分配模式，请设置职业人数并保存');await refresh()}catch(e){say('切换自动分配失败：'+e.message)}finally{btn.disabled=false;btn.textContent=label}});
   const p=d.publicState||{},players=(d.hostState?.players||[]);
   if(p.status!=='waiting'){say('游戏开始后不能切换分配模式');return}
   const n=players.length;if(n<4){say('至少需要 4 名玩家才能配置身份');return}
