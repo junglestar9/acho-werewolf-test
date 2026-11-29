@@ -87,7 +87,7 @@ require("#screen.preset-three #screenPlayers.roster-compact .screen-player" in p
         "#screen.preset-three #screenPlayers.roster-medium .screen-player" in page,
         "third preset provides separate compact and medium seat sizing")
 require("count<=6?39:count<=12?45:47" in page and
-        "count<=6?39:count<=12?44:44" in page,
+        "count<=6?39:count<=12?43:44" in page,
         "player seat ellipse expands for larger rosters")
 
 
@@ -111,7 +111,7 @@ roster_cases = [
     # count, rx, ry, card width / stage width, card height / stage height
     (4, 0.39, 0.39, 0.070, 0.138),
     (8, 0.39, 0.39, 0.070, 0.138),
-    (12, 0.45, 0.44, 0.058, 0.119),
+    (12, 0.45, 0.43, 0.058, 0.119),
     (16, 0.47, 0.44, 0.050, 0.104),
     (20, 0.47, 0.44, 0.050, 0.104),
 ]
