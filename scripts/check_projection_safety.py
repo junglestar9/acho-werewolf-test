@@ -95,6 +95,15 @@ require("#screen.preset-three:not(.hidden)" in page and
         "aspect-ratio:16/9!important" in page and
         "width:min(100vw,177.7778vh)!important" in page,
         "third preset projection canvas keeps a centered 16:9 aspect ratio")
+require("#screen.preset-three .screen-center-panel" in page and
+        "overflow-y:auto!important" in page and
+        "white-space:pre-wrap!important" in page and
+        "overflow-wrap:anywhere!important" in page,
+        "third preset long scene titles and announcements wrap and remain scroll-readable")
+require("#screen.preset-three .screen-side" in page and
+        "max-height:82%!important" in page and
+        "#screen.preset-three .screen-footer span" in page,
+        "third preset side panels and footer constrain long host text within their safe areas")
 require("@media(max-height:420px) and (orientation:landscape)" in page and
         "#screen.preset-three #screenPlayers.roster-compact .screen-player" in page,
         "third preset includes short-landscape and compact mobile casting rules")
