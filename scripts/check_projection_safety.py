@@ -103,28 +103,29 @@ require("count<=6?39:count<=12?45:49" in page and
         "third preset increases seat ellipse spacing for larger player counts")
 
 
-# Approximate 16:9 layout geometry regression for the third preset.
-# Coordinates are normalized to the central stage. Card dimensions use the
-# compact/medium/open CSS vw sizes relative to the 72vw center column and
-# a conservative 40vw stage height. This catches obvious seat collisions;
-# it is not a substitute for browser rendering.
+# Approximate third-preset seat collision regression in normalized stage coordinates.
+# The production code uses independent horizontal and vertical ellipse radii.
+# Card dimensions are normalized against the central stage, not the full canvas.
 import math
 roster_cases = [
-    (4, 0.39, 0.063, 0.076 / 0.40),
-    (8, 0.39, 0.063, 0.076 / 0.40),
-    (12, 0.45, 0.051, 0.065 / 0.40),
-    (16, 0.49, 0.043, 0.057 / 0.40),
-    (20, 0.49, 0.043, 0.057 / 0.40),
+    # count, rx, ry, card width / stage width, card height / stage height
+    (4, 0.39, 0.39, 0.070, 0.138),
+    (8, 0.39, 0.39, 0.070, 0.138),
+    (12, 0.45, 0.46, 0.058, 0.119),
+    (16, 0.49, 0.49, 0.050, 0.104),
+    (20, 0.49, 0.49, 0.050, 0.104),
 ]
 center = (0.5, 0.5, 0.42, 0.30)
-for count, radius_x, card_w, card_h in roster_cases:
+for count, rx, ry, card_w, card_h in roster_cases:
     rects = []
     for seat in range(count):
         angle = math.radians(-90 + seat * 360 / count)
-        x = 0.5 + radius_x * math.cos(angle)
-        y = 0.5 + radius_x * math.sin(angle)
+        x = 0.5 + rx * math.cos(angle)
+        y = 0.5 + ry * math.sin(angle)
         rects.append((x-card_w/2, y-card_h/2, x+card_w/2, y+card_h/2))
     for i, a in enumerate(rects):
+        require(a[0] >= 0 and a[1] >= 0 and a[2] <= 1 and a[3] <= 1,
+                f"third preset {count}-player seats remain inside central stage")
         for b in rects[i+1:]:
             overlap_x = min(a[2],b[2]) - max(a[0],b[0])
             overlap_y = min(a[3],b[3]) - max(a[1],b[1])
