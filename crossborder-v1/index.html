@@ -602,6 +602,25 @@ body:has(#screen.preset-three:not(.hidden)) main{
  #screen.preset-three:not(.hidden) .screen-alive{font-size:6px!important}
 }
 
+
+/* Royal ballroom clean broadcast: no side panels, no announcement footer or app status */
+body:has(#screen.preset-three:not(.hidden)) #status{display:none!important}
+#screen.preset-three:not(.hidden){grid-template-rows:12% minmax(0,1fr)!important}
+#screen.preset-three:not(.hidden) .screen-left,
+#screen.preset-three:not(.hidden) .screen-right,
+#screen.preset-three:not(.hidden) .screen-side,
+#screen.preset-three:not(.hidden)>.screen-footer{display:none!important}
+#screen.preset-three:not(.hidden)>.screen-layout{
+ grid-row:2!important;display:block!important;width:100%!important;height:100%!important;
+ min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers{
+ grid-row:2!important;align-self:end!important;
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
