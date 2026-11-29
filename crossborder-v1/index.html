@@ -552,6 +552,56 @@ body:has(#screen.preset-three:not(.hidden)) main{
  }
 }
 
+
+/* ROYAL BALLROOM: one continuous row of ten player seats along the bottom */
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;
+ align-items:stretch!important;
+}
+#screen.preset-three:not(.hidden) .screen-center-panel{
+ grid-row:1!important;align-self:center!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers{
+ grid-row:2!important;grid-column:1!important;
+ display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ align-content:stretch!important;align-items:stretch!important;justify-items:stretch!important;
+ width:100%!important;height:100%!important;min-height:0!important;
+ gap:clamp(2px,.35vw,7px)!important;padding:4px 2px!important;
+ margin:0!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+#screen.preset-three:not(.hidden) .screen-player{
+ min-width:0!important;width:auto!important;height:100%!important;min-height:0!important;
+ padding:clamp(2px,.45vw,8px) 2px!important;gap:clamp(1px,.2vw,4px)!important;
+ border-radius:3px!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-seat{
+ position:static!important;display:block!important;order:0!important;
+ padding:1px 2px!important;font-size:clamp(7px,.7vw,12px)!important;
+ line-height:1.1!important;white-space:nowrap!important;
+}
+#screen.preset-three:not(.hidden) .screen-name{
+ display:block!important;max-width:100%!important;margin:0!important;
+ font-size:clamp(7px,.9vw,16px)!important;line-height:1.15!important;
+ overflow-wrap:anywhere!important;word-break:break-all!important;text-align:center!important;
+}
+#screen.preset-three:not(.hidden) .screen-alive{
+ display:block!important;font-size:clamp(6px,.65vw,11px)!important;
+ line-height:1.05!important;letter-spacing:0!important;white-space:nowrap!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden) #screenPlayers{
+  grid-template-columns:repeat(10,minmax(0,1fr))!important;
+  grid-template-rows:minmax(0,1fr)!important;gap:2px!important;padding:3px 1px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-player{
+  min-width:0!important;min-height:0!important;padding:2px 1px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-seat{font-size:7px!important}
+ #screen.preset-three:not(.hidden) .screen-name{font-size:clamp(6px,1.65vw,9px)!important}
+ #screen.preset-three:not(.hidden) .screen-alive{font-size:6px!important}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
