@@ -225,7 +225,7 @@ const q=new URLSearchParams(location.hash.slice(1));if(q.get('view')==='screen'&
   var token=(document.getElementById('hostRestoreToken')||{}).value||'';
   code=code.trim();token=token.trim();
   status.textContent='已触发恢复操作，正在验证房间凭证…';
-  if(!/^\\d{6}$/.test(code)||!token){status.textContent='请填写正确的6位房间号和主持人恢复凭证';return;}
+  if(!/^\d{6}$/.test(code)||!token){status.textContent='请填写正确的6位房间号和主持人恢复凭证';return;}
   btn.disabled=true;
   try{
    var response=await fetch('https://qhvjirspzbuqwkeiijzg.supabase.co/functions/v1/acho-werewolf-state',{
