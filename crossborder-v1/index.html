@@ -375,6 +375,25 @@ body:has(#screen:not(.hidden)) main{height:100vh!important;min-height:100vh!impo
 #screen.preset-two.stage-victory.victory-wolves .screen-center-panel:after{content:"♛  狼人阵营胜利  ♛"}
 @media(prefers-reduced-motion:reduce){#screen.preset-two .screen-player.is-dead,#screen.preset-two .screen-vote-target,#screen.preset-two.stage-victory .screen-center-panel:after{animation:none!important}}
 
+
+/* Cinematic moonrise, dawn rays and spectral throne exit accent */
+@keyframes wolfMoonRise{0%{opacity:0;transform:translate(-50%,35px) scale(.72)}70%{opacity:1;transform:translate(-50%,-5px) scale(1.04)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes wolfMoonHalo{0%,100%{opacity:.48;filter:blur(1px);transform:scale(.94)}50%{opacity:.95;filter:blur(5px);transform:scale(1.08)}}
+@keyframes wolfDawnRay{0%{opacity:0;transform:translateY(-14px) scaleY(.7)}100%{opacity:.55;transform:translateY(0) scaleY(1)}}
+@keyframes wolfSpiritLift{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}35%{opacity:.9}100%{opacity:0;transform:translate(-50%,-42px) scale(1.25)}}
+#screen.preset-two .screen-table-stage:before{content:"";position:absolute;z-index:0;left:50%;top:4%;width:clamp(54px,7vw,104px);aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle at 38% 35%,#f8f1d8 0 18%,#d6dff2 43%,#829acb 70%,rgba(98,126,191,0) 74%);box-shadow:0 0 24px 8px rgba(145,174,238,.32),0 0 70px 24px rgba(104,137,221,.24)}
+#screen.preset-two.stage-night .screen-table-stage:before{opacity:.92;animation:wolfMoonRise 1.35s ease-out both,wolfMoonHalo 5s 1.35s ease-in-out infinite}
+#screen.preset-two.stage-dawn .screen-table-stage:before{top:1%;opacity:.8;background:radial-gradient(circle,#fff0c9 0 25%,#f3bd80 48%,rgba(241,169,112,0) 73%);box-shadow:0 0 34px 12px rgba(255,192,127,.38),0 0 100px 36px rgba(255,163,111,.22);animation:wolfMoonRise 1.1s ease-out both}
+#screen.preset-two.stage-dawn .screen-table-stage:after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 11%,rgba(255,208,151,.11) 12%,transparent 14% 24%);mask-image:linear-gradient(to bottom,black,transparent 72%);animation:wolfDawnRay 1.5s ease-out both}
+#screen.preset-two .screen-moon{position:relative;z-index:2;transition:color .8s ease,text-shadow .8s ease}
+#screen.preset-two.stage-night .screen-moon{color:#dce8ff!important;text-shadow:0 0 18px #9dbbff,0 0 42px #668fff!important}
+#screen.preset-two.stage-dawn .screen-moon{color:#ffe3b4!important;text-shadow:0 0 20px #ffcc8c,0 0 44px #ff9f69!important}
+#screen.preset-two .screen-player.is-dead:before{overflow:visible}
+#screen.preset-two .screen-player.is-dead:after{content:"✧"!important;animation:wolfSpiritLift 1.8s .18s ease-out both!important;color:#d9e7ff!important;text-shadow:0 0 9px #c8e4ff,0 0 20px #8cbcff!important}
+#screen.preset-two.stage-victory.victory-wolves .screen-center-panel:before{content:"🐺";display:block;font-size:clamp(28px,4vw,58px);filter:drop-shadow(0 0 16px #d6a34e);animation:wolfMoonRise .9s ease-out both}
+#screen.preset-two.stage-victory.victory-villagers .screen-center-panel:before{content:"✧";display:block;font-size:clamp(30px,4vw,60px);color:#dff2ff;text-shadow:0 0 24px #91d4ff;animation:wolfMoonRise .9s ease-out both}
+@media(prefers-reduced-motion:reduce){#screen.preset-two.stage-night .screen-table-stage:before,#screen.preset-two.stage-dawn .screen-table-stage:before,#screen.preset-two.stage-dawn .screen-table-stage:after,#screen.preset-two .screen-player.is-dead:after,#screen.preset-two.stage-victory .screen-center-panel:before{animation:none!important}}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
