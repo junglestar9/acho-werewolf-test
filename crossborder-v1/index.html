@@ -254,7 +254,11 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
    var home=document.getElementById('home'),hostPanel=document.getElementById('host'),credentialButton=document.getElementById('openCredentialManager'),roomDisplay=document.getElementById('roomCodeDisplay'),hostInfo=document.getElementById('hostInfo');
    if(home)home.classList.add('hidden');if(hostPanel)hostPanel.classList.remove('hidden');if(credentialButton)credentialButton.classList.add('hidden');if(roomDisplay)roomDisplay.textContent=code;if(hostInfo)hostInfo.textContent='房间 '+code+' · 正在恢复连接';
    status.textContent='已进入主持端，正在同步房间状态…';
-   setTimeout(function(){if(hostPanel&&!hostPanel.classList.contains('hidden')&&hostPanel.dataset.restoreFallback!=='done'){hostPanel.dataset.restoreFallback='done';location.reload();}},800);
+   if(home&&hostPanel){home.classList.add('hidden');hostPanel.classList.remove('hidden');}
+   if(credentialButton)credentialButton.classList.add('hidden');
+   if(roomDisplay)roomDisplay.textContent=code;
+   if(hostInfo)hostInfo.textContent='房间 '+code+' · 正在恢复连接';
+   btn.disabled=false;
   }catch(err){status.textContent='恢复失败：'+(err&&err.message?err.message:String(err));btn.disabled=false;}
  },true);
 })();
