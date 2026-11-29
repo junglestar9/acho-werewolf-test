@@ -15,4 +15,6 @@ jobs:
         with:
           node-version: 22
       - name: Check inline JavaScript syntax
-        run: python3 scripts/check_inline_js.py
+        run: |
+          python3 scripts/check_inline_js.py
+          python3 scripts/check_projection_safety.py
