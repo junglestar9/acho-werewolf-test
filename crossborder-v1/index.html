@@ -90,20 +90,22 @@ async function api(fn,b){let r;try{r=await fetch(URL+'/functions/v1/acho-werewol
 const room=(action,extra={})=>api('room',{action,...extra});
 const host=(action,extra={})=>api('host',{roomCode:s.code,hostToken:s.host,action,...extra});
 const day=(action,extra={})=>api('day',{roomCode:s.code,role:'host',token:s.host,action,...extra});
-$('autoModeBtn').addEventListener('click',async()=>{const btn=$('autoModeBtn');if(btn.disabled||s.mode!=='host')return;btn.disabled=true;const label=btn.textContent;btn.textContent='正在切换…';try{await host('set_auto_role_mode');say('已切换为自动分配模式，请设置职业人数并保存');await refresh()}catch(e){say('切换自动分配失败：'+e.message)}finally{btn.disabled=false;btn.textContent=label}});
-  const p=d.publicState||{},players=(d.hostState?.players||[]);
+$('autoModeBtn').onclick=async()=>{
+ const btn=$('autoModeBtn');if(btn.disabled||s.mode!=='host')return;
+ btn.disabled=true;const label=btn.textContent;btn.textContent='正在切换…';
+ try{
+  const d=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host});
+  const p=d.publicState||{},players=d.hostState?.players||[];
   if(p.status!=='waiting'){say('游戏开始后不能切换分配模式');return}
   const n=players.length;if(n<4){say('至少需要 4 名玩家才能配置身份');return}
   const wolf=Math.max(1,Math.floor(n/4)),seer=1,witch=1,hunter=n>=9?1:0,villager=n-wolf-seer-witch-hunter;
   if(villager<0){say('当前人数不足以配置基础身份');return}
-  const roles={wolf,seer,witch,hunter,villager};
-  for(const [k,v] of Object.entries(roles))$(k).value=v;
-  await host('set_roles',{roles});
-  say('已切换自动分配，身份人数已按当前 '+n+' 名玩家配置');
-  refresh().catch(e=>say('配置已保存，但页面同步失败：'+e.message));
+  await host('set_auto_role_mode');
+  await host('set_roles',{roles:{wolf,seer,witch,hunter,villager}});
+  await refresh();say('已切换自动分配，身份人数已按当前 '+n+' 名玩家配置');
  }catch(e){say('切换自动分配失败：'+(e.message==='role_count_must_match_players'?'身份人数与当前玩家人数不一致，请重新检查玩家列表':e.message))}
  finally{btn.disabled=false;btn.textContent=label}
-});
+};
 
 function poll(){if(timer)clearInterval(timer);timer=setInterval(refresh,3000);refresh()}
 async function refresh(){if(busy||!s.mode)return;busy=true;try{
