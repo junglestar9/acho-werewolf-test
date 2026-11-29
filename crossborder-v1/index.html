@@ -77,8 +77,8 @@ body:has(#screen:not(.hidden)) main{width:100%;max-width:none!important;margin:0
 #hostInfo{display:block!important;visibility:visible!important;min-height:28px;margin:10px 0 14px;padding:9px 12px;border:1px solid #46536b;border-radius:9px;background:#151c2a;color:#eef1f8;line-height:1.5}
 #hostInfo:empty::before{content:'正在读取房间状态…';color:#9eabc0}
 
-/* Make the projection canvas itself transparent; keep the scenic background visible */
-#screen:not(.hidden){background-color:transparent!important;box-shadow:none!important;border-color:transparent!important}
+/* Remove inherited panel fill and old radial fills from projection canvas */
+#screen:not(.hidden){background:linear-gradient(90deg,rgba(4,10,27,.84),rgba(5,12,30,.25) 24%,rgba(5,12,30,.18) 76%,rgba(4,10,27,.84)),linear-gradient(rgba(5,12,30,.2),rgba(5,12,30,.35)),url("./%E7%8B%BC%E4%BA%BA%E4%B9%8B%E5%A4%9C%EF%BC%9A%E6%9C%88%E4%B8%8B%E5%93%A5%E7%89%B9%E6%9D%91%E5%BA%84.png") center/cover no-repeat!important;box-shadow:none!important;border:0!important;border-radius:0!important}
 /* Acho round-table broadcast layout */
 #screen:not(.hidden){display:flex!important;flex-direction:column;justify-content:space-between;gap:clamp(10px,1.5vh,22px);min-height:100vh!important;height:100vh;padding:clamp(18px,2.2vw,36px)!important;background-image:linear-gradient(90deg,rgba(4,10,27,.84),rgba(5,12,30,.25) 24%,rgba(5,12,30,.18) 76%,rgba(4,10,27,.84)),linear-gradient(rgba(5,12,30,.2),rgba(5,12,30,.35)),url("./%E7%8B%BC%E4%BA%BA%E4%B9%8B%E5%A4%9C%EF%BC%9A%E6%9C%88%E4%B8%8B%E5%93%A5%E7%89%B9%E6%9D%91%E5%BA%84.png")!important;background-size:cover!important;background-position:center!important;}
 #screen:not(.hidden)::before{inset:12px;border-radius:18px}
