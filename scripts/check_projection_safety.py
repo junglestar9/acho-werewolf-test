@@ -102,4 +102,37 @@ require("count<=6?39:count<=12?45:49" in page and
         "count<=6?39:count<=12?46:49" in page,
         "third preset increases seat ellipse spacing for larger player counts")
 
+
+# Approximate 16:9 layout geometry regression for the third preset.
+# Coordinates are normalized to the central stage. Card dimensions use the
+# compact/medium/open CSS vw sizes relative to the 72vw center column and
+# a conservative 40vw stage height. This catches obvious seat collisions;
+# it is not a substitute for browser rendering.
+import math
+roster_cases = [
+    (4, 0.39, 0.063, 0.076 / 0.40),
+    (8, 0.39, 0.063, 0.076 / 0.40),
+    (12, 0.45, 0.051, 0.065 / 0.40),
+    (16, 0.49, 0.043, 0.057 / 0.40),
+    (20, 0.49, 0.043, 0.057 / 0.40),
+]
+center = (0.5, 0.5, 0.42, 0.30)
+for count, radius_x, card_w, card_h in roster_cases:
+    rects = []
+    for seat in range(count):
+        angle = math.radians(-90 + seat * 360 / count)
+        x = 0.5 + radius_x * math.cos(angle)
+        y = 0.5 + radius_x * math.sin(angle)
+        rects.append((x-card_w/2, y-card_h/2, x+card_w/2, y+card_h/2))
+    for i, a in enumerate(rects):
+        for b in rects[i+1:]:
+            overlap_x = min(a[2],b[2]) - max(a[0],b[0])
+            overlap_y = min(a[3],b[3]) - max(a[1],b[1])
+            require(not (overlap_x > 0 and overlap_y > 0),
+                    f"third preset {count}-player seat cards do not overlap")
+        overlap_x = min(a[2],center[0]+center[2]/2) - max(a[0],center[0]-center[2]/2)
+        overlap_y = min(a[3],center[1]+center[3]/2) - max(a[1],center[1]-center[3]/2)
+        require(not (overlap_x > 0 and overlap_y > 0),
+                f"third preset {count}-player seats clear the central message panel")
+
 print("All projection security and control checks passed.")
