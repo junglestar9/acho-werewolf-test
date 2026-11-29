@@ -444,6 +444,34 @@ body:has(#screen:not(.hidden)) main{height:100vh!important;min-height:100vh!impo
  #screen.preset-two .screen-center-panel{width:46%!important;min-height:30%!important}
 }
 
+
+/* Preset two must read as a separate art direction, not preset one's reskin */
+#screen.preset-two{
+ background-color:#07142d!important;
+ background-image:
+  radial-gradient(ellipse at 50% 43%,rgba(31,69,131,.22),transparent 48%),
+  linear-gradient(90deg,rgba(2,7,21,.18),transparent 22%,transparent 78%,rgba(2,7,21,.18)),
+  url("./%E7%8B%8C%E4%BA%BA%E4%B9%8B%E5%A4%9C%EF%BC%9A%E6%9C%88%E4%B8%8B%E5%93%A5%E7%89%B9%E6%9D%91%E5%BA%84.png") center/cover no-repeat!important;
+}
+#screen.preset-two:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:
+ radial-gradient(ellipse at 50% 50%,transparent 0 43%,rgba(3,8,22,.18) 72%,rgba(2,6,18,.72) 100%),
+ repeating-linear-gradient(90deg,transparent 0 9.8%,rgba(224,190,117,.055) 10%,transparent 10.2% 20%);}
+#screen.preset-two .screen-header{position:absolute!important;z-index:5!important;top:clamp(12px,2vh,24px)!important;left:clamp(14px,2vw,30px)!important;right:clamp(14px,2vw,30px)!important;min-height:0!important;pointer-events:none}
+#screen.preset-two .screen-brand{display:flex;align-items:center;gap:8px;font-family:Georgia,serif!important;font-size:clamp(22px,2.7vw,40px)!important;color:#f5d9a0!important;text-shadow:0 2px 5px #000,0 0 16px #d9ad61}
+#screen.preset-two .screen-brand:before{content:"";display:inline-block;width:clamp(34px,4vw,58px);aspect-ratio:1;border:2px double #e4c174;border-radius:50%;background:radial-gradient(circle at 50% 50%,#111a31 0 48%,#d5ad68 50% 53%,transparent 55%),radial-gradient(circle at 50% 50%,#080e20,#23385d);box-shadow:0 0 15px #d9ad6155}
+#screen.preset-two .screen-round{position:absolute!important;right:0;top:0;min-width:clamp(145px,16vw,230px)!important;padding:10px 16px!important;border:3px double #dcb76c!important;border-radius:7px!important;background:linear-gradient(110deg,#101d39f5,#26375cf5)!important;box-shadow:0 5px 18px #000b!important}
+#screen.preset-two .screen-layout{padding-top:clamp(40px,6vh,68px)!important}
+#screen.preset-two .screen-table-stage{background:transparent!important}
+#screen.preset-two .screen-player{border-radius:42% 42% 12px 12px!important;background:linear-gradient(145deg,#452239,#20182d 65%,#101a32)!important;box-shadow:inset 0 0 0 2px #f0d18b33,0 10px 22px #000d,0 0 18px #d8ad6040!important}
+#screen.preset-two .screen-player:before{content:""!important;inset:-8px -5px 15px!important;border:2px solid #edc979!important;border-bottom:0!important;border-radius:50% 50% 10% 10%!important;background:linear-gradient(145deg,#754052,#351d36 65%,#17182d)!important;box-shadow:inset 0 0 15px #f0c97744,0 4px 10px #000b!important}
+#screen.preset-two .screen-player:after{content:"♛"!important;top:-15px!important;left:50%!important;transform:translateX(-50%)!important;color:#ffe5a2!important;font-size:clamp(14px,1.3vw,20px)!important}
+#screen.preset-two .screen-name:before{content:""!important;display:block!important;width:clamp(22px,2.2vw,34px)!important;height:clamp(25px,2.5vw,38px)!important;margin:0 auto 4px!important;background:
+ radial-gradient(circle at 50% 25%,#070d1b 0 20%,transparent 21%),
+ radial-gradient(ellipse at 50% 100%,#070d1b 0 45%,transparent 46%)!important;filter:drop-shadow(0 0 2px #e5c77e)!important}
+#screen.preset-two .screen-center-panel{border-radius:50%!important;background:radial-gradient(ellipse,#091a37f5,#071329f2 75%)!important}
+#screen.preset-two .screen-side{border-radius:8px 8px 18px 18px!important;border:3px double #d8b36b!important;background:linear-gradient(180deg,rgba(6,17,40,.97),rgba(13,25,51,.94))!important}
+#screen.preset-two .screen-footer{border-radius:4px 4px 18px 18px!important}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
