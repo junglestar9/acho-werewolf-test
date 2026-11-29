@@ -86,8 +86,8 @@ require("playersLayer.classList.toggle('roster-compact',rosterCount>=15)" in pag
 require("#screen.preset-three #screenPlayers.roster-compact .screen-player" in page and
         "#screen.preset-three #screenPlayers.roster-medium .screen-player" in page,
         "third preset provides separate compact and medium seat sizing")
-require("count<=6?39:count<=12?43:47" in page and
-        "count<=6?39:count<=12?44:48" in page,
+require("count<=6?39:count<=12?45:49" in page and
+        "count<=6?39:count<=12?46:49" in page,
         "player seat ellipse expands for larger rosters")
 
 
