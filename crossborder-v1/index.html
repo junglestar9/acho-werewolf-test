@@ -201,6 +201,14 @@ body:has(#screen:not(.hidden)) main{height:100vh!important;min-height:100vh!impo
 #screen #screenPlayers{overflow:visible!important}
 #screen .screen-side{position:relative!important;z-index:5!important}
 #screen .screen-player{z-index:2!important}
+
+/* Round-table proportion refinement: smaller table, more breathing room */
+#screen .screen-table-stage{height:64vh!important;max-height:64vh!important;min-height:0!important}
+#screen .screen-table-ring{width:56%!important;height:56%!important}
+#screen .screen-center-panel{width:52%!important;min-height:34%!important;padding:clamp(10px,1.2vw,18px)!important}
+#screen .screen-moon{font-size:clamp(28px,3.2vw,48px)!important}
+#screen #sceneTitle{font-size:clamp(22px,2.5vw,38px)!important}
+#screen #sceneMessage{font-size:clamp(14px,1.45vw,22px)!important;line-height:1.35!important}
 </style><main>
 <div class="acho-topbar"><div><h1>Acho 狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
