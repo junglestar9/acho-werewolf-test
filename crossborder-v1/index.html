@@ -680,6 +680,107 @@ body:has(#screen.preset-three:not(.hidden)) #status{display:none!important}
  #screen.preset-three:not(.hidden) .screen-current-phase{font-size:7px!important;padding:4px 1px!important}
 }
 
+
+/* Royal ballroom polish: wider central stage, elegant hall depth, clearer player rail */
+#screen.preset-three:not(.hidden)>.screen-layout{
+ grid-template-columns:minmax(78px,12.5%) minmax(0,1fr) minmax(78px,12.5%)!important;
+ gap:clamp(5px,.65vw,12px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-side{
+ padding:clamp(7px,.85vw,14px)!important;
+ background:linear-gradient(160deg,rgba(255,252,244,.97),rgba(237,222,194,.94))!important;
+ box-shadow:0 7px 22px rgba(91,65,36,.13),inset 0 0 0 2px rgba(255,255,255,.58)!important;
+}
+#screen.preset-three:not(.hidden) .screen-side h3{
+ font-size:clamp(10px,1.05vw,17px)!important;
+ letter-spacing:.06em!important;
+}
+#screen.preset-three:not(.hidden) .screen-stat,
+#screen.preset-three:not(.hidden) .screen-flow-step{
+ font-size:clamp(9px,.85vw,14px)!important;
+ line-height:1.25!important;padding:clamp(5px,.65vw,10px) 1px!important;
+}
+#screen.preset-three:not(.hidden) .screen-current-phase{
+ font-size:clamp(10px,1vw,17px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ isolation:isolate!important;position:relative!important;
+ display:grid!important;grid-template-rows:minmax(0,1fr) minmax(92px,28%)!important;
+ overflow:hidden!important;
+ background:
+  radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.96) 0%,rgba(255,250,237,.74) 34%,transparent 70%),
+  linear-gradient(90deg,rgba(183,143,82,.12),transparent 12%,transparent 88%,rgba(183,143,82,.12)),
+  linear-gradient(180deg,rgba(255,251,240,.26),rgba(222,198,157,.2))!important;
+ border-top:1px solid rgba(174,137,78,.24)!important;
+ border-bottom:1px solid rgba(174,137,78,.24)!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage::before{
+ content:"";position:absolute;z-index:0;pointer-events:none;
+ left:4%;right:4%;top:5%;bottom:30%;
+ border:2px solid rgba(181,143,82,.42);
+ border-radius:48% 48% 8px 8px / 42% 42% 8px 8px;
+ background:
+  radial-gradient(ellipse at 50% 100%,rgba(207,177,126,.28),transparent 55%),
+  linear-gradient(90deg,transparent 0 8%,rgba(186,148,91,.12) 8.5% 9.5%,transparent 10% 90%,rgba(186,148,91,.12) 90.5% 91.5%,transparent 92%),
+  linear-gradient(180deg,rgba(255,255,255,.35),rgba(233,214,180,.08));
+ box-shadow:inset 0 0 35px rgba(175,135,75,.1),0 0 24px rgba(175,135,75,.08);
+}
+#screen.preset-three:not(.hidden) .screen-table-stage::after{
+ content:"✧     ♛     ✧";position:absolute;z-index:0;pointer-events:none;
+ left:0;right:0;top:22%;text-align:center;
+ color:rgba(153,113,55,.25);font-family:Georgia,serif;
+ font-size:clamp(30px,4.2vw,66px);letter-spacing:.12em;
+ text-shadow:0 2px 0 rgba(255,255,255,.55);
+}
+#screen.preset-three:not(.hidden) #screenPlayers{
+ grid-row:2!important;position:relative!important;z-index:2!important;
+ align-self:stretch!important;display:grid!important;
+ grid-template-columns:repeat(10,minmax(0,1fr))!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ gap:clamp(3px,.42vw,8px)!important;
+ padding:5px 2px 3px!important;margin:0!important;
+}
+#screen.preset-three:not(.hidden) .screen-player{
+ min-height:0!important;height:100%!important;
+ padding:clamp(4px,.55vw,10px) 2px!important;
+ gap:clamp(3px,.4vw,7px)!important;
+ border:1px solid rgba(161,119,60,.86)!important;
+ border-radius:5px 5px 3px 3px!important;
+ background:linear-gradient(155deg,#fffefa 0%,#f7ecd7 72%,#ead8b7 100%)!important;
+ box-shadow:0 5px 14px rgba(92,66,36,.16),inset 0 0 0 2px rgba(255,255,255,.72)!important;
+}
+#screen.preset-three:not(.hidden) .screen-seat{
+ position:static!important;display:block!important;
+ padding:3px 1px!important;margin:0 auto!important;
+ min-width:22px!important;
+ background:linear-gradient(180deg,#c7a36a,#a77d42)!important;
+ border:1px solid rgba(255,247,226,.8)!important;
+ font-size:clamp(9px,1vw,15px)!important;line-height:1.1!important;
+}
+#screen.preset-three:not(.hidden) .screen-name{
+ margin:0!important;padding:0 1px!important;
+ font-size:clamp(10px,1.15vw,18px)!important;line-height:1.15!important;
+}
+#screen.preset-three:not(.hidden) .screen-alive{
+ font-size:clamp(8px,.9vw,14px)!important;line-height:1.1!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden)>.screen-layout{
+  grid-template-columns:minmax(78px,12.5%) minmax(0,1fr) minmax(78px,12.5%)!important;
+  gap:3px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-side{padding:4px 3px!important}
+ #screen.preset-three:not(.hidden) .screen-side h3{font-size:9px!important}
+ #screen.preset-three:not(.hidden) .screen-stat,
+ #screen.preset-three:not(.hidden) .screen-flow-step{font-size:8px!important;line-height:1.2!important}
+ #screen.preset-three:not(.hidden) .screen-current-phase{font-size:9px!important}
+ #screen.preset-three:not(.hidden) .screen-table-stage{
+  grid-template-rows:minmax(0,1fr) minmax(92px,30%)!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-name{font-size:clamp(9px,1.35vw,12px)!important}
+ #screen.preset-three:not(.hidden) .screen-alive{font-size:8px!important}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
