@@ -97,6 +97,7 @@ require("#screen.preset-three:not(.hidden)" in page and
         "third preset projection canvas keeps a centered 16:9 aspect ratio")
 require("#screen.preset-three .screen-center-panel" in page and
         "overflow-y:auto!important" in page and
+        "pointer-events:auto!important" in page and
         "white-space:pre-wrap!important" in page and
         "overflow-wrap:anywhere!important" in page,
         "third preset long scene titles and announcements wrap and remain scroll-readable")
