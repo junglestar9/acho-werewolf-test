@@ -64,4 +64,18 @@ require("host('set_screen_presentation',{mode:'auto'})" in page and
 require("p.screenAnimationNonce||0" in page,
         "projection animation key includes server replay nonce")
 
+
+require('if(![1,2,3].includes(preset))return out({error:"invalid_screen_preset"},400)' in host,
+        "host preset API accepts presets one, two and three")
+require('screenPreset:[1,2,3].includes(Number(hs.screenPreset))?Number(hs.screenPreset):1' in screen,
+        "screen response forwards all three supported presets")
+require('data-screen-preset="3"' in page and
+        'preset-three' in page and
+        "screen.classList.toggle('preset-three',v==='3')" in page,
+        "third preset has an independent host control and projection style")
+require("sceneId==='night'?'stage-night'" in page and
+        "['day','speech','elimination'].includes(sceneId)?'stage-dawn'" in page and
+        "['voting','runoff','results'].includes(sceneId)?'stage-vote'" in page,
+        "projection stage lighting follows canonical game scene identifiers")
+
 print("All projection security and control checks passed.")
