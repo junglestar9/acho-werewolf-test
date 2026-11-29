@@ -312,6 +312,40 @@ body:has(#screen:not(.hidden)) main{height:100vh!important;min-height:100vh!impo
  #screen.preset-two .screen-center-panel{transition:none!important}
 }
 
+
+/* Host-directed stage moods: visual only, never advances game state */
+#screen.preset-two{transition:background-color .8s ease,filter .8s ease}
+#screen.preset-two.stage-night{
+ background-image:
+  linear-gradient(rgba(1,4,17,.58),rgba(2,6,22,.48)),
+  radial-gradient(ellipse at 50% 15%,rgba(37,65,139,.34),transparent 55%),
+  linear-gradient(115deg,#030817,#10152d 48%,#030817)!important;
+}
+#screen.preset-two.stage-night .screen-table-ring{box-shadow:0 0 0 8px #7189d522,0 0 46px #6487e277,inset 0 0 40px #5c78c844!important}
+#screen.preset-two.stage-night .screen-moon{color:#c9dcff!important;text-shadow:0 0 22px #8ebcff,0 0 48px #668fff!important}
+#screen.preset-two.stage-night .screen-side,#screen.preset-two.stage-night .screen-footer{background:linear-gradient(155deg,rgba(4,9,27,.98),rgba(14,19,43,.97))!important;border-color:#7188c9!important}
+#screen.preset-two.stage-dawn{
+ background-image:
+  linear-gradient(rgba(34,17,31,.12),rgba(23,15,34,.24)),
+  radial-gradient(ellipse at 50% 12%,rgba(255,190,116,.34),transparent 54%),
+  linear-gradient(115deg,#171329,#4c3150 48%,#171329)!important;
+}
+#screen.preset-two.stage-dawn .screen-table-ring{box-shadow:0 0 0 8px #e3b56a22,0 0 48px #f5c17c77,inset 0 0 38px #e3a45c44!important}
+#screen.preset-two.stage-dawn .screen-moon{color:#ffe0a8!important;text-shadow:0 0 24px #ffca83,0 0 50px #ff9f69!important}
+#screen.preset-two.stage-vote .screen-center-panel{border-color:#f4cf7c!important;box-shadow:0 0 0 5px #dca84b22,0 0 42px #f4c76c88,inset 0 0 28px #d5a65335!important}
+#screen.preset-two.stage-vote .screen-current-phase{border:1px solid #f0c76d;border-radius:12px;box-shadow:0 0 18px #e6b95c66;color:#ffe8ad!important}
+#screen.preset-two.stage-victory{
+ background-image:
+  radial-gradient(ellipse at 50% 34%,rgba(255,209,119,.36),transparent 48%),
+  linear-gradient(110deg,rgba(22,8,34,.16),rgba(61,34,69,.28),rgba(22,8,34,.16)),
+  linear-gradient(115deg,#100d24,#342044 48%,#100d24)!important;
+}
+#screen.preset-two.stage-victory .screen-table-ring{box-shadow:0 0 0 9px #f0cb762c,0 0 62px #ffd477bb,inset 0 0 44px #e7b85a66!important}
+#screen.preset-two.stage-victory .screen-center-panel{border-color:#ffe2a0!important;box-shadow:0 0 0 6px #e8b85b33,0 0 58px #ffd477aa,inset 0 0 32px #e7b85a44!important}
+#screen.preset-two.stage-victory #sceneTitle{color:#ffe5a6!important;text-shadow:0 0 18px #ffc85d,0 0 42px #e8a948!important}
+#screen.preset-two.stage-victory .screen-player:not(.is-dead){filter:brightness(1.14)!important}
+@media(prefers-reduced-motion:reduce){#screen.preset-two{transition:none!important}}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
@@ -390,7 +424,7 @@ async function refresh(){if(!s.mode||busy)return;busy=true;let p={},engine={};tr
    else if(engine.dayMode!=='manual'&&flow&&flow.stage==='voting'&&['voting','runoff'].includes(p.phase)){const kind=p.phase==='runoff'?'runoff_vote':'vote',eligible=(engine.players||[]).filter(x=>x.alive!==false).length,submitted=new Set((engine.actions||[]).filter(a=>a.kind===kind).map(a=>a.playerId)).size,allSubmitted=eligible>0&&submitted>=eligible;if((Number(flow.deadline||0)<=now||allSubmitted)&&!window.__dayFlowBusy){window.__dayFlowBusy=true;day('resolve_vote').then(()=>{window.__advanceNightAfterVote=true}).catch(e=>{if(e.message!=='not_voting_phase'&&e.message!=='state_conflict_retry')say('自动结算投票失败：'+e.message)}).finally(()=>window.__dayFlowBusy=false)}}
   }
  }
- if(s.mode==='screen'){let d=await api('state',{mode:'screen',roomCode:s.code,screenTopic:s.screen}),p=d.publicState||{};$('sceneTitle').textContent=p.status==='ended'?'🏆 '+(p.winner==='狼人阵营'?'狼人胜利':'平民胜利'):p.screenTitle||p.screenScene||'狼声夜宴';$('sceneMessage').textContent=p.status==='ended'?(p.winReason||((p.winner==='狼人阵营'?'狼人阵营':'平民阵营')+'获胜！')):p.screenMessage||'';$('screen').classList.toggle('is-announcement',p.screenScene==='announcement');const sceneKey=String(p.screenScene||'')+'|'+String(p.screenTitle||'')+'|'+String(p.screenMessage||'');if($('screen').dataset.sceneKey!==sceneKey){$('screen').dataset.sceneKey=sceneKey;$('screen').classList.remove('scene-transition');void $('screen').offsetWidth;$('screen').classList.add('scene-transition');}const roster=(p.players||[]),alive=roster.filter(x=>x.alive).length,dead=roster.length-alive;$('screenPlayerCount').textContent=roster.length+'人';$('screenAliveCount').textContent=alive+'人';$('screenDeadCount').textContent=dead+'人';$('screenRoundCount').textContent=p.round?'第'+p.round+'轮':'进行中';$('screenRound').textContent=p.round?'第'+p.round+'轮 · 狼声夜宴':'狼声夜宴';$('screenPhase').textContent=p.screenTitle||p.screenScene||'等待开始';const voteRows=Array.isArray(p.voteReveal)?p.voteReveal:[],voteBySeat=new Map(voteRows.map(v=>[Number(v.seat),v])),voteSig=voteRows.map(v=>[v.seat,v.target,v.abstain].join(':')).join('|'),sig=roster.map(x=>[x.seat,x.name,x.alive,x.avatar||''].join(':')).join('|')+'#'+voteSig;if($('screenPlayers').dataset.signature!==sig){$('screenPlayers').dataset.signature=sig;$('screenPlayers').innerHTML=roster.map((x,i)=>{const v=voteBySeat.get(Number(x.seat)),voteLine=voteRows.length?'<div class="screen-vote-target">'+(v?(v.abstain?'投给：弃票':v.target?'投给：'+Number(v.target)+'号':'投票记录不可用'):'未参与本轮')+'</div>':'';const count=Math.max(roster.length,1),angle=(-90+i*360/count)*Math.PI/180,rx=count<=6?40:count<=12?43:45,ry=count<=6?39:count<=12?43:45;return '<div class="screen-player '+(x.alive?'':'is-dead')+'" style="--seat-x:'+(50+rx*Math.cos(angle))+'%;--seat-y:'+(50+ry*Math.sin(angle))+'%"><span class="screen-seat">'+x.seat+'</span><div class="screen-name">'+esc(x.name||'玩家')+'</div><div class="screen-alive">'+(x.alive?'● 存活':'○ 已出局')+'</div>'+voteLine+'</div>'}).join('')}$('screenEvents').textContent=(p.events||[]).map(x=>typeof x==='string'?x:(x.text||'')).filter(Boolean).join('　');$('screenState').textContent=''}
+ if(s.mode==='screen'){let d=await api('state',{mode:'screen',roomCode:s.code,screenTopic:s.screen}),p=d.publicState||{};$('sceneTitle').textContent=p.status==='ended'?'🏆 '+(p.winner==='狼人阵营'?'狼人胜利':'平民胜利'):p.screenTitle||p.screenScene||'狼声夜宴';$('sceneMessage').textContent=p.status==='ended'?(p.winReason||((p.winner==='狼人阵营'?'狼人阵营':'平民阵营')+'获胜！')):p.screenMessage||'';$('screen').classList.toggle('is-announcement',p.screenScene==='announcement');const sceneText=[p.screenScene,p.screenTitle,p.screenMessage].filter(Boolean).join(' '),stageClass=p.status==='ended'?'stage-victory':/(天黑|夜晚|黑夜|夜幕)/.test(sceneText)?'stage-night':/(天亮|黎明|白天|清晨)/.test(sceneText)?'stage-dawn':/(投票|放逐|表决)/.test(sceneText)?'stage-vote':'';['stage-night','stage-dawn','stage-vote','stage-victory'].forEach(k=>$('screen').classList.toggle(k,k===stageClass));const sceneKey=String(p.screenScene||'')+'|'+String(p.screenTitle||'')+'|'+String(p.screenMessage||'');if($('screen').dataset.sceneKey!==sceneKey){$('screen').dataset.sceneKey=sceneKey;$('screen').classList.remove('scene-transition');void $('screen').offsetWidth;$('screen').classList.add('scene-transition');}const roster=(p.players||[]),alive=roster.filter(x=>x.alive).length,dead=roster.length-alive;$('screenPlayerCount').textContent=roster.length+'人';$('screenAliveCount').textContent=alive+'人';$('screenDeadCount').textContent=dead+'人';$('screenRoundCount').textContent=p.round?'第'+p.round+'轮':'进行中';$('screenRound').textContent=p.round?'第'+p.round+'轮 · 狼声夜宴':'狼声夜宴';$('screenPhase').textContent=p.screenTitle||p.screenScene||'等待开始';const voteRows=Array.isArray(p.voteReveal)?p.voteReveal:[],voteBySeat=new Map(voteRows.map(v=>[Number(v.seat),v])),voteSig=voteRows.map(v=>[v.seat,v.target,v.abstain].join(':')).join('|'),sig=roster.map(x=>[x.seat,x.name,x.alive,x.avatar||''].join(':')).join('|')+'#'+voteSig;if($('screenPlayers').dataset.signature!==sig){$('screenPlayers').dataset.signature=sig;$('screenPlayers').innerHTML=roster.map((x,i)=>{const v=voteBySeat.get(Number(x.seat)),voteLine=voteRows.length?'<div class="screen-vote-target">'+(v?(v.abstain?'投给：弃票':v.target?'投给：'+Number(v.target)+'号':'投票记录不可用'):'未参与本轮')+'</div>':'';const count=Math.max(roster.length,1),angle=(-90+i*360/count)*Math.PI/180,rx=count<=6?40:count<=12?43:45,ry=count<=6?39:count<=12?43:45;return '<div class="screen-player '+(x.alive?'':'is-dead')+'" style="--seat-x:'+(50+rx*Math.cos(angle))+'%;--seat-y:'+(50+ry*Math.sin(angle))+'%"><span class="screen-seat">'+x.seat+'</span><div class="screen-name">'+esc(x.name||'玩家')+'</div><div class="screen-alive">'+(x.alive?'● 存活':'○ 已出局')+'</div>'+voteLine+'</div>'}).join('')}$('screenEvents').textContent=(p.events||[]).map(x=>typeof x==='string'?x:(x.text||'')).filter(Boolean).join('　');$('screenState').textContent=''}
  }catch(e){if(s.mode==='host'){const info=$('hostInfo');if(info)info.textContent='房间 '+(s.code||'')+' · 同步失败：'+(e&&e.message?e.message:String(e));}if(e.message==='invalid_host_token'){say('主持凭证验证失败，房间 '+(s.code||'')+'。安全诊断：'+(e.diagnostic?JSON.stringify(e.diagnostic):'无诊断数据')+'。请勿重复创建。')}else if(e.message==='invalid_player_token'){say('玩家凭证验证失败，已保留当前房间号 '+(s.code||'')+'。请重新加入此房间。')}else say('刷新失败：'+e.message)}finally{busy=false}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function act(action,extra={}){try{await api('player',{roomCode:s.code,playerToken:s.player,action,...extra});say('操作已提交：'+action);refresh()}catch(e){say('操作失败：'+e.message)}}
