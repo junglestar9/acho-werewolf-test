@@ -228,4 +228,34 @@ $('openScreen').onclick=()=>{const u=location.origin+location.pathname+'#view=sc
 
 const q=new URLSearchParams(location.hash.slice(1));if(q.get('view')==='screen'&&q.get('room')&&q.get('t')){Object.assign(s,{mode:'screen',code:q.get('room'),screen:q.get('t')});persist();show('screen');poll()}else if(restore()){show(s.mode==='host'?'host':s.mode==='player'?'player':'screen');if(s.mode==='host'){sceneButtons();$('roomCodeDisplay').textContent=s.code||'------';$('hostInfo').textContent='房间 '+s.code+' · 正在恢复连接'}if(s.mode==='player'){say('正在恢复玩家座位…');room('join_room',{roomCode:s.code,resumeToken:s.player}).then(d=>{if(!d.playerToken||!d.me)throw Error('恢复结果不完整');s.player=d.playerToken;s.me=d.me;persist();show('player');poll();say('已重新连接：'+d.me.seat+'号玩家')}).catch(e=>{show('home');$('code').value=s.code||'';$('name').value=s.me?.name||'';say(e.message==='invalid_player_token'?'原玩家凭证已失效，请使用主持人提供的恢复码恢复原座位。':'暂时无法恢复连接：'+e.message+'。请保持原房间号和昵称，或使用恢复码。')})}else poll();if(s.mode!=='player')say('已恢复房间连接')}
 })();
-</script></main></html>
+</script></main>
+<script>
+(function(){
+ document.addEventListener('click',async function(e){
+  var btn=e.target&&e.target.closest?e.target.closest('#restoreHost'):null;
+  if(!btn)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  var status=document.getElementById('status');
+  var code=(document.getElementById('hostRestoreCode')||{}).value||'';
+  var token=(document.getElementById('hostRestoreToken')||{}).value||'';
+  code=code.trim();token=token.trim();
+  status.textContent='已触发恢复操作，正在验证房间凭证…';
+  if(!/^\\d{6}$/.test(code)||!token){status.textContent='请填写正确的6位房间号和主持人恢复凭证';return;}
+  btn.disabled=true;
+  try{
+   var response=await fetch('https://qhvjirspzbuqwkeiijzg.supabase.co/functions/v1/acho-werewolf-state',{
+    method:'POST',headers:{'Content-Type':'application/json','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFodmppcnNwemJ1cXdrZWlpanpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjYxMjUsImV4cCI6MjExMTQ0MjEyNX0.nWV8hg23eLuwzyp_1b9UKIfkM4NszAo05O3REhjPSKI'},
+    body:JSON.stringify({mode:'host',roomCode:code,hostToken:token}),cache:'no-store'
+   });
+   var data=await response.json();
+   if(!response.ok||data.error)throw new Error(data.error||('HTTP '+response.status));
+   var session={mode:'host',code:code,host:token,screen:data.screenTopic||''};
+   sessionStorage.setItem('acho_ww_session_v1',JSON.stringify(session));
+   localStorage.setItem('acho_ww_host_session_v1',JSON.stringify(session));
+   status.textContent='凭证验证成功，正在恢复主持控制台…';
+   location.reload();
+  }catch(err){status.textContent='恢复失败：'+(err&&err.message?err.message:String(err));btn.disabled=false;}
+ },true);
+})();
+</script>
+</html>
