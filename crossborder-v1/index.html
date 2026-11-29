@@ -234,6 +234,68 @@ body:has(#screen:not(.hidden)) main{height:100vh!important;min-height:100vh!impo
 }
 @media(prefers-reduced-motion:reduce){#screen.preset-two .screen-player{animation:none!important}}
 
+
+/* Second preset: add carved throne crown, side rails and seat cushion depth */
+#screen.preset-two .screen-player{
+ border:2px solid #d7a64f!important;
+ border-bottom:4px solid #a66b32!important;
+ border-radius:44% 44% 16px 16px!important;
+ background:
+  radial-gradient(ellipse at 50% 22%,rgba(255,218,153,.16),transparent 38%),
+  linear-gradient(90deg,#6c3448 0%,#401d35 18%,#672d46 50%,#3a1b32 82%,#6b3347 100%)!important;
+ box-shadow:
+  inset 0 0 0 2px rgba(255,224,153,.18),
+  inset 0 -12px 15px rgba(0,0,0,.4),
+  -7px 8px 0 -4px #a8753c,
+  7px 8px 0 -4px #a8753c,
+  0 0 0 4px rgba(213,166,76,.2),
+  0 12px 22px #000c!important;
+}
+#screen.preset-two .screen-player:before{
+ inset:-9px -5px 18px!important;
+ border:2px solid #edc979!important;
+ border-bottom:0!important;
+ border-radius:48% 48% 12% 12%!important;
+ background:
+  radial-gradient(ellipse at 50% 16%,rgba(255,224,158,.28),transparent 30%),
+  repeating-linear-gradient(45deg,transparent 0 9px,rgba(245,204,126,.12) 10px 11px),
+  linear-gradient(145deg,#7d4055,#401d38 56%,#26162d)!important;
+ box-shadow:
+  inset 0 0 0 3px rgba(241,205,132,.15),
+  inset 0 0 18px rgba(0,0,0,.55),
+  0 0 0 3px rgba(142,94,48,.55),
+  0 4px 12px #0009!important;
+}
+#screen.preset-two .screen-player:after{
+ content:"♛"!important;
+ top:-17px!important;
+ left:50%!important;
+ transform:translateX(-50%)!important;
+ width:30px!important;
+ height:22px!important;
+ display:grid!important;
+ place-items:center!important;
+ color:#ffe5a2!important;
+ font-family:Georgia,serif!important;
+ font-size:21px!important;
+ line-height:1!important;
+ text-shadow:0 1px 2px #4b2a18,0 0 9px #ffd36d!important;
+}
+#screen.preset-two .screen-player.is-dead{
+ background:linear-gradient(90deg,#42414a,#292b36 50%,#42414a)!important;
+ border-color:#89858b!important;
+ box-shadow:0 8px 18px #0009!important;
+}
+#screen.preset-two .screen-player.is-dead:before{
+ background:linear-gradient(145deg,#5a5860,#30313a 56%,#22232c)!important;
+ border-color:#a6a1a5!important;
+}
+#screen.preset-two .screen-player.is-dead:after{color:#bfc0c5!important;text-shadow:none!important}
+@media(max-width:760px){
+ #screen.preset-two .screen-player:before{inset:-7px -4px 14px!important}
+ #screen.preset-two .screen-player:after{top:-14px!important;font-size:17px!important}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
