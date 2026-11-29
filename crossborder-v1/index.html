@@ -82,22 +82,7 @@ body:has(#screen:not(.hidden)) main{width:100%;max-width:none!important;margin:0
 <script>
 (()=>{'use strict';
 const URL='https://qhvjirspzbuqwkeiijzg.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFodmppcnNwemJ1cXdrZWlpanpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjYxMjUsImV4cCI6MjExMTQ0MjEyNX0.nWV8hg23eLuwzyp_1b9UKIfkM4NszAo05O3REhjPSKI',$=id=>document.getElementById(id);
-document.addEventListener('click',async function restoreHostClick(ev){
- const btn=ev.target&&ev.target.closest?ev.target.closest('#restoreHost'):null;
- if(!btn)return;
- ev.preventDefault();ev.stopImmediatePropagation();
- const roomCode=$('hostRestoreCode').value.trim(),hostToken=$('hostRestoreToken').value.trim();
- $('status').textContent='已触发恢复操作，正在验证房间凭证…';
- if(!/^\d{6}$/.test(roomCode)||!hostToken){$('status').textContent='请填写正确的6位房间号和主持人恢复凭证';return}
- if(btn.disabled)return;btn.disabled=true;
- try{
-  const d=await api('state',{mode:'host',roomCode,hostToken});
-  Object.assign(s,{mode:'host',code:roomCode,host:hostToken,screen:d.screenTopic||''});
-  persist();show('host');$('roomCodeDisplay').textContent=roomCode;sceneButtons();hostHydrated=false;poll();
-  $('status').textContent='已恢复原主持控制台：房间 '+roomCode;
- }catch(e){$('status').textContent='恢复失败：'+e.message}
- finally{btn.disabled=false}
-},true);
+
 
 let s={mode:'',code:'',host:'',screen:'',player:'',me:null},timer=null,busy=false,joinBusy=false,hostPlayerCount=0,hostHydrated=false;
 let manualRoleDraft={};
