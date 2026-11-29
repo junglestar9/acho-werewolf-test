@@ -27,9 +27,9 @@ require('const topic=String(b.screenTopic||"")' in screen and
 pub_match = re.search(r'const pub=\(p:any\)=>\(\{([^}]*)\}\)', state)
 require(pub_match is not None, "public player serializer exists")
 pub_fields = pub_match.group(1)
-require(not re.search(r"\\brole\\s*:", pub_fields) and
-        not re.search(r"\\broleName\\s*:", pub_fields) and
-        not re.search(r"\\bprivate_state\\s*:", pub_fields),
+require(not re.search(r"\brole\s*:", pub_fields) and
+        not re.search(r"\broleName\s*:", pub_fields) and
+        not re.search(r"\bprivate_state\s*:", pub_fields),
         "normal public player payload excludes role and private-state fields")
 
 # Role-bearing fields may only be added inside the ended-game victory branch.
