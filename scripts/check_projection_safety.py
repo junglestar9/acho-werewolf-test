@@ -98,8 +98,8 @@ require("#screen.preset-three:not(.hidden)" in page and
 require("@media(max-height:420px) and (orientation:landscape)" in page and
         "#screen.preset-three #screenPlayers.roster-compact .screen-player" in page,
         "third preset includes short-landscape and compact mobile casting rules")
-require("count<=6?39:count<=12?45:49" in page and
-        "count<=6?39:count<=12?46:49" in page,
+require("count<=6?39:count<=12?45:47" in page and
+        "count<=6?39:count<=12?43:44" in page,
         "third preset increases seat ellipse spacing for larger player counts")
 
 
