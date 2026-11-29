@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Guard projection-state privacy and host-controlled presentation invariants."""
+from pathlib import Path
+import re
+
+state = Path("supabase/functions/acho-werewolf-state/index.ts").read_text(encoding="utf-8")
+host = Path("supabase/functions/acho-werewolf-host/index.ts").read_text(encoding="utf-8")
+page = Path("crossborder-v1/index.html").read_text(encoding="utf-8")
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit("FAIL: " + message)
+    print("PASS: " + message)
+
+# Isolate the public projection response branch, not the host/player responses.
+start = state.find('if(mode==="screen"){')
+end = state.find('\n  if(mode==="host"){', start)
+require(start >= 0 and end > start, "screen response branch exists")
+screen = state[start:end]
+
+require('const topic=String(b.screenTopic||"")' in screen and
+        'eq(topic,r.screen_topic)' in screen and
+        'invalid_screen_token' in screen,
+        "projection requests require the room screen token")
+
+# The public player serializer must not include role or private state.
+pub_match = re.search(r'const pub=\(p:any\)=>\(\{([^}]*)\}\)', state)
+require(pub_match is not None, "public player serializer exists")
+pub_fields = pub_match.group(1)
+require("role" not in pub_fields and "private_state" not in pub_fields,
+        "normal public player payload excludes role and private state")
+
+# Role-bearing fields may only be added inside the ended-game victory branch.
+role_write = screen.find('state.players=(ps||[]).map((p:any)=>({...pub(p),role:p.role,roleName:NAMES[p.role]}))')
+victory_guard = screen.find('if(scene==="victory"&&r.status==="ended")')
+require(victory_guard >= 0 and role_write > victory_guard,
+        "role details are added only after game-ended victory guard")
+require('scene==="victory"?"id,seat,display_name,is_alive,is_online,role,private_state"' in screen,
+        "role/private columns are selected only for victory scene")
+
+require('r.engine_state?.rules?.revealVotes===true' in screen and
+        '!["voting","runoff"].includes(r.phase)' in screen and
+        '(scene==="results"||dayVoteResolved)' in screen,
+        "vote details require revealVotes and cannot appear during active voting")
+require('dayFlow:r.engine_state?.dayFlow?' in screen,
+        "projection receives only the explicitly mapped public day-flow fields")
+
+# Host presentation API must validate scenes and prevent premature victory screens.
+require('action==="set_screen_presentation"' in host,
+        "host presentation action exists")
+require('if(!SCENES.includes(scene))return out({error:"invalid_screen_scene"},400)' in host,
+        "host presentation action validates scene names")
+require('if(scene==="victory"&&status!=="ended")return out({error:"game_not_ended"},409)' in host,
+        "host cannot manually force victory before game ends")
+require('if(mode==="auto"){hs.manualScreenScene=null;}' in host,
+        "returning to automatic mode clears manual scene override")
+
+# Front-end control should send changes to the server and use nonce for replay.
+require("host('set_screen_presentation',{mode:'auto'})" in page and
+        "host('set_screen_presentation',{mode:'manual'" in page,
+        "host UI sends automatic/manual mode changes to server")
+require("p.screenAnimationNonce||0" in page,
+        "projection animation key includes server replay nonce")
+
+print("All projection security and control checks passed.")
