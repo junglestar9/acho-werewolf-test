@@ -78,4 +78,16 @@ require("sceneId==='night'?'stage-night'" in page and
         "['voting','runoff','results'].includes(sceneId)?'stage-vote'" in page,
         "projection stage lighting follows canonical game scene identifiers")
 
+
+require("playersLayer.classList.toggle('roster-compact',rosterCount>=15)" in page and
+        "playersLayer.classList.toggle('roster-medium',rosterCount>=9&&rosterCount<15)" in page and
+        "playersLayer.classList.toggle('roster-open',rosterCount<9)" in page,
+        "projection roster selects open, medium and compact layouts from live player count")
+require("#screen.preset-three #screenPlayers.roster-compact .screen-player" in page and
+        "#screen.preset-three #screenPlayers.roster-medium .screen-player" in page,
+        "third preset provides separate compact and medium seat sizing")
+require("count<=6?39:count<=12?43:47" in page and
+        "count<=6?39:count<=12?44:48" in page,
+        "player seat ellipse expands for larger rosters")
+
 print("All projection security and control checks passed.")
