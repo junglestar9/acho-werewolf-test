@@ -81,6 +81,25 @@ body:has(#screen:not(.hidden)) main{width:100%;max-width:none!important;margin:0
 #screen .screen-table-stage{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
 /* Remove inherited panel fill and old radial fills from projection canvas */
 #screen:not(.hidden){background:linear-gradient(90deg,rgba(4,10,27,.84),rgba(5,12,30,.25) 24%,rgba(5,12,30,.18) 76%,rgba(4,10,27,.84)),linear-gradient(rgba(5,12,30,.2),rgba(5,12,30,.35)),url("./%E7%8B%BC%E4%BA%BA%E4%B9%8B%E5%A4%9C%EF%BC%9A%E6%9C%88%E4%B8%8B%E5%93%A5%E7%89%B9%E6%9D%91%E5%BA%84.png") center/cover no-repeat!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+/* Fit the complete broadcast composition inside the viewport */
+body:has(#screen:not(.hidden)){padding:0!important;overflow:hidden!important}
+body:has(#screen:not(.hidden)) main{width:100vw!important;max-width:none!important;margin:0!important}
+#screen:not(.hidden){width:100%!important;max-width:none!important;min-width:0!important;min-height:100vh!important;height:100vh!important;overflow:hidden!important;padding:clamp(10px,1.5vw,22px)!important}
+#screen .screen-layout{width:100%!important;min-width:0!important;grid-template-columns:minmax(118px,14%) minmax(0,1fr) minmax(118px,14%)!important;gap:clamp(6px,.8vw,12px)!important}
+#screen .screen-table-stage{width:100%!important;min-width:0!important;height:min(62vh,620px)!important;min-height:300px!important;max-height:620px!important;aspect-ratio:auto!important}
+#screen .screen-table-ring{width:70%!important;height:70%!important}
+#screen #screenPlayers{min-width:0!important}
+#screen .screen-player{width:clamp(68px,7.4vw,108px)!important;min-height:clamp(78px,8.5vw,118px)!important}
+#screen .screen-avatar{width:clamp(32px,3.4vw,48px)!important;height:clamp(32px,3.4vw,48px)!important}
+#screen .screen-side{min-width:0!important;max-width:100%!important;overflow:hidden!important;padding:clamp(8px,.9vw,13px)!important}
+#screen .screen-side h3{font-size:clamp(12px,1.25vw,18px)!important}
+#screen .screen-stat,#screen .screen-flow-step{font-size:clamp(9px,.85vw,12px)!important;white-space:normal!important;overflow-wrap:anywhere}
+@media(max-width:760px){
+ #screen .screen-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto 1fr!important}
+ #screen .screen-left,#screen .screen-right{display:none!important}
+ #screen .screen-table-stage{height:68vh!important;min-height:280px!important}
+ #screen .screen-player{width:clamp(60px,14vw,86px)!important;min-height:72px!important}
+}
 /* Acho round-table broadcast layout */
 #screen:not(.hidden){display:flex!important;flex-direction:column;justify-content:space-between;gap:clamp(10px,1.5vh,22px);min-height:100vh!important;height:100vh;padding:clamp(18px,2.2vw,36px)!important;background-image:linear-gradient(90deg,rgba(4,10,27,.84),rgba(5,12,30,.25) 24%,rgba(5,12,30,.18) 76%,rgba(4,10,27,.84)),linear-gradient(rgba(5,12,30,.2),rgba(5,12,30,.35)),url("./%E7%8B%BC%E4%BA%BA%E4%B9%8B%E5%A4%9C%EF%BC%9A%E6%9C%88%E4%B8%8B%E5%93%A5%E7%89%B9%E6%9D%91%E5%BA%84.png")!important;background-size:cover!important;background-position:center!important;}
 #screen:not(.hidden)::before{inset:12px;border-radius:18px}
