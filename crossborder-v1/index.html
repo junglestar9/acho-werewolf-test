@@ -386,6 +386,61 @@ body:has(#screen.preset-three:not(.hidden)) main{width:100vw!important;max-width
  #screen.preset-three .screen-player{position:relative!important;inset:auto!important;transform:none!important;min-height:76px!important}
  #screen.preset-three .screen-footer{position:relative!important;z-index:5!important;flex:0 0 auto!important;width:100%!important;margin:0!important}
 }
+
+/* PRESET 3 MOBILE HARD LAYOUT: explicit header / scroll area / footer bands */
+@media(max-width:620px){
+ body:has(#screen.preset-three:not(.hidden)){height:100dvh!important;min-height:0!important;overflow:hidden!important}
+ #screen.preset-three:not(.hidden){
+  display:block!important;position:relative!important;
+  height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+  padding:0!important;margin:0!important;overflow:hidden!important;
+ }
+ #screen.preset-three:not(.hidden)>.screen-header{
+  display:flex!important;position:absolute!important;left:14px!important;right:14px!important;top:12px!important;
+  width:auto!important;height:58px!important;min-height:58px!important;
+  margin:0!important;padding:4px 8px 8px!important;z-index:20!important;
+  box-sizing:border-box!important;background:rgba(255,250,240,.98)!important;
+  border-bottom:1px solid rgba(164,125,65,.6)!important;
+ }
+ #screen.preset-three:not(.hidden)>.screen-header .screen-brand strong{font-size:clamp(20px,5.8vw,29px)!important}
+ #screen.preset-three:not(.hidden)>.screen-header .screen-round{
+  position:static!important;display:block!important;max-width:42%!important;
+  white-space:normal!important;text-align:center!important;font-size:11px!important;padding:5px 7px!important;
+ }
+ #screen.preset-three:not(.hidden)>.screen-layout{
+  display:block!important;position:absolute!important;left:14px!important;right:14px!important;
+  top:82px!important;bottom:68px!important;width:auto!important;height:auto!important;
+  min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-table-stage{
+  display:block!important;position:relative!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-center-panel{
+  display:block!important;position:relative!important;left:auto!important;top:auto!important;
+  transform:none!important;width:100%!important;margin:0 auto 8px!important;padding:4px 2px 8px!important;
+ }
+ #screen.preset-three:not(.hidden) #sceneTitle{font-size:clamp(23px,6.5vw,34px)!important;margin:0 0 5px!important}
+ #screen.preset-three:not(.hidden) #sceneMessage{font-size:14px!important;padding:7px!important;max-height:16vh!important;overflow:auto!important}
+ #screen.preset-three:not(.hidden) #screenPlayers{
+  display:grid!important;position:relative!important;inset:auto!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-width:none!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;
+  gap:7px!important;margin:0!important;padding:6px 2px 14px!important;box-sizing:border-box!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-player{
+  position:relative!important;left:auto!important;top:auto!important;transform:none!important;
+  width:auto!important;min-height:76px!important;margin:0!important;
+ }
+ #screen.preset-three:not(.hidden)>.screen-footer{
+  display:flex!important;position:absolute!important;left:14px!important;right:14px!important;
+  bottom:10px!important;width:auto!important;min-height:48px!important;height:auto!important;
+  margin:0!important;z-index:20!important;
+ }
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
