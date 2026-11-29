@@ -91,6 +91,23 @@ function clearPendingJoin(){try{sessionStorage.removeItem('acho_ww_pending_join_
 function restore(){try{let x=JSON.parse(sessionStorage.getItem('acho_ww_session_v1')||'null');if(!x||!x.mode||!x.code){const savedHost=JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||'null'),savedPlayer=JSON.parse(localStorage.getItem('acho_ww_player_session_v1')||'null');if(savedHost&&savedHost.mode==='host'&&savedHost.code&&savedHost.host)x=savedHost;else if(savedPlayer&&savedPlayer.mode==='player'&&savedPlayer.code&&savedPlayer.player)x=savedPlayer}if(x&&x.mode&&x.code){s={...s,...x};if(s.mode==='host'||s.mode==='player')try{sessionStorage.setItem('acho_ww_session_v1',JSON.stringify(s))}catch(e){}return true}}catch(e){}return false}
 function clearSession(){try{sessionStorage.removeItem('acho_ww_session_v1');if(s.mode==='host')localStorage.removeItem('acho_ww_host_session_v1');if(s.mode==='player')localStorage.removeItem('acho_ww_player_session_v1')}catch(e){}if(timer)clearInterval(timer);timer=null;s={mode:'',code:'',host:'',screen:'',player:'',me:null};hostHydrated=false;show('home');say('已退出本次房间，本页凭证已清除')}
 const say=t=>$('status').textContent=t,show=id=>{['home','host','player','screen'].forEach(x=>$(x).classList.toggle('hidden',x!==id))};
+document.addEventListener('click',async ev=>{
+ const target=ev.target&&ev.target.closest?ev.target.closest('#restoreHost'):null;
+ if(!target)return;
+ ev.preventDefault();ev.stopPropagation();
+ const btn=target,roomCode=$('hostRestoreCode').value.trim(),hostToken=$('hostRestoreToken').value.trim();
+ say('已触发恢复操作，正在验证房间凭证…');
+ if(!/^\\d{6}$/.test(roomCode)||!hostToken){say('请填写正确的6位房间号和主持人恢复凭证');return}
+ if(btn.disabled)return;
+ btn.disabled=true;
+ try{
+  const d=await api('state',{mode:'host',roomCode,hostToken});
+  Object.assign(s,{mode:'host',code:roomCode,host:hostToken,screen:d.screenTopic||''});
+  persist();show('host');$('roomCodeDisplay').textContent=roomCode;sceneButtons();hostHydrated=false;poll();
+  say('已恢复原主持控制台：房间 '+roomCode);
+ }catch(e){say('恢复失败：'+e.message)}
+ finally{btn.disabled=false}
+},true);
 document.addEventListener('change',e=>{const el=e.target;if(el&&el.matches('[data-manual-role]'))manualRoleDraft[String(el.dataset.manualRole)]=el.value});
 document.querySelectorAll('[data-host-page]').forEach(btn=>btn.addEventListener('click',()=>{const page=btn.dataset.hostPage;$('hostPageMain').classList.toggle('hidden',page!=='main');$('hostPageMainTail').classList.toggle('hidden',page!=='main');$('hostPageFlow').classList.toggle('hidden',page!=='flow');document.querySelectorAll('[data-host-page]').forEach(x=>x.classList.toggle('active',x===btn));}));
 async function api(fn,b){let r;try{r=await fetch(URL+'/functions/v1/acho-werewolf-'+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify(b),cache:'no-store'})}catch(e){throw Error('连接失败：'+e.message+'。请检查当前网络/DNS。')}let d=await r.json();if(!r.ok||d.error){const e=Error((d.error||('HTTP '+r.status))+(d.detail?'：'+d.detail:''));e.diagnostic=d.diagnostic||null;throw e}return d}
@@ -190,7 +207,7 @@ if(p.phase==='hunter'&&d.canHunterShot){document.querySelectorAll('[data-hunter-
 }
 $('playerAvatarFile').onchange=async ev=>{const file=ev.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){say('请选择图片文件');return}try{const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(Error('图片读取失败'));reader.readAsDataURL(file)});const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('图片无法解码，请更换图片'));img.src=source});const size=256,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d');if(!ctx)throw Error('浏览器不支持图片处理');const scale=Math.max(size/img.width,size/img.height),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);const avatar=canvas.toDataURL('image/jpeg',.78);if(avatar.length>140000)throw Error('图片压缩后仍过大，请换一张图片');await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar});$('playerAvatarPreview').src=avatar;$('playerAvatarPreview').style.display='block';say('头像已更新，投屏和玩家列表将同步显示');refresh()}catch(e){say('头像更新失败：'+e.message)}finally{ev.target.value=''}};
 function sceneButtons(){let names={lobby:'大厅',night:'天黑',day:'天亮',speech:'发言',voting:'投票',results:'结果',elimination:'出局',victory:'胜利',blank:'空白',announcement:'公告'};$('scenes').innerHTML=Object.entries(names).map(([k,v])=>'<button data-scene="'+k+'">'+v+'</button>').join('');document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>host('set_screen_scene',{scene:b.dataset.scene}).then(refresh).catch(e=>say(e.message)))}
-$('restoreHost').onclick=async()=>{say('已触发恢复操作，正在验证房间凭证…');const roomCode=$('hostRestoreCode').value.trim(),hostToken=$('hostRestoreToken').value.trim();if(!/^\d{6}$/.test(roomCode)||!hostToken){say('请填写正确的6位房间号和主持人恢复凭证');return}const btn=$('restoreHost');btn.disabled=true;try{const d=await api('state',{mode:'host',roomCode,hostToken});Object.assign(s,{mode:'host',code:roomCode,host:hostToken,screen:d.screenTopic||''});persist();show('host');$('roomCodeDisplay').textContent=roomCode;sceneButtons();hostHydrated=false;poll();say('已恢复原主持控制台：房间 '+roomCode)}catch(e){say('恢复失败：'+e.message)}finally{btn.disabled=false}};
+// Restore handler is delegated near startup so it remains active even if later UI setup fails.
 $('copyRoomCode').onclick=async()=>{const code=String(s.code||$('roomCodeDisplay').textContent||'').trim();if(!code||code==='------'){say('当前没有可复制的房间号码');return}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(code);else{const t=document.createElement('textarea');t.value=code;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('浏览器不允许复制')}say('房间号码 '+code+' 已复制')}catch(e){say('复制失败，请手动选择房间号码复制')}};
 $('hostExit').onclick=()=>{if(confirm('确定退出当前主持房间？本机记住的主持凭证也会清除。'))clearSession()};$('playerExit').onclick=()=>{if(confirm('确定退出当前玩家房间？'))clearSession()};
 $('closeRecoveryModal').onclick=()=>{$('recoveryModal').classList.add('hidden')};
