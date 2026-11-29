@@ -249,7 +249,6 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
    var session={mode:'host',code:code,host:token,screen:data.screenTopic||''};
    sessionStorage.setItem('acho_ww_session_v1',JSON.stringify(session));
    localStorage.setItem('acho_ww_host_session_v1',JSON.stringify(session));
-   status.textContent='凭证验证成功，正在打开主持控制台…';
    window.dispatchEvent(new CustomEvent('acho-host-restored',{detail:session}));
    var home=document.getElementById('home'),hostPanel=document.getElementById('host'),credentialButton=document.getElementById('openCredentialManager'),roomDisplay=document.getElementById('roomCodeDisplay'),hostInfo=document.getElementById('hostInfo');
    if(home)home.classList.add('hidden');if(hostPanel)hostPanel.classList.remove('hidden');if(credentialButton)credentialButton.classList.add('hidden');if(roomDisplay)roomDisplay.textContent=code;if(hostInfo)hostInfo.textContent='房间 '+code+' · 正在恢复连接';
