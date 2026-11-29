@@ -534,6 +534,45 @@ body:has(#screen:not(.hidden)) main{height:100vh!important;min-height:100vh!impo
  #screen.preset-two .screen-footer span{font-size:clamp(6px,1.2vw,9px)!important}
 }
 
+
+/* Final viewport fit: preset two is always a centered 16:9 canvas, not a cropped full-screen panel */
+body:has(#screen.preset-two:not(.hidden)){padding:0!important;overflow:hidden!important;background:#030817!important}
+body:has(#screen.preset-two:not(.hidden)) main{
+ width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;
+ display:grid!important;place-items:center!important;overflow:hidden!important
+}
+#screen.preset-two:not(.hidden){
+ position:relative!important;inset:auto!important;
+ width:min(100vw,177.7778vh)!important;height:min(56.25vw,100vh)!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ aspect-ratio:16/9!important;margin:0!important;overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;justify-content:space-between!important;
+ padding:1.2%!important;gap:.8%!important;box-sizing:border-box!important
+}
+#screen.preset-two .screen-header{flex:0 0 8%!important;min-height:0!important}
+#screen.preset-two .screen-layout{
+ flex:1 1 0!important;min-height:0!important;height:auto!important;
+ grid-template-columns:14% minmax(0,1fr) 14%!important;
+ grid-template-rows:minmax(0,1fr)!important;gap:1%!important;padding-top:0!important;
+ align-items:center!important
+}
+#screen.preset-two .screen-left,#screen.preset-two .screen-right{display:block!important;align-self:center!important}
+#screen.preset-two .screen-table-stage{
+ grid-column:2!important;grid-row:1!important;
+ width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:auto!important;align-self:stretch!important
+}
+#screen.preset-two .screen-footer{flex:0 0 9%!important;min-height:0!important;max-height:none!important}
+#screen.preset-two .screen-table-ring{width:72%!important;height:62%!important}
+#screen.preset-two .screen-center-panel{width:43%!important;min-height:30%!important}
+@media(max-width:760px){
+ #screen.preset-two .screen-header{flex-basis:8%!important}
+ #screen.preset-two .screen-layout{grid-template-columns:14% minmax(0,1fr) 14%!important;grid-template-rows:minmax(0,1fr)!important}
+ #screen.preset-two .screen-left,#screen.preset-two .screen-right{display:block!important}
+ #screen.preset-two .screen-table-stage{grid-column:2!important;grid-row:1!important;height:100%!important}
+ #screen.preset-two .screen-footer{flex-basis:9%!important}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
