@@ -1864,6 +1864,48 @@ body:has(#screen.preset-three:not(.hidden)) main{
  }
 }
 
+
+/* Royal ballroom V32: ornate horizontal ribbon plaque, fully visible and centered */
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+ padding-top:36px!important;overflow:visible!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+ position:absolute!important;top:2px!important;left:50%!important;right:auto!important;bottom:auto!important;
+ transform:translateX(-50%)!important;z-index:4!important;
+ display:grid!important;place-items:center!important;box-sizing:border-box!important;
+ width:42px!important;height:27px!important;min-width:42px!important;flex:none!important;
+ margin:0!important;padding:0 0 1px!important;
+ clip-path:none!important;outline:none!important;
+ border:1px solid #f6e4bf!important;border-radius:4px 4px 6px 6px!important;
+ background:linear-gradient(180deg,#e4c68e 0%,#c59a57 48%,#a77735 100%)!important;
+ color:#fffdf4!important;font-family:Georgia,"Microsoft YaHei",serif!important;
+ font-size:13px!important;font-weight:800!important;line-height:1!important;
+ text-shadow:0 1px 2px rgba(89,57,20,.45)!important;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.6),inset 0 -2px 2px rgba(104,65,22,.2),0 2px 5px rgba(92,61,25,.28)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:before,
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:after{
+ content:"";position:absolute;top:7px;width:12px;height:12px;z-index:-1;
+ background:linear-gradient(180deg,#d9b879,#a97b3e);
+ border:1px solid #f0d8a9;box-shadow:0 1px 2px rgba(92,61,25,.18);
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:before{
+ left:-7px;clip-path:polygon(0 0,100% 0,72% 50%,100% 100%,0 100%,24% 50%);
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:after{
+ right:-7px;clip-path:polygon(0 0,100% 0,76% 50%,100% 100%,0 100%,28% 50%);
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{padding-top:31px!important}
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+  top:2px!important;width:38px!important;height:24px!important;min-width:38px!important;font-size:12px!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:before,
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:after{
+  top:6px!important;width:10px!important;height:10px!important;
+ }
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
