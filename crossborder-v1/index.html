@@ -781,6 +781,67 @@ body:has(#screen.preset-three:not(.hidden)) #status{display:none!important}
  #screen.preset-three:not(.hidden) .screen-alive{font-size:8px!important}
 }
 
+
+/* Royal ballroom V6: seat rail spans the full bottom edge, not only the narrow center column */
+#screen.preset-three:not(.hidden)>.screen-layout{
+ position:relative!important;display:grid!important;
+ grid-template-columns:minmax(78px,12.5%) minmax(0,1fr) minmax(78px,12.5%)!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ position:static!important;grid-column:2!important;grid-row:1!important;
+ width:100%!important;height:100%!important;min-width:0!important;
+ padding-bottom:0!important;overflow:visible!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers{
+ position:absolute!important;left:0!important;right:0!important;bottom:0!important;
+ width:100%!important;height:27%!important;max-width:none!important;
+ grid-row:auto!important;grid-column:auto!important;
+ display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ align-content:stretch!important;align-items:stretch!important;justify-items:stretch!important;
+ gap:clamp(4px,.65vw,10px)!important;
+ margin:0!important;padding:5px clamp(8px,1.3vw,20px) 4px!important;
+ box-sizing:border-box!important;z-index:8!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-player{
+ width:auto!important;min-width:0!important;height:100%!important;min-height:0!important;
+ padding:clamp(5px,.65vw,10px) 3px!important;
+ display:flex!important;flex-direction:column!important;justify-content:space-around!important;
+}
+#screen.preset-three:not(.hidden) .screen-seat{
+ position:static!important;margin:0 auto!important;padding:3px 2px!important;
+ font-size:clamp(9px,1vw,15px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-name{
+ margin:0!important;padding:0 1px!important;
+ font-size:clamp(10px,1.2vw,18px)!important;line-height:1.15!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#screen.preset-three:not(.hidden) .screen-alive{
+ font-size:clamp(8px,.9vw,14px)!important;line-height:1.1!important;white-space:nowrap!important;
+}
+#screen.preset-three:not(.hidden) .screen-side{
+ height:72%!important;align-self:start!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage::before{bottom:31%!important}
+#screen.preset-three:not(.hidden) .screen-table-stage::after{top:18%!important}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden)>.screen-layout{
+  grid-template-columns:minmax(78px,12.5%) minmax(0,1fr) minmax(78px,12.5%)!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers{
+  height:29%!important;gap:2px!important;padding:4px 4px 3px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-player{padding:4px 1px!important}
+ #screen.preset-three:not(.hidden) .screen-name{
+  font-size:clamp(8px,1.45vw,11px)!important;letter-spacing:-.03em!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-alive{font-size:7px!important}
+ #screen.preset-three:not(.hidden) .screen-side{height:68%!important}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
