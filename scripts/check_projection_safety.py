@@ -67,7 +67,7 @@ require("p.screenAnimationNonce||0" in page,
 
 require('if(![1,2,3,4].includes(preset))return out({error:"invalid_screen_preset"},400)' in host,
         "host preset API accepts presets one through four")
-require('screenPreset:[1,2,3,4].includes(Number(r.host_state?.screenPreset))?Number(r.host_state.screenPreset):1' in screen,
+require('screenPreset:[1,2,3,4].includes(Number(hs.screenPreset))?Number(hs.screenPreset):1' in screen,
         "screen response forwards all four supported presets")
 require('data-screen-preset="3"' in page and
         'preset-three' in page and
