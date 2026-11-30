@@ -1748,6 +1748,29 @@ body:has(#screen.preset-three:not(.hidden)) main{
   content:"🌹"!important;right:4%!important;
 }
 
+
+/* FINAL ROYAL BALL SEAT RULES — fixed viewport anchor and centered 1/2-row roster */
+#screen.preset-three:not(.hidden) #screenPlayers{
+  position:fixed!important;z-index:6!important;
+  left:50%!important;top:25vh!important;
+  transform:translateX(-50%)!important;
+  display:grid!important;
+  grid-template-columns:repeat(10,clamp(58px,7vw,96px))!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  justify-content:center!important;align-content:start!important;
+  align-items:stretch!important;justify-items:stretch!important;
+  gap:clamp(5px,.65vw,10px)!important;
+  width:min(100vw,177.7778vh)!important;
+  height:clamp(100px,16vh,150px)!important;
+  margin:0!important;padding:0!important;box-sizing:border-box!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(>.screen-player:nth-child(11)){
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+  height:clamp(190px,27vh,250px)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player.royal-player-card{
+  grid-column:var(--seat-column)!important;
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
