@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#32121e"/><stop offset=".28" stop-color="#642334"/><stop offset=".62" stop-color="#3d1727"/><stop offset="1" stop-color="#1d101c"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0bd"/><stop offset=".18" stop-color="#d9b36b"/><stop offset=".42" stop-color="#8f5a28"/><stop offset=".62" stop-color="#f1d28a"/><stop offset="1" stop-color="#8a5526"/></linearGradient>
+ <linearGradient id="velvet" x2="0" y2="1"><stop stop-color="#8b3148"/><stop offset=".5" stop-color="#4b1428"/><stop offset="1" stop-color="#260d1b"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fff2c7" stop-opacity=".85"/><stop offset=".4" stop-color="#e5b95e" stop-opacity=".25"/><stop offset="1" stop-color="#e5b95e" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="22"/></filter>
+ <filter id="shine"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="damask" width="150" height="190" patternUnits="userSpaceOnUse">
+  <path d="M75 12C42 42 38 70 75 92C112 70 108 42 75 12ZM75 92C38 112 36 150 75 176C114 150 112 112 75 92Z" fill="none" stroke="#d9b36b" stroke-opacity=".18" stroke-width="2"/>
+  <path d="M75 28Q94 54 75 77Q56 54 75 28M75 111Q98 137 75 160Q52 137 75 111" fill="none" stroke="#f0d18a" stroke-opacity=".13" stroke-width="2"/>
+  <circle cx="75" cy="94" r="5" fill="#e5c27b" fill-opacity=".18"/>
+ </pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#wall)"/>
+<rect width="1600" height="690" fill="url(#damask)" opacity=".85"/>
+<ellipse cx="800" cy="160" rx="600" ry="260" fill="url(#glow)" filter="url(#soft)"/>
+<!-- carved wall panels -->
+<g fill="none" stroke="url(#gold)">
+ <path d="M36 0V680M1564 0V680" stroke-width="20"/>
+ <path d="M54 0V675M1546 0V675" stroke-width="4"/>
+ <path d="M80 55Q80 18 120 18H420Q460 18 460 58V635Q460 675 420 675H120Q80 675 80 635Z" stroke-width="8"/>
+ <path d="M1140 58Q1140 18 1180 18H1480Q1520 18 1520 55V635Q1520 675 1480 675H1180Q1140 675 1140 635Z" stroke-width="8"/>
+ <path d="M100 82Q100 42 140 42H400Q440 42 440 82V610Q440 650 400 650H140Q100 650 100 610Z M1160 82Q1160 42 1200 42H1460Q1500 42 1500 82V610Q1500 650 1460 650H1200Q1160 650 1160 610Z" stroke-width="2" opacity=".75"/>
+ <path d="M520 28Q520 0 550 0H1050Q1080 0 1080 28V655H520Z" stroke-width="10"/>
+ <path d="M548 50Q548 22 578 22H1022Q1052 22 1052 50V630H548Z" stroke-width="3"/>
+</g>
+<!-- central royal crest -->
+<g transform="translate(800 180)" filter="url(#shine)">
+ <circle r="104" fill="#391522" stroke="url(#gold)" stroke-width="9"/>
+ <circle r="87" fill="none" stroke="#e6c77e" stroke-width="2"/>
+ <path d="M0-68L18-28 60-20 30 10 38 54 0 34-38 54-30 10-60-20-18-28Z" fill="url(#gold)" opacity=".9"/>
+ <path d="M-112-12Q-150-62-112-100Q-75-72-72-28M112-12Q150-62 112-100Q75-72 72-28M-90 58Q-130 80-116 120Q-75 110-55 80M90 58Q130 80 116 120Q75 110 55 80" fill="none" stroke="url(#gold)" stroke-width="7"/>
+ <path d="M-28-82Q0-118 28-82M-28 82Q0 118 28 82" fill="none" stroke="#f5dda0" stroke-width="4"/>
+</g>
+<!-- tall gilded pilasters -->
+<g fill="url(#gold)">
+ <path d="M474 0H510V680H474ZM1090 0H1126V680H1090Z"/>
+ <path d="M458 0H526V18H458ZM458 655H526V680H458ZM1074 0H1142V18H1074ZM1074 655H1142V680H1074Z"/>
+</g>
+<g fill="none" stroke="#f5d994" stroke-width="3" opacity=".8">
+ <path d="M492 24V650M1108 24V650"/>
+ <path d="M470 80Q492 48 514 80M470 600Q492 632 514 600M1086 80Q1108 48 1130 80M1086 600Q1108 632 1130 600"/>
+</g>
+<!-- velvet curtains -->
+<path d="M0 0H180Q100 130 160 260L115 650Q55 560 0 600Z M1600 0H1420Q1500 130 1440 260L1485 650Q1545 560 1600 600Z" fill="url(#velvet)" stroke="url(#gold)" stroke-width="9"/>
+<path d="M0 0Q120 170 55 590M1600 0Q1480 170 1545 590" fill="none" stroke="#d5a65d" stroke-width="7"/>
+<g fill="none" stroke="#e9c77c" stroke-width="4" opacity=".75">
+ <path d="M30 50Q110 130 70 250Q130 350 70 500M1570 50Q1490 130 1530 250Q1470 350 1530 500"/>
+</g>
+<!-- chandeliers -->
+<g stroke="url(#gold)" stroke-width="7" fill="none">
+ <path d="M800 0V72M770 72H830M782 72L760 128 800 152 840 128 818 72"/>
+ <path d="M270 0V95M245 95H295M252 95L235 140 270 160 305 140 288 95M1330 0V95M1305 95H1355M1312 95L1295 140 1330 160 1365 140 1348 95"/>
+</g>
+<g fill="#ffe6a0" filter="url(#shine)">
+ <circle cx="760" cy="130" r="11"/><circle cx="800" cy="153" r="13"/><circle cx="840" cy="130" r="11"/>
+ <circle cx="235" cy="142" r="9"/><circle cx="270" cy="161" r="10"/><circle cx="305" cy="142" r="9"/>
+ <circle cx="1295" cy="142" r="9"/><circle cx="1330" cy="161" r="10"/><circle cx="1365" cy="142" r="9"/>
+</g>
+<!-- wall sconces -->
+<g stroke="url(#gold)" stroke-width="6" fill="none"><path d="M210 430V350M180 375H240M190 355L210 330 230 355M1390 430V350M1360 375H1420M1370 355L1390 330 1410 355"/></g>
+<g fill="#ffdfa0" filter="url(#shine)"><path d="M210 340Q188 305 210 278Q232 305 210 340M180 365Q162 338 180 315Q198 338 180 365M240 365Q222 338 240 315Q258 338 240 365M1390 340Q1368 305 1390 278Q1412 305 1390 340M1360 365Q1342 338 1360 315Q1378 338 1360 365M1420 365Q1402 338 1420 315Q1438 338 1420 365"/></g>
+<!-- lower wainscoting and polished floor -->
+<path d="M0 680H1600V900H0Z" fill="#1d101a"/>
+<path d="M0 680H1600M0 704H1600" stroke="url(#gold)" stroke-width="10"/>
+<g fill="none" stroke="#c69a54" stroke-width="5" opacity=".58">
+ <path d="M0 740H1600M0 870H1600"/>
+ <path d="M70 710V890M1530 710V890M520 710V890M1080 710V890"/>
+ <path d="M80 730H500V875H80ZM1100 730H1520V875H1100Z"/>
+ <path d="M550 730H1050V875H550Z" stroke-width="3"/>
+</g>
+<path d="M0 900L800 720 1600 900" fill="#3b2028" opacity=".62"/>
+<path d="M0 900L800 720 1600 900" fill="none" stroke="#d4ad68" stroke-opacity=".42" stroke-width="5"/>
+<ellipse cx="800" cy="755" rx="510" ry="100" fill="url(#glow)" opacity=".22"/>
+<!-- corner flourishes -->
+<g fill="none" stroke="url(#gold)" stroke-width="5">
+ <path d="M20 180Q80 180 80 240Q80 300 20 300M1580 180Q1520 180 1520 240Q1520 300 1580 300"/>
+ <path d="M20 780Q90 780 90 850M1580 780Q1510 780 1510 850"/>
+ <path d="M20 20Q120 20 120 120M1580 20Q1480 20 1480 120"/>
+</g>
+</svg>
