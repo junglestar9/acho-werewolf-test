@@ -1646,6 +1646,37 @@ body.layout-edit-enabled #layoutEditorToolbar{display:flex}
  margin:0!important;
  z-index:5!important;
 }
+
+/* V54 — final stylesheet override for the royal player-card content */
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player{
+ position:relative!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player > .screen-seat{
+ position:absolute!important;
+ top:5%!important;left:50%!important;right:auto!important;bottom:auto!important;
+ transform:translateX(-50%)!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ order:0!important;flex:0 0 auto!important;
+ width:34%!important;height:13%!important;min-width:0!important;
+ margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+ color:#fffdf2!important;font-family:Georgia,"Times New Roman",serif!important;
+ font-size:clamp(9px,1.05vw,16px)!important;font-weight:900!important;
+ line-height:1!important;text-align:center!important;z-index:10!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player > .screen-name{
+ position:absolute!important;top:44%!important;left:10%!important;right:10%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;height:20%!important;margin:0!important;padding:0 2px!important;
+ text-align:center!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player > .screen-alive{
+ position:absolute!important;top:77%!important;left:50%!important;right:auto!important;
+ transform:translateX(-50%)!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ margin:0!important;z-index:10!important;
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
