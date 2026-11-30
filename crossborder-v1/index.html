@@ -1438,6 +1438,65 @@ body:has(#screen.preset-three:not(.hidden)) main{
  }
 }
 
+
+/* Royal ballroom V23: unify compact player-card hierarchy for 20-seat display */
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+ box-sizing:border-box!important;
+ min-width:0!important;min-height:0!important;height:100%!important;
+ padding:7px 3px 5px!important;
+ display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;
+ gap:4px!important;overflow:hidden!important;
+ border:1px solid rgba(171,132,71,.78)!important;
+ border-radius:6px!important;
+ background:linear-gradient(180deg,#fffdf7 0%,#f8eedb 100%)!important;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.8),0 2px 6px rgba(102,72,34,.12)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+ position:relative!important;inset:auto!important;
+ display:grid!important;place-items:center!important;
+ flex:0 0 34px!important;width:34px!important;height:34px!important;
+ min-width:34px!important;line-height:1!important;
+ margin:0!important;padding:0!important;
+ border:1px solid rgba(255,247,224,.95)!important;
+ border-radius:3px!important;
+ background:linear-gradient(145deg,#c6a36a,#a77d40)!important;
+ color:#fffaf0!important;font-size:13px!important;font-weight:800!important;
+ box-shadow:0 0 0 3px rgba(206,171,105,.16)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
+ flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+ margin:0!important;padding:0 2px!important;
+ color:#57412b!important;font-size:clamp(10px,.9vw,13px)!important;
+ font-weight:700!important;line-height:1.2!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{
+ flex:0 0 auto!important;display:block!important;
+ margin:0!important;padding:0!important;
+ font-size:clamp(10px,.82vw,12px)!important;
+ font-weight:800!important;line-height:1.2!important;
+ color:#42694b!important;letter-spacing:0!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player.is-dead .screen-alive{
+ color:#855d55!important;
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+  padding:4px 1px!important;gap:3px!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+  flex-basis:28px!important;width:28px!important;height:28px!important;min-width:28px!important;
+  font-size:11px!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
+  font-size:clamp(8px,1.25vw,11px)!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{
+  font-size:clamp(9px,1.3vw,11px)!important;
+ }
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
