@@ -1,0 +1,20 @@
+name: Static checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [screen-preset-two-layout]
+
+jobs:
+  inline-javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 scripts/check_inline_js.py
+          python3 scripts/check_projection_safety.py
