@@ -1130,6 +1130,10 @@ body:has(#screen.preset-three:not(.hidden)) main{
   grid-template-rows:repeat(2,minmax(0,1fr))!important;
   flex-basis:clamp(180px,25vw,360px)!important;
 }
+/* 14-player test: extend only the burgundy panel artwork vertically; keep card box and frame geometry unchanged */
+#screen.preset-three:not(.hidden) #screenPlayers.roster-medium:has(>.screen-player:nth-child(14):last-child) .screen-player.royal-player-card{
+ background-size:100% 110%!important;background-position:center center!important;
+}
 #screen.preset-three:not(.hidden) .screen-player.royal-player-card{
   position:relative!important;left:auto!important;top:auto!important;transform:none!important;
   display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:center!important;
