@@ -979,6 +979,62 @@ body:has(#screen.preset-three:not(.hidden)) #status{display:none!important}
  border-bottom:1px solid rgba(171,132,71,.25)!important;
 }
 
+
+/* Royal ballroom V10: ornate frames stay, but all panel information remains readable */
+#screen.preset-three:not(.hidden) .screen-side{
+ height:88%!important;max-height:88%!important;align-self:start!important;
+ padding:clamp(7px,.75vw,12px)!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-side h3{
+ margin:0 0 5px!important;padding:4px 2px 6px!important;
+ font-size:clamp(9px,.95vw,15px)!important;line-height:1.15!important;
+}
+#screen.preset-three:not(.hidden) .screen-left .screen-stat{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ min-height:0!important;padding:clamp(5px,.55vw,8px) 1px!important;
+ font-size:clamp(8px,.82vw,13px)!important;line-height:1.15!important;
+}
+#screen.preset-three:not(.hidden) .screen-left .screen-stat strong{
+ margin-left:3px!important;font-size:inherit!important;
+}
+#screen.preset-three:not(.hidden) .screen-right{
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+ gap:0!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+ margin:0 0 4px!important;padding:4px 2px!important;
+ font-size:clamp(9px,.9vw,14px)!important;line-height:1.15!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-title{
+ margin:3px 0 3px!important;padding:0 0 4px!important;
+ font-size:clamp(9px,.9vw,14px)!important;line-height:1.1!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-step{
+ flex:1 1 0!important;min-height:0!important;
+ display:flex!important;align-items:center!important;
+ padding:2px 1px!important;margin:0!important;
+ font-size:clamp(7px,.72vw,11px)!important;line-height:1.05!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden) .screen-side{
+  height:88%!important;max-height:88%!important;padding:6px 5px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-side h3{
+  font-size:8px!important;margin-bottom:4px!important;padding:4px 1px 5px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-left .screen-stat{
+  padding:5px 0!important;font-size:7px!important;line-height:1.1!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+  font-size:8px!important;padding:4px 1px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right .screen-flow-title{font-size:8px!important}
+ #screen.preset-three:not(.hidden) .screen-right .screen-flow-step{
+  font-size:6.5px!important;padding:2px 0!important;line-height:1!important;
+ }
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
