@@ -209,13 +209,1688 @@ body:has(#screen:not(.hidden)) main{height:100vh!important;min-height:100vh!impo
 #screen .screen-moon{font-size:clamp(28px,3.2vw,48px)!important}
 #screen #sceneTitle{font-size:clamp(22px,2.5vw,38px)!important}
 #screen #sceneMessage{font-size:clamp(14px,1.45vw,22px)!important;line-height:1.35!important}
-\n/* Second projection preset: gothic castle banquet hall */\n.preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.screen-preset-card{min-width:0;padding:16px;border:1px solid #c9a45d;border-radius:14px;background:linear-gradient(145deg,#1b2c4c,#0a1429);box-shadow:inset 0 0 24px #d9ae5b12}.screen-preset-card strong{color:#f4d58e;font-size:18px}.screen-preset-card p{color:#d8dff0;min-height:42px}.screen-preset-card button{width:100%}.preset-card-two{background:linear-gradient(145deg,#30213d,#0b1731);border-color:#e3b96c}.preset-card-two strong span{font-size:11px;color:#8ef0bc;margin-left:6px}#screen.preset-two{background-image:linear-gradient(90deg,rgba(4,8,22,.3),rgba(4,8,22,.08) 30%,rgba(4,8,22,.08) 70%,rgba(4,8,22,.32)),linear-gradient(rgba(5,10,24,.05),rgba(5,10,24,.12)),radial-gradient(ellipse at 50% 52%,rgba(38,34,73,.98),rgba(7,16,36,.98) 62%,#050b18 100%)!important;background-position:center!important;background-size:cover!important}#screen.preset-two .screen-side{border:2px solid #d7ad61;border-radius:20px;background:linear-gradient(155deg,rgba(8,17,39,.96),rgba(25,22,45,.94));box-shadow:0 0 22px #e9b75a33,inset 0 0 18px #e8b75a18}#screen.preset-two .screen-side h3{border-bottom:1px solid #d5a85b;color:#ffe1a0}#screen.preset-two .screen-table-ring{border:5px double #d6a34e;box-shadow:0 0 0 8px #d6a34e22,0 0 38px #f2bd5b66,inset 0 0 30px #d6a34e33;background:radial-gradient(ellipse,rgba(9,23,50,.8),rgba(7,15,32,.08))}#screen.preset-two .screen-player{border:3px double #d9a84e;border-radius:28px 28px 18px 18px;background:linear-gradient(145deg,rgba(50,28,49,.97),rgba(7,14,30,.98));box-shadow:0 0 0 4px #d5a64c30,0 10px 22px #000b,inset 0 0 18px #d9a84e30;padding:8px 5px;min-height:clamp(78px,9vw,120px)}#screen.preset-two .screen-player:before{content:"";position:absolute;inset:-5px;border:1px solid #f1d38a;border-radius:30px 30px 18px 18px;pointer-events:none}#screen.preset-two .screen-seat{position:static;order:-1;background:linear-gradient(#f6d98b,#a96b2b);color:#1b1420;border:1px solid #ffe7a8;border-radius:8px 8px 16px 16px;font-size:clamp(14px,1.4vw,20px);padding:3px 12px}#screen.preset-two .screen-name{font-family:Georgia,serif;color:#ffe8b3;font-size:clamp(12px,1.2vw,18px)}#screen.preset-two .screen-alive{color:#79e7b4}#screen.preset-two .screen-player.is-dead{filter:grayscale(1);opacity:.52}#screen.preset-two .screen-center-panel{width:48%;padding:20px;border:4px double #d7a74f;border-radius:48%;background:radial-gradient(ellipse,rgba(7,20,43,.94),rgba(8,15,32,.82));box-shadow:0 0 32px #e3b65c55}#screen.preset-two .screen-moon{font-size:clamp(34px,4vw,58px)}#screen.preset-two #sceneTitle{font-family:Georgia,serif;text-shadow:0 0 18px #f1c56c99}#screen.preset-two .screen-current-phase{border:3px double #d5a653;border-radius:16px;background:linear-gradient(145deg,#251b37,#101c37);box-shadow:0 0 18px #d5a65344}#screen.preset-two .screen-footer{border:3px double #d8aa58;border-radius:18px;background:linear-gradient(90deg,#09152d,#17264a,#09152d);box-shadow:0 0 22px #d7a64c44}\n</style><main>
+\n/* Second projection preset: gothic castle banquet hall */\n.preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.screen-preset-card{min-width:0;padding:16px;border:1px solid #c9a45d;border-radius:14px;background:linear-gradient(145deg,#1b2c4c,#0a1429);box-shadow:inset 0 0 24px #d9ae5b12}.screen-preset-card strong{color:#f4d58e;font-size:18px}.screen-preset-card p{color:#d8dff0;min-height:42px}.screen-preset-card button{width:100%}.preset-card-two{background:linear-gradient(145deg,#30213d,#0b1731);border-color:#e3b96c}.preset-card-two strong span{font-size:11px;color:#8ef0bc;margin-left:6px}#screen.preset-two{background-image:linear-gradient(90deg,rgba(4,8,22,.3),rgba(4,8,22,.08) 30%,rgba(4,8,22,.08) 70%,rgba(4,8,22,.32)),linear-gradient(rgba(5,10,24,.05),rgba(5,10,24,.12)),radial-gradient(ellipse at 50% 52%,rgba(38,34,73,.98),rgba(7,16,36,.98) 62%,#050b18 100%)!important;background-position:center!important;background-size:cover!important}#screen.preset-two .screen-side{border:2px solid #d7ad61;border-radius:20px;background:linear-gradient(155deg,rgba(8,17,39,.96),rgba(25,22,45,.94));box-shadow:0 0 22px #e9b75a33,inset 0 0 18px #e8b75a18}#screen.preset-two .screen-side h3{border-bottom:1px solid #d5a85b;color:#ffe1a0}#screen.preset-two .screen-table-ring{border:5px double #d6a34e;box-shadow:0 0 0 8px #d6a34e22,0 0 38px #f2bd5b66,inset 0 0 30px #d6a34e33;background:radial-gradient(ellipse,rgba(9,23,50,.8),rgba(7,15,32,.08))}#screen.preset-two .screen-player{border:3px double #d9a84e;border-radius:28px 28px 18px 18px;background:linear-gradient(145deg,rgba(50,28,49,.97),rgba(7,14,30,.98));box-shadow:0 0 0 4px #d5a64c30,0 10px 22px #000b,inset 0 0 18px #d9a84e30;padding:8px 5px;min-height:clamp(78px,9vw,120px)}#screen.preset-two .screen-player:before{content:"";position:absolute;inset:-5px;border:1px solid #f1d38a;border-radius:30px 30px 18px 18px;pointer-events:none}#screen.preset-two .screen-seat{position:static;order:-1;background:linear-gradient(#f6d98b,#a96b2b);color:#1b1420;border:1px solid #ffe7a8;border-radius:8px 8px 16px 16px;font-size:clamp(14px,1.4vw,20px);padding:3px 12px}#screen.preset-two .screen-name{font-family:Georgia,serif;color:#ffe8b3;font-size:clamp(12px,1.2vw,18px)}#screen.preset-two .screen-alive{color:#79e7b4}#screen.preset-two .screen-player.is-dead{filter:grayscale(1);opacity:.52}#screen.preset-two .screen-center-panel{width:48%;padding:20px;border:4px double #d7a74f;border-radius:48%;background:radial-gradient(ellipse,rgba(7,20,43,.94),rgba(8,15,32,.82));box-shadow:0 0 32px #e3b65c55}#screen.preset-two .screen-moon{font-size:clamp(34px,4vw,58px)}#screen.preset-two #sceneTitle{font-family:Georgia,serif;text-shadow:0 0 18px #f1c56c99}#screen.preset-two .screen-current-phase{border:3px double #d5a653;border-radius:16px;background:linear-gradient(145deg,#251b37,#101c37);box-shadow:0 0 18px #d5a65344}#screen.preset-two .screen-footer{border:3px double #d8aa58;border-radius:18px;background:linear-gradient(90deg,#09152d,#17264a,#09152d);box-shadow:0 0 22px #d7a64c44}\n
+/* PRESET 3 — ROYAL BALLROOM: distinct long-banquet composition */
+body:has(#screen.preset-three:not(.hidden)){background:#e8dfcf!important;color:#4b382b!important}
+body:has(#screen.preset-three:not(.hidden)){padding:0!important;overflow:hidden!important}
+body:has(#screen.preset-three:not(.hidden)) main{width:100vw!important;max-width:none!important;margin:0!important}
+#screen.preset-three:not(.hidden){
+ position:relative!important;isolation:isolate;display:flex!important;flex-direction:column!important;
+ justify-content:space-between!important;gap:clamp(8px,1.2vh,18px)!important;
+ width:100vw!important;height:100vh!important;min-height:100vh!important;overflow:hidden!important;
+ padding:clamp(16px,2.2vw,34px)!important;border:0!important;border-radius:0!important;
+ color:#4b382b!important;
+ background:
+  radial-gradient(ellipse at 50% 5%,rgba(255,255,255,.98),transparent 36%),
+  radial-gradient(ellipse at 50% 100%,rgba(180,139,79,.23),transparent 48%),
+  linear-gradient(115deg,#e9dfcc 0%,#fffaf0 23%,#f3e8d5 50%,#fffaf0 77%,#e4d6bf 100%)!important;
+}
+#screen.preset-three:not(.hidden)::before{
+ content:"";position:absolute;inset:12px;z-index:-1;pointer-events:none;
+ border:2px solid rgba(177,139,77,.72);
+ box-shadow:inset 0 0 0 7px rgba(255,255,255,.62),inset 0 0 90px rgba(173,130,67,.13);
+}
+#screen.preset-three:not(.hidden)::after{
+ content:"✧  ✦  ✧";position:absolute;top:1.2%;left:0;width:100%;text-align:center;
+ color:rgba(163,123,61,.7);font-size:clamp(12px,1.4vw,20px);letter-spacing:1.4em;pointer-events:none;
+}
+#screen.preset-three .screen-header{
+ position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;
+ min-height:clamp(44px,6vh,70px);padding:0 clamp(12px,2vw,30px);
+ border-bottom:1px solid rgba(164,125,65,.48);
+}
+#screen.preset-three .screen-brand{font-family:Georgia,"Times New Roman",serif;font-size:0;color:#76552d;text-shadow:none;letter-spacing:.08em}
+#screen.preset-three .screen-brand strong{font-size:clamp(23px,3vw,42px);font-weight:700;letter-spacing:.12em}
+#screen.preset-three .screen-round{
+ border:1px solid #b9975d;border-radius:3px;background:rgba(255,251,241,.82);
+ color:#77582f;font-family:Georgia,serif;font-size:clamp(12px,1.15vw,17px);
+ letter-spacing:.12em;padding:8px 18px;
+}
+#screen.preset-three .screen-layout{display:block!important;position:relative;z-index:1;flex:1;min-height:0;width:100%!important}
+#screen.preset-three .screen-side{display:none!important}
+#screen.preset-three .screen-table-stage{
+ display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;
+ width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:auto!important;position:relative;padding:clamp(8px,1.4vh,18px) clamp(4px,2vw,28px)!important;
+}
+#screen.preset-three .screen-table-ring{display:none!important}
+#screen.preset-three .screen-center-panel{
+ order:0;position:relative;z-index:2;width:min(100%,1100px);margin:0 auto clamp(12px,2vh,26px);
+ padding:clamp(8px,1.3vh,16px) 18px;text-align:center;
+}
+#screen.preset-three .screen-moon{display:none!important}
+#screen.preset-three #sceneTitle{
+ margin:0 auto 8px!important;color:#8a6738!important;
+ font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,4.4vw,62px)!important;
+ font-weight:700;letter-spacing:.14em;text-shadow:0 2px 0 #fff,0 5px 18px rgba(130,93,43,.18)!important;
+}
+#screen.preset-three #sceneMessage{
+ width:min(100%,980px);margin:0 auto!important;padding:clamp(10px,1.5vh,18px) 24px!important;
+ border:1px solid rgba(177,139,77,.78)!important;border-radius:3px!important;
+ background:linear-gradient(90deg,rgba(255,250,239,.65),rgba(255,255,255,.94),rgba(255,250,239,.65))!important;
+ box-shadow:0 5px 20px rgba(116,83,42,.09),inset 0 0 0 4px rgba(255,255,255,.65)!important;
+ color:#59432e!important;font-family:Georgia,serif;font-size:clamp(17px,2vw,28px)!important;
+ font-weight:600;line-height:1.4;
+}
+#screen.preset-three #screenPlayers{
+ position:relative!important;inset:auto!important;z-index:1;
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ align-content:center;gap:clamp(8px,1.25vw,18px)!important;
+ width:min(100%,1500px)!important;height:auto!important;max-width:1500px!important;
+ margin:0 auto!important;padding:clamp(12px,2vh,24px) clamp(8px,2vw,28px)!important;
+}
+#screen.preset-three #screenPlayers::before{
+ content:"";position:absolute;z-index:-1;left:3%;right:3%;top:50%;height:62%;
+ transform:translateY(-50%);border:3px double rgba(170,130,69,.72);border-radius:48%/18%;
+ background:linear-gradient(90deg,rgba(192,157,103,.18),rgba(255,250,239,.96) 18%,rgba(242,226,199,.98) 50%,rgba(255,250,239,.96) 82%,rgba(192,157,103,.18));
+ box-shadow:0 14px 35px rgba(98,70,36,.13),inset 0 0 34px rgba(173,130,67,.12);
+}
+#screen.preset-three .screen-player{
+ position:relative!important;inset:auto!important;left:auto!important;top:auto!important;
+ width:auto!important;min-width:0;min-height:clamp(88px,12vh,142px)!important;transform:none!important;
+ padding:clamp(9px,1.2vw,17px) 8px!important;gap:7px!important;
+ border:1px solid rgba(174,137,78,.82)!important;border-radius:4px!important;
+ background:linear-gradient(155deg,rgba(255,255,251,.98),rgba(244,233,214,.98))!important;
+ box-shadow:0 7px 18px rgba(91,65,36,.12),inset 0 0 0 3px rgba(255,255,255,.68)!important;
+ animation:royalSeatFade .55s both;
+}
+#screen.preset-three .screen-player:nth-child(2n){animation-delay:.04s}
+#screen.preset-three .screen-player:nth-child(3n){animation-delay:.08s}
+#screen.preset-three .screen-seat{
+ top:6px!important;left:7px!important;padding:3px 7px!important;border-radius:2px!important;
+ background:#b18a4e!important;color:#fffaf0!important;font-family:Georgia,serif;font-size:12px!important;
+}
+#screen.preset-three .screen-name{
+ margin-top:12px;color:#57412b!important;font-family:Georgia,"Times New Roman",serif;
+ font-size:clamp(14px,1.35vw,20px)!important;font-weight:700;text-shadow:none!important;
+}
+#screen.preset-three .screen-alive{font-size:clamp(11px,1vw,14px)!important;color:#66816b!important;letter-spacing:.04em}
+#screen.preset-three .screen-player.is-dead{
+ opacity:.72!important;filter:grayscale(.7)!important;border-color:#aaa39a!important;
+ background:linear-gradient(155deg,#e6e1d8,#cbc5bb)!important;
+}
+#screen.preset-three .screen-player.is-dead .screen-seat{background:#8d8981!important}
+#screen.preset-three .screen-player.is-dead .screen-name{color:#716b62!important}
+#screen.preset-three .screen-player.is-dead .screen-alive{color:#9a716b!important}
+#screen.preset-three #screenEvents{
+ position:relative;z-index:2;width:min(100%,1400px);margin:0 auto!important;
+ padding:clamp(10px,1.3vh,16px) 22px!important;text-align:center;
+ border:1px solid rgba(171,132,71,.75)!important;border-radius:3px!important;
+ background:linear-gradient(90deg,rgba(248,240,224,.75),rgba(255,253,247,.96),rgba(248,240,224,.75))!important;
+ box-shadow:0 5px 18px rgba(91,65,36,.1)!important;
+ color:#76582f!important;font-family:Georgia,serif;font-size:clamp(14px,1.45vw,21px)!important;
+ line-height:1.45;font-weight:650;
+}
+#screen.preset-three .screen-footer{position:relative;z-index:2}
+#screen.preset-three.is-announcement #sceneTitle{color:#9a713b!important}
+#screen.preset-three.is-announcement #sceneMessage{border-width:2px!important}
+@keyframes royalSeatFade{from{opacity:0}to{opacity:1}}
+@media(max-width:900px){
+ #screen.preset-three #screenPlayers{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden){padding:14px!important}
+ #screen.preset-three .screen-header{padding:0 8px}
+ #screen.preset-three #screenPlayers{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;padding:8px 2px!important}
+ #screen.preset-three .screen-player{min-height:76px!important;padding:8px 5px!important}
+ #screen.preset-three .screen-name{font-size:13px!important}
+ #screen.preset-three .screen-center-panel{margin-bottom:8px}
+ #screen.preset-three #sceneTitle{font-size:clamp(25px,7vw,38px)!important}
+ #screen.preset-three #sceneMessage{font-size:15px!important;padding:9px!important}
+ #screen.preset-three #screenEvents{font-size:13px!important;padding:8px!important}
+}
+@media(prefers-reduced-motion:reduce){#screen.preset-three .screen-player{animation:none!important}}
+
+
+/* PRESET 3 MOBILE FIX: keep title, player grid and footer in separate rows */
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden){
+  display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;
+  justify-content:stretch!important;align-content:stretch!important;
+  gap:8px!important;height:100dvh!important;min-height:100dvh!important;
+  padding:18px 14px 12px!important;overflow:hidden!important;
+ }
+ #screen.preset-three .screen-header{
+  position:relative!important;z-index:5!important;display:flex!important;
+  flex:0 0 auto!important;min-height:54px!important;height:auto!important;
+  width:100%!important;margin:0!important;padding:4px 8px 10px!important;
+  box-sizing:border-box!important;background:rgba(255,250,240,.96)!important;
+ }
+ #screen.preset-three .screen-brand{min-width:0!important}
+ #screen.preset-three .screen-brand strong{font-size:clamp(21px,6vw,30px)!important}
+ #screen.preset-three .screen-round{position:static!important;flex:0 0 auto!important;max-width:42%;padding:6px 9px!important;white-space:normal!important;text-align:center!important;font-size:11px!important}
+ #screen.preset-three .screen-layout{
+  display:block!important;position:relative!important;z-index:1!important;
+  flex:initial!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:100%!important;overflow:hidden!important;
+ }
+ #screen.preset-three .screen-table-stage{
+  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+  align-items:stretch!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:100%!important;overflow-y:auto!important;
+  overflow-x:hidden!important;padding:4px 2px 12px!important;box-sizing:border-box!important;
+ }
+ #screen.preset-three .screen-center-panel{
+  flex:0 0 auto!important;width:100%!important;margin:0 auto 8px!important;
+  padding:4px 4px 8px!important;
+ }
+ #screen.preset-three #sceneTitle{margin:0 auto 5px!important}
+ #screen.preset-three #sceneMessage{max-height:20vh!important;overflow:auto!important}
+ #screen.preset-three #screenPlayers{
+  flex:0 0 auto!important;display:grid!important;position:relative!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  align-content:start!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;margin:0 auto!important;padding:8px 2px 14px!important;
+  box-sizing:border-box!important;
+ }
+ #screen.preset-three .screen-player{position:relative!important;inset:auto!important;transform:none!important;min-height:76px!important}
+ #screen.preset-three .screen-footer{position:relative!important;z-index:5!important;flex:0 0 auto!important;width:100%!important;margin:0!important}
+}
+
+/* PRESET 3 MOBILE HARD LAYOUT: explicit header / scroll area / footer bands */
+@media(max-width:620px){
+ body:has(#screen.preset-three:not(.hidden)){height:100dvh!important;min-height:0!important;overflow:hidden!important}
+ #screen.preset-three:not(.hidden){
+  display:block!important;position:relative!important;
+  height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+  padding:0!important;margin:0!important;overflow:hidden!important;
+ }
+ #screen.preset-three:not(.hidden)>.screen-header{
+  display:flex!important;position:absolute!important;left:14px!important;right:14px!important;top:12px!important;
+  width:auto!important;height:58px!important;min-height:58px!important;
+  margin:0!important;padding:4px 8px 8px!important;z-index:20!important;
+  box-sizing:border-box!important;background:rgba(255,250,240,.98)!important;
+  border-bottom:1px solid rgba(164,125,65,.6)!important;
+ }
+ #screen.preset-three:not(.hidden)>.screen-header .screen-brand strong{font-size:clamp(20px,5.8vw,29px)!important}
+ #screen.preset-three:not(.hidden)>.screen-header .screen-round{
+  position:static!important;display:block!important;max-width:42%!important;
+  white-space:normal!important;text-align:center!important;font-size:11px!important;padding:5px 7px!important;
+ }
+ #screen.preset-three:not(.hidden)>.screen-layout{
+  display:block!important;position:absolute!important;left:14px!important;right:14px!important;
+  top:82px!important;bottom:68px!important;width:auto!important;height:auto!important;
+  min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-table-stage{
+  display:block!important;position:relative!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-center-panel{
+  display:block!important;position:relative!important;left:auto!important;top:auto!important;
+  transform:none!important;width:100%!important;margin:0 auto 8px!important;padding:4px 2px 8px!important;
+ }
+ #screen.preset-three:not(.hidden) #sceneTitle{font-size:clamp(23px,6.5vw,34px)!important;margin:0 0 5px!important}
+ #screen.preset-three:not(.hidden) #sceneMessage{font-size:14px!important;padding:7px!important;max-height:16vh!important;overflow:auto!important}
+ #screen.preset-three:not(.hidden) #screenPlayers{
+  display:grid!important;position:relative!important;inset:auto!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-width:none!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;
+  gap:7px!important;margin:0!important;padding:6px 2px 14px!important;box-sizing:border-box!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-player{
+  position:relative!important;left:auto!important;top:auto!important;transform:none!important;
+  width:auto!important;min-height:76px!important;margin:0!important;
+ }
+ #screen.preset-three:not(.hidden)>.screen-footer{
+  display:flex!important;position:absolute!important;left:14px!important;right:14px!important;
+  bottom:10px!important;width:auto!important;min-height:48px!important;height:auto!important;
+  margin:0!important;z-index:20!important;
+ }
+}
+
+
+/* Royal ballroom: hide the entire center announcement block when it has no content */
+#screen.preset-three:not(.has-screen-announcement) .screen-center-panel{display:none!important}
+#screen.preset-three.has-screen-announcement .screen-center-panel{display:block}
+
+
+/* ROYAL BALLROOM: force a landscape 16:9 canvas on every display */
+body:has(#screen.preset-three:not(.hidden)){
+ position:relative!important;width:100vw!important;height:100vh!important;min-height:100vh!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;background:#171717!important;
+}
+body:has(#screen.preset-three:not(.hidden)) main{
+ position:relative!important;width:100vw!important;height:100vh!important;min-height:100vh!important;
+ max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden){
+ position:absolute!important;left:50%!important;top:50%!important;
+ transform:translate(-50%,-50%)!important;
+ width:min(100vw,177.7778vh)!important;height:min(56.25vw,100vh)!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ aspect-ratio:16/9!important;box-sizing:border-box!important;
+ display:grid!important;grid-template-rows:12% minmax(0,1fr) 12%!important;
+ align-content:stretch!important;justify-content:stretch!important;
+ gap:1%!important;padding:1.8%!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden)>.screen-header{
+ position:relative!important;inset:auto!important;display:flex!important;
+ width:100%!important;height:100%!important;min-height:0!important;
+ margin:0!important;padding:0 2%!important;box-sizing:border-box!important;
+}
+#screen.preset-three:not(.hidden)>.screen-header .screen-brand strong{
+ font-size:clamp(18px,2.7vw,42px)!important;
+}
+#screen.preset-three:not(.hidden)>.screen-header .screen-round{
+ position:static!important;display:block!important;max-width:38%!important;
+ padding:5px 12px!important;font-size:clamp(10px,1.1vw,17px)!important;
+ white-space:normal!important;text-align:center!important;
+}
+#screen.preset-three:not(.hidden)>.screen-layout{
+ display:block!important;position:relative!important;inset:auto!important;
+ width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;
+ position:relative!important;width:100%!important;height:100%!important;
+ min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+ overflow:hidden!important;box-sizing:border-box!important;
+}
+#screen.preset-three:not(.hidden) .screen-center-panel{
+ grid-row:1!important;display:block!important;position:relative!important;
+ inset:auto!important;left:auto!important;top:auto!important;transform:none!important;
+ width:100%!important;min-height:0!important;margin:0 auto 4px!important;
+ padding:3px 8px!important;box-sizing:border-box!important;
+}
+#screen.preset-three:not(.hidden):not(.has-screen-announcement) .screen-center-panel{display:none!important}
+#screen.preset-three:not(.hidden) #sceneTitle{
+ font-size:clamp(17px,2.3vw,36px)!important;line-height:1.05!important;margin:0 0 3px!important;
+}
+#screen.preset-three:not(.hidden) #sceneMessage{
+ width:100%!important;max-height:8vh!important;overflow:hidden!important;
+ padding:4px 8px!important;font-size:clamp(10px,1.15vw,18px)!important;line-height:1.2!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers{
+ grid-row:2!important;display:grid!important;position:relative!important;inset:auto!important;
+ width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;
+ align-content:stretch!important;align-items:stretch!important;justify-items:stretch!important;
+ gap:clamp(4px,.8vw,14px)!important;margin:0!important;padding:5px!important;
+ box-sizing:border-box!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers::before{
+ left:2%!important;right:2%!important;top:50%!important;height:72%!important;
+}
+#screen.preset-three:not(.hidden) .screen-player{
+ position:relative!important;inset:auto!important;left:auto!important;top:auto!important;
+ display:flex!important;width:auto!important;height:100%!important;min-width:0!important;
+ min-height:0!important;max-height:none!important;transform:none!important;
+ margin:0!important;padding:clamp(4px,.8vw,12px)!important;gap:clamp(3px,.5vw,8px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-seat{
+ top:4px!important;left:5px!important;font-size:clamp(9px,.85vw,14px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-name{
+ margin-top:clamp(8px,1vw,15px)!important;
+ font-size:clamp(11px,1.25vw,20px)!important;line-height:1.15!important;
+}
+#screen.preset-three:not(.hidden) .screen-alive{
+ font-size:clamp(9px,.9vw,14px)!important;line-height:1.1!important;
+}
+#screen.preset-three:not(.hidden)>.screen-footer{
+ position:relative!important;inset:auto!important;display:flex!important;
+ width:100%!important;height:100%!important;min-height:0!important;
+ margin:0!important;padding:4px 2%!important;box-sizing:border-box!important;
+}
+#screen.preset-three:not(.hidden) .screen-footer strong{
+ font-size:clamp(12px,1.5vw,23px)!important;padding-right:2%!important;
+}
+#screen.preset-three:not(.hidden) #screenEvents{
+ min-height:0!important;width:100%!important;padding:4px 10px!important;
+ font-size:clamp(10px,1.15vw,18px)!important;line-height:1.2!important;
+}
+@supports(height:100dvh){
+ body:has(#screen.preset-three:not(.hidden)){height:100dvh!important}
+ body:has(#screen.preset-three:not(.hidden)) main{height:100dvh!important}
+ #screen.preset-three:not(.hidden){
+  width:min(100vw,177.7778dvh)!important;height:min(56.25vw,100dvh)!important;
+ }
+}
+
+
+/* ROYAL BALLROOM: one continuous row of ten player seats along the bottom */
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;
+ align-items:stretch!important;
+}
+#screen.preset-three:not(.hidden) .screen-center-panel{
+ grid-row:1!important;align-self:center!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers{
+ grid-row:2!important;grid-column:1!important;
+ display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ align-content:stretch!important;align-items:stretch!important;justify-items:stretch!important;
+ width:100%!important;height:100%!important;min-height:0!important;
+ gap:clamp(2px,.35vw,7px)!important;padding:4px 2px!important;
+ margin:0!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+#screen.preset-three:not(.hidden) .screen-player{
+ min-width:0!important;width:auto!important;height:100%!important;min-height:0!important;
+ padding:clamp(2px,.45vw,8px) 2px!important;gap:clamp(1px,.2vw,4px)!important;
+ border-radius:3px!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-seat{
+ position:static!important;display:block!important;order:0!important;
+ padding:1px 2px!important;font-size:clamp(7px,.7vw,12px)!important;
+ line-height:1.1!important;white-space:nowrap!important;
+}
+#screen.preset-three:not(.hidden) .screen-name{
+ display:block!important;max-width:100%!important;margin:0!important;
+ font-size:clamp(7px,.9vw,16px)!important;line-height:1.15!important;
+ overflow-wrap:anywhere!important;word-break:break-all!important;text-align:center!important;
+}
+#screen.preset-three:not(.hidden) .screen-alive{
+ display:block!important;font-size:clamp(6px,.65vw,11px)!important;
+ line-height:1.05!important;letter-spacing:0!important;white-space:nowrap!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden) #screenPlayers{
+  grid-template-columns:repeat(10,minmax(0,1fr))!important;
+  grid-template-rows:minmax(0,1fr)!important;gap:2px!important;padding:3px 1px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-player{
+  min-width:0!important;min-height:0!important;padding:2px 1px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-seat{font-size:7px!important}
+ #screen.preset-three:not(.hidden) .screen-name{font-size:clamp(6px,1.65vw,9px)!important}
+ #screen.preset-three:not(.hidden) .screen-alive{font-size:6px!important}
+}
+
+
+/* Royal ballroom clean broadcast: no side panels, no announcement footer or app status */
+body:has(#screen.preset-three:not(.hidden)) #status{display:none!important}
+#screen.preset-three:not(.hidden){grid-template-rows:12% minmax(0,1fr)!important}
+#screen.preset-three:not(.hidden) .screen-left,
+#screen.preset-three:not(.hidden) .screen-right,
+#screen.preset-three:not(.hidden) .screen-side,
+#screen.preset-three:not(.hidden)>.screen-footer{display:none!important}
+#screen.preset-three:not(.hidden)>.screen-layout{
+ grid-row:2!important;display:block!important;width:100%!important;height:100%!important;
+ min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers{
+ grid-row:2!important;align-self:end!important;
+}
+
+
+/* Royal ballroom refinement: restore the left and right information panels */
+#screen.preset-three:not(.hidden){
+ grid-template-rows:12% minmax(0,1fr)!important;
+}
+#screen.preset-three:not(.hidden)>.screen-layout{
+ display:grid!important;
+ grid-template-columns:minmax(105px,15%) minmax(0,1fr) minmax(105px,15%)!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ align-items:stretch!important;gap:clamp(5px,.8vw,14px)!important;
+ width:100%!important;height:100%!important;min-height:0!important;
+}
+#screen.preset-three:not(.hidden) .screen-side{
+ display:block!important;position:relative!important;
+ width:100%!important;height:100%!important;min-width:0!important;
+ min-height:0!important;max-height:100%!important;overflow:hidden!important;
+ box-sizing:border-box!important;padding:clamp(6px,.9vw,14px)!important;
+ border:1px solid rgba(171,132,71,.72)!important;border-radius:8px!important;
+ background:linear-gradient(160deg,rgba(255,250,239,.94),rgba(238,225,199,.9))!important;
+ color:#57432b!important;box-shadow:0 5px 16px rgba(76,54,25,.12)!important;
+}
+#screen.preset-three:not(.hidden) .screen-side h3{
+ margin:0 0 clamp(5px,.8vw,12px)!important;padding:0 0 clamp(5px,.7vw,10px)!important;
+ border-bottom:1px solid rgba(171,132,71,.5)!important;
+ color:#805d2e!important;font-size:clamp(11px,1.15vw,18px)!important;
+ text-align:center!important;
+}
+#screen.preset-three:not(.hidden) .screen-stat,
+#screen.preset-three:not(.hidden) .screen-flow-step{
+ display:flex!important;justify-content:space-between!important;gap:3px!important;
+ padding:clamp(4px,.65vw,9px) 1px!important;
+ border-bottom:1px solid rgba(171,132,71,.22)!important;
+ color:#65543e!important;font-size:clamp(8px,.82vw,13px)!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
+#screen.preset-three:not(.hidden) .screen-stat strong{color:#805d2e!important;white-space:nowrap!important}
+#screen.preset-three:not(.hidden) .screen-current-phase{
+ margin:0 0 clamp(7px,1vw,14px)!important;padding:clamp(6px,.8vw,12px) 3px!important;
+ border:1px solid rgba(171,132,71,.65)!important;border-radius:5px!important;
+ background:rgba(255,255,255,.62)!important;color:#805d2e!important;
+ font-size:clamp(10px,1.1vw,17px)!important;line-height:1.3!important;
+}
+#screen.preset-three:not(.hidden) .screen-flow-title{margin-top:clamp(7px,1vw,14px)!important}
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ grid-column:2!important;grid-row:1!important;
+ width:100%!important;height:100%!important;min-width:0!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden)>.screen-layout{
+  grid-template-columns:minmax(72px,16%) minmax(0,1fr) minmax(72px,16%)!important;
+  gap:3px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-side{padding:4px 3px!important}
+ #screen.preset-three:not(.hidden) .screen-side h3{font-size:8px!important}
+ #screen.preset-three:not(.hidden) .screen-stat,
+ #screen.preset-three:not(.hidden) .screen-flow-step{font-size:6px!important;padding:4px 0!important}
+ #screen.preset-three:not(.hidden) .screen-current-phase{font-size:7px!important;padding:4px 1px!important}
+}
+
+
+/* Royal ballroom polish: wider central stage, elegant hall depth, clearer player rail */
+#screen.preset-three:not(.hidden)>.screen-layout{
+ grid-template-columns:minmax(78px,12.5%) minmax(0,1fr) minmax(78px,12.5%)!important;
+ gap:clamp(5px,.65vw,12px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-side{
+ padding:clamp(7px,.85vw,14px)!important;
+ background:linear-gradient(160deg,rgba(255,252,244,.97),rgba(237,222,194,.94))!important;
+ box-shadow:0 7px 22px rgba(91,65,36,.13),inset 0 0 0 2px rgba(255,255,255,.58)!important;
+}
+#screen.preset-three:not(.hidden) .screen-side h3{
+ font-size:clamp(10px,1.05vw,17px)!important;
+ letter-spacing:.06em!important;
+}
+#screen.preset-three:not(.hidden) .screen-stat,
+#screen.preset-three:not(.hidden) .screen-flow-step{
+ font-size:clamp(9px,.85vw,14px)!important;
+ line-height:1.25!important;padding:clamp(5px,.65vw,10px) 1px!important;
+}
+#screen.preset-three:not(.hidden) .screen-current-phase{
+ font-size:clamp(10px,1vw,17px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ isolation:isolate!important;position:relative!important;
+ display:grid!important;grid-template-rows:minmax(0,1fr) minmax(92px,28%)!important;
+ overflow:hidden!important;
+ background:
+  radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.96) 0%,rgba(255,250,237,.74) 34%,transparent 70%),
+  linear-gradient(90deg,rgba(183,143,82,.12),transparent 12%,transparent 88%,rgba(183,143,82,.12)),
+  linear-gradient(180deg,rgba(255,251,240,.26),rgba(222,198,157,.2))!important;
+ border-top:1px solid rgba(174,137,78,.24)!important;
+ border-bottom:1px solid rgba(174,137,78,.24)!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage::before{
+ content:"";position:absolute;z-index:0;pointer-events:none;
+ left:4%;right:4%;top:5%;bottom:30%;
+ border:2px solid rgba(181,143,82,.42);
+ border-radius:48% 48% 8px 8px / 42% 42% 8px 8px;
+ background:
+  radial-gradient(ellipse at 50% 100%,rgba(207,177,126,.28),transparent 55%),
+  linear-gradient(90deg,transparent 0 8%,rgba(186,148,91,.12) 8.5% 9.5%,transparent 10% 90%,rgba(186,148,91,.12) 90.5% 91.5%,transparent 92%),
+  linear-gradient(180deg,rgba(255,255,255,.35),rgba(233,214,180,.08));
+ box-shadow:inset 0 0 35px rgba(175,135,75,.1),0 0 24px rgba(175,135,75,.08);
+}
+#screen.preset-three:not(.hidden) .screen-table-stage::after{
+ content:"✧     ♛     ✧";position:absolute;z-index:0;pointer-events:none;
+ left:0;right:0;top:22%;text-align:center;
+ color:rgba(153,113,55,.25);font-family:Georgia,serif;
+ font-size:clamp(30px,4.2vw,66px);letter-spacing:.12em;
+ text-shadow:0 2px 0 rgba(255,255,255,.55);
+}
+#screen.preset-three:not(.hidden) #screenPlayers{
+ grid-row:2!important;position:relative!important;z-index:2!important;
+ align-self:stretch!important;display:grid!important;
+ grid-template-columns:repeat(10,minmax(0,1fr))!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ gap:clamp(3px,.42vw,8px)!important;
+ padding:5px 2px 3px!important;margin:0!important;
+}
+#screen.preset-three:not(.hidden) .screen-player{
+ min-height:0!important;height:100%!important;
+ padding:clamp(4px,.55vw,10px) 2px!important;
+ gap:clamp(3px,.4vw,7px)!important;
+ border:1px solid rgba(161,119,60,.86)!important;
+ border-radius:5px 5px 3px 3px!important;
+ background:linear-gradient(155deg,#fffefa 0%,#f7ecd7 72%,#ead8b7 100%)!important;
+ box-shadow:0 5px 14px rgba(92,66,36,.16),inset 0 0 0 2px rgba(255,255,255,.72)!important;
+}
+#screen.preset-three:not(.hidden) .screen-seat{
+ position:static!important;display:block!important;
+ padding:3px 1px!important;margin:0 auto!important;
+ min-width:22px!important;
+ background:linear-gradient(180deg,#c7a36a,#a77d42)!important;
+ border:1px solid rgba(255,247,226,.8)!important;
+ font-size:clamp(9px,1vw,15px)!important;line-height:1.1!important;
+}
+#screen.preset-three:not(.hidden) .screen-name{
+ margin:0!important;padding:0 1px!important;
+ font-size:clamp(10px,1.15vw,18px)!important;line-height:1.15!important;
+}
+#screen.preset-three:not(.hidden) .screen-alive{
+ font-size:clamp(8px,.9vw,14px)!important;line-height:1.1!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden)>.screen-layout{
+  grid-template-columns:minmax(78px,12.5%) minmax(0,1fr) minmax(78px,12.5%)!important;
+  gap:3px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-side{padding:4px 3px!important}
+ #screen.preset-three:not(.hidden) .screen-side h3{font-size:9px!important}
+ #screen.preset-three:not(.hidden) .screen-stat,
+ #screen.preset-three:not(.hidden) .screen-flow-step{font-size:8px!important;line-height:1.2!important}
+ #screen.preset-three:not(.hidden) .screen-current-phase{font-size:9px!important}
+ #screen.preset-three:not(.hidden) .screen-table-stage{
+  grid-template-rows:minmax(0,1fr) minmax(92px,30%)!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-name{font-size:clamp(9px,1.35vw,12px)!important}
+ #screen.preset-three:not(.hidden) .screen-alive{font-size:8px!important}
+}
+
+
+/* Royal ballroom V6: seat rail spans the full bottom edge, not only the narrow center column */
+#screen.preset-three:not(.hidden)>.screen-layout{
+ position:relative!important;display:grid!important;
+ grid-template-columns:minmax(78px,12.5%) minmax(0,1fr) minmax(78px,12.5%)!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ position:static!important;grid-column:2!important;grid-row:1!important;
+ width:100%!important;height:100%!important;min-width:0!important;
+ padding-bottom:0!important;overflow:visible!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers{
+ position:absolute!important;left:0!important;right:0!important;bottom:0!important;
+ width:100%!important;height:27%!important;max-width:none!important;
+ grid-row:auto!important;grid-column:auto!important;
+ display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ align-content:stretch!important;align-items:stretch!important;justify-items:stretch!important;
+ gap:clamp(4px,.65vw,10px)!important;
+ margin:0!important;padding:5px clamp(8px,1.3vw,20px) 4px!important;
+ box-sizing:border-box!important;z-index:8!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-player{
+ width:auto!important;min-width:0!important;height:100%!important;min-height:0!important;
+ padding:clamp(5px,.65vw,10px) 3px!important;
+ display:flex!important;flex-direction:column!important;justify-content:space-around!important;
+}
+#screen.preset-three:not(.hidden) .screen-seat{
+ position:static!important;margin:0 auto!important;padding:3px 2px!important;
+ font-size:clamp(9px,1vw,15px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-name{
+ margin:0!important;padding:0 1px!important;
+ font-size:clamp(10px,1.2vw,18px)!important;line-height:1.15!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#screen.preset-three:not(.hidden) .screen-alive{
+ font-size:clamp(8px,.9vw,14px)!important;line-height:1.1!important;white-space:nowrap!important;
+}
+#screen.preset-three:not(.hidden) .screen-side{
+ height:72%!important;align-self:start!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage::before{bottom:31%!important}
+#screen.preset-three:not(.hidden) .screen-table-stage::after{top:18%!important}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden)>.screen-layout{
+  grid-template-columns:minmax(78px,12.5%) minmax(0,1fr) minmax(78px,12.5%)!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers{
+  height:29%!important;gap:2px!important;padding:4px 4px 3px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-player{padding:4px 1px!important}
+ #screen.preset-three:not(.hidden) .screen-name{
+  font-size:clamp(8px,1.45vw,11px)!important;letter-spacing:-.03em!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-alive{font-size:7px!important}
+ #screen.preset-three:not(.hidden) .screen-side{height:68%!important}
+}
+
+
+/* Royal ballroom V7: restrained palace detailing, preserving the confirmed composition */
+#screen.preset-three:not(.hidden) .screen-header{
+ background:linear-gradient(180deg,rgba(255,253,247,.99),rgba(250,242,225,.96))!important;
+ border-bottom:2px solid rgba(177,139,77,.62)!important;
+ box-shadow:0 3px 12px rgba(98,70,36,.08)!important;
+}
+#screen.preset-three:not(.hidden) .screen-brand strong{
+ text-shadow:0 1px 0 #fff,0 2px 5px rgba(116,83,42,.16)!important;
+}
+#screen.preset-three:not(.hidden) .screen-round{
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 2px 7px rgba(105,77,42,.1)!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ background:
+  radial-gradient(ellipse at 50% 18%,rgba(255,255,255,.98) 0%,rgba(255,250,238,.76) 30%,transparent 66%),
+  radial-gradient(ellipse at 50% 82%,rgba(190,151,91,.16),transparent 48%),
+  linear-gradient(90deg,rgba(173,132,68,.16),rgba(255,255,255,.1) 9%,rgba(255,255,255,.1) 91%,rgba(173,132,68,.16)),
+  linear-gradient(180deg,#f8f0df,#f2e6cf 78%,#e8d6b5)!important;
+ box-shadow:inset 12px 0 22px rgba(169,128,66,.07),inset -12px 0 22px rgba(169,128,66,.07)!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage::before{
+ border-width:3px!important;
+ border-color:rgba(177,139,77,.48)!important;
+ box-shadow:inset 0 0 0 7px rgba(255,255,255,.22),inset 0 0 42px rgba(175,135,75,.13),0 0 25px rgba(175,135,75,.1)!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage::after{
+ content:"✧  ♛  ✧"!important;
+ top:15%!important;
+ font-size:clamp(34px,4.6vw,72px)!important;
+ color:rgba(153,113,55,.32)!important;
+ letter-spacing:.2em!important;
+ text-shadow:0 2px 0 rgba(255,255,255,.8),0 0 18px rgba(183,145,88,.2)!important;
+}
+#screen.preset-three:not(.hidden) .screen-side{
+ border:1px solid rgba(167,126,66,.82)!important;
+ box-shadow:0 7px 22px rgba(91,65,36,.13),inset 0 0 0 2px rgba(255,255,255,.68),inset 0 0 20px rgba(181,140,77,.08)!important;
+}
+#screen.preset-three:not(.hidden) .screen-side h3{
+ text-shadow:0 1px 0 rgba(255,255,255,.85)!important;
+}
+#screen.preset-three:not(.hidden) .screen-player{
+ border-color:rgba(156,116,57,.9)!important;
+ box-shadow:0 6px 16px rgba(92,66,36,.17),inset 0 0 0 2px rgba(255,255,255,.78),inset 0 9px 15px rgba(255,255,255,.25)!important;
+}
+#screen.preset-three:not(.hidden) .screen-player.is-dead{
+ box-shadow:0 3px 9px rgba(80,70,60,.1),inset 0 0 0 2px rgba(255,255,255,.55)!important;
+}
+
+
+/* Royal ballroom V8: fit the complete phase guide inside the right information panel */
+#screen.preset-three:not(.hidden) .screen-right{
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+ gap:0!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-right h3{
+ flex:0 0 auto!important;margin:0 0 5px!important;padding:0 0 5px!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+ flex:0 0 auto!important;margin:0 0 5px!important;padding:5px 2px!important;
+ line-height:1.15!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-title{
+ flex:0 0 auto!important;margin:3px 0 3px!important;padding:0 0 4px!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-step{
+ flex:1 1 0!important;min-height:0!important;display:flex!important;
+ align-items:center!important;margin:0!important;padding:2px 1px!important;
+ font-size:clamp(8px,.78vw,12px)!important;line-height:1.1!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden) .screen-right .screen-flow-step{
+  font-size:7px!important;padding:2px 0!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right .screen-current-phase{font-size:8px!important}
+}
+
+
+/* Royal ballroom V9: ornate double-gilt frames for both side information panels */
+#screen.preset-three:not(.hidden) .screen-side{
+ position:relative!important;
+ border:2px solid #b58a4c!important;
+ border-radius:10px!important;
+ background:
+  linear-gradient(135deg,rgba(255,255,255,.72),transparent 22%,transparent 78%,rgba(255,255,255,.55)),
+  linear-gradient(160deg,#fffaf0 0%,#f2e4c9 48%,#fff9ec 100%)!important;
+ box-shadow:
+  0 0 0 2px rgba(255,250,236,.95),
+  0 0 0 4px rgba(171,128,65,.42),
+  0 8px 22px rgba(86,60,28,.18),
+  inset 0 0 0 2px rgba(255,255,255,.9),
+  inset 0 0 0 5px rgba(184,145,83,.18),
+  inset 0 0 24px rgba(174,132,68,.12)!important;
+ padding:clamp(9px,1vw,16px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-side::before{
+ content:"";position:absolute;inset:5px;pointer-events:none;border:1px solid rgba(174,132,68,.52);
+ border-radius:6px;
+ background:
+  linear-gradient(135deg,rgba(255,255,255,.55),transparent 18%) top left/35% 35% no-repeat,
+  linear-gradient(315deg,rgba(255,255,255,.45),transparent 18%) bottom right/35% 35% no-repeat;
+}
+#screen.preset-three:not(.hidden) .screen-side::after{
+ content:"✦";position:absolute;top:3px;left:50%;transform:translateX(-50%);
+ padding:0 7px;background:#f8efdE;color:#a77c3e;
+ font-family:Georgia,serif;font-size:clamp(10px,1vw,15px);line-height:1;
+ text-shadow:0 1px 0 #fff;pointer-events:none;
+}
+#screen.preset-three:not(.hidden) .screen-side h3{
+ position:relative!important;z-index:1!important;
+ margin:0 0 8px!important;padding:5px 3px 8px!important;
+ border-bottom:1px solid rgba(165,123,62,.58)!important;
+ text-shadow:0 1px 0 rgba(255,255,255,.95),0 0 8px rgba(188,148,86,.18)!important;
+ letter-spacing:.12em!important;
+}
+#screen.preset-three:not(.hidden) .screen-side h3::after{
+ content:"";position:absolute;left:15%;right:15%;bottom:-3px;height:5px;
+ border-top:1px solid rgba(177,139,77,.58);border-radius:50%;
+}
+#screen.preset-three:not(.hidden) .screen-stat,
+#screen.preset-three:not(.hidden) .screen-current-phase,
+#screen.preset-three:not(.hidden) .screen-flow-step{
+ position:relative!important;z-index:1!important;
+}
+#screen.preset-three:not(.hidden) .screen-current-phase{
+ border:1px solid rgba(171,132,71,.72)!important;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.8),0 2px 7px rgba(106,76,39,.09)!important;
+ background:linear-gradient(180deg,#fffdf7,#f3e7d0)!important;
+}
+#screen.preset-three:not(.hidden) .screen-stat{
+ border-bottom:1px solid rgba(171,132,71,.25)!important;
+}
+#screen.preset-three:not(.hidden) .screen-flow-step{
+ border-bottom:1px solid rgba(171,132,71,.25)!important;
+}
+
+
+/* Royal ballroom V10: ornate frames stay, but all panel information remains readable */
+#screen.preset-three:not(.hidden) .screen-side{
+ height:88%!important;max-height:88%!important;align-self:start!important;
+ padding:clamp(7px,.75vw,12px)!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-side h3{
+ margin:0 0 5px!important;padding:4px 2px 6px!important;
+ font-size:clamp(9px,.95vw,15px)!important;line-height:1.15!important;
+}
+#screen.preset-three:not(.hidden) .screen-left .screen-stat{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ min-height:0!important;padding:clamp(5px,.55vw,8px) 1px!important;
+ font-size:clamp(8px,.82vw,13px)!important;line-height:1.15!important;
+}
+#screen.preset-three:not(.hidden) .screen-left .screen-stat strong{
+ margin-left:3px!important;font-size:inherit!important;
+}
+#screen.preset-three:not(.hidden) .screen-right{
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+ gap:0!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+ margin:0 0 4px!important;padding:4px 2px!important;
+ font-size:clamp(9px,.9vw,14px)!important;line-height:1.15!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-title{
+ margin:3px 0 3px!important;padding:0 0 4px!important;
+ font-size:clamp(9px,.9vw,14px)!important;line-height:1.1!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-step{
+ flex:1 1 0!important;min-height:0!important;
+ display:flex!important;align-items:center!important;
+ padding:2px 1px!important;margin:0!important;
+ font-size:clamp(7px,.72vw,11px)!important;line-height:1.05!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden) .screen-side{
+  height:88%!important;max-height:88%!important;padding:6px 5px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-side h3{
+  font-size:8px!important;margin-bottom:4px!important;padding:4px 1px 5px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-left .screen-stat{
+  padding:5px 0!important;font-size:7px!important;line-height:1.1!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+  font-size:8px!important;padding:4px 1px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right .screen-flow-title{font-size:8px!important}
+ #screen.preset-three:not(.hidden) .screen-right .screen-flow-step{
+  font-size:6.5px!important;padding:2px 0!important;line-height:1!important;
+ }
+}
+
+
+/* Royal ballroom V11: side frames stop above the full-width player rail */
+#screen.preset-three:not(.hidden) .screen-side{
+ height:62%!important;max-height:62%!important;align-self:start!important;
+ overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-left,
+#screen.preset-three:not(.hidden) .screen-right{
+ height:62%!important;max-height:62%!important;align-self:start!important;
+}
+#screen.preset-three:not(.hidden) .screen-side h3{
+ margin:0 0 4px!important;padding:3px 2px 5px!important;
+}
+#screen.preset-three:not(.hidden) .screen-left .screen-stat{
+ padding:clamp(4px,.48vw,7px) 1px!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+ margin:0 0 3px!important;padding:3px 2px!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-title{
+ margin:2px 0 2px!important;padding:0 0 3px!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-step{
+ padding:1px!important;line-height:1!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden) .screen-side,
+ #screen.preset-three:not(.hidden) .screen-left,
+ #screen.preset-three:not(.hidden) .screen-right{
+  height:62%!important;max-height:62%!important;
+ }
+}
+
+
+/* Royal ballroom V12: a single concise next-step preview */
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-title{
+ margin:4px 0 5px!important;padding:0 0 5px!important;
+}
+#screen.preset-three:not(.hidden) .screen-right #screenFlowNext{
+ flex:0 0 auto!important;min-height:28px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:6px 3px!important;margin:0!important;
+ border:1px solid rgba(171,132,71,.5)!important;border-radius:5px!important;
+ background:linear-gradient(180deg,#fffdf7,#f3e7d0)!important;
+ color:#805d2e!important;font-size:clamp(8px,.82vw,13px)!important;
+ line-height:1.2!important;text-align:center!important;white-space:normal!important;
+}
+
+
+/* Royal ballroom V13: right panel shows only the current phase */
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-title,
+#screen.preset-three:not(.hidden) .screen-right #screenFlowNext{display:none!important}
+
+
+/* Royal ballroom V14: resize the right frame for its simplified single-phase content */
+#screen.preset-three:not(.hidden) .screen-left{
+ height:62%!important;max-height:62%!important;align-self:start!important;
+}
+#screen.preset-three:not(.hidden) .screen-right{
+ height:39%!important;max-height:39%!important;min-height:0!important;
+ align-self:start!important;display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;gap:0!important;
+ padding:clamp(8px,.9vw,14px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-right h3:not(.screen-flow-title){
+ margin:0 0 7px!important;padding:5px 2px 8px!important;
+ font-size:clamp(10px,1vw,16px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:clamp(30px,4.2vh,52px)!important;
+ margin:0!important;padding:7px 4px!important;
+ border:1px solid rgba(171,132,71,.72)!important;border-radius:7px!important;
+ background:linear-gradient(180deg,#fffdf7,#f1e2c4)!important;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.82),0 2px 8px rgba(106,76,39,.1)!important;
+ color:#805d2e!important;font-size:clamp(10px,1.05vw,17px)!important;
+ line-height:1.2!important;text-align:center!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden) .screen-left{
+  height:62%!important;max-height:62%!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right{
+  height:39%!important;max-height:39%!important;
+  padding:6px 5px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right h3:not(.screen-flow-title){
+  font-size:8px!important;margin-bottom:5px!important;padding:4px 1px 6px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+  min-height:26px!important;font-size:8px!important;padding:5px 2px!important;
+ }
+}
+
+
+/* Royal ballroom V15: dedicated desktop sizing for the simplified right panel */
+@media(min-width:900px){
+ #screen.preset-three:not(.hidden) .screen-left{
+  height:62%!important;max-height:62%!important;
+  padding:clamp(12px,.9vw,18px)!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right{
+  height:34%!important;max-height:34%!important;min-height:0!important;
+  padding:clamp(12px,1vw,20px)!important;
+  border-radius:12px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right h3:not(.screen-flow-title){
+  margin:0 0 clamp(8px,.7vw,13px)!important;
+  padding:clamp(6px,.55vw,10px) 3px clamp(9px,.7vw,13px)!important;
+  font-size:clamp(13px,1.05vw,19px)!important;
+  letter-spacing:.12em!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+  min-height:clamp(38px,5vh,66px)!important;
+  padding:clamp(8px,.7vw,13px) 8px!important;
+  border-radius:9px!important;
+  font-size:clamp(13px,1.15vw,21px)!important;
+ }
+}
+@media(min-width:1400px){
+ #screen.preset-three:not(.hidden) .screen-right{
+  height:32%!important;max-height:32%!important;
+ }
+}
+
+
+/* Royal ballroom V16: desktop right frame becomes a compact, proportionate phase plaque */
+@media(min-width:900px){
+ #screen.preset-three:not(.hidden) .screen-right{
+  height:25%!important;max-height:25%!important;min-height:0!important;
+  align-self:start!important;
+  padding:clamp(10px,.85vw,16px)!important;
+  border-radius:12px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right h3:not(.screen-flow-title){
+  margin:0 0 clamp(5px,.45vw,8px)!important;
+  padding:clamp(4px,.4vw,7px) 3px clamp(6px,.5vw,9px)!important;
+  font-size:clamp(12px,.95vw,17px)!important;
+  letter-spacing:.1em!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+  min-height:clamp(34px,4.2vh,54px)!important;
+  padding:clamp(6px,.55vw,10px) 6px!important;
+  border-radius:8px!important;
+  font-size:clamp(12px,1vw,18px)!important;
+ }
+}
+@media(min-width:1400px){
+ #screen.preset-three:not(.hidden) .screen-right{
+  height:23%!important;max-height:23%!important;
+ }
+}
+
+
+/* Royal ballroom V17: true 16:9 canvas, centered and fully visible on desktop and mobile */
+body:has(#screen.preset-three:not(.hidden)){
+ display:grid!important;place-items:center!important;
+ width:100vw!important;height:100vh!important;min-height:100vh!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;
+}
+body:has(#screen.preset-three:not(.hidden)) main{
+ display:grid!important;place-items:center!important;
+ width:100vw!important;height:100vh!important;min-height:100vh!important;
+ max-width:none!important;margin:0!important;padding:0!important;
+}
+#screen.preset-three:not(.hidden){
+ box-sizing:border-box!important;
+ width:min(100vw,177.7778vh)!important;
+ height:min(100vh,56.25vw)!important;
+ min-width:0!important;min-height:0!important;max-width:100vw!important;max-height:100vh!important;
+ aspect-ratio:16/9!important;
+ margin:auto!important;flex:none!important;
+ padding:clamp(8px,1.25vw,22px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-header{
+ flex:0 0 clamp(38px,6.5%,58px)!important;min-height:0!important;
+}
+#screen.preset-three:not(.hidden) .screen-layout{
+ flex:1 1 auto!important;min-height:0!important;overflow:visible!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers{
+ bottom:0!important;height:27%!important;
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden){padding:7px!important}
+ #screen.preset-three:not(.hidden) .screen-header{
+  flex-basis:12%!important;min-height:0!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers{height:29%!important}
+}
+
+
+/* Royal ballroom V18: balanced two-row seats when the room has 11–20 players */
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)){
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;
+ grid-auto-rows:minmax(0,1fr)!important;
+ align-content:stretch!important;align-items:stretch!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+ height:100%!important;min-height:0!important;max-height:none!important;
+ display:flex!important;flex-direction:column!important;
+ justify-content:center!important;align-items:center!important;
+ padding:clamp(3px,.55vw,9px) 2px!important;
+ gap:clamp(2px,.35vw,6px)!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+ position:relative!important;top:auto!important;left:auto!important;
+ flex:0 0 auto!important;margin:0 auto 2px!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
+ flex:0 0 auto!important;max-width:100%!important;
+ font-size:clamp(9px,1vw,15px)!important;line-height:1.15!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ margin:0!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{
+ flex:0 0 auto!important;font-size:clamp(8px,.78vw,12px)!important;
+ line-height:1.1!important;margin:0!important;
+}
+
+
+/* Royal ballroom V19: align both ornate side panels to one balanced height */
+#screen.preset-three:not(.hidden) .screen-left,
+#screen.preset-three:not(.hidden) .screen-right{
+ height:44%!important;max-height:44%!important;min-height:0!important;
+ align-self:start!important;box-sizing:border-box!important;
+}
+#screen.preset-three:not(.hidden) .screen-left{
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+}
+#screen.preset-three:not(.hidden) .screen-right{
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+}
+#screen.preset-three:not(.hidden) .screen-left h3,
+#screen.preset-three:not(.hidden) .screen-right h3:not(.screen-flow-title){
+ flex:0 0 auto!important;
+}
+#screen.preset-three:not(.hidden) .screen-left .screen-stat{
+ flex:0 0 auto!important;padding:clamp(4px,.48vw,7px) 1px!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+ flex:0 0 auto!important;min-height:clamp(30px,4vh,48px)!important;
+}
+
+
+/* Royal ballroom V20: shorten both side frames and give 20-player seat rows enough room */
+#screen.preset-three:not(.hidden) .screen-left,
+#screen.preset-three:not(.hidden) .screen-right{
+ height:36%!important;max-height:36%!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers{
+ height:35%!important;bottom:0!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+ min-height:0!important;height:100%!important;
+ padding:clamp(5px,.7vw,10px) 2px!important;
+ gap:clamp(3px,.4vw,7px)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+ width:clamp(24px,3.3vw,46px)!important;
+ height:clamp(24px,3.3vw,46px)!important;
+ line-height:clamp(24px,3.3vw,46px)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
+ font-size:clamp(9px,.9vw,14px)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{
+ font-size:clamp(8px,.72vw,11px)!important;
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden) .screen-left,
+ #screen.preset-three:not(.hidden) .screen-right{
+  height:36%!important;max-height:36%!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers{
+  height:37%!important;bottom:0!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+  padding:3px 1px!important;gap:2px!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+  width:clamp(18px,3.4vw,30px)!important;
+  height:clamp(18px,3.4vw,30px)!important;
+  line-height:clamp(18px,3.4vw,30px)!important;
+ }
+}
+
+
+/* Royal ballroom V21: side frames size themselves to their actual content */
+#screen.preset-three:not(.hidden) .screen-left,
+#screen.preset-three:not(.hidden) .screen-right{
+ height:fit-content!important;
+ max-height:none!important;
+ min-height:0!important;
+ align-self:start!important;
+ box-sizing:border-box!important;
+}
+#screen.preset-three:not(.hidden) .screen-left{
+ display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;
+}
+#screen.preset-three:not(.hidden) .screen-right{
+ display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;
+}
+#screen.preset-three:not(.hidden) .screen-left h3,
+#screen.preset-three:not(.hidden) .screen-right h3:not(.screen-flow-title){
+ flex:0 0 auto!important;
+}
+#screen.preset-three:not(.hidden) .screen-left .screen-stat{
+ flex:0 0 auto!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+ flex:0 0 auto!important;
+ min-height:clamp(30px,4vh,48px)!important;
+ height:auto!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+}
+
+
+/* Royal ballroom V21: side information frames size themselves to their actual content */
+#screen.preset-three:not(.hidden) .screen-left,
+#screen.preset-three:not(.hidden) .screen-right{
+ height:max-content!important;
+ min-height:0!important;
+ max-height:calc(100% - 36%)!important;
+ align-self:start!important;
+ box-sizing:border-box!important;
+ overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-left{
+ display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;
+}
+#screen.preset-three:not(.hidden) .screen-right{
+ display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;
+}
+#screen.preset-three:not(.hidden) .screen-left h3,
+#screen.preset-three:not(.hidden) .screen-right h3{
+ flex:0 0 auto!important;
+ margin-bottom:clamp(5px,.65vw,10px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-left .screen-stat{
+ flex:0 0 auto!important;
+ min-height:0!important;
+ padding:clamp(5px,.55vw,9px) 1px!important;
+ line-height:1.2!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+ flex:0 0 auto!important;
+ min-height:clamp(30px,3.6vh,48px)!important;
+ margin:0!important;
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden) .screen-left,
+ #screen.preset-three:not(.hidden) .screen-right{
+  height:max-content!important;max-height:calc(100% - 38%)!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-left .screen-stat{
+  padding:4px 1px!important;font-size:clamp(7px,1.2vw,10px)!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+  min-height:25px!important;
+ }
+}
+
+
+/* Royal ballroom V22: make player alive/dead labels crisp and readable */
+#screen.preset-three:not(.hidden) #screenPlayers .screen-alive{
+ flex:0 0 auto!important;
+ display:block!important;
+ margin:2px 0 0!important;
+ padding:1px 2px 2px!important;
+ font-family:system-ui,"Microsoft YaHei",sans-serif!important;
+ font-size:clamp(11px,1vw,14px)!important;
+ font-weight:750!important;
+ line-height:1.35!important;
+ letter-spacing:.02em!important;
+ color:#42694b!important;
+ opacity:1!important;
+ text-shadow:none!important;
+ filter:none!important;
+ -webkit-font-smoothing:antialiased!important;
+ text-rendering:geometricPrecision!important;
+ white-space:nowrap!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player.is-dead .screen-alive{
+ color:#855d55!important;opacity:1!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{
+ font-size:clamp(11px,.95vw,14px)!important;
+ line-height:1.35!important;
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden) #screenPlayers .screen-alive{
+  font-size:clamp(9px,1.35vw,12px)!important;
+  line-height:1.3!important;
+  margin-top:2px!important;
+ }
+}
+
+
+/* Royal ballroom V27: restore side information panels with content-sized height */
+#screen.preset-three:not(.hidden) .screen-layout{
+ display:block!important;position:relative!important;flex:1 1 auto!important;
+ min-height:0!important;width:100%!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ position:relative!important;width:100%!important;height:100%!important;
+ min-height:0!important;padding:clamp(8px,1.2vh,16px) clamp(4px,1vw,14px) 0!important;
+}
+#screen.preset-three:not(.hidden) .screen-side{
+ display:flex!important;flex-direction:column!important;align-self:start!important;
+ position:absolute!important;z-index:5!important;top:clamp(8px,1.4vh,18px)!important;
+ width:clamp(128px,13vw,188px)!important;height:max-content!important;
+ min-height:0!important;max-height:none!important;overflow:visible!important;
+ box-sizing:border-box!important;padding:clamp(9px,.9vw,14px)!important;
+ border:3px double #bd985d!important;border-radius:17px!important;
+ background:linear-gradient(155deg,rgba(255,252,244,.98),rgba(241,225,195,.97))!important;
+ box-shadow:0 5px 14px rgba(95,66,32,.16),inset 0 0 0 3px rgba(255,255,255,.8)!important;
+ color:#654a2b!important;
+}
+#screen.preset-three:not(.hidden) .screen-side.screen-left{left:clamp(2px,.5vw,8px)!important}
+#screen.preset-three:not(.hidden) .screen-side.screen-right{right:clamp(2px,.5vw,8px)!important}
+#screen.preset-three:not(.hidden) .screen-side h3{
+ flex:0 0 auto!important;margin:0 0 8px!important;padding:0 0 7px!important;
+ border-bottom:1px solid rgba(164,125,65,.5)!important;color:#805d30!important;
+ font-family:Georgia,"Microsoft YaHei",serif!important;font-size:clamp(12px,1.05vw,16px)!important;
+ text-align:center!important;line-height:1.3!important;
+}
+#screen.preset-three:not(.hidden) .screen-stat{
+ display:flex!important;justify-content:space-between!important;align-items:center!important;
+ gap:5px!important;min-height:0!important;padding:clamp(5px,.55vh,8px) 1px!important;
+ border-bottom:1px solid rgba(164,125,65,.22)!important;
+ color:#705638!important;font-size:clamp(10px,.8vw,13px)!important;line-height:1.3!important;
+}
+#screen.preset-three:not(.hidden) .screen-stat strong{color:#755126!important;white-space:nowrap!important}
+#screen.preset-three:not(.hidden) .screen-current-phase{
+ display:block!important;height:auto!important;min-height:0!important;padding:8px 5px!important;
+ border:1px solid #c9a56c!important;border-radius:9px!important;
+ background:linear-gradient(180deg,#fffdf8,#f2e5cc)!important;
+ color:#76552d!important;text-align:center!important;font-weight:800!important;
+ font-size:clamp(11px,.9vw,14px)!important;line-height:1.35!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden) .screen-side{
+  top:5px!important;width:clamp(105px,27vw,138px)!important;
+  padding:7px!important;border-radius:12px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-side h3{font-size:11px!important;margin-bottom:5px!important}
+ #screen.preset-three:not(.hidden) .screen-stat{font-size:9px!important;padding:4px 0!important}
+ #screen.preset-three:not(.hidden) .screen-current-phase{font-size:10px!important;padding:6px 3px!important}
+}
+
+
+/* Royal ballroom V29: show round and live phase in the top-right header */
+#screen.preset-three:not(.hidden) .screen-side.screen-right{display:none!important}
+#screen.preset-three:not(.hidden) .screen-round{
+ max-width:min(48%,520px)!important;width:auto!important;
+ padding:8px 16px!important;white-space:nowrap!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;
+ text-align:center!important;
+ color:#79552d!important;font-family:Georgia,"Microsoft YaHei",serif!important;
+ font-size:clamp(12px,1.15vw,17px)!important;font-weight:700!important;
+ letter-spacing:.04em!important;
+ border:1px solid #c49b5d!important;border-radius:5px!important;
+ background:linear-gradient(180deg,#fffdf8,#f4e7cf)!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden) .screen-round{
+  max-width:52%!important;padding:6px 8px!important;
+  font-size:clamp(10px,2.7vw,13px)!important;letter-spacing:0!important;
+ }
+}
+
+
+
+
+
+
+
+/* Royal ballroom V40: use the user's exact ornate frame artwork as the complete player-card skin */
+#screen.preset-three:not(.hidden) #screenPlayers{
+ display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;
+ grid-auto-rows:auto!important;gap:clamp(5px,.65vw,10px)!important;
+ width:100%!important;max-width:none!important;margin:auto 0 0!important;
+ align-items:stretch!important;justify-items:stretch!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player{
+ position:relative!important;display:block!important;box-sizing:border-box!important;
+ width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;
+ aspect-ratio:1919 / 1146!important;padding:0!important;margin:0!important;gap:0!important;
+ overflow:visible!important;border:0!important;border-radius:0!important;
+ background:transparent url("data:image/webp;base64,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") center center / 100% 100% no-repeat!important;
+ box-shadow:none!important;filter:none!important;opacity:1!important;
+ animation:none!important;transition:opacity .2s!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player:before,
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player:after{display:none!important;content:none!important}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-seat{
+ position:absolute!important;left:50%!important;top:6.5%!important;right:auto!important;bottom:auto!important;
+ transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ width:34%!important;height:8%!important;min-width:0!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ color:#fffdf2!important;font-family:Georgia,"Times New Roman",serif!important;
+ font-size:clamp(12px,1.15vw,19px)!important;font-weight:900!important;line-height:1!important;
+ text-shadow:0 1px 2px rgba(99,57,8,.7)!important;z-index:2!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-name{
+ position:absolute!important;left:12%!important;right:12%!important;top:47%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;max-width:none!important;min-width:0!important;height:16%!important;
+ margin:0!important;padding:0 2px!important;overflow:hidden!important;
+ color:#4b2b12!important;font-family:"Microsoft YaHei","Noto Serif SC",serif!important;
+ font-size:clamp(9px,.95vw,15px)!important;font-weight:800!important;line-height:1.15!important;
+ text-align:center!important;text-shadow:0 1px 0 #fff!important;overflow-wrap:anywhere!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-alive{
+ position:absolute!important;left:50%!important;top:78%!important;transform:translateX(-50%)!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;min-width:48%!important;height:12%!important;box-sizing:border-box!important;
+ margin:0!important;padding:0 5px!important;border:1px solid #c8dca8!important;border-radius:999px!important;
+ background:linear-gradient(180deg,#f0f7df,#dcebc4)!important;
+ color:#287a32!important;font-family:"Microsoft YaHei",sans-serif!important;
+ font-size:clamp(8px,.75vw,12px)!important;font-weight:800!important;line-height:1!important;
+ letter-spacing:0!important;text-shadow:none!important;white-space:nowrap!important;z-index:2!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player.is-dead{opacity:.62!important;filter:grayscale(.9)!important}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player.is-dead .screen-alive{
+ border-color:#d6c3b7!important;background:#eee4dc!important;color:#8a5b4d!important;
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden) #screenPlayers{grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:4px!important}
+ #screen.preset-three:not(.hidden) #screenPlayers .screen-seat{font-size:clamp(8px,1.15vw,13px)!important}
+ #screen.preset-three:not(.hidden) #screenPlayers .screen-name{font-size:clamp(6px,.95vw,10px)!important}
+ #screen.preset-three:not(.hidden) #screenPlayers .screen-alive{font-size:clamp(6px,.75vw,9px)!important;min-width:52%!important}
+}
+
+
+/* V41 — optional drag-layout editor, only enabled with ?editLayout=1 */
+#layoutEditorToolbar{display:none;position:absolute;z-index:100000;top:10px;left:10px;right:10px;max-width:760px;margin:0 auto;padding:10px 12px;border:1px solid #c99b4c;border-radius:14px;background:rgba(255,250,239,.97);box-shadow:0 8px 28px #3b281e55;color:#4b382b;font:600 13px/1.45 system-ui,sans-serif;gap:8px;align-items:center;flex-wrap:wrap}
+body.layout-edit-enabled #layoutEditorToolbar{display:flex}
+#layoutEditorToolbar button{border:1px solid #b58a43;border-radius:9px;background:linear-gradient(#fff9e9,#ead7b2);color:#51391e;padding:7px 11px;font-weight:700;cursor:pointer}
+#layoutEditorToolbar .layout-editor-hint{flex:1 1 220px;font-weight:500}
+#screen.layout-edit-active{position:relative!important}#screen.layout-edit-active [data-layout-id]{outline:1px dashed rgba(166,112,35,.8)!important;outline-offset:2px;cursor:grab!important;touch-action:none!important}
+#screen.layout-edit-active [data-layout-id]:active{cursor:grabbing!important}
+#screen.layout-edit-active .screen-player{user-select:none}
+#screen.layout-edit-active #screenPlayers{pointer-events:auto!important}
+#screen.layout-edit-active .screen-player{pointer-events:auto!important}
+#screen.layout-edit-active .screen-player *{pointer-events:auto!important}
+#screen.layout-edit-active .screen-player .screen-seat,
+#screen.layout-edit-active .screen-player .screen-name,
+#screen.layout-edit-active .screen-player .screen-alive{
+ z-index:6!important;outline:2px dashed #c58a28!important;outline-offset:3px!important;cursor:grab!important;touch-action:none!important;user-select:none!important;pointer-events:auto!important
+}
+#screen.layout-edit-active #layoutEditorToolbar{pointer-events:auto}
+
+.screen-header-actions{display:flex;align-items:center;gap:10px}
+
+/* V53 — final override: keep each seat number inside the top gold medallion */
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player{
+ position:relative!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-seat{
+ position:absolute!important;
+ inset:4.5% auto auto 50%!important;
+ transform:translateX(-50%)!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:34%!important;
+ height:13%!important;
+ min-width:0!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ color:#fffdf2!important;
+ font-family:Georgia,"Times New Roman",serif!important;
+ font-size:clamp(9px,1.05vw,16px)!important;
+ font-weight:900!important;
+ line-height:1!important;
+ text-align:center!important;
+ z-index:5!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-name{
+ position:absolute!important;
+ inset:45% 12% auto!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ height:18%!important;
+ margin:0!important;
+ padding:0 2px!important;
+ text-align:center!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-alive{
+ position:absolute!important;
+ inset:77% auto auto 50%!important;
+ transform:translateX(-50%)!important;
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ margin:0!important;
+ z-index:5!important;
+}
+
+/* V54 — final stylesheet override for the royal player-card content */
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player{
+ position:relative!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player > .screen-seat{
+ position:absolute!important;
+ top:5%!important;left:50%!important;right:auto!important;bottom:auto!important;
+ transform:translateX(-50%)!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ order:0!important;flex:0 0 auto!important;
+ width:34%!important;height:13%!important;min-width:0!important;
+ margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+ color:#fffdf2!important;font-family:Georgia,"Times New Roman",serif!important;
+ font-size:clamp(9px,1.05vw,16px)!important;font-weight:900!important;
+ line-height:1!important;text-align:center!important;z-index:10!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player > .screen-name{
+ position:absolute!important;top:44%!important;left:10%!important;right:10%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;height:20%!important;margin:0!important;padding:0 2px!important;
+ text-align:center!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player > .screen-alive{
+ position:absolute!important;top:77%!important;left:50%!important;right:auto!important;
+ transform:translateX(-50%)!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ margin:0!important;z-index:10!important;
+}
+
+/* V56 — compact horizontal royal plaque for round label */
+#screen.preset-three:not(.hidden)>.screen-header{
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-width:0!important;
+ overflow:visible!important;
+}
+#screen.preset-three:not(.hidden)>.screen-header .screen-header-actions{
+ display:flex!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ justify-content:flex-end!important;
+ width:auto!important;
+ min-width:0!important;
+ max-width:none!important;
+ margin-left:auto!important;
+}
+#screen.preset-three:not(.hidden)>.screen-header .screen-round{
+ position:relative!important;
+ inset:auto!important;
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ justify-content:center!important;
+ box-sizing:border-box!important;
+ width:auto!important;
+ min-width:max-content!important;
+ max-width:none!important;
+ min-height:38px!important;
+ margin:0!important;
+ padding:8px 22px!important;
+ white-space:nowrap!important;
+ overflow:visible!important;
+ text-overflow:clip!important;
+ word-break:keep-all!important;
+ overflow-wrap:normal!important;
+ writing-mode:horizontal-tb!important;
+ text-align:center!important;
+ line-height:1.25!important;
+ border:1px solid #b9975d!important;
+ border-radius:4px!important;
+ background:linear-gradient(180deg,#fffdf8,#f1e2c4)!important;
+ color:#77552e!important;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.72),0 3px 9px rgba(83,58,29,.14)!important;
+ font-family:Georgia,"Microsoft YaHei",serif!important;
+ font-size:clamp(12px,1.15vw,17px)!important;
+ font-weight:700!important;
+ letter-spacing:.04em!important;
+}
+
+ 
+/* V57 — Imperial blend: Baroque architecture, Rococo gilding, Victorian velvet.
+   Strictly scoped to preset three. Confirmed player-card artwork and positioning are untouched. */
+#screen.preset-three:not(.hidden){
+ background-color:#11172a!important;
+ background-image:
+  radial-gradient(ellipse at 50% 16%,rgba(245,215,157,.22),transparent 34%),
+  radial-gradient(ellipse at 50% 70%,rgba(111,38,53,.22),transparent 48%),
+  linear-gradient(90deg,rgba(7,13,27,.92),rgba(20,28,48,.72) 16%,rgba(20,28,48,.36) 50%,rgba(20,28,48,.72) 84%,rgba(7,13,27,.92)),
+  linear-gradient(180deg,#11182b 0%,#22263a 42%,#321f2c 100%)!important;
+ box-shadow:inset 0 0 0 2px rgba(205,170,104,.8),inset 0 0 0 8px rgba(18,24,40,.95),inset 0 0 0 10px rgba(205,170,104,.36),inset 0 0 90px rgba(0,0,0,.42)!important;
+}
+#screen.preset-three:not(.hidden)::before{
+ content:""!important;position:absolute!important;inset:14px!important;z-index:30!important;
+ border:1px solid rgba(221,190,127,.72)!important;border-radius:3px!important;
+ box-shadow:inset 0 0 0 5px rgba(221,190,127,.08),inset 0 0 36px rgba(0,0,0,.16)!important;
+ pointer-events:none!important;
+}
+#screen.preset-three:not(.hidden)::after{
+ content:"✦   ♛   ✦"!important;position:absolute!important;z-index:31!important;
+ top:8px!important;left:50%!important;right:auto!important;width:auto!important;
+ transform:translateX(-50%)!important;color:#e8c98e!important;
+ font-family:Georgia,serif!important;font-size:clamp(13px,1.35vw,21px)!important;
+ letter-spacing:.42em!important;text-shadow:0 1px 5px #000b,0 0 12px #d2a95d88!important;
+ pointer-events:none!important;
+}
+#screen.preset-three:not(.hidden)>.screen-header{
+ background:linear-gradient(180deg,rgba(35,37,53,.98),rgba(19,27,44,.98))!important;
+ border:1px solid rgba(207,171,104,.8)!important;
+ border-bottom:2px solid #b89456!important;
+ box-shadow:inset 0 0 0 3px rgba(239,218,174,.07),0 6px 20px rgba(0,0,0,.28)!important;
+}
+#screen.preset-three:not(.hidden) .screen-brand{
+ color:#f0d7a6!important;font-family:Georgia,"Noto Serif SC",serif!important;
+ letter-spacing:.12em!important;text-shadow:0 1px 8px #000!important;
+}
+#screen.preset-three:not(.hidden) .screen-brand strong{color:#f5dfb3!important}
+#screen.preset-three:not(.hidden)>.screen-header .screen-round{
+ border:1px solid #d7b675!important;border-radius:3px!important;
+ background:linear-gradient(180deg,#f5e6c6,#c9a66a 48%,#8e673e)!important;
+ color:#332438!important;
+ box-shadow:inset 0 0 0 2px rgba(255,248,225,.58),0 3px 12px #0007!important;
+ text-shadow:0 1px rgba(255,255,255,.55)!important;
+}
+#screen.preset-three:not(.hidden)>.screen-layout{
+ background:linear-gradient(180deg,rgba(12,18,32,.2),rgba(12,18,32,.08))!important;
+}
+#screen.preset-three:not(.hidden) .screen-side{
+ border:3px double rgba(207,171,104,.9)!important;border-radius:3px!important;
+ background:
+  linear-gradient(135deg,rgba(255,255,255,.055),transparent 35%),
+  linear-gradient(160deg,rgba(42,39,53,.98),rgba(19,27,43,.98) 58%,rgba(48,30,42,.98))!important;
+ color:#f0e4cb!important;
+ box-shadow:inset 0 0 0 3px rgba(219,185,122,.09),0 8px 24px #0006!important;
+}
+#screen.preset-three:not(.hidden) .screen-side h3{
+ color:#e8c98e!important;border-bottom:1px solid rgba(207,171,104,.65)!important;
+ text-shadow:0 1px 6px #000!important;letter-spacing:.12em!important;
+}
+#screen.preset-three:not(.hidden) .screen-stat,
+#screen.preset-three:not(.hidden) .screen-flow-step{
+ color:#e6d9c1!important;border-bottom-color:rgba(207,171,104,.2)!important;
+}
+#screen.preset-three:not(.hidden) .screen-stat strong{color:#f0d19a!important}
+#screen.preset-three:not(.hidden) .screen-current-phase{
+ border:1px solid #bd965b!important;border-radius:2px!important;
+ background:linear-gradient(135deg,#5b2939,#321f30)!important;
+ color:#f5dfb4!important;box-shadow:inset 0 0 0 2px rgba(255,226,176,.08),0 4px 12px #0005!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ background:
+  radial-gradient(ellipse at 50% 28%,rgba(221,190,127,.2),transparent 52%),
+  radial-gradient(ellipse at 50% 100%,rgba(111,38,53,.18),transparent 55%),
+  linear-gradient(180deg,rgba(18,25,42,.34),rgba(18,25,42,.08))!important;
+ border-top:1px solid rgba(207,171,104,.38)!important;
+ border-bottom:1px solid rgba(207,171,104,.38)!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage::before{
+ border:3px double rgba(213,177,111,.58)!important;
+ border-radius:48% 48% 2px 2px / 42% 42% 2px 2px!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(242,218,171,.15),transparent 55%),
+  linear-gradient(90deg,rgba(12,18,32,.18),rgba(226,194,132,.055) 18%,rgba(226,194,132,.055) 82%,rgba(12,18,32,.18))!important;
+ box-shadow:inset 0 0 38px rgba(220,185,117,.09),0 0 30px rgba(0,0,0,.16)!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage::after{
+ color:rgba(226,195,139,.3)!important;text-shadow:0 2px 8px #0008!important;
+}
+#screen.preset-three:not(.hidden).is-announcement .screen-center-panel{
+ border:3px double #d3b174!important;border-radius:4px!important;
+ background:linear-gradient(145deg,rgba(45,35,48,.98),rgba(18,27,45,.98))!important;
+ box-shadow:inset 0 0 0 4px rgba(222,188,127,.08),0 18px 45px #0009!important;
+}
+#screen.preset-three:not(.hidden).is-announcement #sceneTitle{
+ color:#f0d39b!important;text-shadow:0 2px 12px #000!important;
+}
+#screen.preset-three:not(.hidden).is-announcement #sceneMessage{
+ border:1px solid #c9a56c!important;border-radius:2px!important;
+ background:linear-gradient(110deg,#492838,#292238,#492838)!important;
+ color:#fff0d1!important;box-shadow:inset 0 0 0 3px rgba(255,224,173,.07),0 8px 24px #0006!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden)::before{inset:6px!important}
+ #screen.preset-three:not(.hidden)::after{top:2px!important;font-size:11px!important}
+}
+
+
+/* PRESET 3 — ornate burgundy & gold player cards */
+#screen.preset-three #screenPlayers .screen-player{
+  position:relative!important;isolation:isolate!important;overflow:visible!important;
+  min-height:clamp(156px,17vw,222px)!important;padding:clamp(34px,4vw,48px) 14px 22px!important;
+  border:2px solid #d9a94e!important;border-radius:24px 24px 18px 18px!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,225,151,.18),transparent 42%),
+    linear-gradient(155deg,#68172b 0%,#310b19 48%,#4b1022 100%)!important;
+  box-shadow:inset 0 0 0 3px #4b2b18,inset 0 0 0 5px #e8c16d,
+    inset 0 0 30px #e4ad4b22,0 8px 22px #17071188!important;
+}
+#screen.preset-three #screenPlayers .screen-player::before{
+  content:"❧  ✦  ❧";position:absolute;z-index:-1;inset:-9px -8px;
+  border:3px double #e5bd68;border-radius:28px 28px 22px 22px;
+  color:#f0cd7c;text-align:center;font-family:Georgia,serif;
+  font-size:clamp(15px,1.6vw,22px);letter-spacing:.16em;
+  padding-top:5px;text-shadow:0 1px 5px #6a2a10;
+  background:linear-gradient(135deg,#eacb83,#8b5a22 24%,transparent 25%,transparent 75%,#8b5a22 76%,#eacb83);
+  pointer-events:none;
+}
+#screen.preset-three #screenPlayers .screen-player::after{
+  content:"🌹";position:absolute;right:-9px;bottom:7px;z-index:3;
+  font-size:clamp(17px,2vw,25px);filter:drop-shadow(0 2px 3px #170711);
+  pointer-events:none;
+}
+#screen.preset-three #screenPlayers .screen-seat{
+  background:linear-gradient(145deg,#fff0b7,#d49a39 58%,#8e531d)!important;
+  color:#4a1720!important;border:2px solid #fff0b7!important;
+  box-shadow:0 2px 8px #12050a99, inset 0 0 0 1px #9a5e22!important;
+  text-shadow:0 1px #fff4d0!important;
+}
+#screen.preset-three #screenPlayers .screen-avatar{
+  border:2px solid #e8c477!important;
+  background:radial-gradient(circle at 35% 25%,#a77a66,#3c1724 72%)!important;
+  box-shadow:0 0 0 4px #e8c47722,0 0 18px #e6b95b55!important;
+}
+#screen.preset-three #screenPlayers .screen-name{
+  color:#fff0d0!important;text-shadow:0 2px 5px #17040b,0 0 12px #e5b85c44!important;
+}
+#screen.preset-three #screenPlayers .screen-alive{
+  color:#f2d99b!important;text-shadow:0 1px 4px #17040b!important;
+}
+#screen.preset-three #screenPlayers .screen-player.is-dead{
+  filter:grayscale(.75) brightness(.72)!important;
+}
+@media(max-width:600px){
+ #screen.preset-three #screenPlayers .screen-player{min-height:145px!important;padding:30px 8px 18px!important}
+}
+
+</style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
 <h2>主持人创建房间</h2><input id="roomCreationCode" placeholder="管理员提供的房间创建凭证" maxlength="16" autocomplete="off"><button id="create">验证凭证并创建房间</button><div id="credentialManager" class="phase-controls hidden"><h3>管理员验证</h3><p id="credentialManagerHint" class="muted">正在检查管理员设置…</p><input id="credentialSetupKey" class="hidden" placeholder="首次设置密钥" autocomplete="off"><input id="credentialAdminPassword" type="password" placeholder="管理员密码" autocomplete="new-password"><button id="credentialAdminLogin" type="button">验证 / 初始化</button><div id="credentialAdminPanel" class="hidden"><h3>创建房间凭证</h3><button id="createCreationCode" type="button">生成创建凭证</button><p id="newCreationCodeResult" class="muted"></p><div id="creationCodeList"></div></div></div><div class="phase-controls"><h3>主持端</h3><input id="hostRestoreCode" placeholder="6 位房间号" maxlength="6"><input id="hostRestoreToken" placeholder="主持人恢复凭证" autocomplete="off"><button id="restoreHost" class="alt" type="button">进入控制台</button></div><hr><h2>玩家加入房间</h2><input id="code" placeholder="6 位房间号" maxlength="6"><input id="name" placeholder="玩家昵称" maxlength="16"><input id="recoveryCode" placeholder="主持人提供的16位恢复码（选填）" maxlength="16"><button id="join">加入房间 / 恢复座位</button></div>
-<div id="host" class="panel hidden"><h2>主持控制台</h2><div class="host-room-toolbar"><div id="roomBanner" class="room-banner"><span>房间号</span><strong id="roomCodeDisplay">------</strong></div><div class="host-room-actions"><button id="hostExit" type="button" class="alt">退出房间</button><button id="openScreen" class="alt host-screen-button" type="button">投屏</button><button id="copyRoomCode" class="alt room-copy" type="button">复制号码</button></div></div><p id="hostInfo"></p><div id="gameSessionControls" class="phase-controls"><h3>🎮 本局管理</h3><p id="gameSessionStatus" class="muted">等待开局</p><div class="grid"><button id="start" type="button">开始游戏</button><button id="pauseGame" class="alt" type="button">暂停游戏</button><button id="endGame" class="alt" type="button">结束本局</button><button id="restartGame" type="button">重新开始</button></div><p class="muted">结束本局会保留房间和玩家座位；重新开始会重新分配身份并清空上一局记录。</p></div><nav class="host-tabs"><button type="button" class="host-tab active" data-host-page="main">主持管理</button><button type="button" class="host-tab" data-host-page="flow">🎮 游戏流程控制</button><button type="button" class="host-tab" data-host-page="summary">📊 投票总结</button><button type="button" class="host-tab" data-host-page="screenPreset">🖥️ 投屏布置</button></nav><div id="hostPageMain"><h3>身份配置</h3><div class="grid role-mode-buttons"><button type="button" id="manualModeBtn" class="alt">手动分配</button><button type="button" id="autoModeBtn" class="alt">自动分配</button></div><div id="autoRoleTools" class="grid role-tools"><label>总人数 <input id="totalPlayers" type="number" value="8" min="4" max="20" step="1"></label></div><div id="autoRoleGrid" class="grid role-grid"><label>狼人 <input id="wolf" type="number" value="1" min="0"></label><label>预言家 <input id="seer" type="number" value="1" min="0"></label><label>掌药者 <input id="witch" type="number" value="1" min="0"></label><label>猎人 <input id="hunter" type="number" value="0" min="0"></label><label>平民 <input id="villager" type="number" value="5" min="0"></label></div><button id="saveRoleConfig">保存身份配置</button><button id="saveManualRoles" class="hidden" type="button">保存手动分配</button><button id="autoRoles" class="alt">一键分配</button><div id="manualRolePanel" class="manual-role-actions hidden"></div><p id="roleModeHelp" class="muted">自动分配：设置各职业人数后保存，开始游戏时随机分配。</p><p id="manualRoleHelp" class="muted hidden">手动分配：在玩家列表逐一指定职业并保存。</p><section id="hostPlayerList" class="phase-controls"><h3>玩家列表 <span id="playerCount" class="player-count">0 / 20 人</span></h3><div class="grid"><button id="addTestBot" class="alt" type="button">＋ 添加测试人机</button><span class="muted">仅等待状态可添加；人机不登录、不自动行动。</span></div><div id="players"></div></section></div><div id="hostPageFlow" class="hidden"><div class="phase-controls night-controls"><h3>🌙 夜间控制</h3><p class="muted">夜晚与白天默认自动推进。需要提前切换时，可使用下方独立的手动推进按钮。</p><button id="next" type="button">切换下一夜间职业</button><button id="resolveNightUnified" type="button">结算夜晚并进入白天</button></div><div class="phase-controls day-controls"><h3>☀️ 白天控制</h3><button id="startDaySpeech" type="button">开始发言</button><button id="nextDaySpeaker" type="button">下一位发言玩家</button><button id="startDayDiscussion" type="button">结束发言，进入公讨</button><button id="vote">结束公讨，开始投票</button><button id="resolveUnified" type="button">结算投票并进入下一阶段</button></div><div class="phase-controls night-summary"><h3>🌙 今晚行动总结</h3><div id="nightSummary" class="summary-content">等待夜间行动...</div></div><section id="hostWolfChat" class="phase-controls night-controls hidden"><h3>🐺 狼人密聊</h3><div id="hostWolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="hostWolfChatInput" maxlength="300" placeholder="以主持人身份发送消息"><button id="hostWolfChatSend">发送给狼人</button></div></section></div><div id="hostPageSummary" class="hidden"><div class="phase-controls day-controls"><h3>☀️ 白天投票总结</h3><div id="dayVoteSummary" class="summary-content">等待白天投票...</div></div><div class="phase-controls night-history-panel"><h3>🌙 夜晚行动总结</h3><div id="nightHistorySummary" class="summary-content">等待第一夜记录...</div></div></div><div id="hostPageScreenPreset" class="hidden"><section class="phase-controls"><h3>🖥️ 投屏布置</h3><div class="grid preset-grid"><article class="screen-preset-card"><strong>第一预设</strong><p>月下哥特村庄 · 金色圆桌</p><button type="button" class="alt" data-screen-preset="1">使用第一预设</button></article><article class="screen-preset-card preset-card-two"><strong>第二预设 <span>NEW</span></strong><p>哥特城堡大厅 · 红绒王座圆桌</p><button type="button" data-screen-preset="2">使用第二预设</button></article></div><p id="screenPresetStatus" class="muted">选择预设后，将切换投屏画面风格。游戏数据、玩家状态及主持端流程保持不变。</p></section></div><div id="hostPageMainTail"><h3>规则设置</h3><div class="grid"><label>胜利方式 <select id="victoryMode"><option value="parity">屠城平衡</option><option value="edge">屠边</option><option value="city">屠城</option></select></label><label>平票处理 <select id="tieMode"><option value="runoff">二次投票</option><option value="no_kill">无人出局</option><option value="random">随机放逐</option></select></label></div><div class="grid"><label><input id="witchSelfSave" type="checkbox">掌药者可自救</label><label><input id="hunterPoisonShot" type="checkbox">中毒猎人可开枪</label><label><input id="wolfSelfAttack" type="checkbox" checked>狼人可自刀</label><label><input id="revealVotes" type="checkbox">投票结果公开票型</label></div><button id="saveRules">保存规则</button></div></div>
+<div id="host" class="panel hidden"><h2>主持控制台</h2><div class="host-room-toolbar"><div id="roomBanner" class="room-banner"><span>房间号</span><strong id="roomCodeDisplay">------</strong></div><div class="host-room-actions"><button id="hostExit" type="button" class="alt">退出房间</button><button id="openScreen" class="alt host-screen-button" type="button">投屏</button><button id="copyRoomCode" class="alt room-copy" type="button">复制号码</button></div></div><p id="hostInfo"></p><div id="gameSessionControls" class="phase-controls"><h3>🎮 本局管理</h3><p id="gameSessionStatus" class="muted">等待开局</p><div class="grid"><button id="start" type="button">开始游戏</button><button id="pauseGame" class="alt" type="button">暂停游戏</button><button id="endGame" class="alt" type="button">结束本局</button><button id="restartGame" type="button">重新开始</button></div><p class="muted">结束本局会保留房间和玩家座位；重新开始会重新分配身份并清空上一局记录。</p></div><nav class="host-tabs"><button type="button" class="host-tab active" data-host-page="main">主持管理</button><button type="button" class="host-tab" data-host-page="flow">🎮 游戏流程控制</button><button type="button" class="host-tab" data-host-page="summary">📊 投票总结</button><button type="button" class="host-tab" data-host-page="screenPreset">🖥️ 投屏布置</button></nav><div id="hostPageMain"><h3>身份配置</h3><div class="grid role-mode-buttons"><button type="button" id="manualModeBtn" class="alt">手动分配</button><button type="button" id="autoModeBtn" class="alt">自动分配</button></div><div id="autoRoleTools" class="grid role-tools"><label>总人数 <input id="totalPlayers" type="number" value="8" min="4" max="20" step="1"></label></div><div id="autoRoleGrid" class="grid role-grid"><label>狼人 <input id="wolf" type="number" value="1" min="0"></label><label>预言家 <input id="seer" type="number" value="1" min="0"></label><label>掌药者 <input id="witch" type="number" value="1" min="0"></label><label>猎人 <input id="hunter" type="number" value="0" min="0"></label><label>平民 <input id="villager" type="number" value="5" min="0"></label></div><button id="saveRoleConfig">保存身份配置</button><button id="saveManualRoles" class="hidden" type="button">保存手动分配</button><button id="autoRoles" class="alt">一键分配</button><div id="manualRolePanel" class="manual-role-actions hidden"></div><p id="roleModeHelp" class="muted">自动分配：设置各职业人数后保存，开始游戏时随机分配。</p><p id="manualRoleHelp" class="muted hidden">手动分配：在玩家列表逐一指定职业并保存。</p><section id="hostPlayerList" class="phase-controls"><h3>玩家列表 <span id="playerCount" class="player-count">0 / 20 人</span></h3><div class="grid"><button id="addTestBot" class="alt" type="button">＋ 添加测试人机</button><span class="muted">仅等待状态可添加；人机不登录、不自动行动。</span></div><div id="players"></div></section></div><div id="hostPageFlow" class="hidden"><div class="phase-controls night-controls"><h3>🌙 夜间控制</h3><p class="muted">夜晚与白天默认自动推进。需要提前切换时，可使用下方独立的手动推进按钮。</p><button id="next" type="button">切换下一夜间职业</button><button id="resolveNightUnified" type="button">结算夜晚并进入白天</button></div><div class="phase-controls day-controls"><h3>☀️ 白天控制</h3><button id="startDaySpeech" type="button">开始发言</button><button id="nextDaySpeaker" type="button">下一位发言玩家</button><button id="startDayDiscussion" type="button">结束发言，进入公讨</button><button id="vote">结束公讨，开始投票</button><button id="resolveUnified" type="button">结算投票并进入下一阶段</button></div><div class="phase-controls night-summary"><h3>🌙 今晚行动总结</h3><div id="nightSummary" class="summary-content">等待夜间行动...</div></div><section id="hostWolfChat" class="phase-controls night-controls hidden"><h3>🐺 狼人密聊</h3><div id="hostWolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="hostWolfChatInput" maxlength="300" placeholder="以主持人身份发送消息"><button id="hostWolfChatSend">发送给狼人</button></div></section></div><div id="hostPageSummary" class="hidden"><div class="phase-controls day-controls"><h3>☀️ 白天投票总结</h3><div id="dayVoteSummary" class="summary-content">等待白天投票...</div></div><div class="phase-controls night-history-panel"><h3>🌙 夜晚行动总结</h3><div id="nightHistorySummary" class="summary-content">等待第一夜记录...</div></div></div><div id="hostPageScreenPreset" class="hidden"><section class="phase-controls"><h3>🖥️ 投屏布置</h3><div class="grid preset-grid"><article class="screen-preset-card"><strong>第一预设</strong><p>月下哥特村庄 · 金色圆桌</p><button type="button" class="alt" data-screen-preset="1">使用第一预设</button></article><article class="screen-preset-card preset-card-two"><strong>第二预设 <span>NEW</span></strong><p>哥特城堡大厅 · 红绒王座圆桌</p><button type="button" data-screen-preset="2">使用第二预设</button></article><article class="screen-preset-card preset-card-three"><strong>第三预设 <span>NEW</span></strong><p>皇家舞会 · 贵族长宴厅</p><button type="button" data-screen-preset="3">使用第三预设</button></article></div><p id="screenPresetStatus" class="muted">选择预设后，将切换投屏画面风格。游戏数据、玩家状态及主持端流程保持不变。</p></section></div><div id="hostPageMainTail"><h3>规则设置</h3><div class="grid"><label>胜利方式 <select id="victoryMode"><option value="parity">屠城平衡</option><option value="edge">屠边</option><option value="city">屠城</option></select></label><label>平票处理 <select id="tieMode"><option value="runoff">二次投票</option><option value="no_kill">无人出局</option><option value="random">随机放逐</option></select></label></div><div class="grid"><label><input id="witchSelfSave" type="checkbox">掌药者可自救</label><label><input id="hunterPoisonShot" type="checkbox">中毒猎人可开枪</label><label><input id="wolfSelfAttack" type="checkbox" checked>狼人可自刀</label><label><input id="revealVotes" type="checkbox">投票结果公开票型</label></div><button id="saveRules">保存规则</button></div></div>
 <div id="player" class="panel hidden"><h2>玩家面板</h2><button id="playerExit" type="button" class="alt" style="float:right">退出房间</button><p id="playerInfo"></p><div id="playerAvatarBox" style="display:flex;align-items:center;gap:12px;margin:10px 0 16px"><img id="playerAvatarPreview" alt="玩家头像" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #d6ad61;display:none"><label style="display:inline-block;padding:9px 12px;border:1px solid #596782;border-radius:9px;cursor:pointer">🖼️ 自定义头像<input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" style="display:none"></label><span class="muted" style="font-size:12px">支持图片，自动裁切压缩</span></div><div class="player-role-status"><h2 id="role"></h2><span id="playerCurrentStatus" class="player-status-chip">存活</span></div><div id="actions"></div><section id="wolfChatPanel" class="hidden"><h3>🐺 狼人密聊</h3><p class="muted">本局全程开放，只有存活的狼人可以查看和发送。</p><div id="wolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="wolfChatInput" maxlength="300" placeholder="输入密聊内容（最多300字）"><button id="wolfChatSend">发送</button></div></section></div>
-<div id="screen" class="panel hidden"><header class="screen-header"><div class="screen-brand">☾ <strong>狼声夜宴</strong></div><div class="screen-round" id="screenRound">狼声夜宴</div></header><div class="screen-layout"><aside class="screen-side screen-left"><h3>游戏信息</h3><div class="screen-stat"><span>玩家人数</span><strong id="screenPlayerCount">0人</strong></div><div class="screen-stat"><span>存活人数</span><strong id="screenAliveCount">0人</strong></div><div class="screen-stat"><span>出局人数</span><strong id="screenDeadCount">0人</strong></div><div class="screen-stat"><span>当前轮次</span><strong id="screenRoundCount">-</strong></div></aside><section class="screen-table-stage"><div class="screen-table-ring"></div><div id="screenPlayers"></div><div class="screen-center-panel"><div class="screen-moon">☾</div><h1 id="sceneTitle">狼声夜宴</h1><h2 id="sceneMessage"></h2></div></section><aside class="screen-side screen-right"><h3>当前阶段</h3><div class="screen-current-phase" id="screenPhase">等待开始</div><h3 class="screen-flow-title">流程预告</h3><div class="screen-flow-step">☾ 夜晚行动</div><div class="screen-flow-step">☀ 天亮公布</div><div class="screen-flow-step">☷ 白天讨论</div><div class="screen-flow-step">⚒ 放逐投票</div><div class="screen-flow-step">↻ 结算进入下轮</div></aside></div><footer class="screen-footer"><strong>庄园公告</strong><span id="screenEvents">欢迎来到 狼声夜宴</span></footer><pre id="screenState"></pre></div>
+<div id="screen" class="panel hidden"><header class="screen-header"><div class="screen-brand">☾ <strong>狼声夜宴</strong></div><div class="screen-header-actions"><div class="screen-round" id="screenRound">狼声夜宴</div></div></header><div class="screen-layout"><aside class="screen-side screen-left"><h3>游戏信息</h3><div class="screen-stat"><span>玩家人数</span><strong id="screenPlayerCount">0人</strong></div><div class="screen-stat"><span>存活人数</span><strong id="screenAliveCount">0人</strong></div><div class="screen-stat"><span>出局人数</span><strong id="screenDeadCount">0人</strong></div><div class="screen-stat"><span>当前轮次</span><strong id="screenRoundCount">-</strong></div></aside><section class="screen-table-stage"><div class="screen-table-ring"></div><div id="screenPlayers"></div><div class="screen-center-panel"><div class="screen-moon">☾</div><h1 id="sceneTitle">狼声夜宴</h1><h2 id="sceneMessage"></h2></div></section><aside class="screen-side screen-right"><h3>当前阶段</h3><div class="screen-current-phase" id="screenPhase">等待开始</div></aside></div><footer class="screen-footer"><strong>庄园公告</strong><span id="screenEvents">欢迎来到 狼声夜宴</span></footer><pre id="screenState"></pre></div>
 <div id="playerActionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-card"><h2 id="playerActionTitle">玩家操作</h2><p id="playerActionDescription" class="muted"></p><label id="playerActionNameWrap" class="hidden">新玩家昵称<input id="playerActionName" maxlength="16" placeholder="请输入新玩家昵称"></label><label id="playerActionSeatWrap" class="hidden">目标号码<input id="playerActionSeat" type="number" min="1" max="20" step="1"></label><div class="modal-actions"><button id="playerActionConfirm" type="button">确认</button><button id="playerActionCancel" class="alt" type="button">取消</button></div></div></div>
 <div id="victoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victoryModalTitle"><div class="modal-card" style="text-align:center"><div style="font-size:42px;margin-bottom:8px">🏆</div><h2 id="victoryModalTitle">本局胜利</h2><p id="victoryModalMessage" style="font-size:20px;font-weight:900;color:#e8c875"></p><p id="victoryModalReason" class="muted"></p><div class="modal-actions"><button id="victoryModalClose" type="button">确定</button></div></div></div>
 <div id="endGameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="endGameTitle"><div class="modal-card"><h2 id="endGameTitle">结束当前对局？</h2><p>房间和玩家座位会保留，所有身份与本局行动、历史记录将清空。</p><p class="muted">结束后可重新配置身份，再开始下一局。</p><div class="modal-actions"><button id="endGameConfirm" type="button">确认结束本局</button><button id="endGameCancel" class="alt" type="button">取消</button></div></div></div>
@@ -238,8 +1913,9 @@ function clearSession(){try{sessionStorage.removeItem('acho_ww_session_v1');loca
 const say=t=>$('status').textContent=t,show=id=>{['home','host','player','screen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));$('openCredentialManager').classList.toggle('hidden',id!=='home')};
 
 document.addEventListener('change',e=>{const el=e.target;if(el&&el.matches('[data-manual-role]'))manualRoleDraft[String(el.dataset.manualRole)]=el.value});
-function applyScreenPreset(n){const v=String(n)==='2'?'2':'1';try{localStorage.setItem('acho_ww_screen_preset_v1',v)}catch(e){}const screen=$('screen');if(screen)screen.classList.toggle('preset-two',v==='2');const status=$('screenPresetStatus');if(status)status.textContent=v==='2'?'已选择第二预设：哥特城堡大厅。投屏页面将在同一浏览器环境同步切换。':'已选择第一预设：月下哥特村庄。投屏页面将在同一浏览器环境同步切换。';document.querySelectorAll('[data-screen-preset]').forEach(b=>b.classList.toggle('active',b.dataset.screenPreset===v));}
-document.querySelectorAll('[data-screen-preset]').forEach(b=>b.addEventListener('click',()=>applyScreenPreset(b.dataset.screenPreset)));window.addEventListener('storage',e=>{if(e.key==='acho_ww_screen_preset_v1')applyScreenPreset(e.newValue||'1')});try{applyScreenPreset(localStorage.getItem('acho_ww_screen_preset_v1')||'1')}catch(e){applyScreenPreset('1')}
+
+function applyScreenPreset(n){const v=['1','2','3'].includes(String(n))?String(n):'1';try{localStorage.setItem('acho_ww_screen_preset_v1',v)}catch(e){}const screen=$('screen');if(screen){screen.classList.toggle('preset-two',v==='2');screen.classList.toggle('preset-three',v==='3')}const names={'1':'月下哥特村庄 · 金色圆桌','2':'哥特城堡大厅 · 红绒王座圆桌','3':'皇家舞会 · 贵族长宴厅'};const status=$('screenPresetStatus');if(status)status.textContent='已选择'+({'1':'第一预设','2':'第二预设','3':'第三预设'}[v])+'：'+names[v]+'。投屏页面将在同一浏览器环境同步切换。游戏数据、玩家状态及主持端流程保持不变。';document.querySelectorAll('[data-screen-preset]').forEach(b=>b.classList.toggle('active',b.dataset.screenPreset===v));}
+document.querySelectorAll('[data-screen-preset]').forEach(b=>b.addEventListener('click',()=>applyScreenPreset(b.dataset.screenPreset)));window.addEventListener('storage',e=>{if(e.key==='acho_ww_screen_preset_v1')applyScreenPreset(e.newValue||'1')});try{applyScreenPreset('3')}catch(e){applyScreenPreset('3')}
 document.querySelectorAll('[data-host-page]').forEach(btn=>btn.addEventListener('click',()=>{const page=btn.dataset.hostPage;$('hostPageMain').classList.toggle('hidden',page!=='main');$('hostPageMainTail').classList.toggle('hidden',page!=='main');$('hostPageFlow').classList.toggle('hidden',page!=='flow');$('hostPageSummary').classList.toggle('hidden',page!=='summary');$('hostPageScreenPreset').classList.toggle('hidden',page!=='screenPreset');document.querySelectorAll('[data-host-page]').forEach(x=>x.classList.toggle('active',x===btn));}));
 let __serverClockOffset=0,__serverClockReady=false;function serverNow(){return Date.now()+__serverClockOffset}
 async function api(fn,b){let r,controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000),requestStarted=Date.now();try{r=await fetch(URL+'/functions/v1/acho-werewolf-'+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify(b),cache:'no-store',signal:controller.signal});let d;try{d=await r.json()}catch(parseError){if(controller.signal.aborted)throw Error('连接超时：服务器响应内容超过15秒仍未读取完成');throw Error('服务器响应无法解析（HTTP '+r.status+'）：'+parseError.message)}const requestFinished=Date.now();if(!r.ok||d.error){const e=Error((d.error||('HTTP '+r.status))+(d.detail?'：'+d.detail:''));e.diagnostic=d.diagnostic||null;throw e}if(Number.isFinite(Number(d.serverNow))){const sample=Number(d.serverNow)-(requestStarted+requestFinished)/2;__serverClockOffset=__serverClockReady?(__serverClockOffset*.8+sample*.2):sample;__serverClockReady=true}return d}catch(e){if(controller.signal.aborted)throw Error('连接超时：15秒内没有收到完整服务器响应');if(e.message&&(/^(HTTP |invalid_|room_|player_|host_|state_|game_|not_|role_|recovery_|join_|seat_|manual_|at_least_|edge_|capacity_|day_|night_|hunter_|vote_|already_|missing_|too_|cannot_|forbidden|unauthorized)/).test(e.message))throw e;throw Error(e.message||'连接失败，请检查网络/DNS')}finally{clearTimeout(timeout)}}
@@ -287,7 +1963,7 @@ async function refresh(){if(!s.mode||busy)return;busy=true;let p={},engine={};tr
    else if(engine.dayMode!=='manual'&&flow&&flow.stage==='voting'&&['voting','runoff'].includes(p.phase)){const kind=p.phase==='runoff'?'runoff_vote':'vote',eligible=(engine.players||[]).filter(x=>x.alive!==false).length,submitted=new Set((engine.actions||[]).filter(a=>a.kind===kind).map(a=>a.playerId)).size,allSubmitted=eligible>0&&submitted>=eligible;if((Number(flow.deadline||0)<=now||allSubmitted)&&!window.__dayFlowBusy){window.__dayFlowBusy=true;day('resolve_vote').then(()=>{window.__advanceNightAfterVote=true}).catch(e=>{if(e.message!=='not_voting_phase'&&e.message!=='state_conflict_retry')say('自动结算投票失败：'+e.message)}).finally(()=>window.__dayFlowBusy=false)}}
   }
  }
- if(s.mode==='screen'){let d=await api('state',{mode:'screen',roomCode:s.code,screenTopic:s.screen}),p=d.publicState||{};$('sceneTitle').textContent=p.status==='ended'?'🏆 '+(p.winner==='狼人阵营'?'狼人胜利':'平民胜利'):p.screenTitle||p.screenScene||'狼声夜宴';$('sceneMessage').textContent=p.status==='ended'?(p.winReason||((p.winner==='狼人阵营'?'狼人阵营':'平民阵营')+'获胜！')):p.screenMessage||'';$('screen').classList.toggle('is-announcement',p.screenScene==='announcement');const roster=(p.players||[]),alive=roster.filter(x=>x.alive).length,dead=roster.length-alive;$('screenPlayerCount').textContent=roster.length+'人';$('screenAliveCount').textContent=alive+'人';$('screenDeadCount').textContent=dead+'人';$('screenRoundCount').textContent=p.round?'第'+p.round+'轮':'进行中';$('screenRound').textContent=p.round?'第'+p.round+'轮 · 狼声夜宴':'狼声夜宴';$('screenPhase').textContent=p.screenTitle||p.screenScene||'等待开始';const voteRows=Array.isArray(p.voteReveal)?p.voteReveal:[],voteBySeat=new Map(voteRows.map(v=>[Number(v.seat),v])),voteSig=voteRows.map(v=>[v.seat,v.target,v.abstain].join(':')).join('|'),sig=roster.map(x=>[x.seat,x.name,x.alive,x.avatar||''].join(':')).join('|')+'#'+voteSig;if($('screenPlayers').dataset.signature!==sig){$('screenPlayers').dataset.signature=sig;$('screenPlayers').innerHTML=roster.map((x,i)=>{const v=voteBySeat.get(Number(x.seat)),voteLine=voteRows.length?'<div class="screen-vote-target">'+(v?(v.abstain?'投给：弃票':v.target?'投给：'+Number(v.target)+'号':'投票记录不可用'):'未参与本轮')+'</div>':'';const angle=(-90+i*360/Math.max(roster.length,1))*Math.PI/180,rx=34,ry=40;return '<div class="screen-player '+(x.alive?'':'is-dead')+'" style="--seat-x:'+(45+rx*Math.cos(angle))+'%;--seat-y:'+(41+ry*Math.sin(angle))+'%"><span class="screen-seat">'+x.seat+'</span><div class="screen-name">'+esc(x.name||'玩家')+'</div><div class="screen-alive">'+(x.alive?'● 存活':'○ 已出局')+'</div>'+voteLine+'</div>'}).join('')}$('screenEvents').textContent=(p.events||[]).map(x=>typeof x==='string'?x:(x.text||'')).filter(Boolean).join('　');$('screenState').textContent=''}
+ if(s.mode==='screen'){let d=await api('state',{mode:'screen',roomCode:s.code,screenTopic:s.screen}),p=d.publicState||{};$('sceneTitle').textContent=p.status==='ended'?'🏆 '+(p.winner==='狼人阵营'?'狼人胜利':'平民胜利'):p.screenTitle||p.screenScene||'狼声夜宴';$('sceneMessage').textContent=p.status==='ended'?(p.winReason||((p.winner==='狼人阵营'?'狼人阵营':'平民阵营')+'获胜！')):p.screenMessage||'';$('screen').classList.toggle('is-announcement',p.screenScene==='announcement');$('screen').classList.toggle('has-screen-announcement',!!String($('sceneMessage').textContent||'').trim());const roster=(p.players||[]),alive=roster.filter(x=>x.alive).length,dead=roster.length-alive;$('screenPlayerCount').textContent=roster.length+'人';$('screenAliveCount').textContent=alive+'人';$('screenDeadCount').textContent=dead+'人';$('screenRoundCount').textContent=p.round?'第'+p.round+'轮':'进行中';const currentScreenPhase=p.screenTitle||p.screenScene||'等待开始';$('screenRound').textContent=(p.round?'第'+p.round+'轮 · ':'')+currentScreenPhase;$('screenPhase').textContent=currentScreenPhase;const voteRows=Array.isArray(p.voteReveal)?p.voteReveal:[],voteBySeat=new Map(voteRows.map(v=>[Number(v.seat),v])),voteSig=voteRows.map(v=>[v.seat,v.target,v.abstain].join(':')).join('|'),sig=roster.map(x=>[x.seat,x.name,x.alive,x.avatar||''].join(':')).join('|')+'#'+voteSig;if($('screenPlayers').dataset.signature!==sig){$('screenPlayers').dataset.signature=sig;$('screenPlayers').innerHTML=roster.map((x,i)=>{const v=voteBySeat.get(Number(x.seat)),voteLine=voteRows.length?'<div class="screen-vote-target">'+(v?(v.abstain?'投给：弃票':v.target?'投给：'+Number(v.target)+'号':'投票记录不可用'):'未参与本轮')+'</div>':'';const angle=(-90+i*360/Math.max(roster.length,1))*Math.PI/180,rx=34,ry=40;return '<div class="screen-player '+(x.alive?'':'is-dead')+'" data-seat="'+Number(x.seat)+'" style="--seat-x:'+(45+rx*Math.cos(angle))+'%;--seat-y:'+(41+ry*Math.sin(angle))+'%;position:relative!important"><span class="screen-seat" style="position:absolute!important;top:5%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;width:34%!important;height:13%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fffdf2!important;font-family:Georgia,serif!important;font-size:clamp(9px,1.05vw,16px)!important;font-weight:900!important;line-height:1!important;text-align:center!important;z-index:10!important">'+x.seat+'</span><div class="screen-name" style="position:absolute!important;top:44%!important;left:10%!important;right:10%!important;display:flex!important;align-items:center!important;justify-content:center!important;width:auto!important;height:20%!important;margin:0!important;padding:0 2px!important;text-align:center!important">'+esc(x.name||'玩家')+'</div><div class="screen-alive" style="position:absolute!important;top:77%!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:0!important;z-index:10!important">'+(x.alive?'● 存活':'○ 已出局')+'</div>'+voteLine+'</div>'}).join('')}$('screenEvents').textContent=(p.events||[]).map(x=>typeof x==='string'?x:(x.text||'')).filter(Boolean).join('　');$('screenState').textContent=''}
  }catch(e){if(s.mode==='host'){const info=$('hostInfo');if(info)info.textContent='房间 '+(s.code||'')+' · 同步失败：'+(e&&e.message?e.message:String(e));}if(e.message==='invalid_host_token'){say('主持凭证验证失败，房间 '+(s.code||'')+'。安全诊断：'+(e.diagnostic?JSON.stringify(e.diagnostic):'无诊断数据')+'。请勿重复创建。')}else if(e.message==='invalid_player_token'){say('玩家凭证验证失败，已保留当前房间号 '+(s.code||'')+'。请重新加入此房间。')}else say('刷新失败：'+e.message)}finally{busy=false}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function act(action,extra={}){try{await api('player',{roomCode:s.code,playerToken:s.player,action,...extra});say('操作已提交：'+action);refresh()}catch(e){say('操作失败：'+e.message)}}
