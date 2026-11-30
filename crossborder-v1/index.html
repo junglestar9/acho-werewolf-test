@@ -1801,9 +1801,11 @@ body:has(#screen.preset-three:not(.hidden)) main{
   grid-auto-flow:row!important;
   justify-items:center!important;
   align-items:stretch!important;
+  position:relative!important;
   width:min(100vw,177.7778vh)!important;
   left:50%!important;
-  transform:translate(-50%,10%)!important;
+  top:10vh!important;
+  transform:translateX(-50%)!important;
   overflow:visible!important;
 }
 #screen.preset-three:not(.hidden) #screenPlayers:has(>.screen-player:nth-child(11)){
