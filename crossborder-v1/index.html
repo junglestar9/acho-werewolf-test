@@ -1779,6 +1779,15 @@ body:has(#screen.preset-three:not(.hidden)) main{
  height:clamp(26px,2.5vw,37px)!important;
  font-size:clamp(13px,1.25vw,18px)!important;
 }
+
+/* Royal Ball exactly 10 players: use one full-height row so cards keep their full portrait shape */
+#screen.preset-three:not(.hidden) #screenPlayers.roster-medium:has(>.screen-player:nth-child(10):last-child){
+  grid-template-columns:repeat(10,minmax(0,1fr))!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  align-content:stretch!important;
+  align-items:stretch!important;
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
