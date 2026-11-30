@@ -882,6 +882,15 @@ body:has(#screen.preset-two:not(.hidden)) main{
  #screen.preset-two #sceneTitle{font-size:clamp(14px,2.5vw,22px)!important}
 }
 
+
+/* Preset two polish: remove empty message rules and give the estate notice a fallback */
+#screen.preset-two #sceneMessage:empty{display:none!important}
+#screen.preset-two #sceneMessage{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:6px 0 0!important}
+#screen.preset-two .screen-footer span:empty:before{content:"夜幕低垂，宴会即将开始";color:#f4e5c7;letter-spacing:.08em}
+#screen.preset-two .screen-footer{background:linear-gradient(90deg,rgba(5,15,34,.98),rgba(17,38,76,.98),rgba(5,15,34,.98))!important;box-shadow:0 5px 18px #0009,inset 0 0 18px #d7ad6120!important}
+#screen.preset-two .screen-player{box-shadow:0 10px 20px #000c,0 0 0 2px #d9b66a33,inset 0 0 12px #f0d28a22!important}
+#screen.preset-two .screen-center-panel{background:radial-gradient(ellipse,rgba(6,18,39,.58),rgba(6,18,39,.12) 70%,transparent 100%)!important}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
