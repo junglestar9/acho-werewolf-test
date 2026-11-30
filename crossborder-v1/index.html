@@ -891,6 +891,35 @@ body:has(#screen.preset-three:not(.hidden)) #status{display:none!important}
  box-shadow:0 3px 9px rgba(80,70,60,.1),inset 0 0 0 2px rgba(255,255,255,.55)!important;
 }
 
+
+/* Royal ballroom V8: fit the complete phase guide inside the right information panel */
+#screen.preset-three:not(.hidden) .screen-right{
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+ gap:0!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-right h3{
+ flex:0 0 auto!important;margin:0 0 5px!important;padding:0 0 5px!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+ flex:0 0 auto!important;margin:0 0 5px!important;padding:5px 2px!important;
+ line-height:1.15!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-title{
+ flex:0 0 auto!important;margin:3px 0 3px!important;padding:0 0 4px!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-step{
+ flex:1 1 0!important;min-height:0!important;display:flex!important;
+ align-items:center!important;margin:0!important;padding:2px 1px!important;
+ font-size:clamp(8px,.78vw,12px)!important;line-height:1.1!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden) .screen-right .screen-flow-step{
+  font-size:7px!important;padding:2px 0!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right .screen-current-phase{font-size:8px!important}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
