@@ -1742,6 +1742,13 @@ body:has(#screen.preset-three:not(.hidden)) main{
  font-family:"STKaiti","KaiTi","Noto Serif SC",serif!important;
  text-shadow:0 2px 5px #3a0715!important;
 }
+
+/* Third preset only: remove corner labels and manor announcement footer */
+#screen.preset-three:not(.hidden) .screen-header .screen-brand,
+#screen.preset-three:not(.hidden) .screen-header .screen-round,
+#screen.preset-three:not(.hidden) .screen-footer{
+ display:none!important;
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
