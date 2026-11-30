@@ -1777,6 +1777,89 @@ body:has(#screen.preset-three:not(.hidden)) main{
 
 
 
+
+/* Royal ballroom V38: player cards and number crests strictly follow the supplied ornate gold frame reference */
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+ position:relative!important;isolation:isolate!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+ box-sizing:border-box!important;min-width:0!important;min-height:clamp(88px,8.8vw,132px)!important;height:auto!important;
+ padding:clamp(30px,3.1vw,43px) 4px 7px!important;gap:clamp(3px,.45vw,6px)!important;
+ overflow:visible!important;border:2px solid #c88b24!important;border-radius:13px!important;
+ background:linear-gradient(180deg,#fffef9 0%,#fff9eb 58%,#f8e9c8 100%)!important;
+ box-shadow:inset 0 0 0 2px #fffdf5,inset 0 0 0 4px rgba(213,157,58,.42),0 3px 7px rgba(111,73,24,.2)!important;
+ filter:none!important;opacity:1!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player:before{
+ content:"";position:absolute;inset:4px;z-index:-1;pointer-events:none;
+ border:1px solid rgba(205,151,53,.78);border-radius:9px;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.82);
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player:after{
+ content:"✦";position:absolute;left:8px;top:18px;z-index:0;pointer-events:none;
+ color:#d79a29;font-size:clamp(7px,.7vw,10px);line-height:1;
+ text-shadow:0 1px 1px #fff2c8;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+ position:absolute!important;z-index:2!important;top:clamp(-15px,-1.1vw,-9px)!important;
+ left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:clamp(48px,5.2vw,76px)!important;
+ height:clamp(31px,3.5vw,48px)!important;min-width:0!important;flex:none!important;
+ margin:0!important;padding:0 2px 3px!important;border:2px solid #f9e6ad!important;
+ border-radius:0!important;outline:1px solid #a96b13!important;
+ background:linear-gradient(180deg,#ffdf83 0%,#e8b94e 24%,#c58a27 68%,#a96c16 100%)!important;
+ clip-path:polygon(50% 0%,66% 9%,83% 12%,91% 27%,100% 50%,89% 64%,82% 81%,66% 91%,50% 100%,34% 91%,18% 81%,11% 64%,0 50%,9% 27%,17% 12%,34% 9%)!important;
+ color:#fffdf5!important;font-family:Georgia,"Times New Roman",serif!important;
+ font-size:clamp(13px,1.35vw,20px)!important;font-weight:900!important;line-height:1!important;
+ text-shadow:0 1px 2px rgba(91,51,8,.65)!important;
+ filter:drop-shadow(0 1px 1px #fff4cf) drop-shadow(0 3px 3px rgba(101,62,14,.42))!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
+ position:relative!important;z-index:1!important;display:block!important;flex:0 0 auto!important;
+ max-width:100%!important;min-width:0!important;margin:0!important;padding:0 2px!important;
+ color:#4c2b12!important;font-family:"Microsoft YaHei","Noto Serif SC",serif!important;
+ font-size:clamp(10px,1.05vw,16px)!important;font-weight:800!important;
+ line-height:1.22!important;text-align:center!important;text-shadow:0 1px 0 #fff!important;
+ overflow-wrap:anywhere!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{
+ position:relative!important;z-index:1!important;display:inline-flex!important;
+ align-items:center!important;justify-content:center!important;flex:0 0 auto!important;
+ min-width:clamp(44px,4.5vw,66px)!important;min-height:clamp(17px,1.65vw,24px)!important;
+ box-sizing:border-box!important;margin:0!important;padding:2px 8px!important;
+ border:1px solid #c6d9a6!important;border-radius:999px!important;
+ background:linear-gradient(180deg,#f0f7df 0%,#dcebc4 100%)!important;
+ color:#287a32!important;font-family:"Microsoft YaHei",sans-serif!important;
+ font-size:clamp(9px,.85vw,13px)!important;font-weight:800!important;
+ line-height:1!important;letter-spacing:0!important;text-shadow:none!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player.is-dead{
+ border-color:#a99a85!important;background:linear-gradient(180deg,#f2eee7,#ddd4c6)!important;
+ filter:grayscale(.8)!important;opacity:.8!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player.is-dead .screen-seat{
+ background:linear-gradient(180deg,#c8c1b5,#8f877a)!important;color:#fff!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player.is-dead .screen-alive{
+ border-color:#d4c2b9!important;background:#eee2db!important;color:#86594c!important;
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+  min-height:clamp(76px,10vw,94px)!important;padding:27px 2px 5px!important;gap:3px!important;border-radius:10px!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player:after{left:6px;top:14px}
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+  top:-9px!important;width:clamp(38px,6vw,52px)!important;height:clamp(26px,4vw,34px)!important;
+  font-size:clamp(11px,1.7vw,14px)!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
+  font-size:clamp(8px,1.35vw,11px)!important;line-height:1.15!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{
+  min-width:0!important;min-height:15px!important;padding:1px 6px!important;font-size:clamp(8px,1.2vw,10px)!important;
+ }
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
