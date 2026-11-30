@@ -983,11 +983,11 @@ body:has(#screen.preset-two:not(.hidden)) main{
 @media(max-width:760px){#screen.preset-four:not(.hidden){width:100vw!important;height:56.25vw!important;max-height:100vh!important;padding:1%!important}#screen.preset-four .screen-layout{grid-template-columns:12% minmax(0,1fr) 12%!important;gap:.6%!important}#screen.preset-four .screen-player{width:clamp(27px,5vw,42px)!important;height:clamp(34px,6.2vw,48px)!important;padding:2px 1px!important}#screen.preset-four .screen-seat{width:clamp(12px,2vw,17px)!important;height:clamp(12px,2vw,17px)!important;font-size:6px!important}#screen.preset-four .screen-name{font-size:5px!important}#screen.preset-four .screen-alive{font-size:4px!important}#screen.preset-four .screen-center-panel{width:36%!important;min-height:22%!important}#screen.preset-four .screen-side{padding:2px!important}}
 
 /* Hard isolation: host/player views must never render the public projection canvas. */\nbody.host-mode #screen,body.player-mode #screen,body.home-mode #screen{display:none!important}\nbody.screen-mode #home,body.screen-mode #host,body.screen-mode #player{display:none!important}\n#screen.hidden{display:none!important}\n
-/* Fourth preset only: remove both information rails and the lower notice strip */
-#screen.preset-four .screen-layout{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
-#screen.preset-four .screen-side{display:none!important}
-#screen.preset-four .screen-table-stage{grid-column:1!important;width:100%!important;max-width:none!important}
-#screen.preset-four .screen-footer{display:none!important}
+/* Fourth preset only: preserve outer information panels and two-column player wings */
+#screen.preset-four .screen-layout{grid-template-columns:13% minmax(0,1fr) 13%!important;gap:1%!important}
+#screen.preset-four .screen-side{display:block!important}
+#screen.preset-four .screen-table-stage{grid-column:2!important;width:100%!important;max-width:none!important}
+#screen.preset-four .screen-footer{display:flex!important}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
