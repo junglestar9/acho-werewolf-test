@@ -1676,9 +1676,15 @@ body:has(#screen.preset-three:not(.hidden)) main{
   background:transparent!important;border:0!important;box-shadow:none!important;
 }
 #screen.preset-three:not(.hidden) #sceneTitle{
+  position:relative!important;display:block!important;visibility:visible!important;opacity:1!important;
   margin:0!important;padding:0!important;
   font-size:clamp(30px,3.2vw,50px)!important;
-  letter-spacing:.12em!important;
+  letter-spacing:.12em!important;line-height:1.25!important;
+  color:#ffe8b2!important;
+  background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
+  -webkit-text-fill-color:#ffe8b2!important;-webkit-text-stroke:0!important;
+  text-shadow:0 2px 0 #4a0c20,0 0 22px rgba(255,207,113,.8)!important;
+  filter:none!important;
 }
 #screen.preset-three:not(.hidden) #sceneTitle::before{
   content:"♛"!important;
