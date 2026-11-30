@@ -1727,6 +1727,113 @@ body.layout-edit-enabled #layoutEditorToolbar{display:flex}
  font-weight:700!important;
  letter-spacing:.04em!important;
 }
+
+ 
+/* V57 — Imperial blend: Baroque architecture, Rococo gilding, Victorian velvet.
+   Strictly scoped to preset three. Confirmed player-card artwork and positioning are untouched. */
+#screen.preset-three:not(.hidden){
+ background-color:#11172a!important;
+ background-image:
+  radial-gradient(ellipse at 50% 16%,rgba(245,215,157,.22),transparent 34%),
+  radial-gradient(ellipse at 50% 70%,rgba(111,38,53,.22),transparent 48%),
+  linear-gradient(90deg,rgba(7,13,27,.92),rgba(20,28,48,.72) 16%,rgba(20,28,48,.36) 50%,rgba(20,28,48,.72) 84%,rgba(7,13,27,.92)),
+  linear-gradient(180deg,#11182b 0%,#22263a 42%,#321f2c 100%)!important;
+ box-shadow:inset 0 0 0 2px rgba(205,170,104,.8),inset 0 0 0 8px rgba(18,24,40,.95),inset 0 0 0 10px rgba(205,170,104,.36),inset 0 0 90px rgba(0,0,0,.42)!important;
+}
+#screen.preset-three:not(.hidden)::before{
+ content:""!important;position:absolute!important;inset:14px!important;z-index:30!important;
+ border:1px solid rgba(221,190,127,.72)!important;border-radius:3px!important;
+ box-shadow:inset 0 0 0 5px rgba(221,190,127,.08),inset 0 0 36px rgba(0,0,0,.16)!important;
+ pointer-events:none!important;
+}
+#screen.preset-three:not(.hidden)::after{
+ content:"✦   ♛   ✦"!important;position:absolute!important;z-index:31!important;
+ top:8px!important;left:50%!important;right:auto!important;width:auto!important;
+ transform:translateX(-50%)!important;color:#e8c98e!important;
+ font-family:Georgia,serif!important;font-size:clamp(13px,1.35vw,21px)!important;
+ letter-spacing:.42em!important;text-shadow:0 1px 5px #000b,0 0 12px #d2a95d88!important;
+ pointer-events:none!important;
+}
+#screen.preset-three:not(.hidden)>.screen-header{
+ background:linear-gradient(180deg,rgba(35,37,53,.98),rgba(19,27,44,.98))!important;
+ border:1px solid rgba(207,171,104,.8)!important;
+ border-bottom:2px solid #b89456!important;
+ box-shadow:inset 0 0 0 3px rgba(239,218,174,.07),0 6px 20px rgba(0,0,0,.28)!important;
+}
+#screen.preset-three:not(.hidden) .screen-brand{
+ color:#f0d7a6!important;font-family:Georgia,"Noto Serif SC",serif!important;
+ letter-spacing:.12em!important;text-shadow:0 1px 8px #000!important;
+}
+#screen.preset-three:not(.hidden) .screen-brand strong{color:#f5dfb3!important}
+#screen.preset-three:not(.hidden)>.screen-header .screen-round{
+ border:1px solid #d7b675!important;border-radius:3px!important;
+ background:linear-gradient(180deg,#f5e6c6,#c9a66a 48%,#8e673e)!important;
+ color:#332438!important;
+ box-shadow:inset 0 0 0 2px rgba(255,248,225,.58),0 3px 12px #0007!important;
+ text-shadow:0 1px rgba(255,255,255,.55)!important;
+}
+#screen.preset-three:not(.hidden)>.screen-layout{
+ background:linear-gradient(180deg,rgba(12,18,32,.2),rgba(12,18,32,.08))!important;
+}
+#screen.preset-three:not(.hidden) .screen-side{
+ border:3px double rgba(207,171,104,.9)!important;border-radius:3px!important;
+ background:
+  linear-gradient(135deg,rgba(255,255,255,.055),transparent 35%),
+  linear-gradient(160deg,rgba(42,39,53,.98),rgba(19,27,43,.98) 58%,rgba(48,30,42,.98))!important;
+ color:#f0e4cb!important;
+ box-shadow:inset 0 0 0 3px rgba(219,185,122,.09),0 8px 24px #0006!important;
+}
+#screen.preset-three:not(.hidden) .screen-side h3{
+ color:#e8c98e!important;border-bottom:1px solid rgba(207,171,104,.65)!important;
+ text-shadow:0 1px 6px #000!important;letter-spacing:.12em!important;
+}
+#screen.preset-three:not(.hidden) .screen-stat,
+#screen.preset-three:not(.hidden) .screen-flow-step{
+ color:#e6d9c1!important;border-bottom-color:rgba(207,171,104,.2)!important;
+}
+#screen.preset-three:not(.hidden) .screen-stat strong{color:#f0d19a!important}
+#screen.preset-three:not(.hidden) .screen-current-phase{
+ border:1px solid #bd965b!important;border-radius:2px!important;
+ background:linear-gradient(135deg,#5b2939,#321f30)!important;
+ color:#f5dfb4!important;box-shadow:inset 0 0 0 2px rgba(255,226,176,.08),0 4px 12px #0005!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage{
+ background:
+  radial-gradient(ellipse at 50% 28%,rgba(221,190,127,.2),transparent 52%),
+  radial-gradient(ellipse at 50% 100%,rgba(111,38,53,.18),transparent 55%),
+  linear-gradient(180deg,rgba(18,25,42,.34),rgba(18,25,42,.08))!important;
+ border-top:1px solid rgba(207,171,104,.38)!important;
+ border-bottom:1px solid rgba(207,171,104,.38)!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage::before{
+ border:3px double rgba(213,177,111,.58)!important;
+ border-radius:48% 48% 2px 2px / 42% 42% 2px 2px!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(242,218,171,.15),transparent 55%),
+  linear-gradient(90deg,rgba(12,18,32,.18),rgba(226,194,132,.055) 18%,rgba(226,194,132,.055) 82%,rgba(12,18,32,.18))!important;
+ box-shadow:inset 0 0 38px rgba(220,185,117,.09),0 0 30px rgba(0,0,0,.16)!important;
+}
+#screen.preset-three:not(.hidden) .screen-table-stage::after{
+ color:rgba(226,195,139,.3)!important;text-shadow:0 2px 8px #0008!important;
+}
+#screen.preset-three:not(.hidden).is-announcement .screen-center-panel{
+ border:3px double #d3b174!important;border-radius:4px!important;
+ background:linear-gradient(145deg,rgba(45,35,48,.98),rgba(18,27,45,.98))!important;
+ box-shadow:inset 0 0 0 4px rgba(222,188,127,.08),0 18px 45px #0009!important;
+}
+#screen.preset-three:not(.hidden).is-announcement #sceneTitle{
+ color:#f0d39b!important;text-shadow:0 2px 12px #000!important;
+}
+#screen.preset-three:not(.hidden).is-announcement #sceneMessage{
+ border:1px solid #c9a56c!important;border-radius:2px!important;
+ background:linear-gradient(110deg,#492838,#292238,#492838)!important;
+ color:#fff0d1!important;box-shadow:inset 0 0 0 3px rgba(255,224,173,.07),0 8px 24px #0006!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden)::before{inset:6px!important}
+ #screen.preset-three:not(.hidden)::after{top:2px!important;font-size:11px!important}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
