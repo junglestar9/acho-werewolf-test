@@ -1593,6 +1593,156 @@ body:has(#screen.preset-three:not(.hidden)) main{
  white-space:normal!important;text-shadow:0 2px 3px #3a0715,0 0 10px rgba(255,194,87,.8)!important;
 }
 @media(max-width:760px){#screen.preset-three:not(.hidden) .screen-round{right:1.5%!important;top:1.5%!important;width:clamp(110px,27vw,190px)!important;max-width:32%!important;min-height:clamp(26px,6vh,44px)!important;padding:3px 5px!important;font-size:clamp(7px,1.8vw,12px)!important}}
+/* MOBILE PORTRAIT PROJECTION — Royal Ballroom preset three only.
+   Desktop and landscape projection retain the existing 16:9 layout. */
+@media (max-width:700px) and (orientation:portrait){
+ body:has(#screen.preset-three:not(.hidden)){
+  padding:0!important;overflow:hidden!important;background:#160711!important;
+ }
+ body:has(#screen.preset-three:not(.hidden)) main{
+  width:100vw!important;height:100dvh!important;min-height:100dvh!important;
+  max-width:none!important;margin:0!important;display:block!important;overflow:hidden!important;
+ }
+ #screen.preset-three:not(.hidden){
+  width:100vw!important;height:100dvh!important;min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;aspect-ratio:auto!important;
+  margin:0!important;padding:8px!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;gap:4px!important;
+  background:
+   linear-gradient(180deg,rgba(32,7,18,.18),rgba(26,6,16,.10) 48%,rgba(17,5,12,.42)),
+   url("./royal-ballroom-background.jpg") center center/cover no-repeat!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-header{
+  flex:0 0 6.5%!important;min-height:38px!important;height:auto!important;
+  padding:0 7px!important;gap:5px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-brand{
+  font-size:clamp(15px,4.2vw,21px)!important;letter-spacing:.06em!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-brand:before{
+  width:1.25em!important;margin-right:.2em!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-round{
+  max-width:48%!important;padding:5px 8px!important;
+  font-size:clamp(9px,2.8vw,13px)!important;line-height:1.2!important;
+  text-align:center!important;white-space:normal!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-layout{
+  flex:1 1 0!important;width:100%!important;height:auto!important;min-height:0!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-table-stage{
+  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  padding:2px 1px!important;gap:7px!important;overflow:hidden!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-center-panel{
+  flex:0 0 auto!important;width:min(78%,320px)!important;max-width:100%!important;
+  margin:0 auto!important;padding:5px 8px!important;border-radius:12px!important;
+ }
+ #screen.preset-three:not(.hidden) #sceneTitle{
+  font-size:clamp(18px,5vw,25px)!important;letter-spacing:.1em!important;
+ }
+ #screen.preset-three:not(.hidden) #sceneMessage{
+  margin:2px auto 0!important;font-size:clamp(10px,2.8vw,13px)!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers,
+ #screen.preset-three:not(.hidden) #screenPlayers:has(>.screen-player:nth-child(11)){
+  flex:1 1 0!important;min-height:0!important;height:auto!important;width:100%!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-template-rows:repeat(5,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;gap:5px 4px!important;
+  align-content:stretch!important;align-items:stretch!important;justify-items:stretch!important;
+  padding:1px 0 3px!important;overflow:hidden!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-player.royal-player-card{
+  grid-column:span 1!important;width:100%!important;height:100%!important;min-width:0!important;
+  min-height:0!important;max-width:none!important;box-sizing:border-box!important;
+ }
+ #screen.preset-three:not(.hidden) .royal-player-card .screen-seat{
+  width:clamp(17px,5vw,23px)!important;height:clamp(14px,4vw,20px)!important;
+  top:2%!important;font-size:clamp(8px,2.5vw,11px)!important;
+ }
+ #screen.preset-three:not(.hidden) .royal-player-card .screen-name{
+  bottom:24%!important;width:88%!important;height:16%!important;
+  min-height:0!important;padding:1px 4%!important;font-size:clamp(7px,2.2vw,10px)!important;
+ }
+ #screen.preset-three:not(.hidden) .royal-player-card .screen-alive{
+  bottom:14%!important;width:68%!important;height:10%!important;
+  min-height:0!important;font-size:clamp(6px,1.9vw,9px)!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-footer{
+  flex:0 0 6%!important;min-height:34px!important;max-height:7%!important;
+  padding:3px 7px!important;gap:5px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-footer strong{
+  font-size:clamp(9px,2.6vw,12px)!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-footer span{
+  font-size:clamp(8px,2.2vw,11px)!important;
+ }
+}
+
+
+/* THIRD PRESET ONLY — restore the approved ornate central title treatment */
+#screen.preset-three:not(.hidden) .screen-center-panel{
+ position:relative!important;z-index:4!important;
+ width:min(68%,900px)!important;min-height:clamp(88px,17vh,156px)!important;
+ margin:0 auto clamp(10px,1.7vh,20px)!important;
+ padding:clamp(12px,1.6vh,22px) 5%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+ overflow:visible!important;
+}
+#screen.preset-three:not(.hidden) .screen-center-panel::before,
+#screen.preset-three:not(.hidden) .screen-center-panel::after{
+ position:absolute!important;top:50%!important;transform:translateY(-50%)!important;
+ color:#e7b85c!important;font-family:Georgia,serif!important;
+ font-size:clamp(20px,2.6vw,38px)!important;line-height:1!important;
+ text-shadow:0 0 10px rgba(255,197,91,.75),0 2px 3px #3a0715!important;
+ pointer-events:none!important;
+}
+#screen.preset-three:not(.hidden) .screen-center-panel::before{
+ content:"❦  ☾"!important;left:2%!important;
+}
+#screen.preset-three:not(.hidden) .screen-center-panel::after{
+ content:"☾  ❦"!important;right:2%!important;
+}
+#screen.preset-three:not(.hidden) #sceneTitle{
+ position:relative!important;display:block!important;width:100%!important;
+ margin:0!important;padding:clamp(10px,1.5vh,18px) 0!important;
+ font-family:"STKaiti","KaiTi","Noto Serif SC","Songti SC",serif!important;
+ font-size:clamp(36px,4.1vw,62px)!important;font-weight:700!important;
+ letter-spacing:.2em!important;line-height:1.15!important;
+ color:#fff0c4!important;
+ background:linear-gradient(180deg,#fff6d8 0%,#f8d98c 38%,#d99b3e 72%,#fff0bc 100%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ -webkit-text-fill-color:transparent!important;
+ -webkit-text-stroke:.45px rgba(107,45,13,.55)!important;
+ text-shadow:0 2px 0 rgba(93,35,14,.75),0 4px 12px rgba(30,5,10,.8),0 0 22px rgba(255,202,102,.55)!important;
+ filter:drop-shadow(0 0 8px rgba(255,199,92,.28))!important;
+}
+#screen.preset-three:not(.hidden) #sceneTitle::before{
+ content:"☾  ♛  ☽"!important;display:block!important;
+ margin:0 auto clamp(5px,.8vh,10px)!important;
+ font-family:Georgia,serif!important;font-size:clamp(15px,1.5vw,22px)!important;
+ letter-spacing:.45em!important;-webkit-text-fill-color:#f4cb75!important;
+ -webkit-text-stroke:0!important;color:#f4cb75!important;
+ text-shadow:0 0 12px rgba(255,198,92,.8)!important;
+}
+#screen.preset-three:not(.hidden) #sceneTitle::after{
+ content:"❧  狼  ❧"!important;display:block!important;
+ margin:clamp(5px,.8vh,10px) auto 0!important;
+ font-family:"STKaiti","KaiTi","Noto Serif SC",serif!important;
+ font-size:clamp(13px,1.35vw,20px)!important;letter-spacing:.45em!important;
+ -webkit-text-fill-color:#f4cf83!important;-webkit-text-stroke:0!important;
+ color:#f4cf83!important;text-shadow:0 0 12px rgba(255,198,92,.7)!important;
+}
+#screen.preset-three:not(.hidden) #sceneMessage{
+ margin:4px auto 0!important;color:#ffedc5!important;
+ font-family:"STKaiti","KaiTi","Noto Serif SC",serif!important;
+ text-shadow:0 2px 5px #3a0715!important;
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
@@ -1790,154 +1940,3 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
 })();
 </script>
 </html>
-
-/* MOBILE PORTRAIT PROJECTION — Royal Ballroom preset three only.
-   Desktop and landscape projection retain the existing 16:9 layout. */
-@media (max-width:700px) and (orientation:portrait){
- body:has(#screen.preset-three:not(.hidden)){
-  padding:0!important;overflow:hidden!important;background:#160711!important;
- }
- body:has(#screen.preset-three:not(.hidden)) main{
-  width:100vw!important;height:100dvh!important;min-height:100dvh!important;
-  max-width:none!important;margin:0!important;display:block!important;overflow:hidden!important;
- }
- #screen.preset-three:not(.hidden){
-  width:100vw!important;height:100dvh!important;min-width:0!important;min-height:0!important;
-  max-width:none!important;max-height:none!important;aspect-ratio:auto!important;
-  margin:0!important;padding:8px!important;box-sizing:border-box!important;
-  display:flex!important;flex-direction:column!important;gap:4px!important;
-  background:
-   linear-gradient(180deg,rgba(32,7,18,.18),rgba(26,6,16,.10) 48%,rgba(17,5,12,.42)),
-   url("./royal-ballroom-background.jpg") center center/cover no-repeat!important;
- }
- #screen.preset-three:not(.hidden) .screen-header{
-  flex:0 0 6.5%!important;min-height:38px!important;height:auto!important;
-  padding:0 7px!important;gap:5px!important;
- }
- #screen.preset-three:not(.hidden) .screen-brand{
-  font-size:clamp(15px,4.2vw,21px)!important;letter-spacing:.06em!important;
- }
- #screen.preset-three:not(.hidden) .screen-brand:before{
-  width:1.25em!important;margin-right:.2em!important;
- }
- #screen.preset-three:not(.hidden) .screen-round{
-  max-width:48%!important;padding:5px 8px!important;
-  font-size:clamp(9px,2.8vw,13px)!important;line-height:1.2!important;
-  text-align:center!important;white-space:normal!important;
- }
- #screen.preset-three:not(.hidden) .screen-layout{
-  flex:1 1 0!important;width:100%!important;height:auto!important;min-height:0!important;
- }
- #screen.preset-three:not(.hidden) .screen-table-stage{
-  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
-  width:100%!important;height:100%!important;min-height:0!important;
-  padding:2px 1px!important;gap:7px!important;overflow:hidden!important;
- }
- #screen.preset-three:not(.hidden) .screen-center-panel{
-  flex:0 0 auto!important;width:min(78%,320px)!important;max-width:100%!important;
-  margin:0 auto!important;padding:5px 8px!important;border-radius:12px!important;
- }
- #screen.preset-three:not(.hidden) #sceneTitle{
-  font-size:clamp(18px,5vw,25px)!important;letter-spacing:.1em!important;
- }
- #screen.preset-three:not(.hidden) #sceneMessage{
-  margin:2px auto 0!important;font-size:clamp(10px,2.8vw,13px)!important;
- }
- #screen.preset-three:not(.hidden) #screenPlayers,
- #screen.preset-three:not(.hidden) #screenPlayers:has(>.screen-player:nth-child(11)){
-  flex:1 1 0!important;min-height:0!important;height:auto!important;width:100%!important;
-  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  grid-template-rows:repeat(5,minmax(0,1fr))!important;
-  grid-auto-flow:row!important;gap:5px 4px!important;
-  align-content:stretch!important;align-items:stretch!important;justify-items:stretch!important;
-  padding:1px 0 3px!important;overflow:hidden!important;
- }
- #screen.preset-three:not(.hidden) .screen-player.royal-player-card{
-  grid-column:span 1!important;width:100%!important;height:100%!important;min-width:0!important;
-  min-height:0!important;max-width:none!important;box-sizing:border-box!important;
- }
- #screen.preset-three:not(.hidden) .royal-player-card .screen-seat{
-  width:clamp(17px,5vw,23px)!important;height:clamp(14px,4vw,20px)!important;
-  top:2%!important;font-size:clamp(8px,2.5vw,11px)!important;
- }
- #screen.preset-three:not(.hidden) .royal-player-card .screen-name{
-  bottom:24%!important;width:88%!important;height:16%!important;
-  min-height:0!important;padding:1px 4%!important;font-size:clamp(7px,2.2vw,10px)!important;
- }
- #screen.preset-three:not(.hidden) .royal-player-card .screen-alive{
-  bottom:14%!important;width:68%!important;height:10%!important;
-  min-height:0!important;font-size:clamp(6px,1.9vw,9px)!important;
- }
- #screen.preset-three:not(.hidden) .screen-footer{
-  flex:0 0 6%!important;min-height:34px!important;max-height:7%!important;
-  padding:3px 7px!important;gap:5px!important;
- }
- #screen.preset-three:not(.hidden) .screen-footer strong{
-  font-size:clamp(9px,2.6vw,12px)!important;
- }
- #screen.preset-three:not(.hidden) .screen-footer span{
-  font-size:clamp(8px,2.2vw,11px)!important;
- }
-}
-
-
-/* THIRD PRESET ONLY — restore the approved ornate central title treatment */
-#screen.preset-three:not(.hidden) .screen-center-panel{
- position:relative!important;z-index:4!important;
- width:min(68%,900px)!important;min-height:clamp(88px,17vh,156px)!important;
- margin:0 auto clamp(10px,1.7vh,20px)!important;
- padding:clamp(12px,1.6vh,22px) 5%!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- border:0!important;border-radius:0!important;
- background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
- overflow:visible!important;
-}
-#screen.preset-three:not(.hidden) .screen-center-panel::before,
-#screen.preset-three:not(.hidden) .screen-center-panel::after{
- position:absolute!important;top:50%!important;transform:translateY(-50%)!important;
- color:#e7b85c!important;font-family:Georgia,serif!important;
- font-size:clamp(20px,2.6vw,38px)!important;line-height:1!important;
- text-shadow:0 0 10px rgba(255,197,91,.75),0 2px 3px #3a0715!important;
- pointer-events:none!important;
-}
-#screen.preset-three:not(.hidden) .screen-center-panel::before{
- content:"❦  ☾"!important;left:2%!important;
-}
-#screen.preset-three:not(.hidden) .screen-center-panel::after{
- content:"☾  ❦"!important;right:2%!important;
-}
-#screen.preset-three:not(.hidden) #sceneTitle{
- position:relative!important;display:block!important;width:100%!important;
- margin:0!important;padding:clamp(10px,1.5vh,18px) 0!important;
- font-family:"STKaiti","KaiTi","Noto Serif SC","Songti SC",serif!important;
- font-size:clamp(36px,4.1vw,62px)!important;font-weight:700!important;
- letter-spacing:.2em!important;line-height:1.15!important;
- color:#fff0c4!important;
- background:linear-gradient(180deg,#fff6d8 0%,#f8d98c 38%,#d99b3e 72%,#fff0bc 100%)!important;
- -webkit-background-clip:text!important;background-clip:text!important;
- -webkit-text-fill-color:transparent!important;
- -webkit-text-stroke:.45px rgba(107,45,13,.55)!important;
- text-shadow:0 2px 0 rgba(93,35,14,.75),0 4px 12px rgba(30,5,10,.8),0 0 22px rgba(255,202,102,.55)!important;
- filter:drop-shadow(0 0 8px rgba(255,199,92,.28))!important;
-}
-#screen.preset-three:not(.hidden) #sceneTitle::before{
- content:"☾  ♛  ☽"!important;display:block!important;
- margin:0 auto clamp(5px,.8vh,10px)!important;
- font-family:Georgia,serif!important;font-size:clamp(15px,1.5vw,22px)!important;
- letter-spacing:.45em!important;-webkit-text-fill-color:#f4cb75!important;
- -webkit-text-stroke:0!important;color:#f4cb75!important;
- text-shadow:0 0 12px rgba(255,198,92,.8)!important;
-}
-#screen.preset-three:not(.hidden) #sceneTitle::after{
- content:"❧  狼  ❧"!important;display:block!important;
- margin:clamp(5px,.8vh,10px) auto 0!important;
- font-family:"STKaiti","KaiTi","Noto Serif SC",serif!important;
- font-size:clamp(13px,1.35vw,20px)!important;letter-spacing:.45em!important;
- -webkit-text-fill-color:#f4cf83!important;-webkit-text-stroke:0!important;
- color:#f4cf83!important;text-shadow:0 0 12px rgba(255,198,92,.7)!important;
-}
-#screen.preset-three:not(.hidden) #sceneMessage{
- margin:4px auto 0!important;color:#ffedc5!important;
- font-family:"STKaiti","KaiTi","Noto Serif SC",serif!important;
- text-shadow:0 2px 5px #3a0715!important;
-}
