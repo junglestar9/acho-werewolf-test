@@ -1129,6 +1129,37 @@ body:has(#screen.preset-three:not(.hidden)) #status{display:none!important}
  }
 }
 
+
+/* Royal ballroom V15: dedicated desktop sizing for the simplified right panel */
+@media(min-width:900px){
+ #screen.preset-three:not(.hidden) .screen-left{
+  height:62%!important;max-height:62%!important;
+  padding:clamp(12px,.9vw,18px)!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right{
+  height:34%!important;max-height:34%!important;min-height:0!important;
+  padding:clamp(12px,1vw,20px)!important;
+  border-radius:12px!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right h3:not(.screen-flow-title){
+  margin:0 0 clamp(8px,.7vw,13px)!important;
+  padding:clamp(6px,.55vw,10px) 3px clamp(9px,.7vw,13px)!important;
+  font-size:clamp(13px,1.05vw,19px)!important;
+  letter-spacing:.12em!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+  min-height:clamp(38px,5vh,66px)!important;
+  padding:clamp(8px,.7vw,13px) 8px!important;
+  border-radius:9px!important;
+  font-size:clamp(13px,1.15vw,21px)!important;
+ }
+}
+@media(min-width:1400px){
+ #screen.preset-three:not(.hidden) .screen-right{
+  height:32%!important;max-height:32%!important;
+ }
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
