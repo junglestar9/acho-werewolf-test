@@ -1,3 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="189" height="214" viewBox="0 0 189 214">
-  <image href="05_card_background_burgundy.png" x="-36" y="-42" width="261" height="297" preserveAspectRatio="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="193" height="229" viewBox="34 34 193 229">
+  <defs><clipPath id="inner"><rect x="34" y="34" width="193" height="229" rx="23" ry="23"/></clipPath></defs>
+  <image x="0" y="0" width="261" height="297" xlink:href="05_card_background_burgundy.png" clip-path="url(#inner)" preserveAspectRatio="none"/>
 </svg>
