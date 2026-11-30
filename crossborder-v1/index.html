@@ -1788,6 +1788,23 @@ body:has(#screen.preset-three:not(.hidden)) main{
   align-content:stretch!important;
   align-items:stretch!important;
 }
+
+/* Royal Ball grid fix: JS places each card in a 2-column slot across a 20-track grid */
+#screen.preset-three:not(.hidden) #screenPlayers{
+  grid-template-columns:repeat(20,minmax(0,1fr))!important;
+  grid-auto-columns:minmax(0,1fr)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(>.screen-player:nth-child(-n+10):last-child){
+  grid-template-rows:minmax(0,1fr)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(>.screen-player:nth-child(n+11)){
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+}
+@media(max-width:700px){
+ #screen.preset-three:not(.hidden) #screenPlayers{
+  grid-template-columns:repeat(20,minmax(0,1fr))!important;
+ }
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
