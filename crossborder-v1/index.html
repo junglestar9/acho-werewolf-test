@@ -625,7 +625,6 @@ body:has(#screen.preset-two:not(.hidden)) main{
 #screen.preset-three .screen-player.is-vote-target{outline:2px solid rgba(255,223,164,.72)!important;outline-offset:4px!important}
 #screen.preset-three .screen-player.is-dead{opacity:.48!important;filter:grayscale(.85)!important}
 #screen.preset-three .screen-player.is-dead:after{content:"✧"!important;color:#b9c5df!important;text-shadow:0 0 10px #9fb7dc!important}
-#screen.preset-three .screen-center-panel{z-index:4!important;width:42%!important;min-height:30%!important;padding:clamp(10px,1.25vw,18px)!important;border:1px solid rgba(223,199,159,.7)!important;border-radius:7px 20px 7px 20px!important;background:linear-gradient(145deg,rgba(14,22,46,.91),rgba(23,28,51,.86))!important;box-shadow:0 12px 35px #02081777,inset 0 0 28px rgba(205,182,144,.1)!important;backdrop-filter:blur(8px)!important;transition:box-shadow 2.5s ease,border-color 2.5s ease,background 2.5s ease!important}
 #screen.preset-three .screen-moon{font-size:clamp(22px,2.8vw,42px)!important;color:#d9def5!important;text-shadow:0 0 22px rgba(176,193,255,.75)!important}
 #screen.preset-three #sceneTitle{margin:4px 0!important;font-family:serif!important;font-size:clamp(20px,2.7vw,38px)!important;letter-spacing:.08em!important;color:#f4dfb9!important;text-shadow:0 2px 8px #020817,0 0 18px rgba(220,190,135,.28)!important}
 #screen.preset-three #sceneMessage{width:92%!important;margin:7px auto 0!important;padding:7px 4px 0!important;border:0!important;border-top:1px solid rgba(219,194,154,.38)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#e7e0d5!important;font-size:clamp(10px,1vw,15px)!important;line-height:1.4!important}
@@ -660,7 +659,6 @@ body:has(#screen.preset-two:not(.hidden)) main{
  #screen.preset-three .screen-seat{width:clamp(11px,2.8vw,18px)!important;height:clamp(11px,2.8vw,18px)!important;font-size:clamp(5px,1.1vw,8px)!important;margin-bottom:1px!important}
   #screen.preset-three .screen-name{font-size:clamp(5px,1.1vw,8px)!important}
  #screen.preset-three .screen-alive{font-size:clamp(4px,.85vw,6px)!important}
- #screen.preset-three .screen-center-panel{width:40%!important;min-height:28%!important;padding:3px!important}
  #screen.preset-three .screen-moon{font-size:clamp(10px,2.6vw,18px)!important}
  #screen.preset-three #sceneTitle{font-size:clamp(10px,2.8vw,20px)!important;margin:1px 0!important}
  #screen.preset-three #sceneMessage{font-size:clamp(6px,1.35vw,10px)!important;margin:2px auto 0!important;padding:2px 0 0!important}
@@ -752,7 +750,6 @@ body:has(#screen.preset-two:not(.hidden)) main{
 #screen.preset-three .screen-layout,#screen.preset-three .screen-table-stage,#screen.preset-three #screenPlayers{min-width:0!important;min-height:0!important;box-sizing:border-box!important}
 #screen.preset-three .screen-player{max-width:100%!important;box-sizing:border-box!important}
 #screen.preset-three .screen-name{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
-#screen.preset-three .screen-center-panel{max-width:64%!important;max-height:54%!important;overflow:hidden!important}
 #screen.preset-three .screen-footer{min-width:0!important;overflow:hidden!important}
 #screen.preset-three .screen-footer span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
 @media(max-width:760px){
@@ -760,7 +757,6 @@ body:has(#screen.preset-two:not(.hidden)) main{
  #screen.preset-three .screen-layout{padding-top:6%!important;grid-template-columns:12% minmax(0,1fr) 12%!important;gap:.6%!important}
  #screen.preset-three .screen-side{min-width:0!important;overflow:hidden!important}
  #screen.preset-three .screen-table-ring{width:92%!important;height:78%!important}
- #screen.preset-three .screen-center-panel{width:38%!important;max-width:58%!important;min-height:25%!important;max-height:44%!important;padding:2px!important}
  #screen.preset-three .screen-footer{flex-basis:8%!important;min-height:0!important}
  #screen.preset-three #screenPlayers.roster-compact .screen-player{width:clamp(20px,4.4vw,31px)!important;min-height:clamp(26px,5.4vw,38px)!important;padding:2px 1px!important}
  #screen.preset-three #screenPlayers.roster-compact .screen-name{font-size:clamp(4px,.78vw,6px)!important}
@@ -823,7 +819,6 @@ body:has(#screen.preset-two:not(.hidden)) main{
  overflow-x:hidden!important;overflow-y:auto!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important;
 }
 @media(max-width:760px){
- #screen.preset-three .screen-center-panel{max-width:62%!important}
  #screen.preset-three .screen-side{max-height:76%!important}
  #screen.preset-three .screen-footer span{max-width:74%!important;max-height:2.5em!important}
 }
@@ -1099,14 +1094,6 @@ body:has(#screen.preset-three:not(.hidden)) main{
   overflow:hidden!important;
 }
 #screen.preset-three:not(.hidden) .screen-table-ring{display:none!important}
-#screen.preset-three:not(.hidden) .screen-center-panel{
-  position:relative!important;inset:auto!important;transform:none!important;
-  order:0!important;flex:0 0 auto!important;width:min(100%,900px)!important;
-  margin:0 auto clamp(10px,2vh,22px)!important;padding:clamp(8px,1.4vw,18px)!important;
-  border:2px solid #e9c77d!important;border-radius:18px!important;
-  background:linear-gradient(110deg,rgba(64,17,31,.94),rgba(104,30,43,.93),rgba(64,17,31,.94))!important;
-  box-shadow:0 0 0 5px rgba(236,198,116,.13),0 12px 30px rgba(25,8,13,.42),inset 0 0 22px rgba(255,218,148,.12)!important;
-}
 #screen.preset-three:not(.hidden) .screen-moon{display:none!important}
 #screen.preset-three:not(.hidden) #sceneTitle{
   margin:0!important;color:#ffe7b0!important;font-family:Georgia,"Noto Serif SC",serif!important;
@@ -1192,7 +1179,6 @@ body:has(#screen.preset-three:not(.hidden)) main{
 @media(max-width:700px){
  #screen.preset-three:not(.hidden){padding:8px!important}
  #screen.preset-three:not(.hidden) .screen-table-stage{padding:42px 2px 2px!important}
- #screen.preset-three:not(.hidden) .screen-center-panel{margin-bottom:7px!important;padding:6px!important}
  #screen.preset-three:not(.hidden) #screenPlayers{grid-template-columns:repeat(20,minmax(0,1fr))!important;gap:2px!important}
  #screen.preset-three:not(.hidden) .screen-player.royal-player-card{padding:3px 1px!important;border-radius:8px 8px 5px 5px!important}
  #screen.preset-three:not(.hidden) .royal-player-avatar{width:min(76%,44px)!important}
@@ -1593,16 +1579,6 @@ body:has(#screen.preset-three:not(.hidden)) main{
  white-space:normal!important;text-shadow:0 2px 3px #3a0715,0 0 10px rgba(255,194,87,.8)!important;
 }
 @media(max-width:760px){#screen.preset-three:not(.hidden) .screen-round{right:1.5%!important;top:1.5%!important;width:clamp(110px,27vw,190px)!important;max-width:32%!important;min-height:clamp(26px,6vh,44px)!important;padding:3px 5px!important;font-size:clamp(7px,1.8vw,12px)!important}}
-
-/* THIRD PRESET ONLY — central title plaque, approved royal moon/wolf treatment */
-#screen.preset-three:not(.hidden) .screen-center-panel{
-  position:relative!important;z-index:4!important;
-  width:42%!important;min-height:30%!important;
-  padding:clamp(10px,1.25vw,18px)!important;
-  border:0!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;
-  backdrop-filter:none!important;overflow:visible!important;
-}
 #screen.preset-three:not(.hidden) .screen-center-panel .screen-moon{
   display:none!important;
 }
