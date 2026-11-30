@@ -1775,57 +1775,55 @@ body:has(#screen.preset-three:not(.hidden)) main{
 
 
 
-/* Royal ballroom V34: clean, single-piece ribbon badge built from one label and two folded tails */
+
+/* Royal ballroom V36: sculpted heraldic gold crest, matched to the supplied reference */
 #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
  position:relative!important;overflow:visible!important;
- box-sizing:border-box!important;padding:38px 3px 7px!important;
+ box-sizing:border-box!important;padding:46px 3px 7px!important;
 }
 #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
  position:absolute!important;z-index:3!important;
- top:3px!important;left:50%!important;right:auto!important;bottom:auto!important;
+ top:2px!important;left:50%!important;right:auto!important;bottom:auto!important;
  transform:translateX(-50%)!important;
  display:flex!important;align-items:center!important;justify-content:center!important;
- box-sizing:border-box!important;
- width:46px!important;height:34px!important;min-width:46px!important;
- margin:0!important;padding:0 2px 1px!important;
- border:1px solid #f4dfb5!important;border-radius:5px!important;
- background:linear-gradient(180deg,#e8cb91 0%,#c79a55 48%,#a77736 100%)!important;
- color:#fffdf4!important;font-family:Georgia,serif!important;
- font-size:14px!important;font-weight:800!important;line-height:1!important;
- text-shadow:0 1px 2px rgba(89,57,20,.42)!important;
- box-shadow:inset 0 1px 2px rgba(255,255,255,.62),inset 0 -2px 2px rgba(104,65,22,.18),0 2px 5px rgba(92,61,25,.25)!important;
- clip-path:none!important;filter:none!important;outline:none!important;
+ box-sizing:border-box!important;width:70px!important;height:43px!important;min-width:70px!important;
+ margin:0!important;padding:0 2px 3px!important;
+ border:0!important;border-radius:0!important;outline:0!important;
+ background:linear-gradient(180deg,#f0d28c 0%,#d9ad5d 24%,#bd8a3d 65%,#a8732c 100%)!important;
+ clip-path:polygon(50% 0%,67% 8%,82% 12%,91% 29%,100% 49%,89% 62%,82% 78%,66% 88%,50% 100%,34% 88%,18% 78%,11% 62%,0% 49%,9% 29%,18% 12%,33% 8%)!important;
+ color:#fffaf0!important;font-family:Georgia,serif!important;
+ font-size:16px!important;font-weight:800!important;line-height:1!important;
+ text-shadow:0 1px 2px rgba(91,57,17,.45)!important;
+ filter:drop-shadow(0 2px 1px rgba(255,244,215,.95)) drop-shadow(0 4px 3px rgba(105,69,24,.42))!important;
 }
 #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:before,
 #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:after{
- content:"";position:absolute;top:9px;z-index:-1;
- width:19px;height:16px;box-sizing:border-box;
- background:linear-gradient(180deg,#d9b879 0%,#ad7c3d 100%);
- border:1px solid #f0d8a9;
- box-shadow:0 1px 2px rgba(92,61,25,.18);
+ content:"";position:absolute;top:13px;z-index:-1;width:29px;height:19px;
+ box-sizing:border-box;background:linear-gradient(180deg,#e7c47d 0%,#c39448 58%,#a97834 100%);
+ border:1px solid rgba(255,239,199,.9);
+ filter:drop-shadow(0 2px 2px rgba(105,69,24,.25));
 }
 #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:before{
- left:-14px;clip-path:polygon(0 0,100% 0,76% 50%,100% 100%,0 100%,24% 50%);
+ left:-20px;clip-path:polygon(0 0,100% 0,82% 50%,100% 100%,0 100%,16% 50%);
 }
 #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:after{
- right:-14px;clip-path:polygon(0 0,100% 0,76% 50%,100% 100%,0 100%,24% 50%);
+ right:-20px;clip-path:polygon(0 0,100% 0,84% 50%,100% 100%,0 100%,18% 50%);
  transform:scaleX(-1);
 }
 #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
  position:relative!important;z-index:1!important;margin:0!important;
 }
 @media(max-width:760px){
- #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
-  padding-top:33px!important;
- }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{padding-top:38px!important}
  #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
-  top:3px!important;width:42px!important;height:29px!important;min-width:42px!important;
-  font-size:12px!important;
+  top:2px!important;width:58px!important;height:36px!important;min-width:58px!important;font-size:13px!important;
  }
  #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:before,
  #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:after{
-  top:7px!important;width:16px!important;height:14px!important;
+  top:11px!important;width:24px!important;height:16px!important;
  }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:before{left:-16px}
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:after{right:-16px}
 }
 
 </style><main>
