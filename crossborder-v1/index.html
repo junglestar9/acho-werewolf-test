@@ -1668,11 +1668,13 @@ body:has(#screen.preset-three:not(.hidden)) main{
   position:relative!important;
 }
 #screen.preset-three:not(.hidden) .screen-center-panel{
-  left:50%!important;top:50%!important;
-  width:34%!important;min-height:22%!important;
-  transform:translate(-50%,-50%)!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  padding:clamp(8px,1vw,16px)!important;
+  position:absolute!important;z-index:5!important;
+  left:50%!important;top:7%!important;
+  width:34%!important;min-height:14%!important;
+  transform:translateX(-50%)!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  padding:clamp(6px,.8vw,12px)!important;
   background:transparent!important;border:0!important;box-shadow:none!important;
 }
 #screen.preset-three:not(.hidden) #sceneTitle{
