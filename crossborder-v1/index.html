@@ -2029,9 +2029,27 @@ function royalSilhouetteData(gender){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250"><defs><linearGradient id="goldBright" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5c5"/><stop offset=".38" stop-color="#ffd36b"/><stop offset=".72" stop-color="#e69a27"/><stop offset="1" stop-color="#fff0b0"/></linearGradient><linearGradient id="goldDeep" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#f8d17b" stop-opacity=".9"/><stop offset=".55" stop-color="#bd741b" stop-opacity=".82"/><stop offset="1" stop-color="#ffe7a0" stop-opacity=".92"/></linearGradient><linearGradient id="faceGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe9a5" stop-opacity=".96"/><stop offset=".55" stop-color="#e9a83c" stop-opacity=".88"/><stop offset="1" stop-color="#a85d18" stop-opacity=".9"/></linearGradient><linearGradient id="goldCloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b3" stop-opacity=".92"/><stop offset=".48" stop-color="#d99228" stop-opacity=".86"/><stop offset="1" stop-color="#8f4b13" stop-opacity=".94"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffd978" stop-opacity=".5"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="126" rx="98" ry="120" fill="url(#glow)"/>'+hairBack+head+hairFront+outfit+ornament+'</svg>';
  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg.replace('<svg ','<svg id="royal-avatar-v4" '));
 }
+async function royalAvatarPng(gender){
+ const svgUrl=royalSilhouetteData(gender);
+ const img=new Image();
+ img.src=svgUrl;
+ if(img.decode) await img.decode();
+ else await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('剪影素材读取失败'))});
+ const canvas=document.createElement('canvas');
+ canvas.width=256;canvas.height=320;
+ const ctx=canvas.getContext('2d');
+ if(!ctx)throw Error('无法处理头像图片');
+ ctx.drawImage(img,0,0,256,320);
+ return canvas.toDataURL('image/png');
+}
 async function setRoyalAvatar(gender){
- try{const avatar=royalSilhouetteData(gender);await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar});$('playerAvatarPreview').src=avatar;$('playerAvatarPreview').style.display='block';say((gender==='neutral'?'中性默认':gender==='female'?'女性':'男性')+'金色剪影已设置');await refresh()}
- catch(e){say('头像设置失败：'+e.message)}
+ try{
+  const avatar=await royalAvatarPng(gender);
+  if(avatar.length>140000)throw Error('头像图片过大，请重试');
+  await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar});
+  $('playerAvatarPreview').src=avatar;$('playerAvatarPreview').style.display='block';
+  say((gender==='neutral'?'中性默认':gender==='female'?'女性':'男性')+'金色剪影已设置');await refresh()
+ }catch(e){say('头像设置失败：'+e.message)}
 }
 $('avatarNeutral').onclick=()=>setRoyalAvatar('neutral');
 $('avatarMale').onclick=()=>setRoyalAvatar('male');
