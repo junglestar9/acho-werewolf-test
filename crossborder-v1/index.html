@@ -1035,6 +1035,39 @@ body:has(#screen.preset-three:not(.hidden)) #status{display:none!important}
  }
 }
 
+
+/* Royal ballroom V11: side frames stop above the full-width player rail */
+#screen.preset-three:not(.hidden) .screen-side{
+ height:62%!important;max-height:62%!important;align-self:start!important;
+ overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-left,
+#screen.preset-three:not(.hidden) .screen-right{
+ height:62%!important;max-height:62%!important;align-self:start!important;
+}
+#screen.preset-three:not(.hidden) .screen-side h3{
+ margin:0 0 4px!important;padding:3px 2px 5px!important;
+}
+#screen.preset-three:not(.hidden) .screen-left .screen-stat{
+ padding:clamp(4px,.48vw,7px) 1px!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+ margin:0 0 3px!important;padding:3px 2px!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-title{
+ margin:2px 0 2px!important;padding:0 0 3px!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-flow-step{
+ padding:1px!important;line-height:1!important;
+}
+@media(max-width:620px){
+ #screen.preset-three:not(.hidden) .screen-side,
+ #screen.preset-three:not(.hidden) .screen-left,
+ #screen.preset-three:not(.hidden) .screen-right{
+  height:62%!important;max-height:62%!important;
+ }
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
