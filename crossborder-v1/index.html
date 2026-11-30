@@ -1322,6 +1322,39 @@ body:has(#screen.preset-three:not(.hidden)) main{
  }
 }
 
+
+/* Royal ballroom V21: side frames size themselves to their actual content */
+#screen.preset-three:not(.hidden) .screen-left,
+#screen.preset-three:not(.hidden) .screen-right{
+ height:fit-content!important;
+ max-height:none!important;
+ min-height:0!important;
+ align-self:start!important;
+ box-sizing:border-box!important;
+}
+#screen.preset-three:not(.hidden) .screen-left{
+ display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;
+}
+#screen.preset-three:not(.hidden) .screen-right{
+ display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;
+}
+#screen.preset-three:not(.hidden) .screen-left h3,
+#screen.preset-three:not(.hidden) .screen-right h3:not(.screen-flow-title){
+ flex:0 0 auto!important;
+}
+#screen.preset-three:not(.hidden) .screen-left .screen-stat{
+ flex:0 0 auto!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+ flex:0 0 auto!important;
+ min-height:clamp(30px,4vh,48px)!important;
+ height:auto!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
