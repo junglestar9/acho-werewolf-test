@@ -1774,172 +1774,57 @@ body:has(#screen.preset-three:not(.hidden)) main{
 }
 
 
-/* Royal ballroom V30: restore the prominent raised square gold number medallion */
+
+/* Royal ballroom V34: clean, single-piece ribbon badge built from one label and two folded tails */
 #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
  position:relative!important;overflow:visible!important;
- padding:39px 3px 6px!important;gap:4px!important;
+ box-sizing:border-box!important;padding:38px 3px 7px!important;
 }
 #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
- position:absolute!important;top:-9px!important;left:50%!important;right:auto!important;bottom:auto!important;
- transform:translateX(-50%)!important;z-index:3!important;
- display:grid!important;place-items:center!important;
- flex:none!important;width:38px!important;height:38px!important;min-width:38px!important;
- margin:0!important;padding:0!important;
- border:2px solid #f4dfb3!important;border-radius:5px!important;
- outline:1px solid rgba(164,119,56,.58)!important;outline-offset:-4px!important;
- background:linear-gradient(145deg,#d2b27b 0%,#b58a4e 48%,#9b713b 100%)!important;
- color:#fffaf0!important;font-family:Georgia,serif!important;
- font-size:13px!important;font-weight:800!important;line-height:1!important;
- text-shadow:0 1px 1px rgba(82,53,20,.35)!important;
- box-shadow:0 0 0 4px rgba(218,183,119,.22),0 4px 8px rgba(91,62,27,.25),inset 0 1px 2px rgba(255,255,255,.5)!important;
-}
-#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
- margin-top:0!important;line-height:1.2!important;
-}
-@media(max-width:760px){
- #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
-  padding:32px 1px 5px!important;gap:3px!important;
- }
- #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
-  top:-7px!important;width:30px!important;height:30px!important;min-width:30px!important;
-  font-size:11px!important;
- }
-}
-
-
-/* Royal ballroom V31: match the user's reference seat card and ornamental ribbon number crest */
-#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
- position:relative!important;box-sizing:border-box!important;
- border:1.5px solid #c99b55!important;border-radius:11px!important;
- background:linear-gradient(180deg,#fffdf8 0%,#fbf3e4 72%,#f2e5cb 100%)!important;
- box-shadow:0 3px 8px rgba(112,77,33,.16),inset 0 0 0 2px rgba(255,255,255,.9),inset 0 0 0 4px rgba(218,181,119,.16)!important;
- padding:31px 3px 6px!important;gap:4px!important;overflow:visible!important;
-}
-#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player:before{
- content:"";position:absolute;inset:4px;border:1px solid rgba(201,157,88,.45);
- border-radius:8px;pointer-events:none;z-index:0;
-}
-#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
- position:absolute!important;top:-8px!important;left:50%!important;right:auto!important;bottom:auto!important;
- transform:translateX(-50%)!important;z-index:3!important;
- display:grid!important;place-items:center!important;
- box-sizing:border-box!important;width:58px!important;height:31px!important;min-width:58px!important;
- flex:none!important;margin:0!important;padding:0 0 2px!important;
- border:1px solid #f4dfb5!important;border-radius:0!important;
- clip-path:polygon(0 24%,18% 24%,27% 0,73% 0,82% 24%,100% 24%,91% 52%,100% 78%,77% 78%,70% 100%,30% 100%,23% 78%,0 78%,9% 52%)!important;
- background:linear-gradient(180deg,#e4c58d 0%,#c69a57 45%,#a97836 100%)!important;
- color:#fffdf4!important;font-family:Georgia,"Microsoft YaHei",serif!important;
+ position:absolute!important;z-index:3!important;
+ top:3px!important;left:50%!important;right:auto!important;bottom:auto!important;
+ transform:translateX(-50%)!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;
+ width:43px!important;height:27px!important;min-width:43px!important;
+ margin:0!important;padding:0 2px 1px!important;
+ border:1px solid #f4dfb5!important;border-radius:5px!important;
+ background:linear-gradient(180deg,#e8cb91 0%,#c79a55 48%,#a77736 100%)!important;
+ color:#fffdf4!important;font-family:Georgia,serif!important;
  font-size:14px!important;font-weight:800!important;line-height:1!important;
- text-shadow:0 1px 2px rgba(89,57,20,.45)!important;
- filter:drop-shadow(0 2px 2px rgba(92,61,25,.3))!important;
-}
-#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
- position:relative!important;z-index:1!important;margin:0!important;padding:0 2px!important;
- color:#62482b!important;font-family:"Microsoft YaHei",Georgia,serif!important;
- font-weight:800!important;text-align:center!important;line-height:1.2!important;
-}
-#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{
- position:relative!important;z-index:1!important;display:inline-flex!important;
- align-items:center!important;justify-content:center!important;
- min-width:48px!important;min-height:18px!important;margin:0!important;padding:2px 8px!important;
- border:1px solid #c4d9a8!important;border-radius:20px!important;
- background:linear-gradient(180deg,#edf6df,#dcebc8)!important;
- color:#397a35!important;font-family:"Microsoft YaHei",sans-serif!important;
- font-size:11px!important;font-weight:800!important;line-height:1!important;
- letter-spacing:0!important;text-shadow:none!important;filter:none!important;
-}
-#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player.is-dead .screen-alive{
- border-color:#d8b9ae!important;background:linear-gradient(180deg,#f5e8e2,#ead2c8)!important;color:#89574a!important;
-}
-@media(max-width:760px){
- #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
-  padding:27px 1px 5px!important;gap:3px!important;border-radius:8px!important;
- }
- #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
-  top:-7px!important;width:48px!important;height:26px!important;min-width:48px!important;font-size:12px!important;
- }
- #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{font-size:clamp(8px,1.05vw,11px)!important}
- #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{
-  min-width:0!important;min-height:15px!important;padding:1px 6px!important;font-size:9px!important;
- }
-}
-
-
-/* Royal ballroom V32: ornate horizontal ribbon plaque, fully visible and centered */
-#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
- padding-top:36px!important;overflow:visible!important;
-}
-#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
- position:absolute!important;top:2px!important;left:50%!important;right:auto!important;bottom:auto!important;
- transform:translateX(-50%)!important;z-index:4!important;
- display:grid!important;place-items:center!important;box-sizing:border-box!important;
- width:42px!important;height:27px!important;min-width:42px!important;flex:none!important;
- margin:0!important;padding:0 0 1px!important;
- clip-path:none!important;outline:none!important;
- border:1px solid #f6e4bf!important;border-radius:4px 4px 6px 6px!important;
- background:linear-gradient(180deg,#e4c68e 0%,#c59a57 48%,#a77735 100%)!important;
- color:#fffdf4!important;font-family:Georgia,"Microsoft YaHei",serif!important;
- font-size:13px!important;font-weight:800!important;line-height:1!important;
- text-shadow:0 1px 2px rgba(89,57,20,.45)!important;
- box-shadow:inset 0 1px 2px rgba(255,255,255,.6),inset 0 -2px 2px rgba(104,65,22,.2),0 2px 5px rgba(92,61,25,.28)!important;
+ text-shadow:0 1px 2px rgba(89,57,20,.42)!important;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.62),inset 0 -2px 2px rgba(104,65,22,.18),0 2px 5px rgba(92,61,25,.25)!important;
+ clip-path:none!important;filter:none!important;outline:none!important;
 }
 #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:before,
 #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:after{
- content:"";position:absolute;top:7px;width:12px;height:12px;z-index:-1;
- background:linear-gradient(180deg,#d9b879,#a97b3e);
- border:1px solid #f0d8a9;box-shadow:0 1px 2px rgba(92,61,25,.18);
+ content:"";position:absolute;top:6px;z-index:-1;
+ width:15px;height:15px;box-sizing:border-box;
+ background:linear-gradient(180deg,#d9b879 0%,#ad7c3d 100%);
+ border:1px solid #f0d8a9;
+ box-shadow:0 1px 2px rgba(92,61,25,.18);
 }
 #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:before{
- left:-7px;clip-path:polygon(0 0,100% 0,72% 50%,100% 100%,0 100%,24% 50%);
+ left:-11px;clip-path:polygon(0 0,100% 0,76% 50%,100% 100%,0 100%,24% 50%);
 }
 #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:after{
- right:-7px;clip-path:polygon(0 0,100% 0,76% 50%,100% 100%,0 100%,28% 50%);
+ right:-11px;clip-path:polygon(0 0,100% 0,76% 50%,100% 100%,0 100%,24% 50%);
+ transform:scaleX(-1);
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
+ position:relative!important;z-index:1!important;margin:0!important;
 }
 @media(max-width:760px){
- #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{padding-top:31px!important}
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+  padding-top:33px!important;
+ }
  #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
-  top:2px!important;width:38px!important;height:24px!important;min-width:38px!important;font-size:12px!important;
+  top:3px!important;width:39px!important;height:24px!important;min-width:39px!important;
+  font-size:12px!important;
  }
  #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:before,
  #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:after{
-  top:6px!important;width:10px!important;height:10px!important;
- }
-}
-
-
-/* Royal ballroom V33: single-piece ribbon silhouette, inset from card edge */
-#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
- padding-top:37px!important;overflow:visible!important;
-}
-#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
- position:absolute!important;top:5px!important;left:50%!important;right:auto!important;bottom:auto!important;
- transform:translateX(-50%)!important;z-index:4!important;
- display:grid!important;place-items:center!important;box-sizing:border-box!important;
- width:62px!important;height:27px!important;min-width:62px!important;flex:none!important;
- margin:0!important;padding:0 0 1px!important;
- clip-path:none!important;border:0!important;border-radius:0!important;outline:0!important;
- background:transparent!important;color:#fffdf4!important;
- font-family:Georgia,"Microsoft YaHei",serif!important;font-size:13px!important;font-weight:800!important;
- line-height:1!important;text-shadow:0 1px 2px rgba(89,57,20,.45)!important;
- filter:drop-shadow(0 2px 2px rgba(92,61,25,.28))!important;
-}
-#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:before{
- content:"";position:absolute;inset:0;z-index:-1;
- clip-path:polygon(0 18%,27% 18%,33% 0,67% 0,73% 18%,100% 18%,91% 50%,100% 82%,73% 82%,67% 100%,33% 100%,27% 82%,0 82%,9% 50%);
- background:linear-gradient(180deg,#f1d8a5 0%,#d6b16e 24%,#bd914d 57%,#a77736 100%);
- box-shadow:inset 0 1px 2px rgba(255,255,255,.65);
-}
-#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat:after{
- content:"";position:absolute;inset:3px 9px;z-index:-1;
- clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
- border-top:1px solid rgba(255,246,219,.75);
- border-bottom:1px solid rgba(104,69,29,.22);
- pointer-events:none;
-}
-@media(max-width:760px){
- #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{padding-top:33px!important}
- #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
-  top:4px!important;width:54px!important;height:24px!important;min-width:54px!important;font-size:12px!important;
+  top:5px!important;width:13px!important;height:13px!important;
  }
 }
 
