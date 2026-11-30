@@ -1677,6 +1677,56 @@ body.layout-edit-enabled #layoutEditorToolbar{display:flex}
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
  margin:0!important;z-index:10!important;
 }
+
+/* V56 — compact horizontal royal plaque for round label */
+#screen.preset-three:not(.hidden)>.screen-header{
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-width:0!important;
+ overflow:visible!important;
+}
+#screen.preset-three:not(.hidden)>.screen-header .screen-header-actions{
+ display:flex!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ justify-content:flex-end!important;
+ width:auto!important;
+ min-width:0!important;
+ max-width:none!important;
+ margin-left:auto!important;
+}
+#screen.preset-three:not(.hidden)>.screen-header .screen-round{
+ position:relative!important;
+ inset:auto!important;
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ justify-content:center!important;
+ box-sizing:border-box!important;
+ width:auto!important;
+ min-width:max-content!important;
+ max-width:none!important;
+ min-height:38px!important;
+ margin:0!important;
+ padding:8px 22px!important;
+ white-space:nowrap!important;
+ overflow:visible!important;
+ text-overflow:clip!important;
+ word-break:keep-all!important;
+ overflow-wrap:normal!important;
+ writing-mode:horizontal-tb!important;
+ text-align:center!important;
+ line-height:1.25!important;
+ border:1px solid #b9975d!important;
+ border-radius:4px!important;
+ background:linear-gradient(180deg,#fffdf8,#f1e2c4)!important;
+ color:#77552e!important;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.72),0 3px 9px rgba(83,58,29,.14)!important;
+ font-family:Georgia,"Microsoft YaHei",serif!important;
+ font-size:clamp(12px,1.15vw,17px)!important;
+ font-weight:700!important;
+ letter-spacing:.04em!important;
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
