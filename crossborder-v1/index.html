@@ -1879,3 +1879,65 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
   font-size:clamp(8px,2.2vw,11px)!important;
  }
 }
+
+
+/* THIRD PRESET ONLY — restore the approved ornate central title treatment */
+#screen.preset-three:not(.hidden) .screen-center-panel{
+ position:relative!important;z-index:4!important;
+ width:min(68%,900px)!important;min-height:clamp(88px,17vh,156px)!important;
+ margin:0 auto clamp(10px,1.7vh,20px)!important;
+ padding:clamp(12px,1.6vh,22px) 5%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+ overflow:visible!important;
+}
+#screen.preset-three:not(.hidden) .screen-center-panel::before,
+#screen.preset-three:not(.hidden) .screen-center-panel::after{
+ position:absolute!important;top:50%!important;transform:translateY(-50%)!important;
+ color:#e7b85c!important;font-family:Georgia,serif!important;
+ font-size:clamp(20px,2.6vw,38px)!important;line-height:1!important;
+ text-shadow:0 0 10px rgba(255,197,91,.75),0 2px 3px #3a0715!important;
+ pointer-events:none!important;
+}
+#screen.preset-three:not(.hidden) .screen-center-panel::before{
+ content:"❦  ☾"!important;left:2%!important;
+}
+#screen.preset-three:not(.hidden) .screen-center-panel::after{
+ content:"☾  ❦"!important;right:2%!important;
+}
+#screen.preset-three:not(.hidden) #sceneTitle{
+ position:relative!important;display:block!important;width:100%!important;
+ margin:0!important;padding:clamp(10px,1.5vh,18px) 0!important;
+ font-family:"STKaiti","KaiTi","Noto Serif SC","Songti SC",serif!important;
+ font-size:clamp(36px,4.1vw,62px)!important;font-weight:700!important;
+ letter-spacing:.2em!important;line-height:1.15!important;
+ color:#fff0c4!important;
+ background:linear-gradient(180deg,#fff6d8 0%,#f8d98c 38%,#d99b3e 72%,#fff0bc 100%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ -webkit-text-fill-color:transparent!important;
+ -webkit-text-stroke:.45px rgba(107,45,13,.55)!important;
+ text-shadow:0 2px 0 rgba(93,35,14,.75),0 4px 12px rgba(30,5,10,.8),0 0 22px rgba(255,202,102,.55)!important;
+ filter:drop-shadow(0 0 8px rgba(255,199,92,.28))!important;
+}
+#screen.preset-three:not(.hidden) #sceneTitle::before{
+ content:"☾  ♛  ☽"!important;display:block!important;
+ margin:0 auto clamp(5px,.8vh,10px)!important;
+ font-family:Georgia,serif!important;font-size:clamp(15px,1.5vw,22px)!important;
+ letter-spacing:.45em!important;-webkit-text-fill-color:#f4cb75!important;
+ -webkit-text-stroke:0!important;color:#f4cb75!important;
+ text-shadow:0 0 12px rgba(255,198,92,.8)!important;
+}
+#screen.preset-three:not(.hidden) #sceneTitle::after{
+ content:"❧  狼  ❧"!important;display:block!important;
+ margin:clamp(5px,.8vh,10px) auto 0!important;
+ font-family:"STKaiti","KaiTi","Noto Serif SC",serif!important;
+ font-size:clamp(13px,1.35vw,20px)!important;letter-spacing:.45em!important;
+ -webkit-text-fill-color:#f4cf83!important;-webkit-text-stroke:0!important;
+ color:#f4cf83!important;text-shadow:0 0 12px rgba(255,198,92,.7)!important;
+}
+#screen.preset-three:not(.hidden) #sceneMessage{
+ margin:4px auto 0!important;color:#ffedc5!important;
+ font-family:"STKaiti","KaiTi","Noto Serif SC",serif!important;
+ text-shadow:0 2px 5px #3a0715!important;
+}
