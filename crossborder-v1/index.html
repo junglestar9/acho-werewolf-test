@@ -1355,6 +1355,54 @@ body:has(#screen.preset-three:not(.hidden)) main{
  overflow-wrap:anywhere!important;
 }
 
+
+/* Royal ballroom V21: side information frames size themselves to their actual content */
+#screen.preset-three:not(.hidden) .screen-left,
+#screen.preset-three:not(.hidden) .screen-right{
+ height:max-content!important;
+ min-height:0!important;
+ max-height:calc(100% - 36%)!important;
+ align-self:start!important;
+ box-sizing:border-box!important;
+ overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .screen-left{
+ display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;
+}
+#screen.preset-three:not(.hidden) .screen-right{
+ display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;
+}
+#screen.preset-three:not(.hidden) .screen-left h3,
+#screen.preset-three:not(.hidden) .screen-right h3{
+ flex:0 0 auto!important;
+ margin-bottom:clamp(5px,.65vw,10px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-left .screen-stat{
+ flex:0 0 auto!important;
+ min-height:0!important;
+ padding:clamp(5px,.55vw,9px) 1px!important;
+ line-height:1.2!important;
+}
+#screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+ flex:0 0 auto!important;
+ min-height:clamp(30px,3.6vh,48px)!important;
+ margin:0!important;
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden) .screen-left,
+ #screen.preset-three:not(.hidden) .screen-right{
+  height:max-content!important;max-height:calc(100% - 38%)!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-left .screen-stat{
+  padding:4px 1px!important;font-size:clamp(7px,1.2vw,10px)!important;
+ }
+ #screen.preset-three:not(.hidden) .screen-right .screen-current-phase{
+  min-height:25px!important;
+ }
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
