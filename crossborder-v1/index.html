@@ -1226,6 +1226,35 @@ body:has(#screen.preset-three:not(.hidden)) main{
  #screen.preset-three:not(.hidden) #screenPlayers{height:29%!important}
 }
 
+
+/* Royal ballroom V18: balanced two-row seats when the room has 11–20 players */
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)){
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;
+ grid-auto-rows:minmax(0,1fr)!important;
+ align-content:stretch!important;align-items:stretch!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+ height:100%!important;min-height:0!important;max-height:none!important;
+ display:flex!important;flex-direction:column!important;
+ justify-content:center!important;align-items:center!important;
+ padding:clamp(3px,.55vw,9px) 2px!important;
+ gap:clamp(2px,.35vw,6px)!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+ position:relative!important;top:auto!important;left:auto!important;
+ flex:0 0 auto!important;margin:0 auto 2px!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
+ flex:0 0 auto!important;max-width:100%!important;
+ font-size:clamp(9px,1vw,15px)!important;line-height:1.15!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ margin:0!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{
+ flex:0 0 auto!important;font-size:clamp(8px,.78vw,12px)!important;
+ line-height:1.1!important;margin:0!important;
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
