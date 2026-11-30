@@ -1469,6 +1469,26 @@ body:has(#screen.preset-three:not(.hidden)) main{
  }
 }
 
+
+ 
+/* Keep Royal Ball status badge inside the ornate card — preset three only */
+#screen.preset-three:not(.hidden) .screen-player.royal-player-card{
+  padding-bottom:clamp(25px,2.7vw,38px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-player.royal-player-card .screen-alive{
+  position:absolute!important;left:50%!important;bottom:13%!important;
+  transform:translateX(-50%)!important;z-index:3!important;
+  width:62%!important;min-width:0!important;max-width:78%!important;
+  margin:0!important;white-space:nowrap!important;
+}
+#screen.preset-three:not(.hidden) .screen-player.royal-player-card::after{
+  bottom:0!important;width:30%!important;height:9%!important;z-index:2!important;
+}
+@media(max-width:700px){
+ #screen.preset-three:not(.hidden) .screen-player.royal-player-card{padding-bottom:clamp(15px,3vw,22px)!important}
+ #screen.preset-three:not(.hidden) .screen-player.royal-player-card .screen-alive{bottom:13%!important;width:66%!important}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
