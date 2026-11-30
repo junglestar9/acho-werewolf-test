@@ -1773,6 +1773,39 @@ body:has(#screen.preset-three:not(.hidden)) main{
  }
 }
 
+
+/* Royal ballroom V30: restore the prominent raised square gold number medallion */
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+ position:relative!important;overflow:visible!important;
+ padding:39px 3px 6px!important;gap:4px!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+ position:absolute!important;top:-9px!important;left:50%!important;right:auto!important;bottom:auto!important;
+ transform:translateX(-50%)!important;z-index:3!important;
+ display:grid!important;place-items:center!important;
+ flex:none!important;width:38px!important;height:38px!important;min-width:38px!important;
+ margin:0!important;padding:0!important;
+ border:2px solid #f4dfb3!important;border-radius:5px!important;
+ outline:1px solid rgba(164,119,56,.58)!important;outline-offset:-4px!important;
+ background:linear-gradient(145deg,#d2b27b 0%,#b58a4e 48%,#9b713b 100%)!important;
+ color:#fffaf0!important;font-family:Georgia,serif!important;
+ font-size:13px!important;font-weight:800!important;line-height:1!important;
+ text-shadow:0 1px 1px rgba(82,53,20,.35)!important;
+ box-shadow:0 0 0 4px rgba(218,183,119,.22),0 4px 8px rgba(91,62,27,.25),inset 0 1px 2px rgba(255,255,255,.5)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
+ margin-top:0!important;line-height:1.2!important;
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+  padding:32px 1px 5px!important;gap:3px!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+  top:-7px!important;width:30px!important;height:30px!important;min-width:30px!important;
+  font-size:11px!important;
+ }
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
