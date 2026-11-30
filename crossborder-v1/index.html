@@ -1568,6 +1568,21 @@ body:has(#screen.preset-three:not(.hidden)) main{
   background-position:center!important;background-repeat:repeat,repeat,repeat,no-repeat!important;
 }
 
+
+ 
+/* Confine burgundy quilt texture to the inner opening of the Royal frame — preset three only */
+#screen.preset-three:not(.hidden) .screen-player.royal-player-card{
+  background-color:transparent!important;
+  background-image:
+    radial-gradient(circle at 50% 50%,rgba(255,190,145,.2) 0 1px,transparent 2px),
+    repeating-linear-gradient(45deg,transparent 0 13px,rgba(35,0,14,.42) 13px 15px,transparent 15px 26px),
+    repeating-linear-gradient(-45deg,transparent 0 13px,rgba(35,0,14,.42) 13px 15px,transparent 15px 26px),
+    linear-gradient(145deg,#7b1230 0%,#4b061b 52%,#730d2a 100%)!important;
+  background-size:68% 43%,68% 43%,68% 43%,68% 43%!important;
+  background-position:center 54%!important;
+  background-repeat:no-repeat!important;
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
