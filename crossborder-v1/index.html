@@ -1726,6 +1726,32 @@ body:has(#screen.preset-three:not(.hidden)) main{
  #screen.preset-three:not(.hidden) .screen-current-phase{font-size:10px!important;padding:6px 3px!important}
 }
 
+
+/* Royal ballroom V28: give seat labels breathing room without changing the 10x2 layout */
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+ box-sizing:border-box!important;min-height:84px!important;height:auto!important;
+ padding:7px 3px 9px!important;gap:5px!important;overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+ flex:0 0 32px!important;width:32px!important;height:32px!important;min-width:32px!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
+ min-height:15px!important;line-height:1.2!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{
+ min-height:17px!important;padding:2px 8px!important;box-sizing:border-box!important;
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+  min-height:76px!important;padding:5px 2px 7px!important;gap:3px!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+  flex-basis:24px!important;width:24px!important;height:24px!important;min-width:24px!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{min-height:12px!important}
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{min-height:14px!important;padding:1px 5px!important}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
