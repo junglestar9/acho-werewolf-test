@@ -1585,7 +1585,12 @@ body.layout-edit-enabled #layoutEditorToolbar{display:flex}
 #screen.layout-edit-active{position:relative!important}#screen.layout-edit-active [data-layout-id]{outline:1px dashed rgba(166,112,35,.8)!important;outline-offset:2px;cursor:grab!important;touch-action:none!important}
 #screen.layout-edit-active [data-layout-id]:active{cursor:grabbing!important}
 #screen.layout-edit-active .screen-player{user-select:none}
-#screen.layout-edit-active .screen-player *{pointer-events:none}
+#screen.layout-edit-active .screen-player *{pointer-events:auto!important}
+#screen.layout-edit-active .screen-player .screen-seat,
+#screen.layout-edit-active .screen-player .screen-name,
+#screen.layout-edit-active .screen-player .screen-alive{
+ position:relative!important;z-index:5!important;outline:1px dashed rgba(166,112,35,.85)!important;outline-offset:2px!important;cursor:grab!important;touch-action:none!important;user-select:none!important
+}
 #screen.layout-edit-active #layoutEditorToolbar{pointer-events:auto}
 
 /* V42 — visible entry button on the projection screen */
