@@ -1134,6 +1134,9 @@ body:has(#screen.preset-three:not(.hidden)) main{
 #screen.preset-three:not(.hidden) #screenPlayers.roster-medium:has(>.screen-player:nth-child(14):last-child) .screen-player.royal-player-card{
  background-size:100% 110%!important;background-position:center center!important;
 }
+#screen.preset-three:not(.hidden) #screenPlayers.roster-medium:has(>.screen-player:nth-child(14):last-child) .screen-player.royal-player-card .screen-seat{
+ width:clamp(32px,3.1vw,46px)!important;height:clamp(26px,2.5vw,37px)!important;font-size:clamp(13px,1.25vw,18px)!important;
+}
 #screen.preset-three:not(.hidden) .screen-player.royal-player-card{
   position:relative!important;left:auto!important;top:auto!important;transform:none!important;
   display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:center!important;
