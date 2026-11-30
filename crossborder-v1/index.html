@@ -1980,9 +1980,25 @@ if(p.phase==='hunter'&&d.canHunterShot){document.querySelectorAll('[data-hunter-
 }
 function royalSilhouetteData(gender){
  const female=gender==='female',neutral=gender==='neutral';
- const hair=neutral?'M100 18 C53 18 37 49 42 101 L45 147 Q47 174 66 186 L72 111 Q78 72 100 68 Q123 72 128 111 L134 186 Q153 174 155 147 L158 101 C163 49 147 18 100 18 Z':female?'M100 20 C52 18 34 54 38 105 L30 190 Q42 207 56 190 L57 116 Q65 72 100 67 Q137 72 143 116 L144 190 Q159 207 170 190 L162 105 C166 54 147 18 100 20 Z':'M100 20 C58 20 43 48 48 83 L58 112 Q64 79 83 69 Q108 84 137 69 Q151 83 143 112 L153 82 C158 45 139 20 100 20 Z';
- const fringe=neutral?'M42 91 Q38 22 100 20 Q162 22 158 91 Q139 76 130 56 Q113 72 99 62 Q79 78 65 57 Q55 78 42 91 Z':female?'M48 83 Q48 24 100 22 Q151 25 153 84 Q130 67 126 53 Q105 76 78 59 Q66 75 48 83 Z':'M48 83 Q43 28 100 20 Q151 20 153 82 Q130 69 119 52 Q92 76 70 59 Q60 74 48 83 Z';
- const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b0" stop-opacity=".88"/><stop offset=".5" stop-color="#e9ad42" stop-opacity=".68"/><stop offset="1" stop-color="#9d5b16" stop-opacity=".8"/></linearGradient><radialGradient id="gl"><stop stop-color="#ffd978" stop-opacity=".42"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="115" rx="94" ry="112" fill="url(#gl)"/><path d="'+hair+'" fill="url(#g)" stroke="#ffe5a0" stroke-width="2.5"/><path d="'+fringe+'" fill="url(#g)" stroke="#ffe5a0" stroke-width="2.5"/><path d="M83 105 Q100 116 117 105 L121 151 Q143 161 160 176 L178 226 L22 226 L40 176 Q57 161 79 151 Z" fill="url(#g)" stroke="#ffe5a0" stroke-width="2.5"/><path d="M80 150 L100 176 L120 150" fill="none" stroke="#fff0bd" stroke-opacity=".65" stroke-width="3"/></svg>';
+ const hair=neutral
+ ?'M100 18 C53 18 37 49 42 101 L45 147 Q47 174 66 186 L72 111 Q78 72 100 68 Q123 72 128 111 L134 186 Q153 174 155 147 L158 101 C163 49 147 18 100 18 Z'
+ :female
+ ?'M100 20 C52 18 34 54 38 105 L30 190 Q42 207 56 190 L57 116 Q65 72 100 67 Q137 72 143 116 L144 190 Q159 207 170 190 L162 105 C166 54 147 18 100 20 Z'
+ :'M100 20 C58 20 43 48 48 83 L58 112 Q64 79 83 69 Q108 84 137 69 Q151 83 143 112 L153 82 C158 45 139 20 100 20 Z';
+ const fringe=neutral
+ ?'M42 91 Q38 22 100 20 Q162 22 158 91 Q139 76 130 56 Q113 72 99 62 Q79 78 65 57 Q55 78 42 91 Z'
+ :female
+ ?'M48 83 Q48 24 100 22 Q151 25 153 84 Q130 67 126 53 Q105 76 78 59 Q66 75 48 83 Z'
+ :'M48 83 Q43 28 100 20 Q151 20 153 82 Q130 69 119 52 Q92 76 70 59 Q60 74 48 83 Z';
+ const clothing=neutral
+ ?'<path d="M83 105 Q100 116 117 105 L121 151 Q143 161 160 176 L178 226 L22 226 L40 176 Q57 161 79 151 Z" fill="url(#g)" stroke="#ffe5a0" stroke-width="2.5"/><path d="M80 151 Q100 166 120 151" fill="none" stroke="#fff0bd" stroke-opacity=".7" stroke-width="3"/>'
+ :female
+ ?'<path d="M83 105 Q100 116 117 105 L121 151 Q146 159 163 179 L184 226 L16 226 L37 179 Q54 159 79 151 Z" fill="url(#g)" stroke="#ffe5a0" stroke-width="2.5"/><path d="M80 150 Q100 169 120 150 M78 165 Q100 183 122 165" fill="none" stroke="#fff0bd" stroke-opacity=".78" stroke-width="2.5"/><path d="M100 168 L105 176 L100 184 L95 176 Z" fill="#fff0b0" stroke="#9d5b16" stroke-width="1.5"/>'
+ :'<path d="M83 105 Q100 116 117 105 L122 144 L151 162 L178 226 L22 226 L49 162 L78 144 Z" fill="url(#g)" stroke="#ffe5a0" stroke-width="2.5"/><path d="M78 145 L94 169 L78 226 M122 145 L106 169 L122 226" fill="none" stroke="#fff0bd" stroke-width="3" stroke-opacity=".9"/><path d="M94 169 L100 178 L106 169 L103 191 L97 191 Z" fill="#fff0b0" stroke="#9d5b16" stroke-width="1.5"/><circle cx="100" cy="181" r="7" fill="#8e2c71" stroke="#ffe6a0" stroke-width="2"/><path d="M100 173 L103 179 L110 181 L103 184 L100 190 L97 184 L90 181 L97 179 Z" fill="#f5d27b" stroke="#fff0b0" stroke-width="1"/>';
+ const accessory=female
+ ?'<circle cx="143" cy="67" r="12" fill="#8d2d79" stroke="#ffe5a0" stroke-width="3"/><circle cx="143" cy="67" r="5" fill="#ffe6a0"/><path d="M143 51 Q148 42 153 52 Q151 59 143 61 Q135 58 134 51 Q139 44 143 51 Z" fill="#e9ad42" stroke="#fff0b0" stroke-width="1.5"/>'
+ :'';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b0" stop-opacity=".88"/><stop offset=".5" stop-color="#e9ad42" stop-opacity=".68"/><stop offset="1" stop-color="#9d5b16" stop-opacity=".8"/></linearGradient><radialGradient id="gl"><stop stop-color="#ffd978" stop-opacity=".42"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="115" rx="94" ry="112" fill="url(#gl)"/><path d="'+hair+'" fill="url(#g)" stroke="#ffe5a0" stroke-width="2.5"/><path d="'+fringe+'" fill="url(#g)" stroke="#ffe5a0" stroke-width="2.5"/>'+accessory+clothing+'</svg>';
  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
 }
 async function setRoyalAvatar(gender){
