@@ -1860,6 +1860,82 @@ body:has(#screen.preset-three:not(.hidden)) main{
  }
 }
 
+
+/* Royal ballroom V39: rebuild the badge silhouette and card frame from the supplied reference language */
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)){
+ grid-template-columns:repeat(10,minmax(0,1fr))!important;
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;
+ grid-auto-rows:minmax(0,1fr)!important;
+ gap:clamp(8px,.8vw,13px) clamp(6px,.65vw,10px)!important;
+ padding:12px clamp(9px,1.2vw,18px) 9px!important;
+ box-sizing:border-box!important;align-content:stretch!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+ position:relative!important;isolation:isolate!important;
+ box-sizing:border-box!important;min-width:0!important;min-height:0!important;height:100%!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:clamp(3px,.35vw,5px)!important;padding:25px 4px 5px!important;
+ overflow:visible!important;border:2px solid #c68a27!important;border-radius:13px!important;
+ background:linear-gradient(180deg,#fffefb 0%,#fff9ed 55%,#f8e8c6 100%)!important;
+ box-shadow:inset 0 0 0 2px #fffdf7,inset 0 0 0 4px rgba(207,151,54,.48),0 2px 5px rgba(105,69,22,.22)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player:before{
+ content:"";position:absolute;inset:4px;z-index:-1;pointer-events:none;
+ border:1px solid rgba(194,137,42,.86);border-radius:8px;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.85);
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player:after{
+ content:"✦";position:absolute;left:7px;top:18px;z-index:1;pointer-events:none;
+ color:#d29327;font-size:clamp(7px,.65vw,10px);line-height:1;text-shadow:0 1px #fff4d2;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+ position:absolute!important;z-index:3!important;top:-13px!important;left:50%!important;
+ right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:clamp(48px,5.1vw,70px)!important;
+ height:clamp(34px,3.6vw,48px)!important;min-width:0!important;flex:none!important;
+ margin:0!important;padding:0 2px 2px!important;border:0!important;outline:0!important;
+ border-radius:0!important;clip-path:none!important;background-color:transparent!important;
+ background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2082%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ffe89a%22%2F%3E%3Cstop%20offset%3D%22.28%22%20stop-color%3D%22%23e9b94e%22%2F%3E%3Cstop%20offset%3D%22.68%22%20stop-color%3D%22%23c78b24%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239f6416%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22h%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff1bd%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23d99c32%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff0b0%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M60%203%20Q69%2010%2079%2010%20L99%207%20Q101%2018%20113%2028%20Q105%2038%20112%2048%20Q99%2058%2093%2067%20Q78%2068%2060%2079%20Q42%2068%2027%2067%20Q21%2058%208%2048%20Q15%2038%207%2028%20Q19%2018%2021%207%20L41%2010%20Q51%2010%2060%203Z%22%20fill%3D%22%238e5812%22%20opacity%3D%22.4%22%20transform%3D%22translate(0%202)%22%2F%3E%3Cpath%20d%3D%22M60%202%20Q69%209%2079%209%20L99%206%20Q101%2017%20113%2027%20Q105%2037%20112%2047%20Q99%2057%2093%2066%20Q78%2067%2060%2078%20Q42%2067%2027%2066%20Q21%2057%208%2047%20Q15%2037%207%2027%20Q19%2017%2021%206%20L41%209%20Q51%209%2060%202Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23fff0b5%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M60%207%20Q69%2013%2078%2013%20L95%2011%20Q98%2020%20107%2028%20Q101%2037%20106%2046%20Q95%2054%2089%2062%20Q75%2064%2060%2073%20Q45%2064%2031%2062%20Q25%2054%2014%2046%20Q19%2037%2013%2028%20Q22%2020%2025%2011%20L42%2013%20Q51%2013%2060%207Z%22%20fill%3D%22none%22%20stroke%3D%22url(%23h)%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M60%2012%20Q69%2017%2078%2017%20L91%2015%20Q94%2022%20101%2029%20Q96%2037%20101%2045%20Q91%2052%2085%2058%20Q72%2060%2060%2068%20Q48%2060%2035%2058%20Q29%2052%2019%2045%20Q24%2037%2019%2029%20Q26%2022%2029%2015%20L42%2017%20Q51%2017%2060%2012Z%22%20fill%3D%22none%22%20stroke%3D%22%23a96c19%22%20stroke-width%3D%221%22%20opacity%3D%22.7%22%2F%3E%3C%2Fsvg%3E")!important;background-repeat:no-repeat!important;background-position:center!important;background-size:100% 100%!important;
+ color:#fffdf4!important;font-family:Georgia,"Times New Roman",serif!important;
+ font-size:clamp(13px,1.35vw,19px)!important;font-weight:900!important;line-height:1!important;
+ text-shadow:0 1px 2px rgba(91,51,8,.7)!important;filter:drop-shadow(0 2px 2px rgba(101,62,14,.38))!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
+ position:relative!important;z-index:2!important;display:block!important;flex:0 0 auto!important;
+ max-width:100%!important;min-width:0!important;margin:0!important;padding:0 2px!important;
+ color:#4b2a12!important;font-family:"Microsoft YaHei","Noto Serif SC",serif!important;
+ font-size:clamp(10px,1.05vw,15px)!important;font-weight:800!important;
+ line-height:1.2!important;text-align:center!important;text-shadow:0 1px 0 #fff!important;overflow-wrap:anywhere!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{
+ position:relative!important;z-index:2!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;min-width:clamp(44px,4.4vw,64px)!important;min-height:clamp(17px,1.6vw,23px)!important;
+ box-sizing:border-box!important;margin:0!important;padding:2px 8px!important;border:1px solid #c5d7a5!important;
+ border-radius:999px!important;background:linear-gradient(180deg,#f1f7e3,#dcebc4)!important;
+ color:#287a32!important;font-family:"Microsoft YaHei",sans-serif!important;
+ font-size:clamp(9px,.85vw,12px)!important;font-weight:800!important;line-height:1!important;letter-spacing:0!important;text-shadow:none!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player.is-dead{
+ border-color:#a99a85!important;background:linear-gradient(180deg,#f2eee7,#ddd4c6)!important;filter:grayscale(.8)!important;opacity:.82!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player.is-dead .screen-seat{
+ filter:grayscale(.8)!important;opacity:.9!important;
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)){
+  gap:7px 5px!important;padding:10px 6px 7px!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+  padding:22px 2px 4px!important;gap:2px!important;border-radius:9px!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+  top:-10px!important;width:clamp(37px,5.8vw,48px)!important;height:clamp(27px,4vw,34px)!important;font-size:clamp(11px,1.6vw,14px)!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{font-size:clamp(8px,1.3vw,11px)!important}
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{min-width:0!important;min-height:15px!important;padding:1px 6px!important;font-size:clamp(8px,1.15vw,10px)!important}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
