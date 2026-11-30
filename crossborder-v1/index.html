@@ -1871,6 +1871,53 @@ body:has(#screen.preset-three:not(.hidden)) main{
   flex-basis:clamp(42px,8vw,76px)!important;width:clamp(42px,8vw,76px)!important;height:clamp(76px,17vh,120px)!important;
  }
 }
+
+/* Recovery override: restore complete Royal Ball card shells inside independent rows */
+#screen.preset-three:not(.hidden) .royal-player-row>.screen-player.royal-player-card{
+ position:relative!important;inset:auto!important;left:auto!important;top:auto!important;
+ transform:none!important;display:block!important;flex:0 0 clamp(76px,7.5vw,112px)!important;
+ width:clamp(76px,7.5vw,112px)!important;height:clamp(120px,18vh,165px)!important;
+ min-width:clamp(76px,7.5vw,112px)!important;min-height:clamp(120px,18vh,165px)!important;
+ max-width:none!important;box-sizing:border-box!important;grid-column:auto!important;grid-row:auto!important;
+ padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;
+ background-color:transparent!important;
+ background-image:url("./royal-ballroom-assets/05_card_background_burgundy.png")!important;
+ background-position:center!important;background-size:100% 100%!important;background-repeat:no-repeat!important;
+ box-shadow:none!important;filter:none!important;
+}
+#screen.preset-three:not(.hidden) .royal-player-row>.screen-player.royal-player-card::before{
+ content:""!important;position:absolute!important;inset:-3px!important;display:block!important;
+ z-index:1!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background-image:url("./royal-ballroom-assets/01_frame_alive_gold.png")!important;
+ background-position:center!important;background-size:100% 100%!important;background-repeat:no-repeat!important;
+ pointer-events:none!important;
+}
+#screen.preset-three:not(.hidden) .royal-player-row>.screen-player.royal-player-card::after{
+ content:""!important;position:absolute!important;left:50%!important;top:auto!important;bottom:-2%!important;
+ transform:translateX(-50%)!important;width:28%!important;height:11%!important;z-index:6!important;
+ background:url("./royal-ballroom-assets/14_bottom_crest.png") center/contain no-repeat!important;
+ pointer-events:none!important;
+}
+#screen.preset-three:not(.hidden) .royal-player-row .royal-player-card>.screen-seat{
+ position:absolute!important;left:50%!important;top:3%!important;transform:translateX(-50%)!important;
+ z-index:4!important;display:block!important;
+}
+#screen.preset-three:not(.hidden) .royal-player-row .royal-player-card>.screen-name{
+ position:absolute!important;left:50%!important;bottom:24%!important;transform:translateX(-50%)!important;
+ z-index:4!important;width:84%!important;height:16%!important;min-height:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+}
+#screen.preset-three:not(.hidden) .royal-player-row .royal-player-card>.screen-alive{
+ position:absolute!important;left:50%!important;bottom:15%!important;transform:translateX(-50%)!important;
+ z-index:5!important;width:62%!important;height:10%!important;min-height:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden) .royal-player-row>.screen-player.royal-player-card{
+  flex-basis:clamp(42px,8vw,76px)!important;width:clamp(42px,8vw,76px)!important;
+  min-width:clamp(42px,8vw,76px)!important;height:clamp(76px,17vh,120px)!important;min-height:clamp(76px,17vh,120px)!important;
+ }
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
