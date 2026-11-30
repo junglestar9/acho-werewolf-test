@@ -1765,6 +1765,13 @@ body:has(#screen.preset-three:not(.hidden)) main{
  width:100%!important;min-width:0!important;max-width:none!important;
  box-sizing:border-box!important;
 }
+
+/* Royal Ball 13-player plaque correction: override compact landscape sizing, preset three only */
+#screen.preset-three:not(.hidden) #screenPlayers.roster-medium:has(>.screen-player:nth-child(13):last-child) .screen-player.royal-player-card .screen-seat{
+  width:clamp(30px,3.1vw,42px)!important;
+  height:clamp(25px,2.5vw,34px)!important;
+  font-size:clamp(13px,1.3vw,17px)!important;
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
