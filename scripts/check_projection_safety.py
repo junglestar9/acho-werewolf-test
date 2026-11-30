@@ -65,14 +65,27 @@ require("p.screenAnimationNonce||0" in page,
         "projection animation key includes server replay nonce")
 
 
-require('if(![1,2,3].includes(preset))return out({error:"invalid_screen_preset"},400)' in host,
-        "host preset API accepts presets one, two and three")
-require('screenPreset:[1,2,3].includes(Number(hs.screenPreset))?Number(hs.screenPreset):1' in screen,
-        "screen response forwards all three supported presets")
+require('if(![1,2,3,4].includes(preset))return out({error:"invalid_screen_preset"},400)' in host,
+        "host preset API accepts presets one through four")
+require('screenPreset:[1,2,3,4].includes(Number(r.host_state?.screenPreset))?Number(r.host_state.screenPreset):1' in screen,
+        "screen response forwards all four supported presets")
 require('data-screen-preset="3"' in page and
         'preset-three' in page and
         "screen.classList.toggle('preset-three',v==='3')" in page,
         "third preset has an independent host control and projection style")
+
+require('data-screen-preset="4"' in page and
+        "preset-four" in page and
+        "screen.classList.toggle('preset-four',v==='4')" in page,
+        "fourth preset has an independent host control and projection style")
+require("presetFour=$('screen').classList.contains('preset-four')" in page and
+        "seatX=isLeft?7:93" in page and
+        "seatY=sideCount<=1?50:7+(row/(sideCount-1))*86" in page,
+        "fourth preset distributes player seats in two vertical side columns")
+require("#screen.preset-four:not(.hidden)" in page and
+        "#screen.preset-four .screen-center-panel" in page,
+        "fourth preset retains a separate central stage and 16:9 projection canvas")
+
 require("sceneId==='night'?'stage-night'" in page and
         "['day','speech','elimination'].includes(sceneId)?'stage-dawn'" in page and
         "['voting','runoff','results'].includes(sceneId)?'stage-vote'" in page,
