@@ -1226,6 +1226,8 @@ body:has(#screen.preset-three:not(.hidden)) main{
 #screen.preset-three:not(.hidden) .screen-table-stage{position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;width:100%!important;height:100%!important;min-height:0!important;padding:clamp(36px,6vh,64px) clamp(4px,1vw,14px) 2px!important;overflow:hidden!important}
 #screen.preset-three:not(.hidden) #screenPlayers{flex:0 0 clamp(105px,14vw,220px)!important;grid-auto-rows:minmax(0,1fr)!important}
 #screen.preset-three:not(.hidden) #screenPlayers:has(>.screen-player:nth-child(11)){flex-basis:clamp(180px,25vw,360px)!important}
+/* 14-player Royal Ball test: restore full-height burgundy card panels without changing other roster sizes */
+#screen.preset-three:not(.hidden) #screenPlayers.roster-medium:has(>.screen-player:nth-child(14):last-child){flex-basis:clamp(200px,28vw,400px)!important}
 #screen.preset-three:not(.hidden) .screen-footer{display:flex!important;flex:0 0 8%!important;min-height:0!important;max-height:9%!important;padding:clamp(4px,.7vw,10px) clamp(10px,1.5vw,22px)!important;border:2px double #e3bd76!important;border-radius:7px 18px 7px 18px!important;background:linear-gradient(90deg,rgba(44,7,20,.96),rgba(112,27,48,.96),rgba(44,7,20,.96))!important;box-shadow:0 5px 20px rgba(12,3,8,.55),inset 0 0 18px rgba(240,202,128,.12)!important;color:#ffe9bd!important}
 #screen.preset-three:not(.hidden) .screen-footer strong{color:#ffdfa0!important;border-color:#d7ad69!important}
 #screen.preset-three:not(.hidden) .screen-footer span{color:#fff0d2!important}
