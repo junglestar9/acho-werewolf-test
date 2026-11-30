@@ -1401,6 +1401,31 @@ body:has(#screen.preset-three:not(.hidden)) main{
  #screen.preset-three:not(.hidden) .royal-player-card .screen-alive{font-size:clamp(5px,.8vw,7px)!important;min-height:clamp(10px,1.6vw,13px)!important}
 }
 
+
+ 
+/* Royal Ball card width override — defeat legacy compact sizing; preset three only */
+#screen.preset-three:not(.hidden) #screenPlayers.roster-compact .screen-player.royal-player-card,
+#screen.preset-three:not(.hidden) #screenPlayers.roster-medium .screen-player.royal-player-card,
+#screen.preset-three:not(.hidden) #screenPlayers.roster-open .screen-player.royal-player-card{
+  width:100%!important;max-width:none!important;min-width:0!important;
+  height:100%!important;min-height:0!important;box-sizing:border-box!important;
+  grid-column:span 1!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers.roster-compact .screen-player.royal-player-card .screen-seat{
+  width:clamp(32px,3.1vw,46px)!important;height:clamp(26px,2.5vw,37px)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers.roster-compact .screen-player.royal-player-card .screen-name{
+  font-size:clamp(10px,1.05vw,15px)!important;min-height:clamp(23px,2vw,31px)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers.roster-compact .screen-player.royal-player-card .screen-alive{
+  font-size:clamp(9px,.85vw,12px)!important;min-height:clamp(17px,1.55vw,23px)!important;
+}
+@media(max-width:700px){
+ #screen.preset-three:not(.hidden) #screenPlayers.roster-compact .screen-player.royal-player-card .screen-seat{width:clamp(17px,3.1vw,24px)!important;height:clamp(14px,2.5vw,19px)!important}
+ #screen.preset-three:not(.hidden) #screenPlayers.roster-compact .screen-player.royal-player-card .screen-name{font-size:clamp(6px,1vw,9px)!important;min-height:clamp(13px,2vw,18px)!important}
+ #screen.preset-three:not(.hidden) #screenPlayers.roster-compact .screen-player.royal-player-card .screen-alive{font-size:clamp(5px,.8vw,7px)!important;min-height:clamp(10px,1.6vw,13px)!important}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
