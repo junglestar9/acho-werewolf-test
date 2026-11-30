@@ -1596,6 +1596,56 @@ body.layout-edit-enabled #layoutEditorToolbar{display:flex}
 #screen.layout-edit-active #layoutEditorToolbar{pointer-events:auto}
 
 .screen-header-actions{display:flex;align-items:center;gap:10px}
+
+/* V53 — final override: keep each seat number inside the top gold medallion */
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player{
+ position:relative!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-seat{
+ position:absolute!important;
+ inset:4.5% auto auto 50%!important;
+ transform:translateX(-50%)!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:34%!important;
+ height:13%!important;
+ min-width:0!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ color:#fffdf2!important;
+ font-family:Georgia,"Times New Roman",serif!important;
+ font-size:clamp(9px,1.05vw,16px)!important;
+ font-weight:900!important;
+ line-height:1!important;
+ text-align:center!important;
+ z-index:5!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-name{
+ position:absolute!important;
+ inset:45% 12% auto!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ height:18%!important;
+ margin:0!important;
+ padding:0 2px!important;
+ text-align:center!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers .screen-alive{
+ position:absolute!important;
+ inset:77% auto auto 50%!important;
+ transform:translateX(-50%)!important;
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ margin:0!important;
+ z-index:5!important;
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
