@@ -1596,6 +1596,11 @@ body.layout-edit-enabled #layoutEditorToolbar{display:none}
 body.layout-edit-enabled #layoutEditorToolbar.editor-toolbar-open{display:flex}
 #screen.layout-edit-active .layout-editor-entry{display:inline-flex!important}
 @media(max-width:620px){.screen-header-actions{gap:5px}.layout-editor-entry{font-size:11px!important;padding:6px 8px!important}}
+
+/* V44 — always-visible editor entry while the projection screen is open */
+#screen:not(.hidden) #layoutEditorToggle{display:inline-flex!important;position:relative!important;z-index:100001!important}
+#screen:not(.hidden) .screen-header-actions{position:relative!important;z-index:100001!important;overflow:visible!important}
+#screen:not(.hidden) #layoutEditorToolbar{z-index:100002!important}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
@@ -1629,7 +1634,6 @@ document.addEventListener('change',e=>{const el=e.target;if(el&&el.matches('[dat
 /* V41 — manual drag editor for the projection preview; normal projection remains display-only */
 (function initProjectionLayoutEditor(){
  const params=new URLSearchParams(location.search);
- if(params.get('editLayout')!=='1')return;
  document.body.classList.add('layout-edit-enabled');
  const screen=$('screen'),status=$('layoutEditorStatus'),toolbar=$('layoutEditorToolbar'),toggle=$('layoutEditorToggle');
  if(!screen||!toolbar)return;
