@@ -1656,6 +1656,45 @@ body:has(#screen.preset-three:not(.hidden)) main{
   text-shadow:0 2px 5px #3a0715!important;
 }
 
+
+/* THIRD PRESET ONLY — final approved Royal Ball composition */
+#screen.preset-three:not(.hidden) .screen-header .screen-brand{
+  display:none!important;
+}
+#screen.preset-three:not(.hidden) .screen-footer{
+  display:none!important;
+}
+#screen.preset-three:not(.hidden) .screen-layout{
+  position:relative!important;
+}
+#screen.preset-three:not(.hidden) .screen-center-panel{
+  left:50%!important;top:50%!important;
+  width:34%!important;min-height:22%!important;
+  transform:translate(-50%,-50%)!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:clamp(8px,1vw,16px)!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#screen.preset-three:not(.hidden) #sceneTitle{
+  margin:0!important;padding:0!important;
+  font-size:clamp(30px,3.2vw,50px)!important;
+  letter-spacing:.12em!important;
+}
+#screen.preset-three:not(.hidden) #sceneTitle::before{
+  content:"♛"!important;
+  margin:0 auto 5px!important;
+}
+#screen.preset-three:not(.hidden) #sceneTitle::after{
+  content:"❦"!important;
+  margin:5px auto 0!important;
+}
+#screen.preset-three:not(.hidden) .screen-center-panel::before{
+  content:"🌹"!important;left:4%!important;
+}
+#screen.preset-three:not(.hidden) .screen-center-panel::after{
+  content:"🌹"!important;right:4%!important;
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
