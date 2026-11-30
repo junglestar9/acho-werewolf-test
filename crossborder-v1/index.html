@@ -1279,6 +1279,49 @@ body:has(#screen.preset-three:not(.hidden)) main{
  flex:0 0 auto!important;min-height:clamp(30px,4vh,48px)!important;
 }
 
+
+/* Royal ballroom V20: shorten both side frames and give 20-player seat rows enough room */
+#screen.preset-three:not(.hidden) .screen-left,
+#screen.preset-three:not(.hidden) .screen-right{
+ height:36%!important;max-height:36%!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers{
+ height:35%!important;bottom:0!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+ min-height:0!important;height:100%!important;
+ padding:clamp(5px,.7vw,10px) 2px!important;
+ gap:clamp(3px,.4vw,7px)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+ width:clamp(24px,3.3vw,46px)!important;
+ height:clamp(24px,3.3vw,46px)!important;
+ line-height:clamp(24px,3.3vw,46px)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-name{
+ font-size:clamp(9px,.9vw,14px)!important;
+}
+#screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-alive{
+ font-size:clamp(8px,.72vw,11px)!important;
+}
+@media(max-width:760px){
+ #screen.preset-three:not(.hidden) .screen-left,
+ #screen.preset-three:not(.hidden) .screen-right{
+  height:36%!important;max-height:36%!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers{
+  height:37%!important;bottom:0!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-player{
+  padding:3px 1px!important;gap:2px!important;
+ }
+ #screen.preset-three:not(.hidden) #screenPlayers:has(.screen-player:nth-child(11)) .screen-seat{
+  width:clamp(18px,3.4vw,30px)!important;
+  height:clamp(18px,3.4vw,30px)!important;
+  line-height:clamp(18px,3.4vw,30px)!important;
+ }
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
