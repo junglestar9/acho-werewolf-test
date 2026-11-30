@@ -920,6 +920,65 @@ body:has(#screen.preset-three:not(.hidden)) #status{display:none!important}
  #screen.preset-three:not(.hidden) .screen-right .screen-current-phase{font-size:8px!important}
 }
 
+
+/* Royal ballroom V9: ornate double-gilt frames for both side information panels */
+#screen.preset-three:not(.hidden) .screen-side{
+ position:relative!important;
+ border:2px solid #b58a4c!important;
+ border-radius:10px!important;
+ background:
+  linear-gradient(135deg,rgba(255,255,255,.72),transparent 22%,transparent 78%,rgba(255,255,255,.55)),
+  linear-gradient(160deg,#fffaf0 0%,#f2e4c9 48%,#fff9ec 100%)!important;
+ box-shadow:
+  0 0 0 2px rgba(255,250,236,.95),
+  0 0 0 4px rgba(171,128,65,.42),
+  0 8px 22px rgba(86,60,28,.18),
+  inset 0 0 0 2px rgba(255,255,255,.9),
+  inset 0 0 0 5px rgba(184,145,83,.18),
+  inset 0 0 24px rgba(174,132,68,.12)!important;
+ padding:clamp(9px,1vw,16px)!important;
+}
+#screen.preset-three:not(.hidden) .screen-side::before{
+ content:"";position:absolute;inset:5px;pointer-events:none;border:1px solid rgba(174,132,68,.52);
+ border-radius:6px;
+ background:
+  linear-gradient(135deg,rgba(255,255,255,.55),transparent 18%) top left/35% 35% no-repeat,
+  linear-gradient(315deg,rgba(255,255,255,.45),transparent 18%) bottom right/35% 35% no-repeat;
+}
+#screen.preset-three:not(.hidden) .screen-side::after{
+ content:"✦";position:absolute;top:3px;left:50%;transform:translateX(-50%);
+ padding:0 7px;background:#f8efdE;color:#a77c3e;
+ font-family:Georgia,serif;font-size:clamp(10px,1vw,15px);line-height:1;
+ text-shadow:0 1px 0 #fff;pointer-events:none;
+}
+#screen.preset-three:not(.hidden) .screen-side h3{
+ position:relative!important;z-index:1!important;
+ margin:0 0 8px!important;padding:5px 3px 8px!important;
+ border-bottom:1px solid rgba(165,123,62,.58)!important;
+ text-shadow:0 1px 0 rgba(255,255,255,.95),0 0 8px rgba(188,148,86,.18)!important;
+ letter-spacing:.12em!important;
+}
+#screen.preset-three:not(.hidden) .screen-side h3::after{
+ content:"";position:absolute;left:15%;right:15%;bottom:-3px;height:5px;
+ border-top:1px solid rgba(177,139,77,.58);border-radius:50%;
+}
+#screen.preset-three:not(.hidden) .screen-stat,
+#screen.preset-three:not(.hidden) .screen-current-phase,
+#screen.preset-three:not(.hidden) .screen-flow-step{
+ position:relative!important;z-index:1!important;
+}
+#screen.preset-three:not(.hidden) .screen-current-phase{
+ border:1px solid rgba(171,132,71,.72)!important;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.8),0 2px 7px rgba(106,76,39,.09)!important;
+ background:linear-gradient(180deg,#fffdf7,#f3e7d0)!important;
+}
+#screen.preset-three:not(.hidden) .screen-stat{
+ border-bottom:1px solid rgba(171,132,71,.25)!important;
+}
+#screen.preset-three:not(.hidden) .screen-flow-step{
+ border-bottom:1px solid rgba(171,132,71,.25)!important;
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
