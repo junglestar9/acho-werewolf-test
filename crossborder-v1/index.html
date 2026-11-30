@@ -1489,6 +1489,51 @@ body:has(#screen.preset-three:not(.hidden)) main{
  #screen.preset-three:not(.hidden) .screen-player.royal-player-card .screen-alive{bottom:13%!important;width:66%!important}
 }
 
+
+ 
+/* Royal Ball fixed internal card composition — preset three only */
+#screen.preset-three:not(.hidden) .screen-player.royal-player-card{
+  position:relative!important;display:block!important;
+  padding:0!important;overflow:visible!important;
+}
+#screen.preset-three:not(.hidden) .royal-player-card .screen-seat{
+  position:absolute!important;left:50%!important;top:3%!important;
+  transform:translateX(-50%)!important;z-index:4!important;margin:0!important;
+}
+#screen.preset-three:not(.hidden) .royal-player-card .royal-player-avatar{
+  position:absolute!important;left:50%!important;top:22%!important;
+  transform:translateX(-50%)!important;width:70%!important;height:52%!important;
+  max-width:none!important;margin:0!important;z-index:1!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  overflow:hidden!important;
+}
+#screen.preset-three:not(.hidden) .royal-player-card .royal-player-avatar img{
+  width:100%!important;height:100%!important;object-fit:fill!important;
+}
+#screen.preset-three:not(.hidden) .royal-player-card .screen-name{
+  position:absolute!important;left:50%!important;bottom:24%!important;
+  transform:translateX(-50%)!important;width:84%!important;height:16%!important;
+  min-height:0!important;padding:2px 7%!important;margin:0!important;
+  z-index:4!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;box-sizing:border-box!important;
+  font-size:clamp(9px,.9vw,13px)!important;line-height:1!important;
+}
+#screen.preset-three:not(.hidden) .royal-player-card .screen-alive{
+  position:absolute!important;left:50%!important;bottom:9%!important;
+  transform:translateX(-50%)!important;width:62%!important;height:12%!important;
+  min-height:0!important;margin:0!important;padding:1px 6%!important;
+  z-index:5!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;box-sizing:border-box!important;
+  font-size:clamp(8px,.75vw,11px)!important;line-height:1!important;
+}
+#screen.preset-three:not(.hidden) .royal-player-card::after{
+  bottom:-2%!important;width:28%!important;height:11%!important;z-index:6!important;
+}
+@media(max-width:700px){
+ #screen.preset-three:not(.hidden) .royal-player-card .screen-name{font-size:clamp(6px,1vw,9px)!important}
+ #screen.preset-three:not(.hidden) .royal-player-card .screen-alive{font-size:clamp(5px,.8vw,7px)!important}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
