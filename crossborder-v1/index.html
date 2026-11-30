@@ -1962,3 +1962,10 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
 })();
 </script>
 </html>
+
+/* Royal Ball: keep number plaques full-size for 11–14 players; preset three only */
+#screen.preset-three:not(.hidden) #screenPlayers.roster-medium:has(>.screen-player:nth-child(n+11):last-child) .screen-player.royal-player-card .screen-seat{
+  width:clamp(32px,3.1vw,46px)!important;
+  height:clamp(26px,2.5vw,37px)!important;
+  font-size:clamp(13px,1.25vw,18px)!important;
+}
