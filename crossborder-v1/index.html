@@ -984,6 +984,39 @@ body:has(#screen.preset-two:not(.hidden)) main{
 
 /* Hard isolation: host/player views must never render the public projection canvas. */\nbody.host-mode #screen,body.player-mode #screen,body.home-mode #screen{display:none!important}\nbody.screen-mode #home,body.screen-mode #host,body.screen-mode #player{display:none!important}\n#screen.hidden{display:none!important}\n
 
+
+/* Keep the royal ballroom broadcast canvas at 16:9 on every display */
+body:has(#screen.preset-three:not(.hidden)){padding:0!important;overflow:hidden!important;background:#160711!important}
+body:has(#screen.preset-three:not(.hidden)) main{
+ width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;
+ display:grid!important;place-items:center!important;overflow:hidden!important
+}
+#screen.preset-three:not(.hidden){
+ width:min(100vw,177.7778vh)!important;height:min(56.25vw,100vh)!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:100vh!important;
+ aspect-ratio:16/9!important;margin:0!important;box-sizing:border-box!important;
+}
+#screen.preset-three:not(.hidden) .screen-header{flex:0 0 8%!important}
+#screen.preset-three:not(.hidden) .screen-layout{flex:1 1 0!important;min-height:0!important;height:auto!important}
+#screen.preset-three:not(.hidden) .screen-footer{
+ display:flex!important;flex:0 0 8%!important;min-height:0!important;max-height:9%!important;
+ padding:clamp(4px,.7vw,10px) clamp(10px,1.5vw,22px)!important;
+ border:2px double #e3bd76!important;border-radius:7px 18px 7px 18px!important;
+ background:linear-gradient(90deg,rgba(44,7,20,.96),rgba(112,27,48,.96),rgba(44,7,20,.96))!important;
+ box-shadow:0 5px 20px rgba(12,3,8,.55),inset 0 0 18px rgba(240,202,128,.12)!important;
+ color:#ffe9bd!important;
+}
+#screen.preset-three:not(.hidden) .screen-footer strong{
+ color:#ffdfa0!important;border-color:#d7ad69!important
+}
+#screen.preset-three:not(.hidden) .screen-footer span{color:#fff0d2!important}
+@media(max-width:760px){
+ body:has(#screen.preset-three:not(.hidden)) main{display:grid!important;place-items:center!important}
+ #screen.preset-three:not(.hidden){width:min(100vw,177.7778vh)!important;height:min(56.25vw,100vh)!important;padding:1%!important}
+ #screen.preset-three:not(.hidden) .screen-header{flex-basis:8%!important}
+ #screen.preset-three:not(.hidden) .screen-footer{flex-basis:8%!important}
+}
+
 /* Royal Ballroom backdrop: applies exclusively to preset three */
 #screen.preset-three:not(.hidden){
  background:
