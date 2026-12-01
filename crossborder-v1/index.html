@@ -2717,10 +2717,24 @@ body:has(#screen.preset-one:not(.hidden)) main{
 }
 
 
-/* First preset: move the fixed game title upward by 60% total */
+/* First preset: keep the approved title position; enhance its royal gold lettering */
 #screen.preset-one:not(.hidden) #sceneTitle{
  position:relative!important;
  top:-60%!important;
+ font-family:"Noto Serif SC","Songti SC","STSong",serif!important;
+ font-size:clamp(30px,5.5vw,76px)!important;
+ font-weight:900!important;
+ line-height:1.15!important;
+ letter-spacing:.16em!important;
+ color:#ffe6a6!important;
+ -webkit-text-stroke:.6px #8b5426;
+ text-shadow:
+  0 1px 0 #fff0bd,
+  0 3px 0 #9b5b28,
+  0 5px 2px #3d1018,
+  0 0 12px rgba(255,218,137,.95),
+  0 0 30px rgba(255,190,82,.75),
+  0 8px 18px rgba(22,4,10,.8)!important;
 }
 
 </style><main>
