@@ -2770,6 +2770,18 @@ body:has(#screen.preset-one:not(.hidden)) main{
   url("./royal-ballroom-night.webp") center center/cover no-repeat!important;
 }
 
+
+/* FINAL FIX: remove all title-generated ornamental glyphs in preset one.
+   Keep the actual title text and the background artwork unchanged. */
+#screen.preset-one:not(.hidden) .screen-brand::before,
+#screen.preset-one:not(.hidden) .screen-brand::after,
+#screen.preset-one:not(.hidden) .screen-center-panel::before,
+#screen.preset-one:not(.hidden) .screen-center-panel::after,
+#screen.preset-one:not(.hidden) #sceneTitle::before,
+#screen.preset-one:not(.hidden) #sceneTitle::after{
+  content:none!important;
+  display:none!important;
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
