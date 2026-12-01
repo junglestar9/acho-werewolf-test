@@ -2843,6 +2843,30 @@ body:has(#screen.preset-one:not(.hidden)) main{
  position:relative!important;
  top:-20vh!important;
  translate:none!important;
+ isolation:isolate!important;
+}
+/* First preset only: layered royal frame and red velvet plaque behind the live message. */
+#screen.preset-one:not(.hidden) #sceneMessage::before,
+#screen.preset-one:not(.hidden) #sceneMessage::after{
+ content:"";
+ position:absolute;
+ pointer-events:none;
+ background-repeat:no-repeat;
+ background-position:center;
+ background-size:100% 100%;
+ z-index:-1;
+}
+#screen.preset-one:not(.hidden) #sceneMessage::before{
+ inset:-34% -19%;
+ background-image:url("./assets/royal-dynamic-announcement-frame.webp");
+}
+#screen.preset-one:not(.hidden) #sceneMessage::after{
+ inset:7% 13%;
+ background-image:url("./assets/royal-red-velvet-panel.png");
+}
+@media(max-width:760px){
+ #screen.preset-one:not(.hidden) #sceneMessage::before{inset:-25% -12%}
+ #screen.preset-one:not(.hidden) #sceneMessage::after{inset:10% 12%}
 }
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
