@@ -2035,15 +2035,6 @@ body:has(#screen.preset-one:not(.hidden)) main{
   font-family:Georgia,serif!important;font-size:clamp(9px,1vw,15px)!important;font-weight:900!important;
   box-shadow:0 0 0 2px rgba(216,164,77,.35),0 2px 7px #16050a!important;
 }
-#screen.preset-one:not(.hidden) .royal-player-avatar{
-  position:relative!important;z-index:1!important;display:grid!important;place-items:center!important;
-  width:min(70%,78px)!important;aspect-ratio:1!important;flex:0 1 auto!important;overflow:hidden!important;
-  border:2px solid #eac36e!important;border-radius:50%!important;
-  background:radial-gradient(circle at 35% 25%,#9c6b63,#37101d 72%)!important;
-  color:#ffe8b4!important;font-size:clamp(15px,1.7vw,25px)!important;font-weight:800!important;
-  box-shadow:0 0 0 3px rgba(229,188,107,.16),0 0 15px rgba(255,204,112,.18)!important;
-}
-#screen.preset-one:not(.hidden) .royal-player-avatar img{width:100%;height:100%;object-fit:cover}
 #screen.preset-one:not(.hidden) .screen-name{
   position:relative!important;z-index:1!important;display:block!important;width:100%!important;max-width:100%!important;
   margin:0!important;padding:0 2px!important;color:#fff0d2!important;
@@ -2072,7 +2063,6 @@ body:has(#screen.preset-one:not(.hidden)) main{
  #screen.preset-one:not(.hidden) .screen-center-panel{margin-bottom:7px!important;padding:6px!important}
  #screen.preset-one:not(.hidden) #screenPlayers{grid-template-columns:repeat(20,minmax(0,1fr))!important;gap:2px!important}
  #screen.preset-one:not(.hidden) .screen-player.royal-player-card{padding:3px 1px!important;border-radius:8px 8px 5px 5px!important}
- #screen.preset-one:not(.hidden) .royal-player-avatar{width:min(76%,44px)!important}
  #screen.preset-one:not(.hidden) .screen-seat{width:clamp(15px,3vw,22px)!important;font-size:clamp(7px,1.8vw,10px)!important}
  #screen.preset-one:not(.hidden) .screen-name{font-size:clamp(6px,1.45vw,10px)!important}
  #screen.preset-one:not(.hidden) .screen-alive{font-size:clamp(5px,1.2vw,8px)!important}
@@ -2208,10 +2198,6 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #screen.preset-one:not(.hidden) .screen-player.royal-player-card .screen-seat{
   flex:0 0 auto!important;margin:0 auto 1px!important;
 }
-#screen.preset-one:not(.hidden) .royal-player-card .royal-player-avatar{
-  flex:0 0 auto!important;width:clamp(27px,2.5vw,40px)!important;
-  max-width:68%!important;margin:0 auto 1px!important;
-}
 #screen.preset-one:not(.hidden) .royal-player-card .screen-name{
   display:flex!important;align-items:center!important;justify-content:center!important;
   flex:0 0 auto!important;width:100%!important;min-height:clamp(20px,1.8vw,27px)!important;
@@ -2233,7 +2219,6 @@ body:has(#screen.preset-one:not(.hidden)) main{
   line-height:1.05!important;margin-top:1px!important;
 }
 @media(max-width:700px){
- #screen.preset-one:not(.hidden) .royal-player-card .royal-player-avatar{width:clamp(20px,4.8vw,30px)!important}
  #screen.preset-one:not(.hidden) .royal-player-card .screen-name{font-size:clamp(7px,1.15vw,9px)!important;min-height:clamp(13px,2vw,18px)!important}
  #screen.preset-one:not(.hidden) .royal-player-card .screen-alive{font-size:clamp(6px,.9vw,8px)!important;min-height:clamp(10px,1.6vw,13px)!important}
 }
@@ -2254,10 +2239,6 @@ body:has(#screen.preset-one:not(.hidden)) main{
   min-width:0!important;
   padding:clamp(7px,.65vw,10px) 5px clamp(16px,1.4vw,21px)!important;
 }
-#screen.preset-one:not(.hidden) .royal-player-card .royal-player-avatar{
-  width:clamp(38px,5vw,68px)!important;max-width:72%!important;
-  margin:clamp(2px,.25vw,4px) auto!important;
-}
 #screen.preset-one:not(.hidden) .royal-player-card .screen-seat{
   width:clamp(32px,3.1vw,46px)!important;height:clamp(26px,2.5vw,37px)!important;
   font-size:clamp(13px,1.25vw,18px)!important;
@@ -2272,7 +2253,6 @@ body:has(#screen.preset-one:not(.hidden)) main{
 }
 @media(max-width:700px){
  #screen.preset-one:not(.hidden) #screenPlayers{grid-template-columns:repeat(10,minmax(0,1fr))!important}
- #screen.preset-one:not(.hidden) .royal-player-card .royal-player-avatar{width:clamp(24px,5.5vw,42px)!important}
  #screen.preset-one:not(.hidden) .royal-player-card .screen-seat{width:clamp(17px,3.1vw,24px)!important;height:clamp(14px,2.5vw,19px)!important}
  #screen.preset-one:not(.hidden) .royal-player-card .screen-name{font-size:clamp(6px,1vw,9px)!important;min-height:clamp(13px,2vw,18px)!important}
  #screen.preset-one:not(.hidden) .royal-player-card .screen-alive{font-size:clamp(5px,.8vw,7px)!important;min-height:clamp(10px,1.6vw,13px)!important}
@@ -2305,46 +2285,6 @@ body:has(#screen.preset-one:not(.hidden)) main{
 
 
  
-/* Royal Ball default avatar artwork — preset three only */
-#screen.preset-one:not(.hidden) .royal-player-avatar.is-default{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  width:clamp(48px,5.2vw,72px)!important;height:clamp(52px,5.9vw,82px)!important;
-  max-width:76%!important;aspect-ratio:auto!important;flex:0 0 auto!important;
-  overflow:visible!important;border:0!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;
-}
-#screen.preset-one:not(.hidden) .royal-player-avatar.is-default img{
-  display:block!important;width:100%!important;height:100%!important;
-  object-fit:contain!important;border:0!important;border-radius:0!important;
-}
-@media(max-width:700px){
- #screen.preset-one:not(.hidden) .royal-player-avatar.is-default{
-   width:clamp(28px,5.5vw,44px)!important;height:clamp(32px,6.2vw,50px)!important;
- }
-}
-
-
- 
-/* Crop inset frame from default avatar artwork — preset three only */
-#screen.preset-one:not(.hidden) .royal-player-avatar.is-default{
-  position:relative!important;display:block!important;
-  width:clamp(48px,5.2vw,72px)!important;
-  height:clamp(52px,5.9vw,82px)!important;
-  max-width:76%!important;overflow:hidden!important;
-  border:0!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;
-}
-#screen.preset-one:not(.hidden) .royal-player-avatar.is-default img{
-  position:absolute!important;left:-12%!important;top:-10%!important;
-  width:124%!important;height:120%!important;max-width:none!important;
-  object-fit:fill!important;object-position:center!important;
-  border:0!important;border-radius:0!important;
-}
-@media(max-width:700px){
- #screen.preset-one:not(.hidden) .royal-player-avatar.is-default{
-   width:clamp(28px,5.5vw,44px)!important;height:clamp(32px,6.2vw,50px)!important;
- }
-}
 
 
  
@@ -2807,6 +2747,57 @@ body:has(#screen.preset-one:not(.hidden)) main{
 
 
 /* Legacy avatar positioning removed: replaced by one SVG-aligned rule. */
+
+/* FIRST PRESET AVATAR SYSTEM V2 — rebuilt cleanly; no legacy offsets or crop rules */
+#screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .first-preset-avatar{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 1 60%!important;
+  width:76%!important;
+  height:60%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:76%!important;
+  max-height:62%!important;
+  margin:2px auto!important;
+  padding:0!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  z-index:2!important;
+}
+#screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .first-preset-avatar img{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center bottom!important;
+  transform:none!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  filter:drop-shadow(0 0 7px rgba(255,198,83,.62))!important;
+}
+@media(max-width:700px){
+  #screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .first-preset-avatar{
+    flex-basis:58%!important;
+    width:76%!important;
+    height:58%!important;
+    max-height:60%!important;
+    margin:1px auto!important;
+  }
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
@@ -2885,7 +2876,7 @@ let refreshQueued=false;async function refresh(){if(!s.mode)return;if(busy){refr
    else if(engine.dayMode!=='manual'&&flow&&flow.stage==='voting'&&['voting','runoff'].includes(p.phase)){const kind=p.phase==='runoff'?'runoff_vote':'vote',eligible=(engine.players||[]).filter(x=>x.alive!==false).length,submitted=new Set((engine.actions||[]).filter(a=>a.kind===kind).map(a=>a.playerId)).size,allSubmitted=eligible>0&&submitted>=eligible;if((Number(flow.deadline||0)<=now||allSubmitted)&&!window.__dayFlowBusy){window.__dayFlowBusy=true;day('resolve_vote').then(()=>{window.__advanceNightAfterVote=true}).catch(e=>{if(e.message!=='not_voting_phase'&&e.message!=='state_conflict_retry')say('自动结算投票失败：'+e.message)}).finally(()=>window.__dayFlowBusy=false)}}
   }
  }
- if(s.mode==='screen'){let d=await api('state',{mode:'screen',roomCode:s.code,screenTopic:s.screen}),p=d.publicState||{};if(p.screenPreset)applyScreenPreset(String(p.screenPreset));const isRoyalBall=$('screen').classList.contains('preset-one')||$('screen').classList.contains('preset-three');$('sceneTitle').textContent='狼声夜宴';const lobbyWaiting=p.status!=='in_game'&&p.status!=='ended',lobbyFull=(p.players||[]).length>=Number(p.maxPlayers||20);$('sceneMessage').textContent=p.status==='ended'?(p.winReason||((p.winner==='狼人阵营'?'狼人阵营':'平民阵营')+'获胜！')):lobbyWaiting?(lobbyFull?'等待游戏开始':'等候玩家入场'):p.screenMessage||'';$('screen').classList.toggle('is-announcement',p.screenScene==='announcement');const sceneId=String(p.screenScene||''),sceneText=[sceneId,p.screenTitle,p.screenMessage].filter(Boolean).join(' '),stageClass=p.status==='ended'?'stage-victory':p.status!=='in_game'?'stage-lobby':sceneId==='night'?'stage-night':['voting','runoff','results'].includes(sceneId)?'stage-vote':['day','speech','elimination'].includes(sceneId)?'stage-dawn':/(天黑|夜晚|黑夜|夜幕)/.test(sceneText)?'stage-night':/(天亮|黎明|白天|清晨)/.test(sceneText)?'stage-dawn':/(投票|放逐|表决)/.test(sceneText)?'stage-vote':'';['stage-lobby','stage-night','stage-dawn','stage-vote','stage-victory','victory-wolves','victory-villagers'].forEach(k=>$('screen').classList.toggle(k,k===stageClass||k==='victory-wolves'&&p.status==='ended'&&p.winner==='狼人阵营'||k==='victory-villagers'&&p.status==='ended'&&p.winner!=='狼人阵营'));const sceneKey=String(p.screenPreset||1)+'|'+String(p.screenScene||'')+'|'+stageClass+'|'+String(p.screenAnimationNonce||0);if($('screen').dataset.sceneKey!==sceneKey){$('screen').dataset.sceneKey=sceneKey;$('screen').classList.remove('scene-transition');void $('screen').offsetWidth;$('screen').classList.add('scene-transition');}const roster=(p.players||[]),alive=roster.filter(x=>x.alive).length,dead=roster.length-alive;$('screenPlayerCount').textContent=roster.length+'人';$('screenAliveCount').textContent=alive+'人';$('screenDeadCount').textContent=dead+'人';$('screenRoundCount').textContent=p.round?'第'+p.round+'轮':'进行中';if(isRoyalBall){const bannerFlow=p.dayFlow||{},dayNo=Math.max(1,Number(p.dayCount??p.day??p.round??1)||1),sceneName=String(p.screenScene||''),sceneLabel=[sceneName,p.screenTitle,p.screenMessage].filter(Boolean).join(' ');let bannerText='天亮了';if(p.status!=='in_game'&&p.status!=='ended'){bannerText=(p.players||[]).length>=Number(p.maxPlayers||20)?'等待游戏开始':'等候玩家入场'}else if(p.status==='ended'){bannerText='游戏结束'}else if(bannerFlow.stage==='speech'||sceneName==='speech'||/开始发言|玩家发言/.test(sceneLabel)){bannerText='开始发言'}else if(bannerFlow.stage==='discussion'||sceneName==='discussion'||/开始讨论|公讨/.test(sceneLabel)){bannerText='开始讨论'}else if(['voting','runoff'].includes(bannerFlow.stage)||['voting','runoff','results'].includes(sceneName)||['voting','runoff'].includes(p.phase)||/开始投票|投票/.test(sceneLabel)){bannerText='开始投票'}else if(sceneName==='day'||sceneName==='dawn'||p.phase==='day'||/天亮|黎明|白天/.test(sceneLabel)){bannerText='天亮了'}else if(sceneName==='night'||p.phase==='night'||/天黑|夜晚|黑夜/.test(sceneLabel)){bannerText='天黑了'}$('screenRound').textContent=p.status!=='in_game'&&p.status!=='ended'?bannerText:p.status==='ended'?bannerText:'第'+dayNo+'天，'+bannerText}else{$('screenRound').textContent=p.round?'第'+p.round+'轮 · 狼声夜宴':'狼声夜宴'}$('screenPhase').textContent=p.screenTitle||p.screenScene||'等待开始';const voteRows=Array.isArray(p.voteReveal)?p.voteReveal:[],voteBySeat=new Map(voteRows.map(v=>[Number(v.seat),v])),voteSig=voteRows.map(v=>[v.seat,v.target,v.abstain].join(':')).join('|'),dayFlow=p.dayFlow||{},speakingSeat=dayFlow.stage==='speech'?Number(dayFlow.currentSeat||0):0,voteCounts=new Map();voteRows.forEach(v=>{if(!v.abstain&&v.target)voteCounts.set(Number(v.target),(voteCounts.get(Number(v.target))||0)+1)});const maxVisibleVotes=voteRows.length?Math.max(0,...voteCounts.values()):0,topVoteSeats=new Set(maxVisibleVotes?[...voteCounts].filter(([,n])=>n===maxVisibleVotes).map(([seat])=>seat):[]);const rosterCount=roster.length,playersLayer=$('screenPlayers');playersLayer.classList.toggle('roster-compact',rosterCount>=15);playersLayer.classList.toggle('roster-medium',rosterCount>=9&&rosterCount<15);playersLayer.classList.toggle('roster-open',rosterCount<9);const sig=roster.map(x=>[x.seat,x.name,x.alive,x.avatar||'',Number(x.seat)===speakingSeat,topVoteSeats.has(Number(x.seat))].join(':')).join('|')+'#'+voteSig+'#'+String(dayFlow.stage||'')+':'+speakingSeat+'#preset:'+String(p.screenPreset||1);if(playersLayer.dataset.signature!==sig){$('screenPlayers').dataset.signature=sig;$('screenPlayers').innerHTML=roster.map((x,i)=>{const v=voteBySeat.get(Number(x.seat)),voteLine=voteRows.length?'<div class="screen-vote-target">'+(v?(v.abstain?'投给：弃票':v.target?'投给：'+Number(v.target)+'号':'投票记录不可用'):'未参与本轮')+'</div>':'';const count=Math.max(roster.length,1),presetTwo=$('screen').classList.contains('preset-two'),presetFour=$('screen').classList.contains('preset-four'),presetOne=$('screen').classList.contains('preset-one'),presetThree=$('screen').classList.contains('preset-three'),royalLayout=presetOne||presetThree,secondRowCount=Math.max(0,count-10),upperRowCount=Math.floor(count/2),rowCount=royalLayout?(count<=10?count:(i<upperRowCount?upperRowCount:count-upperRowCount)):0,rowIndex=royalLayout?(count<=10?i:(i<upperRowCount?i:i-upperRowCount)):0,rowNumber=royalLayout?(count<=10?1:(i<upperRowCount?1:2)):1,gridColumn=royalLayout?Math.max(1,Math.min(19,11-rowCount+2*rowIndex)):0,gridPlacement=royalLayout?';grid-column:'+gridColumn+'/span 2!important;grid-row:'+rowNumber+'!important':'';let seatX,seatY;if(presetFour){const leftCount=Math.ceil(count/2),rightCount=count-leftCount,isLeft=i<leftCount,row=isLeft?i:i-leftCount,sideCount=isLeft?leftCount:rightCount;seatX=isLeft?7:93;seatY=sideCount<=1?50:7+(row/(sideCount-1))*86}else{const direction=presetTwo?-1:1,angle=(-90+direction*i*360/count)*Math.PI/180,rx=presetTwo?(count<=6?30:count<=12?32:32):(count<=6?39:count<=12?45:47),ry=presetTwo?(count<=6?24:count<=12?27:28):(count<=6?39:count<=12?43:44);seatX=50+rx*Math.cos(angle);seatY=50+ry*Math.sin(angle)}const savedAvatar=x.avatar||'';const isSupportedAvatar=/^data:image\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(savedAvatar);const projectionAvatar=isSupportedAvatar?savedAvatar:royalAvatarAsset('neutral');const avatarMarkup=presetOne?'<div class="royal-player-avatar is-selected-avatar is-default"><img alt="玩家头像" src="'+projectionAvatar+'" onerror="this.onerror=null;this.src=royalAvatarAsset(\'neutral\')"></div>':'';return '<div class="screen-player '+(royalLayout?'royal-player-card ':'')+(x.alive?'':'is-dead')+(Number(x.seat)===speakingSeat?' is-speaking':'')+(topVoteSeats.has(Number(x.seat))?' is-vote-target':'')+'" style="--seat-x:'+seatX+'%;--seat-y:'+seatY+'%'+gridPlacement+'"><span class="screen-seat">'+x.seat+'</span>'+avatarMarkup+'<div class="screen-name">'+esc(x.name||'玩家')+'</div><div class="screen-alive">'+(x.alive?'存活':'已出局')+'</div>'+voteLine+'</div>'}).join('')}$('screenEvents').textContent=(p.events||[]).map(x=>typeof x==='string'?x:(x.text||'')).filter(Boolean).join('　');$('screenState').textContent=''}
+ if(s.mode==='screen'){let d=await api('state',{mode:'screen',roomCode:s.code,screenTopic:s.screen}),p=d.publicState||{};if(p.screenPreset)applyScreenPreset(String(p.screenPreset));const isRoyalBall=$('screen').classList.contains('preset-one')||$('screen').classList.contains('preset-three');$('sceneTitle').textContent='狼声夜宴';const lobbyWaiting=p.status!=='in_game'&&p.status!=='ended',lobbyFull=(p.players||[]).length>=Number(p.maxPlayers||20);$('sceneMessage').textContent=p.status==='ended'?(p.winReason||((p.winner==='狼人阵营'?'狼人阵营':'平民阵营')+'获胜！')):lobbyWaiting?(lobbyFull?'等待游戏开始':'等候玩家入场'):p.screenMessage||'';$('screen').classList.toggle('is-announcement',p.screenScene==='announcement');const sceneId=String(p.screenScene||''),sceneText=[sceneId,p.screenTitle,p.screenMessage].filter(Boolean).join(' '),stageClass=p.status==='ended'?'stage-victory':p.status!=='in_game'?'stage-lobby':sceneId==='night'?'stage-night':['voting','runoff','results'].includes(sceneId)?'stage-vote':['day','speech','elimination'].includes(sceneId)?'stage-dawn':/(天黑|夜晚|黑夜|夜幕)/.test(sceneText)?'stage-night':/(天亮|黎明|白天|清晨)/.test(sceneText)?'stage-dawn':/(投票|放逐|表决)/.test(sceneText)?'stage-vote':'';['stage-lobby','stage-night','stage-dawn','stage-vote','stage-victory','victory-wolves','victory-villagers'].forEach(k=>$('screen').classList.toggle(k,k===stageClass||k==='victory-wolves'&&p.status==='ended'&&p.winner==='狼人阵营'||k==='victory-villagers'&&p.status==='ended'&&p.winner!=='狼人阵营'));const sceneKey=String(p.screenPreset||1)+'|'+String(p.screenScene||'')+'|'+stageClass+'|'+String(p.screenAnimationNonce||0);if($('screen').dataset.sceneKey!==sceneKey){$('screen').dataset.sceneKey=sceneKey;$('screen').classList.remove('scene-transition');void $('screen').offsetWidth;$('screen').classList.add('scene-transition');}const roster=(p.players||[]),alive=roster.filter(x=>x.alive).length,dead=roster.length-alive;$('screenPlayerCount').textContent=roster.length+'人';$('screenAliveCount').textContent=alive+'人';$('screenDeadCount').textContent=dead+'人';$('screenRoundCount').textContent=p.round?'第'+p.round+'轮':'进行中';if(isRoyalBall){const bannerFlow=p.dayFlow||{},dayNo=Math.max(1,Number(p.dayCount??p.day??p.round??1)||1),sceneName=String(p.screenScene||''),sceneLabel=[sceneName,p.screenTitle,p.screenMessage].filter(Boolean).join(' ');let bannerText='天亮了';if(p.status!=='in_game'&&p.status!=='ended'){bannerText=(p.players||[]).length>=Number(p.maxPlayers||20)?'等待游戏开始':'等候玩家入场'}else if(p.status==='ended'){bannerText='游戏结束'}else if(bannerFlow.stage==='speech'||sceneName==='speech'||/开始发言|玩家发言/.test(sceneLabel)){bannerText='开始发言'}else if(bannerFlow.stage==='discussion'||sceneName==='discussion'||/开始讨论|公讨/.test(sceneLabel)){bannerText='开始讨论'}else if(['voting','runoff'].includes(bannerFlow.stage)||['voting','runoff','results'].includes(sceneName)||['voting','runoff'].includes(p.phase)||/开始投票|投票/.test(sceneLabel)){bannerText='开始投票'}else if(sceneName==='day'||sceneName==='dawn'||p.phase==='day'||/天亮|黎明|白天/.test(sceneLabel)){bannerText='天亮了'}else if(sceneName==='night'||p.phase==='night'||/天黑|夜晚|黑夜/.test(sceneLabel)){bannerText='天黑了'}$('screenRound').textContent=p.status!=='in_game'&&p.status!=='ended'?bannerText:p.status==='ended'?bannerText:'第'+dayNo+'天，'+bannerText}else{$('screenRound').textContent=p.round?'第'+p.round+'轮 · 狼声夜宴':'狼声夜宴'}$('screenPhase').textContent=p.screenTitle||p.screenScene||'等待开始';const voteRows=Array.isArray(p.voteReveal)?p.voteReveal:[],voteBySeat=new Map(voteRows.map(v=>[Number(v.seat),v])),voteSig=voteRows.map(v=>[v.seat,v.target,v.abstain].join(':')).join('|'),dayFlow=p.dayFlow||{},speakingSeat=dayFlow.stage==='speech'?Number(dayFlow.currentSeat||0):0,voteCounts=new Map();voteRows.forEach(v=>{if(!v.abstain&&v.target)voteCounts.set(Number(v.target),(voteCounts.get(Number(v.target))||0)+1)});const maxVisibleVotes=voteRows.length?Math.max(0,...voteCounts.values()):0,topVoteSeats=new Set(maxVisibleVotes?[...voteCounts].filter(([,n])=>n===maxVisibleVotes).map(([seat])=>seat):[]);const rosterCount=roster.length,playersLayer=$('screenPlayers');playersLayer.classList.toggle('roster-compact',rosterCount>=15);playersLayer.classList.toggle('roster-medium',rosterCount>=9&&rosterCount<15);playersLayer.classList.toggle('roster-open',rosterCount<9);const sig=roster.map(x=>[x.seat,x.name,x.alive,x.avatar||'',Number(x.seat)===speakingSeat,topVoteSeats.has(Number(x.seat))].join(':')).join('|')+'#'+voteSig+'#'+String(dayFlow.stage||'')+':'+speakingSeat+'#preset:'+String(p.screenPreset||1);if(playersLayer.dataset.signature!==sig){$('screenPlayers').dataset.signature=sig;$('screenPlayers').innerHTML=roster.map((x,i)=>{const v=voteBySeat.get(Number(x.seat)),voteLine=voteRows.length?'<div class="screen-vote-target">'+(v?(v.abstain?'投给：弃票':v.target?'投给：'+Number(v.target)+'号':'投票记录不可用'):'未参与本轮')+'</div>':'';const count=Math.max(roster.length,1),presetTwo=$('screen').classList.contains('preset-two'),presetFour=$('screen').classList.contains('preset-four'),presetOne=$('screen').classList.contains('preset-one'),presetThree=$('screen').classList.contains('preset-three'),royalLayout=presetOne||presetThree,secondRowCount=Math.max(0,count-10),upperRowCount=Math.floor(count/2),rowCount=royalLayout?(count<=10?count:(i<upperRowCount?upperRowCount:count-upperRowCount)):0,rowIndex=royalLayout?(count<=10?i:(i<upperRowCount?i:i-upperRowCount)):0,rowNumber=royalLayout?(count<=10?1:(i<upperRowCount?1:2)):1,gridColumn=royalLayout?Math.max(1,Math.min(19,11-rowCount+2*rowIndex)):0,gridPlacement=royalLayout?';grid-column:'+gridColumn+'/span 2!important;grid-row:'+rowNumber+'!important':'';let seatX,seatY;if(presetFour){const leftCount=Math.ceil(count/2),rightCount=count-leftCount,isLeft=i<leftCount,row=isLeft?i:i-leftCount,sideCount=isLeft?leftCount:rightCount;seatX=isLeft?7:93;seatY=sideCount<=1?50:7+(row/(sideCount-1))*86}else{const direction=presetTwo?-1:1,angle=(-90+direction*i*360/count)*Math.PI/180,rx=presetTwo?(count<=6?30:count<=12?32:32):(count<=6?39:count<=12?45:47),ry=presetTwo?(count<=6?24:count<=12?27:28):(count<=6?39:count<=12?43:44);seatX=50+rx*Math.cos(angle);seatY=50+ry*Math.sin(angle)}const savedAvatar=x.avatar||'';const isSupportedAvatar=/^data:image\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(savedAvatar);const projectionAvatar=isSupportedAvatar?savedAvatar:royalAvatarAsset('neutral');const avatarMarkup=presetOne?'<div class="first-preset-avatar"><img alt="玩家头像" src="'+projectionAvatar+'" onerror="this.onerror=null;this.src=royalAvatarAsset(\'neutral\')"></div>':'';return '<div class="screen-player '+(royalLayout?'royal-player-card ':'')+(x.alive?'':'is-dead')+(Number(x.seat)===speakingSeat?' is-speaking':'')+(topVoteSeats.has(Number(x.seat))?' is-vote-target':'')+'" style="--seat-x:'+seatX+'%;--seat-y:'+seatY+'%'+gridPlacement+'"><span class="screen-seat">'+x.seat+'</span>'+avatarMarkup+'<div class="screen-name">'+esc(x.name||'玩家')+'</div><div class="screen-alive">'+(x.alive?'存活':'已出局')+'</div>'+voteLine+'</div>'}).join('')}$('screenEvents').textContent=(p.events||[]).map(x=>typeof x==='string'?x:(x.text||'')).filter(Boolean).join('　');$('screenState').textContent=''}
  }catch(e){if(s.mode==='host'){const info=$('hostInfo');if(info)info.textContent='房间 '+(s.code||'')+' · 同步失败：'+(e&&e.message?e.message:String(e));}if(e.message==='invalid_host_token'){say('主持凭证验证失败，房间 '+(s.code||'')+'。安全诊断：'+(e.diagnostic?JSON.stringify(e.diagnostic):'无诊断数据')+'。请勿重复创建。')}else if(e.message==='invalid_player_token'){say('玩家凭证验证失败，已保留当前房间号 '+(s.code||'')+'。请重新加入此房间。')}else say('刷新失败：'+e.message)}finally{busy=false;if(refreshQueued){refreshQueued=false;Promise.resolve().then(()=>refresh())}}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function act(action,extra={}){try{await api('player',{roomCode:s.code,playerToken:s.player,action,...extra});say('操作已提交：'+action);refresh()}catch(e){say('操作失败：'+e.message)}}
@@ -3057,23 +3048,5 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
 })();
 </script>
 
-<style id="preset-one-avatar-position-fix">
-/* FIRST PRESET ONLY: avatar aligned to the inner opening of the burgundy SVG */
-#screen.preset-one:not(.hidden) .screen-player.royal-player-card{position:relative!important}
-#screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .royal-player-avatar.is-selected-avatar{
- display:flex!important;visibility:visible!important;opacity:1!important;
- position:absolute!important;left:23%!important;top:11.45%!important;transform:none!important;
- width:73.95%!important;height:77.10%!important;min-width:0!important;min-height:0!important;
- max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;flex:none!important;
- overflow:visible!important;z-index:3!important;border:0!important;border-radius:0!important;
- background:transparent!important;box-shadow:none!important;
-}
-#screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .royal-player-avatar.is-selected-avatar img{
- display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;
- max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center center!important;
- transform:none!important;
- border:0!important;border-radius:0!important;filter:drop-shadow(0 0 7px rgba(255,198,83,.62))!important;
-}
-</style>
 
 </html>
