@@ -1788,6 +1788,40 @@ body:has(#screen.preset-three:not(.hidden)) main{
  border:0!important;border-radius:0!important;filter:drop-shadow(0 0 5px rgba(255,205,104,.42));
 }
 
+
+/* Royal Ball avatar picker — preset one only */
+#playerAvatarBox{
+ display:grid!important;grid-template-columns:96px minmax(0,1fr)!important;align-items:center!important;
+ gap:14px!important;padding:16px!important;border:1px solid #d5a94f!important;border-radius:18px!important;
+ background:linear-gradient(135deg,#3b1421 0%,#210d18 58%,#3b1b22 100%)!important;
+ box-shadow:inset 0 0 0 2px #e8bd6330,0 8px 24px #0006!important;
+}
+#playerAvatarPreview{
+ width:88px!important;height:108px!important;object-fit:contain!important;border:1px solid #e7bd65!important;
+ border-radius:12px!important;background:radial-gradient(ellipse,#6b341f,#260d18)!important;
+ padding:4px!important;filter:drop-shadow(0 0 8px #e6ad4b55);
+}
+#playerAvatarBox>div{gap:10px!important}
+#playerAvatarBox strong{font-family:Georgia,serif!important;font-size:17px!important;color:#ffe2a0!important;letter-spacing:.04em}
+#playerAvatarBox button#avatarNeutral,#playerAvatarBox button#avatarMale,#playerAvatarBox button#avatarFemale{
+ min-height:42px!important;padding:9px 14px!important;border:1px solid #c99b4c!important;border-radius:12px!important;
+ color:#ffe8b5!important;background:linear-gradient(145deg,#67351f,#321522)!important;
+ box-shadow:inset 0 1px #fff2,0 3px 8px #0005!important;font-weight:700!important;
+}
+#playerAvatarBox button#avatarNeutral{border-color:#ffe08a!important;background:linear-gradient(145deg,#94612a,#4b241d)!important;box-shadow:0 0 0 2px #e9bd5a30,0 0 15px #e9bd5a25!important}
+#playerAvatarBox label{
+ min-height:42px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ padding:9px 14px!important;border:1px solid #c99b4c!important;border-radius:12px!important;
+ color:#ffe8b5!important;background:linear-gradient(145deg,#51206b,#29113f)!important;
+ box-shadow:inset 0 1px #fff2,0 3px 8px #0005!important;font-weight:700!important;
+}
+#playerAvatarBox .muted{color:#d7bd91!important;line-height:1.5}
+@media(max-width:560px){
+ #playerAvatarBox{grid-template-columns:72px minmax(0,1fr)!important;gap:10px!important;padding:11px!important}
+ #playerAvatarPreview{width:68px!important;height:84px!important}
+ #playerAvatarBox button#avatarNeutral,#playerAvatarBox button#avatarMale,#playerAvatarBox button#avatarFemale,#playerAvatarBox label{font-size:12px!important;padding:7px 9px!important}
+}
+
 /* Royal Ball neutral default avatar option — preset three player panel only */
 #playerAvatarBox button#avatarNeutral{border-color:#d9b56c;color:#ffe8b4;background:linear-gradient(145deg,#56391f,#2b1a18)}
 
