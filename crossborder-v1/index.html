@@ -2716,6 +2716,13 @@ body:has(#screen.preset-one:not(.hidden)) main{
   font-size:clamp(17px,1.8vw,24px)!important;
 }
 
+
+/* First preset: move the fixed game title upward by 10% */
+#screen.preset-one:not(.hidden) #sceneTitle{
+ position:relative!important;
+ top:-10%!important;
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
