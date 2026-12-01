@@ -2741,21 +2741,21 @@ body:has(#screen.preset-one:not(.hidden)) main{
 }
 
 
-/* THIRD PRESET — Royal Ballroom day/night backgrounds.
-   Default is night; daylight is selected by the existing public game-stage classes. */
-#screen.preset-three:not(.hidden){
+/* FIRST PRESET — Royal Ballroom day/night backgrounds.
+   Only the background changes; player cards and layout remain untouched. */
+#screen.preset-one:not(.hidden){
  background:
   linear-gradient(180deg,rgba(32,7,18,.08),rgba(26,6,16,.04) 48%,rgba(17,5,12,.18)),
   url("./royal-ballroom-night.webp") center center/cover no-repeat!important;
 }
-#screen.preset-three.stage-dawn:not(.hidden),
-#screen.preset-three.stage-vote:not(.hidden){
+#screen.preset-one.stage-dawn:not(.hidden),
+#screen.preset-one.stage-vote:not(.hidden){
  background:
   linear-gradient(180deg,rgba(32,7,18,.03),rgba(26,6,16,.02) 48%,rgba(17,5,12,.10)),
   url("./royal-ballroom-day.webp") center center/cover no-repeat!important;
 }
-#screen.preset-three.stage-night:not(.hidden),
-#screen.preset-three.stage-victory:not(.hidden){
+#screen.preset-one.stage-night:not(.hidden),
+#screen.preset-one.stage-victory:not(.hidden){
  background:
   linear-gradient(180deg,rgba(32,7,18,.08),rgba(26,6,16,.04) 48%,rgba(17,5,12,.18)),
   url("./royal-ballroom-night.webp") center center/cover no-repeat!important;
