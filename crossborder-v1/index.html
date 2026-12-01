@@ -2377,13 +2377,6 @@ body:has(#screen.preset-one:not(.hidden)) main{
   position:absolute!important;left:50%!important;top:3%!important;
   transform:translateX(-50%)!important;z-index:4!important;margin:0!important;
 }
-#screen.preset-one:not(.hidden) .royal-player-card .royal-player-avatar{
-  position:absolute!important;left:50%!important;top:22%!important;
-  transform:translateX(-50%)!important;width:70%!important;height:52%!important;
-  max-width:none!important;margin:0!important;z-index:1!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  overflow:hidden!important;
-}
 #screen.preset-one:not(.hidden) .royal-player-card .royal-player-avatar img{
   width:100%!important;height:100%!important;object-fit:fill!important;
 }
@@ -2426,7 +2419,6 @@ body:has(#screen.preset-one:not(.hidden)) main{
 
 
  
-/* Remove center avatar panel from Royal Ball cards — preset three only */
 #screen.preset-one:not(.hidden) .royal-player-card .royal-player-avatar{
   display:none!important;
 }
@@ -2818,41 +2810,19 @@ body:has(#screen.preset-one:not(.hidden)) main{
 }
 
 
-/* FINAL FIX: make Royal Ball preset-one player avatars visibly occupy the card */
-#screen.preset-one:not(.hidden) .screen-player.royal-player-card .royal-player-avatar{
- display:flex!important;visibility:visible!important;opacity:1!important;
- position:relative!important;inset:auto!important;transform:none!important;
- z-index:2!important;flex:0 0 auto!important;
- width:clamp(42px,5.1vw,76px)!important;height:clamp(48px,6.2vw,88px)!important;
- min-width:0!important;max-width:78%!important;min-height:0!important;
- margin:2px auto 2px!important;padding:0!important;
- overflow:visible!important;align-items:center!important;justify-content:center!important;
- border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
-}
-#screen.preset-one:not(.hidden) .screen-player.royal-player-card .royal-player-avatar img{
- display:block!important;visibility:visible!important;opacity:1!important;
- width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
- object-fit:contain!important;object-position:center bottom!important;
- border:0!important;border-radius:0!important;
- filter:drop-shadow(0 0 7px rgba(255,198,83,.62))!important;
-}
-@media(max-width:700px){
- #screen.preset-one:not(.hidden) .screen-player.royal-player-card .royal-player-avatar{
-  width:clamp(25px,5.2vw,42px)!important;height:clamp(30px,6.2vw,50px)!important;
- }
-}
-</style>
+
 
 <style id="preset-one-avatar-position-fix">
-/* FIRST PRESET ONLY: target the actual rendered avatar element, aligned to the burgundy panel */
+/* ROYAL BALL: single avatar rule aligned to the SVG inner burgundy opening */
 #screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card{
   position:relative!important;
 }
 #screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .royal-player-avatar{
   display:flex!important;visibility:visible!important;opacity:1!important;
-  position:absolute!important;left:50%!important;top:45%!important;
-  transform:translate(-50%,-50%)!important;
-  width:80%!important;height:50%!important;
+  position:absolute!important;
+  left:13.03%!important;top:11.45%!important;
+  width:73.95%!important;height:77.10%!important;
+  transform:none!important;
   min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
   margin:0!important;padding:0!important;flex:none!important;
   overflow:visible!important;z-index:3!important;
@@ -2865,6 +2835,12 @@ body:has(#screen.preset-one:not(.hidden)) main{
   object-fit:contain!important;object-position:center center!important;
   border:0!important;border-radius:0!important;
   filter:drop-shadow(0 0 7px rgba(255,198,83,.62))!important;
+}
+@media(max-width:700px){
+  #screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .royal-player-avatar{
+    left:13.03%!important;top:11.45%!important;
+    width:73.95%!important;height:77.10%!important;
+  }
 }
 </style>
 </html>
