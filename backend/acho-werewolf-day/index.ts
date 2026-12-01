@@ -62,7 +62,28 @@ Deno.serve(async req=>{
   }
   const updates:any[]=[],events:any[]=[];
   let result:any={ok:true};
-  if(action==="submit_vote"){
+  if(action==="speech_timeout"){
+   if(host||!actor)return out({error:"players_only"},403);
+   const flow=e.dayFlow;
+   if(e.phase!=="day"||!flow||flow.stage!=="speech")return out({error:"speech_not_active"},409);
+   if(!alive(actor)||Number(flow.currentSeat)!==Number(actor.seat))return out({error:"not_your_speech_turn"},409);
+   if(Date.now()<Number(flow.deadline||0))return out({error:"speech_not_expired"},409);
+   const seats=(flow.speakerSeats||[]).filter((seat:number)=>players.some((p:any)=>p.seat===seat&&alive(p)));
+   let index=Number(flow.index||0)+1;
+   while(index<seats.length&&!players.some((p:any)=>p.seat===seats[index]&&alive(p)))index++;
+   flow.speakerSeats=seats;flow.index=index;
+   if(index>=seats.length){
+    flow.currentSeat=null;flow.stage="speech_complete";flow.deadline=0;
+    events.push({audience:"host",event_type:"day_speech_complete",payload:{stage:"speech_complete"}});
+    events.push({audience:"screen",event_type:"day_speech_complete",payload:{stage:"speech_complete"}});
+   }else{
+    flow.currentSeat=seats[index];flow.deadline=Date.now()+20000;flow.speakerDuration=20000;
+    const speaker=players.find((p:any)=>p.seat===flow.currentSeat&&alive(p));
+    events.push({audience:"host",event_type:"day_speaker_selected",payload:{seat:speaker?.seat,name:speaker?.name,index,total:seats.length}});
+    events.push({audience:"screen",event_type:"day_speaker_selected",payload:{seat:speaker?.seat,name:speaker?.name,index,total:seats.length}});
+   }
+   result={...result,advanced:true,currentSeat:flow.currentSeat,stage:flow.stage};
+  }else if(action==="submit_vote"){
    if(host)return out({error:"players_only"},403);
    const expected=e.phase==="runoff"?"runoff_vote":"vote";
    if(!["voting","runoff"].includes(e.phase)||String(b.kind||"")!==expected)return out({error:"not_voting_phase"},409);
