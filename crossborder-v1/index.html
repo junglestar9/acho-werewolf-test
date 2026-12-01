@@ -2749,6 +2749,48 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .first-preset-avatar{
   transform:translateY(14px)!important;
 }
+
+/* Preset one only: explicit player-state priority.
+   Alive = original gold frame; speaking = enhanced gold;
+   vote target = red; eliminated = silver and always wins. */
+#screen.preset-one:not(.hidden) .screen-player.royal-player-card.is-speaking::before{
+  background-image:url("./royal-ballroom-assets/02_frame_speaking_gold_glow.png")!important;
+}
+#screen.preset-one:not(.hidden) .screen-player.royal-player-card.is-vote-target:not(.is-speaking):not(.is-dead)::before{
+  background-image:url("./royal-ballroom-assets/03_frame_voted_red_glow.png")!important;
+}
+#screen.preset-one:not(.hidden) .screen-player.royal-player-card.is-dead::before{
+  background-image:url("./royal-ballroom-assets/04_frame_eliminated_silver.png")!important;
+}
+#screen.preset-one:not(.hidden) .screen-player.royal-player-card.is-speaking .screen-alive{
+  background-image:url("./royal-ballroom-assets/11_badge_speaking_gold.png")!important;
+  color:#fff1c8!important;
+}
+#screen.preset-one:not(.hidden) .screen-player.royal-player-card.is-vote-target:not(.is-speaking):not(.is-dead) .screen-alive{
+  background-image:url("./royal-ballroom-assets/12_badge_voted_red.png")!important;
+  color:#ffe5e5!important;
+}
+#screen.preset-one:not(.hidden) .screen-player.royal-player-card.is-dead .screen-alive{
+  background-image:url("./royal-ballroom-assets/13_badge_eliminated_silver.png")!important;
+  color:#f2f2f2!important;
+}
+#screen.preset-one:not(.hidden) .screen-player.royal-player-card.is-speaking{
+  animation:wolfSpeakingPulse 1.8s ease-in-out infinite!important;
+}
+#screen.preset-one:not(.hidden) .screen-player.royal-player-card.is-vote-target:not(.is-speaking):not(.is-dead){
+  animation:none!important;
+}
+#screen.preset-one:not(.hidden) .screen-player.royal-player-card.is-dead{
+  animation:none!important;
+  opacity:.78!important;
+  filter:grayscale(.45)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #screen.preset-one:not(.hidden) .screen-player.royal-player-card.is-speaking{
+    animation:none!important;
+  }
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
