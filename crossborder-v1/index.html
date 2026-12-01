@@ -2433,11 +2433,10 @@ body:has(#screen.preset-one:not(.hidden)) main{
 
 /* THIRD PRESET ONLY — restore the approved ornate central title treatment */
 #screen.preset-one:not(.hidden) .screen-center-panel{
- position:absolute!important;z-index:4!important;
- left:50%!important;top:50vh!important;right:auto!important;bottom:auto!important;
- transform:translateX(-50%)!important;
- width:min(68%,900px)!important;min-height:0!important;height:auto!important;
- margin:0!important;padding:0!important;
+ position:relative!important;z-index:4!important;top:40vh!important;
+ width:min(68%,900px)!important;min-height:clamp(88px,17vh,156px)!important;
+ margin:0 auto clamp(10px,1.7vh,20px)!important;
+ padding:clamp(12px,1.6vh,22px) 5%!important;
  display:flex!important;align-items:center!important;justify-content:center!important;
  border:0!important;border-radius:0!important;
  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
