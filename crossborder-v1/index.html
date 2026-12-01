@@ -2760,6 +2760,24 @@ body:has(#screen.preset-one:not(.hidden)) main{
   content:none!important;
 }
 
+
+/* THIRD PRESET ONLY — complete removal of every old title/banner symbol and text */
+#screen.preset-three:not(.hidden) .screen-header,
+#screen.preset-three:not(.hidden) .screen-brand,
+#screen.preset-three:not(.hidden) .screen-brand::before,
+#screen.preset-three:not(.hidden) .screen-brand::after,
+#screen.preset-three:not(.hidden) .screen-round,
+#screen.preset-three:not(.hidden) .screen-center-panel,
+#screen.preset-three:not(.hidden) .screen-center-panel::before,
+#screen.preset-three:not(.hidden) .screen-center-panel::after,
+#screen.preset-three:not(.hidden) .screen-moon,
+#screen.preset-three:not(.hidden) #sceneTitle,
+#screen.preset-three:not(.hidden) #sceneTitle::before,
+#screen.preset-three:not(.hidden) #sceneTitle::after{
+ display:none!important;
+ content:none!important;
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
