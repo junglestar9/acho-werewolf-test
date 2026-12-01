@@ -3092,22 +3092,27 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
 </script>
 
 <style id="preset-one-royal-avatar-final">
-/* FIRST PRESET ONLY: approved transparent gold silhouette treatment */
+/* FIRST PRESET ONLY: center the avatar inside the burgundy card opening */
+#screen.preset-one:not(.hidden) .screen-player.royal-player-card{
+  position:relative!important;
+}
 #screen.preset-one:not(.hidden) .screen-player.royal-player-card .royal-player-avatar{
-  position:relative!important;z-index:2!important;display:flex!important;
-  align-items:center!important;justify-content:center!important;
-  flex:0 0 auto!important;width:76%!important;height:58%!important;
-  min-height:0!important;max-height:none!important;aspect-ratio:auto!important;
-  margin:2px auto!important;padding:0!important;overflow:visible!important;
+  position:absolute!important;left:50%!important;top:22%!important;
+  transform:translateX(-50%)!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:70%!important;height:52%!important;max-width:none!important;
+  min-width:0!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;flex:none!important;
+  overflow:visible!important;z-index:2!important;
   border:0!important;border-radius:0!important;background:transparent!important;
   box-shadow:none!important;
 }
 #screen.preset-one:not(.hidden) .screen-player.royal-player-card .royal-player-avatar img{
   display:block!important;visibility:visible!important;opacity:1!important;
   width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
-  object-fit:contain!important;object-position:center bottom!important;
+  object-fit:contain!important;object-position:center center!important;
   border:0!important;border-radius:0!important;
-  filter:drop-shadow(0 0 4px rgba(232,183,91,.28))!important;
+  filter:drop-shadow(0 0 7px rgba(255,198,83,.62))!important;
 }
 </style>
 
