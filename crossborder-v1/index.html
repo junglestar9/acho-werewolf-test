@@ -1434,49 +1434,8 @@ body:has(#screen.preset-three:not(.hidden)) main{
 
 
  
-/* Royal Ball default avatar artwork — preset three only */
-#screen.preset-three:not(.hidden) .royal-player-avatar.is-default{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  width:clamp(48px,5.2vw,72px)!important;height:clamp(52px,5.9vw,82px)!important;
-  max-width:76%!important;aspect-ratio:auto!important;flex:0 0 auto!important;
-  overflow:visible!important;border:0!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;
-}
-#screen.preset-three:not(.hidden) .royal-player-avatar.is-default img{
-  display:block!important;width:100%!important;height:100%!important;
-  object-fit:contain!important;border:0!important;border-radius:0!important;
-}
-@media(max-width:700px){
- #screen.preset-three:not(.hidden) .royal-player-avatar.is-default{
-   width:clamp(28px,5.5vw,44px)!important;height:clamp(32px,6.2vw,50px)!important;
- }
-}
+/* Removed obsolete .royal-player-avatar.is-default rules; first preset uses .first-preset-avatar. */
 
-
- 
-/* Crop inset frame from default avatar artwork — preset three only */
-#screen.preset-three:not(.hidden) .royal-player-avatar.is-default{
-  position:relative!important;display:block!important;
-  width:clamp(48px,5.2vw,72px)!important;
-  height:clamp(52px,5.9vw,82px)!important;
-  max-width:76%!important;overflow:hidden!important;
-  border:0!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;
-}
-#screen.preset-three:not(.hidden) .royal-player-avatar.is-default img{
-  position:absolute!important;left:-12%!important;top:-10%!important;
-  width:124%!important;height:120%!important;max-width:none!important;
-  object-fit:fill!important;object-position:center!important;
-  border:0!important;border-radius:0!important;
-}
-@media(max-width:700px){
- #screen.preset-three:not(.hidden) .royal-player-avatar.is-default{
-   width:clamp(28px,5.5vw,44px)!important;height:clamp(32px,6.2vw,50px)!important;
- }
-}
-
-
- 
 /* Keep Royal Ball status badge inside the ornate card — preset three only */
 #screen.preset-three:not(.hidden) .screen-player.royal-player-card{
   padding-bottom:clamp(25px,2.7vw,38px)!important;
