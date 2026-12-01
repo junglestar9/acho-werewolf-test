@@ -2790,8 +2790,8 @@ body:has(#screen.preset-one:not(.hidden)) main{
 }
 
 
-/* First preset: remove the old text container completely.
-   Keep only the live text layer; the new royal frame/panel will sit behind it. */
+/* First preset: clear all legacy announcement container AND text effects.
+   Leave a neutral live text layer for the new visual design to define later. */
 #screen.preset-one:not(.hidden) #sceneMessage{
  display:block!important;
  width:100%!important;
@@ -2801,18 +2801,17 @@ body:has(#screen.preset-one:not(.hidden)) main{
  padding:0!important;
  border:0!important;
  border-radius:0!important;
- background:transparent!important;
+ background:none!important;
  box-shadow:none!important;
- font-family:"Source Han Serif SC","Noto Serif SC","STSong","SimSun","Songti SC",serif!important;
+ color:#fff!important;
+ -webkit-text-fill-color:#fff!important;
+ -webkit-text-stroke:0!important;
+ text-shadow:none!important;
+ font-family:inherit!important;
  font-size:clamp(30px,4.8vw,64px)!important;
- font-weight:900!important;
- letter-spacing:.04em!important;
+ font-weight:700!important;
+ letter-spacing:normal!important;
  line-height:1.2!important;
- color:#ffe5a0!important;
- -webkit-text-fill-color:#ffe5a0!important;
- -webkit-text-stroke:1.5px #71350c!important;
- paint-order:stroke fill!important;
- text-shadow:0 2px 0 #5b2107,0 4px 8px rgba(20,4,2,.9),0 0 12px rgba(255,202,88,.65)!important;
  text-align:center!important;
  white-space:pre-wrap!important;
  overflow-wrap:anywhere!important;
@@ -2824,10 +2823,8 @@ body:has(#screen.preset-one:not(.hidden)) main{
   margin:0 auto!important;
   padding:0!important;
   font-size:clamp(22px,6vw,38px)!important;
-  letter-spacing:.025em!important;
  }
 }
-
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
