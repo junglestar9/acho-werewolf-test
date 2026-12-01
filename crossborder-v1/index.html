@@ -2812,6 +2812,12 @@ body:has(#screen.preset-one:not(.hidden)) main{
 /* 预设说明只显示当前选中的卡片；未选中的卡片仍可点击切换 */
 .screen-preset-card:not(.active) p{visibility:hidden}
 .screen-preset-card button{pointer-events:auto;cursor:pointer}
+
+/* ROYAL CARD AVATAR POSITION FIX — first and third preset variants */
+#screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .royal-player-avatar.is-default,
+#screen.preset-three:not(.hidden) #screenPlayers .screen-player.royal-player-card .royal-player-avatar.is-default{
+  transform:translateY(28px)!important;
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
