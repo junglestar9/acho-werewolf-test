@@ -2,6 +2,7 @@
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>狼声夜宴 · 跨境联机测试</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap');
 *{box-sizing:border-box}body{margin:0;background:#10131d;color:#eef1f8;font:16px system-ui;padding:22px}main{max-width:850px;margin:auto}h1{color:#e8c879}section,.panel{background:#1b2130;border:1px solid #343d50;border-radius:14px;padding:18px;margin:14px 0}input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #4b5870;background:#111827;color:#fff;margin:4px}button{background:#8b6a2e;border:0;cursor:pointer}button.alt{background:#39465e}.hidden{display:none}
 .modal-backdrop{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.72)}
 .modal-backdrop.hidden{display:none}.modal-card{width:min(100%,460px);padding:22px;background:#202a3d;border:1px solid #596783;border-radius:16px;box-shadow:0 18px 60px #0009}.modal-card h2{margin:0 0 8px;color:#f1d18a}.recovery-code{padding:14px;margin:14px 0;background:#101827;border:1px solid #53627c;border-radius:10px;color:#ffe3a3;font-size:20px;font-weight:750;letter-spacing:1px;overflow-wrap:anywhere;user-select:all}.modal-actions{display:flex;gap:10px;flex-wrap:wrap}.modal-actions button{flex:1;min-width:120px}.grid{display:flex;gap:10px;flex-wrap:wrap}.grid>*{flex:1;min-width:140px}.role-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,1fr);align-items:end;gap:10px}
@@ -2824,6 +2825,21 @@ body:has(#screen.preset-one:not(.hidden)) main{
   padding:0!important;
   font-size:clamp(22px,6vw,38px)!important;
  }
+}
+
+/* First preset only: fantasy title typography for live status text.
+   Keep the existing element geometry and all other presets unchanged. */
+#screen.preset-one:not(.hidden) #sceneMessage{
+ font-family:'ZCOOL XiaoWei','STSong','Songti SC',serif!important;
+ color:#f8e7c5!important;
+ background:linear-gradient(180deg,#fff9e8 0%,#f6d99a 48%,#d99a42 100%)!important;
+ -webkit-background-clip:text!important;
+ background-clip:text!important;
+ -webkit-text-fill-color:transparent!important;
+ -webkit-text-stroke:1px rgba(125,65,18,.82)!important;
+ paint-order:stroke fill!important;
+ text-shadow:0 2px 0 rgba(255,239,190,.45),0 4px 7px rgba(32,12,4,.82),0 0 18px rgba(245,190,91,.48)!important;
+ letter-spacing:.035em!important;
 }
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
