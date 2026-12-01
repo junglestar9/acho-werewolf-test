@@ -2844,22 +2844,25 @@ body:has(#screen.preset-one:not(.hidden)) main{
 </style>
 
 <style id="preset-one-avatar-position-fix">
-/* FIRST PRESET ONLY: force 80x50 avatar box and center it in the burgundy panel */
-#screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .royal-player-avatar.is-selected-avatar{
-  position:absolute!important;
-  left:50%!important;top:45%!important;
+/* FIRST PRESET ONLY: target the actual rendered avatar element, aligned to the burgundy panel */
+#screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card{
+  position:relative!important;
+}
+#screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .royal-player-avatar{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:absolute!important;left:50%!important;top:45%!important;
   transform:translate(-50%,-50%)!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
   width:80%!important;height:50%!important;
   min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
   margin:0!important;padding:0!important;flex:none!important;
-  overflow:visible!important;z-index:2!important;
+  overflow:visible!important;z-index:3!important;
   border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
 }
-#screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .royal-player-avatar.is-selected-avatar img{
+#screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .royal-player-avatar img{
   display:block!important;visibility:visible!important;opacity:1!important;
+  position:static!important;left:auto!important;top:auto!important;transform:none!important;
   width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
-  object-fit:contain!important;object-position:center!important;
+  object-fit:contain!important;object-position:center center!important;
   border:0!important;border-radius:0!important;
   filter:drop-shadow(0 0 7px rgba(255,198,83,.62))!important;
 }
