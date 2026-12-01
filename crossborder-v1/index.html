@@ -1795,24 +1795,7 @@ body:has(#screen.preset-three:not(.hidden)) main{
  object-position:center bottom!important;filter:none!important;
 }
 
-/* HARD OVERRIDE: visible silhouette artwork, preset three only */
-#screen.preset-three:not(.hidden) #screenPlayers .screen-player.royal-player-card .royal-player-avatar.is-default{
- display:flex!important;visibility:visible!important;opacity:1!important;
- position:relative!important;z-index:3!important;
- width:76%!important;height:58%!important;min-height:0!important;max-height:none!important;
- flex:0 0 58%!important;aspect-ratio:auto!important;
- margin:2px auto!important;padding:0!important;overflow:visible!important;
- border:0!important;border-radius:0!important;background:transparent!important;
- box-shadow:none!important;
-}
-#screen.preset-three:not(.hidden) #screenPlayers .screen-player.royal-player-card .royal-player-avatar.is-default img{
- display:block!important;visibility:visible!important;opacity:1!important;
- width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
- object-fit:contain!important;object-position:center bottom!important;
- border:0!important;border-radius:0!important;
- filter:drop-shadow(0 0 7px rgba(255,198,83,.7))!important;
-}
-
+/* Removed obsolete third-preset default avatar hard override. */
 
 /* FIRST PRESET V1.0.0 — Royal Ball (migrated from approved saved preset) */
 /* Keep the royal ballroom broadcast canvas at 16:9 on every display */
