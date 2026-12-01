@@ -1,0 +1,31 @@
+name: Preset One Branch Preview
+
+on:
+  push:
+    branches:
+      - feature/preset-one-status-display-20261201
+    paths:
+      - 'crossborder-v1/**'
+      - '.github/workflows/preset-one-branch-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preset-one-branch-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@v4
+
+      - name: Deploy isolated Cloudflare Pages preview
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy crossborder-v1 --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=preset-one-status-display
