@@ -28,7 +28,7 @@ function die(e:any,p:any,reason:string){
  return true;
 }
 function finishAfterDeaths(e:any,players:any[],resume:string){
- if(e.pendingHunters.length){e.resumePhase=resume;e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+23000;return null;}
+ if(e.pendingHunters.length){e.resumePhase=resume;e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;return null;}
  const win=victory(players,e.rules);
  if(win){e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;return win;}
  e.phase=resume;
@@ -188,7 +188,7 @@ Deno.serve(async req=>{
    }
    e.pendingHunters.shift();
    let win=null;
-   if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+23000;}
+   if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
    else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,e.resumePhase||"day");}
    result={...result,phase:e.phase,targetSeat:target?.seat||null,winner:win?.winner||null};
    
