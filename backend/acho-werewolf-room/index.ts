@@ -62,6 +62,40 @@ Deno.serve(async req=>{
    const room={id:data.id,roomCode:data.room_code,status:data.status,phase:data.phase,maxPlayers:data.max_players,expiresAt:data.expires_at,specialCardsEnabled:data.special_cards_enabled};
    return out({ok:true,roomCode:data.room_code,room,hostToken,hostSessionToken,deviceId,hostSlot:Number(claimed.slot),activeHostCount:Number(claimed.activeCount||1),hostTopic:data.host_topic,screenTopic:data.screen_topic,specialCardsEnabled:data.special_cards_enabled,credentials:{hostToken,hostSessionToken,hostTopic:data.host_topic,screenTopic:data.screen_topic}},201);
   }
+  if(action==="delete_room"){
+   const code=String(b.roomCode||"").trim().toUpperCase(),sessionToken=String(b.hostSessionToken||"");
+   if(!/^[A-Z0-9]{4,12}$/.test(code)||!sessionToken)return out({error:"missing_host_session"},400);
+   const {data:r,error:re}=await db.from("ww_rooms").select("id,room_code,host_token_hash,status").eq("room_code",code).is("deleted_at",null).maybeSingle();
+   if(re)throw re;if(!r)return out({error:"room_not_found_or_deleted"},404);
+   const hostAuth=await authenticateHost(r.id,sessionToken,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
+   if(b.confirmDelete!==true)return out({error:"room_delete_confirmation_required"},400);
+   const deletedAt=new Date().toISOString();
+   const {error:deleteError}=await db.from("ww_rooms").update({deleted_at:deletedAt,deleted_by:"host_slot_"+hostAuth.slot,updated_at:deletedAt}).eq("id",r.id).is("deleted_at",null);
+   if(deleteError)throw deleteError;
+   const {error:releaseError}=await db.from("ww_host_sessions").update({released_at:deletedAt}).eq("room_id",r.id).is("released_at",null);
+   if(releaseError)throw releaseError;
+   const {error:logError}=await db.from("ww_host_action_logs").insert({room_id:r.id,host_session_id:hostAuth.sessionId,actor_slot:hostAuth.slot,actor_label:"主持端 "+hostAuth.slot,action:"room_deleted",result:"success",details:{deletedAt,recoveryDays:30}});
+   if(logError)throw logError;
+   return out({ok:true,roomCode:code,deletedAt,recoveryUntil:new Date(Date.now()+30*24*60*60*1000).toISOString()});
+  }
+  if(action==="restore_room"){
+   const code=String(b.roomCode||"").trim().toUpperCase(),recoveryToken=String(b.recoveryToken||""),deviceId=String(b.deviceId||"");
+   if(!/^[A-Z0-9]{4,12}$/.test(code)||!recoveryToken||!/^[a-f0-9]{32,64}$/i.test(deviceId))return out({error:"invalid_room_restore_input"},400);
+   const {data:r,error:re}=await db.from("ww_rooms").select("id,room_code,host_token_hash,status,deleted_at,screen_topic").eq("room_code",code).maybeSingle();
+   if(re)throw re;if(!r)return out({error:"room_not_found"},404);
+   if(!r.deleted_at)return out({error:"room_not_deleted"},409);
+   const deletedAt=new Date(r.deleted_at).getTime();
+   if(!Number.isFinite(deletedAt)||Date.now()-deletedAt>30*24*60*60*1000)return out({error:"room_recovery_expired"},410);
+   if(!eq(await hash(recoveryToken),String(r.host_token_hash||"")))return out({error:"invalid_host_recovery_credential"},403);
+   const {error:restoreError}=await db.from("ww_rooms").update({deleted_at:null,deleted_by:null,expires_at:new Date(Date.now()+24*60*60*1000).toISOString(),updated_at:new Date().toISOString()}).eq("id",r.id).not("deleted_at","is",null);
+   if(restoreError)throw restoreError;
+   const hostSessionToken=token();
+   const {data:claimed,error:claimError}=await db.rpc("ww_claim_host_session",{p_room_id:r.id,p_device_id:deviceId,p_session_token_hash:await hash(hostSessionToken)});
+   if(claimError)throw claimError;
+   const {error:logError}=await db.from("ww_host_action_logs").insert({room_id:r.id,host_session_id:claimed.sessionId,actor_slot:claimed.slot,actor_label:"主持端 "+claimed.slot,action:"room_restored",result:"success",details:{restoredAt:new Date().toISOString()}});
+   if(logError)throw logError;
+   return out({ok:true,roomCode:code,hostSessionToken,deviceId,hostSlot:Number(claimed.slot),activeHostCount:Number(claimed.activeCount||1),screenTopic:r.screen_topic});
+  }
   if(action==="claim_host"){
    const code=String(b.roomCode||"").trim().toUpperCase(),recoveryToken=String(b.recoveryToken||""),deviceId=String(b.deviceId||"");
    if(!/^[A-Z0-9]{4,12}$/.test(code)||!recoveryToken||!/^[a-f0-9]{32,64}$/i.test(deviceId))return out({error:"invalid_host_claim_input"},400);
