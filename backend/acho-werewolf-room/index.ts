@@ -6,7 +6,7 @@ const token=(n=32)=>{const a=crypto.getRandomValues(new Uint8Array(n));return [.
 const hash=async(s:string)=>{const a=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(a)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((v,c,i)=>v|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 async function load(code:string){
- const {data:r,error}=await db.from("ww_rooms").select("*").eq("room_code",code).maybeSingle();if(error)throw error;
+ const {data:r,error}=await db.from("ww_rooms").select("*").eq("room_code",code).is("deleted_at",null).maybeSingle();if(error)throw error;
  if(!r)return null;
  if(r.status!=="in_game"&&new Date(r.expires_at).getTime()<=Date.now())return null;
  if(r.status==="waiting"){
@@ -17,7 +17,7 @@ async function load(code:string){
  if(pe)throw pe;return {room:r,players:players||[]};
 }
 function publicState(r:any,ps:any[]){
- return {id:r.id,roomCode:r.room_code,status:r.status,phase:r.phase,maxPlayers:r.max_players,version:r.version,
+ return {id:r.id,roomCode:r.room_code,status:r.status,phase:r.phase,maxPlayers:r.max_players,specialCardsEnabled:!!r.special_cards_enabled,version:r.version,
  players:ps.map(p=>({id:p.id,seat:p.seat,name:p.display_name,alive:p.is_alive,online:p.is_online})),
  state:r.public_state||{}};
 }
@@ -27,6 +27,9 @@ Deno.serve(async req=>{
  try{
   const b=await req.json(),action=String(b.action||"");
   if(action==="create_room"){
+   const requestedCode=String(b.roomCode||"").trim().toUpperCase();
+   if(!/^[A-Z0-9]{4,12}$/.test(requestedCode))return out({error:"invalid_room_code"},400);
+   const specialCardsEnabled=b.specialCardsEnabled===true;
    const creationCode=String(b.creationCode||"").trim().toUpperCase();
    if(!/^[A-F0-9]{16}$/.test(creationCode))return out({error:"creation_credential_required"},403);
    const creationHash=await hash(creationCode);
@@ -36,18 +39,15 @@ Deno.serve(async req=>{
    const {data:usedCode,error:useError}=await db.from("acho_room_creation_codes").update({use_count:(Number((await db.from("acho_room_creation_codes").select("use_count").eq("id",creation.id).single()).data?.use_count)||0)+1,last_used_at:new Date().toISOString()}).eq("id",creation.id).eq("status","active").select("id").maybeSingle();
    if(useError)throw useError;if(!usedCode)return out({error:"creation_credential_disabled"},403);
    const max=Math.max(4,Math.min(20,Number(b.maxPlayers)||12)),hostToken=token();
-   for(let i=0;i<10;i++){
-    const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
-    const hostTopic="wwh_"+token(18),screenTopic="wws_"+token(18);
-    const state={roomCode:code,status:"waiting",phase:"waiting",round:0,maxPlayers:max,players:[],events:[],winner:null};
-    const {data,error}=await db.from("ww_rooms").insert({room_code:code,status:"waiting",phase:"waiting",host_token_hash:await hash(hostToken),host_topic:hostTopic,screen_topic:screenTopic,max_players:max,expires_at:new Date(Date.now()+24*60*60*1000).toISOString(),engine_state:{version:1,players:[],actions:[],rules:{},roleConfig:{}},public_state:state,host_state:{room:state,screenScene:"lobby",players:[],actions:[]}}).select("id,room_code,status,phase,max_players,expires_at,host_topic,screen_topic").single();
-    if(!error){const room={id:data.id,roomCode:data.room_code,status:data.status,phase:data.phase,maxPlayers:data.max_players,expiresAt:data.expires_at};return out({ok:true,roomCode:data.room_code,room,hostToken,hostTopic:data.host_topic,screenTopic:data.screen_topic,credentials:{hostToken,hostTopic:data.host_topic,screenTopic:data.screen_topic}},201);}
-    if(error.code!=="23505")throw error;
-   }
-   return out({error:"room_code_generation_failed"},503);
+   const hostTopic="wwh_"+token(18),screenTopic="wws_"+token(18);
+   const state={roomCode:requestedCode,status:"waiting",phase:"waiting",round:0,maxPlayers:max,players:[],events:[],winner:null};
+   const {data,error}=await db.from("ww_rooms").insert({room_code:requestedCode,status:"waiting",phase:"waiting",host_token_hash:await hash(hostToken),host_topic:hostTopic,screen_topic:screenTopic,max_players:max,special_cards_enabled:specialCardsEnabled,expires_at:new Date(Date.now()+24*60*60*1000).toISOString(),engine_state:{version:1,players:[],actions:[],rules:{},roleConfig:{}},public_state:state,host_state:{room:state,screenScene:"lobby",players:[],actions:[],specialCardsEnabled}}).select("id,room_code,status,phase,max_players,expires_at,host_topic,screen_topic,special_cards_enabled").single();
+   if(error){if(error.code==="23505")return out({error:"room_code_taken"},409);throw error;}
+   const room={id:data.id,roomCode:data.room_code,status:data.status,phase:data.phase,maxPlayers:data.max_players,expiresAt:data.expires_at,specialCardsEnabled:data.special_cards_enabled};
+   return out({ok:true,roomCode:data.room_code,room,hostToken,hostTopic:data.host_topic,screenTopic:data.screen_topic,specialCardsEnabled:data.special_cards_enabled,credentials:{hostToken,hostTopic:data.host_topic,screenTopic:data.screen_topic}},201);
   }
   if(action==="join_room"){
-   const code=String(b.roomCode||"").trim(),name=String(b.name||"").trim(),resume=String(b.resumeToken||""),requestId=String(b.joinRequestId||"");
+   const code=String(b.roomCode||"").trim().toUpperCase(),name=String(b.name||"").trim(),resume=String(b.resumeToken||""),requestId=String(b.joinRequestId||"");
    if(!/^\d{6}$/.test(code)||(!resume&&(!name||[...name].length>16)))return out({error:"invalid_input"},400);
    if(requestId&&!/^[a-f0-9]{32}$/.test(requestId))return out({error:"invalid_input"},400);
    const x=await load(code);if(!x)return out({error:"room_not_found_or_expired"},404);
@@ -95,7 +95,7 @@ Deno.serve(async req=>{
    const me={id:p.id,seat:p.seat,name:p.display_name,alive:p.is_alive};return out({ok:true,resumed:false,playerToken,player:me,me,roomCode:code,room:publicState(refreshed!.room,refreshed!.players)},201);
   }
   if(action==="get_state"){
-   const code=String(b.roomCode||"").trim(),role=String(b.role||(b.hostToken?"host":"player")),credential=String(b.token||b.hostToken||b.playerToken||"");
+   const code=String(b.roomCode||"").trim().toUpperCase(),role=String(b.role||(b.hostToken?"host":"player")),credential=String(b.token||b.hostToken||b.playerToken||"");
    if(!/^\d{6}$/.test(code)||!credential)return out({error:"missing_credentials"},400);
    const x=await load(code);if(!x)return out({error:"room_not_found_or_expired"},404);
    if(role==="host"){
