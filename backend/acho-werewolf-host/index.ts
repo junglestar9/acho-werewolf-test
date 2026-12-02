@@ -27,12 +27,12 @@ Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return out({error:"method_not_allowed"},405);
  try{
-  const b=await req.json(),code=String(b.roomCode||"").trim(),token=String(b.hostToken||""),action=String(b.action||"");
+  const b=await req.json(),code=String(b.roomCode||"").trim(),token=String(b.hostToken||"");
   if(!/^[A-Z0-9]{4,12}$/.test(code)||!token)return out({error:"missing_credentials"},400);
   const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code.toUpperCase()).is("deleted_at",null).maybeSingle();
   if(re)throw re;if(!r||new Date(r.expires_at).getTime()<=Date.now())return out({error:"room_not_found_or_expired"},404);
   const hostAuth=await authenticateHostSession(r.id,token,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
-  const logHostAction=async()=>{const target=b.seat??b.targetSeat??b.toSeat??null;const {error}=await db.from("ww_host_action_logs").insert({room_id:r.id,host_session_id:hostAuth.sessionId,actor_slot:hostAuth.slot,actor_label:"主持端 "+hostAuth.slot,action:action||"unknown",target:target===null?null:String(target),result:"success",details:{phaseBefore:r.phase,requestId:String(b.requestId||"")}});if(error)throw error;};
+  const logHostAction=async()=>{const target=b.seat??b.targetSeat??b.toSeat??null;const {error}=await db.from("ww_host_action_logs").insert({room_id:r.id,host_session_id:hostAuth.sessionId,actor_slot:hostAuth.slot,actor_label:"主持端 "+hostAuth.slot,action:String(b.action||"unknown"),target:target===null?null:String(target),result:"success",details:{phaseBefore:r.phase,requestId:String(b.requestId||"")}});if(error)throw error;};
 
   if(String(b.action||"")==="wolf_chat_send"){
    if(r.status!=="in_game")return out({error:"wolf_chat_closed"},409);
