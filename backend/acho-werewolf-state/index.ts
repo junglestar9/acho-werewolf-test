@@ -12,7 +12,7 @@ Deno.serve(async req=>{
  try{
   const b=await req.json(),code=String(b.roomCode||"").trim(),mode=String(b.mode||"");
   if(!/^\d{6}$/.test(code)||!["host","player","screen"].includes(mode))return out({error:"invalid_input"},400);
-  const {data:r,error:re}=await db.from("ww_rooms").select("id,room_code,expires_at,status,phase,version,public_state,host_state,engine_state,host_token_hash,host_topic,screen_topic,created_at").eq("room_code",code).maybeSingle();
+  const {data:r,error:re}=await db.from("ww_rooms").select("id,room_code,expires_at,status,phase,version,public_state,host_state,engine_state,host_token_hash,host_topic,screen_topic,created_at").eq("room_code",code.toUpperCase()).is("deleted_at",null).maybeSingle();
   if(re)throw re;if(!r||new Date(r.expires_at).getTime()<=Date.now())return out({error:"room_not_found_or_expired"},404);
   const publicState=r.public_state||{roomCode:code,status:r.status,phase:r.phase,players:[]};
   if(mode==="screen"){
