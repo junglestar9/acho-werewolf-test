@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
     const roomCode = String(body.roomCode || "").trim();
     const hostToken = String(body.hostToken || "");
     const action = String(body.action || "");
-    if (!/^\d{6}$/.test(roomCode) || !hostToken || !action) return out({ error: "missing_credentials_or_action" }, 400);
+    if (!/^[A-Z0-9]{4,12}$/.test(roomCode) || !hostToken || !action) return out({ error: "missing_credentials_or_action" }, 400);
 
     const { data: room, error: roomError } = await db.from("ww_rooms").select("id,room_code,status,expires_at,host_token_hash")
       .eq("room_code", roomCode.toUpperCase()).is("deleted_at",null).maybeSingle();
