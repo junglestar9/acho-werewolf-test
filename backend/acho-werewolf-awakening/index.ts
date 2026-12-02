@@ -123,6 +123,57 @@ Deno.serve(async (req: Request) => {
       return data || [];
     };
 
+    if (action === "sync_match") {
+      let { data: activeMatch, error: activeError } = await db.from("ww_awakening_matches")
+        .select("*").eq("room_id", roomId).eq("status", "active").maybeSingle();
+      if (activeError) throw activeError;
+
+      if (room.status === "in_game") {
+        if (!activeMatch) {
+          const { data: latest, error: latestError } = await db.from("ww_awakening_matches")
+            .select("match_number").eq("room_id", roomId)
+            .order("match_number", { ascending: false }).limit(1).maybeSingle();
+          if (latestError) throw latestError;
+          const nextNumber = Number(latest?.match_number || 0) + 1;
+          const { data: created, error: createError } = await db.from("ww_awakening_matches").insert({
+            room_id: roomId, room_code_snapshot: roomCode, match_number: nextNumber, status: "active",
+          }).select("*").single();
+          if (createError) {
+            // Concurrent refreshes may race to create the same active match.
+            const { data: raced, error: racedError } = await db.from("ww_awakening_matches")
+              .select("*").eq("room_id", roomId).eq("status", "active").maybeSingle();
+            if (racedError || !raced) throw createError;
+            activeMatch = raced;
+          } else {
+            activeMatch = created;
+            const { error: logError } = await db.from("ww_awakening_event_logs").insert({
+              match_id: activeMatch.id, room_id: roomId, room_code_snapshot: roomCode,
+              actor_type: "host", actor_label: "主持人", event_type: "match_started",
+              payload: { matchNumber: activeMatch.match_number, source: "host_game_lifecycle" },
+            });
+            if (logError) throw logError;
+          }
+        }
+        return out({ ok: true, match: activeMatch, created: activeMatch.match_number === Number(activeMatch.match_number) });
+      }
+
+      if (activeMatch) {
+        const endedAt = new Date().toISOString();
+        const { data: ended, error: endError } = await db.from("ww_awakening_matches").update({
+          status: "ended", ended_at: endedAt,
+        }).eq("id", activeMatch.id).eq("status", "active").select("*").single();
+        if (endError) throw endError;
+        const { error: logError } = await db.from("ww_awakening_event_logs").insert({
+          match_id: activeMatch.id, room_id: roomId, room_code_snapshot: roomCode,
+          actor_type: "host", actor_label: "主持人", event_type: "match_ended",
+          payload: { matchNumber: activeMatch.match_number, roomStatus: room.status, endedAt },
+        });
+        if (logError) throw logError;
+        return out({ ok: true, match: ended, ended: true });
+      }
+      return out({ ok: true, match: null, ended: false });
+    }
+
     if (action === "list_abilities") {
       let query = db.from("ww_awakening_abilities").select("*").eq("room_id", roomId).order("created_at", { ascending: false });
       if (body.includeInactive !== true) query = query.eq("is_active", true);
