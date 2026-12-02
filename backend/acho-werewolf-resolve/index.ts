@@ -22,7 +22,7 @@ Deno.serve(async req=>{
  try{
   const b=await req.json(),code=String(b.roomCode||""),token=String(b.hostToken||"");
   if(!/^\d{6}$/.test(code)||!token)return out({error:"missing_credentials"},400);
-  const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code).maybeSingle();
+  const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code.toUpperCase()).is("deleted_at",null).maybeSingle();
   if(re)throw re;if(!r||(r.status!=="in_game"&&new Date(r.expires_at).getTime()<=Date.now()))return out({error:"room_not_found_or_expired"},404);
   if(r.status==="waiting"){
    const {error:touchError}=await db.from("ww_rooms").update({expires_at:new Date(Date.now()+24*60*60*1000).toISOString(),updated_at:new Date().toISOString()}).eq("id",r.id);
