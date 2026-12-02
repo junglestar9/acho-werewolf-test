@@ -106,6 +106,7 @@ Deno.serve(async (req: Request) => {
     const hostAuth=await authenticateHostSession(room.id,hostToken,String(room.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
 
     const roomId = room.id;
+    if(action!=="sync_match"&&room.special_cards_enabled!==true)return out({error:"special_cards_disabled_for_room"},409);
     const logEvent = async (eventType: string, payload: Record<string, unknown>) => {
       const { error } = await db.from("ww_awakening_event_logs").insert({
         room_id: roomId, room_code_snapshot: roomCode, actor_type: "host",
@@ -211,10 +212,11 @@ Deno.serve(async (req: Request) => {
       if (room.status !== "in_game") return out({ error: "game_not_in_progress" }, 409);
       const matchId = String(body.matchId || "");
       if (!/^[0-9a-f-]{36}$/i.test(matchId)) return out({ error: "invalid_match_id" }, 400);
-      const { data: match, error: matchError } = await db.from("ww_awakening_matches").select("id,match_number,status")
+      const { data: match, error: matchError } = await db.from("ww_awakening_matches").select("id,match_number,status,special_cards_in_match")
         .eq("id", matchId).eq("room_id", roomId).maybeSingle();
       if (matchError) throw matchError;
       if (!match || match.status !== "active") return out({ error: "active_match_not_found" }, 409);
+      if(match.special_cards_in_match!==true)return out({error:"special_cards_disabled_for_match"},409);
 
       const requestId = String(body.grantRequestId || "");
       if (!/^[0-9a-f-]{36}$/i.test(requestId)) return out({ error: "invalid_grant_request_id" }, 400);
@@ -446,10 +448,11 @@ Deno.serve(async (req: Request) => {
       if (template.is_active !== true) return out({ error: "template_inactive" }, 409);
       const matchId = String(body.matchId || "");
       if (!/^[0-9a-f-]{36}$/i.test(matchId)) return out({ error: "invalid_match_id" }, 400);
-      const { data: match, error: matchError } = await db.from("ww_awakening_matches").select("id,status")
+      const { data: match, error: matchError } = await db.from("ww_awakening_matches").select("id,status,special_cards_in_match")
         .eq("id", matchId).eq("room_id", roomId).maybeSingle();
       if (matchError) throw matchError;
       if (!match || match.status !== "active") return out({ error: "active_match_not_found" }, 404);
+      if(match.special_cards_in_match!==true)return out({error:"special_cards_disabled_for_match"},409);
 
       const items = await getTemplateItems(template.id);
       const ids = items.map((item: any) => item.ability_id);
