@@ -3179,4 +3179,7 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
 </script>
 
 
+<script>
+(function(){try{var saved=JSON.parse(localStorage.getItem('acho_ww_recycle_bin_recovery_v1')||'null');if(saved&&saved.code&&saved.recovery){var code=document.getElementById('hostRestoreCode'),token=document.getElementById('hostRestoreToken');if(code&&!code.value)code.value=saved.code;if(token&&!token.value)token.value=saved.recovery;}}catch(e){}})();
+</script>
 </html>
