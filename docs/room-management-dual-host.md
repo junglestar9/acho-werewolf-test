@@ -40,12 +40,14 @@
 
 ## 本次基础工作
 
-- 新增数据库迁移：supabase/migrations/20261202190000_room_management_dual_host.sql
+- 新增数据库迁移：supabase/migrations/20261202113648_room_management_dual_host_foundation.sql
+- 新增权限收紧迁移：supabase/migrations/20261202120028_restrict_host_session_rpc_permissions.sql；主持会话 SECURITY DEFINER RPC 仅允许 service_role 执行，浏览器 anon/authenticated 不能直接调用。
 - 新增房间软删除字段、专属卡牌开关字段。
 - 已接入房间软删除及 30 天恢复接口；删除后释放主持会话但保留房间号、玩家、游戏记录和专属技能数据。恢复时使用主持恢复凭证重新领取主持会话。
 - 将房间号约束升级为 4–12 位大写字母数字组合，既有六位数字房间号保持有效。
 - 新增双主持会话表、主持操作日志表。
 - 新增原子主持会话领取/释放 RPC；领取时锁定房间行、回收超过 5 分钟未心跳的会话，并最多分配两个槽位。
+- 已收紧 RPC 执行权限，并在 Singapore Test 验证 anon/authenticated 执行权限为 false、service_role 为 true。
 - 新房间创建时自动领取主持端 1 号会话；第二位主持人使用恢复凭证领取 2 号会话。
 - 主持端每 20 秒发送心跳；超过 5 分钟未心跳的会话不能再执行主持操作，恢复时需重新领取名额。
 - 主持人退出时释放自己的会话，不影响另一位主持人。
@@ -76,3 +78,12 @@
 - 迁移在用户的 Singapore Test Supabase 项目执行，新增对象不删除旧数据。
 - 当前线上 Edge Functions 与旧仓库文件有版本差异。本分支已同步六个已部署函数的实际源代码，作为改造基线。
 - 前端目前仍使用六位数字房间号和单一 host_token；后续必须同步升级所有房间输入验证和主持端函数，不能只改 UI。
+
+
+## 2026-12-02 追加核验与修复
+
+- 修正 `acho-werewolf-state` 房间查询漏选 `special_cards_enabled` 的问题，避免状态接口将已启用专属技能系统的房间误判为关闭。
+- 对照数据库实际函数定义，确认 `ww_claim_host_session(uuid,text,text)` 与 `ww_release_host_session(uuid,text)` 的参数及返回类型和 Edge Function RPC 调用一致。
+- 将两条迁移文件名与 Singapore Test 已应用的 migration version 对齐，避免后续 CLI 迁移追踪出现重复版本。
+- 数据只读复核：39 个房间；0 个软删除房间；0 条主持会话；0 条主持操作日志；0 个启用专属卡牌的局次。没有写入测试房间或玩家数据。
+- 当前仍未执行 Edge Function 部署，因此双设备实际联机、第三设备拒绝、心跳超时恢复、删除恢复及专属技能流程尚未完成运行时验证。
