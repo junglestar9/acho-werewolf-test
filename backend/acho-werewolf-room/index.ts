@@ -77,7 +77,7 @@ Deno.serve(async req=>{
    if(!/^[A-Z0-9]{4,12}$/.test(code)||!sessionToken)return out({error:"missing_host_session"},400);
    const x=await load(code);if(!x)return out({error:"room_not_found_or_expired"},404);
    const sessionHash=await hash(sessionToken);
-   const {data:updated,error:updateError}=await db.from("ww_host_sessions").update({last_seen_at:new Date().toISOString()}).eq("room_id",x.room.id).eq("session_token_hash",sessionHash).is("released_at",null).select("id,slot").maybeSingle();
+   const {data:updated,error:updateError}=await db.from("ww_host_sessions").update({last_seen_at:new Date().toISOString()}).eq("room_id",x.room.id).eq("session_token_hash",sessionHash).is("released_at",null).gt("last_seen_at",new Date(Date.now()-5*60*1000).toISOString()).select("id,slot").maybeSingle();
    if(updateError)throw updateError;if(!updated)return out({error:"invalid_host_session"},403);
    const {data:sessions,error:sessionsError}=await db.from("ww_host_sessions").select("slot,last_seen_at").eq("room_id",x.room.id).is("released_at",null).gt("last_seen_at",new Date(Date.now()-5*60*1000).toISOString()).order("slot");
    if(sessionsError)throw sessionsError;
