@@ -2686,6 +2686,10 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #screen.preset-one.stage-night .first-preset-bg-day,#screen.preset-one.stage-victory .first-preset-bg-day{opacity:0!important}
 #screen.preset-one.stage-night .first-preset-bg-night,#screen.preset-one.stage-victory .first-preset-bg-night{opacity:1!important}
 @media(prefers-reduced-motion:reduce){#screen.preset-one .first-preset-bg-layer{transition:none!important}}
+/* Ensure legacy stage background declarations do not cover the fading layers. */
+#screen.preset-one.stage-lobby:not(.hidden),#screen.preset-one.stage-dawn:not(.hidden),#screen.preset-one.stage-vote:not(.hidden),#screen.preset-one.stage-night:not(.hidden),#screen.preset-one.stage-victory:not(.hidden){background:transparent!important}
+#screen.preset-one .first-preset-bg{z-index:-1!important}
+
 /* FINAL FIX: remove all title-generated ornamental glyphs in preset one.
    Keep the actual title text and the background artwork unchanged. */
 #screen.preset-one:not(.hidden) .screen-brand::before,
