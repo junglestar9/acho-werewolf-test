@@ -233,6 +233,17 @@ Deno.serve(async req=>{
   const hostState={...(r.host_state||{}),room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":(r.host_state||{}).screenScene,screenTitle:status==="ended"?"本局胜利":(r.host_state||{}).screenTitle,screenMessage:status==="ended"?(e.winReason||((e.winner||"好人阵营")+"获胜！")):(r.host_state||{}).screenMessage,players:players.map((p:any)=>({...p,roleName:roleName[p.role]})),actions:e.actions||[],pendingHunterSeat:e.pendingHunters?.[0]||null,runoffCandidates:e.runoffCandidates||[],lastVoteResults:e.lastVoteResults||[],winner:e.winner||null,winReason:e.winReason||null};
   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+  if(status==="ended"){
+   const {data:activeMatch,error:matchReadError}=await db.from("ww_awakening_matches").select("id,match_number").eq("room_id",r.id).eq("status","active").maybeSingle();
+   if(matchReadError)throw matchReadError;
+   if(activeMatch){
+    const endedAt=new Date().toISOString();
+    const {error:matchEndError}=await db.from("ww_awakening_matches").update({status:"ended",ended_at:endedAt}).eq("id",activeMatch.id).eq("status","active");
+    if(matchEndError)throw matchEndError;
+    const {error:matchLogError}=await db.from("ww_awakening_event_logs").insert({match_id:activeMatch.id,room_id:r.id,room_code_snapshot:code,actor_type:"system",actor_label:"系统",event_type:"match_ended",payload:{matchNumber:activeMatch.match_number,roomStatus:"ended",source:"game_victory",endedAt}});
+    if(matchLogError)throw matchLogError;
+   }
+  }
   return out({...result,version:v});
  }catch(err){console.error("acho-werewolf-day",err);return out({error:"internal_error"},500);}
 });
