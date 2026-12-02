@@ -92,3 +92,15 @@ Templates are room-scoped. A template cannot reference abilities belonging to an
 2. Test room/host credential checks and room isolation.
 3. Build the host-side ability/template management panel.
 4. Only after that, add match-level template selection and controlled awakening grants.
+
+
+## Match lifecycle synchronization
+
+The host client calls `sync_match` immediately after successful `start_game` and `end_game` actions. The action validates the room host token, then reconciles the awakening match row with the authoritative `ww_rooms.status`:
+
+- `in_game`: create one active awakening match for the room if none exists; repeated calls return the existing active match.
+- Any non-`in_game` status: close the active awakening match and record `match_ended`.
+- Match numbers increase per room. A partial unique index guarantees at most one active match per room.
+- This synchronization does not modify `ww_rooms`, `ww_players`, engine state, phases, roles, or game events.
+
+The match is created only after the host game-start request succeeds. A repeated sync is safe and can reconcile after a transient client/network failure.
