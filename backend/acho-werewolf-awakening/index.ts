@@ -76,6 +76,17 @@ function normalizeTemplateItems(items: unknown) {
   });
 }
 
+async function authenticateHostSession(roomId:string,credential:string,legacyHash:string){
+ const suppliedHash=await hash(credential);
+ const {data:session,error}=await db.from("ww_host_sessions").select("id,slot,last_seen_at").eq("room_id",roomId).eq("session_token_hash",suppliedHash).is("released_at",null).maybeSingle();
+ if(error)throw error;
+ if(session&&new Date(session.last_seen_at).getTime()>Date.now()-5*60*1000)return {sessionId:session.id,slot:Number(session.slot),legacy:false};
+ const {count,error:countError}=await db.from("ww_host_sessions").select("id",{count:"exact",head:true}).eq("room_id",roomId).is("released_at",null).gt("last_seen_at",new Date(Date.now()-5*60*1000).toISOString());
+ if(countError)throw countError;
+ if((count||0)>0)return null;
+ if(safeEqual(suppliedHash,legacyHash))return {sessionId:null,slot:1,legacy:true};
+ return null;
+}
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return out({ error: "method_not_allowed" }, 405);
@@ -92,7 +103,7 @@ Deno.serve(async (req: Request) => {
     if (!room || (room.status !== "in_game" && new Date(room.expires_at).getTime() <= Date.now())) {
       return out({ error: "room_not_found_or_expired" }, 404);
     }
-    if (!safeEqual(await hash(hostToken), String(room.host_token_hash || ""))) return out({ error: "invalid_host_token" }, 403);
+    const hostAuth=await authenticateHostSession(room.id,hostToken,String(room.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
 
     const roomId = room.id;
     const logEvent = async (eventType: string, payload: Record<string, unknown>) => {
