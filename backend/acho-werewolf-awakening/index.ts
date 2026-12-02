@@ -154,7 +154,7 @@ Deno.serve(async (req: Request) => {
             if (logError) throw logError;
           }
         }
-        return out({ ok: true, match: activeMatch, created: activeMatch.match_number === Number(activeMatch.match_number) });
+        return out({ ok: true, match: activeMatch });
       }
 
       if (activeMatch) {
