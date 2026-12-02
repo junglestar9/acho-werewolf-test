@@ -35,7 +35,7 @@ The source has been committed to the test branch only. It has not been deployed.
 | `list_templates` | | List room templates and their item rows |
 | `save_template` | `name`, `description?`, `items[]`, optional `templateId` | Create or update a template |
 | `duplicate_template` | `templateId`, optional `name` | Copy a template and its item settings |
-| `set_template_active` | `templateId`, `active: boolean` | Enable or disable a template |
+| `set_template_active` | `templateId`, `active: boolean` | Enable or disable a template |\n| `delete_template` | `templateId` | Soft-delete a template; history remains |\n| `apply_template` | `templateId`, `matchId` | Save a template snapshot to an active match; creates no player grants |
 | `export_template` | `templateId` | Return a portable JSON package |
 | `import_template` | `import: object`, optional `name` | Import ability definitions and a template into this room |
 | `preview_template` | `templateId` | Preview template contents; creates no player awakening grants |
@@ -83,7 +83,7 @@ Templates are room-scoped. A template cannot reference abilities belonging to an
 - Private ability definitions and template contents are never returned by the screen endpoint.
 - Soft-disable is used instead of deleting ability or template records.
 - Import packages are validated before writes; imported abilities are copied into the current room rather than reusing external IDs.
-- `preview_template` explicitly returns `applied: false` and `grantsCreated: 0`.
+- `preview_template` explicitly returns `applied: false` and `grantsCreated: 0`.\n- `apply_template` writes only the selected template ID and immutable ability/config snapshot to the active match record; it explicitly returns `grantsCreated: 0`.
 - This API does not yet issue awakenings, consume uses, alter game phases, or modify the existing host/player/screen Edge Functions.
 
 ## Next integration steps
