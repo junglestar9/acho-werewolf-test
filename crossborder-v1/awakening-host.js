@@ -65,7 +65,7 @@
     const list = $("awTemplateList");
     if (!list) return;
     list.innerHTML = templates.length ? templates.map(t =>
-      '<article class="phase-controls" style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+esc(t.name)+'</strong><span class="muted">'+(t.is_active ? "启用中" : "已停用")+' · '+((t.items || []).length)+' 项能力</span></div><p class="muted">'+esc(t.description || "暂无说明")+'</p><div class="grid"><button type="button" class="alt" data-aw-template-preview="'+esc(t.id)+'">预览</button><button type="button" class="alt" data-aw-template-edit="'+esc(t.id)+'">编辑</button><button type="button" class="alt" data-aw-template-copy="'+esc(t.id)+'">复制</button><button type="button" class="alt" data-aw-template-export="'+esc(t.id)+'">导出</button><button type="button" class="alt" data-aw-template-delete="'+esc(t.id)+'">删除</button></div></article>'
+      '<article class="phase-controls" style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+esc(t.name)+'</strong><span class="muted">'+(t.is_active ? "启用中" : "已停用")+' · '+((t.items || []).length)+' 项能力</span></div><p class="muted">'+esc(t.description || "暂无说明")+'</p><div class="grid"><button type="button" class="alt" data-aw-template-preview="'+esc(t.id)+'">预览</button><button type="button" class="alt" data-aw-template-edit="'+esc(t.id)+'">编辑</button><button type="button" class="alt" data-aw-template-copy="'+esc(t.id)+'">复制</button><button type="button" class="alt" data-aw-template-export="'+esc(t.id)+'">导出</button>'+(t.is_active?'<button type="button" class="alt" data-aw-template-delete="'+esc(t.id)+'">删除</button>':'<button type="button" class="alt" data-aw-template-activate="'+esc(t.id)+'">恢复</button>')+'</div></article>'
     ).join("") : '<p class="muted">还没有方案模板。选择能力后可以保存成一套方案。</p>';
   }
   async function refreshAll() {
@@ -175,6 +175,11 @@
         downloadJson("Acho-觉醒方案-"+(templates.find(x=>x.id===exportButton.dataset.awTemplateExport)?.name||"模板"),result.export);
         status("方案已导出");
       } catch(e) { status("导出失败："+e.message,true); }
+    }
+    const activate = event.target.closest("[data-aw-template-activate]");
+    if (activate) {
+      try { await request("set_template_active",{templateId:activate.dataset.awTemplateActivate,active:true}); await refreshAll(); status("方案已恢复"); }
+      catch(e) { status("恢复方案失败："+e.message,true); }
     }
     const del = event.target.closest("[data-aw-template-delete]");
     if (del) {
