@@ -12,6 +12,17 @@ const TITLES:Record<string,string>={lobby:"月夜大厅",night:"天黑请闭眼"
 const alive=(p:any)=>p.is_alive!==false;
 function pub(p:any){return{id:p.id,seat:p.seat,name:p.display_name,alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot};}
 function roleConfigFor(n:number){const wolf=Math.max(1,Math.floor(n/4)),seer=1,witch=1,hunter=n>=9?1:0;return{villager:Math.max(0,n-wolf-seer-witch-hunter),wolf,witch,hunter,seer};}
+async function authenticateHostSession(roomId:string,credential:string,legacyHash:string){
+ const suppliedHash=await hash(credential);
+ const {data:session,error}=await db.from("ww_host_sessions").select("id,slot,last_seen_at").eq("room_id",roomId).eq("session_token_hash",suppliedHash).is("released_at",null).maybeSingle();
+ if(error)throw error;
+ if(session&&new Date(session.last_seen_at).getTime()>Date.now()-5*60*1000)return {sessionId:session.id,slot:Number(session.slot),legacy:false};
+ const {count,error:countError}=await db.from("ww_host_sessions").select("id",{count:"exact",head:true}).eq("room_id",roomId).is("released_at",null).gt("last_seen_at",new Date(Date.now()-5*60*1000).toISOString());
+ if(countError)throw countError;
+ if((count||0)>0)return null;
+ if(eq(suppliedHash,legacyHash))return {sessionId:null,slot:1,legacy:true};
+ return null;
+}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return out({error:"method_not_allowed"},405);
@@ -20,7 +31,7 @@ Deno.serve(async req=>{
   if(!/^[A-Z0-9]{4,12}$/.test(code)||!token)return out({error:"missing_credentials"},400);
   const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code.toUpperCase()).is("deleted_at",null).maybeSingle();
   if(re)throw re;if(!r||new Date(r.expires_at).getTime()<=Date.now())return out({error:"room_not_found_or_expired"},404);
-  if(!eq(await hash(token),r.host_token_hash))return out({error:"invalid_host_token"},403);
+  const hostAuth=await authenticateHostSession(r.id,token,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
   if(String(b.action||"")==="wolf_chat_send"){
    if(r.status!=="in_game")return out({error:"wolf_chat_closed"},409);
    const message=String(b.message||"").trim();if(!message||[...message].length>300)return out({error:"invalid_message"},400);
