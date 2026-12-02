@@ -1,6 +1,6 @@
 # Acho Awakening API (V1)
 
-This is an isolated host-only management endpoint for the Awakening module.
+This is an isolated host-only management endpoint for the Awakening module. The host console panel is implemented in `crossborder-v1/awakening-host.js` and is loaded by `crossborder-v1/index.html`.
 
 - Function slug: `acho-werewolf-awakening`
 - Source: `backend/acho-werewolf-awakening/index.ts`
@@ -23,7 +23,7 @@ Call the deployed Edge Function at:
 
 `https://<SUPABASE_PROJECT_REF>.supabase.co/functions/v1/acho-werewolf-awakening`
 
-The source has been committed to the test branch only. It has not been deployed.
+The source is committed to `feature/awakening-v1`. Edge Function version 1 is deployed to the existing Singapore test project only; it is not a production/main deployment.
 
 ## Supported actions
 
