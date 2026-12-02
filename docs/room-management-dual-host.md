@@ -87,3 +87,24 @@
 - 将两条迁移文件名与 Singapore Test 已应用的 migration version 对齐，避免后续 CLI 迁移追踪出现重复版本。
 - 数据只读复核：39 个房间；0 个软删除房间；0 条主持会话；0 条主持操作日志；0 个启用专属卡牌的局次。没有写入测试房间或玩家数据。
 - 当前仍未执行 Edge Function 部署，因此双设备实际联机、第三设备拒绝、心跳超时恢复、删除恢复及专属技能流程尚未完成运行时验证。
+
+
+## Edge Functions 部署记录（2026-12-02）
+
+已按用户确认，将以下 7 个函数部署到 Singapore Test 项目 `qhvjirspzbuqwkeiijzg`：
+
+| Function | 部署版本 |
+|---|---:|
+| acho-werewolf-room | 9 |
+| acho-werewolf-state | 71 |
+| acho-werewolf-host | 76 |
+| acho-werewolf-day | 37 |
+| acho-werewolf-resolve | 16 |
+| acho-werewolf-awakening | 5 |
+| acho-werewolf-player | 32 |
+
+- 部署时保留原有 `verify_jwt=false` 设置；这些函数继续使用请求体中的房间/玩家/主持凭证自行认证。
+- 七个线上函数的 `index.ts` 内容已逐一与本分支源文件精确比对，一致。
+- 部署后查询日志窗口没有发现新调用记录，因此尚未证明完整业务流程已运行。
+- 数据库会话 RPC 权限再次确认：anon/authenticated=false，service_role=true。
+- GitHub Pages / main 未更新；当前用户若要实测新前端，需要先将本分支前端预览发布到独立测试入口，不能直接使用仍旧的线上页面。
