@@ -2910,6 +2910,28 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <div id="awAbilityList"></div>
 </section>
 <section class="phase-controls" style="margin-top:14px">
+<h3>🎁 本局觉醒发放</h3>
+<p id="awMatchInfo" class="muted">正在读取当前对局…</p>
+<div class="grid">
+<label>指定玩家 <select id="awGrantPlayer"><option value="">请先开始游戏</option></select></label>
+<label>选择能力 <select id="awGrantAbility"><option value="">请选择能力</option></select></label>
+</div>
+<div class="grid">
+<label>发放次数 <input id="awGrantUses" type="number" min="1" max="99" placeholder="跟随能力默认次数"></label>
+<label>叠加决策 <select id="awGrantStacking"><option value="independent">独立保留</option><option value="stack">叠加效果</option><option value="replace">替换旧效果</option><option value="strongest">保留较强效果</option><option value="reject">存在重复时阻止</option></select></label>
+</div>
+<div class="grid">
+<label>可见范围 <select id="awGrantVisibility"><option value="private">私人（仅指定玩家）</option><option value="public_event">公开事件</option></select></label>
+<label>呈现方式 <select id="awGrantPresentation"><option value="hidden">不公开展示</option><option value="animation">仅播放觉醒动画</option><option value="player">显示玩家获得觉醒</option><option value="player_ability">显示玩家与能力名称</option></select></label>
+</div>
+<button type="button" id="awGrantButton">确认发放觉醒</button>
+<p class="muted">重复获得会建立独立能力实例；选择「替换旧效果」时，旧实例会撤销并保留记录。当前阶段完成发放与撤销记录，能力实际效果接入将在下一阶段处理。</p>
+</section>
+<section class="phase-controls" style="margin-top:14px">
+<h3>📜 本局觉醒记录</h3>
+<div id="awGrantList"><p class="muted">尚未读取觉醒记录。</p></div>
+</section>
+<section class="phase-controls" style="margin-top:14px">
 <h3>📚 觉醒方案模板</h3>
 <p class="muted">可创建、复制、编辑、导入和导出方案。模板保存或预览都不会自动发放能力。</p>
 <div id="awTemplateEditorTitle"><strong>创建方案模板</strong></div>
