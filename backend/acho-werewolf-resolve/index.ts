@@ -104,6 +104,7 @@ Deno.serve(async req=>{
    ];
   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+   const {error:logError}=await db.from("ww_host_action_logs").insert({room_id:r.id,host_session_id:hostAuth.sessionId,actor_slot:hostAuth.slot,actor_label:"主持端 "+hostAuth.slot,action:"resolve_night",result:"success",details:{phaseBefore:r.phase,phaseAfter:phase,deathCount:deaths.length}});if(logError)throw logError;
   return out({ok:true,version:v,status,phase,deathCount:deaths.length,pendingHunterSeat:pendingHunters[0]||null,winner,winReason});
  }catch(err){console.error("acho-werewolf-resolve-night",err);return out({error:"internal_error"},500);}
 });
