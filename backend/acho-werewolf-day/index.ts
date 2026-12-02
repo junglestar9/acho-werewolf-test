@@ -59,9 +59,9 @@ Deno.serve(async req=>{
    if(touchError)throw touchError;
   }
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[];
-  let actor:any=null,host=false;
+  let actor:any=null,host=false,hostAuth:any=null;
   if(b.role==="host"){
-   const hostAuth=await authenticateHostSession(r.id,token,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
+   hostAuth=await authenticateHostSession(r.id,token,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
    host=true;
   }else{
    const {data:dbps,error:pe}=await db.from("ww_players").select("id,token_hash").eq("room_id",r.id);
@@ -244,6 +244,7 @@ Deno.serve(async req=>{
   const hostState={...(r.host_state||{}),room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":(r.host_state||{}).screenScene,screenTitle:status==="ended"?"本局胜利":(r.host_state||{}).screenTitle,screenMessage:status==="ended"?(e.winReason||((e.winner||"好人阵营")+"获胜！")):(r.host_state||{}).screenMessage,players:players.map((p:any)=>({...p,roleName:roleName[p.role]})),actions:e.actions||[],pendingHunterSeat:e.pendingHunters?.[0]||null,runoffCandidates:e.runoffCandidates||[],lastVoteResults:e.lastVoteResults||[],winner:e.winner||null,winReason:e.winReason||null};
   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+   if(host){const {error:logError}=await db.from("ww_host_action_logs").insert({room_id:r.id,host_session_id:hostAuth?.sessionId||null,actor_slot:hostAuth?.slot||1,actor_label:"主持端 "+(hostAuth?.slot||1),action,target:b.seat??b.targetSeat??null,result:"success",details:{phaseBefore:r.phase,phaseAfter:phase}});if(logError)throw logError;}
   if(status==="ended"){
    const {data:activeMatch,error:matchReadError}=await db.from("ww_awakening_matches").select("id,match_number").eq("room_id",r.id).eq("status","active").maybeSingle();
    if(matchReadError)throw matchReadError;
