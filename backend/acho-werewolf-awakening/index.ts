@@ -240,24 +240,6 @@ Deno.serve(async (req: Request) => {
       }
       if (activeDuplicates.length && decision === "reject") return out({ error: "duplicate_ability_rejected_by_stacking_rule" }, 409);
 
-      const now = new Date().toISOString();
-      if (activeDuplicates.length && decision === "replace") {
-        const oldIds = activeDuplicates.map((row: any) => row.id);
-        const { error: replaceError } = await db.from("ww_player_awakenings").update({
-          status: "revoked", remaining_uses: 0, revoked_at: now, revoked_by: "host",
-          revoke_reason: "被新的觉醒能力替换",
-        }).in("id", oldIds).eq("room_id", roomId).eq("status", "active");
-        if (replaceError) throw replaceError;
-        for (const old of activeDuplicates) {
-          const { error: replaceLogError } = await db.from("ww_awakening_event_logs").insert({
-            match_id: matchId, awakening_id: old.id, room_id: roomId, room_code_snapshot: roomCode,
-            actor_type: "host", actor_label: "主持人", event_type: "awakening_replaced",
-            payload: { replacedByRequestId: requestId, reason: "new_grant_replace" },
-          });
-          if (replaceLogError) throw replaceLogError;
-        }
-      }
-
       const abilitySnapshot = {
         id: ability.id, name: ability.name, category: ability.category, description: ability.description,
         allowed_roles: ability.allowed_roles, uses_per_grant: ability.uses_per_grant,
@@ -265,56 +247,39 @@ Deno.serve(async (req: Request) => {
         effect_config: ability.effect_config, stacking_policy: ability.stacking_policy,
         default_visibility: ability.default_visibility,
       };
-      const { data: grant, error: grantError } = await db.from("ww_player_awakenings").insert({
-        match_id: matchId, room_id: roomId, room_code_snapshot: roomCode,
-        player_id: player.id, player_name_snapshot: player.display_name,
-        player_seat_snapshot: player.seat, ability_id: ability.id, ability_snapshot: abilitySnapshot,
-        grant_request_id: requestId, granted_by: "host", granted_uses: uses, remaining_uses: uses,
-        status: "active", visibility, presentation_mode: presentationMode,
-        stacking_decision: decision, effect_state: {},
-      }).select("*").single();
+      const { data: grantResult, error: grantError } = await db.rpc("ww_awaken_grant_atomic", {
+        p_match_id: matchId, p_room_id: roomId, p_room_code_snapshot: roomCode,
+        p_player_id: player.id, p_player_name_snapshot: player.display_name,
+        p_player_seat_snapshot: player.seat, p_ability_id: ability.id,
+        p_ability_snapshot: abilitySnapshot, p_grant_request_id: requestId,
+        p_granted_uses: uses, p_visibility: visibility, p_presentation_mode: presentationMode,
+        p_stacking_decision: decision, p_allow_duplicate: ability.allow_duplicate === true,
+      });
       if (grantError) {
-        const { data: raced, error: racedError } = await db.from("ww_player_awakenings").select("*")
-          .eq("grant_request_id", requestId).maybeSingle();
-        if (!racedError && raced && raced.room_id === roomId && raced.match_id === matchId) {
-          return out({ ok: true, grant: raced, duplicateRequest: true });
-        }
+        const message = String(grantError.message || "");
+        if (message.includes("duplicate_ability_not_allowed")) return out({ error: "duplicate_ability_not_allowed" }, 409);
+        if (message.includes("duplicate_ability_rejected_by_stacking_rule")) return out({ error: "duplicate_ability_rejected_by_stacking_rule" }, 409);
+        if (message.includes("grant_request_id_conflict")) return out({ error: "grant_request_id_conflict" }, 409);
         throw grantError;
       }
-      const { error: logError } = await db.from("ww_awakening_event_logs").insert({
-        match_id: matchId, awakening_id: grant.id, room_id: roomId, room_code_snapshot: roomCode,
-        actor_type: "host", actor_label: "主持人", event_type: "awakening_granted",
-        payload: { playerId, seat: player.seat, playerName: player.display_name, abilityId: ability.id,
-          abilityName: ability.name, uses, visibility, presentationMode, stackingDecision: decision,
-          replacedCount: decision === "replace" ? activeDuplicates.length : 0 },
-      });
-      if (logError) throw logError;
-      return out({ ok: true, grant, replacedCount: decision === "replace" ? activeDuplicates.length : 0 });
+      return out({ ok: true, ...(grantResult || {}) });
     }
 
     if (action === "revoke_awakening") {
       const awakeningId = String(body.awakeningId || "");
       if (!/^[0-9a-f-]{36}$/i.test(awakeningId)) return out({ error: "invalid_awakening_id" }, 400);
-      const { data: grant, error: grantReadError } = await db.from("ww_player_awakenings").select("*")
-        .eq("id", awakeningId).eq("room_id", roomId).maybeSingle();
-      if (grantReadError) throw grantReadError;
-      if (!grant) return out({ error: "awakening_not_found" }, 404);
-      if (grant.status !== "active") return out({ error: "awakening_not_active" }, 409);
       const reason = cleanText(body.reason || "主持人撤销", 300);
-      const revokedAt = new Date().toISOString();
-      const { data: revoked, error: revokeError } = await db.from("ww_player_awakenings").update({
-        status: "revoked", remaining_uses: 0, revoked_at: revokedAt, revoked_by: "host", revoke_reason: reason,
-      }).eq("id", awakeningId).eq("room_id", roomId).eq("status", "active").select("*").maybeSingle();
-      if (revokeError) throw revokeError;
-      if (!revoked) return out({ error: "awakening_not_active" }, 409);
-      const { error: logError } = await db.from("ww_awakening_event_logs").insert({
-        match_id: grant.match_id, awakening_id: grant.id, room_id: roomId, room_code_snapshot: roomCode,
-        actor_type: "host", actor_label: "主持人", event_type: "awakening_revoked",
-        payload: { playerId: grant.player_id, seat: grant.player_seat_snapshot,
-          playerName: grant.player_name_snapshot, abilityName: grant.ability_snapshot?.name || "觉醒能力", reason },
+      const { data: revokeResult, error: revokeError } = await db.rpc("ww_awaken_revoke_atomic", {
+        p_awakening_id: awakeningId, p_room_id: roomId,
+        p_room_code_snapshot: roomCode, p_reason: reason,
       });
-      if (logError) throw logError;
-      return out({ ok: true, grant: revoked });
+      if (revokeError) {
+        const message = String(revokeError.message || "");
+        if (message.includes("awakening_not_found")) return out({ error: "awakening_not_found" }, 404);
+        if (message.includes("awakening_not_active")) return out({ error: "awakening_not_active" }, 409);
+        throw revokeError;
+      }
+      return out({ ok: true, ...(revokeResult || {}) });
     }
 
     if (action === "list_abilities") {
