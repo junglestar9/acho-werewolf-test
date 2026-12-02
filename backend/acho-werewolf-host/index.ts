@@ -5,7 +5,7 @@ const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{.
 const hash=async(s:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 const ROLES=["villager","wolf","witch","hunter","seer"];
-const NAMES:Record<string,string>={villager:"平民",wolf:"狼人",witch:"女巫",hunter:"猎人",seer:"预言家"};
+const NAMES:Record<string,string>={villager:"平民",wolf:"噬夜者",witch:"秘药师",hunter:"夜行者",seer:"言灵师"};
 const DEFAULT_RULES={witchSelfSave:false,hunterPoisonShot:false,victoryMode:"parity",tieMode:"runoff",lastWordsEnabled:true,wolfSelfAttack:true,revealVotes:false};
 const SCENES=["lobby","night","day","speech","voting","results","elimination","victory","blank","announcement"];
 const TITLES:Record<string,string>={lobby:"月夜大厅",night:"天黑请闭眼",day:"天亮了",speech:"玩家发言",voting:"投票进行中",results:"投票结果",elimination:"玩家出局",victory:"本局胜利",blank:""};
@@ -202,11 +202,11 @@ Deno.serve(async req=>{
    if(status!=="waiting")return out({error:"game_already_started"},409);
    const assignments=b.assignments||{},next:Record<string,string>={},cfg:any={villager:0,wolf:0,witch:0,hunter:0,seer:0};
    for(const p of players){
-    const role=String(assignments[String(p.seat)]||"");
-    if(!ROLES.includes(role))return out({error:"manual_role_missing",seat:p.seat},400);
+    const selected=String(assignments[String(p.seat)]||"");
+    const role=selected===""?"villager":selected;
+    if(!ROLES.includes(role))return out({error:"invalid_manual_role",seat:p.seat},400);
     next[String(p.seat)]=role;cfg[role]++;
    }
-   if(Object.keys(assignments).length!==players.length)return out({error:"manual_role_count_mismatch"},400);
    if(cfg.wolf<1)return out({error:"at_least_one_wolf_required"},400);
    e.manualAssignments=next;e.manualRoleMode=true;e.roleConfig=cfg;
    hostEvent("manual_roles_assigned",{roleConfig:cfg});
@@ -296,7 +296,13 @@ Deno.serve(async req=>{
    if(e.rules.victoryMode==="edge"&&(!(cfg.villager>0)||!(cfg.seer+cfg.witch+cfg.hunter>0)))return out({error:"edge_mode_requires_villager_and_god_role"},400);
    const bag:string[]=[];for(const role of ROLES)for(let i=0;i<Number(cfg[role]||0);i++)bag.push(role);
    for(let i=bag.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[bag[i],bag[j]]=[bag[j],bag[i]];}
-   if(e.manualRoleMode&&players.some((p:any)=>!ROLES.includes(e.manualAssignments?.[String(p.seat)])))return out({error:"manual_role_missing"},409);
+   if(e.manualRoleMode){
+    const completed:Record<string,string>={};
+    for(const p of players){const selected=String(e.manualAssignments?.[String(p.seat)]||"");const role=selected===""?"villager":selected;if(!ROLES.includes(role))return out({error:"invalid_manual_role",seat:p.seat},409);completed[String(p.seat)]=role;}
+    e.manualAssignments=completed;
+    const completedCfg:any={villager:0,wolf:0,witch:0,hunter:0,seer:0};for(const role of Object.values(completed))completedCfg[String(role)]++;
+    e.roleConfig=completedCfg;
+   }
    const ep=players.map((p:any,i:number)=>({id:p.id,seat:p.seat,name:p.display_name,role:e.manualRoleMode?e.manualAssignments[String(p.seat)]:bag[i],alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null}));
    e.nightMode=e.nightMode||"auto";e.dayMode=e.dayMode||"auto";
    e.players=ep;e.dayFlow=null;e.status="in_game";e.phase="night";e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="night";hs.screenTitle=TITLES.night;hs.screenMessage="第一夜降临，请所有玩家闭眼，等待主持人引导。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.nightHistory=[];e.dayVoteHistory=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
