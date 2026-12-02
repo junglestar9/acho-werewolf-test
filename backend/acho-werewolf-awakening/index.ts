@@ -281,29 +281,41 @@ Deno.serve(async (req: Request) => {
       if (!own(pack) || pack.format !== "acho-awakening-template" || Number(pack.version) !== 1 ||
           !own(pack.template) || !Array.isArray(pack.abilities) || !Array.isArray(pack.items) ||
           pack.abilities.length > 50 || pack.items.length > 50) return out({ error: "invalid_import_package" }, 400);
-      const importedAbilities = new Map<string, string>();
-      for (const raw of pack.abilities) {
-        const normalized = normalizeAbility(raw);
-        const { data, error } = await db.from("ww_awakening_abilities").insert({
-          ...normalized, room_id: roomId, room_code_snapshot: roomCode,
-        }).select("id").single();
-        if (error) throw error;
-        importedAbilities.set(String(raw.id || ""), data.id);
+      const normalizedAbilities = pack.abilities.map((raw: any) => ({
+        sourceId: String(raw?.id || ""),
+        value: normalizeAbility(raw),
+      }));
+      const sourceIds = new Set(normalizedAbilities.map((x: any) => x.sourceId));
+      if (sourceIds.size !== normalizedAbilities.length || normalizedAbilities.some((x: any) => !x.sourceId)) {
+        return out({ error: "invalid_import_ability_ids" }, 400);
+      }
+      const itemSourceIds = pack.items.map((item: any) => String(item?.ability_id || ""));
+      if (new Set(itemSourceIds).size !== itemSourceIds.length ||
+          itemSourceIds.some((id: string) => !sourceIds.has(id)) ||
+          pack.items.some((item: any) => !own(item?.config_overrides || {}))) {
+        return out({ error: "invalid_import_template_items" }, 400);
       }
       const name = cleanText(body.name || pack.template.name || "导入方案", 80);
       if (!name) return out({ error: "template_name_required" }, 400);
+      const importedAbilities = new Map<string, string>();
+      for (const raw of normalizedAbilities) {
+        const { data, error } = await db.from("ww_awakening_abilities").insert({
+          ...raw.value, room_id: roomId, room_code_snapshot: roomCode,
+        }).select("id").single();
+        if (error) throw error;
+        importedAbilities.set(raw.sourceId, data.id);
+      }
       const { data: template, error } = await db.from("ww_awakening_templates").insert({
         room_id: roomId, room_code_snapshot: roomCode, name,
         description: cleanText(pack.template.description, 1000),
       }).select("*").single();
       if (error) throw error;
-      const rows = pack.items.map((item: any, index: number) => {
-        const mapped = importedAbilities.get(String(item.ability_id || ""));
-        if (!mapped) throw fail("import_item_ability_missing");
-        const overrides = item.config_overrides || {};
-        if (!own(overrides)) throw fail("invalid_template_override");
-        return { template_id: template.id, ability_id: mapped, position: Number.isInteger(item.position) ? item.position : index, config_overrides: overrides };
-      });
+      const rows = pack.items.map((item: any, index: number) => ({
+        template_id: template.id,
+        ability_id: importedAbilities.get(String(item.ability_id)),
+        position: Number.isInteger(item.position) ? item.position : index,
+        config_overrides: item.config_overrides || {},
+      }));
       if (rows.length) {
         const { error: itemError } = await db.from("ww_awakening_template_items").insert(rows);
         if (itemError) throw itemError;
