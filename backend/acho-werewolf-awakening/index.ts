@@ -81,7 +81,7 @@ async function authenticateHostSession(roomId:string,credential:string,legacyHas
  const {data:session,error}=await db.from("ww_host_sessions").select("id,slot,last_seen_at").eq("room_id",roomId).eq("session_token_hash",suppliedHash).is("released_at",null).maybeSingle();
  if(error)throw error;
  if(session&&new Date(session.last_seen_at).getTime()>Date.now()-5*60*1000)return {sessionId:session.id,slot:Number(session.slot),legacy:false};
- const {count,error:countError}=await db.from("ww_host_sessions").select("id",{count:"exact",head:true}).eq("room_id",roomId).is("released_at",null).gt("last_seen_at",new Date(Date.now()-5*60*1000).toISOString());
+ const {count,error:countError}=await db.from("ww_host_sessions").select("id",{count:"exact",head:true}).eq("room_id",roomId);
  if(countError)throw countError;
  if((count||0)>0)return null;
  if(safeEqual(suppliedHash,legacyHash))return {sessionId:null,slot:1,legacy:true};
