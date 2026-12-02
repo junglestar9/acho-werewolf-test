@@ -2765,6 +2765,13 @@ body:has(#screen.preset-one:not(.hidden)) main{
   transform:translateY(14px)!important;
 }
 
+/* PRESET ONE ONLY — lift the existing two-row card group so row two clears the lower frame. */
+@media(min-width:701px){
+ #screen.preset-one:not(.hidden) #screenPlayers:has(>.screen-player:nth-child(11)){
+  transform:translateY(-48px)!important;
+ }
+}
+
 /* PRESET ONE ONLY — restore full two-row visibility on desktop without changing horizontal card positions. */
 @media(min-width:701px){
  #screen.preset-one:not(.hidden) .screen-table-stage{
