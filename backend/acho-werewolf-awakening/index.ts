@@ -97,7 +97,7 @@ Deno.serve(async (req: Request) => {
     const action = String(body.action || "");
     if (!/^[A-Z0-9]{4,12}$/.test(roomCode) || !hostToken || !action) return out({ error: "missing_credentials_or_action" }, 400);
 
-    const { data: room, error: roomError } = await db.from("ww_rooms").select("id,room_code,status,expires_at,host_token_hash")
+    const { data: room, error: roomError } = await db.from("ww_rooms").select("id,room_code,status,expires_at,host_token_hash,host_state,special_cards_enabled")
       .eq("room_code", roomCode.toUpperCase()).is("deleted_at",null).maybeSingle();
     if (roomError) throw roomError;
     if (!room || (room.status !== "in_game" && new Date(room.expires_at).getTime() <= Date.now())) {
@@ -155,6 +155,7 @@ Deno.serve(async (req: Request) => {
           const nextNumber = Number(latest?.match_number || 0) + 1;
           const { data: created, error: createError } = await db.from("ww_awakening_matches").insert({
             room_id: roomId, room_code_snapshot: roomCode, match_number: nextNumber, status: "active",
+            special_cards_in_match: room.special_cards_enabled===true && room.host_state?.specialCardsForMatch===true,
           }).select("*").single();
           if (createError) {
             // Concurrent refreshes may race to create the same active match.
