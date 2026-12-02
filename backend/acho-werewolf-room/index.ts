@@ -16,6 +16,17 @@ async function load(code:string){
  const {data:players,error:pe}=await db.from("ww_players").select("id,seat,display_name,is_alive,is_online,role,private_state,token_hash").eq("room_id",r.id).order("seat");
  if(pe)throw pe;return {room:r,players:players||[]};
 }
+async function authenticateHost(roomId:string,credential:string,legacyHash:string){
+ const supplied=await hash(credential);
+ const {data:session,error}=await db.from("ww_host_sessions").select("id,slot,last_seen_at").eq("room_id",roomId).eq("session_token_hash",supplied).is("released_at",null).maybeSingle();
+ if(error)throw error;
+ if(session&&new Date(session.last_seen_at).getTime()>Date.now()-5*60*1000)return {sessionId:session.id,slot:Number(session.slot),legacy:false};
+ const {count,error:countError}=await db.from("ww_host_sessions").select("id",{count:"exact",head:true}).eq("room_id",roomId).is("released_at",null).gt("last_seen_at",new Date(Date.now()-5*60*1000).toISOString());
+ if(countError)throw countError;
+ if((count||0)>0)return null;
+ if(eq(supplied,legacyHash))return {sessionId:null,slot:1,legacy:true};
+ return null;
+}
 function publicState(r:any,ps:any[]){
  return {id:r.id,roomCode:r.room_code,status:r.status,phase:r.phase,maxPlayers:r.max_players,specialCardsEnabled:!!r.special_cards_enabled,version:r.version,
  players:ps.map(p=>({id:p.id,seat:p.seat,name:p.display_name,alive:p.is_alive,online:p.is_online})),
@@ -41,13 +52,44 @@ Deno.serve(async req=>{
    if(!creation||creation.status!=="active")return out({error:"invalid_or_disabled_creation_credential"},403);
    const {data:usedCode,error:useError}=await db.from("acho_room_creation_codes").update({use_count:(Number((await db.from("acho_room_creation_codes").select("use_count").eq("id",creation.id).single()).data?.use_count)||0)+1,last_used_at:new Date().toISOString()}).eq("id",creation.id).eq("status","active").select("id").maybeSingle();
    if(useError)throw useError;if(!usedCode)return out({error:"creation_credential_disabled"},403);
-   const max=Math.max(4,Math.min(20,Number(b.maxPlayers)||12)),hostToken=token();
+   const max=Math.max(4,Math.min(20,Number(b.maxPlayers)||12)),hostToken=token(),hostSessionToken=token(),deviceId=token(16);
    const hostTopic="wwh_"+token(18),screenTopic="wws_"+token(18);
    const state={roomCode:requestedCode,status:"waiting",phase:"waiting",round:0,maxPlayers:max,players:[],events:[],winner:null};
    const {data,error}=await db.from("ww_rooms").insert({room_code:requestedCode,status:"waiting",phase:"waiting",host_token_hash:await hash(hostToken),host_topic:hostTopic,screen_topic:screenTopic,max_players:max,special_cards_enabled:specialCardsEnabled,expires_at:new Date(Date.now()+24*60*60*1000).toISOString(),engine_state:{version:1,players:[],actions:[],rules:{},roleConfig:{}},public_state:state,host_state:{room:state,screenScene:"lobby",players:[],actions:[],specialCardsEnabled}}).select("id,room_code,status,phase,max_players,expires_at,host_topic,screen_topic,special_cards_enabled").single();
    if(error){if(error.code==="23505")return out({error:"room_code_taken"},409);throw error;}
+   const {data:claimed,error:claimError}=await db.rpc("ww_claim_host_session",{p_room_id:data.id,p_device_id:deviceId,p_session_token_hash:await hash(hostSessionToken)});
+   if(claimError){await db.from("ww_rooms").delete().eq("id",data.id);throw claimError;}
    const room={id:data.id,roomCode:data.room_code,status:data.status,phase:data.phase,maxPlayers:data.max_players,expiresAt:data.expires_at,specialCardsEnabled:data.special_cards_enabled};
-   return out({ok:true,roomCode:data.room_code,room,hostToken,hostTopic:data.host_topic,screenTopic:data.screen_topic,specialCardsEnabled:data.special_cards_enabled,credentials:{hostToken,hostTopic:data.host_topic,screenTopic:data.screen_topic}},201);
+   return out({ok:true,roomCode:data.room_code,room,hostToken,hostSessionToken,deviceId,hostSlot:Number(claimed.slot),activeHostCount:Number(claimed.activeCount||1),hostTopic:data.host_topic,screenTopic:data.screen_topic,specialCardsEnabled:data.special_cards_enabled,credentials:{hostToken,hostSessionToken,hostTopic:data.host_topic,screenTopic:data.screen_topic}},201);
+  }
+  if(action==="claim_host"){
+   const code=String(b.roomCode||"").trim().toUpperCase(),recoveryToken=String(b.recoveryToken||""),deviceId=String(b.deviceId||"");
+   if(!/^[A-Z0-9]{4,12}$/.test(code)||!recoveryToken||!/^[a-f0-9]{32,64}$/i.test(deviceId))return out({error:"invalid_host_claim_input"},400);
+   const x=await load(code);if(!x)return out({error:"room_not_found_or_expired"},404);
+   if(!eq(await hash(recoveryToken),String(x.room.host_token_hash||"")))return out({error:"invalid_host_recovery_credential"},403);
+   const hostSessionToken=token();
+   const {data:claimed,error:claimError}=await db.rpc("ww_claim_host_session",{p_room_id:x.room.id,p_device_id:deviceId,p_session_token_hash:await hash(hostSessionToken)});
+   if(claimError){if(String(claimError.message||"").includes("host_slots_full"))return out({error:"host_slots_full"},409);throw claimError;}
+   return out({ok:true,roomCode:code,hostSessionToken,deviceId,hostSlot:Number(claimed.slot),activeHostCount:Number(claimed.activeCount||1),screenTopic:x.room.screen_topic});
+  }
+  if(action==="heartbeat_host"){
+   const code=String(b.roomCode||"").trim().toUpperCase(),sessionToken=String(b.hostSessionToken||"");
+   if(!/^[A-Z0-9]{4,12}$/.test(code)||!sessionToken)return out({error:"missing_host_session"},400);
+   const x=await load(code);if(!x)return out({error:"room_not_found_or_expired"},404);
+   const sessionHash=await hash(sessionToken);
+   const {data:updated,error:updateError}=await db.from("ww_host_sessions").update({last_seen_at:new Date().toISOString()}).eq("room_id",x.room.id).eq("session_token_hash",sessionHash).is("released_at",null).select("id,slot").maybeSingle();
+   if(updateError)throw updateError;if(!updated)return out({error:"invalid_host_session"},403);
+   const {data:sessions,error:sessionsError}=await db.from("ww_host_sessions").select("slot,last_seen_at").eq("room_id",x.room.id).is("released_at",null).gt("last_seen_at",new Date(Date.now()-5*60*1000).toISOString()).order("slot");
+   if(sessionsError)throw sessionsError;
+   return out({ok:true,hostSlot:Number(updated.slot),activeHostCount:(sessions||[]).length,sessions:(sessions||[]).map(v=>({slot:Number(v.slot),lastSeenAt:v.last_seen_at}))});
+  }
+  if(action==="release_host"){
+   const code=String(b.roomCode||"").trim().toUpperCase(),sessionToken=String(b.hostSessionToken||"");
+   if(!/^[A-Z0-9]{4,12}$/.test(code)||!sessionToken)return out({error:"missing_host_session"},400);
+   const x=await load(code);if(!x)return out({error:"room_not_found_or_expired"},404);
+   const {data:released,error:releaseError}=await db.rpc("ww_release_host_session",{p_room_id:x.room.id,p_session_token_hash:await hash(sessionToken)});
+   if(releaseError)throw releaseError;
+   return out({ok:true,released:!!released});
   }
   if(action==="join_room"){
    const code=String(b.roomCode||"").trim().toUpperCase(),name=String(b.name||"").trim(),resume=String(b.resumeToken||""),requestId=String(b.joinRequestId||"");
@@ -102,8 +144,8 @@ Deno.serve(async req=>{
    if(!/^[A-Z0-9]{4,12}$/.test(code)||!credential)return out({error:"missing_credentials"},400);
    const x=await load(code);if(!x)return out({error:"room_not_found_or_expired"},404);
    if(role==="host"){
-    if(!eq(await hash(credential),x.room.host_token_hash))return out({error:"invalid_host_token"},403);
-    return out({ok:true,role:"host",room:publicState(x.room,x.players),hostState:x.room.host_state,engineState:x.room.engine_state,hostTopic:x.room.host_topic,screenTopic:x.room.screen_topic,version:x.room.version});
+    const hostAuth=await authenticateHost(x.room.id,credential,x.room.host_token_hash);if(!hostAuth)return out({error:"invalid_host_token"},403);
+    return out({ok:true,role:"host",hostSlot:hostAuth.slot,room:publicState(x.room,x.players),hostState:x.room.host_state,engineState:x.room.engine_state,hostTopic:x.room.host_topic,screenTopic:x.room.screen_topic,version:x.room.version});
    }
    if(role!=="player")return out({error:"invalid_role"},400);
    const credentialHash=await hash(credential);
