@@ -3,7 +3,7 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const roleNames = {villager:"平民",wolf:"狼人",witch:"掌药者",hunter:"猎人",seer:"预言家"};
   const categoryNames = {information:"信息",attack:"攻击",defense:"防御",support:"辅助",control:"控制",special:"特殊"};
-  let abilities = [], templates = [], editingAbilityId = null, editingTemplateId = null, ready = false;
+  let abilities = [], templates = [], editingAbilityId = null, editingAbilityActive = true, editingTemplateId = null;
 
   async function request(action, extra) {
     if (typeof window.__achoAwakeningRequest !== "function") throw new Error("主持端接口尚未就绪，请重新进入主持控制台");
@@ -57,9 +57,9 @@
   function renderTemplateAbilityChoices(selected) {
     const box = $("awTemplateAbilities");
     if (!box) return;
-    box.innerHTML = abilities.filter(a => a.is_active).length ? abilities.filter(a => a.is_active).map(a =>
-      '<label style="display:flex;gap:8px;align-items:center;padding:7px 0"><input type="checkbox" data-aw-template-ability value="'+esc(a.id)+'" '+(selected.has(a.id)?"checked":"")+'><span>'+esc(a.name)+' <small class="muted">· '+esc(categoryNames[a.category] || a.category)+'</small></span></label>'
-    ).join("") : '<p class="muted">请先建立并启用能力。</p>';
+    box.innerHTML = abilities.length ? abilities.map(a =>
+      '<label style="display:flex;gap:8px;align-items:center;padding:7px 0"><input type="checkbox" data-aw-template-ability value="'+esc(a.id)+'" '+(selected.has(a.id)?"checked":"")+' '+(a.is_active ? "" : "disabled")+'><span>'+esc(a.name)+' <small class="muted">· '+esc(categoryNames[a.category] || a.category)+(a.is_active ? "" : " · 已停用")+'</small></span></label>'
+    ).join("") : '<p class="muted">请先建立能力。</p>';
   }
   function renderTemplates() {
     const list = $("awTemplateList");
