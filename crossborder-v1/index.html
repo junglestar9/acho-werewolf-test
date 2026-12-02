@@ -2760,6 +2760,14 @@ body:has(#screen.preset-one:not(.hidden)) main{
 .screen-preset-card:not(.active) p{visibility:hidden}
 .screen-preset-card button{pointer-events:auto;cursor:pointer}
 
+/* PRESET ONE ONLY — slightly enlarge individual cards while preserving the two-row grid. */
+@media(min-width:701px){
+ #screen.preset-one:not(.hidden) #screenPlayers:has(>.screen-player:nth-child(11))>.screen-player.royal-player-card{
+  transform:scale(1.10)!important;
+  transform-origin:center center!important;
+ }
+}
+
 /* FIRST PRESET ONLY — move the actual first-preset avatar container down */
 #screen.preset-one:not(.hidden) #screenPlayers .screen-player.royal-player-card .first-preset-avatar{
   transform:translateY(14px)!important;
