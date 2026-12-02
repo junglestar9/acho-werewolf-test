@@ -5,16 +5,16 @@ const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{.
 const hash=async(s:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 const alive=(p:any)=>p?.alive!==false;
-const roleName:Record<string,string>={villager:"平民",wolf:"狼人",witch:"女巫",hunter:"猎人",seer:"预言家"};
+const roleName:Record<string,string>={villager:"平民",wolf:"噬夜者",witch:"秘药师",hunter:"夜行者",seer:"言灵师"};
 function victory(players:any[],rules:any){
  const live=players.filter(alive),wolves=live.filter(p=>p.role==="wolf").length,good=live.length-wolves;
  const villagers=live.filter(p=>p.role==="villager").length,gods=live.filter(p=>["seer","witch","hunter"].includes(p.role)).length;
  const mode=rules?.victoryMode||"parity";
- if(!wolves)return {winner:"好人阵营",reason:"所有狼人已出局，好人阵营获胜！"};
- if(mode==="parity"&&wolves>=good)return {winner:"狼人阵营",reason:"狼人数量达到或超过好人，狼人阵营获胜！"};
- if(mode==="city"&&good===0)return {winner:"狼人阵营",reason:"所有好人均已出局，狼人阵营获胜！"};
- if(mode==="edge"&&villagers===0)return {winner:"狼人阵营",reason:"所有平民均已出局，狼人屠边获胜！"};
- if(mode==="edge"&&gods===0)return {winner:"狼人阵营",reason:"所有神职均已出局，狼人屠边获胜！"};
+ if(!wolves)return {winner:"好人阵营",reason:"所有噬夜者已出局，好人阵营获胜！"};
+ if(mode==="parity"&&wolves>=good)return {winner:"狼人阵营",reason:"噬夜者数量达到或超过好人，噬夜者阵营获胜！"};
+ if(mode==="city"&&good===0)return {winner:"狼人阵营",reason:"所有好人均已出局，噬夜者阵营获胜！"};
+ if(mode==="edge"&&villagers===0)return {winner:"狼人阵营",reason:"所有平民均已出局，噬夜者屠边获胜！"};
+ if(mode==="edge"&&gods===0)return {winner:"狼人阵营",reason:"所有神职均已出局，噬夜者屠边获胜！"};
  return null;
 }
 function die(e:any,p:any,reason:string){
@@ -200,7 +200,7 @@ Deno.serve(async req=>{
    if(action==="hunter_shot"){
     const seat=Number(b.targetSeat);target=players.find((p:any)=>alive(p)&&p.seat===seat);
     if(!target||target.id===actor.id)return out({error:"invalid_hunter_target"},400);
-    if(die(e,target,"被猎人开枪带走"))updates.push({id:target.id,is_alive:false});
+    if(die(e,target,"被夜行者开枪带走"))updates.push({id:target.id,is_alive:false});
     e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:target.seat,action:"shot"});
     events.push({audience:"host",event_type:"hunter_shot",payload:{hunterSeat:actor.seat,targetSeat:target.seat}});
    }else{
@@ -233,6 +233,17 @@ Deno.serve(async req=>{
   const hostState={...(r.host_state||{}),room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":(r.host_state||{}).screenScene,screenTitle:status==="ended"?"本局胜利":(r.host_state||{}).screenTitle,screenMessage:status==="ended"?(e.winReason||((e.winner||"好人阵营")+"获胜！")):(r.host_state||{}).screenMessage,players:players.map((p:any)=>({...p,roleName:roleName[p.role]})),actions:e.actions||[],pendingHunterSeat:e.pendingHunters?.[0]||null,runoffCandidates:e.runoffCandidates||[],lastVoteResults:e.lastVoteResults||[],winner:e.winner||null,winReason:e.winReason||null};
   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+  if(status==="ended"){
+   const {data:activeMatch,error:matchReadError}=await db.from("ww_awakening_matches").select("id,match_number").eq("room_id",r.id).eq("status","active").maybeSingle();
+   if(matchReadError)throw matchReadError;
+   if(activeMatch){
+    const endedAt=new Date().toISOString();
+    const {error:matchEndError}=await db.from("ww_awakening_matches").update({status:"ended",ended_at:endedAt}).eq("id",activeMatch.id).eq("status","active");
+    if(matchEndError)throw matchEndError;
+    const {error:matchLogError}=await db.from("ww_awakening_event_logs").insert({match_id:activeMatch.id,room_id:r.id,room_code_snapshot:code,actor_type:"system",actor_label:"系统",event_type:"match_ended",payload:{matchNumber:activeMatch.match_number,roomStatus:"ended",source:"game_victory",endedAt}});
+    if(matchLogError)throw matchLogError;
+   }
+  }
   return out({...result,version:v});
  }catch(err){console.error("acho-werewolf-day",err);return out({error:"internal_error"},500);}
 });
