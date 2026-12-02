@@ -21,7 +21,7 @@ Deno.serve(async req=>{
  if(req.method!=="POST")return out({error:"method_not_allowed"},405);
  try{
   const b=await req.json(),code=String(b.roomCode||""),token=String(b.hostToken||"");
-  if(!/^\d{6}$/.test(code)||!token)return out({error:"missing_credentials"},400);
+  if(!/^[A-Z0-9]{4,12}$/.test(code)||!token)return out({error:"missing_credentials"},400);
   const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code.toUpperCase()).is("deleted_at",null).maybeSingle();
   if(re)throw re;if(!r||(r.status!=="in_game"&&new Date(r.expires_at).getTime()<=Date.now()))return out({error:"room_not_found_or_expired"},404);
   if(r.status==="waiting"){
