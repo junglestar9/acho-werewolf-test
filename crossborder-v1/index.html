@@ -2963,7 +2963,7 @@ function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 const room=(action,extra={})=>api('room',{action,...extra});
 const host=(action,extra={})=>api('host',{roomCode:s.code,hostToken:s.host,action,...extra});
 const day=(action,extra={})=>api('day',{roomCode:s.code,role:'host',token:s.host,action,...extra});
-window.__achoAwakeningRequest=(action,extra={})=>host('awakening',{action,...extra});
+window.__achoAwakeningRequest=(action,extra={})=>api('awakening',{roomCode:s.code,hostToken:s.host,action,...extra});
 $('autoModeBtn').onclick=async()=>{
  const btn=$('autoModeBtn');if(btn.disabled||s.mode!=='host')return;
  btn.disabled=true;const label=btn.textContent;btn.textContent='正在切换…';
