@@ -252,6 +252,58 @@ Deno.serve(async (req: Request) => {
       return out({ ok: true, template: data });
     }
 
+    if (action === "delete_template") {
+      const id = String(body.templateId || "");
+      await getTemplate(id);
+      const { data, error } = await db.from("ww_awakening_templates").update({
+        is_active: false, updated_at: new Date().toISOString(),
+      }).eq("id", id).eq("room_id", roomId).select("*").single();
+      if (error) throw error;
+      await logEvent("template_deleted", { templateId: id, softDelete: true });
+      return out({ ok: true, template: data, deleted: true });
+    }
+
+    if (action === "apply_template") {
+      const template = await getTemplate(String(body.templateId || ""));
+      if (template.is_active !== true) return out({ error: "template_inactive" }, 409);
+      const matchId = String(body.matchId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(matchId)) return out({ error: "invalid_match_id" }, 400);
+      const { data: match, error: matchError } = await db.from("ww_awakening_matches").select("id,status")
+        .eq("id", matchId).eq("room_id", roomId).maybeSingle();
+      if (matchError) throw matchError;
+      if (!match || match.status !== "active") return out({ error: "active_match_not_found" }, 404);
+
+      const items = await getTemplateItems(template.id);
+      const ids = items.map((item: any) => item.ability_id);
+      let abilities: any[] = [];
+      if (ids.length) {
+        const { data, error } = await db.from("ww_awakening_abilities").select("*")
+          .eq("room_id", roomId).in("id", ids);
+        if (error) throw error;
+        abilities = data || [];
+      }
+      const byId = new Map(abilities.map((ability: any) => [ability.id, ability]));
+      const snapshot = {
+        format: "acho-awakening-template-snapshot",
+        version: 1,
+        template: { id: template.id, name: template.name, description: template.description, version: template.version },
+        appliedAt: new Date().toISOString(),
+        items: items.map((item: any) => ({
+          position: item.position,
+          ability: byId.get(item.ability_id) || null,
+          config_overrides: item.config_overrides,
+        })),
+      };
+      const { error } = await db.from("ww_awakening_matches").update({
+        applied_template_id: template.id, template_snapshot: snapshot,
+      }).eq("id", matchId).eq("room_id", roomId).eq("status", "active");
+      if (error) throw error;
+      await logEvent("template_applied_to_match", {
+        templateId: template.id, matchId, itemCount: items.length, grantsCreated: 0,
+      });
+      return out({ ok: true, applied: true, grantsCreated: 0, matchId, snapshot });
+    }
+
     if (action === "export_template") {
       const template = await getTemplate(String(body.templateId || ""));
       const items = await getTemplateItems(template.id);
