@@ -28,7 +28,7 @@ const STACKING = ["host_decides", "stack", "replace", "strongest", "reject"];
 const VISIBILITY = ["private", "public_event"];
 const own = (v: unknown) => v !== null && typeof v === "object" && !Array.isArray(v);
 const cleanText = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
-const fail = (message: string, status = 400) => ({ error: message, status });
+const fail = (message: string, status = 400) => Object.assign(new Error(message), { status });
 
 function normalizeAbility(input: any) {
   if (!own(input)) throw fail("invalid_ability");
