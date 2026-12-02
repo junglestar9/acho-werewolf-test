@@ -3,7 +3,7 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const roleNames = {villager:"平民",wolf:"狼人",witch:"掌药者",hunter:"猎人",seer:"预言家"};
   const categoryNames = {information:"信息",attack:"攻击",defense:"防御",support:"辅助",control:"控制",special:"特殊"};
-  let abilities = [], templates = [], editingAbilityId = null, editingAbilityActive = true, editingTemplateId = null;
+  let abilities = [], templates = [], matchPlayers = [], grants = [], currentMatch = null, editingAbilityId = null, editingAbilityActive = true, editingTemplateId = null;
 
   async function request(action, extra) {
     if (typeof window.__achoAwakeningRequest !== "function") throw new Error("主持端接口尚未就绪，请重新进入主持控制台");
@@ -70,17 +70,54 @@
       '<article class="phase-controls" style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+esc(t.name)+'</strong><span class="muted">'+(t.is_active ? "启用中" : "已停用")+' · '+((t.items || []).length)+' 项能力</span></div><p class="muted">'+esc(t.description || "暂无说明")+'</p><div class="grid"><button type="button" class="alt" data-aw-template-preview="'+esc(t.id)+'">预览</button><button type="button" class="alt" data-aw-template-edit="'+esc(t.id)+'">编辑</button><button type="button" class="alt" data-aw-template-copy="'+esc(t.id)+'">复制</button><button type="button" class="alt" data-aw-template-export="'+esc(t.id)+'">导出</button>'+(t.is_active?'<button type="button" class="alt" data-aw-template-delete="'+esc(t.id)+'">删除</button>':'<button type="button" class="alt" data-aw-template-activate="'+esc(t.id)+'">恢复</button>')+'</div></article>'
     ).join("") : '<p class="muted">还没有方案模板。选择能力后可以保存成一套方案。</p>';
   }
+  function renderGrantPanel() {
+    const playerSelect = $("awGrantPlayer"), abilitySelect = $("awGrantAbility"), button = $("awGrantButton");
+    if (!playerSelect || !abilitySelect || !button) return;
+    playerSelect.innerHTML = matchPlayers.length ? matchPlayers.map(p =>
+      '<option value="'+esc(p.id)+'">'+esc(p.seat)+'号 '+esc(p.display_name)+' · '+esc(roleNames[p.role] || p.role || "身份未分配")+(p.is_alive === false ? " · 已出局" : "")+'</option>'
+    ).join("") : '<option value="">暂无玩家</option>';
+    const activeAbilities = abilities.filter(a => a.is_active === true);
+    abilitySelect.innerHTML = activeAbilities.length ? activeAbilities.map(a =>
+      '<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(categoryNames[a.category] || a.category)+'</option>'
+    ).join("") : '<option value="">暂无启用能力</option>';
+    const canGrant = !!currentMatch?.id && activeAbilities.length > 0 && matchPlayers.length > 0;
+    button.disabled = !canGrant;
+    const info = $("awMatchInfo");
+    if (info) info.textContent = currentMatch
+      ? "当前第 "+currentMatch.match_number+" 局 · 进行中 · "+matchPlayers.length+" 名玩家"
+      : "当前没有进行中的对局。请先在「本局管理」开始游戏，再发放觉醒。";
+    const selected = activeAbilities.find(a => a.id === abilitySelect.value) || activeAbilities[0];
+    if (selected) {
+      $("awGrantVisibility").value = selected.default_visibility || "private";
+      $("awGrantUses").value = "";
+      $("awGrantStacking").value = selected.stacking_policy && selected.stacking_policy !== "host_decides" ? selected.stacking_policy : "independent";
+    }
+    const list = $("awGrantList");
+    if (!list) return;
+    const stateName = {active:"生效中",depleted:"次数用尽",revoked:"已撤销",expired:"已过期",pending:"待生效"};
+    list.innerHTML = grants.length ? grants.map(g => {
+      const snap = g.ability_snapshot || {};
+      const uses = g.remaining_uses === null ? "不限" : String(g.remaining_uses)+"/"+String(g.granted_uses);
+      const when = g.granted_at ? new Date(g.granted_at).toLocaleString() : "";
+      return '<article class="phase-controls" style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+esc(g.player_seat_snapshot)+'号 '+esc(g.player_name_snapshot)+' · '+esc(snap.name || "觉醒能力")+'</strong><span class="muted">'+esc(stateName[g.status] || g.status)+'</span></div><p class="muted">次数：'+esc(uses)+' · '+(g.visibility === "public_event" ? "公开" : "私人")+' · '+esc(g.stacking_decision || "独立")+' · '+esc(when)+'</p>'+(g.status === "active" ? '<button type="button" class="alt" data-aw-revoke="'+esc(g.id)+'">撤销此觉醒</button>' : '')+'</article>';
+    }).join("") : '<p class="muted">本局尚未发放觉醒能力。</p>';
+  }
   async function refreshAll() {
-    status("正在读取觉醒能力与方案…");
+    status("正在读取觉醒能力、方案与本局记录…");
     try {
       const [a,t] = await Promise.all([request("list_abilities",{includeInactive:true}),request("list_templates")]);
       abilities = a.abilities || [];
       templates = t.templates || [];
+      await request("sync_match");
+      const g = await request("list_grants");
+      currentMatch = g.match || null;
+      matchPlayers = g.players || [];
+      grants = g.grants || [];
       renderAbilities();
       renderTemplates();
       renderTemplateAbilityChoices(new Set());
-      status("已同步："+abilities.length+" 项能力，"+templates.length+" 套方案");
-      ready = true;
+      renderGrantPanel();
+      status("已同步："+abilities.length+" 项能力，"+templates.length+" 套方案 · "+(currentMatch ? "第 "+currentMatch.match_number+" 局" : "当前无进行中对局"));
     } catch (e) { status("读取失败："+e.message,true); }
   }
   async function saveAbility() {
@@ -183,12 +220,48 @@
       try { await request("set_template_active",{templateId:activate.dataset.awTemplateActivate,active:true}); await refreshAll(); status("方案已恢复"); }
       catch(e) { status("恢复方案失败："+e.message,true); }
     }
+    const revoke = event.target.closest("[data-aw-revoke]");
+    if (revoke) {
+      const grant = grants.find(x => x.id === revoke.dataset.awRevoke);
+      if (!grant || !confirm("确定撤销 "+grant.player_seat_snapshot+"号玩家的「"+(grant.ability_snapshot?.name || "觉醒能力")+"」？撤销后剩余次数归零，历史记录会保留。")) return;
+      try {
+        await request("revoke_awakening",{awakeningId:grant.id,reason:"主持人手动撤销"});
+        await refreshAll();
+        status("觉醒已撤销，历史记录已保留。");
+      } catch(e) { status("撤销失败："+e.message,true); }
+    }
     const del = event.target.closest("[data-aw-template-delete]");
     if (del) {
       if(!confirm("确定删除这套方案？系统会保留历史记录，只将方案停用。"))return;
       try { await request("delete_template",{templateId:del.dataset.awTemplateDelete}); await refreshAll(); status("方案已删除（历史保留）"); }
       catch(e) { status("删除失败："+e.message,true); }
     }
+  });
+  $("awGrantAbility")?.addEventListener("change",()=>{
+    const ability=abilities.find(a=>a.id===$("awGrantAbility").value);
+    if(!ability)return;
+    $("awGrantVisibility").value=ability.default_visibility||"private";
+    $("awGrantUses").value="";
+    $("awGrantStacking").value=ability.stacking_policy&&ability.stacking_policy!=="host_decides"?ability.stacking_policy:"independent";
+  });
+  $("awGrantButton")?.addEventListener("click",async()=>{
+    const playerId=$("awGrantPlayer").value,abilityId=$("awGrantAbility").value;
+    if(!currentMatch?.id||!playerId||!abilityId){status("请先开始游戏，并选择玩家与能力。",true);return;}
+    const rawUses=$("awGrantUses").value.trim();
+    const payload={
+      matchId:currentMatch.id,playerId,abilityId,grantRequestId:crypto.randomUUID(),
+      visibility:$("awGrantVisibility").value,
+      presentationMode:$("awGrantPresentation").value,
+      stackingDecision:$("awGrantStacking").value,
+      ...(rawUses?{uses:Number(rawUses)}:{})
+    };
+    const button=$("awGrantButton");button.disabled=true;
+    try{
+      const result=await request("grant_awakening",payload);
+      await refreshAll();
+      status("觉醒已发放给指定玩家。"+(result.replacedCount?"已替换 "+result.replacedCount+" 个旧实例。":""));
+    }catch(e){status("发放失败："+e.message,true);}
+    finally{button.disabled=false;renderGrantPanel();}
   });
   $("awNewAbility")?.addEventListener("click",resetAbilityForm);
   $("awAbilityCancel")?.addEventListener("click",()=>$("awAbilityEditor").classList.add("hidden"));
