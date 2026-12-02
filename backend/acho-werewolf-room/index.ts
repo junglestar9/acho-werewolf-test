@@ -48,7 +48,7 @@ Deno.serve(async req=>{
   }
   if(action==="join_room"){
    const code=String(b.roomCode||"").trim().toUpperCase(),name=String(b.name||"").trim(),resume=String(b.resumeToken||""),requestId=String(b.joinRequestId||"");
-   if(!/^\d{6}$/.test(code)||(!resume&&(!name||[...name].length>16)))return out({error:"invalid_input"},400);
+   if(!/^[A-Z0-9]{4,12}$/.test(code)||(!resume&&(!name||[...name].length>16)))return out({error:"invalid_input"},400);
    if(requestId&&!/^[a-f0-9]{32}$/.test(requestId))return out({error:"invalid_input"},400);
    const x=await load(code);if(!x)return out({error:"room_not_found_or_expired"},404);
    const recoveryCode=String(b.recoveryCode||"").trim().toLowerCase();
@@ -96,7 +96,7 @@ Deno.serve(async req=>{
   }
   if(action==="get_state"){
    const code=String(b.roomCode||"").trim().toUpperCase(),role=String(b.role||(b.hostToken?"host":"player")),credential=String(b.token||b.hostToken||b.playerToken||"");
-   if(!/^\d{6}$/.test(code)||!credential)return out({error:"missing_credentials"},400);
+   if(!/^[A-Z0-9]{4,12}$/.test(code)||!credential)return out({error:"missing_credentials"},400);
    const x=await load(code);if(!x)return out({error:"room_not_found_or_expired"},404);
    if(role==="host"){
     if(!eq(await hash(credential),x.room.host_token_hash))return out({error:"invalid_host_token"},403);
