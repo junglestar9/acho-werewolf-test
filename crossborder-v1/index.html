@@ -2765,6 +2765,20 @@ body:has(#screen.preset-one:not(.hidden)) main{
   transform:translateY(14px)!important;
 }
 
+/* PRESET ONE ONLY — restore full two-row visibility on desktop without changing horizontal card positions. */
+@media(min-width:701px){
+ #screen.preset-one:not(.hidden) .screen-table-stage{
+  padding-top:clamp(18px,4vh,40px)!important;
+ }
+ #screen.preset-one:not(.hidden) .screen-center-panel{
+  min-height:clamp(60px,11vh,110px)!important;
+  margin-bottom:4px!important;
+ }
+ #screen.preset-one:not(.hidden) #screenPlayers:has(>.screen-player:nth-child(11)){
+  flex-basis:clamp(170px,20vw,280px)!important;
+ }
+}
+
 /* Preset one only: status label colors, without changing badge art or card effects. */
 #screen.preset-one:not(.hidden) .screen-player.royal-player-card .screen-alive{color:#eaffd9!important;text-shadow:0 1px 3px #17401f!important}
 #screen.preset-one:not(.hidden) .screen-player.royal-player-card.is-speaking .screen-alive{color:#fff1c8!important;text-shadow:0 1px 3px #593b08!important}
