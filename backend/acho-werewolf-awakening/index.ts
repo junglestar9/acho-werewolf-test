@@ -112,6 +112,13 @@ Deno.serve(async (req: Request) => {
         actor_label: "主持人", event_type: eventType, payload,
       });
       if (error) throw error;
+      const target=(payload as any).seat??(payload as any).playerId??null;
+      const {error:actionLogError}=await db.from("ww_host_action_logs").insert({
+        room_id:roomId,host_session_id:hostAuth.sessionId,actor_slot:hostAuth.slot,
+        actor_label:"主持端 "+hostAuth.slot,action:eventType,
+        target:target===null?null:String(target),result:"success",details:payload,
+      });
+      if(actionLogError)throw actionLogError;
     };
     const getAbility = async (id: string) => {
       const { data, error } = await db.from("ww_awakening_abilities").select("*")
