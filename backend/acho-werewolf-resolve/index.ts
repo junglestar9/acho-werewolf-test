@@ -16,6 +16,17 @@ function victory(players:any[],rules:any){
  if(mode==="edge"&&gods===0)return {winner:"狼人阵营",reason:"所有神职均已出局，噬夜者屠边获胜！"};
  return null;
 }
+async function authenticateHostSession(roomId:string,credential:string,legacyHash:string){
+ const suppliedHash=await hash(credential);
+ const {data:session,error}=await db.from("ww_host_sessions").select("id,slot,last_seen_at").eq("room_id",roomId).eq("session_token_hash",suppliedHash).is("released_at",null).maybeSingle();
+ if(error)throw error;
+ if(session&&new Date(session.last_seen_at).getTime()>Date.now()-5*60*1000)return {sessionId:session.id,slot:Number(session.slot),legacy:false};
+ const {count,error:countError}=await db.from("ww_host_sessions").select("id",{count:"exact",head:true}).eq("room_id",roomId).is("released_at",null).gt("last_seen_at",new Date(Date.now()-5*60*1000).toISOString());
+ if(countError)throw countError;
+ if((count||0)>0)return null;
+ if(eq(suppliedHash,legacyHash))return {sessionId:null,slot:1,legacy:true};
+ return null;
+}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return out({error:"method_not_allowed"},405);
@@ -28,7 +39,7 @@ Deno.serve(async req=>{
    const {error:touchError}=await db.from("ww_rooms").update({expires_at:new Date(Date.now()+24*60*60*1000).toISOString(),updated_at:new Date().toISOString()}).eq("id",r.id);
    if(touchError)throw touchError;
   }
-  if(!eq(await hash(token),r.host_token_hash))return out({error:"invalid_host_token"},403);
+  const hostAuth=await authenticateHostSession(r.id,token,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
   if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_in_night_phase"},409);
   const e=structuredClone(r.engine_state||{});
   // 主持人可强制结算：保留已写入 actions 的行动，跳过尚未提交行动的当前职业及后续职业。\n  e.nightComplete=true;e.activeRole=null;
