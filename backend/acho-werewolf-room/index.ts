@@ -30,6 +30,9 @@ Deno.serve(async req=>{
    const requestedCode=String(b.roomCode||"").trim().toUpperCase();
    if(!/^[A-Z0-9]{4,12}$/.test(requestedCode))return out({error:"invalid_room_code"},400);
    const specialCardsEnabled=b.specialCardsEnabled===true;
+   const {data:existingRoom,error:existingRoomError}=await db.from("ww_rooms").select("id").eq("room_code",requestedCode).maybeSingle();
+   if(existingRoomError)throw existingRoomError;
+   if(existingRoom)return out({error:"room_code_taken"},409);
    const creationCode=String(b.creationCode||"").trim().toUpperCase();
    if(!/^[A-F0-9]{16}$/.test(creationCode))return out({error:"creation_credential_required"},403);
    const creationHash=await hash(creationCode);
