@@ -199,6 +199,13 @@ Deno.serve(async req=>{
    hs.screenControlMode="manual";hs.manualScreenScene="announcement";hs.screenAnimationNonce=Number(hs.screenAnimationNonce||0)+1;hs.screenScene="announcement";
    screenEvent("screen_scene",{scene:"announcement",title:hs.screenTitle,message:hs.screenMessage,phase,round:e.round||0,manual:true});
    hostEvent("screen_announcement_published",{title:hs.screenTitle});
+  }else if(action==="set_special_cards_for_match"){
+   if(status!=="waiting")return out({error:"game_already_started"},409);
+   if(!r.special_cards_enabled)return out({error:"special_cards_disabled_for_room"},409);
+   const enabled=!!b.enabled;
+   e.specialCardsForMatch=enabled;hs.specialCardsForMatch=enabled;
+   hostEvent("special_cards_for_match_updated",{enabled});
+   result={...result,specialCardsForMatch:enabled};
   }else if(action==="set_room_capacity"){
     if(status!=="waiting")return out({error:"game_already_started"},409);
     const max=Number(b.maxPlayers);if(!Number.isInteger(max)||max<4||max>20)return out({error:"invalid_room_capacity"},400);
