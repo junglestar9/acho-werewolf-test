@@ -60,7 +60,7 @@
     const box = $("awTemplateAbilities");
     if (!box) return;
     box.innerHTML = abilities.length ? abilities.map(a =>
-      '<label style="display:flex;gap:8px;align-items:center;padding:7px 0"><input type="checkbox" data-aw-template-ability value="'+esc(a.id)+'" '+(selected.has(a.id)?"checked":"")+' '+(a.is_active ? "" : "disabled")+'><span>'+esc(a.name)+' <small class="muted">· '+esc(categoryNames[a.category] || a.category)+(a.is_active ? "" : " · 已停用")+'</small></span></label>'
+      '<label style="display:flex;gap:8px;align-items:center;padding:7px 0"><input type="checkbox" data-aw-template-ability value="'+esc(a.id)+'" '+(selected.has(a.id)?"checked":"")+' '+(a.is_active || selected.has(a.id) ? "" : "disabled")+'><span>'+esc(a.name)+' <small class="muted">· '+esc(categoryNames[a.category] || a.category)+(a.is_active ? "" : " · 已停用")+'</small></span></label>'
     ).join("") : '<p class="muted">请先建立能力。</p>';
   }
   function renderTemplates() {
