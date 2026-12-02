@@ -15,6 +15,7 @@
   }
   function resetAbilityForm() {
     editingAbilityId = null;
+    editingAbilityActive = true;
     $("awAbilityName").value = "";
     $("awAbilityCategory").value = "information";
     $("awAbilityDescription").value = "";
@@ -31,6 +32,7 @@
   }
   function editAbility(a) {
     editingAbilityId = a.id;
+    editingAbilityActive = a.is_active !== false;
     $("awAbilityName").value = a.name || "";
     $("awAbilityCategory").value = a.category || "special";
     $("awAbilityDescription").value = a.description || "";
@@ -98,7 +100,7 @@
       allow_duplicate:$("awAbilityDuplicate").checked,
       stacking_policy:$("awAbilityStacking").value,
       default_visibility:$("awAbilityVisibility").value,
-      is_active:true
+      is_active:editingAbilityActive
     };
     if (!ability.name) { status("请填写能力名称",true); return; }
     try {
