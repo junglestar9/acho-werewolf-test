@@ -2763,7 +2763,13 @@ body:has(#screen.preset-one:not(.hidden)) main{
 /* PRESET ONE ONLY — slightly enlarge individual cards while preserving the two-row grid. */
 @media(min-width:701px){
  #screen.preset-one:not(.hidden) #screenPlayers:has(>.screen-player:nth-child(11))>.screen-player.royal-player-card{
-  transform:scale(1.10)!important;
+  width:110%!important;
+  height:110%!important;
+  min-width:0!important;
+  max-width:none!important;
+  justify-self:center!important;
+  align-self:center!important;
+  transform:none!important;
   transform-origin:center center!important;
  }
 }
