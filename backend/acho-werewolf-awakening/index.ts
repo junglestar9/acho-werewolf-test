@@ -174,6 +174,149 @@ Deno.serve(async (req: Request) => {
       return out({ ok: true, match: null, ended: false });
     }
 
+    if (action === "list_grants") {
+      const { data: match, error: matchError } = await db.from("ww_awakening_matches").select("*")
+        .eq("room_id", roomId).eq("status", "active").maybeSingle();
+      if (matchError) throw matchError;
+      const { data: players, error: playersError } = await db.from("ww_players")
+        .select("id,seat,display_name,role,is_alive").eq("room_id", roomId).order("seat");
+      if (playersError) throw playersError;
+      if (!match) return out({ ok: true, match: null, players: players || [], grants: [] });
+      const { data: grants, error: grantsError } = await db.from("ww_player_awakenings").select("*")
+        .eq("room_id", roomId).eq("match_id", match.id).order("granted_at", { ascending: false });
+      if (grantsError) throw grantsError;
+      return out({ ok: true, match, players: players || [], grants: grants || [] });
+    }
+
+    if (action === "grant_awakening") {
+      if (room.status !== "in_game") return out({ error: "game_not_in_progress" }, 409);
+      const matchId = String(body.matchId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(matchId)) return out({ error: "invalid_match_id" }, 400);
+      const { data: match, error: matchError } = await db.from("ww_awakening_matches").select("id,match_number,status")
+        .eq("id", matchId).eq("room_id", roomId).maybeSingle();
+      if (matchError) throw matchError;
+      if (!match || match.status !== "active") return out({ error: "active_match_not_found" }, 409);
+
+      const requestId = String(body.grantRequestId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(requestId)) return out({ error: "invalid_grant_request_id" }, 400);
+      const { data: prior, error: priorError } = await db.from("ww_player_awakenings").select("*")
+        .eq("grant_request_id", requestId).maybeSingle();
+      if (priorError) throw priorError;
+      if (prior) {
+        if (prior.room_id !== roomId || prior.match_id !== matchId) return out({ error: "grant_request_id_conflict" }, 409);
+        return out({ ok: true, grant: prior, duplicateRequest: true });
+      }
+
+      const ability = await getAbility(String(body.abilityId || ""));
+      if (ability.is_active !== true) return out({ error: "ability_inactive" }, 409);
+      const playerId = String(body.playerId || "");
+      const { data: player, error: playerError } = await db.from("ww_players")
+        .select("id,seat,display_name,role,is_alive").eq("id", playerId).eq("room_id", roomId).maybeSingle();
+      if (playerError) throw playerError;
+      if (!player) return out({ error: "player_not_found" }, 404);
+      if (Array.isArray(ability.allowed_roles) && ability.allowed_roles.length &&
+          !ability.allowed_roles.includes(String(player.role || ""))) {
+        return out({ error: "ability_not_allowed_for_player_role" }, 409);
+      }
+
+      const visibility = String(body.visibility || ability.default_visibility || "private");
+      if (!VISIBILITY.includes(visibility)) return out({ error: "invalid_visibility" }, 400);
+      const presentationMode = String(body.presentationMode || "hidden");
+      if (!["hidden", "animation", "player", "player_ability"].includes(presentationMode)) {
+        return out({ error: "invalid_presentation_mode" }, 400);
+      }
+      const rawUses = body.uses === undefined || body.uses === "" ? ability.uses_per_grant : body.uses;
+      const uses = rawUses === null ? null : Number(rawUses);
+      if (uses !== null && (!Number.isInteger(uses) || uses < 1 || uses > 99)) return out({ error: "invalid_grant_uses" }, 400);
+
+      const { data: existing, error: existingError } = await db.from("ww_player_awakenings").select("id,status")
+        .eq("match_id", matchId).eq("player_id", playerId).eq("ability_id", ability.id).eq("status", "active");
+      if (existingError) throw existingError;
+      const activeDuplicates = existing || [];
+      if (activeDuplicates.length && ability.allow_duplicate !== true) return out({ error: "duplicate_ability_not_allowed" }, 409);
+      const decision = String(body.stackingDecision || (ability.stacking_policy === "host_decides" ? "" : ability.stacking_policy));
+      if (!["independent", "stack", "replace", "strongest", "reject"].includes(decision)) {
+        return out({ error: "stacking_decision_required" }, 400);
+      }
+      if (activeDuplicates.length && decision === "reject") return out({ error: "duplicate_ability_rejected_by_stacking_rule" }, 409);
+
+      const now = new Date().toISOString();
+      if (activeDuplicates.length && decision === "replace") {
+        const oldIds = activeDuplicates.map((row: any) => row.id);
+        const { error: replaceError } = await db.from("ww_player_awakenings").update({
+          status: "revoked", remaining_uses: 0, revoked_at: now, revoked_by: "host",
+          revoke_reason: "被新的觉醒能力替换",
+        }).in("id", oldIds).eq("room_id", roomId).eq("status", "active");
+        if (replaceError) throw replaceError;
+        for (const old of activeDuplicates) {
+          const { error: replaceLogError } = await db.from("ww_awakening_event_logs").insert({
+            match_id: matchId, awakening_id: old.id, room_id: roomId, room_code_snapshot: roomCode,
+            actor_type: "host", actor_label: "主持人", event_type: "awakening_replaced",
+            payload: { replacedByRequestId: requestId, reason: "new_grant_replace" },
+          });
+          if (replaceLogError) throw replaceLogError;
+        }
+      }
+
+      const abilitySnapshot = {
+        id: ability.id, name: ability.name, category: ability.category, description: ability.description,
+        allowed_roles: ability.allowed_roles, uses_per_grant: ability.uses_per_grant,
+        execution_mode: ability.execution_mode, effect_type: ability.effect_type,
+        effect_config: ability.effect_config, stacking_policy: ability.stacking_policy,
+        default_visibility: ability.default_visibility,
+      };
+      const { data: grant, error: grantError } = await db.from("ww_player_awakenings").insert({
+        match_id: matchId, room_id: roomId, room_code_snapshot: roomCode,
+        player_id: player.id, player_name_snapshot: player.display_name,
+        player_seat_snapshot: player.seat, ability_id: ability.id, ability_snapshot: abilitySnapshot,
+        grant_request_id: requestId, granted_by: "host", granted_uses: uses, remaining_uses: uses,
+        status: "active", visibility, presentation_mode: presentationMode,
+        stacking_decision: decision, effect_state: {},
+      }).select("*").single();
+      if (grantError) {
+        const { data: raced, error: racedError } = await db.from("ww_player_awakenings").select("*")
+          .eq("grant_request_id", requestId).maybeSingle();
+        if (!racedError && raced && raced.room_id === roomId && raced.match_id === matchId) {
+          return out({ ok: true, grant: raced, duplicateRequest: true });
+        }
+        throw grantError;
+      }
+      const { error: logError } = await db.from("ww_awakening_event_logs").insert({
+        match_id: matchId, awakening_id: grant.id, room_id: roomId, room_code_snapshot: roomCode,
+        actor_type: "host", actor_label: "主持人", event_type: "awakening_granted",
+        payload: { playerId, seat: player.seat, playerName: player.display_name, abilityId: ability.id,
+          abilityName: ability.name, uses, visibility, presentationMode, stackingDecision: decision,
+          replacedCount: decision === "replace" ? activeDuplicates.length : 0 },
+      });
+      if (logError) throw logError;
+      return out({ ok: true, grant, replacedCount: decision === "replace" ? activeDuplicates.length : 0 });
+    }
+
+    if (action === "revoke_awakening") {
+      const awakeningId = String(body.awakeningId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(awakeningId)) return out({ error: "invalid_awakening_id" }, 400);
+      const { data: grant, error: grantReadError } = await db.from("ww_player_awakenings").select("*")
+        .eq("id", awakeningId).eq("room_id", roomId).maybeSingle();
+      if (grantReadError) throw grantReadError;
+      if (!grant) return out({ error: "awakening_not_found" }, 404);
+      if (grant.status !== "active") return out({ error: "awakening_not_active" }, 409);
+      const reason = cleanText(body.reason || "主持人撤销", 300);
+      const revokedAt = new Date().toISOString();
+      const { data: revoked, error: revokeError } = await db.from("ww_player_awakenings").update({
+        status: "revoked", remaining_uses: 0, revoked_at: revokedAt, revoked_by: "host", revoke_reason: reason,
+      }).eq("id", awakeningId).eq("room_id", roomId).eq("status", "active").select("*").maybeSingle();
+      if (revokeError) throw revokeError;
+      if (!revoked) return out({ error: "awakening_not_active" }, 409);
+      const { error: logError } = await db.from("ww_awakening_event_logs").insert({
+        match_id: grant.match_id, awakening_id: grant.id, room_id: roomId, room_code_snapshot: roomCode,
+        actor_type: "host", actor_label: "主持人", event_type: "awakening_revoked",
+        payload: { playerId: grant.player_id, seat: grant.player_seat_snapshot,
+          playerName: grant.player_name_snapshot, abilityName: grant.ability_snapshot?.name || "觉醒能力", reason },
+      });
+      if (logError) throw logError;
+      return out({ ok: true, grant: revoked });
+    }
+
     if (action === "list_abilities") {
       let query = db.from("ww_awakening_abilities").select("*").eq("room_id", roomId).order("created_at", { ascending: false });
       if (body.includeInactive !== true) query = query.eq("is_active", true);
