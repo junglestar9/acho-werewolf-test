@@ -101,6 +101,7 @@ Deno.serve(async req=>{
    publicState.dayFlow=e.dayFlow||null;hs.dayFlow=e.dayFlow||null;hs.room=publicState;hs.players=hostPlayers;
    const {data:v,error:replaceError}=await db.rpc("ww_replace_player",{p_room_id:r.id,p_expected_version:r.version,p_player_id:target.id,p_display_name:newName,p_token_hash:await hash(invalidatedToken),p_private_state:privateState,p_engine_state:e,p_public_state:publicState,p_host_state:hs});
    if(replaceError){if(replaceError.code==="40001")return out({error:"state_conflict_retry"},409);throw replaceError;}
+   await logHostAction();
    return out({ok:true,replaced:true,seat,name:newName,recoveryCode,expiresAt,expiresInSeconds:600,version:v,phase});
   }else if(action==="issue_recovery_code"){
    const seat=Number(b.seat),p=players.find((x:any)=>x.seat===seat);
@@ -109,6 +110,7 @@ Deno.serve(async req=>{
    const privateState={...(p.private_state||{}),recoveryHash,recoveryExpiresAt:expiresAt};
    const {error:updateError}=await db.from("ww_players").update({private_state:privateState,updated_at:new Date().toISOString()}).eq("id",p.id).eq("room_id",r.id);
    if(updateError)throw updateError;
+   await logHostAction();
    return out({ok:true,seat,name:p.display_name,recoveryCode,expiresAt,expiresInSeconds:600});
   }else if(action==="start_day_flow"){
    if(phase!=="day")return out({error:"not_day_phase"},409);
@@ -353,6 +355,7 @@ Deno.serve(async req=>{
   hs.room=publicState;hs.players=hostPlayers;hs.roleConfig=e.roleConfig;hs.manualRoleMode=!!e.manualRoleMode;hs.manualAssignments=e.manualAssignments||{};hs.rules=e.rules;hs.activeRole=e.activeRole||null;hs.nightStep=e.nightStep??-1;hs.nightQueue=e.nightQueue||[];hs.nightComplete=!!e.nightComplete;hs.lockedSeats=e.lockedSeats;
   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+  await logHostAction();
   let chatCleared=false,chatDeletedCount=0;
   if(action==="end_game"||action==="start_game"){
    const {data:deletedChats,error:chatClearError}=await db.from("ww_wolf_chat").delete().eq("room_id",r.id).select("id");
