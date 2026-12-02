@@ -6,6 +6,17 @@ const hash=async(s:string)=>{const d=await crypto.subtle.digest("SHA-256",new Te
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 const NAMES:Record<string,string>={villager:"平民",wolf:"噬夜者",witch:"秘药师",hunter:"夜行者",seer:"言灵师"};
 const pub=(p:any)=>({id:p.id,seat:p.seat,name:p.display_name,alive:p.is_alive!==false,online:p.is_online,avatar:p.private_state?.avatar||null});
+async function authenticateHostSession(roomId:string,credential:string,legacyHash:string){
+ const suppliedHash=await hash(credential);
+ const {data:session,error}=await db.from("ww_host_sessions").select("id,slot,last_seen_at").eq("room_id",roomId).eq("session_token_hash",suppliedHash).is("released_at",null).maybeSingle();
+ if(error)throw error;
+ if(session&&new Date(session.last_seen_at).getTime()>Date.now()-5*60*1000)return {sessionId:session.id,slot:Number(session.slot),legacy:false};
+ const {count,error:countError}=await db.from("ww_host_sessions").select("id",{count:"exact",head:true}).eq("room_id",roomId).is("released_at",null).gt("last_seen_at",new Date(Date.now()-5*60*1000).toISOString());
+ if(countError)throw countError;
+ if((count||0)>0)return null;
+ if(eq(suppliedHash,legacyHash))return {sessionId:null,slot:1,legacy:true};
+ return null;
+}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return out({error:"method_not_allowed"},405);
@@ -40,7 +51,7 @@ Deno.serve(async req=>{
   }
   if(mode==="host"){
    const token=String(b.hostToken||"");if(!token)return out({error:"missing_credentials"},400);
-   const suppliedHash=await hash(token);if(!eq(suppliedHash,r.host_token_hash))return out({error:"invalid_host_token",diagnostic:{tokenLength:token.length,tokenHex:/^[0-9a-f]+$/i.test(token),suppliedHashLength:suppliedHash.length,storedHashLength:String(r.host_token_hash||"").length,storedHashValid:/^[0-9a-f]{64}$/i.test(String(r.host_token_hash||"")),suppliedHashPrefix:suppliedHash.slice(0,12),storedHashPrefix:String(r.host_token_hash||"").slice(0,12),fullHashMatch:suppliedHash===String(r.host_token_hash||""),roomCreatedAt:r.created_at}},403);
+   const hostAuth=await authenticateHostSession(r.id,token,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
    const {data:hostPlayers,error:hpe}=await db.from("ww_players").select("id,seat,display_name,is_alive,is_online,role,private_state,updated_at").eq("room_id",r.id).order("seat");if(hpe)throw hpe;
    const onlineCutoff=new Date(Date.now()-20000).toISOString();
    const stale=(hostPlayers||[]).filter((p:any)=>p.is_online===true&&p.updated_at&&p.updated_at<onlineCutoff);
