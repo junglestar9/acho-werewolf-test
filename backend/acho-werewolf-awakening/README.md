@@ -104,3 +104,14 @@ The host client calls `sync_match` immediately after successful `start_game` and
 - This synchronization does not modify `ww_rooms`, `ww_players`, engine state, phases, roles, or game events.
 
 The match is created only after the host game-start request succeeds. A repeated sync is safe and can reconcile after a transient client/network failure.
+
+
+## Host grants and revocations
+
+- `list_grants` returns the active match, room players, and that match's grant history.
+- `grant_awakening` validates the active match, room-owned player and ability, allowed role, visibility, uses, stacking decision, and a UUID request key.
+- `revoke_awakening` stops an active grant, sets remaining uses to zero, and retains the record and reason.
+- Grant/revoke writes use the database RPCs `ww_awaken_grant_atomic` and `ww_awaken_revoke_atomic`; each state change and its event log are committed in one transaction.
+- A repeated grant request UUID returns the original grant rather than creating a second instance.
+- Choosing replacement revokes prior active instances of the same ability for that player and logs each replacement. Other stacking decisions are stored as explicit per-grant decisions for the later effect engine.
+- These actions record and manage grants; they do not yet execute ability effects or decrement uses. Effect execution and transactional use consumption remain a later integration stage.
