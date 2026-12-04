@@ -54,7 +54,7 @@ export function planRebellion({
     status: "planned",
     cardName: "反水",
     engineState: next,
-    playerRoleUpdates: [],
+    playerRoleUpdates: [{\n      player_id: String(player.id),\n      private_state: { ...(player.privateState || {}), faction: newFaction },\n    }],
     event: {
       audience: "host",
       event_type: "effect_card_rebellion",
