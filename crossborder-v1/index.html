@@ -3790,11 +3790,13 @@ async function refreshEffectCardsHost(force=false){
   const pending=submissions.filter(x=>["awaiting_confirmation","processing"].includes(x.status));
   $("effectHostSubmissions").innerHTML=pending.length?pending.map(x=>{
    const card=names.find(c=>c.id===x.card_id),owner=players.find(p=>p.id===x.player_id);
+   const canExecute=["换帅","点石成渣","反水","移花接木"].includes(card?.card_name);
+   const executeButton=canExecute
+    ?'<button type="button" data-effect-execute="'+x.id+'">'+(x.status==="processing"?"重试结算":"执行")+esc(card.card_name)+'</button>'
+    :'<button type="button" disabled title="该卡牌的服务端执行器尚未接通">执行器尚未接通</button>';
    const buttons=x.status==="awaiting_confirmation"
-    ?(["换帅","点石成渣","反水","移花接木"].includes(card?.card_name)
-      ?'<button type="button" data-effect-execute="'+x.id+'">执行'+esc(card.card_name)+'</button>'
-      :'<button type="button" disabled title="该卡牌的服务端执行器尚未接通">执行器尚未接通</button>')+'<button type="button" class="alt" data-effect-reject="'+x.id+'">拒绝</button>'
-    :'<button type="button" class="alt" data-effect-cancel="'+x.id+'">主持人取消处理中</button>';
+    ?executeButton+'<button type="button" class="alt" data-effect-reject="'+x.id+'">拒绝</button>'
+    :executeButton+'<button type="button" class="alt" data-effect-cancel="'+x.id+'">主持人取消处理中</button>';
    return '<div class="summary-line" style="margin:6px 0;padding:10px"><strong>'+esc(card?.card_name||"效果卡")+'</strong> · '+esc(owner?(owner.seat+"号 "+owner.name):"玩家")+' · 第'+x.round_number+'轮<br><span class="muted">状态：'+(x.status==="processing"?"处理中":"等待确认")+'</span><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">'+buttons+'</div></div>';
   }).join(""):'<p class="muted">没有待处理提交</p>';
  }catch(e){status.textContent=e.message==="effect_cards_not_enabled_for_active_match"?"本局效果卡尚未启用或尚未建立本局记录":"读取失败："+e.message;}
@@ -3877,7 +3879,10 @@ $("effectHostSubmissions")?.addEventListener("click",async ev=>{
    say(action==="execute_opening_card"?"开局效果卡已原子结算":action==="confirm_card"?"服务端执行器尚未接通，暂不能确认执行":action==="reject_card"?"已拒绝，卡牌保留":"已取消处理中提交，卡牌已恢复可用");
   }
   await refreshEffectCardsHost(true);
- }catch(e){say("操作失败："+e.message);}
+ }catch(e){
+  if(e.message==="profession_steal_whitelist_not_configured")say("请先在上方明确设置可偷取职业并保存，然后点击「重试结算」。");
+  else say("操作失败："+e.message);
+ }
 });
 </script>
 
