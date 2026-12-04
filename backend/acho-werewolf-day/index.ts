@@ -5,7 +5,7 @@ const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{.
 const hash=async(s:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 const alive=(p:any)=>p?.alive!==false;
-const roleName:Record<string,string>={villager:"平民",wolf:"狼人",witch:"女巫",hunter:"猎人",seer:"预言家"};
+const roleName:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"};
 function victory(players:any[],rules:any){
  const live=players.filter(alive),wolves=live.filter(p=>p.role==="wolf").length,good=live.length-wolves;
  const villagers=live.filter(p=>p.role==="villager").length,gods=live.filter(p=>["seer","witch","hunter"].includes(p.role)).length;
