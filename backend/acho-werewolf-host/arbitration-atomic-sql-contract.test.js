@@ -71,7 +71,7 @@ test("arbitration history includes cancelled records for the host UI", () => {
 test("execution failures persist outside the apply subtransaction", () => {
   assert.match(recovery, /exception when others then[\s\S]*get stacked diagnostics/i);
   assert.match(recovery, /set status='failed'[\s\S]*execution_error=jsonb_build_object/i);
-  assert.match(recovery, /'execution_failed'/);
+  assert.match(recovery, /'apply_failed'/);
 });
 
 test("only room-version conflicts can be retried, and only for no-state-change", () => {
