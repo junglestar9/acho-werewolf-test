@@ -38,6 +38,8 @@ test("point stone converts a living deity to villager and disables awakening", (
   assert.equal(result.engineState.players[0].role, "villager");
   assert.equal(result.engineState.players[0].faction, "good");
   assert.equal(result.engineState.players[0].privateState.faction, "good");
+  assert.equal(result.engineState.professionSkillState.a.nativeSkillDisabled, true);
+  assert.equal(result.engineState.professionSkillState.a.nativeSkillDisabledReason, "point_stone");
   assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.disabled, true);
   assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.status, "disabled");
   assert.equal(result.playerRoleUpdates[0].role, "villager");
@@ -70,11 +72,16 @@ test("point stone disables native profession and awakening but preserves a separ
   state.fixedAwakeningRuntime.copiedProfessionSkills = {
     a: { skill: { skillId: "seer_check" }, status: "active", remainingUses: 1 },
   };
+  state.professionSkillState = { a: { remainingUses: 2, cooldownUntil: 4 } };
   const result = planPointStoneToVillager({ engineState: state, targetPlayerId: "a" });
   assert.equal(result.status, "planned");
   assert.equal(result.engineState.players[0].role, "villager");
   assert.equal(result.engineState.players[0].faction, "good");
   assert.equal(result.engineState.players[0].privateState.faction, "good");
+  assert.equal(result.engineState.professionSkillState.a.nativeSkillDisabled, true);
+  assert.equal(result.engineState.professionSkillState.a.nativeSkillDisabledReason, "point_stone");
+  assert.equal(result.engineState.professionSkillState.a.remainingUses, 2);
+  assert.equal(result.engineState.professionSkillState.a.cooldownUntil, 4);
   assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.disabled, true);
   assert.deepEqual(result.engineState.fixedAwakeningRuntime.copiedProfessionSkills.a, {
     skill: { skillId: "seer_check" }, status: "active", remainingUses: 1,
