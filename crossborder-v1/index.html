@@ -3292,6 +3292,7 @@ async function showOpeningConfirmation(){
  try{
   const lock=await host("open_start_confirmation");
   $("startConfirmationModal").classList.remove("hidden");
+  if(!window.__openingModalHistory){history.pushState({...history.state,achoOpeningConfirmation:true},"",location.href);window.__openingModalHistory=true;}
   await refreshOpeningConfirmationData();
   const serverSnapshot=lock.openingConfirmation?.rosterSnapshot;
   const stale=!!serverSnapshot&&serverSnapshot!==openingRosterFingerprint;
@@ -3306,6 +3307,7 @@ async function closeOpeningConfirmation(cancel=true){
  if(openingRosterPoll){clearInterval(openingRosterPoll);openingRosterPoll=null;}
  if(cancel){try{await host("cancel_start_confirmation");}catch(error){say("解除开局临时锁定失败："+error.message);return false;}}
  $("startConfirmationModal").classList.add("hidden");
+ const goBack=window.__openingModalHistory===true;window.__openingModalHistory=false;if(goBack)history.back();
  return true;
 }
 $("startConfirmationConfirm").onclick=()=>{
@@ -3339,6 +3341,7 @@ $("startConfirmationAcknowledge").onclick=async()=>{
 };
 $("startConfirmationModal").addEventListener("click",event=>{if(event.target===$("startConfirmationModal"))closeOpeningConfirmation(true);});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("startConfirmationModal").classList.contains("hidden"))closeOpeningConfirmation(true);});
+window.addEventListener("popstate",()=>{if(!$("startConfirmationModal").classList.contains("hidden")){window.__openingModalHistory=false;closeOpeningConfirmation(true);}});
 $('start').onclick=async()=>{const btn=$('start');if(btn.disabled)return;btn.disabled=true;try{if(!window.__achoOpeningConfirmed){await showOpeningConfirmation();return;}window.__achoOpeningConfirmed=false;say('正在读取最新房间人数与身份配置…');const state=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host}),pub=state.publicState||{},hs=state.hostState||{},engine=state.engineState||{},players=hs.players||[];const count=players.length;if(pub.status==='in_game'){if(engine.paused){await host('resume_game');await refresh();say('游戏已继续，倒计时从暂停时剩余时间继续')}else{await host('pause_game');await refresh();say('游戏已暂停，倒计时已冻结')}return}if(pub.status!=='waiting')throw Error('房间当前不是等待状态，请先结束上一局');if(count<4)throw Error('至少需要 4 名玩家才能开始，目前只有 '+count+' 人');if(count>(pub.maxPlayers||20))throw Error('当前玩家人数超过房间上限');if(!engine.manualRoleMode){let roles=Object.fromEntries(['wolf','seer','witch','hunter','villager'].map(k=>[k,Math.max(0,Number($(k).value)||0)]));let sum=Object.values(roles).reduce((x,y)=>x+y,0);if(sum!==count){const wolf=Math.max(1,Math.floor(count/4)),seer=1,witch=1,hunter=count>=9?1:0;roles={wolf,seer,witch,hunter,villager:count-wolf-seer-witch-hunter};for(const k of Object.keys(roles))$(k).value=roles[k];say('已按最新 '+count+' 名玩家自动校正身份人数，正在保存…')}if(roles.wolf<1)throw Error('至少需要配置 1 名夜枭');await host('set_roles',{roles});}else{const assignments=engine.manualAssignments||{};if(players.some(p=>!['villager','wolf','witch','hunter','seer'].includes(assignments[String(p.seat)])))throw Error('手动身份尚未完整保存，请先完成所有玩家的身份分配');}say('身份配置已确认，正在开始游戏…');await host('set_flow_modes',{nightMode:'auto',dayMode:'auto'});await host('start_game');manualRoleDraft={};await refresh();say('游戏开始！第一夜即将开始')}catch(e){if(e.message==='opening_roster_changed'){window.__achoOpeningConfirmed=false;await showOpeningConfirmation();}else{try{await host('cancel_start_confirmation')}catch(unlockError){console.warn('opening confirmation unlock failed',unlockError)}const map={invalid_player_count:'玩家人数需为 4 至房间上限',role_count_must_match_players:'身份人数与最新玩家人数不一致',at_least_one_wolf_required:'至少需要 1 名夜枭',edge_mode_requires_villager_and_god_role:'当前胜利规则需要配置平民及至少一种神职',game_already_started:'本局已经开始',opening_confirmation_required:'请重新打开开局确认窗口'};say(map[e.message]||('操作失败：'+e.message))}}finally{btn.disabled=false}};
 
 
