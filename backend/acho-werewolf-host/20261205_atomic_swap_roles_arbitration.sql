@@ -50,7 +50,7 @@ begin
     return jsonb_build_object(
       'ok', true,
       'status', 'applied',
-      'execution', case when v_resolution->'candidate'->>'id' = 'swap_roles' then 'applied' else 'applied_no_state_change' end,
+      'execution', case when a.resolution_payload->'candidate'->>'id' = 'swap_roles' then 'applied' else 'applied_no_state_change' end,
       'existing', true,
       'resolution_payload', a.resolution_payload
     );
@@ -119,8 +119,18 @@ begin
       if coalesce(p_status,'') <> 'waiting' then
         raise exception 'SWAP_ROLES_WINDOW_CLOSED';
       end if;
-    end if
-    -- This is deliberately the only executable result in this wrapper.
+      if exists (
+        select 1
+          from jsonb_array_elements(coalesce(p_player_updates,'[]'::jsonb)) upd(value)
+          join jsonb_array_elements(coalesce(p_engine_state->'players','[]'::jsonb)) ep(value)
+            on ep.value->>'id' = upd.value->>'player_id'
+         where ep.value->>'role' is distinct from upd.value->>'role'
+            or ep.value->'privateState'->>'faction' is distinct from upd.value->'private_state'->>'faction'
+      ) then
+        raise exception 'SWAP_ROLES_ENGINE_STATE_MISMATCH';
+      end if;
+    end if;
+    -- Both the reserved no-op and the validated role swap use this atomic path.
     -- Any failure rolls back both confirmation and application together.
     v_applied := public.ww_apply_host_arbitration_atomic(
       p_arbitration_id,
@@ -138,7 +148,7 @@ begin
     return jsonb_build_object(
       'ok', true,
       'status', v_applied->>'status',
-      'execution', 'applied_no_state_change',
+      'execution', case when v_resolution->'candidate'->>'id' = 'swap_roles' then 'applied' else 'applied_no_state_change' end,
       'existing', coalesce((v_confirmed->>'existing')::boolean, false)
                   or coalesce((v_applied->>'existing')::boolean, false),
       'resolution_payload', v_resolution,
