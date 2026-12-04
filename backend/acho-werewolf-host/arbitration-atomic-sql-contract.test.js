@@ -6,23 +6,26 @@ import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sql = readFileSync(join(here, "20261205_atomic_host_arbitration_confirmation.sql"), "utf8");
+const recovery = readFileSync(join(here, "20261205_arbitration_failure_recovery.sql"), "utf8");
+const lifecycle = readFileSync(join(here, "20261205_arbitration_event_key_lifecycle.sql"), "utf8");
 const host = readFileSync(join(here, "index.ts"), "utf8");
+const html = readFileSync(join(here, "../../crossborder-v1/index.html"), "utf8");
 
 test("atomic arbitration SQL holds the room lock across confirmation and application", () => {
-  assert.match(sql, /from public\.ww_rooms[[\s\S][\s\S]]*for update/i);
-  assert.match(sql, /ww_confirm_host_arbitration\([[\s\S][\s\S]]*\)/i);
-  assert.match(sql, /ww_apply_host_arbitration_atomic\([[\s\S][\s\S]]*\)/i);
+  assert.match(sql, /from public\.ww_rooms[\s\S]*for update/i);
+  assert.match(sql, /ww_confirm_host_arbitration\([\s\S]*\)/i);
+  assert.match(sql, /ww_apply_host_arbitration_atomic\([\s\S]*\)/i);
   assert.ok(sql.indexOf("ww_confirm_host_arbitration(") < sql.indexOf("ww_apply_host_arbitration_atomic("));
 });
 
 test("only the reserved no-state-change candidate is auto-applied", () => {
-  assert.match(sql, /v_resolution->>'kind'[\s\S]*=[\s\S]*'candidate'/i);
-  assert.match(sql, /v_resolution->'candidate'->>'id'[\s\S]*=[\s\S]*'no_state_change'/i);
-  assert.match(sql, /execution',[\s\S]*'confirmed_not_yet_applied'/i);
+  assert.match(sql, /v_resolution->>'kind'\s*=\s*'candidate'/i);
+  assert.match(sql, /v_resolution->'candidate'->>'id'\s*=\s*'no_state_change'/i);
+  assert.match(sql, /execution',\s*'confirmed_not_yet_applied'/i);
 });
 
 test("already-applied arbitration returns an idempotent acknowledgement", () => {
-  assert.match(sql, /if a\.status = 'applied' then[[\s\S][\s\S]]*'existing', true/i);
+  assert.match(sql, /if a\.status = 'applied' then[\s\S]*'existing', true/i);
 });
 
 test("host endpoint uses the atomic wrapper instead of separate confirm/apply RPCs", () => {
@@ -47,14 +50,12 @@ test("no-state-change confirmation commits server-hydrated player and host state
 });
 
 test("an event key cannot be reopened after confirmation or execution", () => {
-  const lifecycle = readFileSync(join(here, "20261205_arbitration_event_key_lifecycle.sql"), "utf8");
   assert.match(lifecycle, /status in \('pending','confirmed','applied','failed'\)/i);
-  assert.match(lifecycle, /status in \('pending','confirmed','applied','failed'\)[[\s\S][\s\S]]*return query select v_id,v_event_number,true/i);
+  assert.match(lifecycle, /status in \('pending','confirmed','applied','failed'\)[\s\S]*return query select v_id,v_event_number,true/i);
   assert.match(lifecycle, /cancelled entries may be intentionally reopened/i);
 });
 
 test("arbitration history exposes cancellation and execution failure distinctly", () => {
-  const html = readFileSync(join(here, "../../crossborder-v1/index.html"), "utf8");
   assert.match(host, /applied_at,cancelled_at,resolved_by,execution_error/);
   assert.match(html, /裁定窗口已取消/);
   assert.match(html, /执行失败：/);
@@ -64,19 +65,16 @@ test("arbitration history includes cancelled records for the host UI", () => {
   const start = host.indexOf('if(action==="list_arbitrations"){');
   const end = host.indexOf('if(action==="open_arbitration"){', start);
   assert.ok(start >= 0 && end > start);
-  const block = host.slice(start, end);
-  assert.match(block, /\.in\("status",\["pending","confirmed","applied","failed","cancelled"\]\)/);
+  assert.match(host.slice(start, end), /\.in\("status",\["pending","confirmed","applied","failed","cancelled"\]\)/);
 });
 
 test("execution failures persist outside the apply subtransaction", () => {
-  const recovery = readFileSync(join(here, "20261205_arbitration_failure_recovery.sql"), "utf8");
   assert.match(recovery, /exception when others then[\s\S]*get stacked diagnostics/i);
   assert.match(recovery, /set status='failed'[\s\S]*execution_error=jsonb_build_object/i);
   assert.match(recovery, /'execution_failed'/);
 });
 
 test("only room-version conflicts can be retried, and only for no-state-change", () => {
-  const recovery = readFileSync(join(here, "20261205_arbitration_failure_recovery.sql"), "utf8");
   assert.match(recovery, /v_retryable:=v_error_state='40001'/);
   assert.match(recovery, /a\.resolution_payload->'candidate'->>'id' is distinct from 'no_state_change'/);
   assert.match(recovery, /ARBITRATION_FAILURE_NOT_RETRYABLE/);
@@ -94,7 +92,6 @@ test("host API exposes parsed retryability and durable execution error details",
 });
 
 test("host UI offers retry only for retryable failed arbitrations", () => {
-  const html = readFileSync(join(here, "../../crossborder-v1/index.html"), "utf8");
   assert.match(html, /x\.status==='failed'&&x\.execution_retryable/);
   assert.match(html, /上次失败原因为房间版本冲突/);
   assert.match(html, /execution_error_message/);
