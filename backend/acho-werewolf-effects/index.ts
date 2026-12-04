@@ -167,7 +167,6 @@ Deno.serve(async (req) => {
           // Only genuine rule gaps enter arbitration. Missing authoritative
           // snapshots or identity data must use recovery, never host guessing.
           const arbitrationEligibleReasons = new Set([
-            "target_has_separately_copied_profession_skill",
             "target_role_not_classified_as_profession",
           ]);
           if (!arbitrationEligibleReasons.has(String(built.reason || ""))) {
