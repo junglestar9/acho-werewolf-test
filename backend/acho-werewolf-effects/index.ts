@@ -22,7 +22,7 @@ const eq = (a: string, b: string) =>
   a.length === b.length && [...a].reduce((n, c, i) => n | (c.charCodeAt(0) ^ b.charCodeAt(i)), 0) === 0;
 
 const CARD_NAMES = ["换帅", "不信", "复活", "遗志", "反水", "视奸", "点石成渣", "移花接木", "神罚", "反弹"];
-const SOURCES = ["awakening_designated", "match_random", "slash", "host"];
+const SOURCES = ["awakening_designated", "match_random", "slash"];
 
 async function getActiveMatch(roomId: string) {
   const { data, error } = await db.from("ww_awakening_matches")
@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
     if (action === "grant_card") {
       const playerId = String(b.playerId || "");
       const cardName = String(b.cardName || "");
-      const source = String(b.source || "host");
+      const source = String(b.source || "awakening_designated");
       const requestId = String(b.grantRequestId || "");
       if (!playerId || !CARD_NAMES.includes(cardName) || !SOURCES.includes(source) ||
           !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
