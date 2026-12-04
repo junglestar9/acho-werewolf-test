@@ -25,11 +25,12 @@ export function resolveArbitrationExecution(resolutionPayload, eventSnapshot = n
       return { supported: false, reason: "swap_roles_snapshot_missing_players" };
     }
     try {
-      const swapped = swapProfessionIdentities(players, involved[0], involved[1]);
+      const swapped = swapProfessionIdentities(players, involved[0], involved[1], eventSnapshot.engineState?.fixedAwakeningRuntime ?? null);
       return {
         supported: true,
         type: "swap_roles",
         players: swapped.players,
+        awakeningRuntime: swapped.awakeningRuntime,
         swapped: swapped.swapped,
       };
     } catch (error) {
