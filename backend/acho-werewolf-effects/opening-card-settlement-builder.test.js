@@ -8,6 +8,7 @@ const engineState = {
   players: [
     { id: "a", seat: 1, name: "A", role: "seer", alive: true },
     { id: "b", seat: 2, name: "B", role: "witch", alive: true },
+    { id: "c", seat: 3, name: "C", role: "villager", alive: true },
   ],
   fixedAwakeningRuntime: { byPlayer: {
     a: { awakeningId: "awakening_01", branch: "言灵师", used: false },
