@@ -522,7 +522,7 @@ Deno.serve(async req=>{
    e.nightMode=e.nightMode||"auto";e.dayMode=e.dayMode||"auto";
    e.players=ep;
    e.openingOperations={...(e.openingOperations||{}),status:"closed",closedAt:Date.now()};e.dayFlow=null;e.status="in_game";e.phase="night";e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="night";hs.screenTitle=TITLES.night;hs.screenMessage="第一夜降临，请所有玩家闭眼，等待主持人引导。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.nightHistory=[];e.dayVoteHistory=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
-   e.nightQueue=["wolf","witch","seer"].filter(role=>ep.some((p:any)=>p.alive&&p.role===role));e.nightStep=-1;e.activeRole=null;e.wolfTurnDeadline=null;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfVoteFinalType=null;e.nightComplete=e.nightQueue.length===0;
+   e.nightQueue=["wolf","witch","seer"].filter(role=>ep.some((p:any)=>p.alive&&(p.role===role||({seer:"seer_check",witch:"witch_potions"} as any)[role]===e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId)));e.nightStep=-1;e.activeRole=null;e.wolfTurnDeadline=null;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfVoteFinalType=null;e.nightComplete=e.nightQueue.length===0;
    status="in_game";phase="night";
    updates=ep.map((p:any)=>({player_id:p.id,role:p.role,is_alive:true,private_state:{isTestBot:!!p.isBot,avatar:players.find((x:any)=>x.id===p.id)?.private_state?.avatar||null,used:p.used,privateResult:null,lastWords:null}}));
    events.push(...privateRoleEvents(ep));hostEvent("game_started",{phase,round:1,playerCount:players.length});
@@ -556,7 +556,7 @@ Deno.serve(async req=>{
    if(phase!=="night")return out({error:"not_night_phase"},409);
    const role=String(b.role||"");
    if(!["wolf","seer","witch"].includes(role))return out({error:"invalid_night_role"},400);
-   if(!(e.players||[]).some((p:any)=>p.alive&&p.role===role))return out({error:"role_not_in_game"},409);
+   if(!(e.players||[]).some((p:any)=>p.alive&&(p.role===role||({seer:"seer_check",witch:"witch_potions"} as any)[role]===e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId)))return out({error:"role_not_in_game"},409);
    const queue=Array.isArray(e.nightQueue)?e.nightQueue:[];
    const index=queue.indexOf(role);
    if(index<0)return out({error:"role_not_in_night_queue"},409);
