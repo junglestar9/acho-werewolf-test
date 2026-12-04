@@ -24,7 +24,9 @@ function die(e:any,p:any,reason:string){
  const nativeSkillState=e.professionSkillState?.[String(p.id)]||{};
  const hasNativeHunterSkill=p.role==="hunter"&&nativeSkillState.nativeSkillDisabled!==true&&nativeSkillState.frozenUntilRoundEnd!==true;
  const hasCopiedHunterSkill=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId==="hunter_shot";
- if(hasNativeHunterSkill||hasCopiedHunterSkill){
+ const stolenHunter=e.effectCardRuntime?.stolenProfessionSkills?.[String(p.id)];
+ const hasStolenHunterSkill=stolenHunter?.status==="active"&&stolenHunter?.used!==true&&stolenHunter?.skill?.skillId==="hunter_shot";
+ if(hasNativeHunterSkill||hasCopiedHunterSkill||hasStolenHunterSkill){
   const poisoned=reason.includes("中毒");
   if(!poisoned||(e.rules||{}).hunterPoisonShot)e.pendingHunters.push(p.seat);
  }
@@ -226,7 +228,10 @@ Deno.serve(async req=>{
    const nativeHunterState=e.professionSkillState?.[String(actor.id)]||{};
    const hasNativeHunterSkill=actor.role==="hunter"&&nativeHunterState.nativeSkillDisabled!==true&&nativeHunterState.frozenUntilRoundEnd!==true;
    const hasCopiedHunterSkill=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]?.skill?.skillId==="hunter_shot";
-   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||!(hasNativeHunterSkill||hasCopiedHunterSkill)||alive(actor))return out({error:"not_your_hunter_turn"},409);
+   const stolenHunter=e.effectCardRuntime?.stolenProfessionSkills?.[String(actor.id)];
+   const hasStolenHunterSkill=stolenHunter?.status==="active"&&stolenHunter?.used!==true&&stolenHunter?.skill?.skillId==="hunter_shot";
+   const useStolenHunterSkill=hasStolenHunterSkill&&!hasNativeHunterSkill&&!hasCopiedHunterSkill;
+   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||!(hasNativeHunterSkill||hasCopiedHunterSkill||hasStolenHunterSkill)||alive(actor))return out({error:"not_your_hunter_turn"},409);
    if(action==="hunter_shot"&&isSilencedForNight(e.fixedAwakeningRuntime||{},actor.id,Number(e.round||1)))return out({error:"profession_skill_silenced",message:"你本夜不能使用职业技能。"},403);
    if(Date.now()<Number(e.hunterIntroDeadline||0))return out({error:"hunter_intro_not_expired"},409);
    if(Date.now()>=Number(e.hunterTurnDeadline||0)&&action==="hunter_shot")return out({error:"hunter_turn_expired"},409);
@@ -241,6 +246,7 @@ Deno.serve(async req=>{
     e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:null,action:"pass"});
     events.push({audience:"host",event_type:"hunter_passed",payload:{hunterSeat:actor.seat}});
    }
+   if(useStolenHunterSkill){stolenHunter.used=true;stolenHunter.status="consumed";stolenHunter.consumedAt=new Date().toISOString();}
    e.pendingHunters.shift();
    let win=null;
    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
