@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildSwapSettlement, buildPointStoneSettlement, buildRebellionSettlement, evaluateOpeningVictory, mergeDurablePlayerUpdates } from "./opening-card-settlement-builder.js";
+import { buildSwapSettlement, buildPointStoneSettlement, buildRebellionSettlement, buildStealProfessionSkillSettlement, evaluateOpeningVictory, mergeDurablePlayerUpdates } from "./opening-card-settlement-builder.js";
 
 const room = { id: "room-1", version: 8, status: "waiting" };
 const engineState = {
@@ -121,6 +121,59 @@ test("Point Stone settlement preserves the target player's independently copied 
   assert.equal(result.playerUpdates[0].private_state.faction, "good");
   assert.equal(result.playerUpdates[0].role, "villager");
   assert.equal(result.consumesCard, true);
+});
+
+test("Move Flower Graft atomically grants a separate one-use skill and freezes source until round end", () => {
+  const state = structuredClone(engineState);
+  state.professionSkillState = { b: { remainingUses: 2, cooldownUntil: 3 } };
+  state.effectCardSettings = { stealableProfessions: { witch: true } };
+  state.effectCardRuntime = { stolenProfessionSkills: {} };
+  const result = buildStealProfessionSkillSettlement({
+    room,
+    submission: { ...submission, player_id: "a", request_payload: { targetPlayerId: "b" } },
+    card: { ...card, card_name: "移花接木", player_id: "a" },
+    engineState: state, hostState, publicState,
+  });
+  assert.equal(result.status, "planned");
+  assert.equal(result.success, true);
+  assert.equal(result.consumesCard, true);
+  assert.equal(result.engineState.effectCardRuntime.stolenProfessionSkills.a.usesPerMatch, 1);
+  assert.equal(result.engineState.effectCardRuntime.stolenProfessionSkills.a.used, false);
+  assert.deepEqual(result.engineState.effectCardRuntime.stolenProfessionSkills.a.resourceState, { used: { save: false, poison: false } });
+  assert.equal(result.engineState.professionSkillState.b.frozenUntilRoundEnd, true);
+  assert.equal(result.engineState.professionSkillState.b.remainingUses, 2);
+  assert.equal(result.engineState.professionSkillState.b.cooldownUntil, 3);
+  assert.equal(result.resultPayload.sourceSkillFrozenUntilRoundEnd, true);
+  assert.equal(state.effectCardRuntime, undefined);
+});
+
+test("Move Flower Graft does not infer permissions for unconfigured professions", () => {
+  const state = structuredClone(engineState);
+  state.players[1].role = "new_profession";
+  state.effectCardSettings = { stealableProfessions: { witch: true } };
+  const result = buildStealProfessionSkillSettlement({
+    room,
+    submission: { ...submission, player_id: "a", request_payload: { targetPlayerId: "b" } },
+    card: { ...card, card_name: "移花接木", player_id: "a" },
+    engineState: state, hostState, publicState,
+  });
+  assert.equal(result.status, "awaiting_host_arbitration");
+  assert.equal(result.reason, "profession_steal_whitelist_not_configured");
+});
+
+test("Move Flower Graft consumes without stealing when host explicitly disables that profession", () => {
+  const state = structuredClone(engineState);
+  state.effectCardSettings = { stealableProfessions: { witch: false } };
+  const result = buildStealProfessionSkillSettlement({
+    room,
+    submission: { ...submission, player_id: "a", request_payload: { targetPlayerId: "b" } },
+    card: { ...card, card_name: "移花接木", player_id: "a" },
+    engineState: state, hostState, publicState,
+  });
+  assert.equal(result.status, "planned");
+  assert.equal(result.success, false);
+  assert.equal(result.consumeOnFailure, true);
+  assert.equal(result.engineState.effectCardRuntime, undefined);
 });
 
 test("point stone on villager is a consumed no-effect settlement", () => {
