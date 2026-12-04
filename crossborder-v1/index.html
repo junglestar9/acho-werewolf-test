@@ -3049,6 +3049,18 @@ const room=(action,extra={})=>api('room',{action,...extra});
 const host=async(action,extra={})=>{if(action==='start_game'||action==='begin_opening_operations'){try{await api('awakening',{roomCode:s.code,hostToken:s.host,action:'prepare_match'})}catch(e){if(e.message!=='match_already_prepared'&&e.message!=='special_cards_disabled_for_room')throw e}}const d=await api('host',{roomCode:s.code,hostToken:s.host,action,...extra});if(action==='start_game'||action==='end_game'){try{await api('awakening',{roomCode:s.code,hostToken:s.host,action:'sync_match'})}catch(e){console.warn('awakening match lifecycle sync failed',e)}}return d};
 const day=(action,extra={})=>api('day',{roomCode:s.code,role:'host',token:s.host,action,...extra});
 function closeArbitrationModal(){const m=$('arbitrationModal');if(m)m.classList.add('hidden')}
+function openOpeningArbitrationPrompt(eventKey,issue,scopes=["awakening"]){
+ if(!$("arbitrationModal")||!$("arbEventKey"))return;
+ $("arbPhase").value="开局前统一操作";
+ $("arbEventKey").value=eventKey;
+ $("arbIssue").value=issue;
+ $("arbReason").value="missing_rule_data";
+ $("arbCandidates").value="";
+ const scopeSelect=$("arbScopes");
+ [...scopeSelect.options].forEach(option=>option.selected=scopes.includes(option.value));
+ $("arbFormStatus").textContent="这是规则或合法选项不足导致的待裁定事件。请主持人明确选择，不要让系统自行补造规则。";
+ $("arbitrationModal").classList.remove("hidden");
+}
 function renderHostOpeningOperations(engine,hostPlayers){
  const box=$("hostOpeningOperations"),opening=engine?.openingOperations;
  if(!box)return;
@@ -3091,6 +3103,8 @@ function renderHostOpeningOperations(engine,hostPlayers){
  }else if(opening.status==="awaiting_host_decision"){
   window.__achoOpeningResolved=false;window.__achoOpeningBlocked=true;
   $("hostOpeningStatus").textContent="存在没有合法随机选项的操作，需要主持人裁定后才能继续。";
+  if(!window.__hostOpeningDecisionShown){window.__hostOpeningDecisionShown=true;const decision=opening.hostDecisionRequired||{};openOpeningArbitrationPrompt("opening_no_legal_choice_"+String(decision.taskId||"unknown"),"统一 60 秒结束后，操作 "+String(decision.taskId||"未知")+
+   " 没有合法随机选项。请决定是否允许跳过该操作、如何处理该操作，或是否暂缓正式开局。");}
   if($("start")){$("start").textContent="等待主持人裁定";$("start").disabled=true;}
   if(!window.__hostOpeningDecisionShown){window.__hostOpeningDecisionShown=true;say("开局操作遇到没有合法选项的情况，请在主持人裁定区处理。");$("hostArbitrationPanel")?.scrollIntoView({behavior:"smooth",block:"center"});}
  }
@@ -3206,7 +3220,7 @@ function renderOpeningOperations(data){
 $("hostConfirmSlashGrants")?.addEventListener("click",async()=>{
  const button=$("hostConfirmSlashGrants");button.disabled=true;button.textContent="正在确认发放…";
  try{const result=await host("confirm_opening_slash_grants");say("斩击卡牌已确认发放："+result.granted+" 张");await refresh();}
- catch(error){say("斩击卡牌发放失败："+error.message);button.disabled=false;button.textContent="重试确认斩击卡牌";}
+ catch(error){say("斩击卡牌发放失败："+error.message);button.disabled=false;button.textContent="重试确认斩击卡牌";if(error.message==="slash_acquisition_cap_reached")openOpeningArbitrationPrompt("slash_acquisition_cap_"+Date.now(),"斩击持有者本局已经达到最多获得两张效果卡的上限，无法发放其在统一 60 秒内选择的卡牌。请主持人决定如何处理该未完成操作。");}
 });
 $("playerOpeningTaskList")?.addEventListener("click",async event=>{
  const choiceButton=event.target.closest("[data-opening-choice]"),skipButton=event.target.closest("[data-opening-skip]");
