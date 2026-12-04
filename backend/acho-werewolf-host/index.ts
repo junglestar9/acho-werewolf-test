@@ -1,6 +1,7 @@
 import { createAwakeningRuntime, copyProfessionSkill, createGuardianRelation, chooseSilenceTarget } from "./runtime.js";
 import { createOpeningOperationState, resolveOpeningChoices, OPENING_EFFECT_CARDS } from "./opening-operations-runtime.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { evaluateFactionVictory } from "../acho-werewolf-effects/faction-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -40,17 +41,7 @@ Deno.serve(async req=>{
     if(error){if(error.code==="40001")return out({error:"state_conflict_retry"},409);throw error;}
     return out({ok:true,status:"cancelled",version});
    }
-   const living=(currentEngine.players||[]).filter((p:any)=>p.alive!==false);
-   const wolves=living.filter((p:any)=>p.role==="wolf").length,good=living.length-wolves;
-   const villagers=living.filter((p:any)=>p.role==="villager").length;
-   const gods=living.filter((p:any)=>["seer","witch","hunter"].includes(String(p.role))).length;
-   const mode=currentEngine.rules?.victoryMode||"parity";
-   let candidate:any=null;
-   if(!wolves)candidate={winner:"好人阵营",reason:"所有夜枭已出局，好人阵营获胜！"};
-   else if(mode==="parity"&&wolves>=good)candidate={winner:"狼人阵营",reason:"夜枭数量达到或超过好人，夜枭阵营获胜！"};
-   else if(mode==="city"&&good===0)candidate={winner:"狼人阵营",reason:"所有好人均已出局，夜枭阵营获胜！"};
-   else if(mode==="edge"&&villagers===0)candidate={winner:"狼人阵营",reason:"所有平民均已出局，夜枭屠边获胜！"};
-   else if(mode==="edge"&&gods===0)candidate={winner:"狼人阵营",reason:"所有神职均已出局，夜枭屠边获胜！"};
+   const candidate=evaluateFactionVictory(currentEngine.players||[],currentEngine.rules||{});
    if(!candidate || candidate.winner!==pending.winner || candidate.reason!==pending.reason){
     return out({error:"opening_victory_candidate_stale",message:"当前身份已变化，胜负候选已失效，请重新检查。"},409);
    }
