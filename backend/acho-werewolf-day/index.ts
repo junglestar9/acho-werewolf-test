@@ -33,7 +33,7 @@ function finishAfterDeaths(e:any,players:any[],resume:string){
  const win=victory(players,e.rules);
  if(win){e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;return win;}
  e.phase=resume;
- if(resume==="night"){e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];e.nightQueue=["wolf","seer","witch"].filter(role=>players.some((p:any)=>alive(p)&&p.role===role));}
+ if(resume==="night"){e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];e.nightQueue=["wolf","seer","witch"].filter(role=>players.some((p:any)=>alive(p)&&(p.role===role||({seer:"seer_check",witch:"witch_potions"} as any)[role]===e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId)));}
  return null;
 }
 Deno.serve(async req=>{
