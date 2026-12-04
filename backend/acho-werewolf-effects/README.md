@@ -8,7 +8,7 @@ Endpoint: `/functions/v1/acho-werewolf-effects`
 
 Every request is POST JSON with `roomCode` and `action`.
 
-Before granting cards, the host calls the Awakening endpoint action `prepare_match` while the room is waiting and after the role-count configuration is valid. This creates the match ledger before the formal game start, so pre-game cards can be stored. `start_game` marks the prepared match as started; `end_game` closes it.\n\nHost-authenticated actions use `hostToken`:
+Before granting cards, the host calls the Awakening endpoint action `prepare_match` while the room is waiting and after the role-count configuration is valid. This creates the match ledger before the formal game start, so pre-game cards can be stored. `start_game` marks the prepared match as started; `end_game` closes it. This currently prepares only the match/card ledger: the legacy host engine still assigns the actual player roles inside `start_game` and immediately begins the night. The shared 60-second opening operation phase and pre-start role reveal/selection flow are not yet implemented, so pre-game card effects must remain disabled until that phase is built.\n\nHost-authenticated actions use `hostToken`:
 - `host_list_cards`
 - `host_list_submissions`
 - `grant_card` (`playerId`, `cardName`, `grantRequestId`); manual host grants are recorded only as `awakening_designated`.
