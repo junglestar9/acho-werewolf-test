@@ -1,21 +1,10 @@
 import { planSwapProfessionIdentity, planPointStoneToVillager } from "./opening-effect-card-plans.js";
 import { planRebellion } from "./faction-and-theft-effect-plans.js";
+import { evaluateFactionVictory } from "./faction-runtime.js";
 
 
-export const evaluateOpeningVictory = (players, rules = {}) => {
-  const living = (players || []).filter(p => p?.alive !== false && p?.is_alive !== false);
-  const wolves = living.filter(p => p.role === "wolf").length;
-  const good = living.length - wolves;
-  const villagers = living.filter(p => p.role === "villager").length;
-  const gods = living.filter(p => ["seer", "witch", "hunter"].includes(String(p.role))).length;
-  const mode = rules?.victoryMode || "parity";
-  if (!wolves) return { winner: "好人阵营", reason: "所有夜枭已出局，好人阵营获胜！" };
-  if (mode === "parity" && wolves >= good) return { winner: "狼人阵营", reason: "夜枭数量达到或超过好人，夜枭阵营获胜！" };
-  if (mode === "city" && good === 0) return { winner: "狼人阵营", reason: "所有好人均已出局，夜枭阵营获胜！" };
-  if (mode === "edge" && villagers === 0) return { winner: "狼人阵营", reason: "所有平民均已出局，夜枭屠边获胜！" };
-  if (mode === "edge" && gods === 0) return { winner: "狼人阵营", reason: "所有神职均已出局，夜枭屠边获胜！" };
-  return null;
-};
+export const evaluateOpeningVictory = (players, rules = {}) =>
+  evaluateFactionVictory(players, rules);
 
 const withVictoryCandidate = (hostState, planEngineState, sourceCard) => {
   const candidate = evaluateOpeningVictory(planEngineState.players, planEngineState.rules);
