@@ -47,6 +47,7 @@ test("victory evaluation follows current faction rather than profession role", a
     { id: "rebel", role: "seer", faction: "wolf", alive: true },
     { id: "nativeWolf", role: "wolf", faction: "good", alive: true },
     { id: "good", role: "villager", faction: "good", alive: true },
+    { id: "wolf2", role: "wolf", faction: "wolf", alive: true },
   ];
   assert.equal(evaluateFactionVictory(players, { victoryMode: "parity" }).winner, "狼人阵营");
 });
