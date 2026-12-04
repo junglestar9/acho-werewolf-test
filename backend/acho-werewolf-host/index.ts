@@ -1,5 +1,5 @@
 import { createAwakeningRuntime, copyProfessionSkill, createGuardianRelation, chooseSilenceTarget } from "./runtime.js";
-import { createOpeningOperationState, resolveOpeningChoices } from "./opening-operations-runtime.js";
+import { createOpeningOperationState, resolveOpeningChoices, OPENING_EFFECT_CARDS } from "./opening-operations-runtime.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -388,7 +388,16 @@ Deno.serve(async req=>{
    if(e.openingOperations&&["collecting","resolved","awaiting_host_decision"].includes(e.openingOperations.status)&&e.openingOperations.rosterSnapshot===currentRosterSnapshot)return out({ok:true,existing:true,openingOperations:e.openingOperations});
    if(!hs.openingConfirmation?.active)return out({error:"opening_confirmation_required"},409);
    if(hs.openingConfirmation.rosterSnapshot!==currentRosterSnapshot)return out({error:"opening_roster_changed",message:"玩家名单已变化，请重新核对"},409);
-   if(e.openingOperations&&e.openingOperations.rosterSnapshot!==currentRosterSnapshot){
+   if(e.openingOperations&&["collecting","resolved","awaiting_host_decision"].includes(e.openingOperations.status)&&e.openingOperations.rosterSnapshot!==currentRosterSnapshot){
+    if(e.randomCardDraw&&e.randomCardDraw.status==="granted"&&e.randomCardDraw.cardId){
+     const {data:oldMatch,error:oldMatchError}=await db.from("ww_awakening_matches").select("id").eq("room_id",r.id).eq("status","active").maybeSingle();
+     if(oldMatchError)throw oldMatchError;
+     if(oldMatch?.id){
+      const {error:reclaimError}=await db.rpc("ww_reclaim_effect_card",{p_match_id:oldMatch.id,p_card_id:e.randomCardDraw.cardId});
+      if(reclaimError)return out({error:"random_card_reclaim_failed",message:"玩家名单变化，但旧随机卡无法收回，请主持人裁定后再开局"},409);
+     }
+    }
+    if(e.randomCardDraw)e.randomCardDraw={...e.randomCardDraw,status:"voided",voidedAt:Date.now()};
     e.openingOperations=null;e.players=[];e.fixedAwakeningRuntime=null;e.guardianRelations=[];
    }
    if(players.length<4||players.length>r.max_players)return out({error:"invalid_player_count"},409);
@@ -409,10 +418,48 @@ Deno.serve(async req=>{
    e.fixedAwakeningRuntime=createAwakeningRuntime(Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[],ep,e.awakeningMatchNumber);
    e.openingOperations=createOpeningOperationState({players:players.map((p:any)=>({id:p.id,seat:p.seat,display_name:p.display_name})),awakeningAssignments:Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[],startedAt:Date.now()});
    e.openingOperations.rosterSnapshot=currentRosterSnapshot;
+   if(r.special_cards_enabled===true){
+    const randomInt=(max:number)=>crypto.getRandomValues(new Uint32Array(1))[0]%max;
+    const winner=players[randomInt(players.length)],cardName=OPENING_EFFECT_CARDS[randomInt(OPENING_EFFECT_CARDS.length)],drawStartedAt=Date.now();
+    e.randomCardDraw={status:"animating",drawId:crypto.randomUUID(),playerId:String(winner.id),playerName:String(winner.display_name||"玩家"),cardName,startedAt:drawStartedAt,endsAt:drawStartedAt+5000,rosterSnapshot:currentRosterSnapshot,grantRequestId:crypto.randomUUID(),granted:false,cardId:null,revealUntil:null};
+   }else{
+    e.randomCardDraw={status:"disabled",rosterSnapshot:currentRosterSnapshot,granted:false};
+   }
    hs.openingConfirmation={...hs.openingConfirmation,active:false,confirmedAt:new Date().toISOString()};
    hs.players=ep.map((p:any)=>({...p,roleName:NAMES[p.role]}));
    hostEvent("opening_operations_started",{deadline:e.openingOperations.deadline,seconds:60,operationCount:e.openingOperations.tasks.length});
    result={...result,openingOperations:e.openingOperations,players:ep.length};
+  }else if(action==="complete_random_card_draw"){
+   const draw=e.randomCardDraw;
+   if(status!=="waiting"||!draw||draw.status==="disabled"||draw.status==="voided")return out({error:"random_card_draw_not_active"},409);
+   if(draw.status==="granted")return out({ok:true,existing:true,randomCardDraw:draw});
+   if(draw.status==="awaiting_host_decision")return out({error:"random_card_draw_requires_host_decision",randomCardDraw:draw},409);
+   if(draw.rosterSnapshot!==rosterSnapshot())return out({error:"opening_roster_changed",message:"玩家名单已变化，请重新核对"},409);
+   if(Date.now()<Number(draw.endsAt))return out({error:"random_card_animation_not_finished"},409);
+   const {data:match,error:matchError}=await db.from("ww_awakening_matches").select("id").eq("room_id",r.id).eq("status","active").maybeSingle();
+   if(matchError)throw matchError;
+   if(!match?.id)return out({error:"active_match_not_found_for_random_card"},409);
+   const {data:ownedCards,error:ownedCardsError}=await db.from("ww_effect_cards").select("player_id").eq("match_id",match.id).eq("player_id",draw.playerId);
+   if(ownedCardsError)throw ownedCardsError;
+   if((ownedCards||[]).length>=2){
+    draw.status="awaiting_host_decision";
+    draw.hostDecisionRequired={reason:"random_card_acquisition_cap_reached",playerId:draw.playerId,drawId:draw.drawId};
+    hostEvent("random_card_requires_host_decision",draw.hostDecisionRequired);
+    result={...result,randomCardDraw:draw,requiresHostDecision:true};
+   }else{
+    const {data:grantData,error:grantError}=await db.rpc("ww_grant_effect_card",{
+     p_match_id:match.id,p_player_id:draw.playerId,p_card_name:draw.cardName,
+     p_source:"match_random",p_grant_request_id:draw.grantRequestId,
+     p_metadata:{drawId:draw.drawId,rosterSnapshot:draw.rosterSnapshot},
+    });
+    if(grantError)return out({error:"random_card_grant_failed",message:String(grantError.message||"随机卡发放失败").split("\n")[0]},409);
+    const {data:card,error:cardError}=await db.from("ww_effect_cards").select("id").eq("match_id",match.id).eq("player_id",draw.playerId).eq("source","match_random").eq("card_name",draw.cardName).order("created_at",{ascending:false}).limit(1).maybeSingle();
+    if(cardError)throw cardError;
+    draw.status="granted";draw.granted=true;draw.cardId=card?.id||grantData?.card?.id||grantData?.id||null;draw.grantedAt=Date.now();draw.revealUntil=draw.grantedAt+5000;
+    hostEvent("random_card_granted",{winnerName:draw.playerName,playerId:draw.playerId,cardName:draw.cardName,drawId:draw.drawId});
+    screenEvent("random_card_winner",{winnerName:draw.playerName,drawId:draw.drawId,endsAt:draw.endsAt});
+    result={...result,randomCardDraw:draw,granted:true};
+   }
   }else if(action==="confirm_opening_slash_grants"){
    const opening=e.openingOperations;
    if(status!=="waiting"||!opening||opening.status!=="resolved")return out({error:"opening_operations_not_resolved"},409);
@@ -523,7 +570,8 @@ Deno.serve(async req=>{
    }
    e.nightMode=e.nightMode||"auto";e.dayMode=e.dayMode||"auto";
    e.players=ep;
-   e.openingOperations={...(e.openingOperations||{}),status:"closed",closedAt:Date.now()};e.dayFlow=null;e.status="in_game";e.phase="night";e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="night";hs.screenTitle=TITLES.night;hs.screenMessage="第一夜降临，请所有玩家闭眼，等待主持人引导。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.nightHistory=[];e.dayVoteHistory=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
+   e.openingOperations={...(e.openingOperations||{}),status:"closed",closedAt:Date.now()};
+   if(e.randomCardDraw?.status==="granted")e.randomCardDraw={...e.randomCardDraw,status:"completed"};e.dayFlow=null;e.status="in_game";e.phase="night";e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="night";hs.screenTitle=TITLES.night;hs.screenMessage="第一夜降临，请所有玩家闭眼，等待主持人引导。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.nightHistory=[];e.dayVoteHistory=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
    e.nightQueue=["wolf","witch","seer"].filter(role=>ep.some((p:any)=>p.alive&&(p.role===role||({seer:"seer_check",witch:"witch_potions"} as any)[role]===e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId)));e.nightStep=-1;e.activeRole=null;e.wolfTurnDeadline=null;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfVoteFinalType=null;e.nightComplete=e.nightQueue.length===0;
    status="in_game";phase="night";
    updates=ep.map((p:any)=>({player_id:p.id,role:p.role,is_alive:true,private_state:{isTestBot:!!p.isBot,avatar:players.find((x:any)=>x.id===p.id)?.private_state?.avatar||null,used:p.used,privateResult:null,lastWords:null}}));
