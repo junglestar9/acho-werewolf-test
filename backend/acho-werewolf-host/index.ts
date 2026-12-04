@@ -410,6 +410,15 @@ Deno.serve(async req=>{
    if(verifyChatError)throw verifyChatError;
    if((remainingChats||0)>0)throw new Error("wolf_chat_clear_verification_failed");
    chatCleared=true;
+   if(action==="start_game"){
+    const {error:matchStartError}=await db.from("ww_awakening_matches").update({game_started:true})
+      .eq("room_id",r.id).eq("status","active");
+    if(matchStartError)throw matchStartError;
+   }else if(action==="end_game"){
+    const {error:matchEndError}=await db.from("ww_awakening_matches").update({status:"ended",ended_at:new Date().toISOString()})
+      .eq("room_id",r.id).eq("status","active");
+    if(matchEndError)throw matchEndError;
+   }
   }
   return out({...result,version:v,phase,screenScene:hs.screenScene,chatCleared,chatDeletedCount});
  }catch(err){console.error("acho-werewolf-host",err);return out({error:"internal_error"},500);}
