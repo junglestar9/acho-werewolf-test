@@ -93,7 +93,9 @@ export function validateOpeningEffectCard({ cardName, actorId, payload = {}, roo
     if (hostSettings.stealableProfessions && hostSettings.stealableProfessions[role] === false) {
       return { status: "validated", effect: "profession_not_stealable", consumesCard: true };
     }
-    if (!hostSettings.stealableProfessions || !(role in hostSettings.stealableProfessions)) {
+    const stealableProfessions = hostSettings.stealableProfessions;
+    if (!stealableProfessions || typeof stealableProfessions !== "object" ||
+        !Object.prototype.hasOwnProperty.call(stealableProfessions, role)) {
       return { status: "awaiting_host_arbitration", reason: "profession_steal_permission_not_configured", consumesCard: false };
     }
     return {
