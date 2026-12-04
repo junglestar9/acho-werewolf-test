@@ -139,13 +139,22 @@ Deno.serve(async req=>{
   if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_night_phase"},409);
   const targetSeat=Number(b.targetSeat),target=players.find((p:any)=>alive(p)&&p.seat===targetSeat);
   const actions=Array.isArray(e.actions)?e.actions:[];
-  const privateState=structuredClone(actorRow.private_state||{}),used={save:!!privateState.used?.save,poison:!!privateState.used?.poison};
+  const privateState=structuredClone(actorRow.private_state||{});
+  const copiedProfession=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]||null;
+  const copiedSkillId=copiedProfession?.skill?.skillId||null;
+  const copiedRole=copiedSkillId==="seer_check"?"seer":copiedSkillId==="witch_potions"?"witch":copiedSkillId==="hunter_shot"?"hunter":null;
+  const requiredRole=actionRole(action);
+  const isCopiedAction=!!copiedRole&&copiedRole===requiredRole&&actor.role!==requiredRole;
+  const actingRole=actor.role===requiredRole?actor.role:(isCopiedAction?copiedRole:actor.role);
+  const isCopiedWitchAction=isCopiedAction&&copiedRole==="witch";
+  const resourceUsed=isCopiedWitchAction?(copiedProfession.resourceState?.used||{}):(privateState.used||{});
+  const used={save:!!resourceUsed.save,poison:!!resourceUsed.poison};
   const events:any[]=[];
   const addPrivate=(type:string,payload:any)=>events.push({audience:"player_private",recipient_player_id:actor.id,event_type:type,payload});
   if(["seer_check","witch_save","witch_poison"].includes(action)&&isSilencedForNight(e.fixedAwakeningRuntime||{},actor.id,Number(e.round||1)))return out({error:"profession_skill_silenced",message:"你本夜不能使用职业技能，但觉醒技能不受影响。"},403);
-  if(actor.role!==actionRole(action))return out({error:"role_not_allowed"},403);
-  if(e.activeRole!==actor.role)return out({error:"not_your_action_turn"},409);
-  if(actor.role==="seer"||actor.role==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
+  if(actor.role!==requiredRole&&!isCopiedAction)return out({error:"role_not_allowed"},403);
+  if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
+  if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
   const effectiveAction=action==="wolf_vote"&&e.wolfRunoff?"wolf_runoff_vote":action;
   const priorAction=actions.find((a:any)=>a.playerId===actor.id&&a.type===effectiveAction);
   if(priorAction&&action!=="wolf_vote")return out({error:"action_already_submitted"},409);
@@ -191,7 +200,9 @@ Deno.serve(async req=>{
    const wolfTarget=!max||leaders.length!==1?null:players.find((p:any)=>p.id===leaders[0]&&alive(p));
    if(!wolfTarget)return out({error:"no_unique_wolf_target"},409);
    if(wolfTarget.id===actor.id&&(e.rules||{}).witchSelfSave!==true)return out({error:"witch_self_save_disabled"},403);
-   used.save=true;privateState.used=used;actor.used={...(actor.used||{}),save:true};
+   used.save=true;
+   if(isCopiedWitchAction)copiedProfession.resourceState={...(copiedProfession.resourceState||{}),used:{...used}};
+   else{privateState.used=used;actor.used={...(actor.used||{}),save:true};}
    actions.push({type:action,playerId:actor.id,targetPlayerId:wolfTarget.id,createdAt:new Date().toISOString()});
    addPrivate("witch_action_ack",{action,used,success:true});
    events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action}});
@@ -199,7 +210,9 @@ Deno.serve(async req=>{
    if(used.poison)return out({error:"witch_poison_already_used"},409);
     if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
    if(!target||target.id===actor.id)return out({error:"invalid_target"},400);
-   used.poison=true;privateState.used=used;actor.used={...(actor.used||{}),poison:true};
+   used.poison=true;
+   if(isCopiedWitchAction)copiedProfession.resourceState={...(copiedProfession.resourceState||{}),used:{...used}};
+   else{privateState.used=used;actor.used={...(actor.used||{}),poison:true};}
    actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
    addPrivate("witch_action_ack",{action,used,success:true});
    events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action}});
