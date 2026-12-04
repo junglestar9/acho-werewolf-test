@@ -104,7 +104,7 @@ export function planStealProfessionSkill({
     return { status: "awaiting_host_arbitration", reason: "profession_steal_whitelist_not_configured" };
   }
   if (whitelist[String(source.role)] !== true) {
-    return { status: "planned", cardName: "移花接木", effect: "profession_not_stealable", consumesCard: true };
+    return { status: "planned", cardName: "移花接木", effect: "profession_not_stealable", engineState: next, consumesCard: true };
   }
   if (!sourceProfessionSkill || sourceProfessionSkill.kind !== "profession_skill") {
     return { status: "awaiting_host_arbitration", reason: "profession_skill_snapshot_missing" };
