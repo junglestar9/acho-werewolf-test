@@ -221,6 +221,13 @@ export function buildStealProfessionSkillSettlement({
   const sourceRole = String(source.role || "");
   const sourceSkillState = engineState?.professionSkillState?.[sourcePlayerId] || {};
   const sourceProfessionSkill = skillByRole[sourceRole] || null;
+  if (!["villager", "wolf"].includes(sourceRole) && !sourceProfessionSkill) {
+    return {
+      status: "invalid",
+      reason: "unsupported_profession_skill_mapping",
+      consumesCard: false,
+    };
+  }
   if (sourceProfessionSkill && sourceSkillState.nativeSkillDisabled === true) {
     return { status: "invalid", reason: "source_native_profession_skill_disabled", consumesCard: false };
   }
