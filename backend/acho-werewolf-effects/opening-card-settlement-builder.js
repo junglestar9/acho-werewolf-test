@@ -144,6 +144,9 @@ export function buildRebellionSettlement({
   if (plan.status !== "planned") return plan;
 
   const nextHost = clone(hostState || {});
+  nextHost.players = (nextHost.players || []).map((p) => String(p.id) === String(submission.player_id)
+    ? { ...p, faction: plan.event.payload.newFaction }
+    : p);
   nextHost.rebellionControl = { ...(nextHost.rebellionControl || {}), opened: false, completedAt: new Date().toISOString() };
   const victory = withVictoryCandidate(nextHost, plan.engineState, "反水");
   return {
