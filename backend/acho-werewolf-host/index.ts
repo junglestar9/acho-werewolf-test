@@ -128,7 +128,7 @@ Deno.serve(async req=>{
     screenEvent("screen_scene",{scene,title:hs.screenTitle,message:hs.screenMessage,phase,round:e.round||0,manual:true});
    }
    hostEvent("screen_presentation_updated",{mode:hs.screenControlMode,scene:hs.manualScreenScene||hs.screenScene,preset:hs.screenPreset});
-  if(action==="open_start_confirmation"){
+  }else if(action==="open_start_confirmation"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    const snapshot=rosterSnapshot();
    if(!hs.openingConfirmation?.active){
