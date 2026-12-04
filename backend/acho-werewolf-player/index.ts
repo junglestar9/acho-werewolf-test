@@ -36,9 +36,11 @@ Deno.serve(async req=>{
    if(ue)throw ue;
    return out({ok:true,avatarUpdated:true});
   }
-  const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);\n  if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);}
+  const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);
+  if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);}
   if(!actor)return out({error:"player_state_missing"},409);
-  const actorIsWolf=isWolfFactionMember(actor);\n  const playerActionScope:Record<string,string|string[]>={wolf_vote:"night_actions",seer_check:"night_actions",witch_save:"night_actions",witch_poison:"night_actions",wolf_turn_timeout:"night_actions",role_turn_timeout:"night_actions",role_intro_timeout:"night_actions"};
+  const actorIsWolf=isWolfFactionMember(actor);
+  const playerActionScope:Record<string,string|string[]>={wolf_vote:"night_actions",seer_check:"night_actions",witch_save:"night_actions",witch_poison:"night_actions",wolf_turn_timeout:"night_actions",role_turn_timeout:"night_actions",role_intro_timeout:"night_actions"};
   const arbitrationScopesRaw=playerActionScope[action];
   const arbitrationScopes=Array.isArray(arbitrationScopesRaw)?arbitrationScopesRaw:(arbitrationScopesRaw?[arbitrationScopesRaw]:[]);
   if(arbitrationScopes.length){
@@ -103,7 +105,8 @@ Deno.serve(async req=>{
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,activated:true,activeRole:role,version:v});
   }
-  if(action==="wolf_turn_timeout"||action==="role_turn_timeout"){\n   if(action==="wolf_turn_timeout"&&!actorIsWolf)return out({error:"not_allowed"},403);
+  if(action==="wolf_turn_timeout"||action==="role_turn_timeout"){
+   if(action==="wolf_turn_timeout"&&!actorIsWolf)return out({error:"not_allowed"},403);
    const timeoutCopiedId=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]?.skill?.skillId;
    const timeoutCopiedRole=timeoutCopiedId==="seer_check"?"seer":timeoutCopiedId==="witch_potions"?"witch":null;
    const expectedRole=action==="wolf_turn_timeout"?"wolf":(actor.role===e.activeRole?actor.role:(timeoutCopiedRole===e.activeRole?timeoutCopiedRole:null));
