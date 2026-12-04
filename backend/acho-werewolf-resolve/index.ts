@@ -9,11 +9,11 @@ function victory(players:any[],rules:any){
  const living=players.filter(alive),wolves=living.filter(p=>p.role==="wolf").length,good=living.length-wolves;
  const villagers=living.filter(p=>p.role==="villager").length,gods=living.filter(p=>["seer","witch","hunter"].includes(p.role)).length;
  const mode=rules?.victoryMode||"parity";
- if(!wolves)return {winner:"好人阵营",reason:"所有狼人已出局，好人阵营获胜！"};
- if(mode==="parity"&&wolves>=good)return {winner:"狼人阵营",reason:"狼人数量达到或超过好人，狼人阵营获胜！"};
- if(mode==="city"&&good===0)return {winner:"狼人阵营",reason:"所有好人均已出局，狼人阵营获胜！"};
- if(mode==="edge"&&villagers===0)return {winner:"狼人阵营",reason:"所有平民均已出局，狼人屠边获胜！"};
- if(mode==="edge"&&gods===0)return {winner:"狼人阵营",reason:"所有神职均已出局，狼人屠边获胜！"};
+ if(!wolves)return {winner:"好人阵营",reason:"所有夜枭已出局，好人阵营获胜！"};
+ if(mode==="parity"&&wolves>=good)return {winner:"狼人阵营",reason:"夜枭数量达到或超过好人，夜枭阵营获胜！"};
+ if(mode==="city"&&good===0)return {winner:"狼人阵营",reason:"所有好人均已出局，夜枭阵营获胜！"};
+ if(mode==="edge"&&villagers===0)return {winner:"狼人阵营",reason:"所有平民均已出局，夜枭屠边获胜！"};
+ if(mode==="edge"&&gods===0)return {winner:"狼人阵营",reason:"所有神职均已出局，夜枭屠边获胜！"};
  return null;
 }
 Deno.serve(async req=>{
@@ -50,7 +50,7 @@ Deno.serve(async req=>{
   const save=actions.find((a:any)=>a.type==="witch_save");
   const poison=actions.find((a:any)=>a.type==="witch_poison");
   const deaths:{id:string;reason:string}[]=[];
-  if(wolfTied)e.publicEvents=[...(e.publicEvents||[]),e.wolfRunoff?"狼人第二轮袭击仍平票，今晚无人被袭击":"狼人袭击投票平票，今晚无人被袭击"].slice(-30);
+  if(wolfTied)e.publicEvents=[...(e.publicEvents||[]),e.wolfRunoff?"夜枭第二轮袭击仍平票，今晚无人被袭击":"夜枭袭击投票平票，今晚无人被袭击"].slice(-30);
   if(wolfTargetId&&!save)deaths.push({id:wolfTargetId,reason:"昨夜出局"});
   if(poison?.targetPlayerId&&!deaths.some(d=>d.id===poison.targetPlayerId)&&players.some((p:any)=>p.id===poison.targetPlayerId&&alive(p)))
     deaths.push({id:poison.targetPlayerId,reason:"昨夜中毒出局"});
@@ -69,7 +69,7 @@ Deno.serve(async req=>{
   if(!deaths.length)publicEvents.push("昨夜是平安夜");
   e.lastNight={wolfTargetId,witchSave:!!save,poisonTargetId:poison?.targetPlayerId||null,deaths:deaths.map(d=>({playerId:d.id,reason:d.reason})),wolfTied};
   const playerLabel=(id:string)=>{const p=players.find((x:any)=>x.id===id);return p?{playerId:p.id,seat:p.seat,name:p.name}:null;};
-  const seerChecks=actions.filter((a:any)=>a.type==="seer_check").map((a:any)=>{const target=players.find((p:any)=>p.id===a.targetPlayerId);return{seer:playerLabel(a.playerId),target:playerLabel(a.targetPlayerId),result:target?(target.role==="wolf"?"狼人":"好人"):"目标不存在"};});
+  const seerChecks=actions.filter((a:any)=>a.type==="seer_check").map((a:any)=>{const target=players.find((p:any)=>p.id===a.targetPlayerId);return{seer:playerLabel(a.playerId),target:playerLabel(a.targetPlayerId),result:target?(target.role==="wolf"?"夜枭":"好人"):"目标不存在"};});
   const wolfVoteRows=actions.filter((a:any)=>["wolf_vote","wolf_runoff_vote"].includes(a.type)&&wolves.some((p:any)=>p.id===a.playerId)).map((a:any)=>({roundType:a.type==="wolf_runoff_vote"?"第二轮":"第一轮",voter:playerLabel(a.playerId),target:playerLabel(a.targetPlayerId)}));
   const countRows=Object.entries(counts).map(([id,count])=>({target:playerLabel(id),votes:count}));
   const witchActions=actions.filter((a:any)=>["witch_save","witch_poison"].includes(a.type)).map((a:any)=>({action:a.type==="witch_save"?"解药":"毒药",target:playerLabel(a.targetPlayerId)}));
@@ -85,7 +85,7 @@ Deno.serve(async req=>{
    if(result){status="ended";phase="ended";winner=result.winner;winReason=result.reason;e.winner=winner;e.winReason=winReason;}
   }
   e.status=status;e.phase=phase;
-  const hostPlayers=players.map((p:any)=>({...p,roleName:({villager:"平民",wolf:"狼人",witch:"女巫",hunter:"猎人",seer:"预言家"} as any)[p.role]}));
+  const hostPlayers=players.map((p:any)=>({...p,roleName:({villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"} as any)[p.role]}));
   const hostState={...(r.host_state||{}),screenControlMode:"auto",screenScene:phase==="hunter"?"elimination":"day",screenTitle:phase==="hunter"?"玩家出局":"天亮了",screenMessage:phase==="hunter"?"夜晚结算完成，等待猎人反击":"天亮了，请存活玩家开始发言",room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":phase==="hunter"?"elimination":"day",screenTitle:status==="ended"?"本局胜利":phase==="hunter"?"玩家出局":"天亮了",screenMessage:status==="ended"?(winReason||((winner||"好人阵营")+"获胜！")):phase==="hunter"?"夜晚结算完成，等待猎人反击":"天亮了，请存活玩家开始发言",players:hostPlayers,actions:[],activeRole:null,nightComplete:false,pendingHunterSeat:pendingHunters[0]||null,lastNight:e.lastNight,winner,winReason};
   const publicState={...(r.public_state||{}),status,phase,round:e.round,players:players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online})),events:[...(r.public_state?.events||[]),"夜间结算完成"].slice(-30),winner,winReason};
   const events=[
