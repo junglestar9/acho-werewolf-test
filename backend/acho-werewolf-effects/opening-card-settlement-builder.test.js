@@ -174,5 +174,5 @@ test("rebellion settlement refuses to infer faction or host authorization", () =
     publicState,
   });
   assert.equal(result.status, "awaiting_host_arbitration");
-  assert.equal(result.reason, "current_faction_not_stored");
+  assert.equal(result.reason, "new_faction_not_selected");
 });
