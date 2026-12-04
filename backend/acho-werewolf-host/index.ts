@@ -38,6 +38,14 @@ Deno.serve(async req=>{
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
   const privateRoleEvents=(assigned:any[])=>assigned.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"role_assigned",payload:{role:p.role,roleName:NAMES[p.role]}}));
+  const arbitrationActionScope:Record<string,string>={next_night_role:"night_actions",set_night_role:"night_actions",reset_night:"night_actions",start_day_flow:"day_speech",next_day_speaker:"day_speech",start_day_discussion:"day_speech",start_day_voting:"voting",day_flow_tick:"day_speech",set_day_speaker:"day_speech",set_roles:"identity_changes",set_manual_roles:"identity_changes",set_auto_role_mode:"identity_changes",set_manual_role_mode:"identity_changes",start_game:"identity_changes",end_game:"identity_changes",kick_player:"identity_changes",replace_player:"identity_changes"};
+  const arbitrationScope=arbitrationActionScope[action];
+  if(arbitrationScope){
+   const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations").select("event_number,issue").eq("room_id",r.id).eq("status","pending").contains("affected_scopes",[arbitrationScope]).order("created_at",{ascending:true}).limit(1).maybeSingle();
+   if(arbitrationReadError)throw arbitrationReadError;
+   if(pendingArbitration)return out({error:"arbitration_pending",message:"当前事件等待主持人裁定",eventNumber:pendingArbitration.event_number},409);
+  }
+
   if(action==="list_arbitrations"){
    const {data:items,error}=await db.from("ww_host_arbitrations").select("id,event_number,event_key,phase,trigger_reason,issue,affected_scopes,involved_player_ids,event_snapshot,candidate_results,status,selected_candidate_id,custom_result,resolution_scope,created_at,confirmed_at,applied_at").eq("room_id",r.id).in("status",["pending","confirmed","failed"]).order("created_at",{ascending:false}).limit(20);
    if(error)throw error;
