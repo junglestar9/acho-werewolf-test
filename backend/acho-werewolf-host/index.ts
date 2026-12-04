@@ -441,13 +441,16 @@ Deno.serve(async req=>{
    if(!["auto","manual"].includes(nightMode)||!["auto","manual"].includes(dayMode))return out({error:"invalid_flow_mode"},400);
    e.nightMode=nightMode;e.dayMode=dayMode;hostEvent("flow_modes_updated",{nightMode,dayMode});
   }else if(action==="set_rebellion_control"){
-   if(status!=="waiting"||e.openingOperations?.status==="closed")return out({error:"rebellion_control_window_closed"},409);
+   if(status!=="waiting")return out({error:"rebellion_control_window_closed"},409);
    const opened=b.opened===true;
    const targetPlayerId=String(b.playerId||"");
    const targetFaction=String(b.targetFaction||"");
    if(opened){
     if(!players.some((p:any)=>String(p.id)===targetPlayerId&&p.is_alive))return out({error:"rebellion_target_player_not_alive"},409);
     if(!["good","wolf"].includes(targetFaction))return out({error:"invalid_rebellion_target_faction"},400);
+    const {data:rebellionCards,error:rebellionCardError}=await db.from("ww_effect_cards").select("id").eq("room_id",r.id).eq("player_id",targetPlayerId).eq("card_name","反水").in("status",["available","processing"]).limit(1);
+    if(rebellionCardError)throw rebellionCardError;
+    if(!rebellionCards?.length)return out({error:"rebellion_card_not_owned"},409);
     const target=(e.players||[]).find((p:any)=>String(p.id)===targetPlayerId);
     const currentFaction=target?.faction??target?.alignment??null;
     if(!currentFaction)return out({error:"rebellion_current_faction_missing"},409);
