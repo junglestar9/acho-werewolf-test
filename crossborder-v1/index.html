@@ -3099,7 +3099,7 @@ function renderHostOpeningOperations(engine,hostPlayers){
  if(drawStatus){
   if(!draw||draw.status==="disabled")drawStatus.textContent="本局随机卡：未启用";
   else if(draw.status==="animating"){
-   const remain=Math.max(0,Math.ceil((Number(draw.endsAt)-Date.now())/1000));
+   const remain=Math.max(0,Math.ceil((Number(draw.endsAt)-serverNow())/1000));
    drawStatus.textContent="本局随机卡：抽选动画进行中，"+remain+" 秒后自动发放";
    if(remain<=0&&!window.__hostRandomCardCompleteBusy){
     window.__hostRandomCardCompleteBusy=true;
@@ -3125,7 +3125,7 @@ function renderHostOpeningOperations(engine,hostPlayers){
   window.__achoOpeningResolved=false;window.__achoOpeningBlocked=true;
   $("hostOpeningStatus").textContent="玩家共用同一个 60 秒窗口；断线期间计时继续。";
   const tick=()=>{
-   const remain=Math.max(0,Math.ceil((Number(opening.deadline)-Date.now())/1000));
+   const remain=Math.max(0,Math.ceil((Number(opening.deadline)-serverNow())/1000));
    $("hostOpeningCountdown").textContent=String(remain).padStart(2,"0");
    if(remain<=0&&!window.__hostOpeningResolveBusy){
     window.__hostOpeningResolveBusy=true;$("hostOpeningStatus").textContent="时间结束，正在随机处理未完成选择…";
@@ -3137,7 +3137,7 @@ function renderHostOpeningOperations(engine,hostPlayers){
   if($("start")){$("start").textContent="60 秒操作进行中";$("start").disabled=true;}
  }else if(opening.status==="resolved"){
   const slashPending=(opening.tasks||[]).filter(x=>x.kind==="slash_card"&&!x.grantConfirmed);
-  const revealRemaining=draw?.status==="granted"?Math.max(0,Number(draw.revealUntil||0)-Date.now()):0;
+  const revealRemaining=draw?.status==="granted"?Math.max(0,Number(draw.revealUntil||0)-serverNow()):0;
   const randomPending=draw?.status==="animating"||draw?.status==="awaiting_host_decision"||revealRemaining>0;
   window.__achoOpeningResolved=slashPending.length===0&&!randomPending;window.__achoOpeningBlocked=slashPending.length>0||randomPending;
   $("hostOpeningCountdown").textContent="00";
