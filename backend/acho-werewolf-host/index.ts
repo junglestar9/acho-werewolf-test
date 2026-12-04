@@ -41,7 +41,7 @@ Deno.serve(async req=>{
   const arbitrationActionScope:Record<string,string>={next_night_role:"night_actions",set_night_role:"night_actions",reset_night:"night_actions",start_day_flow:"day_speech",next_day_speaker:"day_speech",start_day_discussion:"day_speech",start_day_voting:"voting",day_flow_tick:"day_speech",set_day_speaker:"day_speech",set_roles:"identity_changes",set_manual_roles:"identity_changes",set_auto_role_mode:"identity_changes",set_manual_role_mode:"identity_changes",start_game:"identity_changes",end_game:"identity_changes",kick_player:"identity_changes",replace_player:"identity_changes"};
   const arbitrationScope=arbitrationActionScope[action];
   if(arbitrationScope){
-   const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations").select("event_number,issue").eq("room_id",r.id).eq("status","pending").contains("affected_scopes",[arbitrationScope]).order("created_at",{ascending:true}).limit(1).maybeSingle();
+   const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations").select("event_number").eq("room_id",r.id).eq("status","pending").contains("affected_scopes",[arbitrationScope]).order("created_at",{ascending:true}).limit(1).maybeSingle();
    if(arbitrationReadError)throw arbitrationReadError;
    if(pendingArbitration)return out({error:"arbitration_pending",message:"当前事件等待主持人裁定",eventNumber:pendingArbitration.event_number},409);
   }
