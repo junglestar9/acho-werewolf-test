@@ -165,6 +165,14 @@ Deno.serve(async (req) => {
             ? buildRebellionSettlement(buildArgs)
             : buildStealProfessionSkillSettlement(buildArgs);
       if (built.status !== "planned") {
+        if (built.reason === "profession_steal_whitelist_not_configured") {
+          return out({
+            error: "profession_steal_whitelist_not_configured",
+            message: "主持人尚未明确设置可偷取职业。请先保存移花接木职业设置，再重试本次提交。",
+            requiresHostSettings: true,
+            executable: false,
+          }, 409);
+        }
         if (built.status === "awaiting_host_arbitration") {
           // Only genuine rule gaps enter arbitration. Missing authoritative
           // snapshots or identity data must use recovery, never host guessing.
