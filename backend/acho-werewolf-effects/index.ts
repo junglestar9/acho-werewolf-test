@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { validateOpeningEffectCard } from "./opening-effect-card-validation.js";
-import { buildSwapSettlement, buildPointStoneSettlement, buildRebellionSettlement, mergeDurablePlayerUpdates } from "./opening-card-settlement-builder.js";
+import { buildSwapSettlement, buildPointStoneSettlement, buildRebellionSettlement, buildStealProfessionSkillSettlement, mergeDurablePlayerUpdates } from "./opening-card-settlement-builder.js";
 import { buildArbitrationEventSnapshot } from "./arbitration-snapshot.js";
 
 const cors = {
@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
         .select("id,card_name,status,player_id")
         .eq("id", submission.card_id).eq("match_id", match.id).eq("room_id", room.id).maybeSingle();
       if (cardError) throw cardError;
-      if (!card || !["换帅", "点石成渣", "反水"].includes(card.card_name) ||
+      if (!card || !["换帅", "点石成渣", "反水", "移花接木"].includes(card.card_name) ||
           String(card.player_id) !== String(submission.player_id)) {
         return out({ error: "opening_card_not_supported" }, 409);
       }
@@ -161,7 +161,9 @@ Deno.serve(async (req) => {
         ? buildSwapSettlement(buildArgs)
         : card.card_name === "点石成渣"
           ? buildPointStoneSettlement(buildArgs)
-          : buildRebellionSettlement(buildArgs);
+          : card.card_name === "反水"
+            ? buildRebellionSettlement(buildArgs)
+            : buildStealProfessionSkillSettlement(buildArgs);
       if (built.status !== "planned") {
         if (built.status === "awaiting_host_arbitration") {
           // Only genuine rule gaps enter arbitration. Missing authoritative
