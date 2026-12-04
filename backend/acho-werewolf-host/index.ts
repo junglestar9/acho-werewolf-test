@@ -196,9 +196,11 @@ Deno.serve(async req=>{
     p_candidate_id:candidateId||null,
     p_custom_result:customResult||null,
     p_expected_room_version:r.version,
-    p_engine_state:r.engine_state||{},
+    // Use the server-hydrated state assembled above, including the authoritative
+    // ww_players rows. Writing raw r.engine_state here could restore stale player data.
+    p_engine_state:e,
     p_public_state:r.public_state||{},
-    p_host_state:r.host_state||{},
+    p_host_state:hs,
     p_status:r.status,
     p_phase:r.phase,
     p_player_updates:[],
