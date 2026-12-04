@@ -28,6 +28,19 @@ const ROLE_NAMES = Object.freeze({
 });
 const clone = (value) => structuredClone(value);
 
+/** Merge partial private-state updates into the latest durable player rows. */
+export function mergeDurablePlayerUpdates(updates = [], durablePlayers = []) {
+  const byId = new Map((durablePlayers || []).map((player) => [String(player.id), player]));
+  return (updates || []).map((update) => {
+    const player = byId.get(String(update.player_id));
+    if (!player || !update.private_state) return { ...update };
+    return {
+      ...update,
+      private_state: { ...(player.private_state || {}), ...update.private_state },
+    };
+  });
+}
+
 /**
  * Builds a server-side, audience-safe settlement payload for 换帅.
  * Inputs must be freshly loaded by the authenticated Edge Function.
