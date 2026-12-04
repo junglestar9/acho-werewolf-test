@@ -1,4 +1,4 @@
-import { createAwakeningRuntime, copyProfessionSkill, createGuardianRelation } from "./runtime.js";
+import { createAwakeningRuntime, copyProfessionSkill, createGuardianRelation, chooseSilenceTarget } from "./runtime.js";
 import { createOpeningOperationState, resolveOpeningChoices } from "./opening-operations-runtime.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
@@ -522,6 +522,24 @@ Deno.serve(async req=>{
   }else if(action==="next_night_role"){
    if(phase!=="night")return out({error:"not_night_phase"},409);
    if(e.nightComplete)return out({error:"night_actions_complete"},409);
+   if(Number(e.nightStep??-1)<0&&e.fixedAwakeningRuntime?.byPlayer){
+    const silenceHolder=Object.values(e.fixedAwakeningRuntime.byPlayer).find((entry:any)=>entry?.awakeningId==="awakening_06"&&entry?.state?.preGameActivated===true&&!entry.disabled);
+    if(silenceHolder){
+     const candidates=(e.players||[]).map((p:any)=>({
+      ...p,
+      hasProfessionSkill:["seer","witch","hunter"].includes(String(p.role))||!!e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)],
+     }));
+     const selected=chooseSilenceTarget(e.fixedAwakeningRuntime,String((silenceHolder as any).playerId),candidates,Number(e.round||1),()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296);
+     e.fixedAwakeningRuntime=selected.runtime;
+     if(selected.target){
+      const holder=(e.players||[]).find((p:any)=>String(p.id)===String((silenceHolder as any).playerId));
+      const target=selected.target;
+      hostEvent("silence_target_selected",{holderSeat:holder?.seat,targetSeat:target.seat,round:e.round});
+      events.push({audience:"player_private",recipient_player_id:String((silenceHolder as any).playerId),event_type:"silence_target_selected",payload:{targetSeat:target.seat,round:e.round}});
+      if(String(target.id)!==String((silenceHolder as any).playerId))events.push({audience:"player_private",recipient_player_id:String(target.id),event_type:"you_are_silenced",payload:{round:e.round,message:"你本夜不能使用职业技能，但觉醒技能不受影响。"}});
+     }
+    }
+   }
    e.nightStep=Number(e.nightStep??-1)+1;
    if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.pendingRole=null;e.roleIntroDeadline=null;e.nightComplete=true;hostEvent("night_roles_complete",{round:e.round});}
    else{e.pendingRole=e.nightQueue[e.nightStep];e.activeRole=null;e.roleIntroDeadline=Date.now()+3000;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfTurnDeadline=null;e.roleTurnDeadline=null;hostEvent("night_role_countdown",{role:e.pendingRole,roleName:NAMES[e.pendingRole],step:e.nightStep,seconds:3});}
