@@ -71,7 +71,11 @@ test("silence selects another living profession-skill holder and avoids consecut
 
 test("mirror copies only an actual profession skill into independent resources", () => {
   let state = createAwakeningRuntime([{playerId:"p4",awakeningId:AWAKENING_IDS.mirror}], players, 1);
-  assert.throws(() => copyProfessionSkill(state, "p4", players[2], {kind:"profession_skill"}), /mirror_target_has_no_profession_skill/);
+  state = copyProfessionSkill(state, "p4", players[2], {kind:"profession_skill"});
+  assert.equal(state.byPlayer.p4.used, true);
+  assert.equal(state.mirrorCopyResults.p4.success, false);
+  assert.equal(state.copiedProfessionSkills.p4, undefined);
+  state = createAwakeningRuntime([{playerId:"p4",awakeningId:AWAKENING_IDS.mirror}], players, 1);
   state = copyProfessionSkill(state, "p4", players[0], {
     kind:"profession_skill", id:"seer_check", initialResourceState:{usesRemaining:1},
   });
