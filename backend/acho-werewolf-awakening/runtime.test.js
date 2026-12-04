@@ -17,7 +17,14 @@ import {
   triggerFlameRebirth,
   checkFlameRebirthElimination,
   completeFlameRebirthRound,
-  confirmSlashCard,\n  resolveFragranceSeerCheck,\n  submitFragranceSnipe,\n  createGuardianRelation,\n  resolveGuardianRelation,\n  invalidateGuardianRelation,\n  resolveFlameRebirthElimination,\n  expireFlameRebirthAtGameEnd,
+  confirmSlashCard,
+  resolveFragranceSeerCheck,
+  submitFragranceSnipe,
+  createGuardianRelation,
+  resolveGuardianRelation,
+  invalidateGuardianRelation,
+  resolveFlameRebirthElimination,
+  expireFlameRebirthAtGameEnd,
 } from "./runtime.js";
 
 const players = [
