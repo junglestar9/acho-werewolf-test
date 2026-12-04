@@ -29,7 +29,10 @@ test("slash card is excluded from round quota but still counts toward match cap"
 
 test("two ordinary cards per round; opening-round use is represented as round one", () => {
   let ledger = createEffectCardLedger("match-1");
-  ledger = grant(grant(grant(ledger, "p1", "不信"), "p1", "反弹"), "p1", "神罚");
+  ledger = grant(grant(ledger, "p1", "不信"), "p1", "反弹");
+  // Seed a third record directly to test the round-quota guard independently
+  // from the separate two-card-per-match acquisition cap.
+  ledger.cards.push({ ...ledger.cards[1], cardId: "quota-fixture-card-3", sequence: 3, cardName: "神罚" });
   for (const card of ledger.cards.slice(0, 2)) {
     let result = submitEffectCard(ledger, { playerId: "p1", cardId: card.cardId, round: 1 });
     ledger = confirmEffectCard(result.ledger, result.submission.submissionId).ledger;
@@ -84,11 +87,17 @@ test("confirmed processing reserves a submission and cannot be player-cancelled"
 
 test("quota is rechecked at final confirmation to prevent concurrent draft overrun", () => {
   let ledger = grant(grant(createEffectCardLedger("m"), "p", "不信"), "p", "反弹");
+  // Defensive boundary fixture: the normal grant path caps acquisition at two,
+  // so seed a third pending submission to exercise the independent final check.
+  ledger.cards.push({ ...ledger.cards[1], cardId: "quota-fixture-card-3", sequence: 3, cardName: "神罚" });
   const first = submitEffectCard(ledger, { playerId: "p", cardId: ledger.cards[0].cardId, round: 1 });
   ledger = first.ledger;
   const second = submitEffectCard(ledger, { playerId: "p", cardId: ledger.cards[1].cardId, round: 1 });
   ledger = second.ledger;
+  const third = submitEffectCard(ledger, { playerId: "p", cardId: ledger.cards[2].cardId, round: 1 });
+  ledger = third.ledger;
   ledger = confirmEffectCard(ledger, first.submission.submissionId).ledger;
-  assert.throws(() => confirmEffectCard(ledger, second.submission.submissionId),
+  ledger = confirmEffectCard(ledger, second.submission.submissionId).ledger;
+  assert.throws(() => confirmEffectCard(ledger, third.submission.submissionId),
     /round_card_quota_reached/);
 });
