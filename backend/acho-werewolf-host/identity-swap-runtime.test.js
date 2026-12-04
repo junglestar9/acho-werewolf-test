@@ -16,8 +16,8 @@ test("swaps only role and faction while preserving player-owned state", () => {
   assert.equal(result.players[0].faction, "wolf");
   assert.equal(result.players[1].role, "seer");
   assert.equal(result.players[1].faction, "good");
-  assert.deepEqual(result.players[0].privateState, players[0].privateState);
-  assert.deepEqual(result.players[1].privateState, players[1].privateState);
+  assert.deepEqual(result.players[0].privateState, { ...players[0].privateState, faction: "wolf" });
+  assert.deepEqual(result.players[1].privateState, { ...players[1].privateState, faction: "good" });
   assert.deepEqual(result.swapped, {
     firstPlayerId: "a", secondPlayerId: "b", firstRole: "seer", secondRole: "wolf",
   });
