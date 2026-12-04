@@ -63,9 +63,12 @@ test("stone-to-dust does not assume an unknown role is a profession", () => {
 });
 
 test("move skill excludes wolf and villager, and requires explicit profession permission", () => {
-  assert.equal(validateOpeningEffectCard({
+  const noSkill = validateOpeningEffectCard({
     cardName: "移花接木", actorId: "a", payload: { targetPlayerId: "c" }, room, players,
-  }).reason, "target_has_no_stealable_profession_skill");
+  });
+  assert.equal(noSkill.status, "validated");
+  assert.equal(noSkill.effect, "no_stealable_profession_skill");
+  assert.equal(noSkill.consumesCard, true);
   assert.equal(validateOpeningEffectCard({
     cardName: "移花接木", actorId: "a", payload: { targetPlayerId: "a" }, room, players,
   }).status, "awaiting_host_arbitration");
