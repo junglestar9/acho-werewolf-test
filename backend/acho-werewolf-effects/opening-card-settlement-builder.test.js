@@ -81,6 +81,27 @@ test("builds point-stone settlement and permanently disables awakening", () => {
   assert.equal(state.players[0].role, "seer");
 });
 
+test("Point Stone settlement preserves the target player's independently copied Mirror skill", () => {
+  const state = structuredClone(engineState);
+  state.fixedAwakeningRuntime.copiedProfessionSkills = {
+    a: { skill: { skillId: "seer_check" }, status: "active", remainingUses: 1 },
+  };
+  const result = buildPointStoneSettlement({
+    room,
+    submission: { ...submission, request_payload: { targetPlayerId: "a" } },
+    card: { ...card, card_name: "点石成渣" },
+    engineState: state, hostState, publicState,
+  });
+  assert.equal(result.status, "planned");
+  assert.equal(result.engineState.players[0].role, "villager");
+  assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.disabled, true);
+  assert.deepEqual(result.engineState.fixedAwakeningRuntime.copiedProfessionSkills.a, {
+    skill: { skillId: "seer_check" }, status: "active", remainingUses: 1,
+  });
+  assert.equal(result.playerUpdates[0].role, "villager");
+  assert.equal(result.consumesCard, true);
+});
+
 test("point stone on villager is a consumed no-effect settlement", () => {
   const result = buildPointStoneSettlement({
     room,
