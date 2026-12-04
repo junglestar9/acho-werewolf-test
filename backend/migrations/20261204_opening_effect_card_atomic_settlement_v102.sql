@@ -111,8 +111,11 @@ begin
   end if;
   if s.status<>'processing' then raise exception 'submission_not_processing'; end if;
 
+  -- Read card metadata without taking its row lock yet. For successful
+  -- settlement the global order is room -> match -> submission -> players
+  -- (sorted by UUID) -> physical card, matching the game-state commit path.
   select * into c from public.ww_effect_cards
-   where id=s.card_id and match_id=m.id and room_id=r.id for update;
+   where id=s.card_id and match_id=m.id and room_id=r.id;
   if not found or c.status<>'processing' then raise exception 'card_not_processing'; end if;
 
   if c.card_name not in ('换帅','反水','点石成渣','移花接木') then
@@ -166,6 +169,21 @@ begin
       raise exception 'player_update_outside_room';
     end if;
 
+    -- Lock every affected player in deterministic order before the card row.
+    perform p.id
+      from public.ww_players p
+      join (
+        select distinct (x.value->>'player_id')::uuid as player_id
+        from jsonb_array_elements(coalesce(p_player_updates,'[]'::jsonb)) as x(value)
+      ) requested on requested.player_id=p.id
+     where p.room_id=r.id
+     order by p.id
+     for update of p;
+
+    select * into c from public.ww_effect_cards
+     where id=s.card_id and match_id=m.id and room_id=r.id for update;
+    if not found or c.status<>'processing' then raise exception 'card_not_processing'; end if;
+
     v := public.ww_commit_game_state(
       r.id,
       p_expected_room_version,
@@ -196,6 +214,10 @@ begin
     );
     return jsonb_build_object('ok',true,'status','executed','existing',false,'room_version',v);
   else
+    select * into c from public.ww_effect_cards
+     where id=s.card_id and match_id=m.id and room_id=r.id for update;
+    if not found or c.status<>'processing' then raise exception 'card_not_processing'; end if;
+
     update public.ww_effect_card_submissions
        set status='failed',
            completed_at=now(),
