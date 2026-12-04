@@ -93,7 +93,10 @@ Deno.serve(async req=>{
   if(action==="role_intro_timeout"){
    const introCopiedId=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]?.skill?.skillId;
    const introCopiedRole=introCopiedId==="seer_check"?"seer":introCopiedId==="witch_potions"?"witch":null;
-   if(actor.role!==e.pendingRole&&introCopiedRole!==e.pendingRole)return out({error:"role_intro_not_for_player"},403);
+   const introStolen=e.effectCardRuntime?.stolenProfessionSkills?.[String(actor.id)];
+   const introStolenId=introStolen?.skill?.skillId;
+   const introStolenRole=introStolen?.status==="active"&&introStolen?.used!==true?(introStolenId==="seer_check"?"seer":introStolenId==="witch_potions"?"witch":null):null;
+   if(actor.role!==e.pendingRole&&introCopiedRole!==e.pendingRole&&introStolenRole!==e.pendingRole)return out({error:"role_intro_not_for_player"},403);
    if(r.status!=="in_game"||r.phase!=="night"||!e.pendingRole||!e.roleIntroDeadline)return out({error:"role_intro_not_active"},409);
    if(Date.now()<Number(e.roleIntroDeadline))return out({error:"role_intro_not_expired"},409);
    const role=e.pendingRole;e.activeRole=role;e.pendingRole=null;e.roleIntroDeadline=null;
