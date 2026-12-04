@@ -158,14 +158,14 @@ Deno.serve(async req=>{
   const copiedRole=copiedSkillId==="seer_check"?"seer":copiedSkillId==="witch_potions"?"witch":copiedSkillId==="hunter_shot"?"hunter":null;
   const requiredRole=actionRole(action);
   const isCopiedAction=!!copiedRole&&copiedRole===requiredRole&&actor.role!==requiredRole;
-  const actingRole=actor.role===requiredRole?actor.role:(isCopiedAction?copiedRole:actor.role);
+  const actingRole=action==="wolf_vote"&&actorIsWolf?"wolf":(actor.role===requiredRole?actor.role:(isCopiedAction?copiedRole:actor.role));
   const isCopiedWitchAction=isCopiedAction&&copiedRole==="witch";
   const resourceUsed=isCopiedWitchAction?(copiedProfession.resourceState?.used||{}):(privateState.used||{});
   const used={save:!!resourceUsed.save,poison:!!resourceUsed.poison};
   const events:any[]=[];
   const addPrivate=(type:string,payload:any)=>events.push({audience:"player_private",recipient_player_id:actor.id,event_type:type,payload});
   if(["seer_check","witch_save","witch_poison"].includes(action)&&isSilencedForNight(e.fixedAwakeningRuntime||{},actor.id,Number(e.round||1)))return out({error:"profession_skill_silenced",message:"你本夜不能使用职业技能，但觉醒技能不受影响。"},403);
-  if(actor.role!==requiredRole&&!isCopiedAction)return out({error:"role_not_allowed"},403);
+  if(actor.role!==requiredRole&&!isCopiedAction&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
   const effectiveAction=action==="wolf_vote"&&e.wolfRunoff?"wolf_runoff_vote":action;
@@ -185,7 +185,7 @@ Deno.serve(async req=>{
    const historyRow={round:Number(e.round||1),playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,targetSeat:target.seat,targetName:target.name,ballot,updatedAt:new Date().toISOString()};
    e.wolfSelectionHistory=e.wolfSelectionHistory.filter((x:any)=>!(Number(x.round)===historyRow.round&&x.playerId===actor.id&&x.ballot===ballot));
    e.wolfSelectionHistory.push(historyRow);
-   const wolves=players.filter((p:any)=>alive(p)&&p.role==="wolf");
+   const wolves=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));
    const voteType=(e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"));
    const votes=actions.filter((a:any)=>a.type===voteType&&wolves.some((p:any)=>p.id===a.playerId));
    const counts:Record<string,number>={};for(const v of votes)counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
