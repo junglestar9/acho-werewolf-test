@@ -23,6 +23,8 @@ const eq = (a: string, b: string) =>
 
 const CARD_NAMES = ["换帅", "不信", "复活", "遗志", "反水", "视奸", "点石成渣", "移花接木", "神罚", "反弹"];
 const SOURCES = ["awakening_designated", "match_random", "slash"];
+const sourceRank: Record<string, number> = { awakening_designated: 0, match_random: 1, slash: 2 };
+const sortCards = (cards: any[]) => cards.sort((a,b) => (sourceRank[a.source] ?? 99) - (sourceRank[b.source] ?? 99) || Number(a.grant_sequence || 0) - Number(b.grant_sequence || 0));
 
 async function getActiveMatch(roomId: string) {
   const { data, error } = await db.from("ww_awakening_matches")
@@ -85,7 +87,7 @@ Deno.serve(async (req) => {
         .select("id,player_id,card_name,source,counts_toward_round_quota,status,granted_at,used_at,used_round,invalid_reason,grant_sequence")
         .eq("match_id", match.id).order("grant_sequence");
       if (error) throw error;
-      return out({ ok: true, cards: data || [] });
+      return out({ ok: true, cards: sortCards(data || []) });
     }
 
     if (action === "host_list_submissions") {
