@@ -87,11 +87,11 @@ export function validateOpeningEffectCard({ cardName, actorId, payload = {}, roo
   if (cardName === "移花接木") {
     const role = text(target.role);
     if (role === "villager" || role === "平民" || role === "wolf" || role === "夜枭") {
-      return { status: "invalid", reason: "target_has_no_stealable_profession_skill", consumesCard: false };
+      return { status: "validated", effect: "no_stealable_profession_skill", consumesCard: true };
     }
     if (!role) return { status: "awaiting_host_arbitration", reason: "target_profession_missing", consumesCard: false };
     if (hostSettings.stealableProfessions && hostSettings.stealableProfessions[role] === false) {
-      return { status: "invalid", reason: "profession_not_stealable_by_host_setting", consumesCard: false };
+      return { status: "validated", effect: "profession_not_stealable", consumesCard: true };
     }
     if (!hostSettings.stealableProfessions || !(role in hostSettings.stealableProfessions)) {
       return { status: "awaiting_host_arbitration", reason: "profession_steal_permission_not_configured", consumesCard: false };
