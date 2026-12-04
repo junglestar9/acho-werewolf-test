@@ -92,3 +92,10 @@ test("host API exposes parsed retryability and durable execution error details",
   const confirmEnd = host.indexOf('if(action==="set_screen_presentation"){', confirmStart);
   assert.match(host.slice(confirmStart, confirmEnd), /resolution\.execution==="failed"/);
 });
+
+test("host UI offers retry only for retryable failed arbitrations", () => {
+  const html = readFileSync(join(here, "../../crossborder-v1/index.html"), "utf8");
+  assert.match(html, /x\.status==='failed'&&x\.execution_retryable/);
+  assert.match(html, /上次失败原因为房间版本冲突/);
+  assert.match(html, /execution_error_message/);
+});
