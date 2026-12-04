@@ -459,7 +459,7 @@ Deno.serve(async req=>{
    if(opening.rosterSnapshot!==rosterSnapshot())return out({error:"opening_roster_changed",message:"玩家名单已变化，请重新核对"},409);
    if(opening.status==="resolved")return out({ok:true,existing:true,openingOperations:opening});
    try{
-    e.openingOperations=resolveOpeningChoices(opening,{now:Date.now()});
+    e.openingOperations=resolveOpeningChoices(opening,{now:Date.now(),random:()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296});
    }catch(error:any){return out({error:error?.message||"opening_operations_resolve_failed"},409);}
    if(e.openingOperations.status==="awaiting_host_decision"){
     hostEvent("opening_operation_requires_host_decision",e.openingOperations.hostDecisionRequired||{});
