@@ -88,6 +88,15 @@ export function planPointStoneToVillager({ engineState, targetPlayerId }) {
   target.faction = "good";
   target.privateState = { ...(target.privateState || {}), faction: "good" };
   if ("alignment" in target) target.alignment = "good";
+  // The original profession skill must be permanently disabled separately
+  // from the role label; preserve all existing usage/resource bookkeeping.
+  next.professionSkillState = next.professionSkillState || {};
+  const priorProfessionSkillState = next.professionSkillState[String(target.id)] || {};
+  next.professionSkillState[String(target.id)] = {
+    ...priorProfessionSkillState,
+    nativeSkillDisabled: true,
+    nativeSkillDisabledReason: "point_stone",
+  };
   if (next.fixedAwakeningRuntime) {
     next.fixedAwakeningRuntime = permanentlyDisableAwakening(
       next.fixedAwakeningRuntime, target.id, "point_stone",
