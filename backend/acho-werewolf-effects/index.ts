@@ -132,6 +132,20 @@ Deno.serve(async (req) => {
           : buildRebellionSettlement(buildArgs);
       if (built.status !== "planned") {
         if (built.status === "awaiting_host_arbitration") {
+          // Only genuine rule gaps enter arbitration. Missing authoritative
+          // snapshots or identity data must use recovery, never host guessing.
+          const arbitrationEligibleReasons = new Set([
+            "target_has_separately_copied_profession_skill",
+            "target_role_not_classified_as_profession",
+          ]);
+          if (!arbitrationEligibleReasons.has(String(built.reason || ""))) {
+            return out({
+              error: "arbitration_not_allowed_for_state_recovery",
+              reason: String(built.reason || "authoritative_state_incomplete"),
+              executable: false,
+              requiresHostArbitration: false,
+            }, 409);
+          }
           const eventKey = "opening-effect-card:" + String(submission.id);
           const { data: existingArbitration, error: existingArbitrationError } = await db.from("ww_host_arbitrations")
             .select("id,event_number,status")
