@@ -439,9 +439,11 @@ Deno.serve(async req=>{
    const {data:match,error:matchError}=await db.from("ww_awakening_matches").select("id").eq("room_id",r.id).eq("status","active").maybeSingle();
    if(matchError)throw matchError;
    if(!match?.id)return out({error:"active_match_not_found_for_random_card"},409);
+   const {data:priorGrant,error:priorGrantError}=await db.from("ww_effect_cards").select("id").eq("grant_request_id",draw.grantRequestId).maybeSingle();
+   if(priorGrantError)throw priorGrantError;
    const {data:ownedCards,error:ownedCardsError}=await db.from("ww_effect_cards").select("player_id").eq("match_id",match.id).eq("player_id",draw.playerId);
    if(ownedCardsError)throw ownedCardsError;
-   if((ownedCards||[]).length>=2){
+   if(!priorGrant&&(ownedCards||[]).length>=2){
     draw.status="awaiting_host_decision";
     draw.hostDecisionRequired={reason:"random_card_acquisition_cap_reached",playerId:draw.playerId,drawId:draw.drawId};
     hostEvent("random_card_requires_host_decision",draw.hostDecisionRequired);
@@ -470,13 +472,23 @@ Deno.serve(async req=>{
     const {data:match,error:matchError}=await db.from("ww_awakening_matches").select("id").eq("room_id",r.id).eq("status","active").maybeSingle();
     if(matchError)throw matchError;
     if(!match?.id)return out({error:"active_match_not_found_for_slash"},409);
-    const slashPlayerIds=slashTasks.map((task:any)=>String(task.playerId));
-    const {data:ownedCards,error:ownedCardsError}=await db.from("ww_effect_cards").select("player_id").eq("match_id",match.id).in("player_id",slashPlayerIds);
-    if(ownedCardsError)throw ownedCardsError;
-    const acquiredCounts:Record<string,number>={};
-    for(const card of ownedCards||[])acquiredCounts[String(card.player_id)]=(acquiredCounts[String(card.player_id)]||0)+1;
-    const cappedPlayer=slashPlayerIds.find((id:string)=>(acquiredCounts[id]||0)>=2);
-    if(cappedPlayer)return out({error:"slash_acquisition_cap_reached",message:"该玩家本局已达到最多获得两张效果卡的上限，斩击卡无法发放",playerId:cappedPlayer},409);
+    const pendingSlashTasks=slashTasks.filter((task:any)=>!task.grantConfirmed);
+    const slashRequestIds=pendingSlashTasks.map((task:any)=>String(task.grantRequestId||"")).filter(Boolean);
+    const {data:priorSlashGrants,error:priorSlashError}=slashRequestIds.length
+      ?await db.from("ww_effect_cards").select("grant_request_id").in("grant_request_id",slashRequestIds)
+      :{data:[],error:null};
+    if(priorSlashError)throw priorSlashError;
+    const alreadyGranted=new Set((priorSlashGrants||[]).map((card:any)=>String(card.grant_request_id)));
+    const freshSlashTasks=pendingSlashTasks.filter((task:any)=>!alreadyGranted.has(String(task.grantRequestId||"")));
+    const freshSlashPlayerIds=[...new Set(freshSlashTasks.map((task:any)=>String(task.playerId)))];
+    if(freshSlashPlayerIds.length){
+     const {data:ownedCards,error:ownedCardsError}=await db.from("ww_effect_cards").select("player_id").eq("match_id",match.id).in("player_id",freshSlashPlayerIds);
+     if(ownedCardsError)throw ownedCardsError;
+     const acquiredCounts:Record<string,number>={};
+     for(const card of ownedCards||[])acquiredCounts[String(card.player_id)]=(acquiredCounts[String(card.player_id)]||0)+1;
+     const cappedPlayer=freshSlashPlayerIds.find((id:string)=>(acquiredCounts[id]||0)>=2);
+     if(cappedPlayer)return out({error:"slash_acquisition_cap_reached",message:"该玩家本局已达到最多获得两张效果卡的上限，斩击卡无法发放",playerId:cappedPlayer},409);
+    }
     let granted=0;
     for(const task of slashTasks){
      if(task.grantConfirmed)continue;
