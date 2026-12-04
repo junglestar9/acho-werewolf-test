@@ -112,7 +112,13 @@ Deno.serve(async req=>{
   if(action==="list_arbitrations"){
    const {data:items,error}=await db.from("ww_host_arbitrations").select("id,event_number,event_key,phase,trigger_reason,issue,affected_scopes,involved_player_ids,event_snapshot,candidate_results,status,selected_candidate_id,custom_result,resolution_payload,resolution_scope,created_at,confirmed_at,applied_at,cancelled_at,resolved_by,execution_error").eq("room_id",r.id).in("status",["pending","confirmed","applied","failed","cancelled"]).order("created_at",{ascending:false}).limit(20);
    if(error)throw error;
-   return out({ok:true,arbitrations:items||[]});
+   const normalized=(items||[]).map((item:any)=>{
+    let failure:any={};
+    try{failure=JSON.parse(item.execution_error||"{}")}catch{}
+    return {...item,execution_retryable:failure.retryable===true,
+     execution_error_message:failure.message||item.execution_error||null};
+   });
+   return out({ok:true,arbitrations:normalized});
   }
   if(action==="open_arbitration"){
    const eventKey=String(b.eventKey||"").trim(),issue=String(b.issue||"").trim(),phaseName=String(b.phase||phase||"").trim(),reason=String(b.triggerReason||"undefined_rule");
@@ -214,6 +220,10 @@ Deno.serve(async req=>{
     if(message.includes("ARBITRATION_RESULT_REQUIRED"))return out({error:"arbitration_result_required"},400);
     if(resolutionError.code==="40001")return out({error:"state_conflict_retry",message:"房间状态已更新，请重新确认裁定"},409);
     throw resolutionError;
+   }
+   if(resolution.execution==="failed"){
+    return out({error:"arbitration_execution_failed",message:resolution.message||"裁定执行失败",
+     retryable:resolution.retryable===true,errorCode:resolution.error_code||null},409);
    }
    const execution=resolveArbitrationExecution(resolution.resolution_payload);
    if(resolution.execution==="applied_no_state_change"){
