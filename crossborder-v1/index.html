@@ -3597,6 +3597,14 @@ $('start').onclick=async()=>{
    manualRoleDraft={};await refresh();say('游戏开始！第一夜即将开始');
   }
  }catch(e){
+  if(resolved){
+   try{
+    const latest=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host});
+    if(latest.publicState?.status==='in_game'||latest.engineState?.status==='in_game'){
+     manualRoleDraft={};await refresh();say('服务器已确认本局开始，已恢复游戏界面。');return;
+    }
+   }catch(stateCheckError){console.warn('start-game state verification failed',stateCheckError)}
+  }
   if(e.message==='opening_roster_changed'){window.__achoOpeningConfirmed=false;await showOpeningConfirmation();}
   else{
    try{await host('cancel_start_confirmation')}catch(unlockError){console.warn('opening confirmation unlock failed',unlockError)}
