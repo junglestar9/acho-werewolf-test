@@ -1,7 +1,7 @@
 (function(){
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const roleNames = {villager:"平民",wolf:"狼人",witch:"掌药者",hunter:"猎人",seer:"预言家"};
+  const roleNames = {villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"};
   const categoryNames = {information:"信息",attack:"攻击",defense:"防御",support:"辅助",control:"控制",special:"特殊"};
   let abilities = [], templates = [], matchPlayers = [], grants = [], currentMatch = null, editingAbilityId = null, editingAbilityActive = true, editingTemplateId = null;
 
