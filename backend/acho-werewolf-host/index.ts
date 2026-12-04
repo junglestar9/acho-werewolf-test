@@ -1,4 +1,5 @@
 import { createAwakeningRuntime } from "./runtime.js";
+import { createOpeningOperationState, resolveOpeningChoices } from "./opening-operations-runtime.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -379,6 +380,44 @@ Deno.serve(async req=>{
    const nightMode=String(b.nightMode||"auto"),dayMode=String(b.dayMode||"auto");
    if(!["auto","manual"].includes(nightMode)||!["auto","manual"].includes(dayMode))return out({error:"invalid_flow_mode"},400);
    e.nightMode=nightMode;e.dayMode=dayMode;hostEvent("flow_modes_updated",{nightMode,dayMode});
+  }else if(action==="begin_opening_operations"){
+   if(status!=="waiting")return out({error:"game_already_started"},409);
+   if(e.openingOperations?.status==="collecting")return out({ok:true,existing:true,openingOperations:e.openingOperations});
+   if(e.openingOperations?.status==="resolved")return out({ok:true,existing:true,openingOperations:e.openingOperations});
+   if(!hs.openingConfirmation?.active)return out({error:"opening_confirmation_required"},409);
+   if(hs.openingConfirmation.rosterSnapshot!==rosterSnapshot())return out({error:"opening_roster_changed",message:"玩家名单已变化，请重新核对"},409);
+   if(players.length<4||players.length>r.max_players)return out({error:"invalid_player_count"},409);
+   const cfg=e.roleConfig||{};
+   if(ROLES.reduce((n,k)=>n+Number(cfg[k]||0),0)!==players.length)return out({error:"role_count_must_match_players"},409);
+   if(!Number(cfg.wolf))return out({error:"at_least_one_wolf_required"},400);
+   if(e.rules?.victoryMode==="edge"&&(!(cfg.villager>0)||!(cfg.seer+cfg.witch+cfg.hunter>0)))return out({error:"edge_mode_requires_villager_and_god_role"},409);
+   const bag:string[]=[];for(const role of ROLES)for(let i=0;i<Number(cfg[role]||0);i++)bag.push(role);
+   for(let i=bag.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[bag[i],bag[j]]=[bag[j],bag[i]];}
+   if(e.manualRoleMode&&players.some((p:any)=>!ROLES.includes(e.manualAssignments?.[String(p.seat)])))return out({error:"manual_role_missing"},409);
+   const ep=players.map((p:any,i:number)=>({id:p.id,seat:p.seat,name:p.display_name,role:e.manualRoleMode?e.manualAssignments[String(p.seat)]:bag[i],alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null}));
+   e.nightMode=e.nightMode||"auto";e.dayMode=e.dayMode||"auto";
+   e.players=ep;
+   e.awakeningMatchNumber=Number(e.awakeningMatchNumber||0)+1;
+   e.fixedAwakeningRuntime=createAwakeningRuntime(Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[],ep,e.awakeningMatchNumber);
+   e.openingOperations=createOpeningOperationState({players:players.map((p:any)=>({id:p.id,seat:p.seat,display_name:p.display_name})),awakeningAssignments:Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[],startedAt:Date.now()});
+   hs.openingConfirmation={...hs.openingConfirmation,active:false,confirmedAt:new Date().toISOString()};
+   hs.players=ep.map((p:any)=>({...p,roleName:NAMES[p.role]}));
+   hostEvent("opening_operations_started",{deadline:e.openingOperations.deadline,seconds:60,operationCount:e.openingOperations.tasks.length});
+   result={...result,openingOperations:e.openingOperations,players:ep.length};
+  }else if(action==="resolve_opening_operations"){
+   const opening=e.openingOperations;
+   if(!opening)return out({error:"opening_operations_not_found"},409);
+   if(opening.status==="resolved")return out({ok:true,existing:true,openingOperations:opening});
+   try{
+    e.openingOperations=resolveOpeningChoices(opening,{now:Date.now()});
+   }catch(error:any){return out({error:error?.message||"opening_operations_resolve_failed"},409);}
+   if(e.openingOperations.status==="awaiting_host_decision"){
+    hostEvent("opening_operation_requires_host_decision",e.openingOperations.hostDecisionRequired||{});
+    result={...result,openingOperations:e.openingOperations,requiresHostDecision:true};
+   }else{
+    hostEvent("opening_operations_resolved",{resolvedAt:e.openingOperations.resolvedAt,operationCount:e.openingOperations.tasks.length});
+    result={...result,openingOperations:e.openingOperations,resolved:true};
+   }
   }else if(action==="start_game"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    if(hs.openingConfirmation?.active){
@@ -389,12 +428,22 @@ Deno.serve(async req=>{
    const cfg=e.roleConfig||{};if(ROLES.reduce((n,k)=>n+Number(cfg[k]||0),0)!==players.length)return out({error:"role_count_must_match_players"},409);
    if(!Number(cfg.wolf))return out({error:"at_least_one_wolf_required"},400);
    if(e.rules.victoryMode==="edge"&&(!(cfg.villager>0)||!(cfg.seer+cfg.witch+cfg.hunter>0)))return out({error:"edge_mode_requires_villager_and_god_role"},400);
-   const bag:string[]=[];for(const role of ROLES)for(let i=0;i<Number(cfg[role]||0);i++)bag.push(role);
-   for(let i=bag.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[bag[i],bag[j]]=[bag[j],bag[i]];}
-   if(e.manualRoleMode&&players.some((p:any)=>!ROLES.includes(e.manualAssignments?.[String(p.seat)])))return out({error:"manual_role_missing"},409);
-   const ep=players.map((p:any,i:number)=>({id:p.id,seat:p.seat,name:p.display_name,role:e.manualRoleMode?e.manualAssignments[String(p.seat)]:bag[i],alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null}));
+   let ep:any[];
+   if(e.openingOperations){
+    if(e.openingOperations.status!=="resolved")return out({error:"opening_operations_not_resolved",message:"统一 60 秒操作阶段尚未完成"},409);
+    ep=Array.isArray(e.players)?e.players:[];
+    if(ep.length!==players.length||ep.some((p:any)=>!players.some((row:any)=>String(row.id)===String(p.id))))return out({error:"opening_roster_changed",message:"开局操作期间玩家名单已变化，请重新核对"},409);
+   }else{
+    const bag:string[]=[];for(const role of ROLES)for(let i=0;i<Number(cfg[role]||0);i++)bag.push(role);
+    for(let i=bag.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[bag[i],bag[j]]=[bag[j],bag[i]];}
+    if(e.manualRoleMode&&players.some((p:any)=>!ROLES.includes(e.manualAssignments?.[String(p.seat)])))return out({error:"manual_role_missing"},409);
+    ep=players.map((p:any,i:number)=>({id:p.id,seat:p.seat,name:p.display_name,role:e.manualRoleMode?e.manualAssignments[String(p.seat)]:bag[i],alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null}));
+    e.awakeningMatchNumber=Number(e.awakeningMatchNumber||0)+1;
+    e.fixedAwakeningRuntime=createAwakeningRuntime(Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[],ep,e.awakeningMatchNumber);
+   }
    e.nightMode=e.nightMode||"auto";e.dayMode=e.dayMode||"auto";
-   e.players=ep;e.awakeningMatchNumber=Number(e.awakeningMatchNumber||0)+1;e.fixedAwakeningRuntime=createAwakeningRuntime(Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[],ep,e.awakeningMatchNumber);e.dayFlow=null;e.status="in_game";e.phase="night";e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="night";hs.screenTitle=TITLES.night;hs.screenMessage="第一夜降临，请所有玩家闭眼，等待主持人引导。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.nightHistory=[];e.dayVoteHistory=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
+   e.players=ep;
+   e.openingOperations={...(e.openingOperations||{}),status:"closed",closedAt:Date.now()};e.dayFlow=null;e.status="in_game";e.phase="night";e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="night";hs.screenTitle=TITLES.night;hs.screenMessage="第一夜降临，请所有玩家闭眼，等待主持人引导。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.nightHistory=[];e.dayVoteHistory=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
    e.nightQueue=["wolf","witch","seer"].filter(role=>ep.some((p:any)=>p.alive&&p.role===role));e.nightStep=-1;e.activeRole=null;e.wolfTurnDeadline=null;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfVoteFinalType=null;e.nightComplete=e.nightQueue.length===0;
    status="in_game";phase="night";
    updates=ep.map((p:any)=>({player_id:p.id,role:p.role,is_alive:true,private_state:{isTestBot:!!p.isBot,avatar:players.find((x:any)=>x.id===p.id)?.private_state?.avatar||null,used:p.used,privateResult:null,lastWords:null}}));
