@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { validateOpeningEffectCard } from "./opening-effect-card-validation.js";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -56,7 +57,7 @@ Deno.serve(async (req) => {
       "host_list_cards", "host_list_submissions", "grant_card",
       "confirm_card", "reject_card", "cancel_card",
       "freeze_player_cards", "restore_player_cards", "invalidate_player_cards",
-      "reclaim_card",
+      "reclaim_card", "validate_opening_card",
     ].includes(action);
 
     let actorPlayerId: string | null = null;
@@ -81,6 +82,49 @@ Deno.serve(async (req) => {
 
     const match = await getActiveMatch(room.id);
     if (!match) return out({ error: "effect_cards_not_enabled_for_active_match" }, 409);
+
+    if (action === "validate_opening_card") {
+      const cardName = String(b.cardName || "");
+      const submissionId = String(b.submissionId || "");
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId)) {
+        return out({ error: "invalid_submission_id" }, 400);
+      }
+      const { data: submission, error: submissionError } = await db.from("ww_effect_card_submissions")
+        .select("id,card_id,player_id,request_payload,status,match_id,room_id")
+        .eq("id", submissionId).eq("match_id", match.id).maybeSingle();
+      if (submissionError) throw submissionError;
+      if (!submission) return out({ error: "submission_not_found" }, 404);
+      if (submission.status !== "processing") return out({ error: "submission_not_processing" }, 409);
+      const { data: card, error: cardError } = await db.from("ww_effect_cards")
+        .select("id,card_name,status,player_id")
+        .eq("id", submission.card_id).eq("match_id", match.id).maybeSingle();
+      if (cardError) throw cardError;
+      if (!card || card.card_name !== cardName || card.status !== "processing") {
+        return out({ error: "submission_card_mismatch" }, 409);
+      }
+      const { data: players, error: playersError } = await db.from("ww_players")
+        .select("id,role,is_alive,private_state")
+        .eq("room_id", room.id);
+      if (playersError) throw playersError;
+      const result = validateOpeningEffectCard({
+        cardName,
+        actorId: submission.player_id,
+        payload: submission.request_payload || {},
+        room: {
+          status: room.status,
+          gameStarted: room.status !== "waiting",
+        },
+        players: (players || []).map((p: any) => ({
+          id: p.id, role: p.role, is_alive: p.is_alive,
+          alive: p.is_alive, privateState: p.private_state || {},
+        })),
+        // Host-only settings must be explicitly persisted before this endpoint
+        // can authorize rebellion or newly-added profession theft.
+        hostSettings: room.engine_state?.effectCardSettings || {},
+      });
+      return out({ ok: true, validation: result, executable: false,
+        note: "Validation only. No identity, faction, skill or card state has been mutated." });
+    }
 
     if (action === "host_list_cards") {
       const { data, error } = await db.from("ww_effect_cards")
