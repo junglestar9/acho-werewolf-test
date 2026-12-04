@@ -156,14 +156,20 @@ Deno.serve(async req=>{
   const copiedProfession=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]||null;
   const copiedSkillId=copiedProfession?.skill?.skillId||null;
   const copiedRole=copiedSkillId==="seer_check"?"seer":copiedSkillId==="witch_potions"?"witch":copiedSkillId==="hunter_shot"?"hunter":null;
+  const stolenProfession=e.effectCardRuntime?.stolenProfessionSkills?.[String(actor.id)]||null;
+  const stolenSkillId=stolenProfession?.skill?.skillId||null;
+  const stolenRole=stolenSkillId==="seer_check"?"seer":stolenSkillId==="witch_potions"?"witch":stolenSkillId==="hunter_shot"?"hunter":null;
+  const stolenProfessionActive=stolenProfession?.status==="active"&&stolenProfession?.used!==true;
   const nativeProfessionSkillState=e.professionSkillState?.[String(actor.id)]||{};
   const nativeProfessionSkillDisabled=nativeProfessionSkillState.nativeSkillDisabled===true;
   const nativeProfessionSkillFrozen=nativeProfessionSkillState.frozenUntilRoundEnd===true;
   const requiredRole=actionRole(action);
-  const isCopiedAction=!!copiedRole&&copiedRole===requiredRole&&actor.role!==requiredRole;
-  const actingRole=action==="wolf_vote"&&actorIsWolf?"wolf":(actor.role===requiredRole?actor.role:(isCopiedAction?copiedRole:actor.role));
-  const isCopiedWitchAction=isCopiedAction&&copiedRole==="witch";
-  const resourceUsed=isCopiedWitchAction?(copiedProfession.resourceState?.used||{}):(privateState.used||{});
+  const isStolenAction=stolenProfessionActive&&stolenRole===requiredRole&&actor.role!==requiredRole;
+  const isCopiedAction=!isStolenAction&&!!copiedRole&&copiedRole===requiredRole&&actor.role!==requiredRole;
+  const actingRole=action==="wolf_vote"&&actorIsWolf?"wolf":(actor.role===requiredRole?actor.role:(isStolenAction?stolenRole:(isCopiedAction?copiedRole:actor.role)));
+  const isIndependentWitchAction=(isStolenAction&&stolenRole==="witch")||(isCopiedAction&&copiedRole==="witch");
+  const independentSkillRuntime=isStolenAction?stolenProfession:copiedProfession;
+  const resourceUsed=isIndependentWitchAction?(independentSkillRuntime.resourceState?.used||{}):(privateState.used||{});
   const used={save:!!resourceUsed.save,poison:!!resourceUsed.poison};
   const events:any[]=[];
   const addPrivate=(type:string,payload:any)=>events.push({audience:"player_private",recipient_player_id:actor.id,event_type:type,payload});
@@ -207,7 +213,8 @@ Deno.serve(async req=>{
    privateState.privateResult=result;
    addPrivate("seer_result",{...result,alignmentName:result.alignment==="wolf"?"夜枭":"好人"});
    actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action}});
+   if(isStolenAction){stolenProfession.used=true;stolenProfession.status="consumed";stolenProfession.consumedAt=new Date().toISOString();}
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:isStolenAction?"移花接木":isCopiedAction?"万镜":"native"}});
   }else if(action==="witch_save"){
    if(used.save)return out({error:"witch_save_already_used"},409);
     if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
@@ -219,7 +226,10 @@ Deno.serve(async req=>{
    if(!wolfTarget)return out({error:"no_unique_wolf_target"},409);
    if(wolfTarget.id===actor.id&&(e.rules||{}).witchSelfSave!==true)return out({error:"witch_self_save_disabled"},403);
    used.save=true;
-   if(isCopiedWitchAction)copiedProfession.resourceState={...(copiedProfession.resourceState||{}),used:{...used}};
+   if(isCopiedWitchAction){
+    independentSkillRuntime.resourceState={...(independentSkillRuntime.resourceState||{}),used:{...used}};
+    if(isStolenAction){stolenProfession.used=true;stolenProfession.status="consumed";stolenProfession.consumedAt=new Date().toISOString();}
+   }
    else{privateState.used=used;actor.used={...(actor.used||{}),save:true};}
    actions.push({type:action,playerId:actor.id,targetPlayerId:wolfTarget.id,createdAt:new Date().toISOString()});
    addPrivate("witch_action_ack",{action,used,success:true});
@@ -232,8 +242,9 @@ Deno.serve(async req=>{
    if(isCopiedWitchAction)copiedProfession.resourceState={...(copiedProfession.resourceState||{}),used:{...used}};
    else{privateState.used=used;actor.used={...(actor.used||{}),poison:true};}
    actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
+   if(isStolenAction){stolenProfession.used=true;stolenProfession.status="consumed";stolenProfession.consumedAt=new Date().toISOString();}
    addPrivate("witch_action_ack",{action,used,success:true});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action}});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:isStolenAction?"移花接木":isCopiedAction?"万镜":"native"}});
   }else return out({error:"unsupported_action"},400);
   e.actions=actions;
   const hs={...(r.host_state||{}),activeRole:e.activeRole||null,nightActionCounts:Object.fromEntries((e.nightQueue||[]).map((role:string)=>[role,actions.filter((a:any)=>a.type.startsWith(role==="wolf"?"wolf":role==="seer"?"seer":"witch")).length]))};
