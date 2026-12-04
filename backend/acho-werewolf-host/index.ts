@@ -37,9 +37,10 @@ Deno.serve(async req=>{
   let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||"");
   const rosterSnapshot=()=>JSON.stringify(players.map((p:any)=>({id:String(p.id),seat:Number(p.seat),name:String(p.display_name||"")})).sort((a:any,b:any)=>a.seat-b.seat));
   const openingActive=hs.openingConfirmation?.active===true;
-  const openingLockedActions=["set_roles","set_manual_roles","set_manual_role_mode","set_auto_role_mode","set_rules","set_flow_modes","add_test_bot","remove_test_bot","kick_player","replace_player","swap_player_seats","lock_seat","unlock_seat"];
+  const openingLockedActions=["set_roles","set_manual_roles","set_manual_role_mode","set_auto_role_mode","set_rules","set_flow_modes","end_game","add_test_bot","remove_test_bot","kick_player","replace_player","swap_player_seats","lock_seat","unlock_seat"];
   if(openingActive&&openingLockedActions.includes(action))return out({error:"opening_confirmation_locked",message:"开局确认窗口打开期间，分配与房间设置暂时锁定"},409);
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
+  if(action==="get_opening_confirmation")return out({ok:true,openingConfirmation:hs.openingConfirmation||null,players:players.map(pub)});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
   const privateRoleEvents=(assigned:any[])=>assigned.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"role_assigned",payload:{role:p.role,roleName:NAMES[p.role]}}));
   const arbitrationActionScope:Record<string,string|string[]>={next_night_role:"night_actions",set_night_role:"night_actions",reset_night:"night_actions",start_day_flow:"day_speech",next_day_speaker:"day_speech",start_day_discussion:"day_speech",start_day_voting:"voting",day_flow_tick:"day_speech",set_day_speaker:"day_speech",set_roles:"identity_changes",set_manual_roles:"identity_changes",set_auto_role_mode:"identity_changes",set_manual_role_mode:"identity_changes",start_game:"identity_changes",end_game:"identity_changes",kick_player:"identity_changes",replace_player:"identity_changes"};
