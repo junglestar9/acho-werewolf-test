@@ -45,3 +45,10 @@ test("no-state-change confirmation commits server-hydrated player and host state
   assert.doesNotMatch(block, /p_engine_state:r\.engine_state/);
   assert.doesNotMatch(block, /p_host_state:r\.host_state/);
 });
+
+test("an event key cannot be reopened after confirmation or execution", () => {
+  const lifecycle = readFileSync(join(here, "20261205_arbitration_event_key_lifecycle.sql"), "utf8");
+  assert.match(lifecycle, /status in \('pending','confirmed','applied','failed'\)/i);
+  assert.match(lifecycle, /status in \('pending','confirmed','applied','failed'\)[\s\S]*return query select v_id,v_event_number,true/i);
+  assert.match(lifecycle, /cancelled entries may be intentionally reopened/i);
+});
