@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { submitOpeningChoice, skipOpeningChoice, publicOpeningOperation } from "./opening-operations-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -44,6 +45,34 @@ Deno.serve(async req=>{
    if(pendingArbitration)return out({error:"arbitration_pending",message:"当前事件等待主持人裁定",eventNumber:pendingArbitration.event_number},409);
   }
 
+  if(action==="get_opening_operations"){
+   const opening=e.openingOperations;
+   if(r.status!=="waiting"||!opening||!["collecting","awaiting_host_decision"].includes(opening.status))return out({ok:true,active:false,tasks:[]});
+   const tasks=(opening.tasks||[]).filter((task:any)=>String(task.playerId)===String(actor.id)).map((task:any)=>publicOpeningOperation(task,players));
+   return out({ok:true,active:true,status:opening.status,startedAt:opening.startedAt,deadline:opening.deadline,serverNow:Date.now(),role:actor.role,roleName:NAMES[actor.role]||actor.role,tasks});
+  }
+
+  if(action==="submit_opening_operation"||action==="skip_opening_operation"){
+   const opening=e.openingOperations;
+   if(r.status!=="waiting"||!opening||opening.status!=="collecting")return out({error:"opening_operations_not_collecting"},409);
+   try{
+    e.openingOperations=action==="submit_opening_operation"
+      ?submitOpeningChoice(opening,actor.id,String(b.operationId||""),b.choice,Date.now())
+      :skipOpeningChoice(opening,actor.id,String(b.operationId||""),Date.now());
+   }catch(error:any){return out({error:error?.message||"opening_operation_update_failed"},409);}
+   const events=[
+    {audience:"host",event_type:"opening_operation_updated",payload:{playerId:actor.id,seat:actor.seat,operationId:String(b.operationId||""),action}},
+    {audience:"player_private",recipient_player_id:actor.id,event_type:"opening_operation_updated",payload:{operationId:String(b.operationId||""),action}},
+   ];
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{
+    p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,
+    p_public_state:r.public_state||{},p_host_state:r.host_state||{},
+    p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events,
+   });
+   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+   const ownTasks=(e.openingOperations.tasks||[]).filter((task:any)=>String(task.playerId)===String(actor.id)).map((task:any)=>publicOpeningOperation(task,players));
+   return out({ok:true,version:v,tasks:ownTasks,deadline:e.openingOperations.deadline});
+  }
 
   if(action==="get_fixed_awakening"){
    if(r.status!=="in_game")return out({ok:true,awakening:null});
