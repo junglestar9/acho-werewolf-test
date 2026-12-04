@@ -75,6 +75,9 @@ export function submitOpeningChoice(state, playerId, taskId, choice, now = Date.
   const task = next.tasks.find((x) => x.id === String(taskId) && x.playerId === String(playerId));
   if (!task) throw new Error("opening_operation_not_found");
   if (!task.legalChoices.includes(choice)) throw new Error("opening_choice_not_legal");
+  if (task.kind === "guardian_target" && next.tasks.some((other) =>
+    other.id !== task.id && other.kind === "guardian_target" && String(other.choice || "") === String(choice)
+  )) throw new Error("guardian_target_already_assigned");
   task.choice = choice;
   task.skipped = false;
   task.status = "selected";
