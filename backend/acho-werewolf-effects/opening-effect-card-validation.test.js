@@ -80,6 +80,16 @@ test("move skill excludes wolf and villager, and requires explicit profession pe
   assert.equal(r.skillUseLimitPerGame, 1);
 });
 
+test("move skill does not accept inherited whitelist properties as host permission", () => {
+  const inheritedWhitelist = Object.create({ seer: true });
+  const r = validateOpeningEffectCard({
+    cardName: "移花接木", actorId: "a", payload: { targetPlayerId: "a" }, room, players,
+    hostSettings: { stealableProfessions: inheritedWhitelist },
+  });
+  assert.equal(r.status, "awaiting_host_arbitration");
+  assert.equal(r.reason, "profession_steal_permission_not_configured");
+});
+
 test("swap cannot target same player", () => {
   assert.equal(validateOpeningEffectCard({
     cardName: "换帅", actorId: "a", payload: { playerAId: "a", playerBId: "a" }, room, players,
