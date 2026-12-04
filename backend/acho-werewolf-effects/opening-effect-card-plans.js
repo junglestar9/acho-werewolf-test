@@ -1,4 +1,3 @@
-const clone = (value) => structuredClone(value);
 function syncFragranceBranch(runtime, playerId, role) {
   const next = clone(runtime);
   const entry = next.byPlayer?.[String(playerId)];
