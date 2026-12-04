@@ -105,24 +105,22 @@ Deno.serve(async req=>{
   if(action==="confirm_arbitration"){
    const id=String(b.arbitrationId||""),candidateId=String(b.candidateId||""),customResult=String(b.customResult||"").trim(),scope=b.scope==="room_rule"?"room_rule":"single_event";
    if(scope==="room_rule")return out({error:"room_rule_validation_not_implemented"},409);
-   const {data:item,error:readError}=await db.from("ww_host_arbitrations").select("id,event_key,candidate_results,status").eq("id",id).eq("room_id",r.id).maybeSingle();
-   if(readError)throw readError;if(!item||item.status!=="pending")return out({error:"arbitration_not_pending"},409);
-   const candidate=(item.candidate_results||[]).find((x:any)=>x.id===candidateId);
-   if(!candidate&&!customResult)return out({error:"arbitration_result_required"},400);
-   if(candidateId&&!candidate)return out({error:"invalid_arbitration_candidate"},400);
-   const payload=candidate?{kind:"candidate",candidate}:{kind:"custom",description:customResult};
-   const condition=b.roomRuleCondition&&typeof b.roomRuleCondition==="object"?b.roomRuleCondition:null;
-   if(scope==="room_rule"&&!condition)return out({error:"room_rule_condition_required"},400);
-   const {data:updated,error}=await db.from("ww_host_arbitrations").update({status:"confirmed",selected_candidate_id:candidate?candidateId:null,custom_result:candidate?null:customResult,resolution_payload:payload,resolution_scope:scope,room_rule_condition:scope==="room_rule"?condition:null,confirmed_at:new Date().toISOString(),resolved_by:"host"}).eq("id",id).eq("room_id",r.id).eq("status","pending").select("id,event_number,status,resolution_payload,resolution_scope,confirmed_at").maybeSingle();
-   if(error)throw error;if(!updated)return out({error:"arbitration_confirmation_conflict"},409);
-   if(scope==="room_rule"){
-    const ruleKey=String(b.roomRuleKey||item.event_key).trim().slice(0,180);
-    const {error:ruleError}=await db.from("ww_host_arbitration_rules").upsert({room_id:r.id,rule_key:ruleKey,condition,outcome:payload,created_from_arbitration_id:id,active:true},{onConflict:"room_id,rule_key"});
-    if(ruleError)throw ruleError;
+   if(!id)return out({error:"arbitration_id_required"},400);
+   if(candidateId&&customResult)return out({error:"choose_candidate_or_custom_result"},400);
+   const {data:confirmed,error}=await db.rpc("ww_confirm_host_arbitration",{
+    p_room_id:r.id,
+    p_arbitration_id:id,
+    p_candidate_id:candidateId||null,
+    p_custom_result:customResult||null
+   });
+   if(error){
+    const message=String(error.message||"");
+    if(message.includes("ARBITRATION_NOT_PENDING"))return out({error:"arbitration_not_pending"},409);
+    if(message.includes("INVALID_ARBITRATION_CANDIDATE"))return out({error:"invalid_arbitration_candidate"},400);
+    if(message.includes("ARBITRATION_RESULT_REQUIRED"))return out({error:"arbitration_result_required"},400);
+    throw error;
    }
-   const {error:logError}=await db.from("ww_host_arbitration_logs").insert({arbitration_id:id,room_id:r.id,action:"confirmed",details:{candidateId:candidate?candidateId:null,customResult:candidate?null:customResult,scope}});
-   if(logError)throw logError;
-   return out({ok:true,arbitration:updated,execution:"confirmed_not_yet_applied"});
+   return out({ok:true,arbitration:{id,status:confirmed.status,resolution_payload:confirmed.resolution_payload},execution:"confirmed_not_yet_applied",existing:!!confirmed.existing});
   }
   if(action==="set_screen_presentation"){
    if(b.preset!==undefined){const preset=Number(b.preset);if(![1,2,3,4].includes(preset))return out({error:"invalid_screen_preset"},400);hs.screenPreset=preset;}
