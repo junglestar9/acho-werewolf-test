@@ -92,7 +92,7 @@ Deno.serve(async req=>{
   let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||"");
   const rosterSnapshot=()=>JSON.stringify(players.map((p:any)=>({id:String(p.id),seat:Number(p.seat),name:String(p.display_name||"")})).sort((a:any,b:any)=>a.seat-b.seat));
   const openingActive=hs.openingConfirmation?.active===true;
-  const openingLockedActions=["set_roles","set_manual_roles","set_manual_role_mode","set_auto_role_mode","set_rules","set_flow_modes","end_game","add_test_bot","remove_test_bot","kick_player","replace_player","swap_player_seats","lock_seat","unlock_seat"];
+  const openingLockedActions=["set_roles","set_manual_roles","set_manual_role_mode","set_auto_role_mode","set_rules","set_effect_card_settings","set_flow_modes","end_game","add_test_bot","remove_test_bot","kick_player","replace_player","swap_player_seats","lock_seat","unlock_seat"];
   if(openingActive&&openingLockedActions.includes(action))return out({error:"opening_confirmation_locked",message:"开局确认窗口打开期间，分配与房间设置暂时锁定"},409);
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
   if(action==="get_opening_confirmation")return out({ok:true,openingConfirmation:hs.openingConfirmation||null,players:players.map(pub)});
@@ -406,6 +406,19 @@ Deno.serve(async req=>{
    e.rules={witchSelfSave:!!x.witchSelfSave,hunterPoisonShot:!!x.hunterPoisonShot,victoryMode:["parity","edge","city"].includes(x.victoryMode)?x.victoryMode:"parity",tieMode:["runoff","no_kill","random"].includes(x.tieMode)?x.tieMode:"runoff",lastWordsEnabled:x.lastWordsEnabled!==false,wolfSelfAttack:x.wolfSelfAttack!==false,revealVotes:!!x.revealVotes};
    if(e.rules.victoryMode==="edge"&&(!(e.roleConfig.villager>0)||!(e.roleConfig.seer+e.roleConfig.witch+e.roleConfig.hunter>0)))return out({error:"edge_mode_requires_villager_and_god_role"},400);
    hostEvent("rules_updated",{rules:e.rules});
+  }else if(action==="set_effect_card_settings"){
+   if(status!=="waiting")return out({error:"game_already_started"},409);
+   const incoming=b.stealableProfessions;
+   if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))return out({error:"invalid_stealable_professions"},400);
+   const allowed=["seer","witch","hunter"];
+   if(Object.keys(incoming).some((key)=>!allowed.includes(key))||allowed.some((key)=>typeof incoming[key]!=="boolean")){
+    return out({error:"stealable_professions_must_explicitly_define_all_supported_roles"},400);
+   }
+   e.effectCardSettings={
+    ...(e.effectCardSettings||{}),
+    stealableProfessions:Object.fromEntries(allowed.map((key)=>[key,incoming[key]])),
+   };
+   hostEvent("effect_card_settings_updated",{stealableProfessions:e.effectCardSettings.stealableProfessions});
   }else if(action==="add_test_bot"){
    if(status!=="waiting")return out({error:"bots_only_before_game"},409);
    const name=String(b.name||"").trim();
