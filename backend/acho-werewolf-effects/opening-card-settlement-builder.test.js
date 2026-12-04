@@ -173,6 +173,37 @@ test("rebellion settlement refuses to infer faction or host authorization", () =
     hostState: { rebellionControl: { opened: true } },
     publicState,
   });
-  assert.equal(result.status, "awaiting_host_arbitration");
-  assert.equal(result.reason, "new_faction_not_selected");
+  assert.equal(result.status, "invalid");
+  assert.equal(result.reason, "rebellion_not_open_for_player");
+});
+
+test("rebellion settlement requires host-selected player and faction, then persists faction", () => {
+  const state = {
+    players: [{ id: "a", role: "seer", faction: "good", alive: true, privateState: { avatar: "keep-me", secret: true } }],
+    professionSkillState: { a: { nativeSkillDisabled: false } },
+    rules: { victoryMode: "parity" },
+    fixedAwakeningRuntime: { byPlayer: { a: { awakeningId: "awakening_01", used: false } } },
+    effectCardRuntime: { stolenProfessionSkills: { a: { status: "active", skill: { skillId: "witch_potions" } } } },
+  };
+  const result = buildRebellionSettlement({
+    room,
+    submission: { ...submission, player_id: "a", request_payload: { newFaction: "good" } },
+    card: { ...card, card_name: "反水" },
+    engineState: state,
+    hostState: {
+      players: [{ id: "a", role: "seer", faction: "good" }],
+      rebellionControl: { opened: true, targetPlayerId: "a", targetFaction: "wolf" },
+    },
+    publicState,
+  });
+  assert.equal(result.status, "planned");
+  assert.equal(result.engineState.players[0].faction, "wolf");
+  assert.equal(result.engineState.professionSkillState.a.nativeSkillDisabled, true);
+  assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.awakeningId, "awakening_01");
+  assert.equal(result.engineState.effectCardRuntime.stolenProfessionSkills.a.status, "active");
+  assert.equal(result.playerUpdates[0].private_state.avatar, "keep-me");
+  assert.equal(result.playerUpdates[0].private_state.secret, true);
+  assert.equal(result.playerUpdates[0].private_state.faction, "wolf");
+  assert.equal(result.hostState.players[0].faction, "wolf");
+  assert.equal(result.hostState.rebellionControl.opened, false);
 });
