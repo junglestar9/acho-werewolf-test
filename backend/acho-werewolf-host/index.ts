@@ -207,13 +207,13 @@ Deno.serve(async req=>{
     const snapshot=arbitration.event_snapshot||{};
     const resolved=resolveArbitrationExecution(
      {kind:"candidate",candidate:{id:SWAP_ROLES_CANDIDATE_ID}},
-     {...snapshot,room:{...(snapshot.room||{}),status:r.status},players:e.players}
+     {...snapshot,room:{...(snapshot.room||{}),status:r.status},players:e.players,engineState:e}
     );
     if(!resolved.supported)return out({error:"arbitration_execution_rejected",reason:resolved.reason},409);
     const involved=(snapshot.event?.involvedPlayerIds||[]).map(String);
     if(involved.length!==2||new Set(involved).size!==2)return out({error:"swap_roles_requires_exactly_two_players"},409);
     const nextPlayers=resolved.players,swappedIds=new Set(involved);
-    engineForApply={...e,players:nextPlayers};
+    engineForApply={...e,players:nextPlayers,fixedAwakeningRuntime:resolved.awakeningRuntime??e.fixedAwakeningRuntime};
     hostForApply={...hs,players:nextPlayers.map((p:any)=>({...p,roleName:NAMES[p.role]}))};
     playerUpdates=nextPlayers.filter((p:any)=>swappedIds.has(String(p.id))).map((p:any)=>({
      player_id:p.id,role:p.role,private_state:p.privateState||{}
