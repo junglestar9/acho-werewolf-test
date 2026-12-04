@@ -109,14 +109,21 @@ begin
   if s.status='executed' then
     return jsonb_build_object('ok',true,'status','executed','existing',true);
   end if;
-  if s.status<>'processing' then raise exception 'submission_not_processing'; end if;
+  if s.status not in ('awaiting_confirmation','processing') then
+    raise exception 'submission_not_executable';
+  end if;
 
   -- Read card metadata without taking its row lock yet. For successful
   -- settlement the global order is room -> match -> submission -> players
   -- (sorted by UUID) -> physical card, matching the game-state commit path.
   select * into c from public.ww_effect_cards
    where id=s.card_id and match_id=m.id and room_id=r.id;
-  if not found or c.status<>'processing' then raise exception 'card_not_processing'; end if;
+  if not found then raise exception 'card_not_found'; end if;
+  if s.status='awaiting_confirmation' and c.status<>'available' then
+    raise exception 'card_not_available';
+  elsif s.status='processing' and c.status<>'processing' then
+    raise exception 'card_not_processing';
+  end if;
 
   if c.card_name not in ('换帅','反水','点石成渣','移花接木') then
     raise exception 'card_not_supported_by_opening_settlement';
@@ -172,17 +179,30 @@ begin
     -- Lock every affected player in deterministic order before the card row.
     perform p.id
       from public.ww_players p
-      join (
-        select distinct (x.value->>'player_id')::uuid as player_id
-        from jsonb_array_elements(coalesce(p_player_updates,'[]'::jsonb)) as x(value)
-      ) requested on requested.player_id=p.id
-     where p.room_id=r.id
-     order by p.id
-     for update of p;
+      where p.room_id=r.id
+        and (p.id=s.player_id or p.id in (
+          select distinct (x.value->>'player_id')::uuid
+          from jsonb_array_elements(coalesce(p_player_updates,'[]'::jsonb)) as x(value)
+        ))
+      order by p.id
+      for update of p;
 
     select * into c from public.ww_effect_cards
      where id=s.card_id and match_id=m.id and room_id=r.id for update;
-    if not found or c.status<>'processing' then raise exception 'card_not_processing'; end if;
+    if not found then raise exception 'card_not_found'; end if;
+    if s.status='awaiting_confirmation' and c.status<>'available' then
+      raise exception 'card_not_available';
+    elsif s.status='processing' and c.status<>'processing' then
+      raise exception 'card_not_processing';
+    end if;
+
+    if s.status='awaiting_confirmation' and s.counts_toward_round_quota then
+      select count(*) into v from public.ww_effect_card_submissions
+       where match_id=s.match_id and player_id=s.player_id
+         and round_number=s.round_number and counts_toward_round_quota
+         and id<>s.id and status in ('awaiting_confirmation','processing','executed');
+      if v>=2 then raise exception 'round_card_quota_reached'; end if;
+    end if;
 
     v := public.ww_commit_game_state(
       r.id,
@@ -214,6 +234,9 @@ begin
     );
     return jsonb_build_object('ok',true,'status','executed','existing',false,'room_version',v);
   else
+    if s.status='awaiting_confirmation' then
+      raise exception 'failed_unconfirmed_submission_not_supported';
+    end if;
     select * into c from public.ww_effect_cards
      where id=s.card_id and match_id=m.id and room_id=r.id for update;
     if not found or c.status<>'processing' then raise exception 'card_not_processing'; end if;
