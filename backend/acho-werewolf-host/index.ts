@@ -188,40 +188,42 @@ Deno.serve(async req=>{
    if(scope==="room_rule")return out({error:"room_rule_validation_not_implemented"},409);
    if(!id)return out({error:"arbitration_id_required"},400);
    if(candidateId&&customResult)return out({error:"choose_candidate_or_custom_result"},400);
-   const {data:confirmed,error}=await db.rpc("ww_confirm_host_arbitration",{
+   // Confirmation and the supported no-state-change application now share one
+   // database transaction. Do not split these into separate RPC calls.
+   const {data:resolution,error:resolutionError}=await db.rpc("ww_confirm_and_apply_host_arbitration_atomic",{
     p_room_id:r.id,
     p_arbitration_id:id,
     p_candidate_id:candidateId||null,
-    p_custom_result:customResult||null
+    p_custom_result:customResult||null,
+    p_expected_room_version:r.version,
+    p_engine_state:r.engine_state||{},
+    p_public_state:r.public_state||{},
+    p_host_state:r.host_state||{},
+    p_status:r.status,
+    p_phase:r.phase,
+    p_player_updates:[],
+    p_events:[],
+    p_execution_summary:{kind:"no_state_change",confirmedBy:"host",note:"主持人选择维持当前游戏状态"},
    });
-   if(error){
-    const message=String(error.message||"");
+   if(resolutionError){
+    const message=String(resolutionError.message||"");
     if(message.includes("ARBITRATION_NOT_PENDING"))return out({error:"arbitration_not_pending"},409);
     if(message.includes("INVALID_ARBITRATION_CANDIDATE"))return out({error:"invalid_arbitration_candidate"},400);
     if(message.includes("ARBITRATION_RESULT_REQUIRED"))return out({error:"arbitration_result_required"},400);
-    throw error;
+    if(resolutionError.code==="40001")return out({error:"state_conflict_retry",message:"房间状态已更新，请重新确认裁定"},409);
+    throw resolutionError;
    }
-   const execution=resolveArbitrationExecution(confirmed.resolution_payload);
-   if(execution.supported&&execution.type==="no_state_change"){
-    const {data:applied,error:applyError}=await db.rpc("ww_apply_host_arbitration_atomic",{
-     p_arbitration_id:id,
-     p_expected_room_version:r.version,
-     p_engine_state:r.engine_state||{},
-     p_public_state:r.public_state||{},
-     p_host_state:r.host_state||{},
-     p_status:r.status,
-     p_phase:r.phase,
-     p_player_updates:[],
-     p_events:[],
-     p_execution_summary:{kind:"no_state_change",confirmedBy:"host",note:"主持人选择维持当前游戏状态"},
-    });
-    if(applyError){
-     if(applyError.code==="40001")return out({error:"state_conflict_retry",message:"房间状态已更新，请重新点击执行裁定"},409);
-     throw applyError;
-    }
-    return out({ok:true,arbitration:{id,status:applied.status},execution:"applied_no_state_change",existing:!!applied.existing});
+   const execution=resolveArbitrationExecution(resolution.resolution_payload);
+   if(resolution.execution==="applied_no_state_change"){
+    return out({ok:true,arbitration:{id,status:resolution.status},execution:resolution.execution,existing:!!resolution.existing});
    }
-   return out({ok:true,arbitration:{id,status:confirmed.status,resolution_payload:confirmed.resolution_payload},execution:"confirmed_not_yet_applied",reason:execution.reason,existing:!!confirmed.existing});
+   return out({
+    ok:true,
+    arbitration:{id,status:resolution.status,resolution_payload:resolution.resolution_payload},
+    execution:resolution.execution||"confirmed_not_yet_applied",
+    reason:execution.reason,
+    existing:!!resolution.existing
+   });
   }
   if(action==="set_screen_presentation"){
    if(b.preset!==undefined){const preset=Number(b.preset);if(![1,2,3,4].includes(preset))return out({error:"invalid_screen_preset"},400);hs.screenPreset=preset;}
