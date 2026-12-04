@@ -3284,6 +3284,7 @@ async function pollOpeningRoster(){
 }
 async function showOpeningConfirmation(){
  if(openingConfirmationBusy)return;
+ window.__openingPreviousHostPage=document.querySelector(".host-tab.active")?.dataset.hostPage||"main";
  openingConfirmationBusy=true;
  $("startConfirmationConfirm").disabled=true;
  $("startConfirmationConfirm").textContent="确认开始";
@@ -3315,7 +3316,7 @@ $("startConfirmationConfirm").onclick=()=>{
 };
 $("startConfirmationReturn").onclick=async()=>{
  const button=$("startConfirmationReturn");button.disabled=true;button.textContent="处理中…";
- try{const closed=await closeOpeningConfirmation(true);if(closed){document.querySelector('[data-host-page="main"]')?.click();say("已返回身份分配页面，可继续修改。");}}
+ try{const closed=await closeOpeningConfirmation(true);if(closed){[...document.querySelectorAll(".host-tab")].find(x=>x.dataset.hostPage===window.__openingPreviousHostPage)?.click();say("已返回分配页面，可继续修改。");}}
  finally{button.disabled=false;button.textContent="返回修改";}
 };
 $("startConfirmationCancel").onclick=async()=>{
