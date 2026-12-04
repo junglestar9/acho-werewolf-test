@@ -1,3 +1,5 @@
+import { FACTIONS } from "./faction-runtime.js";
+
 const clone = (value) => structuredClone(value);
 const findPlayer = (players, id) => players.find((p) => String(p.id) === String(id));
 const alive = (p) => p && p.alive !== false && p.is_alive !== false;
@@ -19,12 +21,18 @@ export function planRebellion({
   const player = findPlayer(next.players || [], playerId);
   if (!alive(player)) return { status: "invalid", reason: "player_not_alive", consumesCard: false };
   if (!newFaction) return { status: "awaiting_host_arbitration", reason: "new_faction_not_selected" };
+  if (![FACTIONS.GOOD, FACTIONS.WOLF].includes(String(newFaction))) {
+    return { status: "invalid", reason: "unsupported_target_faction", consumesCard: false };
+  }
 
-  // Faction labels and team mechanics are deliberately supplied by the host
-  // from the current room configuration. Never infer a faction mapping.
+  // Faction labels are a closed server-side enum. Do not accept arbitrary
+  // host/client strings as a faction, even when a host opened the control.
   const beforeFaction = player.faction ?? player.alignment ?? null;
   if (beforeFaction === null) {
     return { status: "awaiting_host_arbitration", reason: "current_faction_not_stored" };
+  }
+  if (![FACTIONS.GOOD, FACTIONS.WOLF].includes(String(beforeFaction))) {
+    return { status: "awaiting_host_arbitration", reason: "current_faction_unrecognized" };
   }
   if (String(beforeFaction) === String(newFaction)) {
     return { status: "invalid", reason: "new_faction_must_differ", consumesCard: false };
