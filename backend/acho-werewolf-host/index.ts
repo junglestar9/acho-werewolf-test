@@ -440,6 +440,25 @@ Deno.serve(async req=>{
    const nightMode=String(b.nightMode||"auto"),dayMode=String(b.dayMode||"auto");
    if(!["auto","manual"].includes(nightMode)||!["auto","manual"].includes(dayMode))return out({error:"invalid_flow_mode"},400);
    e.nightMode=nightMode;e.dayMode=dayMode;hostEvent("flow_modes_updated",{nightMode,dayMode});
+  }else if(action==="set_rebellion_control"){
+   if(status!=="waiting"||e.openingOperations?.status==="closed")return out({error:"rebellion_control_window_closed"},409);
+   const opened=b.opened===true;
+   const targetPlayerId=String(b.playerId||"");
+   const targetFaction=String(b.targetFaction||"");
+   if(opened){
+    if(!players.some((p:any)=>String(p.id)===targetPlayerId&&p.is_alive))return out({error:"rebellion_target_player_not_alive"},409);
+    if(!["good","wolf"].includes(targetFaction))return out({error:"invalid_rebellion_target_faction"},400);
+    const target=(e.players||[]).find((p:any)=>String(p.id)===targetPlayerId);
+    const currentFaction=target?.faction??target?.alignment??null;
+    if(!currentFaction)return out({error:"rebellion_current_faction_missing"},409);
+    if(String(currentFaction)===targetFaction)return out({error:"rebellion_faction_must_change"},409);
+    hs.rebellionControl={opened:true,targetPlayerId,targetFaction,openedAt:new Date().toISOString()};
+    hostEvent("rebellion_control_opened",{targetPlayerId,targetFaction});
+   }else{
+    hs.rebellionControl={...(hs.rebellionControl||{}),opened:false,closedAt:new Date().toISOString()};
+    hostEvent("rebellion_control_closed",{});
+   }
+   result={...result,rebellionControl:hs.rebellionControl};
   }else if(action==="begin_opening_operations"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    const currentRosterSnapshot=rosterSnapshot();
