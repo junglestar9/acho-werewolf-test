@@ -112,7 +112,7 @@ Deno.serve(async (req: Request) => {
       if(arbitrationReadError)throw arbitrationReadError;
       if(pendingArbitration)return out({error:"arbitration_pending",message:"当前事件等待主持人裁定",eventNumber:pendingArbitration.event_number},409);
     }
-    if(!["sync_match","list_fixed_awakenings","save_fixed_awakenings"].includes(action)&&room.special_cards_enabled!==true)return out({error:"special_cards_disabled_for_room"},409);
+    if(!["sync_match","prepare_match","list_fixed_awakenings","save_fixed_awakenings"].includes(action)&&room.special_cards_enabled!==true)return out({error:"special_cards_disabled_for_room"},409);
     const logEvent = async (eventType: string, payload: Record<string, unknown>) => {
       const { error } = await db.from("ww_awakening_event_logs").insert({
         room_id: roomId, room_code_snapshot: roomCode, actor_type: "host",
@@ -202,12 +202,58 @@ Deno.serve(async (req: Request) => {
       return out({ ok: true, assignments: normalized, version });
     }
 
+    if (action === "prepare_match") {
+      if (room.status !== "waiting") return out({ error: "game_already_started" }, 409);
+      if (room.special_cards_enabled !== true) return out({ error: "special_cards_disabled_for_room" }, 409);
+      const engine = room.engine_state && typeof room.engine_state === "object" ? room.engine_state : {};
+      const cfg = engine.roleConfig || {};
+      const { data: players, error: playersError } = await db.from("ww_players")
+        .select("id,seat,role,is_alive").eq("room_id", roomId).order("seat");
+      if (playersError) throw playersError;
+      const playerCount = (players || []).length;
+      const configuredCount = ROLES.reduce((n, role) => n + Number(cfg[role] || 0), 0);
+      if (playerCount < 4 || configuredCount !== playerCount || Number(cfg.wolf || 0) < 1) {
+        return out({ error: "role_count_must_match_players", players: playerCount, configuredRoles: configuredCount }, 409);
+      }
+      if (engine.manualRoleMode && (players || []).some((p: any) => !ROLES.includes(engine.manualAssignments?.[String(p.seat)]))) {
+        return out({ error: "manual_role_missing" }, 409);
+      }
+      let { data: existing, error: existingError } = await db.from("ww_awakening_matches")
+        .select("*").eq("room_id", roomId).eq("status", "active").maybeSingle();
+      if (existingError) throw existingError;
+      if (existing?.game_started === false) return out({ ok: true, match: existing, existing: true });
+      if (existing) {
+        const { error: closeError } = await db.from("ww_awakening_matches")
+          .update({ status: "ended", ended_at: new Date().toISOString() })
+          .eq("id", existing.id).eq("status", "active");
+        if (closeError) throw closeError;
+      }
+      const { data: latest, error: latestError } = await db.from("ww_awakening_matches")
+        .select("match_number").eq("room_id", roomId)
+        .order("match_number", { ascending: false }).limit(1).maybeSingle();
+      if (latestError) throw latestError;
+      const nextNumber = Number(latest?.match_number || 0) + 1;
+      const { data: created, error: createError } = await db.from("ww_awakening_matches").insert({
+        room_id: roomId, room_code_snapshot: roomCode, match_number: nextNumber,
+        status: "active", special_cards_in_match: true, game_started: false,
+      }).select("*").single();
+      if (createError) throw createError;
+      await logEvent("match_prepared", { matchNumber: nextNumber, playerCount });
+      return out({ ok: true, match: created, prepared: true });
+    }
+
     if (action === "sync_match") {
       let { data: activeMatch, error: activeError } = await db.from("ww_awakening_matches")
         .select("*").eq("room_id", roomId).eq("status", "active").maybeSingle();
       if (activeError) throw activeError;
 
       if (room.status === "in_game") {
+        if (activeMatch && activeMatch.game_started !== true) {
+          const { data: started, error: startedError } = await db.from("ww_awakening_matches")
+            .update({ game_started: true }).eq("id", activeMatch.id).eq("status", "active").select("*").single();
+          if (startedError) throw startedError;
+          activeMatch = started;
+        }
         if (!activeMatch) {
           const { data: latest, error: latestError } = await db.from("ww_awakening_matches")
             .select("match_number").eq("room_id", roomId)
@@ -216,7 +262,7 @@ Deno.serve(async (req: Request) => {
           const nextNumber = Number(latest?.match_number || 0) + 1;
           const { data: created, error: createError } = await db.from("ww_awakening_matches").insert({
             room_id: roomId, room_code_snapshot: roomCode, match_number: nextNumber, status: "active",
-            special_cards_in_match: room.special_cards_enabled===true,
+            special_cards_in_match: room.special_cards_enabled===true, game_started: true,
           }).select("*").single();
           if (createError) {
             // Concurrent refreshes may race to create the same active match.
@@ -237,7 +283,7 @@ Deno.serve(async (req: Request) => {
         return out({ ok: true, match: activeMatch });
       }
 
-      if (activeMatch) {
+      if (activeMatch && (room.status !== "waiting" || activeMatch.game_started === true)) {
         const endedAt = new Date().toISOString();
         const { data: ended, error: endError } = await db.from("ww_awakening_matches").update({
           status: "ended", ended_at: endedAt,
