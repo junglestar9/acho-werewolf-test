@@ -204,6 +204,8 @@ test("rebellion settlement requires host-selected player and faction, then persi
   assert.equal(result.playerUpdates[0].private_state.avatar, "keep-me");
   assert.equal(result.playerUpdates[0].private_state.secret, true);
   assert.equal(result.playerUpdates[0].private_state.faction, "wolf");
+  assert.equal(result.playerUpdates[0].private_state.rebelled, true);
+  assert.equal(result.engineState.players[0].rebelled, true);
   assert.equal(result.hostState.players[0].faction, "wolf");
   assert.equal(result.hostState.rebellionControl.opened, false);
 });
