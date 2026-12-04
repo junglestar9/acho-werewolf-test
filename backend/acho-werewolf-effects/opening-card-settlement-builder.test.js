@@ -97,6 +97,7 @@ test("builds point-stone settlement and permanently disables awakening", () => {
 
 test("Point Stone settlement preserves the target player's independently copied Mirror skill", () => {
   const state = structuredClone(engineState);
+  state.professionSkillState = { a: { remainingUses: 2, cooldownUntil: 4 } };
   state.fixedAwakeningRuntime.copiedProfessionSkills = {
     a: { skill: { skillId: "seer_check" }, status: "active", remainingUses: 1 },
   };
@@ -113,6 +114,9 @@ test("Point Stone settlement preserves the target player's independently copied 
     skill: { skillId: "seer_check" }, status: "active", remainingUses: 1,
   });
   assert.equal(result.engineState.players[0].faction, "good");
+  assert.equal(result.engineState.professionSkillState.a.nativeSkillDisabled, true);
+  assert.equal(result.engineState.professionSkillState.a.remainingUses, 2);
+  assert.equal(result.engineState.professionSkillState.a.cooldownUntil, 4);
   assert.equal(result.hostState.players[0].faction, "good");
   assert.equal(result.playerUpdates[0].private_state.faction, "good");
   assert.equal(result.playerUpdates[0].role, "villager");
