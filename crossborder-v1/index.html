@@ -2905,6 +2905,13 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <h3>🃏 独立效果卡管理</h3>
 <p class="muted">此处管理本局卡牌发放与提交审核。当前版本尚未接通卡牌服务端执行器，提交可查看或拒绝，但暂不可确认执行，避免卡牌进入无法结算的处理中状态。</p>
 <div class="grid"><label>发给玩家<select id="effectGrantPlayer" style="width:100%"></select></label><label>效果卡<select id="effectGrantName" style="width:100%"><option value="换帅">换帅</option><option value="不信">不信</option><option value="复活">复活</option><option value="遗志">遗志</option><option value="反水">反水</option><option value="视奸">视奸</option><option value="点石成渣">点石成渣</option><option value="移花接木">移花接木</option><option value="神罚">神罚</option><option value="反弹">反弹</option></select></label><label>卡牌来源<input value="觉醒指定卡" disabled style="width:100%"></label></div>
+<div class="phase-controls" style="margin:10px 0;border:1px solid #8e7041">
+<h4>反水主持控制</h4>
+<p class="muted">仅开局前使用。指定一名持有反水卡的存活玩家，并由主持人明确选择其转换后的阵营。开启后该玩家的反水提交才可执行。</p>
+<div class="grid"><label>指定玩家<select id="rebellionTargetPlayer" style="width:100%"></select></label><label>转换后阵营<select id="rebellionTargetFaction" style="width:100%"><option value="wolf">夜枭阵营</option><option value="good">好人阵营</option></select></label></div>
+<button id="rebellionOpenButton" type="button">开启该玩家反水</button><button id="rebellionCloseButton" type="button" class="alt">关闭反水</button>
+<div id="rebellionControlStatus" class="muted" role="status">反水尚未开启</div>
+</div>
 <button id="effectPrepareMatchButton" type="button" class="alt">准备本局卡牌（开局前）</button><button id="effectGrantButton" type="button">发放觉醒指定卡</button>
 <button id="effectRefreshButton" type="button" class="alt">刷新卡牌记录</button>
 <div id="effectHostStatus" class="muted" style="margin:8px 0">等待读取本局卡牌状态</div>
@@ -3756,6 +3763,22 @@ async function refreshMyEffectCards(force=false){
   $("playerEffectCardList").textContent="暂时无法读取效果卡："+e.message;
  }
 }
+$("rebellionOpenButton")?.addEventListener("click",async()=>{
+ const playerId=$("rebellionTargetPlayer")?.value,targetFaction=$("rebellionTargetFaction")?.value;
+ if(!playerId){say("请先选择反水玩家");return;}
+ try{
+  const d=await api("host",{roomCode:s.code,hostToken:s.host,action:"set_rebellion_control",opened:true,playerId,targetFaction});
+  $("rebellionControlStatus").textContent="已开启：指定玩家可转换为"+(targetFaction==="wolf"?"夜枭阵营":"好人阵营");
+  say("反水已开启");
+ }catch(e){say("开启失败："+e.message);}
+});
+$("rebellionCloseButton")?.addEventListener("click",async()=>{
+ try{
+  await api("host",{roomCode:s.code,hostToken:s.host,action:"set_rebellion_control",opened:false});
+  $("rebellionControlStatus").textContent="反水已关闭";
+  say("反水已关闭");
+ }catch(e){say("关闭失败："+e.message);}
+});
 $("effectPrepareMatchButton")?.addEventListener("click",async()=>{
  try{
   const d=await api("awakening",{roomCode:s.code,hostToken:s.host,action:"prepare_match"});
