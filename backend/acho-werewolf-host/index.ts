@@ -85,7 +85,7 @@ Deno.serve(async req=>{
   const {data:dbps,error:pe}=await db.from("ww_players").select("id,seat,display_name,is_alive,is_online,role,private_state,token_hash").eq("room_id",r.id).order("seat");
   if(pe)throw pe;
   const players=dbps||[], e=structuredClone(r.engine_state||{}), hs=structuredClone(r.host_state||{});
-  e.players=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,faction:p.private_state?.faction||(p.role==="wolf"?"wolf":p.role?"good":null),alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null}));
+  e.players=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,faction:p.private_state?.faction||(p.role==="wolf"?"wolf":p.role?"good":null),privateState:p.private_state||{},alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null}));
   e.rules={...DEFAULT_RULES,...(e.rules||{})};e.roleConfig=e.roleConfig||roleConfigFor(r.max_players);e.lockedSeats=Array.isArray(e.lockedSeats)?e.lockedSeats:[];
   hs.room=hs.room||r.public_state||{};hs.screenScene=hs.screenScene||"lobby";hs.screenTitle=hs.screenTitle??"月夜大厅";hs.screenMessage=hs.screenMessage??"等待玩家入场";hs.screenControlMode=hs.screenControlMode==="manual"?"manual":"auto";hs.screenPreset=[1,2,3,4].includes(Number(hs.screenPreset))?Number(hs.screenPreset):1;
   let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||"");
@@ -469,7 +469,7 @@ Deno.serve(async req=>{
    const currentPlayerIds=new Set(players.map((p:any)=>String(p.id)));
    if((e.fixedAwakeningAssignments||[]).some((assignment:any)=>!currentPlayerIds.has(String(assignment.playerId))))return out({error:"awakening_assignment_stale",message:"觉醒分配中包含已离房玩家，请返回修改后再开局"},409);
    if(r.special_cards_enabled!==true&&(e.fixedAwakeningAssignments||[]).some((x:any)=>x.awakeningId==="awakening_03"))return out({error:"slash_requires_special_cards",message:"本房间未启用效果卡，无法完成斩击卡牌发放"},409);
-   const ep=players.map((p:any,i:number)=>{const role=e.manualRoleMode?e.manualAssignments[String(p.seat)]:bag[i];return{id:p.id,seat:p.seat,name:p.display_name,role,faction:role==="wolf"?"wolf":"good",alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null};});
+   const ep=players.map((p:any,i:number)=>{const role=e.manualRoleMode?e.manualAssignments[String(p.seat)]:bag[i];return{id:p.id,seat:p.seat,name:p.display_name,role,faction:role==="wolf"?"wolf":"good",privateState:p.private_state||{},alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null};});
    e.nightMode=e.nightMode||"auto";e.dayMode=e.dayMode||"auto";
    e.players=ep;
    e.awakeningMatchNumber=Number(e.awakeningMatchNumber||0)+1;
