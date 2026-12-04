@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { validateOpeningEffectCard } from "./opening-effect-card-validation.js";
 import { buildSwapSettlement, buildPointStoneSettlement, buildRebellionSettlement } from "./opening-card-settlement-builder.js";
+import { buildArbitrationEventSnapshot } from "./arbitration-snapshot.js";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -130,11 +131,91 @@ Deno.serve(async (req) => {
           ? buildPointStoneSettlement(buildArgs)
           : buildRebellionSettlement(buildArgs);
       if (built.status !== "planned") {
+        if (built.status === "awaiting_host_arbitration") {
+          const eventKey = "opening-effect-card:" + String(submission.id);
+          const { data: existingArbitration, error: existingArbitrationError } = await db.from("ww_host_arbitrations")
+            .select("id,event_number,status")
+            .eq("room_id", room.id).eq("event_key", eventKey)
+            .in("status", ["pending", "confirmed", "applied", "failed"])
+            .order("created_at", { ascending: false }).limit(1).maybeSingle();
+          if (existingArbitrationError) throw existingArbitrationError;
+          if (existingArbitration) {
+            return out({
+              ok: true, awaitingHostArbitration: true,
+              arbitration: { id: existingArbitration.id, eventNumber: existingArbitration.event_number, status: existingArbitration.status, existing: true },
+              reason: String(built.reason || "uncovered_effect_interaction"),
+              executable: false,
+            });
+          }
+
+          const involvedPlayerIds = [...new Set([
+            submission.player_id,
+            submission.request_payload?.playerAId,
+            submission.request_payload?.playerBId,
+            submission.request_payload?.targetPlayerId,
+          ].filter((id) => typeof id === "string" && (players || []).some((p: any) => String(p.id) === String(id))).map(String))];
+          const snapshotEngine = {
+            ...(room.engine_state || {}),
+            players: (players || []).map((p: any) => ({
+              id: String(p.id), seat: Number(p.seat || 0), name: String(p.display_name || ""),
+              role: p.role || null, faction: p.private_state?.faction || (p.role === "wolf" ? "wolf" : p.role ? "good" : null),
+              privateState: p.private_state || {}, alive: p.is_alive !== false, online: p.is_online !== false,
+            })),
+          };
+          const [cardsResult, submissionsResult, cardLogsResult, awakeningsResult, awakeningEventsResult] = await Promise.all([
+            db.from("ww_effect_cards").select("id,player_id,card_name,source,grant_sequence,counts_toward_round_quota,status,used_at,used_round,metadata,granted_at").eq("match_id", match.id).order("grant_sequence"),
+            db.from("ww_effect_card_submissions").select("id,card_id,player_id,submission_sequence,round_number,status,counts_toward_round_quota,request_payload,result_payload,submitted_at,confirmed_at,completed_at,error_code").eq("match_id", match.id).order("submission_sequence"),
+            db.from("ww_effect_card_logs").select("id,card_id,submission_id,actor_type,actor_player_id,action,details,created_at").eq("match_id", match.id).order("created_at", { ascending: false }).limit(60),
+            db.from("ww_player_awakenings").select("id,player_id,player_name_snapshot,player_seat_snapshot,ability_snapshot,granted_uses,remaining_uses,status,visibility,presentation_mode,stacking_decision,effect_state,granted_at,activated_at,revoked_at").eq("match_id", match.id).order("granted_at"),
+            db.from("ww_awakening_event_logs").select("id,awakening_id,actor_type,actor_player_id,actor_label,event_type,payload,created_at").eq("match_id", match.id).order("created_at", { ascending: false }).limit(60),
+          ]);
+          for (const result of [cardsResult, submissionsResult, cardLogsResult, awakeningsResult, awakeningEventsResult]) {
+            if (result.error) throw result.error;
+          }
+          const eventSnapshot = buildArbitrationEventSnapshot({
+            room, status: room.status, phase: room.phase, engineState: snapshotEngine,
+            hostState: room.host_state || {}, publicState: room.public_state || {},
+            specialSystems: {
+              match: { id: match.id, matchNumber: match.match_number, status: match.status, gameStarted: match.game_started === true },
+              cards: cardsResult.data || [],
+              submissions: submissionsResult.data || [],
+              cardLogs: (cardLogsResult.data || []).reverse(),
+              awakenings: awakeningsResult.data || [],
+              awakeningEvents: (awakeningEventsResult.data || []).reverse(),
+            },
+            event: {
+              eventKey, phase: "opening",
+              triggerReason: "uncovered_combination",
+              issue: String(built.reason || "开局效果卡遇到未覆盖的交互组合"),
+              affectedScopes: ["awakening", "identity_changes", "victory_checks"],
+              involvedPlayerIds,
+            },
+          });
+          const { data: opened, error: openError } = await db.rpc("ww_open_host_arbitration", {
+            p_room_id: room.id,
+            p_event_key: eventKey,
+            p_phase: "opening",
+            p_trigger_reason: "uncovered_combination",
+            p_issue: String(card.card_name + "： " + (built.reason || "遇到未覆盖的交互组合")).slice(0, 3000),
+            p_affected_scopes: ["awakening", "identity_changes", "victory_checks"],
+            p_involved_player_ids: involvedPlayerIds,
+            p_event_snapshot: eventSnapshot,
+            p_candidate_results: [],
+          });
+          if (openError) throw openError;
+          const row = Array.isArray(opened) ? opened[0] : opened;
+          return out({
+            ok: true, awaitingHostArbitration: true,
+            arbitration: { id: row?.arbitration_id, eventNumber: row?.event_number, status: "pending", existing: !!row?.existing },
+            reason: String(built.reason || "uncovered_effect_interaction"),
+            executable: false,
+          });
+        }
         return out({
           error: built.reason || built.status,
           validation: built,
           executable: false,
-          requiresHostArbitration: built.status === "awaiting_host_arbitration",
+          requiresHostArbitration: false,
         }, 409);
       }
 
