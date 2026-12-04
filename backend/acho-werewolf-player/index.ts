@@ -35,7 +35,7 @@ Deno.serve(async req=>{
    if(ue)throw ue;
    return out({ok:true,avatarUpdated:true});
   }
-  const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);\n  if(actor)actor.faction=actor.faction||actorRow.private_state?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);
+  const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);\n  if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);}
   if(!actor)return out({error:"player_state_missing"},409);
   const playerActionScope:Record<string,string|string[]>={wolf_vote:"night_actions",seer_check:"night_actions",witch_save:"night_actions",witch_poison:"night_actions",wolf_turn_timeout:"night_actions",role_turn_timeout:"night_actions",role_intro_timeout:"night_actions"};
   const arbitrationScopesRaw=playerActionScope[action];
