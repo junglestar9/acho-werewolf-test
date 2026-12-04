@@ -103,7 +103,7 @@ export function planPointStoneToVillager({ engineState, targetPlayerId }) {
     playerRoleUpdates: [{
       player_id: String(target.id),
       role: "villager",
-      private_state: { ...(target.privateState || {}), faction: "good" },
+      private_state: { faction: "good" },
     }],
     event: {
       audience: "host",
