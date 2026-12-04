@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
       }
 
       const { data: players, error: playersError } = await db.from("ww_players")
-        .select("id,role,is_alive,private_state")
+        .select("id,seat,display_name,is_online,role,is_alive,private_state")
         .eq("room_id", room.id);
       if (playersError) throw playersError;
 
