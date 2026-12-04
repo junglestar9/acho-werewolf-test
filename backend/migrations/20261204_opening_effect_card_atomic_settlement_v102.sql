@@ -234,12 +234,29 @@ begin
     );
     return jsonb_build_object('ok',true,'status','executed','existing',false,'room_version',v);
   else
-    if s.status='awaiting_confirmation' then
+    -- The only pre-confirmation failure settlement allowed is the explicit
+    -- 点石成渣-on-平民 exception. It consumes the card without changing roles.
+    if s.status='awaiting_confirmation' and not p_consume_on_failure then
       raise exception 'failed_unconfirmed_submission_not_supported';
     end if;
+
+    perform p.id
+      from public.ww_players p
+     where p.room_id=r.id and p.id=s.player_id
+     order by p.id
+     for update of p;
+
     select * into c from public.ww_effect_cards
      where id=s.card_id and match_id=m.id and room_id=r.id for update;
-    if not found or c.status<>'processing' then raise exception 'card_not_processing'; end if;
+    if not found then raise exception 'card_not_found'; end if;
+    if s.status='awaiting_confirmation' and c.status<>'available' then
+      raise exception 'card_not_available';
+    elsif s.status='processing' and c.status<>'processing' then
+      raise exception 'card_not_processing';
+    end if;
+    if s.status='awaiting_confirmation' and c.card_name<>'点石成渣' then
+      raise exception 'unconfirmed_failure_only_allowed_for_point_stone';
+    end if;
 
     update public.ww_effect_card_submissions
        set status='failed',
