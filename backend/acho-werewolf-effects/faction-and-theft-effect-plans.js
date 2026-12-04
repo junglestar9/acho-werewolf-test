@@ -36,6 +36,8 @@ export function planRebellion({
   }
 
   player.faction = newFaction;
+  player.rebelled = true;
+  player.privateState = { ...(player.privateState || {}), faction: newFaction, rebelled: true };
   if ("alignment" in player) player.alignment = newFaction;
 
   // Original profession skill is disabled, but the independently stolen skill
@@ -56,7 +58,7 @@ export function planRebellion({
     engineState: next,
     playerRoleUpdates: [{
       player_id: String(player.id),
-      private_state: { ...(player.privateState || {}), faction: newFaction },
+      private_state: { ...(player.privateState || {}), faction: newFaction, rebelled: true },
     }],
     event: {
       audience: "host",
