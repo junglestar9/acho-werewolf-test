@@ -67,3 +67,28 @@ test("arbitration history includes cancelled records for the host UI", () => {
   const block = host.slice(start, end);
   assert.match(block, /\.in\("status",\["pending","confirmed","applied","failed","cancelled"\]\)/);
 });
+
+test("execution failures persist outside the apply subtransaction", () => {
+  const recovery = readFileSync(join(here, "20261205_arbitration_failure_recovery.sql"), "utf8");
+  assert.match(recovery, /exception when others then[\\s\\S]*get stacked diagnostics/i);
+  assert.match(recovery, /set status='failed'[\\s\\S]*execution_error=jsonb_build_object/i);
+  assert.match(recovery, /'execution_failed'/);
+});
+
+test("only room-version conflicts can be retried, and only for no-state-change", () => {
+  const recovery = readFileSync(join(here, "20261205_arbitration_failure_recovery.sql"), "utf8");
+  assert.match(recovery, /v_retryable:=v_error_state='40001'/);
+  assert.match(recovery, /a\.resolution_payload->'candidate'->>'id'<>'no_state_change'/);
+  assert.match(recovery, /ARBITRATION_FAILURE_NOT_RETRYABLE/);
+});
+
+test("host API exposes parsed retryability and durable execution error details", () => {
+  const listStart = host.indexOf('if(action==="list_arbitrations"){');
+  const listEnd = host.indexOf('if(action==="open_arbitration"){', listStart);
+  const listBlock = host.slice(listStart, listEnd);
+  assert.match(listBlock, /execution_retryable:failure\.retryable===true/);
+  assert.match(listBlock, /execution_error_message:failure\.message/);
+  const confirmStart = host.indexOf('if(action==="confirm_arbitration"){');
+  const confirmEnd = host.indexOf('if(action==="set_screen_presentation"){', confirmStart);
+  assert.match(host.slice(confirmStart, confirmEnd), /resolution\.execution==="failed"/);
+});
