@@ -3303,8 +3303,9 @@ async function showOpeningConfirmation(){
 }
 async function closeOpeningConfirmation(cancel=true){
  if(openingRosterPoll){clearInterval(openingRosterPoll);openingRosterPoll=null;}
- if(cancel){try{await host("cancel_start_confirmation");}catch(error){say("解除开局临时锁定失败："+error.message);return;}}
+ if(cancel){try{await host("cancel_start_confirmation");}catch(error){say("解除开局临时锁定失败："+error.message);return false;}}
  $("startConfirmationModal").classList.add("hidden");
+ return true;
 }
 $("startConfirmationConfirm").onclick=()=>{
  if(openingConfirmationBusy||$("startConfirmationConfirm").disabled)return;
@@ -3313,13 +3314,14 @@ $("startConfirmationConfirm").onclick=()=>{
  closeOpeningConfirmation(false).then(()=>$("start").click());
 };
 $("startConfirmationReturn").onclick=async()=>{
- await closeOpeningConfirmation(true);
- document.querySelector('[data-host-page="main"]')?.click();
- say("已返回身份分配页面，可继续修改。");
+ const button=$("startConfirmationReturn");button.disabled=true;button.textContent="处理中…";
+ try{const closed=await closeOpeningConfirmation(true);if(closed){document.querySelector('[data-host-page="main"]')?.click();say("已返回身份分配页面，可继续修改。");}}
+ finally{button.disabled=false;button.textContent="返回修改";}
 };
 $("startConfirmationCancel").onclick=async()=>{
- await closeOpeningConfirmation(true);
- say("已取消开局，已保存的分配保持不变。");
+ const button=$("startConfirmationCancel");button.disabled=true;button.textContent="处理中…";
+ try{const closed=await closeOpeningConfirmation(true);if(closed)say("已取消开局，已保存的分配保持不变。");}
+ finally{button.disabled=false;button.textContent="取消开局";}
 };
 $("startConfirmationAcknowledge").onclick=async()=>{
  const button=$("startConfirmationAcknowledge");
