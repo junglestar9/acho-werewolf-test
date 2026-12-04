@@ -215,6 +215,14 @@ Deno.serve(async req=>{
     const nextPlayers=resolved.players,swappedIds=new Set(involved);
     engineForApply={...e,players:nextPlayers,fixedAwakeningRuntime:resolved.awakeningRuntime??e.fixedAwakeningRuntime};
     hostForApply={...hs,players:nextPlayers.map((p:any)=>({...p,roleName:NAMES[p.role]}))};
+    if(hs.pendingVictoryCheck?.status==="awaiting_host_confirmation"){
+     return out({error:"victory_confirmation_already_pending"},409);
+    }
+    const swapVictory=evaluateFactionVictory(nextPlayers,e.rules||{});
+    if(swapVictory){
+     hostForApply.pendingVictoryCheck={status:"awaiting_host_confirmation",winner:swapVictory.winner,
+      reason:swapVictory.reason,sourceCard:"换帅",createdAt:new Date().toISOString()};
+    }
     playerUpdates=nextPlayers.filter((p:any)=>swappedIds.has(String(p.id))).map((p:any)=>({
      player_id:p.id,role:p.role,private_state:p.privateState||{}
     }));
@@ -228,7 +236,12 @@ Deno.serve(async req=>{
     applyEvents.push({audience:"host",event_type:"profession_identities_swapped",payload:{
      firstSeat:first.seat,firstRole:NAMES[first.role],secondSeat:second.seat,secondRole:NAMES[second.role]
     }});
-    executionSummary={kind:"swap_roles",confirmedBy:"host",playerIds:involved};
+    if(hostForApply.pendingVictoryCheck?.sourceCard==="换帅"){
+     applyEvents.push({audience:"host",event_type:"opening_victory_confirmation_required",payload:{
+      winner:swapVictory.winner,winReason:swapVictory.reason,sourceCard:"换帅"
+     }});
+    }
+    executionSummary={kind:"swap_roles",confirmedBy:"host",playerIds:involved,victoryCheck:swapVictory?"pending_host_confirmation":"no_winner"};
    }
 
    const {data:resolution,error:resolutionError}=await db.rpc("ww_confirm_and_apply_host_arbitration_atomic",{
