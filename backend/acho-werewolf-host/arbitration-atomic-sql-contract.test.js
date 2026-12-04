@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const sql = readFileSync(join(here, "20261205_atomic_host_arbitration_confirmation.sql"), "utf8");
+const sql = readFileSync(join(here, "20261205_atomic_swap_roles_arbitration.sql"), "utf8");
 const recovery = readFileSync(join(here, "20261205_arbitration_failure_recovery.sql"), "utf8");
 const lifecycle = readFileSync(join(here, "20261205_arbitration_event_key_lifecycle.sql"), "utf8");
 const host = readFileSync(join(here, "index.ts"), "utf8");
@@ -18,10 +18,14 @@ test("atomic arbitration SQL holds the room lock across confirmation and applica
   assert.ok(sql.indexOf("ww_confirm_host_arbitration(") < sql.indexOf("ww_apply_host_arbitration_atomic("));
 });
 
-test("only the reserved no-state-change candidate is auto-applied", () => {
+test("only no-state-change and validated swap_roles candidates are auto-applied", () => {
   assert.match(sql, /v_resolution->>'kind'\s*=\s*'candidate'/i);
-  assert.match(sql, /v_resolution->'candidate'->>'id'\s*=\s*'no_state_change'/i);
-  assert.match(sql, /execution',\s*'confirmed_not_yet_applied'/i);
+  assert.match(sql, /'no_state_change','swap_roles'/i);
+  assert.match(sql, /INVALID_SWAP_ROLES_TARGETS/);
+  assert.match(sql, /SWAP_ROLES_STATE_MISMATCH/);
+  assert.match(sql, /SWAP_ROLES_ENGINE_STATE_MISMATCH/);
+  assert.match(sql, /SWAP_ROLES_WINDOW_CLOSED/);
+  assert.match(sql, /execution',\s*case when v_resolution->'candidate'->>'id' = 'swap_roles'/i);
 });
 
 test("already-applied arbitration returns an idempotent acknowledgement", () => {
@@ -38,13 +42,16 @@ test("host endpoint uses the atomic wrapper instead of separate confirm/apply RP
   assert.doesNotMatch(block, /ww_apply_host_arbitration_atomic/);
 });
 
-test("no-state-change confirmation commits server-hydrated player and host state", () => {
+test("arbitration confirmation commits server-hydrated engine and host state", () => {
   const start = host.indexOf('if(action==="confirm_arbitration"){');
   const end = host.indexOf('if(action==="set_screen_presentation"){', start);
   assert.ok(start >= 0 && end > start);
   const block = host.slice(start, end);
-  assert.match(block, /p_engine_state:e,/);
-  assert.match(block, /p_host_state:hs,/);
+  assert.match(block, /p_engine_state:engineForApply,/);
+  assert.match(block, /p_host_state:hostForApply,/);
+  assert.match(block, /candidateId===SWAP_ROLES_CANDIDATE_ID/);
+  assert.match(block, /profession_identities_swapped/);
+  assert.match(block, /opening_victory_confirmation_required/);
   assert.doesNotMatch(block, /p_engine_state:r\.engine_state/);
   assert.doesNotMatch(block, /p_host_state:r\.host_state/);
 });
