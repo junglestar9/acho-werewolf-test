@@ -35,13 +35,15 @@ Deno.serve(async req=>{
   }
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);
   if(!actor)return out({error:"player_state_missing"},409);
-  const playerActionScope:Record<string,string>={wolf_vote:"night_actions",seer_check:"night_actions",witch_save:"night_actions",witch_poison:"night_actions",wolf_turn_timeout:"night_actions",role_turn_timeout:"night_actions",role_intro_timeout:"night_actions"};
-  const arbitrationScope=playerActionScope[action];
-  if(arbitrationScope){
-   const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations").select("event_number").eq("room_id",r.id).eq("status","pending").contains("affected_scopes",[arbitrationScope]).order("created_at",{ascending:true}).limit(1).maybeSingle();
+  const playerActionScope:Record<string,string|string[]>={wolf_vote:"night_actions",seer_check:"night_actions",witch_save:"night_actions",witch_poison:"night_actions",wolf_turn_timeout:"night_actions",role_turn_timeout:"night_actions",role_intro_timeout:"night_actions"};
+  const arbitrationScopesRaw=playerActionScope[action];
+  const arbitrationScopes=Array.isArray(arbitrationScopesRaw)?arbitrationScopesRaw:(arbitrationScopesRaw?[arbitrationScopesRaw]:[]);
+  if(arbitrationScopes.length){
+   const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations").select("event_number").eq("room_id",r.id).eq("status","pending").overlaps("affected_scopes",arbitrationScopes).order("created_at",{ascending:true}).limit(1).maybeSingle();
    if(arbitrationReadError)throw arbitrationReadError;
    if(pendingArbitration)return out({error:"arbitration_pending",message:"当前事件等待主持人裁定",eventNumber:pendingArbitration.event_number},409);
   }
+
 
   if(action==="get_fixed_awakening"){
    if(r.status!=="in_game")return out({ok:true,awakening:null});
