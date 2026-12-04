@@ -84,6 +84,7 @@ Deno.serve(async req=>{
   }
   if(action==="confirm_arbitration"){
    const id=String(b.arbitrationId||""),candidateId=String(b.candidateId||""),customResult=String(b.customResult||"").trim(),scope=b.scope==="room_rule"?"room_rule":"single_event";
+   if(scope==="room_rule")return out({error:"room_rule_validation_not_implemented"},409);
    const {data:item,error:readError}=await db.from("ww_host_arbitrations").select("id,event_key,candidate_results,status").eq("id",id).eq("room_id",r.id).maybeSingle();
    if(readError)throw readError;if(!item||item.status!=="pending")return out({error:"arbitration_not_pending"},409);
    const candidate=(item.candidate_results||[]).find((x:any)=>x.id===candidateId);
