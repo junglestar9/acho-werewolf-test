@@ -76,6 +76,17 @@ function normalizeTemplateItems(items: unknown) {
   });
 }
 
+async function authenticateHostSession(roomId:string,credential:string,legacyHash:string){
+ const suppliedHash=await hash(credential);
+ const {data:session,error}=await db.from("ww_host_sessions").select("id,slot,last_seen_at").eq("room_id",roomId).eq("session_token_hash",suppliedHash).is("released_at",null).maybeSingle();
+ if(error)throw error;
+ if(session&&new Date(session.last_seen_at).getTime()>Date.now()-5*60*1000)return {sessionId:session.id,slot:Number(session.slot),legacy:false};
+ const {count,error:countError}=await db.from("ww_host_sessions").select("id",{count:"exact",head:true}).eq("room_id",roomId);
+ if(countError)throw countError;
+ if((count||0)>0)return null;
+ if(safeEqual(suppliedHash,legacyHash))return {sessionId:null,slot:1,legacy:true};
+ return null;
+}
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return out({ error: "method_not_allowed" }, 405);
@@ -84,23 +95,31 @@ Deno.serve(async (req: Request) => {
     const roomCode = String(body.roomCode || "").trim();
     const hostToken = String(body.hostToken || "");
     const action = String(body.action || "");
-    if (!/^\d{6}$/.test(roomCode) || !hostToken || !action) return out({ error: "missing_credentials_or_action" }, 400);
+    if (!/^[A-Z0-9]{4,12}$/.test(roomCode) || !hostToken || !action) return out({ error: "missing_credentials_or_action" }, 400);
 
-    const { data: room, error: roomError } = await db.from("ww_rooms").select("id,room_code,status,phase,expires_at,host_token_hash,engine_state,public_state,host_state,version,max_players")
-      .eq("room_code", roomCode).maybeSingle();
+    const { data: room, error: roomError } = await db.from("ww_rooms").select("id,room_code,status,phase,expires_at,host_token_hash,host_state,special_cards_enabled,engine_state,public_state,version,max_players")
+      .eq("room_code", roomCode.toUpperCase()).is("deleted_at",null).maybeSingle();
     if (roomError) throw roomError;
     if (!room || (room.status !== "in_game" && new Date(room.expires_at).getTime() <= Date.now())) {
       return out({ error: "room_not_found_or_expired" }, 404);
     }
-    if (!safeEqual(await hash(hostToken), String(room.host_token_hash || ""))) return out({ error: "invalid_host_token" }, 403);
+    const hostAuth=await authenticateHostSession(room.id,hostToken,String(room.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
 
     const roomId = room.id;
+    if(!["sync_match","list_fixed_awakenings","save_fixed_awakenings"].includes(action)&&room.special_cards_enabled!==true)return out({error:"special_cards_disabled_for_room"},409);
     const logEvent = async (eventType: string, payload: Record<string, unknown>) => {
       const { error } = await db.from("ww_awakening_event_logs").insert({
         room_id: roomId, room_code_snapshot: roomCode, actor_type: "host",
         actor_label: "主持人", event_type: eventType, payload,
       });
       if (error) throw error;
+      const target=(payload as any).seat??(payload as any).playerId??null;
+      const {error:actionLogError}=await db.from("ww_host_action_logs").insert({
+        room_id:roomId,host_session_id:hostAuth.sessionId,actor_slot:hostAuth.slot,
+        actor_label:"主持端 "+hostAuth.slot,action:eventType,
+        target:target===null?null:String(target),result:"success",details:payload,
+      });
+      if(actionLogError)throw actionLogError;
     };
     const getAbility = async (id: string) => {
       const { data, error } = await db.from("ww_awakening_abilities").select("*")
@@ -130,17 +149,13 @@ Deno.serve(async (req: Request) => {
       if (playersError) throw playersError;
       const engine = room.engine_state && typeof room.engine_state === "object" ? room.engine_state : {};
       return out({
-        ok: true,
-        editable: room.status === "waiting",
+        ok: true, editable: room.status === "waiting",
         assignments: Array.isArray(engine.fixedAwakeningAssignments) ? engine.fixedAwakeningAssignments : [],
         players: players || [],
         skills: [
-          { id: "awakening_01", name: "寻香魅影" },
-          { id: "awakening_02", name: "万镜" },
-          { id: "awakening_03", name: "斩击" },
-          { id: "awakening_04", name: "烈焰重生" },
-          { id: "awakening_05", name: "守护" },
-          { id: "awakening_06", name: "沉默" },
+          { id: "awakening_01", name: "寻香魅影" }, { id: "awakening_02", name: "万镜" },
+          { id: "awakening_03", name: "斩击" }, { id: "awakening_04", name: "烈焰重生" },
+          { id: "awakening_05", name: "守护" }, { id: "awakening_06", name: "沉默" },
         ],
       });
     }
@@ -148,42 +163,30 @@ Deno.serve(async (req: Request) => {
     if (action === "save_fixed_awakenings") {
       if (room.status !== "waiting") return out({ error: "game_already_started" }, 409);
       const assignments = body.assignments;
-      if (!Array.isArray(assignments) || assignments.length > 20) return out({ error: "invalid_fixed_awakening_assignments" }, 400);
+      if (!Array.isArray(assignments) || assignments.length > 6) return out({ error: "invalid_fixed_awakening_assignments" }, 400);
       const { data: players, error: playersError } = await db.from("ww_players")
         .select("id,seat,display_name,role,is_alive").eq("room_id", roomId).order("seat");
       if (playersError) throw playersError;
       const playerIds = new Set((players || []).map((p: any) => String(p.id)));
-      const playerSet = new Set<string>();
-      const skillSet = new Set<string>();
+      const playerSet = new Set<string>(), skillSet = new Set<string>();
       const normalized = assignments.map((item: any) => {
-        const playerId = String(item?.playerId || "");
-        const awakeningId = String(item?.awakeningId || "");
+        const playerId = String(item?.playerId || ""), awakeningId = String(item?.awakeningId || "");
         if (!playerIds.has(playerId)) throw fail("awakening_player_not_in_room");
         if (!/^awakening_0[1-6]$/.test(awakeningId)) throw fail("invalid_awakening_id");
         if (playerSet.has(playerId)) throw fail("player_has_multiple_awakenings");
         if (skillSet.has(awakeningId)) throw fail("awakening_already_assigned");
-        playerSet.add(playerId);
-        skillSet.add(awakeningId);
+        playerSet.add(playerId); skillSet.add(awakeningId);
         return { playerId, awakeningId };
       });
       const engine = room.engine_state && typeof room.engine_state === "object" ? structuredClone(room.engine_state) : {};
       engine.fixedAwakeningAssignments = normalized;
       const hostState = room.host_state && typeof room.host_state === "object" ? structuredClone(room.host_state) : {};
-      const events = [{
-        audience: "host",
-        event_type: "fixed_awakenings_saved",
-        payload: { assignmentCount: normalized.length, assignments: normalized },
-      }];
+      const events = [{ audience: "host", event_type: "fixed_awakenings_saved",
+        payload: { assignmentCount: normalized.length, assignments: normalized } }];
       const { data: version, error: saveError } = await db.rpc("ww_commit_game_state", {
-        p_room_id: roomId,
-        p_expected_version: room.version,
-        p_engine_state: engine,
-        p_public_state: room.public_state || {},
-        p_host_state: hostState,
-        p_status: room.status,
-        p_phase: room.phase,
-        p_player_updates: [],
-        p_events: events,
+        p_room_id: roomId, p_expected_version: room.version, p_engine_state: engine,
+        p_public_state: room.public_state || {}, p_host_state: hostState,
+        p_status: room.status, p_phase: room.phase, p_player_updates: [], p_events: events,
       });
       if (saveError) {
         if (saveError.code === "40001") return out({ error: "state_conflict_retry" }, 409);
@@ -207,6 +210,7 @@ Deno.serve(async (req: Request) => {
           const nextNumber = Number(latest?.match_number || 0) + 1;
           const { data: created, error: createError } = await db.from("ww_awakening_matches").insert({
             room_id: roomId, room_code_snapshot: roomCode, match_number: nextNumber, status: "active",
+            special_cards_in_match: room.special_cards_enabled===true && room.host_state?.specialCardsForMatch===true,
           }).select("*").single();
           if (createError) {
             // Concurrent refreshes may race to create the same active match.
@@ -262,10 +266,11 @@ Deno.serve(async (req: Request) => {
       if (room.status !== "in_game") return out({ error: "game_not_in_progress" }, 409);
       const matchId = String(body.matchId || "");
       if (!/^[0-9a-f-]{36}$/i.test(matchId)) return out({ error: "invalid_match_id" }, 400);
-      const { data: match, error: matchError } = await db.from("ww_awakening_matches").select("id,match_number,status")
+      const { data: match, error: matchError } = await db.from("ww_awakening_matches").select("id,match_number,status,special_cards_in_match")
         .eq("id", matchId).eq("room_id", roomId).maybeSingle();
       if (matchError) throw matchError;
       if (!match || match.status !== "active") return out({ error: "active_match_not_found" }, 409);
+      if(match.special_cards_in_match!==true)return out({error:"special_cards_disabled_for_match"},409);
 
       const requestId = String(body.grantRequestId || "");
       if (!/^[0-9a-f-]{36}$/i.test(requestId)) return out({ error: "invalid_grant_request_id" }, 400);
@@ -497,10 +502,11 @@ Deno.serve(async (req: Request) => {
       if (template.is_active !== true) return out({ error: "template_inactive" }, 409);
       const matchId = String(body.matchId || "");
       if (!/^[0-9a-f-]{36}$/i.test(matchId)) return out({ error: "invalid_match_id" }, 400);
-      const { data: match, error: matchError } = await db.from("ww_awakening_matches").select("id,status")
+      const { data: match, error: matchError } = await db.from("ww_awakening_matches").select("id,status,special_cards_in_match")
         .eq("id", matchId).eq("room_id", roomId).maybeSingle();
       if (matchError) throw matchError;
       if (!match || match.status !== "active") return out({ error: "active_match_not_found" }, 404);
+      if(match.special_cards_in_match!==true)return out({error:"special_cards_disabled_for_match"},409);
 
       const items = await getTemplateItems(template.id);
       const ids = items.map((item: any) => item.ability_id);
