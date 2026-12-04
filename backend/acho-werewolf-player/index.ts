@@ -112,7 +112,10 @@ Deno.serve(async req=>{
    if(action==="wolf_turn_timeout"&&!actorIsWolf)return out({error:"not_allowed"},403);
    const timeoutCopiedId=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]?.skill?.skillId;
    const timeoutCopiedRole=timeoutCopiedId==="seer_check"?"seer":timeoutCopiedId==="witch_potions"?"witch":null;
-   const expectedRole=action==="wolf_turn_timeout"?"wolf":(actor.role===e.activeRole?actor.role:(timeoutCopiedRole===e.activeRole?timeoutCopiedRole:null));
+   const timeoutStolen=e.effectCardRuntime?.stolenProfessionSkills?.[String(actor.id)];
+   const timeoutStolenId=timeoutStolen?.skill?.skillId;
+   const timeoutStolenRole=timeoutStolen?.status==="active"&&timeoutStolen?.used!==true?(timeoutStolenId==="seer_check"?"seer":timeoutStolenId==="witch_potions"?"witch":null):null;
+   const expectedRole=action==="wolf_turn_timeout"?"wolf":(actor.role===e.activeRole?actor.role:(timeoutCopiedRole===e.activeRole?timeoutCopiedRole:(timeoutStolenRole===e.activeRole?timeoutStolenRole:null)));
    const deadline=action==="wolf_turn_timeout"?e.wolfTurnDeadline:e.roleTurnDeadline;
    if(r.status!=="in_game"||r.phase!=="night"||!["wolf","seer","witch"].includes(expectedRole)||actor.role!==actorRow.role)return out({error:"not_allowed"},403);
    if(e.activeRole!==expectedRole||!deadline)return out({error:"role_turn_not_active"},409);
