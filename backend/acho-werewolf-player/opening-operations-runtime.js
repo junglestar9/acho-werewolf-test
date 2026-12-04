@@ -74,6 +74,7 @@ export function submitOpeningChoice(state, playerId, taskId, choice, now = Date.
   if (Number(now) >= Number(next.deadline)) throw new Error("opening_operations_expired");
   const task = next.tasks.find((x) => x.id === String(taskId) && x.playerId === String(playerId));
   if (!task) throw new Error("opening_operation_not_found");
+  if (task.skipped) throw new Error("opening_operation_already_skipped");
   if (!task.legalChoices.includes(choice)) throw new Error("opening_choice_not_legal");
   if (task.kind === "guardian_target" && next.tasks.some((other) =>
     other.id !== task.id && other.kind === "guardian_target" && String(other.choice || "") === String(choice)
@@ -93,7 +94,7 @@ export function skipOpeningChoice(state, playerId, taskId, now = Date.now()) {
   if (!task) throw new Error("opening_operation_not_found");
   task.choice = null;
   task.skipped = true;
-  task.status = "pending";
+  task.status = "skipped";
   task.updatedAt = Number(now);
   return next;
 }
