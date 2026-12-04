@@ -144,7 +144,7 @@ test("Move Flower Graft atomically grants a separate one-use skill and freezes s
   assert.equal(result.engineState.professionSkillState.b.remainingUses, 2);
   assert.equal(result.engineState.professionSkillState.b.cooldownUntil, 3);
   assert.equal(result.resultPayload.sourceSkillFrozenUntilRoundEnd, true);
-  assert.equal(state.effectCardRuntime, undefined);
+  assert.deepEqual(state.effectCardRuntime, { stolenProfessionSkills: {} });
 });
 
 test("Move Flower Graft does not infer permissions for unconfigured professions", () => {
