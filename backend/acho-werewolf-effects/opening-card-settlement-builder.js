@@ -25,8 +25,8 @@ export function buildSwapSettlement({
   if (!room?.id || !Number.isInteger(Number(room.version))) {
     return { status: "invalid", reason: "room_snapshot_incomplete" };
   }
-  if (room.status !== "waiting" || submission?.status !== "processing" ||
-      card?.status !== "processing" || card?.card_name !== "换帅" ||
+  if (room.status !== "waiting" || !["awaiting_confirmation", "processing"].includes(submission?.status) ||
+      card?.status !== (submission?.status === "awaiting_confirmation" ? "available" : "processing") || card?.card_name !== "换帅" ||
       String(submission.card_id) !== String(card.id) ||
       String(submission.room_id) !== String(room.id)) {
     return { status: "invalid", reason: "opening_submission_state_mismatch" };
