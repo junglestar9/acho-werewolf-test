@@ -1,7 +1,7 @@
 import { planSwapProfessionIdentity, planPointStoneToVillager } from "./opening-effect-card-plans.js";
 
 
-const evaluateOpeningVictory = (players, rules = {}) => {
+export const evaluateOpeningVictory = (players, rules = {}) => {
   const living = (players || []).filter(p => p?.alive !== false && p?.is_alive !== false);
   const wolves = living.filter(p => p.role === "wolf").length;
   const good = living.length - wolves;
