@@ -70,8 +70,8 @@ test("arbitration history includes cancelled records for the host UI", () => {
 
 test("execution failures persist outside the apply subtransaction", () => {
   const recovery = readFileSync(join(here, "20261205_arbitration_failure_recovery.sql"), "utf8");
-  assert.match(recovery, /exception when others then[[\s\S]s[\s\S]S]*get stacked diagnostics/i);
-  assert.match(recovery, /set status='failed'[[\s\S]s[\s\S]S]*execution_error=jsonb_build_object/i);
+  assert.match(recovery, /exception when others then[\s\S]*get stacked diagnostics/i);
+  assert.match(recovery, /set status='failed'[\s\S]*execution_error=jsonb_build_object/i);
   assert.match(recovery, /'execution_failed'/);
 });
 
