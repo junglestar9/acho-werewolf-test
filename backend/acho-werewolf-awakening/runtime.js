@@ -294,3 +294,120 @@ export function confirmSlashCard(runtime, playerId, cardId, grantCard) {
   entry.state = { grantedCardId: cardId, grantResult: clone(result) };
   return { runtime: next, result };
 }
+
+
+/**
+ * Resolve the confirmed Fragrance / Seer branch result. Alignment must be
+ * supplied by the caller from the current server-side faction state.
+ */
+export function resolveFragranceSeerCheck(runtime, holderId, checkedPlayers, designatedNightOwlId) {
+  assert(Array.isArray(checkedPlayers) && checkedPlayers.length === 2, "seer_check_requires_two_targets");
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(holderId)];
+  assert(entry?.awakeningId === AWAKENING_IDS.fragrance && entry.branch === "言灵师", "fragrance_seer_branch_not_active");
+  assert(!entry.disabled && !entry.used, "fragrance_already_used");
+  const wolves = checkedPlayers.filter((player) => player.alignment === "wolf");
+  entry.used = true;
+
+  if (wolves.length === 0) {
+    entry.state = { result: "好人" };
+    return { runtime: next, result: "好人", eliminatedPlayerIds: [], cannotSpeak: false, settleAtNight: false };
+  }
+  if (wolves.length === 1) {
+    entry.state = { result: "单爪狼" };
+    return { runtime: next, result: "单爪狼", eliminatedPlayerIds: [], cannotSpeak: false, settleAtNight: false };
+  }
+
+  const chosen = String(designatedNightOwlId ?? "");
+  const designated = checkedPlayers.find((player) => String(player.id) === chosen && player.alignment === "wolf" && player.alive !== false);
+  assert(designated, "designated_target_must_be_living_night_owl");
+  entry.state = { result: "双夜枭", designatedNightOwlId: chosen, cannotSpeak: true, settleAtNight: true };
+  return {
+    runtime: next,
+    result: "双夜枭",
+    eliminatedPlayerIds: [String(holderId), chosen],
+    cannotSpeak: true,
+    settleAtNight: true,
+  };
+}
+
+/**
+ * Fragrance / Ranger shot: validate target first, then consume the chance on
+ * submission. Later defense, resistance, or reflection does not refund it.
+ */
+export function submitFragranceSnipe(runtime, holderId, target) {
+  assert(target && target.alive !== false, "snipe_target_not_alive");
+  assert(String(target.id) !== String(holderId), "snipe_cannot_target_self");
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(holderId)];
+  assert(entry?.awakeningId === AWAKENING_IDS.fragrance && entry.branch === "游侠", "fragrance_ranger_branch_not_active");
+  assert(!entry.disabled && !entry.used, "fragrance_already_used");
+  entry.used = true;
+  entry.state = { snipeTargetPlayerId: String(target.id), submitted: true };
+  return next;
+}
+
+/** Create the pre-game one-guardian-per-target relationship. */
+export function createGuardianRelation(guardianId, targetId, existingProtectedIds = []) {
+  const pair = validateGuardianPair(guardianId, targetId, existingProtectedIds);
+  return {
+    ...pair,
+    status: "active",
+    used: false,
+    canReassign: false,
+  };
+}
+
+export function resolveGuardianRelation(relation, guardianRoll, hostRoll) {
+  assert(relation?.status === "active" && relation.used !== true, "guardian_relation_unavailable");
+  const roll = resolveGuardianRoll(guardianRoll, hostRoll);
+  const next = { ...clone(relation), used: true, status: "consumed" };
+  return {
+    relation: next,
+    ...roll,
+    protectedPlayerSurvives: true,
+    guardianSacrifices: !roll.success,
+    blocksThisOccurrence: roll.success,
+  };
+}
+
+/** Guardian leaving or being formally removed ends the relation without transfer. */
+export function invalidateGuardianRelation(relation, reason) {
+  if (!relation || relation.status !== "active") return clone(relation);
+  return {
+    ...clone(relation),
+    status: "invalidated",
+    invalidReason: String(reason || "guardian_unavailable"),
+    canReassign: false,
+  };
+}
+
+/**
+ * Intercept an elimination: first trigger grants one full extra round;
+ * another elimination during that extra round is immediate.
+ */
+export function resolveFlameRebirthElimination(runtime, playerId, currentRound) {
+  const entry = runtime.byPlayer?.[String(playerId)];
+  if (entry?.state?.extraRoundActive) {
+    return { runtime: clone(runtime), outcome: "eliminated_immediately", survives: false };
+  }
+  if (entry?.awakeningId === AWAKENING_IDS.flameRebirth && !entry.disabled && !entry.used) {
+    return {
+      runtime: triggerFlameRebirth(runtime, playerId, currentRound),
+      outcome: "extra_round_granted",
+      survives: true,
+    };
+  }
+  return { runtime: clone(runtime), outcome: "eliminated", survives: false };
+}
+
+export function expireFlameRebirthAtGameEnd(runtime, playerId) {
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(playerId)];
+  if (entry?.state?.extraRoundActive) {
+    entry.state.extraRoundActive = false;
+    entry.state.expiredAtGameEnd = true;
+    entry.status = "expired";
+  }
+  return next;
+}
