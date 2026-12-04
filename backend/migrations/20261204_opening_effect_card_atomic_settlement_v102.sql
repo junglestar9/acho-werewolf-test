@@ -223,4 +223,4 @@ end
 $function$;
 
 revoke all on function public.ww_settle_opening_effect_card(uuid,bigint,boolean,jsonb,jsonb,jsonb,jsonb,jsonb,jsonb,text,boolean) from public,anon,authenticated;
-grant execute on function public.ww_settle_opening_effect_card(uuid,bigint,boolean,jsonb,jsonb,jsonb,jsonb,jsonb,jsonb,text) to service_role;
+grant execute on function public.ww_settle_opening_effect_card(uuid,bigint,boolean,jsonb,jsonb,jsonb,jsonb,jsonb,jsonb,text,boolean) to service_role;
