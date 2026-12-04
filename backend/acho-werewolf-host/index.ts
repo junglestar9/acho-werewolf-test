@@ -38,6 +38,55 @@ Deno.serve(async req=>{
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
   const privateRoleEvents=(assigned:any[])=>assigned.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"role_assigned",payload:{role:p.role,roleName:NAMES[p.role]}}));
+  if(action==="list_arbitrations"){
+   const {data:items,error}=await db.from("ww_host_arbitrations").select("id,event_number,event_key,phase,trigger_reason,issue,affected_scopes,involved_player_ids,event_snapshot,candidate_results,status,selected_candidate_id,custom_result,resolution_scope,created_at,confirmed_at,applied_at").eq("room_id",r.id).in("status",["pending","confirmed","failed"]).order("created_at",{ascending:false}).limit(20);
+   if(error)throw error;
+   return out({ok:true,arbitrations:items||[]});
+  }
+  if(action==="open_arbitration"){
+   const eventKey=String(b.eventKey||"").trim(),issue=String(b.issue||"").trim(),phaseName=String(b.phase||phase||"").trim(),reason=String(b.triggerReason||"undefined_rule");
+   const allowedReasons=["undefined_rule","rule_conflict","non_unique_result","uncovered_combination","missing_rule_data"];
+   if(!eventKey||eventKey.length>180||!issue||issue.length>3000||!allowedReasons.includes(reason))return out({error:"invalid_arbitration_input"},400);
+   const {data:existing,error:existingError}=await db.from("ww_host_arbitrations").select("id,event_number,status").eq("room_id",r.id).eq("event_key",eventKey).eq("status","pending").maybeSingle();
+   if(existingError)throw existingError;
+   if(existing)return out({ok:true,existing:true,arbitration:existing});
+   const candidates=Array.isArray(b.candidates)?b.candidates.slice(0,8):[];
+   if(candidates.some((x:any)=>!x||typeof x.id!=="string"||typeof x.label!=="string"||!x.id.trim()||!x.label.trim()))return out({error:"invalid_arbitration_candidates"},400);
+   const {data:item,error}=await db.from("ww_host_arbitrations").insert({room_id:r.id,event_key:eventKey,phase:phaseName,trigger_reason:reason,issue,affected_scopes:Array.isArray(b.affectedScopes)?b.affectedScopes.filter((x:any)=>typeof x==="string").slice(0,30):[],involved_player_ids:Array.isArray(b.involvedPlayerIds)?b.involvedPlayerIds:[],event_snapshot:b.eventSnapshot&&typeof b.eventSnapshot==="object"?b.eventSnapshot:{},candidate_results:candidates}).select("id,event_number,event_key,phase,trigger_reason,issue,affected_scopes,involved_player_ids,event_snapshot,candidate_results,status,created_at").single();
+   if(error){if(error.code==="23505")return out({error:"arbitration_already_pending"},409);throw error;}
+   const {error:logError}=await db.from("ww_host_arbitration_logs").insert({arbitration_id:item.id,room_id:r.id,action:"opened",details:{eventKey,triggerReason:reason}});
+   if(logError)throw logError;
+   return out({ok:true,arbitration:item});
+  }
+  if(action==="cancel_arbitration"){
+   const id=String(b.arbitrationId||"");
+   const {data:item,error}=await db.from("ww_host_arbitrations").update({status:"cancelled",cancelled_at:new Date().toISOString(),resolved_by:"host"}).eq("id",id).eq("room_id",r.id).eq("status","pending").select("id,event_number,status").maybeSingle();
+   if(error)throw error;if(!item)return out({error:"arbitration_not_pending"},409);
+   const {error:logError}=await db.from("ww_host_arbitration_logs").insert({arbitration_id:id,room_id:r.id,action:"cancelled",details:{reason:String(b.reason||"host_cancelled")}});
+   if(logError)throw logError;
+   return out({ok:true,arbitration:item});
+  }
+  if(action==="confirm_arbitration"){
+   const id=String(b.arbitrationId||""),candidateId=String(b.candidateId||""),customResult=String(b.customResult||"").trim(),scope=b.scope==="room_rule"?"room_rule":"single_event";
+   const {data:item,error:readError}=await db.from("ww_host_arbitrations").select("id,event_key,candidate_results,status").eq("id",id).eq("room_id",r.id).maybeSingle();
+   if(readError)throw readError;if(!item||item.status!=="pending")return out({error:"arbitration_not_pending"},409);
+   const candidate=(item.candidate_results||[]).find((x:any)=>x.id===candidateId);
+   if(!candidate&&!customResult)return out({error:"arbitration_result_required"},400);
+   if(candidateId&&!candidate)return out({error:"invalid_arbitration_candidate"},400);
+   const payload=candidate?{kind:"candidate",candidate}:{kind:"custom",description:customResult};
+   const condition=b.roomRuleCondition&&typeof b.roomRuleCondition==="object"?b.roomRuleCondition:null;
+   if(scope==="room_rule"&&!condition)return out({error:"room_rule_condition_required"},400);
+   const {data:updated,error}=await db.from("ww_host_arbitrations").update({status:"confirmed",selected_candidate_id:candidate?candidateId:null,custom_result:candidate?null:customResult,resolution_payload:payload,resolution_scope:scope,room_rule_condition:scope==="room_rule"?condition:null,confirmed_at:new Date().toISOString(),resolved_by:"host"}).eq("id",id).eq("room_id",r.id).eq("status","pending").select("id,event_number,status,resolution_payload,resolution_scope,confirmed_at").maybeSingle();
+   if(error)throw error;if(!updated)return out({error:"arbitration_confirmation_conflict"},409);
+   if(scope==="room_rule"){
+    const ruleKey=String(b.roomRuleKey||item.event_key).trim().slice(0,180);
+    const {error:ruleError}=await db.from("ww_host_arbitration_rules").upsert({room_id:r.id,rule_key:ruleKey,condition,outcome:payload,created_from_arbitration_id:id,active:true},{onConflict:"room_id,rule_key"});
+    if(ruleError)throw ruleError;
+   }
+   const {error:logError}=await db.from("ww_host_arbitration_logs").insert({arbitration_id:id,room_id:r.id,action:"confirmed",details:{candidateId:candidate?candidateId:null,customResult:candidate?null:customResult,scope}});
+   if(logError)throw logError;
+   return out({ok:true,arbitration:updated,execution:"confirmed_not_yet_applied"});
+  }
   if(action==="set_screen_presentation"){
    if(b.preset!==undefined){const preset=Number(b.preset);if(![1,2,3,4].includes(preset))return out({error:"invalid_screen_preset"},400);hs.screenPreset=preset;}
    if(b.mode!==undefined){
