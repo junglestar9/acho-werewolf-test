@@ -168,6 +168,7 @@ Deno.serve(async req=>{
   const isCopiedAction=!isStolenAction&&!!copiedRole&&copiedRole===requiredRole&&actor.role!==requiredRole;
   const actingRole=action==="wolf_vote"&&actorIsWolf?"wolf":(actor.role===requiredRole?actor.role:(isStolenAction?stolenRole:(isCopiedAction?copiedRole:actor.role)));
   const isIndependentWitchAction=(isStolenAction&&stolenRole==="witch")||(isCopiedAction&&copiedRole==="witch");
+  const isCopiedWitchAction=isIndependentWitchAction;
   const independentSkillRuntime=isStolenAction?stolenProfession:copiedProfession;
   const resourceUsed=isIndependentWitchAction?(independentSkillRuntime.resourceState?.used||{}):(privateState.used||{});
   const used={save:!!resourceUsed.save,poison:!!resourceUsed.poison};
@@ -233,14 +234,16 @@ Deno.serve(async req=>{
    else{privateState.used=used;actor.used={...(actor.used||{}),save:true};}
    actions.push({type:action,playerId:actor.id,targetPlayerId:wolfTarget.id,createdAt:new Date().toISOString()});
    addPrivate("witch_action_ack",{action,used,success:true});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action}});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:isStolenAction?"移花接木":isCopiedAction?"万镜":"native"}});
   }else if(action==="witch_poison"){
    if(used.poison)return out({error:"witch_poison_already_used"},409);
     if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
    if(!target||target.id===actor.id)return out({error:"invalid_target"},400);
    used.poison=true;
-   if(isCopiedWitchAction)copiedProfession.resourceState={...(copiedProfession.resourceState||{}),used:{...used}};
-   else{privateState.used=used;actor.used={...(actor.used||{}),poison:true};}
+   if(isCopiedWitchAction){
+    independentSkillRuntime.resourceState={...(independentSkillRuntime.resourceState||{}),used:{...used}};
+    if(isStolenAction){stolenProfession.used=true;stolenProfession.status="consumed";stolenProfession.consumedAt=new Date().toISOString();}
+   }else{privateState.used=used;actor.used={...(actor.used||{}),poison:true};}
    actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
    if(isStolenAction){stolenProfession.used=true;stolenProfession.status="consumed";stolenProfession.consumedAt=new Date().toISOString();}
    addPrivate("witch_action_ack",{action,used,success:true});
