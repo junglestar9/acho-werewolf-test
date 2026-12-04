@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isSilencedForNight, clearNightSilence } from "./awakening-runtime.js";
+import { resolveHunterSkillSources, consumeStolenHunterSkill } from "./hunter-skill-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
@@ -21,12 +22,8 @@ function victory(players:any[],rules:any){
 function die(e:any,p:any,reason:string){
  if(!p||!alive(p))return false;
  p.alive=false;p.lastWords=null;
- const nativeSkillState=e.professionSkillState?.[String(p.id)]||{};
- const hasNativeHunterSkill=p.role==="hunter"&&nativeSkillState.nativeSkillDisabled!==true&&nativeSkillState.frozenUntilRoundEnd!==true;
- const hasCopiedHunterSkill=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId==="hunter_shot";
- const stolenHunter=e.effectCardRuntime?.stolenProfessionSkills?.[String(p.id)];
- const hasStolenHunterSkill=stolenHunter?.status==="active"&&stolenHunter?.used!==true&&stolenHunter?.skill?.skillId==="hunter_shot";
- if(hasNativeHunterSkill||hasCopiedHunterSkill||hasStolenHunterSkill){
+ const hunterSkillSources=resolveHunterSkillSources(e,p);
+ if(hunterSkillSources.hasAnyHunterSkill){
   const poisoned=reason.includes("中毒");
   if(!poisoned||(e.rules||{}).hunterPoisonShot)e.pendingHunters.push(p.seat);
  }
@@ -227,13 +224,8 @@ Deno.serve(async req=>{
    result={...result,phase:e.phase,skippedHunterSeats:skipped,winner:win?.winner||null};
   }else if(action==="hunter_shot"||action==="hunter_pass"){
    if(host||!actor)return out({error:"players_only"},403);
-   const nativeHunterState=e.professionSkillState?.[String(actor.id)]||{};
-   const hasNativeHunterSkill=actor.role==="hunter"&&nativeHunterState.nativeSkillDisabled!==true&&nativeHunterState.frozenUntilRoundEnd!==true;
-   const hasCopiedHunterSkill=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]?.skill?.skillId==="hunter_shot";
-   const stolenHunter=e.effectCardRuntime?.stolenProfessionSkills?.[String(actor.id)];
-   const hasStolenHunterSkill=stolenHunter?.status==="active"&&stolenHunter?.used!==true&&stolenHunter?.skill?.skillId==="hunter_shot";
-   const useStolenHunterSkill=hasStolenHunterSkill&&!hasNativeHunterSkill&&!hasCopiedHunterSkill;
-   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||!(hasNativeHunterSkill||hasCopiedHunterSkill||hasStolenHunterSkill)||alive(actor))return out({error:"not_your_hunter_turn"},409);
+   const hunterSkillSources=resolveHunterSkillSources(e,actor);
+   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||!hunterSkillSources.hasAnyHunterSkill||alive(actor))return out({error:"not_your_hunter_turn"},409);
    if(action==="hunter_shot"&&isSilencedForNight(e.fixedAwakeningRuntime||{},actor.id,Number(e.round||1)))return out({error:"profession_skill_silenced",message:"你本夜不能使用职业技能。"},403);
    if(Date.now()<Number(e.hunterIntroDeadline||0))return out({error:"hunter_intro_not_expired"},409);
    if(Date.now()>=Number(e.hunterTurnDeadline||0)&&action==="hunter_shot")return out({error:"hunter_turn_expired"},409);
@@ -248,7 +240,7 @@ Deno.serve(async req=>{
     e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:null,action:"pass"});
     events.push({audience:"host",event_type:"hunter_passed",payload:{hunterSeat:actor.seat}});
    }
-   if(useStolenHunterSkill){stolenHunter.used=true;stolenHunter.status="consumed";stolenHunter.consumedAt=new Date().toISOString();}
+   if(hunterSkillSources.useStolenHunterSkill)consumeStolenHunterSkill(e,actor.id);
    e.pendingHunters.shift();
    let win=null;
    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
