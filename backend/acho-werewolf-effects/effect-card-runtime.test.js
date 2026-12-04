@@ -87,30 +87,19 @@ test("confirmed processing reserves a submission and cannot be player-cancelled"
 
 test("quota is rechecked at final confirmation to prevent concurrent draft overrun", () => {
   let ledger = grant(grant(createEffectCardLedger("m"), "p", "不信"), "p", "反弹");
-  // Defensive boundary fixture: the normal grant path caps acquisition at two,
-  // so seed a third pending submission to exercise the independent final check.
+  // A concurrent-commit fixture: two submissions already reserved quota while
+  // a third stale draft is awaiting confirmation.
   ledger.cards.push({ ...ledger.cards[1], cardId: "quota-fixture-card-3", sequence: 3, cardName: "神罚" });
-  const first = submitEffectCard(ledger, { playerId: "p", cardId: ledger.cards[0].cardId, round: 1 });
-  ledger = first.ledger;
-  const second = submitEffectCard(ledger, { playerId: "p", cardId: ledger.cards[1].cardId, round: 1 });
-  ledger = second.ledger;
-  // Simulate two concurrent drafts that were both accepted from an earlier
-  // snapshot. The final-confirmation guard must reject the later one.
-  ledger.submissions.push({
-    submissionId: "quota-fixture-submission-3",
-    sequence: 3,
-    cardId: ledger.cards[2].cardId,
-    playerId: "p",
-    round: 1,
-    countsTowardRoundQuota: true,
-    status: "awaiting_confirmation",
-    submittedAt: new Date().toISOString(),
-    confirmedAt: null,
-    completedAt: null,
-    result: null,
-  });
-  ledger = confirmEffectCard(ledger, first.submission.submissionId).ledger;
-  ledger = confirmEffectCard(ledger, second.submission.submissionId).ledger;
-  assert.throws(() => confirmEffectCard(ledger, "quota-fixture-submission-3"),
+  const base = {
+    playerId: "p", round: 1, countsTowardRoundQuota: true,
+    submittedAt: new Date().toISOString(), confirmedAt: new Date().toISOString(),
+    completedAt: null, result: null,
+  };
+  ledger.submissions.push(
+    { ...base, submissionId: "quota-processing-1", sequence: 1, cardId: ledger.cards[0].cardId, status: "processing" },
+    { ...base, submissionId: "quota-processing-2", sequence: 2, cardId: ledger.cards[1].cardId, status: "processing" },
+    { ...base, submissionId: "quota-awaiting-3", sequence: 3, cardId: ledger.cards[2].cardId, status: "awaiting_confirmation", confirmedAt: null },
+  );
+  assert.throws(() => confirmEffectCard(ledger, "quota-awaiting-3"),
     /round_card_quota_reached/);
 });
