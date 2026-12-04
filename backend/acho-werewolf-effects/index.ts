@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { validateOpeningEffectCard } from "./opening-effect-card-validation.js";
-import { buildSwapSettlement, buildPointStoneSettlement, buildRebellionSettlement } from "./opening-card-settlement-builder.js";
+import { buildSwapSettlement, buildPointStoneSettlement, buildRebellionSettlement, mergeDurablePlayerUpdates } from "./opening-card-settlement-builder.js";
 import { buildArbitrationEventSnapshot } from "./arbitration-snapshot.js";
 
 const cors = {
@@ -274,15 +274,8 @@ Deno.serve(async (req) => {
         }
       }
 
-      // Merge private-state patches into the latest durable row so an
-      // identity conversion never overwrites unrelated private player data.
-      const durablePlayerUpdates = (built.playerUpdates || []).map((update: any) => {
-        const row = (players || []).find((p: any) => String(p.id) === String(update.player_id));
-        if (!row) return update;
-        return update.private_state
-          ? { ...update, private_state: { ...(row.private_state || {}), ...update.private_state } }
-          : update;
-      });
+      // Merge partial updates into the latest durable rows before committing.
+      const durablePlayerUpdates = mergeDurablePlayerUpdates(built.playerUpdates || [], players || []);
 
       const { data: settled, error: settleError } = await db.rpc("ww_settle_opening_effect_card", {
         p_submission_id: submission.id,
