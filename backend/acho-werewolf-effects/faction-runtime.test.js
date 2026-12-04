@@ -40,3 +40,22 @@ test("living faction counts exclude eliminated players and expose unresolved mem
     living: 3, wolves: 1, good: 1, unresolved: ["unknown"],
   });
 });
+
+test("victory evaluation follows current faction rather than profession role", async () => {
+  const { evaluateFactionVictory } = await import("./faction-runtime.js");
+  const players = [
+    { id: "rebel", role: "seer", faction: "wolf", alive: true },
+    { id: "nativeWolf", role: "wolf", faction: "good", alive: true },
+    { id: "good", role: "villager", faction: "good", alive: true },
+  ];
+  assert.equal(evaluateFactionVictory(players, { victoryMode: "parity" }).winner, "狼人阵营");
+});
+
+test("victory evaluation fails closed when a living player's faction is unknown", async () => {
+  const { evaluateFactionVictory } = await import("./faction-runtime.js");
+  const players = [
+    { id: "wolf", role: "wolf", faction: "wolf", alive: true },
+    { id: "mystery", role: "custom_role", alive: true },
+  ];
+  assert.equal(evaluateFactionVictory(players, { victoryMode: "parity" }), null);
+});
