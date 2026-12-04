@@ -1,0 +1,296 @@
+/**
+ * Fixed six-awakening runtime primitives for Acho Werewolf.
+ *
+ * This module intentionally contains only confirmed rules from the v102 rules
+ * document. It is pure (no database or network access) so game handlers can
+ * call it while persisting the returned state through ww_commit_game_state.
+ */
+
+export const AWAKENING_IDS = Object.freeze({
+  fragrance: "awakening_01",
+  mirror: "awakening_02",
+  slash: "awakening_03",
+  flameRebirth: "awakening_04",
+  guardian: "awakening_05",
+  silence: "awakening_06",
+});
+
+export const AWAKENING_NAMES = Object.freeze({
+  awakening_01: "寻香魅影",
+  awakening_02: "万镜",
+  awakening_03: "斩击",
+  awakening_04: "烈焰重生",
+  awakening_05: "守护",
+  awakening_06: "沉默",
+});
+
+const VALID_IDS = new Set(Object.values(AWAKENING_IDS));
+const FRAGRANCE_BRANCH_BY_ROLE = Object.freeze({
+  seer: "言灵师",
+  witch: "掌药者",
+  hunter: "游侠",
+});
+
+const clone = (value) => structuredClone(value);
+
+function assert(condition, code) {
+  if (!condition) {
+    const error = new Error(code);
+    error.code = code;
+    throw error;
+  }
+}
+
+/**
+ * Validate host assignments using stable player IDs and fixed awakening IDs.
+ * A player may receive at most one awakening; each awakening may be assigned
+ * to at most one player. Partial assignment is allowed.
+ */
+export function validateAssignments(assignments, players) {
+  assert(Array.isArray(assignments), "invalid_awakening_assignments");
+  assert(Array.isArray(players), "invalid_player_list");
+
+  const playerIds = new Set(players.map((player) => String(player.id)));
+  const assignedPlayers = new Set();
+  const assignedSkills = new Set();
+  const normalized = [];
+
+  for (const item of assignments) {
+    const playerId = String(item?.playerId ?? "");
+    const awakeningId = String(item?.awakeningId ?? "");
+    assert(playerIds.has(playerId), "awakening_player_not_in_room");
+    assert(VALID_IDS.has(awakeningId), "invalid_awakening_id");
+    assert(!assignedPlayers.has(playerId), "player_has_multiple_awakenings");
+    assert(!assignedSkills.has(awakeningId), "awakening_already_assigned");
+    assignedPlayers.add(playerId);
+    assignedSkills.add(awakeningId);
+    normalized.push({ playerId, awakeningId });
+  }
+
+  return normalized;
+}
+
+export function resolveFragranceBranch(role) {
+  return FRAGRANCE_BRANCH_BY_ROLE[role] ?? null;
+}
+
+export function createAwakeningRuntime(assignments, players, matchNumber) {
+  const normalized = validateAssignments(assignments, players);
+  const playerById = new Map(players.map((player) => [String(player.id), player]));
+  const byPlayer = {};
+
+  for (const item of normalized) {
+    const player = playerById.get(item.playerId);
+    const isFragrance = item.awakeningId === AWAKENING_IDS.fragrance;
+    const branch = isFragrance ? resolveFragranceBranch(player.role) : "default";
+    byPlayer[item.playerId] = {
+      playerId: item.playerId,
+      awakeningId: item.awakeningId,
+      name: AWAKENING_NAMES[item.awakeningId],
+      status: isFragrance && !branch ? "dormant" : "active",
+      branch,
+      used: false,
+      disabled: false,
+      disabledReason: null,
+      assignedAtMatch: Number(matchNumber) || 1,
+      state: {},
+    };
+  }
+
+  return {
+    version: 1,
+    matchNumber: Number(matchNumber) || 1,
+    byPlayer,
+    silence: {
+      lastTargetPlayerId: null,
+      currentTargetPlayerId: null,
+      currentRound: null,
+      history: [],
+    },
+    copiedProfessionSkills: {},
+  };
+}
+
+/**
+ * Fragrance follows its holder's final profession identity. Point-stone and
+ * permanent loss of the original profession skill are irreversible this game.
+ */
+export function syncFragranceBranch(runtime, playerId, role) {
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(playerId)];
+  if (!entry || entry.awakeningId !== AWAKENING_IDS.fragrance || entry.disabled) {
+    return next;
+  }
+  entry.branch = resolveFragranceBranch(role);
+  entry.status = entry.branch ? "active" : "dormant";
+  return next;
+}
+
+export function permanentlyDisableAwakening(runtime, playerId, reason = "point_stone") {
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(playerId)];
+  if (!entry) return next;
+  entry.disabled = true;
+  entry.disabledReason = reason;
+  entry.status = "disabled";
+  entry.branch = null;
+  return next;
+}
+
+export function canUseAwakening(runtime, playerId, { isSilenced = false } = {}) {
+  const entry = runtime.byPlayer?.[String(playerId)];
+  if (!entry || entry.disabled || entry.status === "disabled" || entry.used) return false;
+  if (entry.awakeningId === AWAKENING_IDS.fragrance && isSilenced) return false;
+  return entry.status === "active";
+}
+
+export function consumeAwakening(runtime, playerId) {
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(playerId)];
+  assert(entry, "awakening_not_assigned");
+  assert(!entry.disabled && entry.status === "active", "awakening_not_active");
+  assert(!entry.used, "awakening_already_used");
+  entry.used = true;
+  return next;
+}
+
+/**
+ * Pick one other living player with an actual profession skill. The previous
+ * night's target is excluded when another eligible target exists; repetition
+ * is allowed when only one eligible target remains.
+ */
+export function chooseSilenceTarget(runtime, holderId, candidates, round, random = Math.random) {
+  const holder = String(holderId);
+  const eligible = candidates.filter((player) =>
+    String(player.id) !== holder &&
+    player.alive !== false &&
+    player.hasProfessionSkill === true
+  );
+  if (!eligible.length) return { runtime: clone(runtime), target: null };
+
+  const previous = runtime.silence?.lastTargetPlayerId;
+  const alternatives = eligible.filter((player) => String(player.id) !== String(previous));
+  const pool = alternatives.length ? alternatives : eligible;
+  const index = Math.min(pool.length - 1, Math.max(0, Math.floor(random() * pool.length)));
+  const target = pool[index];
+  const next = clone(runtime);
+  next.silence = next.silence || { history: [] };
+  next.silence.lastTargetPlayerId = String(target.id);
+  next.silence.currentTargetPlayerId = String(target.id);
+  next.silence.currentRound = Number(round);
+  next.silence.history = [
+    ...(next.silence.history || []),
+    { round: Number(round), targetPlayerId: String(target.id) },
+  ];
+  return { runtime: next, target };
+}
+
+export function isSilencedForNight(runtime, playerId, round) {
+  return String(runtime.silence?.currentTargetPlayerId || "") === String(playerId) &&
+    Number(runtime.silence?.currentRound) === Number(round);
+}
+
+export function clearNightSilence(runtime, round) {
+  const next = clone(runtime);
+  if (Number(next.silence?.currentRound) === Number(round)) {
+    next.silence.currentTargetPlayerId = null;
+    next.silence.currentRound = null;
+  }
+  return next;
+}
+
+/**
+ * Mirror may copy only an explicitly supplied, real profession-skill snapshot.
+ * Caller must not pass awakening or effect-card records here.
+ */
+export function copyProfessionSkill(runtime, copierId, target, professionSkill) {
+  assert(target && target.alive !== false, "mirror_target_not_alive");
+  assert(String(target.id) !== String(copierId), "mirror_cannot_target_self");
+  assert(!["villager", "wolf"].includes(String(target.role)), "mirror_target_has_no_profession_skill");
+  assert(professionSkill && professionSkill.kind === "profession_skill", "mirror_requires_profession_skill");
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(copierId)];
+  assert(entry?.awakeningId === AWAKENING_IDS.mirror, "mirror_not_assigned");
+  assert(!entry.disabled && !entry.used, "mirror_already_used_or_disabled");
+  entry.used = true;
+  next.copiedProfessionSkills[String(copierId)] = {
+    sourcePlayerId: String(target.id),
+    sourceRole: String(target.role),
+    skill: clone(professionSkill),
+    // The copy owns its resources; later source-player changes do not mutate it.
+    resourceState: clone(professionSkill.initialResourceState ?? {}),
+    activeUntilMatchEnd: true,
+  };
+  return next;
+}
+
+/** Guardian succeeds when guardian roll >= host roll. */
+export function resolveGuardianRoll(guardianRoll, hostRoll) {
+  assert(Number.isInteger(guardianRoll) && guardianRoll >= 1 && guardianRoll <= 6, "invalid_guardian_roll");
+  assert(Number.isInteger(hostRoll) && hostRoll >= 1 && hostRoll <= 6, "invalid_host_roll");
+  return {
+    success: guardianRoll >= hostRoll,
+    guardianRoll,
+    hostRoll,
+    outcome: guardianRoll >= hostRoll ? "protected_target_survives" : "guardian_sacrifices",
+  };
+}
+
+export function validateGuardianPair(guardianId, targetId, existingProtectedIds = []) {
+  assert(String(guardianId) !== String(targetId), "guardian_cannot_protect_self");
+  assert(!existingProtectedIds.map(String).includes(String(targetId)), "target_already_has_guardian");
+  return { guardianId: String(guardianId), targetId: String(targetId) };
+}
+
+/**
+ * Called only after the rules engine has determined that this player would be
+ * eliminated. It grants exactly one additional full round.
+ */
+export function triggerFlameRebirth(runtime, playerId, currentRound) {
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(playerId)];
+  assert(entry?.awakeningId === AWAKENING_IDS.flameRebirth, "flame_rebirth_not_assigned");
+  assert(!entry.disabled && !entry.used, "flame_rebirth_unavailable");
+  entry.used = true;
+  entry.state = {
+    extraRoundActive: true,
+    triggerRound: Number(currentRound),
+    finalRound: Number(currentRound) + 1,
+  };
+  return next;
+}
+
+export function checkFlameRebirthElimination(runtime, playerId) {
+  const entry = runtime.byPlayer?.[String(playerId)];
+  return !!entry?.state?.extraRoundActive;
+}
+
+export function completeFlameRebirthRound(runtime, playerId, completedRound) {
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(playerId)];
+  if (!entry?.state?.extraRoundActive || Number(completedRound) < Number(entry.state.finalRound)) {
+    return { runtime: next, eliminate: false };
+  }
+  entry.state.extraRoundActive = false;
+  entry.state.completed = true;
+  entry.status = "completed";
+  return { runtime: next, eliminate: true };
+}
+
+/**
+ * Slash's wording "第一张效果卡" is intentionally not interpreted here.
+ * The UI/runtime must retain the exact wording until the selection semantics
+ * are clarified; this helper only records a host-confirmed card grant.
+ */
+export function confirmSlashCard(runtime, playerId, cardId, grantCard) {
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(playerId)];
+  assert(entry?.awakeningId === AWAKENING_IDS.slash, "slash_not_assigned");
+  assert(!entry.disabled && !entry.used, "slash_already_used_or_disabled");
+  assert(typeof cardId === "string" && cardId.length > 0, "invalid_slash_card");
+  assert(typeof grantCard === "function", "slash_grant_handler_required");
+  const result = grantCard(cardId);
+  entry.used = true;
+  entry.state = { grantedCardId: cardId, grantResult: clone(result) };
+  return { runtime: next, result };
+}
