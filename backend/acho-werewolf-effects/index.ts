@@ -112,6 +112,38 @@ Deno.serve(async (req) => {
         return out({ error: "opening_card_not_supported" }, 409);
       }
 
+      const arbitrationEventKey = "opening-effect-card:" + String(submission.id);
+      const { data: activeArbitrations, error: activeArbitrationError } = await db.from("ww_host_arbitrations")
+        .select("id,event_key,event_number,status,involved_player_ids,issue")
+        .eq("room_id", room.id).in("status", ["pending", "confirmed"])
+        .overlaps("affected_scopes", ["awakening", "identity_changes", "victory_checks"])
+        .order("created_at", { ascending: true }).limit(20);
+      if (activeArbitrationError) throw activeArbitrationError;
+      const involvedNow = new Set([
+        submission.player_id,
+        submission.request_payload?.playerAId,
+        submission.request_payload?.playerBId,
+        submission.request_payload?.targetPlayerId,
+      ].filter(Boolean).map(String));
+      for (const pending of activeArbitrations || []) {
+        const pendingIds = (pending.involved_player_ids || []).map(String);
+        const overlapsPlayers = !pendingIds.length || pendingIds.some((id: string) => involvedNow.has(id));
+        if (pending.event_key === arbitrationEventKey) {
+          return out({
+            ok: true, awaitingHostArbitration: true,
+            arbitration: { id: pending.id, eventNumber: pending.event_number, status: pending.status, existing: true },
+            reason: pending.issue, executable: false,
+          });
+        }
+        if (overlapsPlayers) {
+          return out({
+            error: "arbitration_pending",
+            message: "相关玩家的身份、觉醒或胜负结算正在等待主持人裁定",
+            eventNumber: pending.event_number,
+          }, 409);
+        }
+      }
+
       const { data: players, error: playersError } = await db.from("ww_players")
         .select("id,seat,display_name,is_online,role,is_alive,private_state")
         .eq("room_id", room.id);
