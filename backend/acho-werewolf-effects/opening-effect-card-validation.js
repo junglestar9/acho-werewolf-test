@@ -4,6 +4,7 @@
  * Actual mutations must be committed atomically by the host state transaction.
  */
 const OPENING_CARDS = new Set(["换帅", "反水", "点石成渣", "移花接木"]);
+const PROFESSION_ROLES = new Set(["seer", "witch", "hunter"]);
 const text = (v) => String(v ?? "").trim();
 
 export function validateOpeningEffectCard({ cardName, actorId, payload = {}, room, players, hostSettings = {} }) {
@@ -70,7 +71,7 @@ export function validateOpeningEffectCard({ cardName, actorId, payload = {}, roo
         consumesCard: true,
       };
     }
-    if (!role || role === "wolf" || role === "夜枭") {
+    if (!PROFESSION_ROLES.has(role)) {
       return { status: "awaiting_host_arbitration", reason: "target_profession_classification_unclear", consumesCard: false };
     }
     return {
