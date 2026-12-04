@@ -86,7 +86,7 @@ begin
        where id=a.id;
 
       insert into public.ww_host_arbitration_logs(arbitration_id,room_id,action,details)
-      values(a.id,r.id,'execution_failed',jsonb_build_object(
+      values(a.id,r.id,'apply_failed',jsonb_build_object(
         'code',v_error_state,
         'message',left(coalesce(v_error_message,'unknown execution error'),1500),
         'retryable',v_retryable
