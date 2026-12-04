@@ -168,6 +168,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === "save_fixed_awakenings") {
       if (room.status !== "waiting") return out({ error: "game_already_started" }, 409);
+      if (room.host_state?.openingConfirmation?.active === true) return out({ error: "opening_confirmation_locked", message: "开局确认窗口打开期间，觉醒分配暂时锁定" }, 409);
       const assignments = body.assignments;
       if (!Array.isArray(assignments) || assignments.length > 6) return out({ error: "invalid_fixed_awakening_assignments" }, 400);
       const { data: players, error: playersError } = await db.from("ww_players")
