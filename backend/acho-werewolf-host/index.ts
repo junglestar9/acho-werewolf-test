@@ -23,6 +23,20 @@ Deno.serve(async req=>{
   const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code).maybeSingle();
   if(re)throw re;if(!r||new Date(r.expires_at).getTime()<=Date.now())return out({error:"room_not_found_or_expired"},404);
   if(!eq(await hash(token),r.host_token_hash))return out({error:"invalid_host_token"},403);
+  if(String(b.action||"")==="repair_start_cleanup"){
+   if(r.status!=="in_game")return out({error:"game_not_in_progress"},409);
+   const startedAt=Number((r.engine_state||{}).gameStartedAt||0);
+   if(!Number.isFinite(startedAt)||startedAt<=0)return out({error:"game_start_timestamp_missing"},409);
+   const cutoff=new Date(startedAt).toISOString();
+   const {data:deletedChats,error:deleteError}=await db.from("ww_wolf_chat").delete().eq("room_id",r.id).lte("created_at",cutoff).select("id");
+   if(deleteError)throw deleteError;
+   const {count:remainingChats,error:verifyError}=await db.from("ww_wolf_chat").select("id",{count:"exact",head:true}).eq("room_id",r.id).lte("created_at",cutoff);
+   if(verifyError)throw verifyError;
+   if((remainingChats||0)>0)throw new Error("pre_game_wolf_chat_clear_verification_failed");
+   const {error:matchError}=await db.from("ww_awakening_matches").update({game_started:true}).eq("room_id",r.id).eq("status","active");
+   if(matchError)throw matchError;
+   return out({ok:true,chatCleared:true,chatDeletedCount:(deletedChats||[]).length,cutoff});
+  }
   if(String(b.action||"")==="wolf_chat_send"){
    if(r.status!=="in_game")return out({error:"wolf_chat_closed"},409);
    const message=String(b.message||"").trim();if(!message||[...message].length>300)return out({error:"invalid_message"},400);
@@ -588,6 +602,7 @@ Deno.serve(async req=>{
    }
    e.nightMode=e.nightMode||"auto";e.dayMode=e.dayMode||"auto";
    e.players=ep;
+   e.gameStartedAt=Date.now();
    e.openingOperations={...(e.openingOperations||{}),status:"closed",closedAt:Date.now()};
    if(e.randomCardDraw?.status==="granted")e.randomCardDraw={...e.randomCardDraw,status:"completed"};e.dayFlow=null;e.status="in_game";e.phase="night";e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="night";hs.screenTitle=TITLES.night;hs.screenMessage="第一夜降临，请所有玩家闭眼，等待主持人引导。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.nightHistory=[];e.dayVoteHistory=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
    e.nightQueue=["wolf","witch","seer"].filter(role=>ep.some((p:any)=>p.alive&&(p.role===role||({seer:"seer_check",witch:"witch_potions"} as any)[role]===e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId)));e.nightStep=-1;e.activeRole=null;e.wolfTurnDeadline=null;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfVoteFinalType=null;e.nightComplete=e.nightQueue.length===0;
@@ -644,10 +659,11 @@ Deno.serve(async req=>{
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
   let chatCleared=false,chatDeletedCount=0;
   if(action==="end_game"||action==="start_game"){
-   const {data:deletedChats,error:chatClearError}=await db.from("ww_wolf_chat").delete().eq("room_id",r.id).select("id");
+   const cutoff=new Date(Number(e.gameStartedAt||Date.now())).toISOString();
+   const {data:deletedChats,error:chatClearError}=await db.from("ww_wolf_chat").delete().eq("room_id",r.id).lte("created_at",cutoff).select("id");
    if(chatClearError)throw chatClearError;
    chatDeletedCount=(deletedChats||[]).length;
-   const {count:remainingChats,error:verifyChatError}=await db.from("ww_wolf_chat").select("id",{count:"exact",head:true}).eq("room_id",r.id);
+   const {count:remainingChats,error:verifyChatError}=await db.from("ww_wolf_chat").select("id",{count:"exact",head:true}).eq("room_id",r.id).lte("created_at",cutoff);
    if(verifyChatError)throw verifyChatError;
    if((remainingChats||0)>0)throw new Error("wolf_chat_clear_verification_failed");
    chatCleared=true;
