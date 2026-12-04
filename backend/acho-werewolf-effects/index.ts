@@ -194,8 +194,13 @@ Deno.serve(async (req) => {
       let rpc: string;
       let args: Record<string, unknown>;
       if (action === "confirm_card") {
-        rpc = "ww_confirm_effect_card";
-        args = { p_submission_id: submissionId };
+        // No card currently has a complete server-side executor + atomic
+        // settlement path. Never reserve a physical card in "processing"
+        // until its effect can be durably applied in the same transaction.
+        return out({
+          error: "effect_executor_not_ready",
+          message: "该效果卡的服务端执行器尚未接通，暂不能确认执行；请保留提交，等待功能完成。",
+        }, 409);
       } else if (action === "reject_card") {
         rpc = "ww_reject_effect_card";
         args = { p_submission_id: submissionId, p_reason: String(b.reason || "host_rejected").slice(0, 160) };
