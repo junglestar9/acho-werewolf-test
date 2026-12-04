@@ -3603,6 +3603,8 @@ $('start').onclick=async()=>{
     if(latest.publicState?.status==='in_game'||latest.engineState?.status==='in_game'){
      try{await api('awakening',{roomCode:s.code,hostToken:s.host,action:'sync_match'})}
      catch(syncError){console.warn('awakening match recovery sync failed',syncError)}
+     try{await api('host',{roomCode:s.code,hostToken:s.host,action:'repair_start_cleanup'})}
+     catch(cleanupError){console.warn('pre-game chat cleanup recovery failed',cleanupError)}
      manualRoleDraft={};await refresh();say('服务器已确认本局开始，已恢复游戏界面。');return;
     }
    }catch(stateCheckError){console.warn('start-game state verification failed',stateCheckError)}
