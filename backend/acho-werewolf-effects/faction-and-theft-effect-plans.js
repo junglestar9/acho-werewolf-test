@@ -49,8 +49,9 @@ export function planRebellion({
     nativeSkillDisabledReason: "rebellion",
   };
 
+  // A faction change must not reactivate, reset, or otherwise rewrite the
+  // independently-held stolen skill. Its exact lifecycle state follows player.
   const stolen = next.effectCardRuntime?.stolenProfessionSkills?.[String(player.id)];
-  if (stolen) stolen.status = "active";
 
   return {
     status: "planned",
