@@ -381,9 +381,10 @@ Deno.serve(async req=>{
    e.nightMode=nightMode;e.dayMode=dayMode;hostEvent("flow_modes_updated",{nightMode,dayMode});
   }else if(action==="start_game"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
-   if(!hs.openingConfirmation?.active)return out({error:"opening_confirmation_required",message:"请先完成开局确认窗口"},409);
-   if(hs.openingConfirmation.rosterSnapshot!==rosterSnapshot())return out({error:"opening_roster_changed",message:"玩家名单已变化，请重新核对"},409);
-   hs.openingConfirmation={...hs.openingConfirmation,active:false,confirmedAt:new Date().toISOString()};
+   if(hs.openingConfirmation?.active){
+    if(hs.openingConfirmation.rosterSnapshot!==rosterSnapshot())return out({error:"opening_roster_changed",message:"玩家名单已变化，请重新核对"},409);
+    hs.openingConfirmation={...hs.openingConfirmation,active:false,confirmedAt:new Date().toISOString()};
+   }
    if(players.length<4||players.length>r.max_players)return out({error:"invalid_player_count"},409);
    const cfg=e.roleConfig||{};if(ROLES.reduce((n,k)=>n+Number(cfg[k]||0),0)!==players.length)return out({error:"role_count_must_match_players"},409);
    if(!Number(cfg.wolf))return out({error:"at_least_one_wolf_required"},400);
