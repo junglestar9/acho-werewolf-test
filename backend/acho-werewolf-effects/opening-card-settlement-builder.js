@@ -1,5 +1,34 @@
 import { planSwapProfessionIdentity, planPointStoneToVillager } from "./opening-effect-card-plans.js";
 
+
+const evaluateOpeningVictory = (players, rules = {}) => {
+  const living = (players || []).filter(p => p?.alive !== false && p?.is_alive !== false);
+  const wolves = living.filter(p => p.role === "wolf").length;
+  const good = living.length - wolves;
+  const villagers = living.filter(p => p.role === "villager").length;
+  const gods = living.filter(p => ["seer", "witch", "hunter"].includes(String(p.role))).length;
+  const mode = rules?.victoryMode || "parity";
+  if (!wolves) return { winner: "好人阵营", reason: "所有夜枭已出局，好人阵营获胜！" };
+  if (mode === "parity" && wolves >= good) return { winner: "狼人阵营", reason: "夜枭数量达到或超过好人，夜枭阵营获胜！" };
+  if (mode === "city" && good === 0) return { winner: "狼人阵营", reason: "所有好人均已出局，夜枭阵营获胜！" };
+  if (mode === "edge" && villagers === 0) return { winner: "狼人阵营", reason: "所有平民均已出局，夜枭屠边获胜！" };
+  if (mode === "edge" && gods === 0) return { winner: "狼人阵营", reason: "所有神职均已出局，夜枭屠边获胜！" };
+  return null;
+};
+
+const withVictoryCandidate = (hostState, planEngineState, sourceCard) => {
+  const candidate = evaluateOpeningVictory(planEngineState.players, planEngineState.rules);
+  const next = clone(hostState || {});
+  // Candidate only: do not end the room or expose the victory screen until host confirmation.
+  next.pendingVictoryCheck = candidate ? {
+    status: "awaiting_host_confirmation",
+    winner: candidate.winner,
+    reason: candidate.reason,
+    sourceCard,
+  } : null;
+  return { hostState: next, victoryCandidate: candidate };
+};
+
 const ROLE_NAMES = Object.freeze({
   villager: "平民",
   wolf: "夜枭",
@@ -56,6 +85,7 @@ export function buildSwapSettlement({
     } : p;
   });
 
+  const victory = withVictoryCandidate(nextHost, plan.engineState, "换帅");
   const event = {
     audience: "host",
     event_type: "effect_card_identity_swapped",
@@ -72,7 +102,7 @@ export function buildSwapSettlement({
     cardName: "换帅",
     expectedRoomVersion: Number(room.version),
     engineState: plan.engineState,
-    hostState: nextHost,
+    hostState: victory.hostState,
     publicState: nextPublic,
     playerUpdates: plan.playerRoleUpdates,
     events: [event],
@@ -82,7 +112,8 @@ export function buildSwapSettlement({
       playerBId: plan.event.payload.playerBId,
     },
     consumesCard: true,
-    recheckVictory: plan.recheckVictory,
+    recheckVictory: true,
+    victoryCandidate: victory.victoryCandidate,
   };
 }
 
@@ -119,13 +150,14 @@ export function buildPointStoneSettlement({
     });
   }
 
+  const victory = withVictoryCandidate(nextHost, plan.engineState || engineState, "点石成渣");
   return {
     status: "planned",
     cardName: "点石成渣",
     expectedRoomVersion: Number(room.version),
     success: plan.effect !== "no_effect",
     engineState: plan.engineState || clone(engineState),
-    hostState: nextHost,
+    hostState: victory.hostState,
     publicState: clone(publicState || {}),
     playerUpdates: plan.playerRoleUpdates || [],
     events: plan.event ? [plan.event] : [{
@@ -141,6 +173,7 @@ export function buildPointStoneSettlement({
     },
     consumesCard: true,
     consumeOnFailure: plan.effect === "no_effect",
-    recheckVictory: plan.recheckVictory === true,
+    recheckVictory: true,
+    victoryCandidate: victory.victoryCandidate,
   };
 }
