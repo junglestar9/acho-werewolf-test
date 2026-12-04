@@ -31,7 +31,7 @@ Deno.serve(async req=>{
   if(!eq(await hash(token),r.host_token_hash))return out({error:"invalid_host_token"},403);
   const arbitrationScope="night_resolution";
   if(arbitrationScope){
-   const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations").select("event_number,issue").eq("room_id",r.id).eq("status","pending").contains("affected_scopes",[arbitrationScope]).order("created_at",{ascending:true}).limit(1).maybeSingle();
+   const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations").select("event_number").eq("room_id",r.id).eq("status","pending").contains("affected_scopes",[arbitrationScope]).order("created_at",{ascending:true}).limit(1).maybeSingle();
    if(arbitrationReadError)throw arbitrationReadError;
    if(pendingArbitration)return out({error:"arbitration_pending",message:"当前事件等待主持人裁定",eventNumber:pendingArbitration.event_number},409);
   }
