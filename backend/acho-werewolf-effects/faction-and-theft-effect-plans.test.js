@@ -45,6 +45,28 @@ test("rebellion with missing faction context goes to host arbitration", () => {
   assert.equal(result.status, "awaiting_host_arbitration");
 });
 
+test("cannot steal a disabled or already frozen native profession skill", () => {
+  const disabled = base();
+  disabled.professionSkillState.b.nativeSkillDisabled = true;
+  const deniedDisabled = planStealProfessionSkill({
+    engineState: disabled, thiefPlayerId: "a", sourcePlayerId: "b",
+    sourceProfessionSkill: { kind: "profession_skill", skillId: "witch_potions" },
+    hostSettings: { stealableProfessions: { witch: true } },
+  });
+  assert.equal(deniedDisabled.status, "invalid");
+  assert.equal(deniedDisabled.reason, "source_native_profession_skill_disabled");
+
+  const frozen = base();
+  frozen.professionSkillState.b.frozenUntilRoundEnd = true;
+  const deniedFrozen = planStealProfessionSkill({
+    engineState: frozen, thiefPlayerId: "a", sourcePlayerId: "b",
+    sourceProfessionSkill: { kind: "profession_skill", skillId: "witch_potions" },
+    hostSettings: { stealableProfessions: { witch: true } },
+  });
+  assert.equal(deniedFrozen.status, "invalid");
+  assert.equal(deniedFrozen.reason, "source_profession_skill_already_frozen");
+});
+
 test("stealing from villager or wolf consumes without taking skill", () => {
   const result = planStealProfessionSkill({
     engineState: base(), thiefPlayerId: "a", sourcePlayerId: "c",
