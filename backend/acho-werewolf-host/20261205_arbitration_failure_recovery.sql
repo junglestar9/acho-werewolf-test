@@ -37,8 +37,8 @@ begin
 
   if a.status='failed' then
     if coalesce(a.execution_error,'') !~ '"retryable"[[:space:]]*:[[:space:]]*true'
-       or a.resolution_payload->>'kind'<>'candidate'
-       or a.resolution_payload->'candidate'->>'id'<>'no_state_change' then
+       or a.resolution_payload->>'kind' is distinct from 'candidate'
+       or a.resolution_payload->'candidate'->>'id' is distinct from 'no_state_change' then
       raise exception 'ARBITRATION_FAILURE_NOT_RETRYABLE';
     end if;
     update public.ww_host_arbitrations
