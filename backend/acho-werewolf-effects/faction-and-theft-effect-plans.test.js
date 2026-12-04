@@ -33,6 +33,7 @@ test("rebellion changes faction, disables native skill and preserves stolen skil
   assert.equal(result.status, "planned");
   assert.equal(result.engineState.players[0].faction, "wolf");
   assert.equal(result.engineState.professionSkillState.a.nativeSkillDisabled, true);
+  assert.equal(result.playerRoleUpdates[0].private_state.faction, "wolf");
   assert.equal(result.engineState.effectCardRuntime.stolenProfessionSkills.a.status, "active");
   assert.equal(result.recheckVictory, true);
 });
