@@ -21,7 +21,8 @@ function victory(players:any[],rules:any){
 function die(e:any,p:any,reason:string){
  if(!p||!alive(p))return false;
  p.alive=false;p.lastWords=null;
- if(p.role==="hunter"){
+ const hasHunterSkill=p.role==="hunter"||e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId==="hunter_shot";
+ if(hasHunterSkill){
   const poisoned=reason.includes("中毒");
   if(!poisoned||(e.rules||{}).hunterPoisonShot)e.pendingHunters.push(p.seat);
  }
@@ -206,7 +207,8 @@ Deno.serve(async req=>{
    result={...result,phase:e.phase,skippedHunterSeats:skipped,winner:win?.winner||null};
   }else if(action==="hunter_shot"||action==="hunter_pass"){
    if(host||!actor)return out({error:"players_only"},403);
-   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||actor.role!=="hunter"||alive(actor))return out({error:"not_your_hunter_turn"},409);
+   const hasHunterSkill=actor.role==="hunter"||e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]?.skill?.skillId==="hunter_shot";
+   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||!hasHunterSkill||alive(actor))return out({error:"not_your_hunter_turn"},409);
    if(action==="hunter_shot"&&isSilencedForNight(e.fixedAwakeningRuntime||{},actor.id,Number(e.round||1)))return out({error:"profession_skill_silenced",message:"你本夜不能使用职业技能。"},403);
    if(Date.now()<Number(e.hunterIntroDeadline||0))return out({error:"hunter_intro_not_expired"},409);
    if(Date.now()>=Number(e.hunterTurnDeadline||0)&&action==="hunter_shot")return out({error:"hunter_turn_expired"},409);
