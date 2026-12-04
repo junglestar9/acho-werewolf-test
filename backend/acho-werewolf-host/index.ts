@@ -545,6 +545,9 @@ Deno.serve(async req=>{
    }
   }else if(action==="start_game"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
+   if(!e.openingOperations)return out({error:"opening_operations_required",message:"必须先完成统一 60 秒开局操作阶段，不能直接进入第一夜"},409);
+   if(e.openingOperations.status!=="resolved")return out({error:"opening_operations_not_resolved",message:"统一 60 秒操作阶段尚未完成"},409);
+   if(!e.randomCardDraw||!["disabled","granted"].includes(String(e.randomCardDraw.status)))return out({error:"random_card_draw_not_completed",message:"随机卡抽选或发放尚未完成"},409);
    if(hs.openingConfirmation?.active){
     if(hs.openingConfirmation.rosterSnapshot!==rosterSnapshot())return out({error:"opening_roster_changed",message:"玩家名单已变化，请重新核对"},409);
     hs.openingConfirmation={...hs.openingConfirmation,active:false,confirmedAt:new Date().toISOString()};
