@@ -91,7 +91,7 @@ export function canSubmitEffectCard(ledger, {
       item.playerId === String(playerId) &&
       Number(item.round) === Number(round) &&
       item.countsTowardRoundQuota &&
-      ["processing", "executed"].includes(item.status)
+      ["awaiting_confirmation", "processing", "executed"].includes(item.status)
     ).length;
     if (roundCount >= 2) return { ok: false, reason: "round_card_quota_reached" };
   }
@@ -134,7 +134,7 @@ export function confirmEffectCard(ledger, submissionId) {
       entry.playerId === item.playerId &&
       Number(entry.round) === Number(item.round) &&
       entry.countsTowardRoundQuota &&
-      ["processing", "executed"].includes(entry.status)
+      ["awaiting_confirmation", "processing", "executed"].includes(entry.status)
     ).length;
     assert(usedInRound < 2, "round_card_quota_reached");
   }
