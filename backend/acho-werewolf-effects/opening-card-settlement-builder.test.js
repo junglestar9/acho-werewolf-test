@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildSwapSettlement, buildPointStoneSettlement, buildRebellionSettlement, evaluateOpeningVictory } from "./opening-card-settlement-builder.js";
+import { buildSwapSettlement, buildPointStoneSettlement, buildRebellionSettlement, evaluateOpeningVictory, mergeDurablePlayerUpdates } from "./opening-card-settlement-builder.js";
 
 const room = { id: "room-1", version: 8, status: "waiting" };
 const engineState = {
@@ -27,6 +27,16 @@ const submission = {
   request_payload: { playerAId: "a", playerBId: "b" },
 };
 const card = { id: "card-1", card_name: "换帅", status: "processing" };
+
+test("durable player update merge preserves unrelated private state", () => {
+  const updates = [{ player_id: "p1", role: "villager", private_state: { faction: "good" } }];
+  const durable = [{ id: "p1", private_state: { token: "keep", secret: { code: 42 }, faction: "wolf" } }];
+  const merged = mergeDurablePlayerUpdates(updates, durable);
+  assert.deepEqual(merged[0].private_state, {
+    token: "keep", secret: { code: 42 }, faction: "good",
+  });
+  assert.equal(durable[0].private_state.faction, "wolf");
+});
 
 test("builds atomic swap payload with host role labels and public-safe players", () => {
   const result = buildSwapSettlement({ room, submission, card, engineState, hostState, publicState });
