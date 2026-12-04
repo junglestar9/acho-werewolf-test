@@ -59,3 +59,11 @@ test("arbitration history exposes cancellation and execution failure distinctly"
   assert.match(html, /裁定窗口已取消/);
   assert.match(html, /执行失败：/);
 });
+
+test("arbitration history includes cancelled records for the host UI", () => {
+  const start = host.indexOf('if(action==="list_arbitrations"){');
+  const end = host.indexOf('if(action==="open_arbitration"){', start);
+  assert.ok(start >= 0 && end > start);
+  const block = host.slice(start, end);
+  assert.match(block, /\.in\("status",\["pending","confirmed","applied","failed","cancelled"\]\)/);
+});
