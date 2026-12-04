@@ -2,6 +2,7 @@ import { createAwakeningRuntime, copyProfessionSkill, createGuardianRelation, ch
 import { createOpeningOperationState, resolveOpeningChoices, OPENING_EFFECT_CARDS } from "./opening-operations-runtime.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { evaluateFactionVictory, isWolfFactionMember } from "./acho-werewolf-effects/faction-runtime.js";
+import { buildArbitrationEventSnapshot } from "./acho-werewolf-effects/arbitration-snapshot.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -124,24 +125,11 @@ Deno.serve(async req=>{
    const playerIds=Array.isArray(b.involvedPlayerIds)?[...new Set(b.involvedPlayerIds.filter((x:any)=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{12}$/i.test(x)))]:[];
    const knownPlayerIds=new Set(players.map((p:any)=>String(p.id)));
    if(playerIds.some((id:string)=>!knownPlayerIds.has(id)))return out({error:"arbitration_player_not_in_room"},400);
-   // Capture the authoritative server snapshot. Never trust a browser-supplied
-   // snapshot for identity, faction, skill, card, or action state.
-   const eventSnapshot={
-    schemaVersion:1,
-    capturedAt:new Date().toISOString(),
-    source:"server",
-    room:{id:r.id,status,phase,version:Number(r.version||0),round:Number(e.round||1)},
+   // Capture authoritative state on the server; ignore browser-supplied snapshots.
+   const eventSnapshot=buildArbitrationEventSnapshot({
+    room:r,status,phase,engineState:e,hostState:hs,publicState:r.public_state||{},
     event:{eventKey,phase:phaseName,triggerReason:reason,issue,affectedScopes:scopes,involvedPlayerIds:playerIds},
-    players:e.players.map((p:any)=>({
-     id:String(p.id),seat:Number(p.seat),name:String(p.name||""),role:p.role||null,
-     faction:p.faction||null,alive:p.alive!==false,online:p.online!==false,
-     privateState:structuredClone(p.privateState||{}),
-     used:structuredClone(p.used||{}),
-    })),
-    engineState:structuredClone(e),
-    hostState:structuredClone(hs),
-    publicState:structuredClone(r.public_state||{}),
-   };
+   });
    const {data:created,error}=await db.rpc("ww_open_host_arbitration",{
     p_room_id:r.id,p_event_key:eventKey,p_phase:phaseName,p_trigger_reason:reason,p_issue:issue,
     p_affected_scopes:scopes,p_involved_player_ids:playerIds,
