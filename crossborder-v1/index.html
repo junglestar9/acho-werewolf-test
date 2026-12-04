@@ -2891,7 +2891,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <section id="hostOpeningOperations" class="hidden" style="margin:10px 0;padding:12px;border:1px solid #b58b45;border-radius:12px;background:rgba(25,22,35,.7)">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="color:#f4d58e">⏳ 统一开局操作阶段</strong><strong id="hostOpeningCountdown" style="font-size:22px;color:#f4d58e">60</strong></div>
 <p id="hostOpeningStatus" class="muted">等待玩家操作</p>
-<div id="hostOpeningTaskList"></div>
+<div id="hostOpeningTaskList"></div><button id="hostConfirmSlashGrants" type="button" class="hidden" style="width:100%;margin-top:10px">确认发放斩击卡牌</button>
 </section><div class="grid"><button id="start" type="button">开始游戏</button><button id="endGame" class="alt" type="button">结束本局</button><button id="restartGame" type="button">重新开始</button></div><p class="muted">结束本局会保留房间和玩家座位；重新开始会重新分配身份并清空上一局记录。</p></div><section class="phase-controls" id="hostArbitrationPanel"><h3>⚖️ 主持人裁定</h3><p class="muted">仅用于规则未定义、规则冲突或结算结果不唯一的情况。技术故障请走异常恢复。</p><button id="openArbitrationModal" type="button" class="alt">登记待裁定事件</button><span id="arbitrationCount" class="muted">正在读取…</span><div id="arbitrationList"></div></section>
 <div id="arbitrationModal" class="modal-backdrop hidden"><div class="modal-card" style="width:min(100%,680px);max-height:90vh;overflow:auto"><h2>登记待主持人裁定</h2><p class="muted">提交后会保存事件资料。请勿把技术故障当作规则裁定。</p><label>事件编号（本房间内唯一）<input id="arbEventKey" placeholder="例如 round-2-night-effect-01" maxlength="180" style="width:100%"></label><label>触发原因<select id="arbReason" style="width:100%"><option value="undefined_rule">规则未定义</option><option value="rule_conflict">规则冲突</option><option value="non_unique_result">结果不唯一</option><option value="uncovered_combination">特殊组合未覆盖</option><option value="missing_rule_data">规则判断所需数据缺失</option></select></label><label>当前阶段<input id="arbPhase" placeholder="例如 夜间行动 / 白天投票" style="width:100%"></label><label>受影响流程（可多选）<select id="arbScopes" multiple size="7" style="width:100%"><option value="night_actions">夜间职业行动</option><option value="night_resolution">夜间统一结算</option><option value="day_speech">白天发言流程</option><option value="voting">投票与投票结算</option><option value="hunter_actions">游侠行动</option><option value="awakening">觉醒技能处理</option><option value="identity_changes">身份、职业及玩家状态变化</option><option value="victory_checks">胜负检查</option></select><small class="muted">只勾选本次争议会影响的流程，不要无条件暂停整局。</small></label><label>无法确定的问题<textarea id="arbIssue" rows="3" style="width:100%" placeholder="说明发生了什么、系统为什么无法按明确规则得出唯一结果"></textarea></label><label>候选结果（每行一项，格式：编号|结果说明）<textarea id="arbCandidates" rows="4" style="width:100%" placeholder="A|结果说明及影响&#10;B|另一种结果及影响"></textarea></label><div class="modal-actions"><button id="submitArbitration" type="button">提交待裁定</button><button id="closeArbitrationModal" type="button" class="alt">取消</button></div><p id="arbFormStatus" class="muted"></p></div></div>
 <div id="pendingArbitrationPopup" class="modal-backdrop hidden"><div class="modal-card" style="width:min(100%,620px);max-height:85vh;overflow:auto"><h2>⚖️ 待主持人裁定</h2><p id="arbPopupSummary"></p><div id="arbPopupCandidates"></div><p class="muted">本窗口仅提醒主持人并展示争议内容。当前版本已接入流程拦截，但裁定结果自动执行玩家状态变更的执行器仍在完善中。</p><div class="modal-actions"><button id="arbPopupGoto" type="button">查看并处理</button><button id="arbPopupLater" type="button" class="alt">稍后处理</button></div></div></div>
@@ -3077,10 +3077,16 @@ function renderHostOpeningOperations(engine,hostPlayers){
   tick();window.__hostOpeningClock=setInterval(tick,250);
   if($("start")){$("start").textContent="60 秒操作进行中";$("start").disabled=true;}
  }else if(opening.status==="resolved"){
-  window.__achoOpeningResolved=true;
+  const slashPending=(opening.tasks||[]).filter(x=>x.kind==="slash_card"&&!x.grantConfirmed);
+  window.__achoOpeningResolved=slashPending.length===0;
   $("hostOpeningCountdown").textContent="00";
-  $("hostOpeningStatus").textContent="操作阶段已结束，未完成选择已按合法选项随机决定。请检查结果后正式开始。";
-  if($("start")){$("start").textContent="正式开始游戏";$("start").disabled=false;}
+  $("hostOpeningStatus").textContent=slashPending.length
+   ?"操作阶段已结束。斩击卡牌等待主持人统一确认发放。"
+   :"操作阶段已结束，未完成选择已按合法选项随机决定。请检查结果后正式开始。";
+  $("hostConfirmSlashGrants").classList.toggle("hidden",slashPending.length===0);
+  $("hostConfirmSlashGrants").disabled=false;
+  $("hostConfirmSlashGrants").textContent="确认发放斩击卡牌（"+slashPending.length+"）";
+  if($("start")){$("start").textContent=slashPending.length?"等待斩击卡牌发放":"正式开始游戏";$("start").disabled=slashPending.length>0;}
   if(window.__hostOpeningClock){clearInterval(window.__hostOpeningClock);window.__hostOpeningClock=null;}
  }else if(opening.status==="awaiting_host_decision"){
   window.__achoOpeningResolved=false;
@@ -3197,6 +3203,11 @@ function renderOpeningOperations(data){
  };
  tick();window.__playerOpeningClock=setInterval(tick,250);
 }
+$("hostConfirmSlashGrants")?.addEventListener("click",async()=>{
+ const button=$("hostConfirmSlashGrants");button.disabled=true;button.textContent="正在确认发放…";
+ try{const result=await host("confirm_opening_slash_grants");say("斩击卡牌已确认发放："+result.granted+" 张");await refresh();}
+ catch(error){say("斩击卡牌发放失败："+error.message);button.disabled=false;button.textContent="重试确认斩击卡牌";}
+});
 $("playerOpeningTaskList")?.addEventListener("click",async event=>{
  const choiceButton=event.target.closest("[data-opening-choice]"),skipButton=event.target.closest("[data-opening-skip]");
  if(!choiceButton&&!skipButton)return;
