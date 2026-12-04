@@ -3309,10 +3309,14 @@ $("playerOpeningTaskList")?.addEventListener("click",async event=>{
  if(choiceButton)payload.choice=choiceButton.dataset.openingChoice;
  const buttons=[...$("playerOpeningTaskList").querySelectorAll("button")];buttons.forEach(x=>x.disabled=true);
  try{
-  await api("player",payload);
+  let saved=false,lastError=null;
+  for(let attempt=0;attempt<2&&!saved;attempt++){
+   try{await api("player",payload);saved=true;}
+   catch(error){lastError=error;if(error.message!=="state_conflict_retry"||attempt===1)throw error;}
+  }
   const latest=await api("player",{roomCode:s.code,playerToken:s.player,action:"get_opening_operations"});
   renderOpeningOperations(latest);
- }catch(error){say(error.message==="opening_operations_expired"?"操作时间已结束，等待系统随机处理。":"操作未保存："+error.message);}
+ }catch(error){if(error.message==="opening_operations_expired"){say("操作时间已结束，等待系统随机处理。");}else if(error.message==="state_conflict_retry"){say("房间状态正在同步，请稍后刷新查看选择是否保存。");}else{say("操作未保存："+error.message);}}
  finally{buttons.forEach(x=>x.disabled=false);}
 });
 function playerActions(d){let a=$('actions'),p=d.publicState||{},alive=d.me?.alive!==false,html='',runoffCandidatesRaw=p.runoffCandidates||d.runoffCandidates||[],runoffCandidateSeats=new Set(runoffCandidatesRaw.map(x=>Number(typeof x==='object'?(x.seat??x.playerSeat??x):x)).filter(Number.isFinite)),isRunoffVote=p.phase==='runoff'||p.dayFlow?.runoff===true||p.dayFlow?.isRunoff===true||p.ballot==='runoff',targets=(p.players||[]).filter(x=>x.alive!==false&&(isRunoffVote?runoffCandidateSeats.has(Number(x.seat)):x.id!==d.me.id)),roleDeadline=Number(d.roleTurnDeadline||0),wolfTargets=d.wolfRunoff?(d.wolfRunoffCandidates||[]):(p.players||[]).filter(x=>x.alive&&(x.id===d.me.id||!(d.wolfTeamVotes||[]).some(w=>w.seat===x.seat)))
