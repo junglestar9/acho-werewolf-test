@@ -126,8 +126,32 @@ Deno.serve(async req=>{
    const knownPlayerIds=new Set(players.map((p:any)=>String(p.id)));
    if(playerIds.some((id:string)=>!knownPlayerIds.has(id)))return out({error:"arbitration_player_not_in_room"},400);
    // Capture authoritative state on the server; ignore browser-supplied snapshots.
+   const {data:activeMatch,error:matchReadError}=await db.from("ww_awakening_matches")
+    .select("id,match_number,status,game_started")
+    .eq("room_id",r.id).eq("status","active")
+    .order("started_at",{ascending:false}).limit(1).maybeSingle();
+   if(matchReadError)throw matchReadError;
+   const specialSystems:any={
+    match:activeMatch?{id:activeMatch.id,matchNumber:activeMatch.match_number,status:activeMatch.status,gameStarted:activeMatch.game_started===true}:null,
+    cards:[],submissions:[],cardLogs:[],awakenings:[],awakeningEvents:[],
+   };
+   if(activeMatch){
+    const [cardsResult,submissionsResult,cardLogsResult,awakeningsResult,awakeningEventsResult]=await Promise.all([
+     db.from("ww_effect_cards").select("id,player_id,card_name,source,grant_sequence,counts_toward_round_quota,status,used_at,used_round,metadata,granted_at").eq("match_id",activeMatch.id).order("grant_sequence"),
+     db.from("ww_effect_card_submissions").select("id,card_id,player_id,submission_sequence,round_number,status,counts_toward_round_quota,request_payload,result_payload,submitted_at,confirmed_at,completed_at,error_code").eq("match_id",activeMatch.id).order("submission_sequence"),
+     db.from("ww_effect_card_logs").select("id,card_id,submission_id,actor_type,actor_player_id,action,details,created_at").eq("match_id",activeMatch.id).order("created_at",{ascending:false}).limit(60),
+     db.from("ww_player_awakenings").select("id,player_id,player_name_snapshot,player_seat_snapshot,ability_snapshot,granted_uses,remaining_uses,status,visibility,presentation_mode,stacking_decision,effect_state,granted_at,activated_at,revoked_at").eq("match_id",activeMatch.id).order("granted_at"),
+     db.from("ww_awakening_event_logs").select("id,awakening_id,actor_type,actor_player_id,actor_label,event_type,payload,created_at").eq("match_id",activeMatch.id).order("created_at",{ascending:false}).limit(60),
+    ]);
+    for(const result of [cardsResult,submissionsResult,cardLogsResult,awakeningsResult,awakeningEventsResult])if(result.error)throw result.error;
+    specialSystems.cards=cardsResult.data||[];
+    specialSystems.submissions=submissionsResult.data||[];
+    specialSystems.cardLogs=(cardLogsResult.data||[]).reverse();
+    specialSystems.awakenings=awakeningsResult.data||[];
+    specialSystems.awakeningEvents=(awakeningEventsResult.data||[]).reverse();
+   }
    const eventSnapshot=buildArbitrationEventSnapshot({
-    room:r,status,phase,engineState:e,hostState:hs,publicState:r.public_state||{},
+    room:r,status,phase,engineState:e,hostState:hs,publicState:r.public_state||{},specialSystems,
     event:{eventKey,phase:phaseName,triggerReason:reason,issue,affectedScopes:scopes,involvedPlayerIds:playerIds},
    });
    const {data:created,error}=await db.rpc("ww_open_host_arbitration",{
