@@ -3094,6 +3094,26 @@ function renderHostOpeningOperations(engine,hostPlayers){
  if(!opening||opening.status==="closed"){box.classList.add("hidden");window.__achoOpeningResolved=false;window.__achoOpeningBlocked=false;if($("start")){$("start").textContent="开始游戏";$("start").disabled=false;}if(window.__hostOpeningClock){clearInterval(window.__hostOpeningClock);window.__hostOpeningClock=null;}return;}
  box.classList.remove("hidden");
  const players=hostPlayers||[],byId=new Map(players.map(p=>[String(p.id),p]));
+ const draw=engine?.randomCardDraw;
+ const drawStatus=$("hostRandomCardStatus");
+ if(drawStatus){
+  if(!draw||draw.status==="disabled")drawStatus.textContent="本局随机卡：未启用";
+  else if(draw.status==="animating"){
+   const remain=Math.max(0,Math.ceil((Number(draw.endsAt)-Date.now())/1000));
+   drawStatus.textContent="本局随机卡：抽选动画进行中，"+remain+" 秒后自动发放";
+   if(remain<=0&&!window.__hostRandomCardCompleteBusy){
+    window.__hostRandomCardCompleteBusy=true;
+    host("complete_random_card_draw").then(()=>refresh()).catch(error=>{
+     if(error.message!=="random_card_animation_not_finished")say("随机卡发放失败："+error.message);
+    }).finally(()=>window.__hostRandomCardCompleteBusy=false);
+   }
+  }else if(draw.status==="granted"||draw.status==="completed"){
+   drawStatus.textContent="本局随机卡：已发放给 "+String(draw.playerName||"获奖玩家")+" · "+String(draw.cardName||"效果卡");
+  }else if(draw.status==="awaiting_host_decision"){
+   drawStatus.textContent="本局随机卡：达到每局获得上限，需要主持人处理后才能开局";
+  }else drawStatus.textContent="本局随机卡："+String(draw.status||"状态未知");
+ }
+
  const taskNames={mirror_target:"万镜目标",slash_card:"斩击卡牌",guardian_target:"守护对象",silence_activation:"沉默启用"};
  $("hostOpeningTaskList").innerHTML=(opening.tasks||[]).map(task=>{
   const owner=byId.get(String(task.playerId)),choice=task.choice;
@@ -3136,6 +3156,24 @@ function renderHostOpeningOperations(engine,hostPlayers){
   if(!window.__hostOpeningDecisionShown){window.__hostOpeningDecisionShown=true;say("开局操作遇到没有合法选项的情况，请在主持人裁定区处理。");$("hostArbitrationPanel")?.scrollIntoView({behavior:"smooth",block:"center"});}
  }
 }
+$("hostConfirmSlashGrants").onclick=async()=>{
+ const button=$("hostConfirmSlashGrants");
+ if(button.disabled)return;
+ button.disabled=true;
+ const label=button.textContent;
+ button.textContent="正在确认发放…";
+ try{
+  const result=await host("confirm_opening_slash_grants");
+  await refresh();
+  say("斩击卡牌已确认发放："+Number(result.granted||0)+" 张");
+ }catch(error){
+  const messages={slash_acquisition_cap_reached:"该玩家本局已达到最多获得两张效果卡的上限，需要主持人处理。",opening_roster_changed:"玩家名单已变化，请重新核对开局名单。",active_match_not_found_for_slash:"找不到本局效果卡记录，请先检查房间状态。"};
+  say(messages[error.message]||("斩击卡牌发放失败："+error.message));
+ }finally{
+  button.disabled=false;
+  button.textContent=label;
+ }
+};
 function renderArbitrations(items){
  const list=$('arbitrationList');if(!list)return;
  const pending=(items||[]).filter(x=>x.status==='pending'),confirmed=(items||[]).filter(x=>x.status!=='pending');
