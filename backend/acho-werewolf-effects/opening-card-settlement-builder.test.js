@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildSwapSettlement, buildPointStoneSettlement, evaluateOpeningVictory } from "./opening-card-settlement-builder.js";
+import { buildSwapSettlement, buildPointStoneSettlement, buildRebellionSettlement, evaluateOpeningVictory } from "./opening-card-settlement-builder.js";
 
 const room = { id: "room-1", version: 8, status: "waiting" };
 const engineState = {
@@ -159,4 +159,20 @@ test("opening victory evaluator does not end a game while both factions remain b
     { id: "s", role: "seer", alive: true },
   ];
   assert.equal(evaluateOpeningVictory(players, { victoryMode: "parity" }), null);
+});
+
+
+test("rebellion settlement refuses to infer faction or host authorization", () => {
+  const result = buildRebellionSettlement({
+    room,
+    submission: { ...submission, player_id: "a", request_payload: { newFaction: "wolf" } },
+    card: { ...card, card_name: "反水" },
+    engineState: {
+      players: [{ id: "a", role: "seer", alive: true }],
+    },
+    hostState: {},
+    publicState,
+  });
+  assert.equal(result.status, "awaiting_host_arbitration");
+  assert.equal(result.reason, "current_faction_not_stored");
 });
