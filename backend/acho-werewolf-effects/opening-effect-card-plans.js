@@ -1,0 +1,99 @@
+import { syncFragranceBranch, permanentlyDisableAwakening } from "../acho-werewolf-awakening/runtime.js";
+
+/**
+ * Build pure, reviewable state plans for v102 opening identity cards.
+ * This module never writes to Supabase. The caller must commit the returned
+ * engine state, player role updates, event records and card consumption in one
+ * database transaction.
+ */
+const clone = (value) => structuredClone(value);
+const findPlayer = (players, id) => players.find((p) => String(p.id) === String(id));
+const alive = (p) => p && p.alive !== false && p.is_alive !== false;
+
+export function planSwapProfessionIdentity({ engineState, playerAId, playerBId }) {
+  const next = clone(engineState);
+  if (!Array.isArray(next.players)) return { status: "awaiting_host_arbitration", reason: "engine_players_missing" };
+  if (!playerAId || !playerBId || String(playerAId) === String(playerBId)) {
+    return { status: "invalid", reason: "two_distinct_players_required", consumesCard: false };
+  }
+  const a = findPlayer(next.players, playerAId);
+  const b = findPlayer(next.players, playerBId);
+  if (!alive(a) || !alive(b)) {
+    return { status: "invalid", reason: "both_swap_players_must_be_alive", consumesCard: false };
+  }
+  const roleA = a.role;
+  const roleB = b.role;
+  if (!roleA || !roleB) return { status: "awaiting_host_arbitration", reason: "identity_not_assigned" };
+
+  a.role = roleB;
+  b.role = roleA;
+
+  if (next.fixedAwakeningRuntime) {
+    next.fixedAwakeningRuntime = syncFragranceBranch(next.fixedAwakeningRuntime, a.id, roleB);
+    next.fixedAwakeningRuntime = syncFragranceBranch(next.fixedAwakeningRuntime, b.id, roleA);
+  }
+
+  return {
+    status: "planned",
+    cardName: "换帅",
+    engineState: next,
+    playerRoleUpdates: [
+      { player_id: String(a.id), role: roleB },
+      { player_id: String(b.id), role: roleA },
+    ],
+    event: {
+      audience: "host",
+      event_type: "effect_card_identity_swapped",
+      payload: { playerAId: String(a.id), playerBId: String(b.id), roleA: roleA, roleB: roleB },
+    },
+    recheckVictory: true,
+    consumesCard: true,
+  };
+}
+
+export function planPointStoneToVillager({ engineState, targetPlayerId }) {
+  const next = clone(engineState);
+  if (!Array.isArray(next.players)) return { status: "awaiting_host_arbitration", reason: "engine_players_missing" };
+  const target = findPlayer(next.players, targetPlayerId);
+  if (!alive(target)) return { status: "invalid", reason: "target_not_alive", consumesCard: false };
+  if (target.role === "villager") {
+    return { status: "planned", cardName: "点石成渣", effect: "no_effect", consumesCard: true };
+  }
+  if (!["seer", "witch", "hunter"].includes(String(target.role))) {
+    return { status: "awaiting_host_arbitration", reason: "target_role_not_classified_as_profession", consumesCard: false };
+  }
+
+  const oldRole = target.role;
+  target.role = "villager";
+  if (next.fixedAwakeningRuntime) {
+    next.fixedAwakeningRuntime = permanentlyDisableAwakening(
+      next.fixedAwakeningRuntime, target.id, "point_stone",
+    );
+  }
+
+  // The live host runtime does not yet expose a canonical, separate profession
+  // skill registry. Do not silently erase a copied skill or guess its storage.
+  if (next.copiedProfessionSkills || next.professionSkills || next.professionSkillState) {
+    return {
+      status: "awaiting_host_arbitration",
+      reason: "profession_skill_storage_requires_atomic_mapping",
+      consumesCard: false,
+    };
+  }
+
+  return {
+    status: "planned",
+    cardName: "点石成渣",
+    engineState: next,
+    playerRoleUpdates: [{ player_id: String(target.id), role: "villager" }],
+    event: {
+      audience: "host",
+      event_type: "effect_card_point_stone",
+      payload: { targetPlayerId: String(target.id), previousRole: oldRole, newRole: "villager" },
+    },
+    permanentlyDisableProfessionSkill: true,
+    permanentlyDisableAwakening: true,
+    recheckVictory: true,
+    consumesCard: true,
+  };
+}
