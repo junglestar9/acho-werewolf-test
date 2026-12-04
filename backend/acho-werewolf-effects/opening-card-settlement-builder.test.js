@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildSwapSettlement } from "./opening-card-settlement-builder.js";
+import { buildSwapSettlement, buildPointStoneSettlement } from "./opening-card-settlement-builder.js";
 
 const room = { id: "room-1", version: 8, status: "waiting" };
 const engineState = {
@@ -58,4 +58,49 @@ test("does not plan a swap involving an eliminated player", () => {
   const result = buildSwapSettlement({ room, submission, card, engineState: state, hostState, publicState });
   assert.equal(result.status, "invalid");
   assert.equal(result.reason, "both_swap_players_must_be_alive");
+});
+
+
+test("builds point-stone settlement and permanently disables awakening", () => {
+  const state = structuredClone(engineState);
+  const hs = structuredClone(hostState);
+  const result = buildPointStoneSettlement({
+    room,
+    submission: { ...submission, request_payload: { targetPlayerId: "a" } },
+    card: { ...card, card_name: "点石成渣" },
+    engineState: state, hostState: hs, publicState,
+  });
+  assert.equal(result.status, "planned");
+  assert.equal(result.success, true);
+  assert.equal(result.engineState.players[0].role, "villager");
+  assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.disabled, true);
+  assert.equal(result.hostState.players[0].roleName, "平民");
+  assert.equal(result.playerUpdates[0].role, "villager");
+  assert.equal(result.recheckVictory, true);
+  assert.equal(state.players[0].role, "seer");
+});
+
+test("point stone on villager is a consumed no-effect settlement", () => {
+  const result = buildPointStoneSettlement({
+    room,
+    submission: { ...submission, request_payload: { targetPlayerId: "c" } },
+    card: { ...card, card_name: "点石成渣" },
+    engineState, hostState, publicState,
+  });
+  assert.equal(result.status, "planned");
+  assert.equal(result.success, false);
+  assert.equal(result.consumeOnFailure, true);
+  assert.equal(result.playerUpdates.length, 0);
+});
+
+test("point stone refuses unknown profession interactions for arbitration", () => {
+  const state = structuredClone(engineState);
+  state.players[0].role = "new_role";
+  const result = buildPointStoneSettlement({
+    room,
+    submission: { ...submission, request_payload: { targetPlayerId: "a" } },
+    card: { ...card, card_name: "点石成渣" },
+    engineState: state, hostState, publicState,
+  });
+  assert.equal(result.status, "awaiting_host_arbitration");
 });
