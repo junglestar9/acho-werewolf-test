@@ -389,7 +389,12 @@ export function invalidateGuardianRelation(relation, reason) {
 export function resolveFlameRebirthElimination(runtime, playerId, currentRound) {
   const entry = runtime.byPlayer?.[String(playerId)];
   if (entry?.state?.extraRoundActive) {
-    return { runtime: clone(runtime), outcome: "eliminated_immediately", survives: false };
+    const next = clone(runtime);
+    const activeEntry = next.byPlayer[String(playerId)];
+    activeEntry.state.extraRoundActive = false;
+    activeEntry.state.eliminatedDuringExtraRound = true;
+    activeEntry.status = "completed";
+    return { runtime: next, outcome: "eliminated_immediately", survives: false };
   }
   if (entry?.awakeningId === AWAKENING_IDS.flameRebirth && !entry.disabled && !entry.used) {
     return {
