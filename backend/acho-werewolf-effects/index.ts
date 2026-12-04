@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { validateOpeningEffectCard } from "./opening-effect-card-validation.js";
-import { buildSwapSettlement } from "./opening-card-settlement-builder.js";
+import { buildSwapSettlement, buildPointStoneSettlement } from "./opening-card-settlement-builder.js";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -106,7 +106,8 @@ Deno.serve(async (req) => {
         .select("id,card_name,status,player_id")
         .eq("id", submission.card_id).eq("match_id", match.id).eq("room_id", room.id).maybeSingle();
       if (cardError) throw cardError;
-      if (!card || card.card_name !== "换帅" || String(card.player_id) !== String(submission.player_id)) {
+      if (!card || !["换帅", "点石成渣"].includes(card.card_name) ||
+          String(card.player_id) !== String(submission.player_id)) {
         return out({ error: "opening_card_not_supported" }, 409);
       }
 
@@ -115,16 +116,24 @@ Deno.serve(async (req) => {
         .eq("room_id", room.id);
       if (playersError) throw playersError;
 
-      const built = buildSwapSettlement({
+      const buildArgs = {
         room: { id: room.id, version: room.version, status: room.status },
         submission,
         card,
         engineState: room.engine_state || {},
         hostState: room.host_state || {},
         publicState: room.public_state || {},
-      });
+      };
+      const built = card.card_name === "换帅"
+        ? buildSwapSettlement(buildArgs)
+        : buildPointStoneSettlement(buildArgs);
       if (built.status !== "planned") {
-        return out({ error: built.reason || built.status, validation: built, executable: false }, 409);
+        return out({
+          error: built.reason || built.status,
+          validation: built,
+          executable: false,
+          requiresHostArbitration: built.status === "awaiting_host_arbitration",
+        }, 409);
       }
 
       // Refuse to commit if the durable player roles and engine snapshot diverge.
@@ -140,7 +149,7 @@ Deno.serve(async (req) => {
       const { data: settled, error: settleError } = await db.rpc("ww_settle_opening_effect_card", {
         p_submission_id: submission.id,
         p_expected_room_version: built.expectedRoomVersion,
-        p_success: true,
+        p_success: built.success !== false,
         p_engine_state: built.engineState,
         p_public_state: built.publicState,
         p_host_state: built.hostState,
@@ -148,13 +157,18 @@ Deno.serve(async (req) => {
         p_events: built.events,
         p_result_payload: built.resultPayload,
         p_error_code: null,
-        p_consume_on_failure: false,
+        p_consume_on_failure: built.consumeOnFailure === true,
       });
       if (settleError) {
         const message = String(settleError.message || "opening_card_settlement_failed");
         return out({ error: message.split("\\n")[0] }, settleError.code === "40001" ? 409 : 409);
       }
-      return out({ ok: true, settlement: settled, recheckVictory: built.recheckVictory });
+      return out({
+        ok: true,
+        settlement: settled,
+        effect: built.resultPayload?.effect,
+        recheckVictory: built.recheckVictory,
+      });
     }
 
     if (action === "validate_opening_card") {
