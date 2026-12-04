@@ -2882,6 +2882,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
  #screen.preset-one:not(.hidden) #sceneMessage::before{inset:-25% -12%}
  #screen.preset-one:not(.hidden) #sceneMessage::after{inset:10% 12%}
 }
+@media(max-width:520px){.opening-confirm-actions{grid-template-columns:1fr!important}.opening-confirm-actions button{min-height:44px}}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
@@ -2994,7 +2995,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <h3 style="margin:0 0 8px">未获得觉醒技能的玩家</h3><div id="startConfirmationNoAwakening"></div>
 </section>
 <p id="startConfirmationChanged" class="hidden" style="padding:10px;border-radius:8px;background:#493b24;color:#ffe0a0">玩家名单已变化，请重新核对。</p>
-<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<div class="grid opening-confirm-actions" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
 <button id="startConfirmationConfirm" type="button">确认开始</button>
 <button id="startConfirmationReturn" type="button">返回修改</button>
 <button id="startConfirmationCancel" type="button">取消开局</button>
@@ -3285,6 +3286,7 @@ async function showOpeningConfirmation(){
  if(openingConfirmationBusy)return;
  openingConfirmationBusy=true;
  $("startConfirmationConfirm").disabled=true;
+ $("startConfirmationConfirm").textContent="确认开始";
  $("startConfirmationFeedback").textContent="正在打开开局确认窗口…";
  try{
   const lock=await host("open_start_confirmation");
@@ -3306,6 +3308,7 @@ async function closeOpeningConfirmation(cancel=true){
 }
 $("startConfirmationConfirm").onclick=()=>{
  if(openingConfirmationBusy||$("startConfirmationConfirm").disabled)return;
+ const button=$("startConfirmationConfirm");button.disabled=true;button.textContent="处理中…";
  window.__achoOpeningConfirmed=true;
  closeOpeningConfirmation(false).then(()=>$("start").click());
 };
@@ -3322,10 +3325,12 @@ $("startConfirmationAcknowledge").onclick=async()=>{
  const button=$("startConfirmationAcknowledge");
  button.disabled=true;button.textContent="正在核对…";
  try{
-  await host("acknowledge_opening_roster");
+  const acknowledged=await host("acknowledge_opening_roster");
   await refreshOpeningConfirmationData();
-  setOpeningRosterChanged(false);
-  $("startConfirmationFeedback").textContent="核对完成，可以确认开局。";
+  const snapshot=acknowledged.openingConfirmation?.rosterSnapshot;
+  const stillChanged=!!snapshot&&snapshot!==openingRosterFingerprint;
+  setOpeningRosterChanged(stillChanged);
+  $("startConfirmationFeedback").textContent=stillChanged?"核对期间名单再次变化，请重新核对。":"核对完成，可以确认开局。";
  }catch(error){$("startConfirmationFeedback").textContent="核对失败："+error.message;}
  finally{button.disabled=false;button.textContent="我已核对";}
 };
