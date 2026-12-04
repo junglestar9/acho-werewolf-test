@@ -74,9 +74,13 @@ test("builds point-stone settlement and permanently disables awakening", () => {
   assert.equal(result.status, "planned");
   assert.equal(result.success, true);
   assert.equal(result.engineState.players[0].role, "villager");
+  assert.equal(result.engineState.players[0].faction, "good");
+  assert.equal(result.engineState.players[0].privateState.faction, "good");
   assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.disabled, true);
   assert.equal(result.hostState.players[0].roleName, "平民");
+  assert.equal(result.hostState.players[0].faction, "good");
   assert.equal(result.playerUpdates[0].role, "villager");
+  assert.equal(result.playerUpdates[0].private_state.faction, "good");
   assert.equal(result.recheckVictory, true);
   assert.equal(state.players[0].role, "seer");
 });
@@ -98,6 +102,9 @@ test("Point Stone settlement preserves the target player's independently copied 
   assert.deepEqual(result.engineState.fixedAwakeningRuntime.copiedProfessionSkills.a, {
     skill: { skillId: "seer_check" }, status: "active", remainingUses: 1,
   });
+  assert.equal(result.engineState.players[0].faction, "good");
+  assert.equal(result.hostState.players[0].faction, "good");
+  assert.equal(result.playerUpdates[0].private_state.faction, "good");
   assert.equal(result.playerUpdates[0].role, "villager");
   assert.equal(result.consumesCard, true);
 });
