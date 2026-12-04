@@ -109,9 +109,9 @@ Deno.serve(async (req) => {
     if (action === "grant_card") {
       const playerId = String(b.playerId || "");
       const cardName = String(b.cardName || "");
-      const source = String(b.source || "awakening_designated");
+      const source = "awakening_designated";
       const requestId = String(b.grantRequestId || "");
-      if (!playerId || !CARD_NAMES.includes(cardName) || !SOURCES.includes(source) ||
+      if (!playerId || !CARD_NAMES.includes(cardName) ||
           !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
         return out({ error: "invalid_grant_input" }, 400);
       }
