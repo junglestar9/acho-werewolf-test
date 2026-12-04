@@ -2893,8 +2893,8 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <section id="hostEffectCardPanel" class="phase-controls" style="margin-top:14px;border:1px solid #b58b45">
 <h3>🃏 独立效果卡管理</h3>
 <p class="muted">此处管理本局卡牌发放与提交审核。确认后会进入处理中，目前尚未接入十张卡的实际效果结算，因此不会自动改变玩家状态。</p>
-<div class="grid"><label>发给玩家<select id="effectGrantPlayer" style="width:100%"></select></label><label>效果卡<select id="effectGrantName" style="width:100%"><option value="换帅">换帅</option><option value="不信">不信</option><option value="复活">复活</option><option value="遗志">遗志</option><option value="反水">反水</option><option value="视奸">视奸</option><option value="点石成渣">点石成渣</option><option value="移花接木">移花接木</option><option value="神罚">神罚</option><option value="反弹">反弹</option></select></label><label>卡牌来源<select id="effectGrantSource" style="width:100%"><option value="awakening_designated">觉醒指定卡</option><option value="match_random">本局随机卡</option><option value="slash">斩击获得卡</option></select></label></div>
-<button id="effectPrepareMatchButton" type="button" class="alt">准备本局卡牌（开局前）</button><button id="effectGrantButton" type="button">主持人发放效果卡</button>
+<div class="grid"><label>发给玩家<select id="effectGrantPlayer" style="width:100%"></select></label><label>效果卡<select id="effectGrantName" style="width:100%"><option value="换帅">换帅</option><option value="不信">不信</option><option value="复活">复活</option><option value="遗志">遗志</option><option value="反水">反水</option><option value="视奸">视奸</option><option value="点石成渣">点石成渣</option><option value="移花接木">移花接木</option><option value="神罚">神罚</option><option value="反弹">反弹</option></select></label><label>卡牌来源<input value="觉醒指定卡" disabled style="width:100%"></label></div>
+<button id="effectPrepareMatchButton" type="button" class="alt">准备本局卡牌（开局前）</button><button id="effectGrantButton" type="button">发放觉醒指定卡</button>
 <button id="effectRefreshButton" type="button" class="alt">刷新卡牌记录</button>
 <div id="effectHostStatus" class="muted" style="margin:8px 0">等待读取本局卡牌状态</div>
 <h4>本局卡牌</h4><div id="effectHostCards"></div>
@@ -3332,10 +3332,10 @@ $("effectPrepareMatchButton")?.addEventListener("click",async()=>{
  }catch(e){say("准备失败："+e.message);}
 });
 $("effectGrantButton")?.addEventListener("click",async()=>{
- const playerId=$("effectGrantPlayer")?.value,cardName=$("effectGrantName")?.value,source=$("effectGrantSource")?.value||"awakening_designated";
+ const playerId=$("effectGrantPlayer")?.value,cardName=$("effectGrantName")?.value;
  if(!playerId){say("请先选择玩家");return;}
  try{
-  const d=await api("effects",{roomCode:s.code,hostToken:s.host,action:"grant_card",playerId,cardName,source,grantRequestId:crypto.randomUUID()});
+  const d=await api("effects",{roomCode:s.code,hostToken:s.host,action:"grant_card",playerId,cardName,grantRequestId:crypto.randomUUID()});
   say(d.existing?"这张卡已发放过，未重复发放":"效果卡已发放");
   await refreshEffectCardsHost(true);
  }catch(e){say("发放失败："+e.message);}
