@@ -414,6 +414,13 @@ Deno.serve(async req=>{
     const {data:match,error:matchError}=await db.from("ww_awakening_matches").select("id").eq("room_id",r.id).eq("status","active").maybeSingle();
     if(matchError)throw matchError;
     if(!match?.id)return out({error:"active_match_not_found_for_slash"},409);
+    const slashPlayerIds=slashTasks.map((task:any)=>String(task.playerId));
+    const {data:ownedCards,error:ownedCardsError}=await db.from("ww_effect_cards").select("player_id").eq("match_id",match.id).in("player_id",slashPlayerIds);
+    if(ownedCardsError)throw ownedCardsError;
+    const acquiredCounts:Record<string,number>={};
+    for(const card of ownedCards||[])acquiredCounts[String(card.player_id)]=(acquiredCounts[String(card.player_id)]||0)+1;
+    const cappedPlayer=slashPlayerIds.find((id:string)=>(acquiredCounts[id]||0)>=2);
+    if(cappedPlayer)return out({error:"slash_acquisition_cap_reached",message:"该玩家本局已达到最多获得两张效果卡的上限，斩击卡无法发放",playerId:cappedPlayer},409);
     let granted=0;
     for(const task of slashTasks){
      if(task.grantConfirmed)continue;
