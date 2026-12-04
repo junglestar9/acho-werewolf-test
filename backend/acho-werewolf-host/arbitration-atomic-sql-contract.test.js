@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const sql = readFileSync(join(here, "20261205_atomic_host_arbitration_confirmation.sql"), "utf8");
+const host = readFileSync(join(here, "index.ts"), "utf8");
+
+test("atomic arbitration SQL holds the room lock across confirmation and application", () => {
+  assert.match(sql, /from public\.ww_rooms[\s\S]*for update/i);
+  assert.match(sql, /ww_confirm_host_arbitration\([\s\S]*\)/i);
+  assert.match(sql, /ww_apply_host_arbitration_atomic\([\s\S]*\)/i);
+  assert.ok(sql.indexOf("ww_confirm_host_arbitration(") < sql.indexOf("ww_apply_host_arbitration_atomic("));
+});
+
+test("only the reserved no-state-change candidate is auto-applied", () => {
+  assert.match(sql, /v_resolution->>'kind'\s*=\s*'candidate'/i);
+  assert.match(sql, /v_resolution->'candidate'->>'id'\s*=\s*'no_state_change'/i);
+  assert.match(sql, /execution',\s*'confirmed_not_yet_applied'/i);
+});
+
+test("already-applied arbitration returns an idempotent acknowledgement", () => {
+  assert.match(sql, /if a\.status = 'applied' then[\s\S]*'existing', true/i);
+});
+
+test("host endpoint uses the atomic wrapper instead of separate confirm/apply RPCs", () => {
+  const start = host.indexOf('if(action==="confirm_arbitration"){');
+  const end = host.indexOf('if(action==="set_screen_presentation"){', start);
+  assert.ok(start >= 0 && end > start);
+  const block = host.slice(start, end);
+  assert.match(block, /ww_confirm_and_apply_host_arbitration_atomic/);
+  assert.doesNotMatch(block, /ww_confirm_host_arbitration/);
+  assert.doesNotMatch(block, /ww_apply_host_arbitration_atomic/);
+});
