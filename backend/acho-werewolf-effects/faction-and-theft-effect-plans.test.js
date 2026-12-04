@@ -47,6 +47,7 @@ test("rebellion with missing faction context goes to host arbitration", () => {
 
 test("cannot steal a disabled or already frozen native profession skill", () => {
   const disabled = base();
+  disabled.effectCardRuntime.stolenProfessionSkills = {};
   disabled.professionSkillState.b.nativeSkillDisabled = true;
   const deniedDisabled = planStealProfessionSkill({
     engineState: disabled, thiefPlayerId: "a", sourcePlayerId: "b",
@@ -57,6 +58,7 @@ test("cannot steal a disabled or already frozen native profession skill", () => 
   assert.equal(deniedDisabled.reason, "source_native_profession_skill_disabled");
 
   const frozen = base();
+  frozen.effectCardRuntime.stolenProfessionSkills = {};
   frozen.professionSkillState.b.frozenUntilRoundEnd = true;
   const deniedFrozen = planStealProfessionSkill({
     engineState: frozen, thiefPlayerId: "a", sourcePlayerId: "b",
