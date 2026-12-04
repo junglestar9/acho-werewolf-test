@@ -134,8 +134,10 @@ Deno.serve(async req=>{
    if(status!=="waiting")return out({error:"game_already_started"},409);
    const snapshot=rosterSnapshot();
    if(!hs.openingConfirmation?.active){
-    hs.openingConfirmation={active:true,rosterSnapshot:snapshot,openedAt:new Date().toISOString(),requiresAcknowledgement:false};
-    hostEvent("opening_confirmation_opened",{playerCount:players.length});
+    const previousSnapshot=hs.openingOperations?.rosterSnapshot||hs.openingConfirmation?.rosterSnapshot||null;
+    const changed=!!previousSnapshot&&previousSnapshot!==snapshot;
+    hs.openingConfirmation={active:true,rosterSnapshot:snapshot,openedAt:new Date().toISOString(),requiresAcknowledgement:changed,rosterChanged:changed};
+    hostEvent(changed?"opening_confirmation_reopened_after_roster_change":"opening_confirmation_opened",{playerCount:players.length});
    }
    result={...result,openingConfirmation:hs.openingConfirmation};
   }else if(action==="acknowledge_opening_roster"){
@@ -382,10 +384,13 @@ Deno.serve(async req=>{
    e.nightMode=nightMode;e.dayMode=dayMode;hostEvent("flow_modes_updated",{nightMode,dayMode});
   }else if(action==="begin_opening_operations"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
-   if(e.openingOperations?.status==="collecting")return out({ok:true,existing:true,openingOperations:e.openingOperations});
-   if(e.openingOperations?.status==="resolved")return out({ok:true,existing:true,openingOperations:e.openingOperations});
+   const currentRosterSnapshot=rosterSnapshot();
+   if(e.openingOperations&&["collecting","resolved","awaiting_host_decision"].includes(e.openingOperations.status)&&e.openingOperations.rosterSnapshot===currentRosterSnapshot)return out({ok:true,existing:true,openingOperations:e.openingOperations});
    if(!hs.openingConfirmation?.active)return out({error:"opening_confirmation_required"},409);
-   if(hs.openingConfirmation.rosterSnapshot!==rosterSnapshot())return out({error:"opening_roster_changed",message:"玩家名单已变化，请重新核对"},409);
+   if(hs.openingConfirmation.rosterSnapshot!==currentRosterSnapshot)return out({error:"opening_roster_changed",message:"玩家名单已变化，请重新核对"},409);
+   if(e.openingOperations&&e.openingOperations.rosterSnapshot!==currentRosterSnapshot){
+    e.openingOperations=null;e.players=[];e.fixedAwakeningRuntime=null;e.guardianRelations=[];
+   }
    if(players.length<4||players.length>r.max_players)return out({error:"invalid_player_count"},409);
    const cfg=e.roleConfig||{};
    if(ROLES.reduce((n,k)=>n+Number(cfg[k]||0),0)!==players.length)return out({error:"role_count_must_match_players"},409);
@@ -401,6 +406,7 @@ Deno.serve(async req=>{
    e.awakeningMatchNumber=Number(e.awakeningMatchNumber||0)+1;
    e.fixedAwakeningRuntime=createAwakeningRuntime(Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[],ep,e.awakeningMatchNumber);
    e.openingOperations=createOpeningOperationState({players:players.map((p:any)=>({id:p.id,seat:p.seat,display_name:p.display_name})),awakeningAssignments:Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[],startedAt:Date.now()});
+   e.openingOperations.rosterSnapshot=currentRosterSnapshot;
    hs.openingConfirmation={...hs.openingConfirmation,active:false,confirmedAt:new Date().toISOString()};
    hs.players=ep.map((p:any)=>({...p,roleName:NAMES[p.role]}));
    hostEvent("opening_operations_started",{deadline:e.openingOperations.deadline,seconds:60,operationCount:e.openingOperations.tasks.length});
@@ -499,6 +505,7 @@ Deno.serve(async req=>{
    let ep:any[];
    if(e.openingOperations){
     if(e.openingOperations.status!=="resolved")return out({error:"opening_operations_not_resolved",message:"统一 60 秒操作阶段尚未完成"},409);
+    if(e.openingOperations.rosterSnapshot!==rosterSnapshot())return out({error:"opening_roster_changed",message:"开局操作期间玩家名单已变化，请重新核对"},409);
     if((e.openingOperations.tasks||[]).some((task:any)=>task.kind==="slash_card"&&!task.grantConfirmed))return out({error:"slash_grants_not_confirmed",message:"斩击卡牌尚未由主持人统一确认发放"},409);
     ep=Array.isArray(e.players)?e.players:[];
     if(ep.length!==players.length||ep.some((p:any)=>!players.some((row:any)=>String(row.id)===String(p.id))))return out({error:"opening_roster_changed",message:"开局操作期间玩家名单已变化，请重新核对"},409);
