@@ -3,7 +3,7 @@ import { createOpeningOperationState, resolveOpeningChoices, OPENING_EFFECT_CARD
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { evaluateFactionVictory, isWolfFactionMember } from "./acho-werewolf-effects/faction-runtime.js";
 import { buildArbitrationEventSnapshot } from "./acho-werewolf-effects/arbitration-snapshot.js";
-import { NO_STATE_CHANGE_CANDIDATE_ID, resolveArbitrationExecution } from "./arbitration-resolution-runtime.js";
+import { NO_STATE_CHANGE_CANDIDATE_ID, SWAP_ROLES_CANDIDATE_ID, resolveArbitrationExecution } from "./arbitration-resolution-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -194,50 +194,65 @@ Deno.serve(async req=>{
    if(scope==="room_rule")return out({error:"room_rule_validation_not_implemented"},409);
    if(!id)return out({error:"arbitration_id_required"},400);
    if(candidateId&&customResult)return out({error:"choose_candidate_or_custom_result"},400);
-   // Confirmation and the supported no-state-change application now share one
-   // database transaction. Do not split these into separate RPC calls.
+   const {data:arbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations")
+    .select("id,status,event_snapshot,candidate_results,resolution_payload")
+    .eq("id",id).eq("room_id",r.id).maybeSingle();
+   if(arbitrationReadError)throw arbitrationReadError;
+   if(!arbitration)return out({error:"arbitration_not_found"},404);
+
+   let engineForApply=e,hostForApply=hs,playerUpdates:any[]=[],applyEvents:any[]=[],executionSummary:any={
+    kind:"no_state_change",confirmedBy:"host",note:"主持人选择维持当前状态"
+   };
+   if(candidateId===SWAP_ROLES_CANDIDATE_ID){
+    const snapshot=arbitration.event_snapshot||{};
+    const resolved=resolveArbitrationExecution(
+     {kind:"candidate",candidate:{id:SWAP_ROLES_CANDIDATE_ID}},
+     {...snapshot,room:{...(snapshot.room||{}),status:r.status},players:e.players}
+    );
+    if(!resolved.supported)return out({error:"arbitration_execution_rejected",reason:resolved.reason},409);
+    const involved=(snapshot.event?.involvedPlayerIds||[]).map(String);
+    if(involved.length!==2||new Set(involved).size!==2)return out({error:"swap_roles_requires_exactly_two_players"},409);
+    const nextPlayers=resolved.players,swappedIds=new Set(involved);
+    engineForApply={...e,players:nextPlayers};
+    hostForApply={...hs,players:nextPlayers.map((p:any)=>({...p,roleName:NAMES[p.role]}))};
+    playerUpdates=nextPlayers.filter((p:any)=>swappedIds.has(String(p.id))).map((p:any)=>({
+     player_id:p.id,role:p.role,private_state:p.privateState||{}
+    }));
+    const byId=new Map(nextPlayers.map((p:any)=>[String(p.id),p]));
+    applyEvents=involved.map((playerId:string)=>{
+     const player:any=byId.get(playerId);
+     return {audience:"player_private",recipient_player_id:playerId,event_type:"role_assigned",
+      payload:{role:player.role,roleName:NAMES[player.role]}};
+    });
+    const first:any=byId.get(involved[0]),second:any=byId.get(involved[1]);
+    applyEvents.push({audience:"host",event_type:"profession_identities_swapped",payload:{
+     firstSeat:first.seat,firstRole:NAMES[first.role],secondSeat:second.seat,secondRole:NAMES[second.role]
+    }});
+    executionSummary={kind:"swap_roles",confirmedBy:"host",playerIds:involved};
+   }
+
    const {data:resolution,error:resolutionError}=await db.rpc("ww_confirm_and_apply_host_arbitration_atomic",{
-    p_room_id:r.id,
-    p_arbitration_id:id,
-    p_candidate_id:candidateId||null,
-    p_custom_result:customResult||null,
-    p_expected_room_version:r.version,
-    // Use the server-hydrated state assembled above, including the authoritative
-    // ww_players rows. Writing raw r.engine_state here could restore stale player data.
-    p_engine_state:e,
-    p_public_state:r.public_state||{},
-    p_host_state:hs,
-    p_status:r.status,
-    p_phase:r.phase,
-    p_player_updates:[],
-    p_events:[],
-    p_execution_summary:{kind:"no_state_change",confirmedBy:"host",note:"主持人选择维持当前游戏状态"},
+    p_room_id:r.id,p_arbitration_id:id,p_candidate_id:candidateId||null,p_custom_result:customResult||null,
+    p_expected_room_version:r.version,p_engine_state:engineForApply,p_public_state:r.public_state||{},
+    p_host_state:hostForApply,p_status:r.status,p_phase:r.phase,p_player_updates:playerUpdates,
+    p_events:applyEvents,p_execution_summary:executionSummary
    });
    if(resolutionError){
     const message=String(resolutionError.message||"");
     if(message.includes("ARBITRATION_NOT_PENDING"))return out({error:"arbitration_not_pending"},409);
     if(message.includes("INVALID_ARBITRATION_CANDIDATE"))return out({error:"invalid_arbitration_candidate"},400);
     if(message.includes("ARBITRATION_RESULT_REQUIRED"))return out({error:"arbitration_result_required"},400);
-    if(resolutionError.code==="40001")return out({error:"state_conflict_retry",message:"房间状态已更新，请重新确认裁定"},409);
+    if(message.includes("ROOM_VERSION_CONFLICT")||resolutionError.code==="40001")return out({error:"state_conflict_retry",message:"房间状态已更新，请重新确认裁定"},409);
     throw resolutionError;
    }
-   if(resolution.execution==="failed"){
-    return out({ok:true,arbitration:{id,status:"failed"},
-     execution:"failed",message:resolution.message||"裁定执行失败",
-     retryable:resolution.retryable===true,errorCode:resolution.error_code||null});
-   }
-   const execution=resolveArbitrationExecution(resolution.resolution_payload);
-   if(resolution.execution==="applied_no_state_change"){
+   if(resolution.execution==="failed")return out({ok:true,arbitration:{id,status:"failed"},execution:"failed",
+    message:resolution.message||"裁定执行失败",retryable:resolution.retryable===true,errorCode:resolution.error_code||null});
+   if(resolution.execution==="applied_no_state_change"||resolution.execution==="applied")
     return out({ok:true,arbitration:{id,status:resolution.status},execution:resolution.execution,existing:!!resolution.existing});
-   }
-   return out({
-    ok:true,
-    arbitration:{id,status:resolution.status,resolution_payload:resolution.resolution_payload},
-    execution:resolution.execution||"confirmed_not_yet_applied",
-    reason:execution.reason,
-    existing:!!resolution.existing
-   });
+   return out({ok:true,arbitration:{id,status:resolution.status,resolution_payload:resolution.resolution_payload},
+    execution:resolution.execution||"confirmed_not_yet_applied",existing:!!resolution.existing});
   }
+
   if(action==="set_screen_presentation"){
    if(b.preset!==undefined){const preset=Number(b.preset);if(![1,2,3,4].includes(preset))return out({error:"invalid_screen_preset"},400);hs.screenPreset=preset;}
    if(b.mode!==undefined){
