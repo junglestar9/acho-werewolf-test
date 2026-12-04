@@ -274,6 +274,16 @@ Deno.serve(async (req) => {
         }
       }
 
+      // Merge private-state patches into the latest durable row so an
+      // identity conversion never overwrites unrelated private player data.
+      const durablePlayerUpdates = (built.playerUpdates || []).map((update: any) => {
+        const row = (players || []).find((p: any) => String(p.id) === String(update.player_id));
+        if (!row) return update;
+        return update.private_state
+          ? { ...update, private_state: { ...(row.private_state || {}), ...update.private_state } }
+          : update;
+      });
+
       const { data: settled, error: settleError } = await db.rpc("ww_settle_opening_effect_card", {
         p_submission_id: submission.id,
         p_expected_room_version: built.expectedRoomVersion,
@@ -281,7 +291,7 @@ Deno.serve(async (req) => {
         p_engine_state: built.engineState,
         p_public_state: built.publicState,
         p_host_state: built.hostState,
-        p_player_updates: built.playerUpdates,
+        p_player_updates: durablePlayerUpdates,
         p_events: built.events,
         p_result_payload: built.resultPayload,
         p_error_code: null,
