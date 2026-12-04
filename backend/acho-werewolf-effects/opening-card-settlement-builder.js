@@ -201,7 +201,12 @@ export function buildPointStoneSettlement({
   if (plan.engineState) {
     nextHost.players = (nextHost.players || []).map((p) => {
       const updated = plan.engineState.players.find((x) => String(x.id) === String(p.id));
-      return updated ? { ...p, role: updated.role, roleName: ROLE_NAMES[updated.role] || updated.role } : p;
+      return updated ? {
+        ...p,
+        role: updated.role,
+        roleName: ROLE_NAMES[updated.role] || updated.role,
+        faction: updated.faction || p.faction,
+      } : p;
     });
   }
 
@@ -225,6 +230,7 @@ export function buildPointStoneSettlement({
       targetPlayerId: String(submission.request_payload?.targetPlayerId || ""),
       permanentlyDisableProfessionSkill: plan.effect !== "no_effect",
       permanentlyDisableAwakening: plan.effect !== "no_effect",
+      newFaction: plan.effect !== "no_effect" ? "good" : null,
     },
     consumesCard: true,
     consumeOnFailure: plan.effect === "no_effect",
