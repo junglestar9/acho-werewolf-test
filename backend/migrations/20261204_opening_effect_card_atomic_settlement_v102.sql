@@ -73,7 +73,8 @@ create or replace function public.ww_settle_opening_effect_card(
   p_player_updates jsonb default '[]'::jsonb,
   p_events jsonb default '[]'::jsonb,
   p_result_payload jsonb default '{}'::jsonb,
-  p_error_code text default null
+  p_error_code text default null,
+  p_consume_on_failure boolean default false
 )
 returns jsonb
 language plpgsql
@@ -201,7 +202,13 @@ begin
            result_payload=coalesce(p_result_payload,'{}'::jsonb),
            error_code=coalesce(p_error_code,'opening_effect_failed')
      where id=s.id;
-    update public.ww_effect_cards set status='available' where id=c.id;
+    if p_consume_on_failure then
+      update public.ww_effect_cards
+         set status='used',used_at=now(),used_round=s.round_number
+       where id=c.id;
+    else
+      update public.ww_effect_cards set status='available' where id=c.id;
+    end if;
 
     insert into public.ww_effect_card_logs(
       match_id,room_id,card_id,submission_id,actor_type,actor_player_id,action,details
@@ -210,10 +217,10 @@ begin
       jsonb_build_object('error_code',coalesce(p_error_code,'opening_effect_failed'),
                          'result',coalesce(p_result_payload,'{}'::jsonb))
     );
-    return jsonb_build_object('ok',true,'status','failed','consumed',false);
+    return jsonb_build_object('ok',true,'status','failed','consumed',p_consume_on_failure);
   end if;
 end
 $function$;
 
-revoke all on function public.ww_settle_opening_effect_card(uuid,bigint,boolean,jsonb,jsonb,jsonb,jsonb,jsonb,jsonb,text) from public,anon,authenticated;
+revoke all on function public.ww_settle_opening_effect_card(uuid,bigint,boolean,jsonb,jsonb,jsonb,jsonb,jsonb,jsonb,text,boolean) from public,anon,authenticated;
 grant execute on function public.ww_settle_opening_effect_card(uuid,bigint,boolean,jsonb,jsonb,jsonb,jsonb,jsonb,jsonb,text) to service_role;
