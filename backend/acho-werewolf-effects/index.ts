@@ -1,0 +1,193 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const db = createClient(
+  Deno.env.get("SUPABASE_URL")!,
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  { auth: { persistSession: false, autoRefreshToken: false } },
+);
+const out = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
+});
+const hash = async (value: string) => {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((v) => v.toString(16).padStart(2, "0")).join("");
+};
+const eq = (a: string, b: string) =>
+  a.length === b.length && [...a].reduce((n, c, i) => n | (c.charCodeAt(0) ^ b.charCodeAt(i)), 0) === 0;
+
+const CARD_NAMES = ["换帅", "不信", "复活", "遗志", "反水", "视奸", "点石成渣", "移花接木", "神罚", "反弹"];
+const SOURCES = ["awakening_designated", "match_random", "slash", "host"];
+
+async function getActiveMatch(roomId: string) {
+  const { data, error } = await db.from("ww_awakening_matches")
+    .select("id,room_id,status,match_number,special_cards_in_match")
+    .eq("room_id", roomId).eq("status", "active")
+    .order("started_at", { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  if (!data || data.special_cards_in_match !== true) return null;
+  return data;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return out({ error: "method_not_allowed" }, 405);
+
+  try {
+    const b = await req.json();
+    const code = String(b.roomCode || "").trim();
+    const action = String(b.action || "");
+    if (!/^\d{6}$/.test(code)) return out({ error: "invalid_room_code" }, 400);
+
+    const { data: room, error: roomError } = await db.from("ww_rooms")
+      .select("id,status,phase,host_token_hash,engine_state")
+      .eq("room_code", code).maybeSingle();
+    if (roomError) throw roomError;
+    if (!room) return out({ error: "room_not_found" }, 404);
+
+    const isHostAction = [
+      "host_list_cards", "host_list_submissions", "grant_card",
+      "confirm_card", "reject_card", "cancel_card",
+      "freeze_player_cards", "restore_player_cards", "invalidate_player_cards",
+      "reclaim_card",
+    ].includes(action);
+
+    let actorPlayerId: string | null = null;
+    if (isHostAction) {
+      const hostToken = String(b.hostToken || "");
+      if (!hostToken || !eq(await hash(hostToken), String(room.host_token_hash || ""))) {
+        return out({ error: "invalid_host_token" }, 403);
+      }
+    } else {
+      const playerToken = String(b.playerToken || "");
+      if (!playerToken) return out({ error: "missing_player_token" }, 400);
+      const { data: players, error } = await db.from("ww_players")
+        .select("id,token_hash,is_alive")
+        .eq("room_id", room.id);
+      if (error) throw error;
+      const tokenHash = await hash(playerToken);
+      const player = (players || []).find((p: any) => eq(String(p.token_hash || ""), tokenHash));
+      if (!player) return out({ error: "invalid_player_token" }, 403);
+      actorPlayerId = String(player.id);
+      if (!player.is_alive && action === "submit_card") return out({ error: "player_eliminated" }, 403);
+    }
+
+    const match = await getActiveMatch(room.id);
+    if (!match) return out({ error: "effect_cards_not_enabled_for_active_match" }, 409);
+
+    if (action === "host_list_cards") {
+      const { data, error } = await db.from("ww_effect_cards")
+        .select("id,player_id,card_name,source,counts_toward_round_quota,status,granted_at,used_at,used_round,invalid_reason,grant_sequence")
+        .eq("match_id", match.id).order("grant_sequence");
+      if (error) throw error;
+      return out({ ok: true, cards: data || [] });
+    }
+
+    if (action === "host_list_submissions") {
+      const { data, error } = await db.from("ww_effect_card_submissions")
+        .select("id,card_id,player_id,round_number,status,request_payload,result_payload,submitted_at,confirmed_at,completed_at,error_code,submission_sequence")
+        .eq("match_id", match.id).order("submission_sequence");
+      if (error) throw error;
+      return out({ ok: true, submissions: data || [] });
+    }
+
+    if (action === "my_cards") {
+      const { data, error } = await db.from("ww_effect_cards")
+        .select("id,card_name,source,counts_toward_round_quota,status,granted_at,used_at,used_round,invalid_reason,grant_sequence")
+        .eq("match_id", match.id).eq("player_id", actorPlayerId).order("grant_sequence");
+      if (error) throw error;
+      return out({ ok: true, cards: data || [] });
+    }
+
+    if (action === "grant_card") {
+      const playerId = String(b.playerId || "");
+      const cardName = String(b.cardName || "");
+      const source = String(b.source || "host");
+      const requestId = String(b.grantRequestId || "");
+      if (!playerId || !CARD_NAMES.includes(cardName) || !SOURCES.includes(source) ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
+        return out({ error: "invalid_grant_input" }, 400);
+      }
+      const { data, error } = await db.rpc("ww_grant_effect_card", {
+        p_match_id: match.id, p_player_id: playerId, p_card_name: cardName,
+        p_source: source, p_grant_request_id: requestId,
+        p_metadata: b.metadata && typeof b.metadata === "object" ? b.metadata : {},
+      });
+      if (error) {
+        const message = String(error.message || "grant_failed");
+        return out({ error: message.split("\n")[0] }, 409);
+      }
+      return out(data);
+    }
+
+    if (action === "submit_card") {
+      const cardId = String(b.cardId || "");
+      const round = Math.max(1, Number(room.engine_state?.round) || 1);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(cardId)) {
+        return out({ error: "invalid_card_id" }, 400);
+      }
+      const safePayload = b.payload && typeof b.payload === "object" && !Array.isArray(b.payload) ? b.payload : {};
+      const { data, error } = await db.rpc("ww_submit_effect_card", {
+        p_match_id: match.id, p_player_id: actorPlayerId, p_card_id: cardId,
+        p_round_number: round, p_request_payload: safePayload,
+      });
+      if (error) return out({ error: String(error.message || "card_submit_failed").split("\n")[0] }, 409);
+      return out(data, 201);
+    }
+
+    if (action === "confirm_card" || action === "reject_card" || action === "cancel_card") {
+      const submissionId = String(b.submissionId || "");
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId)) {
+        return out({ error: "invalid_submission_id" }, 400);
+      }
+      let rpc: string;
+      let args: Record<string, unknown>;
+      if (action === "confirm_card") {
+        rpc = "ww_confirm_effect_card";
+        args = { p_submission_id: submissionId };
+      } else if (action === "reject_card") {
+        rpc = "ww_reject_effect_card";
+        args = { p_submission_id: submissionId, p_reason: String(b.reason || "host_rejected").slice(0, 160) };
+      } else {
+        rpc = "ww_cancel_effect_card_submission";
+        args = { p_submission_id: submissionId, p_host_cancel: true };
+      }
+      const { data, error } = await db.rpc(rpc, args);
+      if (error) return out({ error: String(error.message || "submission_action_failed").split("\n")[0] }, 409);
+      return out(data);
+    }
+
+    if (action === "freeze_player_cards" || action === "restore_player_cards" || action === "invalidate_player_cards") {
+      const playerId = String(b.playerId || "");
+      if (!playerId) return out({ error: "player_id_required" }, 400);
+      const state = action === "freeze_player_cards" ? "freeze" :
+        action === "restore_player_cards" ? "restore" : "invalidate";
+      const { data, error } = await db.rpc("ww_set_effect_cards_player_state", {
+        p_match_id: match.id, p_player_id: playerId, p_state: state,
+        p_reason: String(b.reason || "player_left").slice(0, 160),
+      });
+      if (error) return out({ error: String(error.message || "card_state_update_failed").split("\n")[0] }, 409);
+      return out(data);
+    }
+
+    if (action === "reclaim_card") {
+      const cardId = String(b.cardId || "");
+      if (!cardId) return out({ error: "card_id_required" }, 400);
+      const { data, error } = await db.rpc("ww_reclaim_effect_card", {
+        p_match_id: match.id, p_card_id: cardId,
+      });
+      if (error) return out({ error: String(error.message || "card_reclaim_failed").split("\n")[0] }, 409);
+      return out(data);
+    }
+
+    return out({ error: "unsupported_action" }, 400);
+  } catch (error) {
+    console.error("effect_card_error", error);
+    return out({ error: "internal_error" }, 500);
+  }
+});
