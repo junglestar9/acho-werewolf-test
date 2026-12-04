@@ -3704,8 +3704,8 @@ async function refreshEffectCardsHost(force=false){
   $("effectHostSubmissions").innerHTML=pending.length?pending.map(x=>{
    const card=names.find(c=>c.id===x.card_id),owner=players.find(p=>p.id===x.player_id);
    const buttons=x.status==="awaiting_confirmation"
-    ?(card?.card_name==="换帅"
-      ?'<button type="button" data-effect-execute="'+x.id+'">执行换帅</button>'
+    ?(["换帅","点石成渣"].includes(card?.card_name)
+      ?'<button type="button" data-effect-execute="'+x.id+'">执行'+esc(card.card_name)+'</button>'
       :'<button type="button" disabled title="该卡牌的服务端执行器尚未接通">执行器尚未接通</button>')+'<button type="button" class="alt" data-effect-reject="'+x.id+'">拒绝</button>'
     :'<button type="button" class="alt" data-effect-cancel="'+x.id+'">主持人取消处理中</button>';
    return '<div class="summary-line" style="margin:6px 0;padding:10px"><strong>'+esc(card?.card_name||"效果卡")+'</strong> · '+esc(owner?(owner.seat+"号 "+owner.name):"玩家")+' · 第'+x.round_number+'轮<br><span class="muted">状态：'+(x.status==="processing"?"处理中":"等待确认")+'</span><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">'+buttons+'</div></div>';
