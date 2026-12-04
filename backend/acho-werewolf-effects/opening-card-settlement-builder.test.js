@@ -171,8 +171,9 @@ test("Move Flower Graft does not infer permissions for unconfigured professions"
     card: { ...card, card_name: "移花接木", player_id: "a" },
     engineState: state, hostState, publicState,
   });
-  assert.equal(result.status, "awaiting_host_arbitration");
-  assert.equal(result.reason, "profession_steal_whitelist_not_configured");
+  assert.equal(result.status, "invalid");
+  assert.equal(result.reason, "unsupported_profession_skill_mapping");
+  assert.equal(result.consumesCard, false);
 });
 
 test("Move Flower Graft consumes without stealing when host explicitly disables that profession", () => {
