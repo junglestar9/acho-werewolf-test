@@ -39,11 +39,7 @@ Deno.serve(async req=>{
    if(r.status!=="in_game")return out({ok:true,awakening:null});
    const entry=e.fixedAwakeningRuntime?.byPlayer?.[String(actor.id)]||null;
    if(!entry)return out({ok:true,awakening:null});
-   return out({ok:true,awakening:{
-    awakeningId:entry.awakeningId,name:entry.name,status:entry.status,
-    branch:entry.branch,used:entry.used===true,disabled:entry.disabled===true,
-    disabledReason:entry.disabledReason||null,
-   }});
+   return out({ok:true,awakening:{awakeningId:entry.awakeningId,name:entry.name,status:entry.status,branch:entry.branch,used:entry.used===true,disabled:entry.disabled===true,disabledReason:entry.disabledReason||null}});
   }
   if(!alive(actor))return out({error:"player_eliminated"},403);
   if(e.paused)return out({error:"game_paused"},409);
