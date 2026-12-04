@@ -3725,8 +3725,14 @@ async function refreshEffectCardsHost(force=false){
   ]);
   const players=state.hostState?.players||[];
   const select=$("effectGrantPlayer"),old=select.value;
-  select.innerHTML=players.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.seat+'号 '+p.name)+'</option>').join("");
+  const options=players.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.seat+'号 '+p.name)+'</option>').join("");
+  select.innerHTML=options;
   if(players.some(p=>p.id===old))select.value=old;
+  const rebellionSelect=$("rebellionTargetPlayer"),oldRebellion=rebellionSelect?.value;
+  if(rebellionSelect){rebellionSelect.innerHTML=options;if(players.some(p=>p.id===oldRebellion))rebellionSelect.value=oldRebellion;}
+  const rebellion=state.hostState?.rebellionControl;
+  const rebellionStatus=$("rebellionControlStatus");
+  if(rebellionStatus)rebellionStatus.textContent=rebellion?.opened?"已开启："+(players.find(p=>p.id===rebellion.targetPlayerId)?.name||"指定玩家")+" → "+(rebellion.targetFaction==="wolf"?"夜枭阵营":"好人阵营"):"反水尚未开启";
   const names=cards.cards||[],submissions=subs.submissions||[];
   status.textContent='本局卡牌 '+names.length+' 张 · 提交记录 '+submissions.length+' 条';
   $("effectHostCards").innerHTML=names.length?names.map(c=>{
