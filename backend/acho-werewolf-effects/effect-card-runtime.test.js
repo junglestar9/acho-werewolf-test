@@ -94,10 +94,23 @@ test("quota is rechecked at final confirmation to prevent concurrent draft overr
   ledger = first.ledger;
   const second = submitEffectCard(ledger, { playerId: "p", cardId: ledger.cards[1].cardId, round: 1 });
   ledger = second.ledger;
-  const third = submitEffectCard(ledger, { playerId: "p", cardId: ledger.cards[2].cardId, round: 1 });
-  ledger = third.ledger;
+  // Simulate two concurrent drafts that were both accepted from an earlier
+  // snapshot. The final-confirmation guard must reject the later one.
+  ledger.submissions.push({
+    submissionId: "quota-fixture-submission-3",
+    sequence: 3,
+    cardId: ledger.cards[2].cardId,
+    playerId: "p",
+    round: 1,
+    countsTowardRoundQuota: true,
+    status: "awaiting_confirmation",
+    submittedAt: new Date().toISOString(),
+    confirmedAt: null,
+    completedAt: null,
+    result: null,
+  });
   ledger = confirmEffectCard(ledger, first.submission.submissionId).ledger;
   ledger = confirmEffectCard(ledger, second.submission.submissionId).ledger;
-  assert.throws(() => confirmEffectCard(ledger, third.submission.submissionId),
+  assert.throws(() => confirmEffectCard(ledger, "quota-fixture-submission-3"),
     /round_card_quota_reached/);
 });
