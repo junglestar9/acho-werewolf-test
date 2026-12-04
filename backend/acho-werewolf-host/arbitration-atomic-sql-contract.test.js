@@ -34,3 +34,14 @@ test("host endpoint uses the atomic wrapper instead of separate confirm/apply RP
   assert.doesNotMatch(block, /ww_confirm_host_arbitration/);
   assert.doesNotMatch(block, /ww_apply_host_arbitration_atomic/);
 });
+
+test("no-state-change confirmation commits server-hydrated player and host state", () => {
+  const start = host.indexOf('if(action==="confirm_arbitration"){');
+  const end = host.indexOf('if(action==="set_screen_presentation"){', start);
+  assert.ok(start >= 0 && end > start);
+  const block = host.slice(start, end);
+  assert.match(block, /p_engine_state:e,/);
+  assert.match(block, /p_host_state:hs,/);
+  assert.doesNotMatch(block, /p_engine_state:r\.engine_state/);
+  assert.doesNotMatch(block, /p_host_state:r\.host_state/);
+});
