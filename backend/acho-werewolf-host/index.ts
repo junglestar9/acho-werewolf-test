@@ -23,6 +23,55 @@ Deno.serve(async req=>{
   const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code).maybeSingle();
   if(re)throw re;if(!r||new Date(r.expires_at).getTime()<=Date.now())return out({error:"room_not_found_or_expired"},404);
   if(!eq(await hash(token),r.host_token_hash))return out({error:"invalid_host_token"},403);
+
+  if(String(b.action||"")==="confirm_opening_victory" || String(b.action||"")==="cancel_opening_victory"){
+   const action=String(b.action);
+   const currentEngine=structuredClone(r.engine_state||{}),currentHost=structuredClone(r.host_state||{}),currentPublic=structuredClone(r.public_state||{});
+   const pending=currentHost.pendingVictoryCheck;
+   if(!pending || pending.status!=="awaiting_host_confirmation")return out({error:"opening_victory_not_pending"},409);
+   if(r.status!=="waiting" || (r.awakening_match_started===true))return out({error:"opening_victory_window_closed"},409);
+   if(action==="cancel_opening_victory"){
+    currentHost.pendingVictoryCheck={...pending,status:"cancelled",cancelledAt:new Date().toISOString()};
+    const {data:version,error}=await db.rpc("ww_commit_game_state",{
+     p_room_id:r.id,p_expected_version:r.version,p_engine_state:currentEngine,
+     p_public_state:currentPublic,p_host_state:currentHost,p_status:r.status,p_phase:r.phase,
+     p_player_updates:[],p_events:[{audience:"host",event_type:"opening_victory_cancelled",payload:{sourceCard:pending.sourceCard||null}}]
+    });
+    if(error){if(error.code==="40001")return out({error:"state_conflict_retry"},409);throw error;}
+    return out({ok:true,status:"cancelled",version});
+   }
+   const living=(currentEngine.players||[]).filter((p:any)=>p.alive!==false);
+   const wolves=living.filter((p:any)=>p.role==="wolf").length,good=living.length-wolves;
+   const villagers=living.filter((p:any)=>p.role==="villager").length;
+   const gods=living.filter((p:any)=>["seer","witch","hunter"].includes(String(p.role))).length;
+   const mode=currentEngine.rules?.victoryMode||"parity";
+   let candidate:any=null;
+   if(!wolves)candidate={winner:"好人阵营",reason:"所有夜枭已出局，好人阵营获胜！"};
+   else if(mode==="parity"&&wolves>=good)candidate={winner:"狼人阵营",reason:"夜枭数量达到或超过好人，夜枭阵营获胜！"};
+   else if(mode==="city"&&good===0)candidate={winner:"狼人阵营",reason:"所有好人均已出局，夜枭阵营获胜！"};
+   else if(mode==="edge"&&villagers===0)candidate={winner:"狼人阵营",reason:"所有平民均已出局，夜枭屠边获胜！"};
+   else if(mode==="edge"&&gods===0)candidate={winner:"狼人阵营",reason:"所有神职均已出局，夜枭屠边获胜！"};
+   if(!candidate || candidate.winner!==pending.winner || candidate.reason!==pending.reason){
+    return out({error:"opening_victory_candidate_stale",message:"当前身份已变化，胜负候选已失效，请重新检查。"},409);
+   }
+   currentEngine.status="ended";currentEngine.phase="ended";
+   currentEngine.winner=candidate.winner;currentEngine.winReason=candidate.reason;
+   currentHost.pendingVictoryCheck={...pending,status:"confirmed",confirmedAt:new Date().toISOString()};
+   currentHost.room={...(currentHost.room||{}),status:"ended",phase:"ended"};
+   currentHost.screenControlMode="auto";currentHost.screenScene="victory";currentHost.screenTitle="本局胜利";currentHost.screenMessage=candidate.reason;
+   currentHost.winner=candidate.winner;currentHost.winReason=candidate.reason;
+   currentPublic.status="ended";currentPublic.phase="ended";currentPublic.winner=candidate.winner;currentPublic.winReason=candidate.reason;
+   const event={audience:"screen",event_type:"game_victory_confirmed",payload:{winner:candidate.winner,winReason:candidate.reason}};
+   const {data:version,error}=await db.rpc("ww_commit_game_state",{
+    p_room_id:r.id,p_expected_version:r.version,p_engine_state:currentEngine,
+    p_public_state:currentPublic,p_host_state:currentHost,p_status:"ended",p_phase:"ended",
+    p_player_updates:[],p_events:[event,{audience:"host",event_type:"opening_victory_confirmed",payload:{winner:candidate.winner,sourceCard:pending.sourceCard||null}}]
+   });
+   if(error){if(error.code==="40001")return out({error:"state_conflict_retry"},409);throw error;}
+   const {error:matchError}=await db.from("ww_awakening_matches").update({status:"ended",ended_at:new Date().toISOString()}).eq("room_id",r.id).eq("status","active");
+   if(matchError)throw matchError;
+   return out({ok:true,status:"ended",winner:candidate.winner,winReason:candidate.reason,version});
+  }
   if(String(b.action||"")==="repair_start_cleanup"){
    if(r.status!=="in_game")return out({error:"game_not_in_progress"},409);
    const startedAt=Number((r.engine_state||{}).gameStartedAt||0);
