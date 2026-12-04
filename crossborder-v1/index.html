@@ -3103,7 +3103,7 @@ function renderHostOpeningOperations(engine,hostPlayers){
  }else if(opening.status==="awaiting_host_decision"){
   window.__achoOpeningResolved=false;window.__achoOpeningBlocked=true;
   $("hostOpeningStatus").textContent="存在没有合法随机选项的操作，需要主持人裁定后才能继续。";
-  if(!window.__hostOpeningDecisionShown){window.__hostOpeningDecisionShown=true;const decision=opening.hostDecisionRequired||{};openOpeningArbitrationPrompt("opening_no_legal_choice_"+String(decision.taskId||"unknown"),"统一 60 秒结束后，操作 "+String(decision.taskId||"未知")+
+  if(!window.__hostOpeningDecisionShown){window.__hostOpeningDecisionShown=true;const decision=opening.hostDecisionRequired||{};openOpeningArbitrationPrompt("opening_no_legal_choice_"+String(decision.taskId||"unknown").replace(/[^a-zA-Z0-9_-]/g,"_"),"统一 60 秒结束后，操作 "+String(decision.taskId||"未知")+
    " 没有合法随机选项。请决定是否允许跳过该操作、如何处理该操作，或是否暂缓正式开局。");}
   if($("start")){$("start").textContent="等待主持人裁定";$("start").disabled=true;}
   if(!window.__hostOpeningDecisionShown){window.__hostOpeningDecisionShown=true;say("开局操作遇到没有合法选项的情况，请在主持人裁定区处理。");$("hostArbitrationPanel")?.scrollIntoView({behavior:"smooth",block:"center"});}
