@@ -457,7 +457,11 @@ Deno.serve(async req=>{
      if(task.kind==="mirror_target"){
       const target=gamePlayers.find((p:any)=>String(p.id)===String(task.choice));
       const professionSkill=target&&["seer","witch","hunter"].includes(String(target.role))
-       ?{kind:"profession_skill",role:target.role,skillId:String(target.role),initialResourceState:target.role==="witch"?{saveAvailable:true,poisonAvailable:true}:{}}
+       ?{
+        kind:"profession_skill",role:target.role,
+        skillId:target.role==="seer"?"seer_check":target.role==="witch"?"witch_potions":"hunter_shot",
+        initialResourceState:target.role==="witch"?{used:{save:false,poison:false}}:{},
+       }
        :null;
       e.fixedAwakeningRuntime=copyProfessionSkill(e.fixedAwakeningRuntime,task.playerId,target,professionSkill);
       task.effectApplied=true;
