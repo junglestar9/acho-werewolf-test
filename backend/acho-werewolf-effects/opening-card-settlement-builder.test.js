@@ -136,7 +136,7 @@ test("opening victory evaluator follows all three configured victory modes", () 
   ];
   assert.equal(evaluateOpeningVictory(parity, { victoryMode: "parity" }).winner, "狼人阵营");
   assert.equal(evaluateOpeningVictory(parity, { victoryMode: "city" }), null);
-  assert.equal(evaluateOpeningVictory(parity, { victoryMode: "edge" }), null);
+  assert.equal(evaluateOpeningVictory(parity, { victoryMode: "edge" }).winner, "狼人阵营");
 
   const noVillagers = [
     { id: "w", role: "wolf", alive: true },
