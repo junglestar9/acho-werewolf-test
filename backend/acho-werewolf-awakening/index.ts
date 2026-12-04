@@ -86,7 +86,7 @@ Deno.serve(async (req: Request) => {
     const action = String(body.action || "");
     if (!/^\d{6}$/.test(roomCode) || !hostToken || !action) return out({ error: "missing_credentials_or_action" }, 400);
 
-    const { data: room, error: roomError } = await db.from("ww_rooms").select("id,room_code,status,expires_at,host_token_hash")
+    const { data: room, error: roomError } = await db.from("ww_rooms").select("id,room_code,status,phase,expires_at,host_token_hash,engine_state,public_state,host_state,version,max_players")
       .eq("room_code", roomCode).maybeSingle();
     if (roomError) throw roomError;
     if (!room || (room.status !== "in_game" && new Date(room.expires_at).getTime() <= Date.now())) {
@@ -122,6 +122,76 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
       return data || [];
     };
+
+
+    if (action === "list_fixed_awakenings") {
+      const { data: players, error: playersError } = await db.from("ww_players")
+        .select("id,seat,display_name,role,is_alive,is_online").eq("room_id", roomId).order("seat");
+      if (playersError) throw playersError;
+      const engine = room.engine_state && typeof room.engine_state === "object" ? room.engine_state : {};
+      return out({
+        ok: true,
+        editable: room.status === "waiting",
+        assignments: Array.isArray(engine.fixedAwakeningAssignments) ? engine.fixedAwakeningAssignments : [],
+        players: players || [],
+        skills: [
+          { id: "awakening_01", name: "寻香魅影" },
+          { id: "awakening_02", name: "万镜" },
+          { id: "awakening_03", name: "斩击" },
+          { id: "awakening_04", name: "烈焰重生" },
+          { id: "awakening_05", name: "守护" },
+          { id: "awakening_06", name: "沉默" },
+        ],
+      });
+    }
+
+    if (action === "save_fixed_awakenings") {
+      if (room.status !== "waiting") return out({ error: "game_already_started" }, 409);
+      const assignments = body.assignments;
+      if (!Array.isArray(assignments) || assignments.length > 20) return out({ error: "invalid_fixed_awakening_assignments" }, 400);
+      const { data: players, error: playersError } = await db.from("ww_players")
+        .select("id,seat,display_name,role,is_alive").eq("room_id", roomId).order("seat");
+      if (playersError) throw playersError;
+      const playerIds = new Set((players || []).map((p: any) => String(p.id)));
+      const playerSet = new Set<string>();
+      const skillSet = new Set<string>();
+      const normalized = assignments.map((item: any) => {
+        const playerId = String(item?.playerId || "");
+        const awakeningId = String(item?.awakeningId || "");
+        if (!playerIds.has(playerId)) throw fail("awakening_player_not_in_room");
+        if (!/^awakening_0[1-6]$/.test(awakeningId)) throw fail("invalid_awakening_id");
+        if (playerSet.has(playerId)) throw fail("player_has_multiple_awakenings");
+        if (skillSet.has(awakeningId)) throw fail("awakening_already_assigned");
+        playerSet.add(playerId);
+        skillSet.add(awakeningId);
+        return { playerId, awakeningId };
+      });
+      const engine = room.engine_state && typeof room.engine_state === "object" ? structuredClone(room.engine_state) : {};
+      engine.fixedAwakeningAssignments = normalized;
+      const hostState = room.host_state && typeof room.host_state === "object" ? structuredClone(room.host_state) : {};
+      const events = [{
+        audience: "host",
+        event_type: "fixed_awakenings_saved",
+        payload: { assignmentCount: normalized.length, assignments: normalized },
+      }];
+      const { data: version, error: saveError } = await db.rpc("ww_commit_game_state", {
+        p_room_id: roomId,
+        p_expected_version: room.version,
+        p_engine_state: engine,
+        p_public_state: room.public_state || {},
+        p_host_state: hostState,
+        p_status: room.status,
+        p_phase: room.phase,
+        p_player_updates: [],
+        p_events: events,
+      });
+      if (saveError) {
+        if (saveError.code === "40001") return out({ error: "state_conflict_retry" }, 409);
+        throw saveError;
+      }
+      await logEvent("fixed_awakenings_saved", { assignmentCount: normalized.length });
+      return out({ ok: true, assignments: normalized, version });
+    }
 
     if (action === "sync_match") {
       let { data: activeMatch, error: activeError } = await db.from("ww_awakening_matches")
