@@ -1,5 +1,5 @@
 import { planSwapProfessionIdentity, planPointStoneToVillager } from "./opening-effect-card-plans.js";
-import { planRebellion } from "./faction-and-theft-effect-plans.js";
+import { planRebellion, planStealProfessionSkill } from "./faction-and-theft-effect-plans.js";
 import { evaluateFactionVictory } from "./faction-runtime.js";
 
 
@@ -182,6 +182,90 @@ export function buildRebellionSettlement({
     },
     consumesCard: true,
     recheckVictory: true,
+    victoryCandidate: victory.victoryCandidate,
+  };
+}
+
+/**
+ * Builds an atomic, server-derived settlement for 移花接木.
+ * Only the three currently-defined profession skills have a server mapping.
+ * Any new/unmapped profession or missing host whitelist fails closed.
+ */
+export function buildStealProfessionSkillSettlement({
+  room, submission, card, engineState, hostState, publicState,
+}) {
+  if (!room?.id || !Number.isInteger(Number(room.version))) {
+    return { status: "invalid", reason: "room_snapshot_incomplete", consumesCard: false };
+  }
+  if (room.status !== "waiting" ||
+      !["awaiting_confirmation", "processing"].includes(submission?.status) ||
+      card?.status !== (submission?.status === "awaiting_confirmation" ? "available" : "processing") ||
+      card?.card_name !== "移花接木" ||
+      String(submission.card_id) !== String(card.id) ||
+      String(submission.room_id) !== String(room.id) ||
+      String(card.player_id) !== String(submission.player_id)) {
+    return { status: "invalid", reason: "opening_submission_state_mismatch", consumesCard: false };
+  }
+
+  const payload = submission.request_payload || {};
+  const sourcePlayerId = String(payload.targetPlayerId || "");
+  const thiefPlayerId = String(submission.player_id);
+  const source = (engineState?.players || []).find((p) => String(p.id) === sourcePlayerId);
+  if (!source) return { status: "invalid", reason: "target_not_found", consumesCard: false };
+
+  const skillByRole = {
+    seer: { kind: "profession_skill", role: "seer", skillId: "seer_check", initialResourceState: {} },
+    witch: { kind: "profession_skill", role: "witch", skillId: "witch_potions", initialResourceState: { used: { save: false, poison: false } } },
+    hunter: { kind: "profession_skill", role: "hunter", skillId: "hunter_shot", initialResourceState: {} },
+  };
+  const sourceRole = String(source.role || "");
+  const sourceSkillState = engineState?.professionSkillState?.[sourcePlayerId] || {};
+  const sourceProfessionSkill = skillByRole[sourceRole] || null;
+  if (sourceProfessionSkill && sourceSkillState.nativeSkillDisabled === true) {
+    return { status: "invalid", reason: "source_native_profession_skill_disabled", consumesCard: false };
+  }
+  const settings = engineState?.effectCardSettings || {};
+  const plan = planStealProfessionSkill({
+    engineState,
+    thiefPlayerId,
+    sourcePlayerId,
+    sourceProfessionSkill,
+    hostSettings: settings,
+  });
+  if (plan.status !== "planned") return plan;
+
+  const nextHost = clone(hostState || {});
+  const victory = withVictoryCandidate(nextHost, plan.engineState, "移花接木");
+  return {
+    status: "planned",
+    cardName: "移花接木",
+    expectedRoomVersion: Number(room.version),
+    success: plan.effect !== "no_stealable_profession_skill" && plan.effect !== "profession_not_stealable",
+    engineState: plan.engineState,
+    hostState: victory.hostState,
+    publicState: clone(publicState || {}),
+    playerUpdates: [],
+    events: plan.event ? [plan.event] : [{
+      audience: "host",
+      event_type: "effect_card_profession_skill_not_stolen",
+      payload: {
+        thiefPlayerId,
+        sourcePlayerId,
+        sourceRole,
+        reason: plan.effect || "profession_not_stealable",
+      },
+    }],
+    resultPayload: {
+      effect: plan.effect || "steal_profession_skill",
+      thiefPlayerId,
+      sourcePlayerId,
+      sourceRole,
+      usesPerMatch: plan.effect ? 0 : 1,
+      sourceSkillFrozenUntilRoundEnd: !plan.effect,
+    },
+    consumesCard: true,
+    consumeOnFailure: !!plan.effect,
+    recheckVictory: false,
     victoryCandidate: victory.victoryCandidate,
   };
 }
