@@ -82,3 +82,11 @@ test("swap cannot target same player", () => {
     cardName: "换帅", actorId: "a", payload: { playerAId: "a", playerBId: "a" }, room, players,
   }).status, "awaiting_host_arbitration");
 });
+
+test("opening cards close when match is marked started even if room status is stale", () => {
+  assert.equal(validateOpeningEffectCard({
+    cardName: "反水", actorId: "a",
+    room: { status: "waiting", gameStarted: true }, players,
+    hostSettings: { 反水开放: true },
+  }).reason, "opening_window_closed");
+});
