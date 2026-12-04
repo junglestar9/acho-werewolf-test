@@ -52,3 +52,10 @@ test("an event key cannot be reopened after confirmation or execution", () => {
   assert.match(lifecycle, /status in \('pending','confirmed','applied','failed'\)[\s\S]*return query select v_id,v_event_number,true/i);
   assert.match(lifecycle, /cancelled entries may be intentionally reopened/i);
 });
+
+test("arbitration history exposes cancellation and execution failure distinctly", () => {
+  const html = readFileSync(join(here, "../../crossborder-v1/index.html"), "utf8");
+  assert.match(host, /applied_at,cancelled_at,resolved_by,execution_error/);
+  assert.match(html, /裁定窗口已取消/);
+  assert.match(html, /执行失败：/);
+});
