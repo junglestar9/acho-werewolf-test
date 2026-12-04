@@ -147,6 +147,20 @@ test("Move Flower Graft atomically grants a separate one-use skill and freezes s
   assert.deepEqual(state.effectCardRuntime, { stolenProfessionSkills: {} });
 });
 
+test("Move Flower Graft against villager consumes card without a stolen skill", () => {
+  const result = buildStealProfessionSkillSettlement({
+    room,
+    submission: { ...submission, player_id: "a", request_payload: { targetPlayerId: "c" } },
+    card: { ...card, card_name: "移花接木", player_id: "a" },
+    engineState, hostState, publicState,
+  });
+  assert.equal(result.status, "planned");
+  assert.equal(result.success, false);
+  assert.equal(result.consumeOnFailure, true);
+  assert.equal(result.resultPayload.effect, "no_stealable_profession_skill");
+  assert.equal(result.engineState.players[2].role, "villager");
+});
+
 test("Move Flower Graft does not infer permissions for unconfigured professions", () => {
   const state = structuredClone(engineState);
   state.players[1].role = "new_profession";
