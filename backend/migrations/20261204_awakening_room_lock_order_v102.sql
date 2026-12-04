@@ -33,10 +33,12 @@ begin
     return jsonb_build_object('grant',to_jsonb(v_prior),'replacedCount',0,'duplicateRequest',true);
   end if;
 
-  select coalesce(array_agg(id),array[]::uuid[]) into v_replaced_ids
-   from public.ww_player_awakenings
+  perform 1 from public.ww_player_awakenings
    where match_id=m.id and player_id=p.id and ability_id=p_ability_id and status='active'
    for update;
+  select coalesce(array_agg(id),array[]::uuid[]) into v_replaced_ids
+   from public.ww_player_awakenings
+   where match_id=m.id and player_id=p.id and ability_id=p_ability_id and status='active';
 
   if cardinality(v_replaced_ids)>0 and not p_allow_duplicate then raise exception 'duplicate_ability_not_allowed'; end if;
   if cardinality(v_replaced_ids)>0 and p_stacking_decision='reject' then
