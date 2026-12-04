@@ -404,6 +404,40 @@ Deno.serve(async req=>{
    hs.players=ep.map((p:any)=>({...p,roleName:NAMES[p.role]}));
    hostEvent("opening_operations_started",{deadline:e.openingOperations.deadline,seconds:60,operationCount:e.openingOperations.tasks.length});
    result={...result,openingOperations:e.openingOperations,players:ep.length};
+  }else if(action==="confirm_opening_slash_grants"){
+   const opening=e.openingOperations;
+   if(status!=="waiting"||!opening||opening.status!=="resolved")return out({error:"opening_operations_not_resolved"},409);
+   const slashTasks=(opening.tasks||[]).filter((task:any)=>task.kind==="slash_card");
+   if(!slashTasks.length){result={...result,confirmed:true,granted:0};}
+   else{
+    const {data:match,error:matchError}=await db.from("ww_awakening_matches").select("id").eq("room_id",r.id).eq("status","active").maybeSingle();
+    if(matchError)throw matchError;
+    if(!match?.id)return out({error:"active_match_not_found_for_slash"},409);
+    let granted=0;
+    for(const task of slashTasks){
+     if(task.grantConfirmed)continue;
+     if(!task.grantRequestId){
+      task.grantRequestId=crypto.randomUUID();
+      const preHostState={...hs,players:(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}))};
+      const {data:preVersion,error:preError}=await db.rpc("ww_commit_game_state",{
+       p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,
+       p_public_state:r.public_state||{},p_host_state:preHostState,
+       p_status:status,p_phase:phase,p_player_updates:[],p_events:[],
+      });
+      if(preError){if(preError.code==="40001")return out({error:"state_conflict_retry"},409);throw preError;}
+      r.version=preVersion;
+     }
+     const {data:grantData,error:grantError}=await db.rpc("ww_grant_effect_card",{
+      p_match_id:match.id,p_player_id:task.playerId,p_card_name:String(task.choice),
+      p_source:"slash",p_grant_request_id:task.grantRequestId,
+      p_metadata:{awakeningId:"awakening_03",operationId:task.id},
+     });
+     if(grantError)return out({error:"slash_grant_failed",message:String(grantError.message||"效果卡发放失败").split("\n")[0],operationId:task.id},409);
+     task.grantConfirmed=true;task.grantResult=grantData;granted++;
+    }
+    hostEvent("opening_slash_grants_confirmed",{granted,total:slashTasks.length});
+    result={...result,confirmed:true,granted,total:slashTasks.length};
+   }
   }else if(action==="resolve_opening_operations"){
    const opening=e.openingOperations;
    if(!opening)return out({error:"opening_operations_not_found"},409);
