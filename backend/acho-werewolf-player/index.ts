@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { submitOpeningChoice, skipOpeningChoice, publicOpeningOperation } from "./opening-operations-runtime.js";
 import { isSilencedForNight } from "./awakening-runtime.js";
+import { isWolfFactionMember, getFactionAlignment } from "../acho-werewolf-effects/faction-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -37,7 +38,7 @@ Deno.serve(async req=>{
   }
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);\n  if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);}
   if(!actor)return out({error:"player_state_missing"},409);
-  const playerActionScope:Record<string,string|string[]>={wolf_vote:"night_actions",seer_check:"night_actions",witch_save:"night_actions",witch_poison:"night_actions",wolf_turn_timeout:"night_actions",role_turn_timeout:"night_actions",role_intro_timeout:"night_actions"};
+  const actorIsWolf=isWolfFactionMember(actor);\n  const playerActionScope:Record<string,string|string[]>={wolf_vote:"night_actions",seer_check:"night_actions",witch_save:"night_actions",witch_poison:"night_actions",wolf_turn_timeout:"night_actions",role_turn_timeout:"night_actions",role_intro_timeout:"night_actions"};
   const arbitrationScopesRaw=playerActionScope[action];
   const arbitrationScopes=Array.isArray(arbitrationScopesRaw)?arbitrationScopesRaw:(arbitrationScopesRaw?[arbitrationScopesRaw]:[]);
   if(arbitrationScopes.length){
@@ -102,7 +103,7 @@ Deno.serve(async req=>{
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,activated:true,activeRole:role,version:v});
   }
-  if(action==="wolf_turn_timeout"||action==="role_turn_timeout"){
+  if(action==="wolf_turn_timeout"||action==="role_turn_timeout"){\n   if(action==="wolf_turn_timeout"&&!actorIsWolf)return out({error:"not_allowed"},403);
    const timeoutCopiedId=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]?.skill?.skillId;
    const timeoutCopiedRole=timeoutCopiedId==="seer_check"?"seer":timeoutCopiedId==="witch_potions"?"witch":null;
    const expectedRole=action==="wolf_turn_timeout"?"wolf":(actor.role===e.activeRole?actor.role:(timeoutCopiedRole===e.activeRole?timeoutCopiedRole:null));
@@ -112,7 +113,7 @@ Deno.serve(async req=>{
    if(e.nightMode==="manual")return out({error:"manual_night_mode"},409);
    if(Date.now()<Number(deadline))return out({error:"role_turn_not_expired"},409);
    if(action==="wolf_turn_timeout"&&!e.wolfRunoff){
-    const wolves=players.filter((p:any)=>alive(p)&&p.role==="wolf");
+    const wolves=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));
     const votes=(e.actions||[]).filter((a:any)=>a.type==="wolf_vote"&&wolves.some((p:any)=>p.id===a.playerId)&&players.some((p:any)=>p.id===a.targetPlayerId&&alive(p)));
     const counts:Record<string,number>={};for(const v of votes)counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
     const values=Object.values(counts),max=values.length?Math.max(...values):0,leaders=Object.keys(counts).filter(k=>counts[k]===max);
@@ -140,7 +141,7 @@ Deno.serve(async req=>{
   }
   if(action==="wolf_chat_send"){
    if(r.status!=="in_game")return out({error:"wolf_chat_closed"},409);
-   if(actor.role!=="wolf"||actorRow.role!=="wolf")return out({error:"role_not_allowed"},403);
+   if(!actorIsWolf||actorRow.role!==actor.role)return out({error:"role_not_allowed"},403);
    const message=String(b.message||"").trim();if(!message||[...message].length>300)return out({error:"invalid_message"},400);
    const {data:inserted,error:insertError}=await db.from("ww_wolf_chat").insert({room_id:r.id,player_id:actor.id,seat:actor.seat,sender_name:actorRow.display_name,sender_type:"wolf",message}).select("id,seat,sender_name,sender_type,message,created_at").single();
    if(insertError)throw insertError;return out({ok:true,message:inserted});
@@ -172,7 +173,7 @@ Deno.serve(async req=>{
    if(!deadline||Date.now()>Number(deadline))return out({error:"wolf_turn_expired"},409);
    if(!target)return out({error:"invalid_target"},400);
    if(e.wolfRunoff&&!(e.wolfRunoffCandidates||[]).includes(target.id))return out({error:"target_not_in_runoff"},400);
-   if(target.role==="wolf"&&target.id!==actor.id)return out({error:"cannot_attack_teammate"},400);
+   if(isWolfFactionMember(target)&&target.id!==actor.id)return out({error:"cannot_attack_teammate"},400);
    if(target.id===actor.id&&(e.rules||{}).wolfSelfAttack===false)return out({error:"wolf_self_attack_disabled"},403);
    if(priorAction){priorAction.targetPlayerId=target.id;priorAction.createdAt=new Date().toISOString();}else{actions.push({type:effectiveAction,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});}
    // Persist the wolf's choice per night and ballot so history survives nightly action resets.
@@ -193,7 +194,7 @@ Deno.serve(async req=>{
    events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action}});
   }else if(action==="seer_check"){
    if(!target||target.id===actor.id)return out({error:"invalid_target"},400);
-   const result={targetPlayerId:target.id,seat:target.seat,name:target.name,alignment:target.role==="wolf"?"wolf":"good",checkedAt:new Date().toISOString()};
+   const result={targetPlayerId:target.id,seat:target.seat,name:target.name,alignment:getFactionAlignment(target),checkedAt:new Date().toISOString()};
    actor.privateResult=result;
    privateState.privateResult=result;
    addPrivate("seer_result",{...result,alignmentName:result.alignment==="wolf"?"夜枭":"好人"});
@@ -203,7 +204,7 @@ Deno.serve(async req=>{
    if(used.save)return out({error:"witch_save_already_used"},409);
     if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
    const wolfVoteType=(e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"));
-   const wolfVotes=actions.filter((a:any)=>a.type===wolfVoteType&&players.some((p:any)=>p.id===a.playerId&&alive(p)&&p.role==="wolf"));
+   const wolfVotes=actions.filter((a:any)=>a.type===wolfVoteType&&players.some((p:any)=>p.id===a.playerId&&alive(p)&&isWolfFactionMember(p)));
    const counts:Record<string,number>={};for(const v of wolfVotes)if(players.some((p:any)=>p.id===v.targetPlayerId&&alive(p)))counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
    const vals=Object.values(counts),max=vals.length?Math.max(...vals):0,leaders=Object.keys(counts).filter(k=>counts[k]===max);
    const wolfTarget=!max||leaders.length!==1?null:players.find((p:any)=>p.id===leaders[0]&&alive(p));
