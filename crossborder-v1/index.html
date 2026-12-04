@@ -3082,7 +3082,7 @@ function renderHostOpeningOperations(engine,hostPlayers){
    $("hostOpeningCountdown").textContent=String(remain).padStart(2,"0");
    if(remain<=0&&!window.__hostOpeningResolveBusy){
     window.__hostOpeningResolveBusy=true;$("hostOpeningStatus").textContent="时间结束，正在随机处理未完成选择…";
-    host("resolve_opening_operations").then(()=>refresh()).catch(error=>{say("开局操作自动结算失败："+error.message)}).finally(()=>window.__hostOpeningResolveBusy=false);
+    host("resolve_opening_operations").then(()=>refresh()).catch(error=>{if(error.message==="opening_roster_changed"){window.__achoOpeningResolved=false;showOpeningConfirmation();}else say("开局操作自动结算失败："+error.message)}).finally(()=>window.__hostOpeningResolveBusy=false);
    }
   };
   if(window.__hostOpeningClock)clearInterval(window.__hostOpeningClock);
