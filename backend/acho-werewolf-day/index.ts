@@ -198,7 +198,9 @@ Deno.serve(async req=>{
    for(const hunterSeat of skipped)e.hunterHistory.push({round:e.round,hunterSeat,targetSeat:null,action:"forced_skip"});
    e.pendingHunters=[];
    delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;
-   const resume=e.resumePhase||"day",win=finishAfterDeaths(e,players,resume);
+   const resume=e.resumePhase||"day";
+   if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=clearNightSilence(e.fixedAwakeningRuntime,Number(e.round||1));
+   const win=finishAfterDeaths(e,players,resume);
    events.push({audience:"host",event_type:"hunter_forced_skipped",payload:{hunterSeats:skipped,phase:e.phase,winner:win?.winner||null}});
    events.push({audience:"screen",event_type:"hunter_phase_skipped",payload:{phase:e.phase}});
    result={...result,phase:e.phase,skippedHunterSeats:skipped,winner:win?.winner||null};
@@ -222,7 +224,7 @@ Deno.serve(async req=>{
    e.pendingHunters.shift();
    let win=null;
    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
-   else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,e.resumePhase||"day");}
+   else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=clearNightSilence(e.fixedAwakeningRuntime,Number(e.round||1));win=finishAfterDeaths(e,players,e.resumePhase||"day");}
    result={...result,phase:e.phase,targetSeat:target?.seat||null,winner:win?.winner||null};
    
   }else if(action==="submit_last_words"){
