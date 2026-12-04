@@ -130,11 +130,15 @@ export function buildRebellionSettlement({
   }
 
   const payload = submission.request_payload || {};
+  const control = hostState?.rebellionControl || {};
+  if (control.opened !== true || String(control.targetPlayerId || "") !== String(submission.player_id)) {
+    return { status: "invalid", reason: "rebellion_not_open_for_player", consumesCard: false };
+  }
   const plan = planRebellion({
     engineState,
     playerId: submission.player_id,
-    newFaction: hostState?.rebellionControl?.targetFaction,
-    hostOpened: hostState?.rebellionControl?.opened === true,
+    newFaction: control.targetFaction,
+    hostOpened: control.opened === true,
     professionSkillSnapshot: engineState?.professionSkillState?.[String(submission.player_id)],
   });
   if (plan.status !== "planned") return plan;
