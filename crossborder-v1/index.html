@@ -3137,15 +3137,21 @@ function renderHostOpeningOperations(engine,hostPlayers){
   if($("start")){$("start").textContent="60 秒操作进行中";$("start").disabled=true;}
  }else if(opening.status==="resolved"){
   const slashPending=(opening.tasks||[]).filter(x=>x.kind==="slash_card"&&!x.grantConfirmed);
-  window.__achoOpeningResolved=slashPending.length===0;window.__achoOpeningBlocked=slashPending.length>0;
+  const revealRemaining=draw?.status==="granted"?Math.max(0,Number(draw.revealUntil||0)-Date.now()):0;
+  const randomPending=draw?.status==="animating"||draw?.status==="awaiting_host_decision"||revealRemaining>0;
+  window.__achoOpeningResolved=slashPending.length===0&&!randomPending;window.__achoOpeningBlocked=slashPending.length>0||randomPending;
   $("hostOpeningCountdown").textContent="00";
   $("hostOpeningStatus").textContent=slashPending.length
    ?"操作阶段已结束。斩击卡牌等待主持人统一确认发放。"
-   :"操作阶段已结束，未完成选择已按合法选项随机决定。请检查结果后正式开始。";
+   :randomPending&&revealRemaining>0
+    ?"操作已锁定。随机卡正在向获奖玩家私密展示，剩余 "+Math.ceil(revealRemaining/1000)+" 秒。"
+    :randomPending
+     ?"操作已锁定。随机卡抽选或发放尚未完成，请等待处理。"
+     :"操作阶段已结束，未完成选择已按合法选项随机决定。请检查结果后正式开始。";
   $("hostConfirmSlashGrants").classList.toggle("hidden",slashPending.length===0);
   $("hostConfirmSlashGrants").disabled=false;
   $("hostConfirmSlashGrants").textContent="确认发放斩击卡牌（"+slashPending.length+"）";
-  if($("start")){$("start").textContent=slashPending.length?"等待斩击卡牌发放":"正式开始游戏";$("start").disabled=slashPending.length>0;}
+  if($("start")){$("start").textContent=slashPending.length?"等待斩击卡牌发放":randomPending?"等待随机卡展示完成":"正式开始游戏";$("start").disabled=slashPending.length>0||randomPending;}
   if(window.__hostOpeningClock){clearInterval(window.__hostOpeningClock);window.__hostOpeningClock=null;}
  }else if(opening.status==="awaiting_host_decision"){
   window.__achoOpeningResolved=false;window.__achoOpeningBlocked=true;
