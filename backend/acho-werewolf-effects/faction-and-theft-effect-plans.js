@@ -117,6 +117,12 @@ export function planStealProfessionSkill({
   }
 
   const existingSourceState = next.professionSkillState?.[String(source.id)] || {};
+  if (existingSourceState.nativeSkillDisabled === true) {
+    return { status: "invalid", reason: "source_native_profession_skill_disabled", consumesCard: false };
+  }
+  if (existingSourceState.frozenUntilRoundEnd === true) {
+    return { status: "invalid", reason: "source_profession_skill_already_frozen", consumesCard: false };
+  }
   next.professionSkillState = next.professionSkillState || {};
   next.professionSkillState[String(source.id)] = {
     ...existingSourceState,
