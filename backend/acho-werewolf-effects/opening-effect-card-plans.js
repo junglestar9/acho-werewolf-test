@@ -82,7 +82,12 @@ export function planPointStoneToVillager({ engineState, targetPlayerId }) {
   }
 
   const oldRole = target.role;
+  const oldFaction = target.faction ?? target.alignment ?? target.privateState?.faction ?? null;
   target.role = "villager";
+  // 第100轮已确认：点石成渣后的平民归入好人阵营。
+  target.faction = "good";
+  target.privateState = { ...(target.privateState || {}), faction: "good" };
+  if ("alignment" in target) target.alignment = "good";
   if (next.fixedAwakeningRuntime) {
     next.fixedAwakeningRuntime = permanentlyDisableAwakening(
       next.fixedAwakeningRuntime, target.id, "point_stone",
@@ -95,11 +100,15 @@ export function planPointStoneToVillager({ engineState, targetPlayerId }) {
     status: "planned",
     cardName: "点石成渣",
     engineState: next,
-    playerRoleUpdates: [{ player_id: String(target.id), role: "villager" }],
+    playerRoleUpdates: [{
+      player_id: String(target.id),
+      role: "villager",
+      private_state: { ...(target.privateState || {}), faction: "good" },
+    }],
     event: {
       audience: "host",
       event_type: "effect_card_point_stone",
-      payload: { targetPlayerId: String(target.id), previousRole: oldRole, newRole: "villager" },
+      payload: { targetPlayerId: String(target.id), previousRole: oldRole, newRole: "villager", previousFaction: oldFaction, newFaction: "good" },
     },
     permanentlyDisableProfessionSkill: true,
     permanentlyDisableAwakening: true,
