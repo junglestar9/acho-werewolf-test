@@ -3,7 +3,12 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const roleNames = {villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"};
   const categoryNames = {information:"信息",attack:"攻击",defense:"防御",support:"辅助",control:"控制",special:"特殊"};
-  let abilities = [], templates = [], matchPlayers = [], grants = [], currentMatch = null, editingAbilityId = null, editingAbilityActive = true, editingTemplateId = null;\n  let fixedAwakeningData = { players: [], assignments: [], editable: false };\n  const fixedAwakeningSkills = [\n    {id:"awakening_01",name:"寻香魅影"},{id:"awakening_02",name:"万镜"},{id:"awakening_03",name:"斩击"},\n    {id:"awakening_04",name:"烈焰重生"},{id:"awakening_05",name:"守护"},{id:"awakening_06",name:"沉默"}\n  ];
+  let abilities = [], templates = [], matchPlayers = [], grants = [], currentMatch = null, editingAbilityId = null, editingAbilityActive = true, editingTemplateId = null;
+  let fixedAwakeningData = { players: [], assignments: [], editable: false };
+  const fixedAwakeningSkills = [
+    {id:"awakening_01",name:"寻香魅影"},{id:"awakening_02",name:"万镜"},{id:"awakening_03",name:"斩击"},
+    {id:"awakening_04",name:"烈焰重生"},{id:"awakening_05",name:"守护"},{id:"awakening_06",name:"沉默"}
+  ];
 
   async function request(action, extra) {
     if (typeof window.__achoAwakeningRequest !== "function") throw new Error("主持端接口尚未就绪，请重新进入主持控制台");
@@ -154,7 +159,8 @@
   async function refreshAll() {
     status("正在读取觉醒能力、方案与本局记录…");
     try {
-      await refreshFixedAwakenings();\n      const [a,t] = await Promise.all([request("list_abilities",{includeInactive:true}),request("list_templates")]);
+      await refreshFixedAwakenings();
+      const [a,t] = await Promise.all([request("list_abilities",{includeInactive:true}),request("list_templates")]);
       abilities = a.abilities || [];
       templates = t.templates || [];
       await request("sync_match");
@@ -315,7 +321,9 @@
   $("awNewAbility")?.addEventListener("click",resetAbilityForm);
   $("awAbilityCancel")?.addEventListener("click",()=>$("awAbilityEditor").classList.add("hidden"));
   $("awAbilitySave")?.addEventListener("click",saveAbility);
-  $("awRefresh")?.addEventListener("click",refreshAll);\n  $("fixedAwakeningRefresh")?.addEventListener("click",async()=>{try{await refreshFixedAwakenings()}catch(e){const el=$("fixedAwakeningStatus");if(el)el.textContent="读取失败："+e.message;}});\n  $("fixedAwakeningSave")?.addEventListener("click",saveFixedAwakenings);
+  $("awRefresh")?.addEventListener("click",refreshAll);
+  $("fixedAwakeningRefresh")?.addEventListener("click",async()=>{try{await refreshFixedAwakenings()}catch(e){const el=$("fixedAwakeningStatus");if(el)el.textContent="读取失败："+e.message;}});
+  $("fixedAwakeningSave")?.addEventListener("click",saveFixedAwakenings);
   $("awTemplateSave")?.addEventListener("click",saveTemplate);
   $("awTemplateReset")?.addEventListener("click",()=>{
     editingTemplateId=null;$("awTemplateName").value="";$("awTemplateDescription").value="";
