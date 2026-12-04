@@ -659,7 +659,7 @@ Deno.serve(async req=>{
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
   let chatCleared=false,chatDeletedCount=0;
   if(action==="end_game"||action==="start_game"){
-   const cutoff=new Date(Number(e.gameStartedAt||Date.now())).toISOString();
+   const cutoff=new Date(action==="start_game"?Number(e.gameStartedAt||Date.now()):Date.now()).toISOString();
    const {data:deletedChats,error:chatClearError}=await db.from("ww_wolf_chat").delete().eq("room_id",r.id).lte("created_at",cutoff).select("id");
    if(chatClearError)throw chatClearError;
    chatDeletedCount=(deletedChats||[]).length;
