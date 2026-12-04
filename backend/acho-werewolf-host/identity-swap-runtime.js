@@ -43,6 +43,10 @@ export function swapProfessionIdentities(players, firstPlayerId, secondPlayerId,
   second.role = firstRole;
   first.faction = secondFaction;
   second.faction = firstFaction;
+  // Faction is persisted inside each player's private_state JSON as well.
+  // Update only that field; all other player-owned data remains in place.
+  first.privateState = { ...(first.privateState || {}), faction: secondFaction };
+  second.privateState = { ...(second.privateState || {}), faction: firstFaction };
 
   let nextAwakeningRuntime = awakeningRuntime == null ? null : clone(awakeningRuntime);
   if (nextAwakeningRuntime) {
