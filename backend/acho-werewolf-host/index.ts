@@ -96,11 +96,18 @@ Deno.serve(async req=>{
   }
   if(action==="cancel_arbitration"){
    const id=String(b.arbitrationId||"");
-   const {data:item,error}=await db.from("ww_host_arbitrations").update({status:"cancelled",cancelled_at:new Date().toISOString(),resolved_by:"host"}).eq("id",id).eq("room_id",r.id).eq("status","pending").select("id,event_number,status").maybeSingle();
-   if(error)throw error;if(!item)return out({error:"arbitration_not_pending"},409);
-   const {error:logError}=await db.from("ww_host_arbitration_logs").insert({arbitration_id:id,room_id:r.id,action:"cancelled",details:{reason:String(b.reason||"host_cancelled")}});
-   if(logError)throw logError;
-   return out({ok:true,arbitration:item});
+   if(!id)return out({error:"arbitration_id_required"},400);
+   const {data:cancelled,error}=await db.rpc("ww_cancel_host_arbitration",{
+    p_room_id:r.id,
+    p_arbitration_id:id,
+    p_reason:String(b.reason||"host_cancelled")
+   });
+   if(error){
+    const message=String(error.message||"");
+    if(message.includes("ARBITRATION_NOT_PENDING"))return out({error:"arbitration_not_pending"},409);
+    throw error;
+   }
+   return out({ok:true,arbitration:{id,status:cancelled.status},existing:!!cancelled.existing});
   }
   if(action==="confirm_arbitration"){
    const id=String(b.arbitrationId||""),candidateId=String(b.candidateId||""),customResult=String(b.customResult||"").trim(),scope=b.scope==="room_rule"?"room_rule":"single_event";
