@@ -3518,7 +3518,7 @@ $('start').onclick=async()=>{
   if(e.message==='opening_roster_changed'){window.__achoOpeningConfirmed=false;await showOpeningConfirmation();}
   else{
    try{await host('cancel_start_confirmation')}catch(unlockError){console.warn('opening confirmation unlock failed',unlockError)}
-   const map={invalid_player_count:'玩家人数需为 4 至房间上限',role_count_must_match_players:'身份人数与最新玩家人数不一致',at_least_one_wolf_required:'至少需要配置 1 名夜枭',edge_mode_requires_villager_and_god_role:'当前胜利规则需要配置平民及至少一种神职',game_already_started:'本局已经开始',opening_confirmation_required:'请重新打开开局确认窗口',slash_requires_special_cards:'本房间未启用效果卡，无法完成斩击卡牌发放',opening_operations_not_resolved:'统一 60 秒操作阶段尚未完成',slash_grants_not_confirmed:'斩击卡牌尚未由主持人统一确认发放'};
+   const map={invalid_player_count:'玩家人数需为 4 至房间上限',role_count_must_match_players:'身份人数与最新玩家人数不一致',at_least_one_wolf_required:'至少需要配置 1 名夜枭',edge_mode_requires_villager_and_god_role:'当前胜利规则需要配置平民及至少一种神职',game_already_started:'本局已经开始',opening_confirmation_required:'请重新打开开局确认窗口',slash_requires_special_cards:'本房间未启用效果卡，无法完成斩击卡牌发放',awakening_assignment_stale:'觉醒分配中包含已离房玩家，请返回修改',opening_operations_not_resolved:'统一 60 秒操作阶段尚未完成',slash_grants_not_confirmed:'斩击卡牌尚未由主持人统一确认发放'};
    say(map[e.message]||('操作失败：'+e.message));
   }
  }finally{btn.disabled=!!window.__achoOpeningBlocked}
