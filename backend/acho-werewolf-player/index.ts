@@ -35,6 +35,16 @@ Deno.serve(async req=>{
   }
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);
   if(!actor)return out({error:"player_state_missing"},409);
+  if(action==="get_fixed_awakening"){
+   if(r.status!=="in_game")return out({ok:true,awakening:null});
+   const entry=e.fixedAwakeningRuntime?.byPlayer?.[String(actor.id)]||null;
+   if(!entry)return out({ok:true,awakening:null});
+   return out({ok:true,awakening:{
+    awakeningId:entry.awakeningId,name:entry.name,status:entry.status,
+    branch:entry.branch,used:entry.used===true,disabled:entry.disabled===true,
+    disabledReason:entry.disabledReason||null,
+   }});
+  }
   if(!alive(actor))return out({error:"player_eliminated"},403);
   if(e.paused)return out({error:"game_paused"},409);
   if(action==="role_intro_timeout"){
