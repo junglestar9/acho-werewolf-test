@@ -155,7 +155,7 @@ Deno.serve(async (req: Request) => {
       if (playersError) throw playersError;
       const engine = room.engine_state && typeof room.engine_state === "object" ? room.engine_state : {};
       return out({
-        ok: true, editable: room.status === "waiting",
+        ok: true, editable: room.status === "waiting" && room.host_state?.openingConfirmation?.active !== true,
         assignments: Array.isArray(engine.fixedAwakeningAssignments) ? engine.fixedAwakeningAssignments : [],
         players: players || [],
         skills: [
