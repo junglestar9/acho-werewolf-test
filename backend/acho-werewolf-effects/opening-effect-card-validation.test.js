@@ -54,6 +54,14 @@ test("stone-to-dust cannot target eliminated player", () => {
   assert.equal(r.reason, "target_not_alive");
 });
 
+test("stone-to-dust does not assume an unknown role is a profession", () => {
+  const r = validateOpeningEffectCard({
+    cardName: "点石成渣", actorId: "a", payload: { targetPlayerId: "a" }, room,
+    players: [{ id: "a", role: "new_role", is_alive: true }],
+  });
+  assert.equal(r.status, "awaiting_host_arbitration");
+});
+
 test("move skill excludes wolf and villager, and requires explicit profession permission", () => {
   assert.equal(validateOpeningEffectCard({
     cardName: "移花接木", actorId: "a", payload: { targetPlayerId: "c" }, room, players,
