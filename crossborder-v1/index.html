@@ -3193,10 +3193,12 @@ $("hostConfirmSlashGrants").onclick=async()=>{
  }
 };
 function arbitrationSnapshotHtml(item){
- const snap=item.event_snapshot||{},event=snap.event||{},engine=snap.engineState||{};
+ const snap=item.event_snapshot||{},event=snap.event||{},engine=snap.engineState||{},special=snap.specialSystems||{};
  const ids=new Set(Array.isArray(event.involvedPlayerIds)?event.involvedPlayerIds.map(String):[]);
- const rows=(snap.players||[]).filter(p=>!ids.size||ids.has(String(p.id)));
+ const allPlayers=snap.players||[],rows=allPlayers.filter(p=>!ids.size||ids.has(String(p.id)));
  const awakenings=engine.fixedAwakeningRuntime?.byPlayer||{};
+ const playerById=new Map(allPlayers.map(p=>[String(p.id),p]));
+ const playerName=id=>{const p=playerById.get(String(id));return p?String(p.seat)+'号 '+String(p.name||'未命名'):String(id||'未知玩家')};
  const playerHtml=rows.map(p=>{
   const a=awakenings[String(p.id)],role=({villager:'平民',wolf:'夜枭',witch:'掌药者',hunter:'游侠',seer:'言灵师'})[p.role]||p.role||'未分配';
   const faction=p.faction==='wolf'?'夜枭阵营':p.faction==='good'?'好人阵营':'未记录';
@@ -3204,13 +3206,13 @@ function arbitrationSnapshotHtml(item){
   const awakening=a?' · 觉醒：'+(a.name||a.awakeningId||'已分配')+'（'+(a.status||'')+(a.used?'，已使用':'')+(a.disabled?'，已禁用':'')+'）':'';
   return '<li>'+escapeHtml(String(p.seat??'?'))+'号 '+escapeHtml(p.name||'未命名')+' · '+escapeHtml(role)+' · '+escapeHtml(faction)+' · '+life+escapeHtml(awakening)+'</li>';
  }).join('');
- const actions=(engine.actions||[]).slice(-12).map(a=>{
-  const actor=(snap.players||[]).find(p=>String(p.id)===String(a.playerId));
-  const target=(snap.players||[]).find(p=>String(p.id)===String(a.targetPlayerId));
-  return '<li>'+escapeHtml(a.type||'行动')+'：'+escapeHtml(actor?String(actor.seat)+'号 '+actor.name:String(a.playerId||'未知玩家'))+(target?' → '+escapeHtml(String(target.seat)+'号 '+target.name):'')+'</li>';
- }).join('');
- const cards=Array.isArray(engine.effectCards)?engine.effectCards:[];
- return '<details style="margin-top:8px"><summary>查看服务器事件快照</summary><p class="muted">捕获时间：'+escapeHtml(snap.capturedAt||'未记录')+' · 房间版本：'+escapeHtml(String(snap.room?.version??'未知'))+' · 回合：'+escapeHtml(String(snap.room?.round??'未知'))+'</p><strong>玩家状态</strong><ul>'+(playerHtml||'<li>未指定涉及玩家，显示全部玩家状态</li>')+'</ul><strong>已提交行动（最近 12 项）</strong><ul>'+(actions||'<li>没有记录到已提交行动</li>')+'</ul><p class="muted">效果卡快照：'+escapeHtml(String(cards.length))+' 项；其余技能、觉醒及房间状态保存在完整服务器快照中。</p></details>';
+ const actions=(engine.actions||[]).slice(-12).map(a=>'<li>'+escapeHtml(a.type||'行动')+'：'+escapeHtml(playerName(a.playerId))+(a.targetPlayerId?' → '+escapeHtml(playerName(a.targetPlayerId)):'')+'</li>').join('');
+ const awakeningHtml=(special.awakenings||[]).map(a=>'<li>'+escapeHtml(String(a.player_seat_snapshot||'?'))+'号 '+escapeHtml(a.player_name_snapshot||'玩家')+' · '+escapeHtml(a.ability_snapshot?.name||'觉醒能力')+' · '+escapeHtml(a.status||'')+' · 剩余次数 '+escapeHtml(String(a.remaining_uses??'不限'))+'</li>').join('');
+ const cardHtml=(special.cards||[]).map(c=>'<li>'+escapeHtml(playerName(c.player_id))+' · '+escapeHtml(c.card_name)+' · '+escapeHtml(c.source)+' · '+escapeHtml(c.status)+' · 第 '+escapeHtml(String(c.grant_sequence))+' 张</li>').join('');
+ const submissionHtml=(special.submissions||[]).map(x=>{const c=(special.cards||[]).find(v=>String(v.id)===String(x.card_id));return '<li>'+escapeHtml(playerName(x.player_id))+' · '+escapeHtml(c?.card_name||'效果卡')+' · 第 '+escapeHtml(String(x.round_number))+' 轮 · '+escapeHtml(x.status)+' · 提交序号 '+escapeHtml(String(x.submission_sequence))+'</li>'}).join('');
+ const cardLogs=(special.cardLogs||[]).slice(-20).map(x=>'<li>'+escapeHtml(x.action)+' · '+escapeHtml(playerName(x.actor_player_id))+' · '+escapeHtml(x.created_at||'')+'</li>').join('');
+ const awakeningLogs=(special.awakeningEvents||[]).slice(-20).map(x=>'<li>'+escapeHtml(x.event_type)+' · '+escapeHtml(x.actor_label||playerName(x.actor_player_id))+' · '+escapeHtml(x.created_at||'')+'</li>').join('');
+ return '<details style="margin-top:8px"><summary>查看服务器事件快照</summary><p class="muted">捕获时间：'+escapeHtml(snap.capturedAt||'未记录')+' · 房间版本：'+escapeHtml(String(snap.room?.version??'未知'))+' · 回合：'+escapeHtml(String(snap.room?.round??'未知'))+'</p><strong>玩家状态</strong><ul>'+(playerHtml||'<li>未指定涉及玩家，显示全部玩家状态</li>')+'</ul><strong>已提交行动（最近 12 项）</strong><ul>'+(actions||'<li>没有记录到已提交行动</li>')+'</ul><strong>觉醒分配与状态</strong><ul>'+(awakeningHtml||'<li>没有活动觉醒记录</li>')+'</ul><strong>效果卡状态</strong><ul>'+(cardHtml||'<li>没有效果卡记录</li>')+'</ul><strong>效果卡提交记录</strong><ul>'+(submissionHtml||'<li>没有效果卡提交</li>')+'</ul><strong>最近效果卡日志</strong><ul>'+(cardLogs||'<li>没有效果卡日志</li>')+'</ul><strong>最近觉醒日志</strong><ul>'+(awakeningLogs||'<li>没有觉醒日志</li>')+'</ul></details>';
 }
 function renderArbitrations(items){
  const list=$('arbitrationList');if(!list)return;
