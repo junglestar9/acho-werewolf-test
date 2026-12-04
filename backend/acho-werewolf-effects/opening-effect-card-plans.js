@@ -1,4 +1,23 @@
-import { syncFragranceBranch, permanentlyDisableAwakening } from "../acho-werewolf-awakening/runtime.js";
+const clone = (value) => structuredClone(value);
+function syncFragranceBranch(runtime, playerId, role) {
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(playerId)];
+  if (!entry || entry.awakeningId !== "awakening_01" || entry.disabled) return next;
+  const branch = ({ seer: "言灵师", witch: "掌药者", hunter: "游侠" })[String(role)] || null;
+  entry.branch = branch;
+  entry.status = branch ? "active" : "dormant";
+  return next;
+}
+function permanentlyDisableAwakening(runtime, playerId, reason = "point_stone") {
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(playerId)];
+  if (!entry) return next;
+  entry.disabled = true;
+  entry.disabledReason = reason;
+  entry.status = "disabled";
+  entry.branch = null;
+  return next;
+}
 
 /**
  * Build pure, reviewable state plans for v102 opening identity cards.
@@ -71,12 +90,12 @@ export function planPointStoneToVillager({ engineState, targetPlayerId }) {
     );
   }
 
-  // The live host runtime does not yet expose a canonical, separate profession
-  // skill registry. Do not silently erase a copied skill or guess its storage.
-  if (next.copiedProfessionSkills || next.professionSkills || next.professionSkillState) {
+  // A mirrored profession skill is a separate source. Its interaction with
+  // Point Stone is not defined in this handler yet, so pause for host arbitration.
+  if (next.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(target.id)]) {
     return {
       status: "awaiting_host_arbitration",
-      reason: "profession_skill_storage_requires_atomic_mapping",
+      reason: "target_has_separately_copied_profession_skill",
       consumesCard: false,
     };
   }
