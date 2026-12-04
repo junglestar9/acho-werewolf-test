@@ -10,11 +10,11 @@ function victory(players:any[],rules:any){
  const live=players.filter(alive),wolves=live.filter(p=>p.role==="wolf").length,good=live.length-wolves;
  const villagers=live.filter(p=>p.role==="villager").length,gods=live.filter(p=>["seer","witch","hunter"].includes(p.role)).length;
  const mode=rules?.victoryMode||"parity";
- if(!wolves)return {winner:"好人阵营",reason:"所有狼人已出局，好人阵营获胜！"};
- if(mode==="parity"&&wolves>=good)return {winner:"狼人阵营",reason:"狼人数量达到或超过好人，狼人阵营获胜！"};
- if(mode==="city"&&good===0)return {winner:"狼人阵营",reason:"所有好人均已出局，狼人阵营获胜！"};
- if(mode==="edge"&&villagers===0)return {winner:"狼人阵营",reason:"所有平民均已出局，狼人屠边获胜！"};
- if(mode==="edge"&&gods===0)return {winner:"狼人阵营",reason:"所有神职均已出局，狼人屠边获胜！"};
+ if(!wolves)return {winner:"好人阵营",reason:"所有夜枭已出局，好人阵营获胜！"};
+ if(mode==="parity"&&wolves>=good)return {winner:"狼人阵营",reason:"夜枭数量达到或超过好人，夜枭阵营获胜！"};
+ if(mode==="city"&&good===0)return {winner:"狼人阵营",reason:"所有好人均已出局，夜枭阵营获胜！"};
+ if(mode==="edge"&&villagers===0)return {winner:"狼人阵营",reason:"所有平民均已出局，夜枭屠边获胜！"};
+ if(mode==="edge"&&gods===0)return {winner:"狼人阵营",reason:"所有神职均已出局，夜枭屠边获胜！"};
  return null;
 }
 function die(e:any,p:any,reason:string){
@@ -200,7 +200,7 @@ Deno.serve(async req=>{
    if(action==="hunter_shot"){
     const seat=Number(b.targetSeat);target=players.find((p:any)=>alive(p)&&p.seat===seat);
     if(!target||target.id===actor.id)return out({error:"invalid_hunter_target"},400);
-    if(die(e,target,"被猎人开枪带走"))updates.push({id:target.id,is_alive:false});
+    if(die(e,target,"被游侠开枪带走"))updates.push({id:target.id,is_alive:false});
     e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:target.seat,action:"shot"});
     events.push({audience:"host",event_type:"hunter_shot",payload:{hunterSeat:actor.seat,targetSeat:target.seat}});
    }else{
