@@ -128,6 +128,16 @@ export function confirmEffectCard(ledger, submissionId) {
   assert(item.status === "awaiting_confirmation", "submission_not_confirmable");
   const card = next.cards.find((entry) => entry.cardId === item.cardId);
   assert(card?.status === "available", "card_not_available");
+  if (item.countsTowardRoundQuota) {
+    const usedInRound = next.submissions.filter((entry) =>
+      entry.submissionId !== item.submissionId &&
+      entry.playerId === item.playerId &&
+      Number(entry.round) === Number(item.round) &&
+      entry.countsTowardRoundQuota &&
+      ["processing", "executed"].includes(entry.status)
+    ).length;
+    assert(usedInRound < 2, "round_card_quota_reached");
+  }
   item.status = "processing";
   item.confirmedAt = new Date().toISOString();
   return { ledger: next, submission: { ...item } };
