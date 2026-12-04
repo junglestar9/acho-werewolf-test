@@ -216,7 +216,7 @@ Deno.serve(async (req: Request) => {
           const nextNumber = Number(latest?.match_number || 0) + 1;
           const { data: created, error: createError } = await db.from("ww_awakening_matches").insert({
             room_id: roomId, room_code_snapshot: roomCode, match_number: nextNumber, status: "active",
-            special_cards_in_match: room.special_cards_enabled===true && room.host_state?.specialCardsForMatch===true,
+            special_cards_in_match: room.special_cards_enabled===true,
           }).select("*").single();
           if (createError) {
             // Concurrent refreshes may race to create the same active match.
