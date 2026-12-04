@@ -48,11 +48,13 @@ Deno.serve(async req=>{
 
   if(action==="get_opening_operations"){
    const opening=e.openingOperations;
-   if(r.status!=="waiting"||!opening||!["collecting","awaiting_host_decision"].includes(opening.status))return out({ok:true,active:false,tasks:[]});
-   const tasks=(opening.tasks||[]).filter((task:any)=>String(task.playerId)===String(actor.id)).map((task:any)=>publicOpeningOperation(task,players));
    const draw=e.randomCardDraw||null;
-   const randomCardReveal=draw&&String(draw.playerId)===String(actor.id)&&draw.granted===true&&Date.now()<Number(draw.revealUntil||0)?{cardName:draw.cardName,revealUntil:draw.revealUntil,serverNow:Date.now()}:null;
-   return out({ok:true,active:true,status:opening.status,startedAt:opening.startedAt,deadline:opening.deadline,serverNow:Date.now(),role:actor.role,roleName:NAMES[actor.role]||actor.role,tasks,randomCardReveal});
+   const now=Date.now();
+   const randomCardReveal=draw&&String(draw.playerId)===String(actor.id)&&draw.granted===true&&now<Number(draw.revealUntil||0)?{cardName:draw.cardName,revealUntil:draw.revealUntil,serverNow:now}:null;
+   const canShowReveal=r.status==="waiting"&&opening?.status==="resolved"&&!!randomCardReveal;
+   if(r.status!=="waiting"||!opening||(!["collecting","awaiting_host_decision"].includes(opening.status)&&!canShowReveal))return out({ok:true,active:false,tasks:[]});
+   const tasks=canShowReveal?[]:(opening.tasks||[]).filter((task:any)=>String(task.playerId)===String(actor.id)).map((task:any)=>publicOpeningOperation(task,players));
+   return out({ok:true,active:true,status:opening.status,startedAt:opening.startedAt,deadline:opening.deadline,serverNow:now,role:actor.role,roleName:NAMES[actor.role]||actor.role,tasks,randomCardReveal});
   }
 
   if(action==="submit_opening_operation"||action==="skip_opening_operation"){
