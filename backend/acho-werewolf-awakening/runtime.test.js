@@ -17,7 +17,7 @@ import {
   triggerFlameRebirth,
   checkFlameRebirthElimination,
   completeFlameRebirthRound,
-  confirmSlashCard,
+  confirmSlashCard,\n  resolveFragranceSeerCheck,\n  submitFragranceSnipe,\n  createGuardianRelation,\n  resolveGuardianRelation,\n  invalidateGuardianRelation,\n  resolveFlameRebirthElimination,\n  expireFlameRebirthAtGameEnd,
 } from "./runtime.js";
 
 const players = [
@@ -97,4 +97,60 @@ test("slash records only a host-confirmed grant and consumes once", () => {
   assert.equal(result.runtime.byPlayer.p4.used, true);
   assert.deepEqual(result.result, {granted:"rebounce"});
   assert.throws(() => confirmSlashCard(result.runtime, "p4", "mirror", () => ({})), /slash_already_used_or_disabled/);
+});
+
+
+test("fragrance seer branch resolves good, single night owl, and double night owl cases", () => {
+  let state = createAwakeningRuntime([{playerId:"p1",awakeningId:AWAKENING_IDS.fragrance}], players, 1);
+  let result = resolveFragranceSeerCheck(state, "p1", [
+    {id:"p2",alignment:"good",alive:true},
+    {id:"p4",alignment:"good",alive:true},
+  ]);
+  assert.equal(result.result, "好人");
+  state = createAwakeningRuntime([{playerId:"p1",awakeningId:AWAKENING_IDS.fragrance}], players, 1);
+  result = resolveFragranceSeerCheck(state, "p1", [
+    {id:"p2",alignment:"wolf",alive:true},
+    {id:"p4",alignment:"good",alive:true},
+  ]);
+  assert.equal(result.result, "单爪狼");
+  state = createAwakeningRuntime([{playerId:"p1",awakeningId:AWAKENING_IDS.fragrance}], players, 1);
+  result = resolveFragranceSeerCheck(state, "p1", [
+    {id:"p2",alignment:"wolf",alive:true},
+    {id:"p4",alignment:"wolf",alive:true},
+  ], "p4");
+  assert.deepEqual(result.eliminatedPlayerIds, ["p1","p4"]);
+  assert.equal(result.cannotSpeak, true);
+  assert.equal(result.settleAtNight, true);
+});
+
+test("fragrance ranger snipe consumes its once-per-game chance on submission", () => {
+  let state = createAwakeningRuntime([{playerId:"p4",awakeningId:AWAKENING_IDS.fragrance}], players, 1);
+  state = syncFragranceBranch(state, "p4", "hunter");
+  state = submitFragranceSnipe(state, "p4", players[0]);
+  assert.equal(state.byPlayer.p4.used, true);
+  assert.equal(state.byPlayer.p4.state.snipeTargetPlayerId, "p1");
+  assert.equal(canUseAwakening(state, "p4"), false);
+});
+
+test("guardian relation is single-use and never transfers", () => {
+  let relation = createGuardianRelation("p1","p2");
+  const outcome = resolveGuardianRelation(relation, 2, 4);
+  assert.equal(outcome.guardianSacrifices, true);
+  assert.equal(outcome.protectedPlayerSurvives, true);
+  assert.equal(outcome.relation.status, "consumed");
+  assert.equal(outcome.relation.canReassign, false);
+  assert.throws(() => resolveGuardianRelation(outcome.relation, 6, 1), /guardian_relation_unavailable/);
+  relation = invalidateGuardianRelation(createGuardianRelation("p1","p2"), "guardian_left");
+  assert.equal(relation.status, "invalidated");
+  assert.equal(relation.canReassign, false);
+});
+
+test("flame rebirth triggers once, then an extra-round hit eliminates immediately", () => {
+  let state = createAwakeningRuntime([{playerId:"p1",awakeningId:AWAKENING_IDS.flameRebirth}], players, 1);
+  const first = resolveFlameRebirthElimination(state, "p1", 2);
+  assert.equal(first.outcome, "extra_round_granted");
+  const second = resolveFlameRebirthElimination(first.runtime, "p1", 3);
+  assert.equal(second.outcome, "eliminated_immediately");
+  const expired = expireFlameRebirthAtGameEnd(first.runtime, "p1");
+  assert.equal(expired.byPlayer.p1.state.extraRoundActive, false);
 });
