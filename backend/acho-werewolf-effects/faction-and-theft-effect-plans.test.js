@@ -73,6 +73,27 @@ test("rebellion with missing faction context goes to host arbitration", () => {
   assert.equal(result.status, "awaiting_host_arbitration");
 });
 
+
+test("rebellion rejects factions outside the canonical faction enum", () => {
+  const result = planRebellion({
+    engineState: base(), playerId: "a", newFaction: "admin", hostOpened: true,
+  });
+  assert.equal(result.status, "invalid");
+  assert.equal(result.reason, "unsupported_target_faction");
+  assert.equal(result.consumesCard, false);
+});
+
+test("rebellion does not overwrite an unrecognized current faction", () => {
+  const state = base();
+  state.players[0].faction = "unknown_team";
+  const result = planRebellion({
+    engineState: state, playerId: "a", newFaction: "wolf", hostOpened: true,
+  });
+  assert.equal(result.status, "awaiting_host_arbitration");
+  assert.equal(result.reason, "current_faction_unrecognized");
+  assert.equal(result.engineState.players[0].faction, "unknown_team");
+});
+
 test("cannot steal a disabled or already frozen native profession skill", () => {
   const disabled = base();
   disabled.effectCardRuntime.stolenProfessionSkills = {};
