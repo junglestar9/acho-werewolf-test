@@ -399,6 +399,8 @@ Deno.serve(async req=>{
    const bag:string[]=[];for(const role of ROLES)for(let i=0;i<Number(cfg[role]||0);i++)bag.push(role);
    for(let i=bag.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[bag[i],bag[j]]=[bag[j],bag[i]];}
    if(e.manualRoleMode&&players.some((p:any)=>!ROLES.includes(e.manualAssignments?.[String(p.seat)])))return out({error:"manual_role_missing"},409);
+   const currentPlayerIds=new Set(players.map((p:any)=>String(p.id)));
+   if((e.fixedAwakeningAssignments||[]).some((assignment:any)=>!currentPlayerIds.has(String(assignment.playerId))))return out({error:"awakening_assignment_stale",message:"觉醒分配中包含已离房玩家，请返回修改后再开局"},409);
    if(r.special_cards_enabled!==true&&(e.fixedAwakeningAssignments||[]).some((x:any)=>x.awakeningId==="awakening_03"))return out({error:"slash_requires_special_cards",message:"本房间未启用效果卡，无法完成斩击卡牌发放"},409);
    const ep=players.map((p:any,i:number)=>({id:p.id,seat:p.seat,name:p.display_name,role:e.manualRoleMode?e.manualAssignments[String(p.seat)]:bag[i],alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null}));
    e.nightMode=e.nightMode||"auto";e.dayMode=e.dayMode||"auto";
