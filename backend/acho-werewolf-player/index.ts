@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { submitOpeningChoice, skipOpeningChoice, publicOpeningOperation } from "./opening-operations-runtime.js";
+import { isSilencedForNight } from "../acho-werewolf-awakening/runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -141,6 +142,7 @@ Deno.serve(async req=>{
   const privateState=structuredClone(actorRow.private_state||{}),used={save:!!privateState.used?.save,poison:!!privateState.used?.poison};
   const events:any[]=[];
   const addPrivate=(type:string,payload:any)=>events.push({audience:"player_private",recipient_player_id:actor.id,event_type:type,payload});
+  if(["seer_check","witch_save","witch_poison"].includes(action)&&isSilencedForNight(e.fixedAwakeningRuntime||{},actor.id,Number(e.round||1)))return out({error:"profession_skill_silenced",message:"你本夜不能使用职业技能，但觉醒技能不受影响。"},403);
   if(actor.role!==actionRole(action))return out({error:"role_not_allowed"},403);
   if(e.activeRole!==actor.role)return out({error:"not_your_action_turn"},409);
   if(actor.role==="seer"||actor.role==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
