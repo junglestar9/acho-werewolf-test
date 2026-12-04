@@ -1,7 +1,7 @@
 import { createAwakeningRuntime, copyProfessionSkill, createGuardianRelation, chooseSilenceTarget } from "./runtime.js";
 import { createOpeningOperationState, resolveOpeningChoices, OPENING_EFFECT_CARDS } from "./opening-operations-runtime.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { evaluateFactionVictory, isWolfFactionMember } from "../acho-werewolf-effects/faction-runtime.js";
+import { evaluateFactionVictory, isWolfFactionMember } from "./acho-werewolf-effects/faction-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
