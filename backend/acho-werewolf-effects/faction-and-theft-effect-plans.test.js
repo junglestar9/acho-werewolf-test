@@ -1,0 +1,76 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { planRebellion, planStealProfessionSkill } from "./faction-and-theft-effect-plans.js";
+
+const base = () => ({
+  players: [
+    { id: "a", role: "seer", faction: "good", alive: true },
+    { id: "b", role: "witch", faction: "good", alive: true },
+    { id: "c", role: "wolf", faction: "wolf", alive: true },
+    { id: "d", role: "villager", faction: "good", alive: false },
+  ],
+  professionSkillState: {
+    a: { skillId: "seer_check", nativeSkillDisabled: false },
+    b: { skillId: "witch_potions", nativeSkillDisabled: false },
+  },
+  effectCardRuntime: {
+    stolenProfessionSkills: {
+      a: { skill: { skillId: "witch_potions" }, status: "active", used: false },
+    },
+  },
+});
+
+test("rebellion requires host opening", () => {
+  const result = planRebellion({ engineState: base(), playerId: "a", newFaction: "wolf" });
+  assert.equal(result.status, "invalid");
+  assert.equal(result.consumesCard, false);
+});
+
+test("rebellion changes faction, disables native skill and preserves stolen skill", () => {
+  const result = planRebellion({
+    engineState: base(), playerId: "a", newFaction: "wolf", hostOpened: true,
+  });
+  assert.equal(result.status, "planned");
+  assert.equal(result.engineState.players[0].faction, "wolf");
+  assert.equal(result.engineState.professionSkillState.a.nativeSkillDisabled, true);
+  assert.equal(result.engineState.effectCardRuntime.stolenProfessionSkills.a.status, "active");
+  assert.equal(result.recheckVictory, true);
+});
+
+test("rebellion with missing faction context goes to host arbitration", () => {
+  const state = base();
+  delete state.players[0].faction;
+  const result = planRebellion({ engineState: state, playerId: "a", newFaction: "wolf", hostOpened: true });
+  assert.equal(result.status, "awaiting_host_arbitration");
+});
+
+test("stealing from villager or wolf consumes without taking skill", () => {
+  const result = planStealProfessionSkill({
+    engineState: base(), thiefPlayerId: "a", sourcePlayerId: "c",
+  });
+  assert.equal(result.status, "planned");
+  assert.equal(result.effect, "no_stealable_profession_skill");
+  assert.equal(result.consumesCard, true);
+});
+
+test("steal requires host whitelist for profession", () => {
+  const result = planStealProfessionSkill({
+    engineState: base(), thiefPlayerId: "a", sourcePlayerId: "b",
+    sourceProfessionSkill: { kind: "profession_skill", skillId: "witch_potions" },
+  });
+  assert.equal(result.status, "awaiting_host_arbitration");
+});
+
+test("steal creates separate one-use skill and freezes source to round end", () => {
+  const state = base();
+  state.effectCardRuntime.stolenProfessionSkills = {};
+  const result = planStealProfessionSkill({
+    engineState: state, thiefPlayerId: "a", sourcePlayerId: "b",
+    sourceProfessionSkill: { kind: "profession_skill", skillId: "witch_potions", initialResourceState: { antidote: 1 } },
+    hostSettings: { stealableProfessions: { witch: true } },
+  });
+  assert.equal(result.status, "planned");
+  assert.equal(result.engineState.effectCardRuntime.stolenProfessionSkills.a.usesPerMatch, 1);
+  assert.deepEqual(result.engineState.effectCardRuntime.stolenProfessionSkills.a.resourceState, { antidote: 1 });
+  assert.equal(result.engineState.professionSkillState.b.frozenUntilRoundEnd, true);
+});
