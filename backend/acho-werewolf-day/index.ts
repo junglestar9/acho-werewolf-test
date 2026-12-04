@@ -50,7 +50,9 @@ function finishAfterDeaths(e:any,players:any[],resume:string){
    const native=e.professionSkillState?.[String(p.id)]||{};
    const nativeAvailable=p.role===role&&native.nativeSkillDisabled!==true&&native.frozenUntilRoundEnd!==true;
    const copiedSkill=({seer:"seer_check",witch:"witch_potions"} as any)[role];
-   return nativeAvailable||copiedSkill===e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId;
+   const stolen=e.effectCardRuntime?.stolenProfessionSkills?.[String(p.id)];
+   const stolenAvailable=stolen?.status==="active"&&stolen?.used!==true&&copiedSkill===stolen?.skill?.skillId;
+   return nativeAvailable||copiedSkill===e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId||stolenAvailable;
   }));
  }
  return null;
