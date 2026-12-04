@@ -170,7 +170,7 @@ test("rebellion settlement refuses to infer faction or host authorization", () =
     engineState: {
       players: [{ id: "a", role: "seer", alive: true }],
     },
-    hostState: {},
+    hostState: { rebellionControl: { opened: true } },
     publicState,
   });
   assert.equal(result.status, "awaiting_host_arbitration");
