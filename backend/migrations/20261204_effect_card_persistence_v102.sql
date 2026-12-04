@@ -1,0 +1,5 @@
+-- 20261204_effect_card_persistence_v102
+-- Independent effect-card ledger, submission queue, audit log and service-role-only
+-- transactional RPCs. Rules follow v102 common card lifecycle; no card effects
+-- or unresolved cross-system priority are inferred here.
+-- SQL migration applied to Supabase test project qhvjirspzbuqwkeiijzg.
