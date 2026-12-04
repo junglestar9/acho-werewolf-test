@@ -12,6 +12,7 @@ export function buildArbitrationEventSnapshot({
   engineState,
   hostState,
   publicState,
+  specialSystems = {},
   event,
 }) {
   if (!room?.id || !event?.eventKey || !event?.issue) {
@@ -52,5 +53,6 @@ export function buildArbitrationEventSnapshot({
     engineState: engine,
     hostState: clone(hostState),
     publicState: clone(publicState),
+    specialSystems: clone(specialSystems),
   };
 }
