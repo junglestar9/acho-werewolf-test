@@ -91,7 +91,7 @@ test("rebellion does not overwrite an unrecognized current faction", () => {
   });
   assert.equal(result.status, "awaiting_host_arbitration");
   assert.equal(result.reason, "current_faction_unrecognized");
-  assert.equal(result.engineState.players[0].faction, "unknown_team");
+  assert.equal(state.players[0].faction, "unknown_team");
 });
 
 test("cannot steal a disabled or already frozen native profession skill", () => {
