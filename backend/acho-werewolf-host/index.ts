@@ -121,11 +121,31 @@ Deno.serve(async req=>{
    if(!scopes.length)return out({error:"affected_scope_required"},400);
    const candidates=Array.isArray(b.candidates)?b.candidates.slice(0,8):[];
    if(candidates.some((x:any)=>!x||typeof x.id!=="string"||typeof x.label!=="string"||!x.id.trim()||!x.label.trim()||x.id.length>40||x.label.length>500))return out({error:"invalid_arbitration_candidates"},400);
-   const playerIds=Array.isArray(b.involvedPlayerIds)?b.involvedPlayerIds.filter((x:any)=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x)):[];
+   const playerIds=Array.isArray(b.involvedPlayerIds)?[...new Set(b.involvedPlayerIds.filter((x:any)=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{12}$/i.test(x)))]:[];
+   const knownPlayerIds=new Set(players.map((p:any)=>String(p.id)));
+   if(playerIds.some((id:string)=>!knownPlayerIds.has(id)))return out({error:"arbitration_player_not_in_room"},400);
+   // Capture the authoritative server snapshot. Never trust a browser-supplied
+   // snapshot for identity, faction, skill, card, or action state.
+   const eventSnapshot={
+    schemaVersion:1,
+    capturedAt:new Date().toISOString(),
+    source:"server",
+    room:{id:r.id,status,phase,version:Number(r.version||0),round:Number(e.round||1)},
+    event:{eventKey,phase:phaseName,triggerReason:reason,issue,affectedScopes:scopes,involvedPlayerIds:playerIds},
+    players:e.players.map((p:any)=>({
+     id:String(p.id),seat:Number(p.seat),name:String(p.name||""),role:p.role||null,
+     faction:p.faction||null,alive:p.alive!==false,online:p.online!==false,
+     privateState:structuredClone(p.privateState||{}),
+     used:structuredClone(p.used||{}),
+    })),
+    engineState:structuredClone(e),
+    hostState:structuredClone(hs),
+    publicState:structuredClone(r.public_state||{}),
+   };
    const {data:created,error}=await db.rpc("ww_open_host_arbitration",{
     p_room_id:r.id,p_event_key:eventKey,p_phase:phaseName,p_trigger_reason:reason,p_issue:issue,
     p_affected_scopes:scopes,p_involved_player_ids:playerIds,
-    p_event_snapshot:b.eventSnapshot&&typeof b.eventSnapshot==="object"?b.eventSnapshot:{},
+    p_event_snapshot:eventSnapshot,
     p_candidate_results:candidates
    });
    if(error)throw error;
