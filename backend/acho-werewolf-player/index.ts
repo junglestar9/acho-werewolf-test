@@ -84,6 +84,9 @@ Deno.serve(async req=>{
   if(!alive(actor))return out({error:"player_eliminated"},403);
   if(e.paused)return out({error:"game_paused"},409);
   if(action==="role_intro_timeout"){
+   const introCopiedId=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]?.skill?.skillId;
+   const introCopiedRole=introCopiedId==="seer_check"?"seer":introCopiedId==="witch_potions"?"witch":null;
+   if(actor.role!==e.pendingRole&&introCopiedRole!==e.pendingRole)return out({error:"role_intro_not_for_player"},403);
    if(r.status!=="in_game"||r.phase!=="night"||!e.pendingRole||!e.roleIntroDeadline)return out({error:"role_intro_not_active"},409);
    if(Date.now()<Number(e.roleIntroDeadline))return out({error:"role_intro_not_expired"},409);
    const role=e.pendingRole;e.activeRole=role;e.pendingRole=null;e.roleIntroDeadline=null;
@@ -96,9 +99,11 @@ Deno.serve(async req=>{
    return out({ok:true,activated:true,activeRole:role,version:v});
   }
   if(action==="wolf_turn_timeout"||action==="role_turn_timeout"){
-   const expectedRole=action==="wolf_turn_timeout"?"wolf":actor.role;
+   const timeoutCopiedId=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]?.skill?.skillId;
+   const timeoutCopiedRole=timeoutCopiedId==="seer_check"?"seer":timeoutCopiedId==="witch_potions"?"witch":null;
+   const expectedRole=action==="wolf_turn_timeout"?"wolf":(actor.role==="seer"||actor.role==="witch"?actor.role:timeoutCopiedRole);
    const deadline=action==="wolf_turn_timeout"?e.wolfTurnDeadline:e.roleTurnDeadline;
-   if(r.status!=="in_game"||r.phase!=="night"||!["wolf","seer","witch"].includes(actor.role)||actor.role!==actorRow.role)return out({error:"not_allowed"},403);
+   if(r.status!=="in_game"||r.phase!=="night"||!["wolf","seer","witch"].includes(expectedRole)||actor.role!==actorRow.role)return out({error:"not_allowed"},403);
    if(e.activeRole!==expectedRole||!deadline)return out({error:"role_turn_not_active"},409);
    if(e.nightMode==="manual")return out({error:"manual_night_mode"},409);
    if(Date.now()<Number(deadline))return out({error:"role_turn_not_expired"},409);
