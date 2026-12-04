@@ -95,7 +95,7 @@ export function planStealProfessionSkill({
     return { status: "invalid", reason: "cannot_steal_from_self", consumesCard: false };
   }
   if (["villager", "wolf"].includes(String(source.role))) {
-    return { status: "planned", cardName: "移花接木", effect: "no_stealable_profession_skill", consumesCard: true };
+    return { status: "planned", cardName: "移花接木", effect: "no_stealable_profession_skill", engineState: next, consumesCard: true };
   }
 
   const whitelist = hostSettings.stealableProfessions;
