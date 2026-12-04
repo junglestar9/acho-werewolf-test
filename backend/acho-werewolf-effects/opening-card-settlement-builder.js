@@ -133,7 +133,7 @@ export function buildRebellionSettlement({
   const plan = planRebellion({
     engineState,
     playerId: submission.player_id,
-    newFaction: payload.newFaction,
+    newFaction: hostState?.rebellionControl?.targetFaction,
     hostOpened: hostState?.rebellionControl?.opened === true,
     professionSkillSnapshot: engineState?.professionSkillState?.[String(submission.player_id)],
   });
@@ -149,7 +149,7 @@ export function buildRebellionSettlement({
     engineState: plan.engineState,
     hostState: victory.hostState,
     publicState: clone(publicState || {}),
-    playerUpdates: [],
+    playerUpdates: plan.playerRoleUpdates || [],
     events: [plan.event],
     resultPayload: {
       effect: "change_faction_only",
