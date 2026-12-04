@@ -56,17 +56,23 @@ Deno.serve(async req=>{
   if(action==="open_arbitration"){
    const eventKey=String(b.eventKey||"").trim(),issue=String(b.issue||"").trim(),phaseName=String(b.phase||phase||"").trim(),reason=String(b.triggerReason||"undefined_rule");
    const allowedReasons=["undefined_rule","rule_conflict","non_unique_result","uncovered_combination","missing_rule_data"];
+   const allowedScopes=["night_actions","night_resolution","day_speech","voting","hunter_actions","awakening","identity_changes","victory_checks"];
    if(!eventKey||eventKey.length>180||!issue||issue.length>3000||!allowedReasons.includes(reason))return out({error:"invalid_arbitration_input"},400);
-   const {data:existing,error:existingError}=await db.from("ww_host_arbitrations").select("id,event_number,status").eq("room_id",r.id).eq("event_key",eventKey).eq("status","pending").maybeSingle();
-   if(existingError)throw existingError;
-   if(existing)return out({ok:true,existing:true,arbitration:existing});
+   const scopes=Array.isArray(b.affectedScopes)?[...new Set(b.affectedScopes.filter((x:any)=>typeof x==="string"&&allowedScopes.includes(x)))]:[];
+   if(!scopes.length)return out({error:"affected_scope_required"},400);
    const candidates=Array.isArray(b.candidates)?b.candidates.slice(0,8):[];
-   if(candidates.some((x:any)=>!x||typeof x.id!=="string"||typeof x.label!=="string"||!x.id.trim()||!x.label.trim()))return out({error:"invalid_arbitration_candidates"},400);
-   const {data:item,error}=await db.from("ww_host_arbitrations").insert({room_id:r.id,event_key:eventKey,phase:phaseName,trigger_reason:reason,issue,affected_scopes:Array.isArray(b.affectedScopes)?b.affectedScopes.filter((x:any)=>typeof x==="string").slice(0,30):[],involved_player_ids:Array.isArray(b.involvedPlayerIds)?b.involvedPlayerIds:[],event_snapshot:b.eventSnapshot&&typeof b.eventSnapshot==="object"?b.eventSnapshot:{},candidate_results:candidates}).select("id,event_number,event_key,phase,trigger_reason,issue,affected_scopes,involved_player_ids,event_snapshot,candidate_results,status,created_at").single();
-   if(error){if(error.code==="23505")return out({error:"arbitration_already_pending"},409);throw error;}
-   const {error:logError}=await db.from("ww_host_arbitration_logs").insert({arbitration_id:item.id,room_id:r.id,action:"opened",details:{eventKey,triggerReason:reason}});
-   if(logError)throw logError;
-   return out({ok:true,arbitration:item});
+   if(candidates.some((x:any)=>!x||typeof x.id!=="string"||typeof x.label!=="string"||!x.id.trim()||!x.label.trim()||x.id.length>40||x.label.length>500))return out({error:"invalid_arbitration_candidates"},400);
+   const playerIds=Array.isArray(b.involvedPlayerIds)?b.involvedPlayerIds.filter((x:any)=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x)):[];
+   const {data:created,error}=await db.rpc("ww_open_host_arbitration",{
+    p_room_id:r.id,p_event_key:eventKey,p_phase:phaseName,p_trigger_reason:reason,p_issue:issue,
+    p_affected_scopes:scopes,p_involved_player_ids:playerIds,
+    p_event_snapshot:b.eventSnapshot&&typeof b.eventSnapshot==="object"?b.eventSnapshot:{},
+    p_candidate_results:candidates
+   });
+   if(error)throw error;
+   const row=Array.isArray(created)?created[0]:created;
+   if(!row?.arbitration_id)return out({error:"arbitration_create_failed"},500);
+   return out({ok:true,existing:!!row.existing,arbitration:{id:row.arbitration_id,event_number:row.event_number,status:"pending"}});
   }
   if(action==="cancel_arbitration"){
    const id=String(b.arbitrationId||"");
