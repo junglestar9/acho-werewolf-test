@@ -63,7 +63,7 @@ Deno.serve(async req=>{
   const dayActionScope:Record<string,string>={speech_timeout:"day_speech",submit_vote:"voting",start_voting:"voting",resolve_vote:"voting",start_next_night:"night_actions",force_skip_hunters:"hunter_actions",hunter_shot:"hunter_actions",hunter_pass:"hunter_actions",submit_last_words:"day_speech"};
   const arbitrationScope=dayActionScope[action];
   if(arbitrationScope){
-   const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations").select("event_number,issue").eq("room_id",r.id).eq("status","pending").contains("affected_scopes",[arbitrationScope]).order("created_at",{ascending:true}).limit(1).maybeSingle();
+   const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations").select("event_number").eq("room_id",r.id).eq("status","pending").contains("affected_scopes",[arbitrationScope]).order("created_at",{ascending:true}).limit(1).maybeSingle();
    if(arbitrationReadError)throw arbitrationReadError;
    if(pendingArbitration)return out({error:"arbitration_pending",message:"当前事件等待主持人裁定",eventNumber:pendingArbitration.event_number},409);
   }
