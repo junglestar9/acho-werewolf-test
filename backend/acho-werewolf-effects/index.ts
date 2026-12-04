@@ -29,7 +29,7 @@ const sortCards = (cards: any[]) => cards.sort((a,b) => (sourceRank[a.source] ??
 
 async function getActiveMatch(roomId: string) {
   const { data, error } = await db.from("ww_awakening_matches")
-    .select("id,room_id,status,match_number,special_cards_in_match")
+    .select("id,room_id,status,match_number,special_cards_in_match,game_started")
     .eq("room_id", roomId).eq("status", "active")
     .order("started_at", { ascending: false }).limit(1).maybeSingle();
   if (error) throw error;
@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
         payload: submission.request_payload || {},
         room: {
           status: room.status,
-          gameStarted: room.status !== "waiting",
+          gameStarted: room.status !== "waiting" || match.game_started === true,
         },
         players: (players || []).map((p: any) => ({
           id: p.id, role: p.role, is_alive: p.is_alive,
