@@ -3262,6 +3262,19 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
  },true);
 })();
 
+const EFFECT_CARD_SOURCE_LABEL={awakening_designated:"觉醒指定卡",match_random:"本局随机卡",slash:"斩击获得卡"};
+const EFFECT_CARD_DESCRIPTION={
+"换帅":"身份分配后、身份公布后、正式开始前使用。只交换职业身份牌，阵营随身份牌交换；觉醒技能、效果卡及个人数据不交换。",
+"不信":"每局一次，可抵挡夜枭袭击、掌药者毒药、游侠狙击及神罚。成功抵挡后本局机会用完；神罚被抵挡时神罚卡也消耗。",
+"复活":"只能复活其他玩家，第一轮或第二轮可用，第三轮起不可用。一般复活恢复原职业身份、职业技能及原觉醒技能，但不重置已用次数与卡牌额度。",
+"遗志":"接收者原职业身份被替换，保留原觉醒技能；阵营在确认接受时立即改变，新职业身份下一轮生效。使用者牺牲。",
+"反水":"游戏开始前使用。改变当前阵营并立即检查胜负；原职业技能失效，觉醒技能与效果卡保留。移花接木偷来的技能不因反水失效。",
+"视奸":"每局一次。可指定任何已出局玩家，不限出局轮次，不能指定存活玩家。真实身份仅使用者与主持人可见。",
+"点石成渣":"目标必须存活。神职目标永久变为平民、好人阵营，原职业技能与觉醒技能失效；目标原本为平民时效果失效，但卡牌仍消耗。",
+"移花接木":"身份分配后、游戏开始前使用。可偷取符合设置的职业技能；夜枭或平民没有可偷取职业能力。偷来的技能每局一次，独立记录。",
+"神罚":"目标不限职业，可被不信抵挡或反弹。可连续反弹，每次转移后重新检查目标；已出局目标会终止攻击。另有守护及烈焰重生专项规则。",
+"反弹":"使攻击者承受原本施加的攻击效果。已明确包括刀、毒、狙击及神罚；原攻击卡不退还，反弹者消耗反弹卡。"
+};
 async function refreshEffectCardsHost(force=false){
  if(s.mode!=="host")return;
  const now=Date.now();if(!force&&now-(window.__effectCardsHostLast||0)<2500)return;
@@ -3282,7 +3295,7 @@ async function refreshEffectCardsHost(force=false){
   $("effectHostCards").innerHTML=names.length?names.map(c=>{
    const owner=players.find(p=>p.id===c.player_id);
    const stateText={available:"可使用",processing:"处理中",used:"已使用",frozen:"冻结",invalid:"失效",reclaimed:"已收回"}[c.status]||c.status;
-   return '<div class="summary-line" style="margin:6px 0;padding:9px"><strong>'+esc(c.card_name)+'</strong> · '+esc(owner?(owner.seat+"号 "+owner.name):"玩家")+'<br><span class="muted">来源：'+esc(c.source)+' · 状态：'+stateText+(c.counts_toward_round_quota?' · 计入每轮额度':' · 不计普通卡额度')+'</span></div>';
+   return '<div class="summary-line" style="margin:6px 0;padding:9px"><strong>'+esc(c.card_name)+'</strong> · '+esc(owner?(owner.seat+"号 "+owner.name):"玩家")+'<br><span class="muted">来源：'+esc(EFFECT_CARD_SOURCE_LABEL[c.source]||c.source)+' · 状态：'+stateText+(c.counts_toward_round_quota?' · 计入每轮额度':' · 不计普通卡额度')+'</span></div>';
   }).join(""):'<p class="muted">本局尚未发放效果卡</p>';
   const pending=submissions.filter(x=>["awaiting_confirmation","processing"].includes(x.status));
   $("effectHostSubmissions").innerHTML=pending.length?pending.map(x=>{
@@ -3304,7 +3317,7 @@ async function refreshMyEffectCards(force=false){
   const cards=d.cards||[];box.classList.toggle("hidden",!cards.length);
   $("playerEffectCardList").innerHTML=cards.length?cards.map(c=>{
    const state={available:"可使用",processing:"处理中",used:"已使用",frozen:"冻结中",invalid:"已失效",reclaimed:"已收回"}[c.status]||c.status;
-   return '<div style="padding:9px;margin:6px 0;border:1px solid #806b45;border-radius:9px;background:rgba(10,12,20,.35)"><strong>'+esc(c.card_name)+'</strong><br><span class="muted">来源：'+esc(c.source)+' · '+state+'</span></div>';
+   return '<div style="padding:9px;margin:6px 0;border:1px solid #806b45;border-radius:9px;background:rgba(10,12,20,.35)"><strong>'+esc(c.card_name)+'</strong><br><span class="muted">来源：'+esc(EFFECT_CARD_SOURCE_LABEL[c.source]||c.source)+' · '+state+'</span><p style="margin:6px 0 0">'+esc(EFFECT_CARD_DESCRIPTION[c.card_name]||'按本卡专属规则执行')+'</p></div>';
   }).join(""):'';
  }catch(e){
   if(e.message==="effect_cards_not_enabled_for_active_match"){box.classList.add("hidden");return;}
