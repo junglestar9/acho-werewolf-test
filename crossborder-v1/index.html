@@ -3415,7 +3415,7 @@ async function showOpeningConfirmation(){
   await refreshOpeningConfirmationData();
   const serverSnapshot=lock.openingConfirmation?.rosterSnapshot;
   const stale=!!serverSnapshot&&serverSnapshot!==openingRosterFingerprint;
-  setOpeningRosterChanged(stale);
+  setOpeningRosterChanged(stale||lock.openingConfirmation?.requiresAcknowledgement===true);
   $("startConfirmationFeedback").textContent="";
   if(openingRosterPoll)clearInterval(openingRosterPoll);
   openingRosterPoll=setInterval(pollOpeningRoster,1800);
