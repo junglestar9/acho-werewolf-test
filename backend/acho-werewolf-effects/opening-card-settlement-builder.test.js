@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildSwapSettlement, buildPointStoneSettlement } from "./opening-card-settlement-builder.js";
+import { buildSwapSettlement, buildPointStoneSettlement, evaluateOpeningVictory } from "./opening-card-settlement-builder.js";
 
 const room = { id: "room-1", version: 8, status: "waiting" };
 const engineState = {
@@ -126,4 +126,37 @@ test("opening settlement records a victory candidate but never ends room before 
   assert.equal(result.hostState.room.status, "waiting");
   assert.equal(result.publicState.status, undefined);
   assert.equal(result.recheckVictory, true);
+});
+
+
+test("opening victory evaluator follows all three configured victory modes", () => {
+  const parity = [
+    { id: "w", role: "wolf", alive: true },
+    { id: "v", role: "villager", alive: true },
+  ];
+  assert.equal(evaluateOpeningVictory(parity, { victoryMode: "parity" }).winner, "狼人阵营");
+  assert.equal(evaluateOpeningVictory(parity, { victoryMode: "city" }), null);
+  assert.equal(evaluateOpeningVictory(parity, { victoryMode: "edge" }), null);
+
+  const noVillagers = [
+    { id: "w", role: "wolf", alive: true },
+    { id: "s", role: "seer", alive: true },
+  ];
+  assert.equal(evaluateOpeningVictory(noVillagers, { victoryMode: "edge" }).winner, "狼人阵营");
+
+  const noGods = [
+    { id: "w", role: "wolf", alive: true },
+    { id: "v", role: "villager", alive: true },
+  ];
+  assert.equal(evaluateOpeningVictory(noGods, { victoryMode: "edge" }).winner, "狼人阵营");
+});
+
+test("opening victory evaluator does not end a game while both factions remain below threshold", () => {
+  const players = [
+    { id: "w", role: "wolf", alive: true },
+    { id: "v1", role: "villager", alive: true },
+    { id: "v2", role: "villager", alive: true },
+    { id: "s", role: "seer", alive: true },
+  ];
+  assert.equal(evaluateOpeningVictory(players, { victoryMode: "parity" }), null);
 });
