@@ -1,7 +1,9 @@
+-- Opening-card settlement v102.
+-- Staged on feature/awakening-v1. Do not apply until the Edge Function and
+-- host UI call this RPC with a server-derived, validated state plan.
 
--- Align confirmation lock order with atomic settlement:
+-- Keep confirmation lock order aligned with settlement:
 -- room -> match -> submission -> player -> physical card.
--- The submission is first read without a lock only to discover room/match IDs.
 create or replace function public.ww_confirm_effect_card(p_submission_id uuid)
 returns jsonb
 language plpgsql
@@ -60,10 +62,7 @@ begin
 end
 $function$;
 
--- Atomic state + effect-card settlement for the four pre-game identity/faction cards.
--- This migration is intentionally staged on feature/awakening-v1 first.
--- Do not apply until the Edge Function and host UI call this RPC after validation.
-
+-- Settle the four pre-game identity/faction cards atomically with room state.
 create or replace function public.ww_settle_opening_effect_card(
   p_submission_id uuid,
   p_expected_room_version bigint,
@@ -80,7 +79,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path=public
-as $$
+as $function$
 declare
   s public.ww_effect_card_submissions%rowtype;
   c public.ww_effect_cards%rowtype;
@@ -88,12 +87,10 @@ declare
   r public.ww_rooms%rowtype;
   v bigint;
 begin
-  -- Read only to locate the room. The authoritative rows are re-read under locks.
+  -- Initial unlocked read only discovers the parent room and match IDs.
   select * into s from public.ww_effect_card_submissions where id=p_submission_id;
   if not found then raise exception 'submission_not_found'; end if;
 
-  -- Per-room serialization ensures two submissions cannot both commit from
-  -- the same room version and prevents replay from applying state twice.
   select * into r from public.ww_rooms where id=s.room_id for update;
   if not found then raise exception 'room_not_found'; end if;
 
@@ -107,8 +104,7 @@ begin
    where id=p_submission_id and room_id=r.id and match_id=m.id for update;
   if not found then raise exception 'submission_not_found'; end if;
 
-  -- A retry after a successful commit is acknowledged without reapplying
-  -- engine state, player changes, events, or card consumption.
+  -- Idempotent acknowledgement: never reapply an already executed submission.
   if s.status='executed' then
     return jsonb_build_object('ok',true,'status','executed','existing',true);
   end if;
@@ -135,73 +131,35 @@ begin
       raise exception 'invalid_settlement_payload';
     end if;
 
-    -- Every player update must be a unique, well-formed player belonging to
-    -- this room. ww_commit_game_state filters by room_id, so validate here
-    -- rather than silently accepting an update that matches no player.
+    -- Validate player update shape, uniqueness and room ownership before the
+    -- shared room-state commit. This avoids silently ignoring foreign players.
     if exists (
-      select 1 from jsonb_array_elements(coalesce(p_player_updates,'[]'::jsonb)) x
-      where jsonb_typeof(x)<>'object'
-         or coalesce(x->>'player_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}
-      r.id,
-      p_expected_room_version,
-      p_engine_state,
-      p_public_state,
-      p_host_state,
-      r.status,
-      r.phase,
-      coalesce(p_player_updates,'[]'::jsonb),
-      coalesce(p_events,'[]'::jsonb)
-    );
-
-    update public.ww_effect_card_submissions
-       set status='executed',
-           completed_at=now(),
-           result_payload=coalesce(p_result_payload,'{}'::jsonb),
-           error_code=null
-     where id=s.id;
-    update public.ww_effect_cards
-       set status='used',used_at=now(),used_round=s.round_number
-     where id=c.id;
-    insert into public.ww_effect_card_logs(match_id,room_id,card_id,submission_id,actor_type,actor_player_id,action,details)
-    values(m.id,r.id,c.id,s.id,'system',s.player_id,'executed',
-      jsonb_build_object('result',coalesce(p_result_payload,'{}'::jsonb),'room_version',v));
-    return jsonb_build_object('ok',true,'status','executed','existing',false,'room_version',v);
-  else
-    update public.ww_effect_card_submissions
-       set status='failed',
-           completed_at=now(),
-           result_payload=coalesce(p_result_payload,'{}'::jsonb),
-           error_code=coalesce(p_error_code,'opening_effect_failed')
-     where id=s.id;
-    update public.ww_effect_cards set status='available' where id=c.id;
-    insert into public.ww_effect_card_logs(match_id,room_id,card_id,submission_id,actor_type,actor_player_id,action,details)
-    values(m.id,r.id,c.id,s.id,'system',s.player_id,'execution_failed',
-      jsonb_build_object('error_code',coalesce(p_error_code,'opening_effect_failed'),'result',coalesce(p_result_payload,'{}'::jsonb)));
-    return jsonb_build_object('ok',true,'status','failed','consumed',false);
-  end if;
-end;
-$$;
-
-revoke all on function public.ww_settle_opening_effect_card(uuid,bigint,boolean,jsonb,jsonb,jsonb,jsonb,jsonb,jsonb,text) from public,anon,authenticated;
-grant execute on function public.ww_settle_opening_effect_card(uuid,bigint,boolean,jsonb,jsonb,jsonb,jsonb,jsonb,jsonb,text) to service_role;
-
+      select 1
+      from jsonb_array_elements(coalesce(p_player_updates,'[]'::jsonb)) as x(value)
+      where jsonb_typeof(x.value)<>'object'
+         or coalesce(x.value->>'player_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
     ) then
       raise exception 'invalid_player_update';
     end if;
+
     if exists (
-      select 1 from (
-        select x->>'player_id' as player_id, count(*) as n
-        from jsonb_array_elements(coalesce(p_player_updates,'[]'::jsonb)) x
-        group by x->>'player_id' having count(*)>1
+      select 1
+      from (
+        select x.value->>'player_id' as player_id, count(*) as n
+        from jsonb_array_elements(coalesce(p_player_updates,'[]'::jsonb)) as x(value)
+        group by x.value->>'player_id'
+        having count(*)>1
       ) d
     ) then
       raise exception 'duplicate_player_update';
     end if;
+
     if exists (
-      select 1 from jsonb_array_elements(coalesce(p_player_updates,'[]'::jsonb)) x
+      select 1
+      from jsonb_array_elements(coalesce(p_player_updates,'[]'::jsonb)) as x(value)
       where not exists (
         select 1 from public.ww_players p
-        where p.id=(x->>'player_id')::uuid and p.room_id=r.id
+        where p.id=(x.value->>'player_id')::uuid and p.room_id=r.id
       )
     ) then
       raise exception 'player_update_outside_room';
@@ -228,9 +186,13 @@ grant execute on function public.ww_settle_opening_effect_card(uuid,bigint,boole
     update public.ww_effect_cards
        set status='used',used_at=now(),used_round=s.round_number
      where id=c.id;
-    insert into public.ww_effect_card_logs(match_id,room_id,card_id,submission_id,actor_type,actor_player_id,action,details)
-    values(m.id,r.id,c.id,s.id,'system',s.player_id,'executed',
-      jsonb_build_object('result',coalesce(p_result_payload,'{}'::jsonb),'room_version',v));
+
+    insert into public.ww_effect_card_logs(
+      match_id,room_id,card_id,submission_id,actor_type,actor_player_id,action,details
+    ) values (
+      m.id,r.id,c.id,s.id,'system',s.player_id,'executed',
+      jsonb_build_object('result',coalesce(p_result_payload,'{}'::jsonb),'room_version',v)
+    );
     return jsonb_build_object('ok',true,'status','executed','existing',false,'room_version',v);
   else
     update public.ww_effect_card_submissions
@@ -240,13 +202,18 @@ grant execute on function public.ww_settle_opening_effect_card(uuid,bigint,boole
            error_code=coalesce(p_error_code,'opening_effect_failed')
      where id=s.id;
     update public.ww_effect_cards set status='available' where id=c.id;
-    insert into public.ww_effect_card_logs(match_id,room_id,card_id,submission_id,actor_type,actor_player_id,action,details)
-    values(m.id,r.id,c.id,s.id,'system',s.player_id,'execution_failed',
-      jsonb_build_object('error_code',coalesce(p_error_code,'opening_effect_failed'),'result',coalesce(p_result_payload,'{}'::jsonb)));
+
+    insert into public.ww_effect_card_logs(
+      match_id,room_id,card_id,submission_id,actor_type,actor_player_id,action,details
+    ) values (
+      m.id,r.id,c.id,s.id,'system',s.player_id,'execution_failed',
+      jsonb_build_object('error_code',coalesce(p_error_code,'opening_effect_failed'),
+                         'result',coalesce(p_result_payload,'{}'::jsonb))
+    );
     return jsonb_build_object('ok',true,'status','failed','consumed',false);
   end if;
-end;
-$$;
+end
+$function$;
 
 revoke all on function public.ww_settle_opening_effect_card(uuid,bigint,boolean,jsonb,jsonb,jsonb,jsonb,jsonb,jsonb,text) from public,anon,authenticated;
 grant execute on function public.ww_settle_opening_effect_card(uuid,bigint,boolean,jsonb,jsonb,jsonb,jsonb,jsonb,jsonb,text) to service_role;
