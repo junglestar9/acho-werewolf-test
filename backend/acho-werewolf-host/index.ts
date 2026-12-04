@@ -1,4 +1,4 @@
-import { createAwakeningRuntime } from "./runtime.js";
+import { createAwakeningRuntime, copyProfessionSkill, createGuardianRelation } from "./runtime.js";
 import { createOpeningOperationState, resolveOpeningChoices } from "./opening-operations-runtime.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
@@ -415,7 +415,29 @@ Deno.serve(async req=>{
     hostEvent("opening_operation_requires_host_decision",e.openingOperations.hostDecisionRequired||{});
     result={...result,openingOperations:e.openingOperations,requiresHostDecision:true};
    }else{
-    hostEvent("opening_operations_resolved",{resolvedAt:e.openingOperations.resolvedAt,operationCount:e.openingOperations.tasks.length});
+    const gamePlayers=Array.isArray(e.players)?e.players:[];
+    e.guardianRelations=Array.isArray(e.guardianRelations)?e.guardianRelations:[];
+    for(const task of e.openingOperations.tasks){
+     if(task.effectApplied||task.choice===null||task.choice===undefined)continue;
+     if(task.kind==="mirror_target"){
+      const target=gamePlayers.find((p:any)=>String(p.id)===String(task.choice));
+      const professionSkill=target&&["seer","witch","hunter"].includes(String(target.role))
+       ?{kind:"profession_skill",role:target.role,skillId:String(target.role),initialResourceState:target.role==="witch"?{saveAvailable:true,poisonAvailable:true}:{}}
+       :null;
+      e.fixedAwakeningRuntime=copyProfessionSkill(e.fixedAwakeningRuntime,task.playerId,target,professionSkill);
+      task.effectApplied=true;
+     }else if(task.kind==="guardian_target"){
+      const protectedIds=e.guardianRelations.filter((x:any)=>x.status==="active").map((x:any)=>String(x.targetId));
+      const relation=createGuardianRelation(task.playerId,String(task.choice),protectedIds);
+      e.guardianRelations.push(relation);task.effectApplied=true;
+     }else if(task.kind==="silence_activation"){
+      const entry=e.fixedAwakeningRuntime?.byPlayer?.[String(task.playerId)];
+      if(entry){entry.state={...(entry.state||{}),preGameActivated:true};task.effectApplied=true;}
+     }else if(task.kind==="slash_card"){
+      task.grantPending=true;
+     }
+    }
+    hostEvent("opening_operations_resolved",{resolvedAt:e.openingOperations.resolvedAt,operationCount:e.openingOperations.tasks.length,slashGrantsPending:e.openingOperations.tasks.filter((x:any)=>x.kind==="slash_card"&&!x.grantConfirmed).length});
     result={...result,openingOperations:e.openingOperations,resolved:true};
    }
   }else if(action==="start_game"){
@@ -431,6 +453,7 @@ Deno.serve(async req=>{
    let ep:any[];
    if(e.openingOperations){
     if(e.openingOperations.status!=="resolved")return out({error:"opening_operations_not_resolved",message:"统一 60 秒操作阶段尚未完成"},409);
+    if((e.openingOperations.tasks||[]).some((task:any)=>task.kind==="slash_card"&&!task.grantConfirmed))return out({error:"slash_grants_not_confirmed",message:"斩击卡牌尚未由主持人统一确认发放"},409);
     ep=Array.isArray(e.players)?e.players:[];
     if(ep.length!==players.length||ep.some((p:any)=>!players.some((row:any)=>String(row.id)===String(p.id))))return out({error:"opening_roster_changed",message:"开局操作期间玩家名单已变化，请重新核对"},409);
    }else{
