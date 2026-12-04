@@ -29,7 +29,7 @@ Deno.serve(async req=>{
    const currentEngine=structuredClone(r.engine_state||{}),currentHost=structuredClone(r.host_state||{}),currentPublic=structuredClone(r.public_state||{});
    const pending=currentHost.pendingVictoryCheck;
    if(!pending || pending.status!=="awaiting_host_confirmation")return out({error:"opening_victory_not_pending"},409);
-   if(r.status!=="waiting" || (r.awakening_match_started===true))return out({error:"opening_victory_window_closed"},409);
+   if(r.status!=="waiting")return out({error:"opening_victory_window_closed"},409);
    if(action==="cancel_opening_victory"){
     currentHost.pendingVictoryCheck={...pending,status:"cancelled",cancelledAt:new Date().toISOString()};
     const {data:version,error}=await db.rpc("ww_commit_game_state",{
@@ -62,15 +62,14 @@ Deno.serve(async req=>{
    currentHost.winner=candidate.winner;currentHost.winReason=candidate.reason;
    currentPublic.status="ended";currentPublic.phase="ended";currentPublic.winner=candidate.winner;currentPublic.winReason=candidate.reason;
    const event={audience:"screen",event_type:"game_victory_confirmed",payload:{winner:candidate.winner,winReason:candidate.reason}};
-   const {data:version,error}=await db.rpc("ww_commit_game_state",{
-    p_room_id:r.id,p_expected_version:r.version,p_engine_state:currentEngine,
-    p_public_state:currentPublic,p_host_state:currentHost,p_status:"ended",p_phase:"ended",
-    p_player_updates:[],p_events:[event,{audience:"host",event_type:"opening_victory_confirmed",payload:{winner:candidate.winner,sourceCard:pending.sourceCard||null}}]
+   const {data:settled,error}=await db.rpc("ww_confirm_opening_victory_atomic",{
+    p_room_id:r.id,p_expected_room_version:r.version,p_engine_state:currentEngine,
+    p_public_state:currentPublic,p_host_state:currentHost,p_winner:candidate.winner,
+    p_win_reason:candidate.reason,
+    p_events:[event,{audience:"host",event_type:"opening_victory_confirmed",payload:{winner:candidate.winner,sourceCard:pending.sourceCard||null}}]
    });
    if(error){if(error.code==="40001")return out({error:"state_conflict_retry"},409);throw error;}
-   const {error:matchError}=await db.from("ww_awakening_matches").update({status:"ended",ended_at:new Date().toISOString()}).eq("room_id",r.id).eq("status","active");
-   if(matchError)throw matchError;
-   return out({ok:true,status:"ended",winner:candidate.winner,winReason:candidate.reason,version});
+   return out({ok:true,status:"ended",winner:candidate.winner,winReason:candidate.reason,version:settled?.room_version});
   }
   if(String(b.action||"")==="repair_start_cleanup"){
    if(r.status!=="in_game")return out({error:"game_not_in_progress"},409);
