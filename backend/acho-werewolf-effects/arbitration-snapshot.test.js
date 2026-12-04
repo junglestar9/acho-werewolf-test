@@ -17,6 +17,7 @@ test("captures authoritative room, event, player, and engine state", () => {
     },
     hostState: { screenScene: "night" },
     publicState: { phase: "night" },
+    specialSystems: { cards: [{ cardName: "不信", status: "available" }] },
     event: {
       eventKey: "round-3-night-01",
       phase: "night",
@@ -34,6 +35,7 @@ test("captures authoritative room, event, player, and engine state", () => {
   assert.deepEqual(snapshot.event.involvedPlayerIds, ["p1", "p2"]);
   assert.equal(snapshot.players[0].privateState.skill, "x");
   assert.equal(snapshot.engineState.actions[0].type, "wolf_vote");
+  assert.equal(snapshot.specialSystems.cards[0].cardName, "不信");
 });
 
 test("snapshot data is copied and cannot mutate the caller's state", () => {
