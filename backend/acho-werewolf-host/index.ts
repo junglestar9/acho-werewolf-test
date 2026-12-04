@@ -556,6 +556,8 @@ Deno.serve(async req=>{
    let ep:any[];
    if(e.openingOperations){
     if(e.openingOperations.status!=="resolved")return out({error:"opening_operations_not_resolved",message:"统一 60 秒操作阶段尚未完成"},409);
+    if(e.randomCardDraw?.status==="animating")return out({error:"random_card_draw_not_completed",message:"本局随机卡五秒抽选动画尚未完成"},409);
+    if(e.randomCardDraw?.status==="awaiting_host_decision")return out({error:"random_card_draw_requires_host_decision",message:"本局随机卡遇到卡牌获得上限问题，需要主持人裁定"},409);
     if(e.openingOperations.rosterSnapshot!==rosterSnapshot())return out({error:"opening_roster_changed",message:"开局操作期间玩家名单已变化，请重新核对"},409);
     if((e.openingOperations.tasks||[]).some((task:any)=>task.kind==="slash_card"&&!task.grantConfirmed))return out({error:"slash_grants_not_confirmed",message:"斩击卡牌尚未由主持人统一确认发放"},409);
     ep=Array.isArray(e.players)?e.players:[];
