@@ -414,6 +414,7 @@ Deno.serve(async req=>{
   }else if(action==="confirm_opening_slash_grants"){
    const opening=e.openingOperations;
    if(status!=="waiting"||!opening||opening.status!=="resolved")return out({error:"opening_operations_not_resolved"},409);
+   if(opening.rosterSnapshot!==rosterSnapshot())return out({error:"opening_roster_changed",message:"玩家名单已变化，请重新核对"},409);
    const slashTasks=(opening.tasks||[]).filter((task:any)=>task.kind==="slash_card");
    if(!slashTasks.length){result={...result,confirmed:true,granted:0};}
    else{
@@ -455,6 +456,7 @@ Deno.serve(async req=>{
   }else if(action==="resolve_opening_operations"){
    const opening=e.openingOperations;
    if(!opening)return out({error:"opening_operations_not_found"},409);
+   if(opening.rosterSnapshot!==rosterSnapshot())return out({error:"opening_roster_changed",message:"玩家名单已变化，请重新核对"},409);
    if(opening.status==="resolved")return out({ok:true,existing:true,openingOperations:opening});
    try{
     e.openingOperations=resolveOpeningChoices(opening,{now:Date.now()});
