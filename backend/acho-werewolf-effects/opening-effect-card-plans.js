@@ -89,16 +89,8 @@ export function planPointStoneToVillager({ engineState, targetPlayerId }) {
     );
   }
 
-  // A mirrored profession skill is a separate source. Its interaction with
-  // Point Stone is not defined in this handler yet, so pause for host arbitration.
-  if (next.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(target.id)]) {
-    return {
-      status: "awaiting_host_arbitration",
-      reason: "target_has_separately_copied_profession_skill",
-      consumesCard: false,
-    };
-  }
-
+  // 万镜复制技能属于复制者的独立技能来源。点石成渣只使目标
+  // 当前职业技能与觉醒失效，不清除其已复制的技能记录。
   return {
     status: "planned",
     cardName: "点石成渣",
