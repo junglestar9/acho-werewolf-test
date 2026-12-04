@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildSwapSettlement } from "./opening-card-settlement-builder.js";
+
+const room = { id: "room-1", version: 8, status: "waiting" };
+const engineState = {
+  round: 0,
+  players: [
+    { id: "a", seat: 1, name: "A", role: "seer", alive: true },
+    { id: "b", seat: 2, name: "B", role: "witch", alive: true },
+  ],
+  fixedAwakeningRuntime: { byPlayer: {
+    a: { awakeningId: "awakening_01", branch: "言灵师", used: false },
+  } },
+};
+const hostState = { players: [
+  { id: "a", seat: 1, name: "A", role: "seer", roleName: "言灵师", privateState: { secret: true } },
+  { id: "b", seat: 2, name: "B", role: "witch", roleName: "掌药者" },
+] };
+const publicState = { players: [
+  { id: "a", seat: 1, name: "A", alive: true, online: true },
+  { id: "b", seat: 2, name: "B", alive: true, online: true },
+] };
+const submission = {
+  id: "sub-1", room_id: "room-1", card_id: "card-1", status: "processing",
+  request_payload: { playerAId: "a", playerBId: "b" },
+};
+const card = { id: "card-1", card_name: "换帅", status: "processing" };
+
+test("builds atomic swap payload with host role labels and public-safe players", () => {
+  const result = buildSwapSettlement({ room, submission, card, engineState, hostState, publicState });
+  assert.equal(result.status, "planned");
+  assert.equal(result.expectedRoomVersion, 8);
+  assert.equal(result.engineState.players[0].role, "witch");
+  assert.equal(result.hostState.players[0].roleName, "掌药者");
+  assert.equal(result.hostState.players[0].privateState.secret, true);
+  assert.deepEqual(Object.keys(result.publicState.players[0]).sort(),
+    ["alive", "id", "isBot", "name", "online", "seat"].sort().filter(k => k in result.publicState.players[0]));
+  assert.equal("role" in result.publicState.players[0], false);
+  assert.equal(result.playerUpdates.length, 2);
+  assert.equal(result.events[0].audience, "host");
+  assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.awakeningId, "awakening_01");
+  assert.equal(engineState.players[0].role, "seer");
+});
+
+test("refuses stale or mismatched submission/card snapshots", () => {
+  assert.equal(buildSwapSettlement({
+    room, submission: { ...submission, status: "awaiting_confirmation" }, card, engineState, hostState, publicState,
+  }).reason, "opening_submission_state_mismatch");
+  assert.equal(buildSwapSettlement({
+    room, submission, card: { ...card, card_name: "点石成渣" }, engineState, hostState, publicState,
+  }).reason, "opening_submission_state_mismatch");
+});
+
+test("does not plan a swap involving an eliminated player", () => {
+  const state = structuredClone(engineState);
+  state.players[1].alive = false;
+  const result = buildSwapSettlement({ room, submission, card, engineState: state, hostState, publicState });
+  assert.equal(result.status, "invalid");
+  assert.equal(result.reason, "both_swap_players_must_be_alive");
+});
