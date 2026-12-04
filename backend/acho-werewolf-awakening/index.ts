@@ -297,6 +297,9 @@ Deno.serve(async (req: Request) => {
         if (logError) throw logError;
         return out({ ok: true, match: ended, ended: true });
       }
+      if (activeMatch && room.status === "waiting" && activeMatch.game_started === false) {
+        return out({ ok: true, match: activeMatch, prepared: true });
+      }
       return out({ ok: true, match: null, ended: false });
     }
 
