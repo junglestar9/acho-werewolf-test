@@ -135,6 +135,78 @@ begin
       raise exception 'invalid_settlement_payload';
     end if;
 
+    -- Every player update must be a unique, well-formed player belonging to
+    -- this room. ww_commit_game_state filters by room_id, so validate here
+    -- rather than silently accepting an update that matches no player.
+    if exists (
+      select 1 from jsonb_array_elements(coalesce(p_player_updates,'[]'::jsonb)) x
+      where jsonb_typeof(x)<>'object'
+         or coalesce(x->>'player_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}
+      r.id,
+      p_expected_room_version,
+      p_engine_state,
+      p_public_state,
+      p_host_state,
+      r.status,
+      r.phase,
+      coalesce(p_player_updates,'[]'::jsonb),
+      coalesce(p_events,'[]'::jsonb)
+    );
+
+    update public.ww_effect_card_submissions
+       set status='executed',
+           completed_at=now(),
+           result_payload=coalesce(p_result_payload,'{}'::jsonb),
+           error_code=null
+     where id=s.id;
+    update public.ww_effect_cards
+       set status='used',used_at=now(),used_round=s.round_number
+     where id=c.id;
+    insert into public.ww_effect_card_logs(match_id,room_id,card_id,submission_id,actor_type,actor_player_id,action,details)
+    values(m.id,r.id,c.id,s.id,'system',s.player_id,'executed',
+      jsonb_build_object('result',coalesce(p_result_payload,'{}'::jsonb),'room_version',v));
+    return jsonb_build_object('ok',true,'status','executed','existing',false,'room_version',v);
+  else
+    update public.ww_effect_card_submissions
+       set status='failed',
+           completed_at=now(),
+           result_payload=coalesce(p_result_payload,'{}'::jsonb),
+           error_code=coalesce(p_error_code,'opening_effect_failed')
+     where id=s.id;
+    update public.ww_effect_cards set status='available' where id=c.id;
+    insert into public.ww_effect_card_logs(match_id,room_id,card_id,submission_id,actor_type,actor_player_id,action,details)
+    values(m.id,r.id,c.id,s.id,'system',s.player_id,'execution_failed',
+      jsonb_build_object('error_code',coalesce(p_error_code,'opening_effect_failed'),'result',coalesce(p_result_payload,'{}'::jsonb)));
+    return jsonb_build_object('ok',true,'status','failed','consumed',false);
+  end if;
+end;
+$$;
+
+revoke all on function public.ww_settle_opening_effect_card(uuid,bigint,boolean,jsonb,jsonb,jsonb,jsonb,jsonb,jsonb,text) from public,anon,authenticated;
+grant execute on function public.ww_settle_opening_effect_card(uuid,bigint,boolean,jsonb,jsonb,jsonb,jsonb,jsonb,jsonb,text) to service_role;
+
+    ) then
+      raise exception 'invalid_player_update';
+    end if;
+    if exists (
+      select 1 from (
+        select x->>'player_id' as player_id, count(*) as n
+        from jsonb_array_elements(coalesce(p_player_updates,'[]'::jsonb)) x
+        group by x->>'player_id' having count(*)>1
+      ) d
+    ) then
+      raise exception 'duplicate_player_update';
+    end if;
+    if exists (
+      select 1 from jsonb_array_elements(coalesce(p_player_updates,'[]'::jsonb)) x
+      where not exists (
+        select 1 from public.ww_players p
+        where p.id=(x->>'player_id')::uuid and p.room_id=r.id
+      )
+    ) then
+      raise exception 'player_update_outside_room';
+    end if;
+
     v := public.ww_commit_game_state(
       r.id,
       p_expected_room_version,
