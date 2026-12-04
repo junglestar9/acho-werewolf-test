@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { validateOpeningEffectCard } from "./opening-effect-card-validation.js";
-import { buildSwapSettlement, buildPointStoneSettlement } from "./opening-card-settlement-builder.js";
+import { buildSwapSettlement, buildPointStoneSettlement, buildRebellionSettlement } from "./opening-card-settlement-builder.js";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -106,13 +106,13 @@ Deno.serve(async (req) => {
         .select("id,card_name,status,player_id")
         .eq("id", submission.card_id).eq("match_id", match.id).eq("room_id", room.id).maybeSingle();
       if (cardError) throw cardError;
-      if (!card || !["换帅", "点石成渣"].includes(card.card_name) ||
+      if (!card || !["换帅", "点石成渣", "反水"].includes(card.card_name) ||
           String(card.player_id) !== String(submission.player_id)) {
         return out({ error: "opening_card_not_supported" }, 409);
       }
 
       const { data: players, error: playersError } = await db.from("ww_players")
-        .select("id,role,is_alive")
+        .select("id,role,is_alive,private_state")
         .eq("room_id", room.id);
       if (playersError) throw playersError;
 
@@ -126,7 +126,9 @@ Deno.serve(async (req) => {
       };
       const built = card.card_name === "换帅"
         ? buildSwapSettlement(buildArgs)
-        : buildPointStoneSettlement(buildArgs);
+        : card.card_name === "点石成渣"
+          ? buildPointStoneSettlement(buildArgs)
+          : buildRebellionSettlement(buildArgs);
       if (built.status !== "planned") {
         return out({
           error: built.reason || built.status,
