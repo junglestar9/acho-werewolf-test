@@ -96,3 +96,14 @@ test("host UI offers retry only for retryable failed arbitrations", () => {
   assert.match(html, /上次失败原因为房间版本冲突/);
   assert.match(html, /execution_error_message/);
 });
+
+test("durable execution failure is returned as a refreshable business result", () => {
+  const start = host.indexOf('if(action==="confirm_arbitration"){');
+  const end = host.indexOf('if(action==="set_screen_presentation"){', start);
+  const block = host.slice(start, end);
+  assert.match(block, /execution:"failed"/);
+  assert.match(block, /retryable:resolution\.retryable===true/);
+  assert.doesNotMatch(block, /arbitration_execution_failed/);
+  assert.match(html, /裁定执行失败：/);
+  assert.match(html, /可安全重试/);
+});
