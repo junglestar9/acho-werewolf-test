@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { validateOpeningEffectCard } from "./opening-effect-card-validation.js";
+import { buildSwapSettlement } from "./opening-card-settlement-builder.js";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -48,7 +49,7 @@ Deno.serve(async (req) => {
     if (!/^\d{6}$/.test(code)) return out({ error: "invalid_room_code" }, 400);
 
     const { data: room, error: roomError } = await db.from("ww_rooms")
-      .select("id,status,phase,host_token_hash,engine_state")
+      .select("id,status,phase,version,host_token_hash,engine_state,public_state,host_state")
       .eq("room_code", code).maybeSingle();
     if (roomError) throw roomError;
     if (!room) return out({ error: "room_not_found" }, 404);
@@ -57,7 +58,7 @@ Deno.serve(async (req) => {
       "host_list_cards", "host_list_submissions", "grant_card",
       "confirm_card", "reject_card", "cancel_card",
       "freeze_player_cards", "restore_player_cards", "invalidate_player_cards",
-      "reclaim_card", "validate_opening_card",
+      "reclaim_card", "validate_opening_card", "execute_opening_card",
     ].includes(action);
 
     let actorPlayerId: string | null = null;
@@ -82,6 +83,79 @@ Deno.serve(async (req) => {
 
     const match = await getActiveMatch(room.id);
     if (!match) return out({ error: "effect_cards_not_enabled_for_active_match" }, 409);
+
+    if (action === "execute_opening_card") {
+      const submissionId = String(b.submissionId || "");
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId)) {
+        return out({ error: "invalid_submission_id" }, 400);
+      }
+      if (room.status !== "waiting" || match.game_started === true) {
+        return out({ error: "opening_card_window_closed" }, 409);
+      }
+
+      const { data: submission, error: submissionError } = await db.from("ww_effect_card_submissions")
+        .select("id,card_id,player_id,request_payload,status,match_id,room_id,round_number,counts_toward_round_quota")
+        .eq("id", submissionId).eq("match_id", match.id).eq("room_id", room.id).maybeSingle();
+      if (submissionError) throw submissionError;
+      if (!submission) return out({ error: "submission_not_found" }, 404);
+      if (!["awaiting_confirmation", "processing"].includes(submission.status)) {
+        return out({ error: "submission_not_executable" }, 409);
+      }
+
+      const { data: card, error: cardError } = await db.from("ww_effect_cards")
+        .select("id,card_name,status,player_id")
+        .eq("id", submission.card_id).eq("match_id", match.id).eq("room_id", room.id).maybeSingle();
+      if (cardError) throw cardError;
+      if (!card || card.card_name !== "换帅" || String(card.player_id) !== String(submission.player_id)) {
+        return out({ error: "opening_card_not_supported" }, 409);
+      }
+
+      const { data: players, error: playersError } = await db.from("ww_players")
+        .select("id,role,is_alive")
+        .eq("room_id", room.id);
+      if (playersError) throw playersError;
+
+      const built = buildSwapSettlement({
+        room: { id: room.id, version: room.version, status: room.status },
+        submission,
+        card,
+        engineState: room.engine_state || {},
+        hostState: room.host_state || {},
+        publicState: room.public_state || {},
+      });
+      if (built.status !== "planned") {
+        return out({ error: built.reason || built.status, validation: built, executable: false }, 409);
+      }
+
+      // Refuse to commit if the durable player roles and engine snapshot diverge.
+      for (const update of built.playerUpdates) {
+        const row = (players || []).find((p: any) => String(p.id) === String(update.player_id));
+        if (!row || !row.is_alive || String(row.role) !== String(
+          (room.engine_state?.players || []).find((p: any) => String(p.id) === String(update.player_id))?.role
+        )) {
+          return out({ error: "player_identity_snapshot_mismatch" }, 409);
+        }
+      }
+
+      const { data: settled, error: settleError } = await db.rpc("ww_settle_opening_effect_card", {
+        p_submission_id: submission.id,
+        p_expected_room_version: built.expectedRoomVersion,
+        p_success: true,
+        p_engine_state: built.engineState,
+        p_public_state: built.publicState,
+        p_host_state: built.hostState,
+        p_player_updates: built.playerUpdates,
+        p_events: built.events,
+        p_result_payload: built.resultPayload,
+        p_error_code: null,
+        p_consume_on_failure: false,
+      });
+      if (settleError) {
+        const message = String(settleError.message || "opening_card_settlement_failed");
+        return out({ error: message.split("\\n")[0] }, settleError.code === "40001" ? 409 : 409);
+      }
+      return out({ ok: true, settlement: settled, recheckVictory: built.recheckVictory });
+    }
 
     if (action === "validate_opening_card") {
       const cardName = String(b.cardName || "");
