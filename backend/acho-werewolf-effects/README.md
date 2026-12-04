@@ -8,10 +8,10 @@ Endpoint: `/functions/v1/acho-werewolf-effects`
 
 Every request is POST JSON with `roomCode` and `action`.
 
-Host-authenticated actions use `hostToken`:
+Before granting cards, the host calls the Awakening endpoint action `prepare_match` while the room is waiting and after the role-count configuration is valid. This creates the match ledger before the formal game start, so pre-game cards can be stored. `start_game` marks the prepared match as started; `end_game` closes it.\n\nHost-authenticated actions use `hostToken`:
 - `host_list_cards`
 - `host_list_submissions`
-- `grant_card` (`playerId`, `cardName`, `source`, `grantRequestId`)
+- `grant_card` (`playerId`, `cardName`, `grantRequestId`); manual host grants are recorded only as `awakening_designated`.
 - `confirm_card` / `reject_card` / `cancel_card` (`submissionId`)
 - `freeze_player_cards` / `restore_player_cards` / `invalidate_player_cards` (`playerId`)
 - `reclaim_card` (`cardId`)
@@ -20,7 +20,7 @@ Player-authenticated actions use `playerToken`:
 - `my_cards`
 - `submit_card` (`cardId`, optional object `payload`)
 
-The API verifies the room host token or player token itself. Edge Function JWT verification is disabled to preserve the project's existing custom-token authentication model.
+The API verifies the room host token or player token itself. The host list and player card list are sorted by the v102 source order: awakening-designated, match-random, slash, then acquisition order. Edge Function JWT verification is disabled to preserve the project's existing custom-token authentication model.
 
 ## Database
 
