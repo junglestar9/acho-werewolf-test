@@ -1,4 +1,5 @@
 import { planSwapProfessionIdentity, planPointStoneToVillager } from "./opening-effect-card-plans.js";
+import { planRebellion } from "./faction-and-theft-effect-plans.js";
 
 
 export const evaluateOpeningVictory = (players, rules = {}) => {
@@ -117,6 +118,64 @@ export function buildSwapSettlement({
   };
 }
 
+
+
+/**
+ * Rebellion is only executable when the host explicitly opened it and both
+ * the faction and native-skill state are present in the authoritative snapshot.
+ * The planner deliberately refuses to infer either from a role label.
+ */
+export function buildRebellionSettlement({
+  room, submission, card, engineState, hostState, publicState,
+}) {
+  if (!room?.id || !Number.isInteger(Number(room.version))) {
+    return { status: "invalid", reason: "room_snapshot_incomplete" };
+  }
+  if (room.status !== "waiting" ||
+      !["awaiting_confirmation", "processing"].includes(submission?.status) ||
+      card?.status !== (submission?.status === "awaiting_confirmation" ? "available" : "processing") ||
+      card?.card_name !== "反水" ||
+      String(submission.card_id) !== String(card.id) ||
+      String(submission.room_id) !== String(room.id)) {
+    return { status: "invalid", reason: "opening_submission_state_mismatch", consumesCard: false };
+  }
+
+  const payload = submission.request_payload || {};
+  const plan = planRebellion({
+    engineState,
+    playerId: submission.player_id,
+    newFaction: payload.newFaction,
+    hostOpened: hostState?.rebellionControl?.opened === true,
+    professionSkillSnapshot: engineState?.professionSkillState?.[String(submission.player_id)],
+  });
+  if (plan.status !== "planned") return plan;
+
+  const nextHost = clone(hostState || {});
+  nextHost.rebellionControl = { ...(nextHost.rebellionControl || {}), opened: false, completedAt: new Date().toISOString() };
+  const victory = withVictoryCandidate(nextHost, plan.engineState, "反水");
+  return {
+    status: "planned",
+    cardName: "反水",
+    expectedRoomVersion: Number(room.version),
+    engineState: plan.engineState,
+    hostState: victory.hostState,
+    publicState: clone(publicState || {}),
+    playerUpdates: [],
+    events: [plan.event],
+    resultPayload: {
+      effect: "change_faction_only",
+      playerId: String(submission.player_id),
+      previousFaction: plan.event.payload.previousFaction,
+      newFaction: plan.event.payload.newFaction,
+      originalProfessionSkillDisabled: true,
+      stolenProfessionSkillPreserved: plan.event.payload.stolenProfessionSkillPreserved,
+      awakeningPreserved: true,
+    },
+    consumesCard: true,
+    recheckVictory: true,
+    victoryCandidate: victory.victoryCandidate,
+  };
+}
 
 /**
  * Builds an atomic, server-derived settlement for 点石成渣.
