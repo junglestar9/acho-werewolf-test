@@ -106,6 +106,12 @@ Deno.serve(async (req: Request) => {
     const hostAuth=await authenticateHostSession(room.id,hostToken,String(room.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
 
     const roomId = room.id;
+    const awakeningMutationActions=["grant_awakening","revoke_awakening","save_ability","set_ability_active","save_template","duplicate_template","set_template_active","delete_template","apply_template","import_template"];
+    if(awakeningMutationActions.includes(action)){
+      const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations").select("event_number").eq("room_id",roomId).eq("status","pending").contains("affected_scopes",["awakening"]).order("created_at",{ascending:true}).limit(1).maybeSingle();
+      if(arbitrationReadError)throw arbitrationReadError;
+      if(pendingArbitration)return out({error:"arbitration_pending",message:"当前事件等待主持人裁定",eventNumber:pendingArbitration.event_number},409);
+    }
     if(!["sync_match","list_fixed_awakenings","save_fixed_awakenings"].includes(action)&&room.special_cards_enabled!==true)return out({error:"special_cards_disabled_for_room"},409);
     const logEvent = async (eventType: string, payload: Record<string, unknown>) => {
       const { error } = await db.from("ww_awakening_event_logs").insert({
