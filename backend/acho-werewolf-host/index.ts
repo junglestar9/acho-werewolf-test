@@ -3,6 +3,7 @@ import { createOpeningOperationState, resolveOpeningChoices, OPENING_EFFECT_CARD
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { evaluateFactionVictory, isWolfFactionMember } from "./acho-werewolf-effects/faction-runtime.js";
 import { buildArbitrationEventSnapshot } from "./acho-werewolf-effects/arbitration-snapshot.js";
+import { NO_STATE_CHANGE_CANDIDATE_ID, resolveArbitrationExecution } from "./arbitration-resolution-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -109,7 +110,7 @@ Deno.serve(async req=>{
 
 
   if(action==="list_arbitrations"){
-   const {data:items,error}=await db.from("ww_host_arbitrations").select("id,event_number,event_key,phase,trigger_reason,issue,affected_scopes,involved_player_ids,event_snapshot,candidate_results,status,selected_candidate_id,custom_result,resolution_scope,created_at,confirmed_at,applied_at").eq("room_id",r.id).in("status",["pending","confirmed","failed"]).order("created_at",{ascending:false}).limit(20);
+   const {data:items,error}=await db.from("ww_host_arbitrations").select("id,event_number,event_key,phase,trigger_reason,issue,affected_scopes,involved_player_ids,event_snapshot,candidate_results,status,selected_candidate_id,custom_result,resolution_payload,resolution_scope,created_at,confirmed_at,applied_at").eq("room_id",r.id).in("status",["pending","confirmed","failed"]).order("created_at",{ascending:false}).limit(20);
    if(error)throw error;
    return out({ok:true,arbitrations:items||[]});
   }
@@ -121,7 +122,9 @@ Deno.serve(async req=>{
    const scopes=Array.isArray(b.affectedScopes)?[...new Set(b.affectedScopes.filter((x:any)=>typeof x==="string"&&allowedScopes.includes(x)))]:[];
    if(!scopes.length)return out({error:"affected_scope_required"},400);
    const candidates=Array.isArray(b.candidates)?b.candidates.slice(0,8):[];
-   if(candidates.some((x:any)=>!x||typeof x.id!=="string"||typeof x.label!=="string"||!x.id.trim()||!x.label.trim()||x.id.length>40||x.label.length>500))return out({error:"invalid_arbitration_candidates"},400);
+   if(candidates.some((x:any)=>!x||typeof x.id!=="string"||typeof x.label!=="string"||!x.id.trim()||!x.label.trim()||x.id.length>40||x.label.length>500||x.id===NO_STATE_CHANGE_CANDIDATE_ID))return out({error:"invalid_arbitration_candidates"},400);
+   if(new Set(candidates.map((x:any)=>x.id)).size!==candidates.length)return out({error:"duplicate_arbitration_candidate_id"},400);
+   candidates.push({id:NO_STATE_CHANGE_CANDIDATE_ID,label:"维持当前状态，不额外改变游戏数据"});
    const playerIds=Array.isArray(b.involvedPlayerIds)?[...new Set(b.involvedPlayerIds.filter((x:any)=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{12}$/i.test(x)))]:[];
    const knownPlayerIds=new Set(players.map((p:any)=>String(p.id)));
    if(playerIds.some((id:string)=>!knownPlayerIds.has(id)))return out({error:"arbitration_player_not_in_room"},400);
@@ -198,7 +201,27 @@ Deno.serve(async req=>{
     if(message.includes("ARBITRATION_RESULT_REQUIRED"))return out({error:"arbitration_result_required"},400);
     throw error;
    }
-   return out({ok:true,arbitration:{id,status:confirmed.status,resolution_payload:confirmed.resolution_payload},execution:"confirmed_not_yet_applied",existing:!!confirmed.existing});
+   const execution=resolveArbitrationExecution(confirmed.resolution_payload);
+   if(execution.supported&&execution.type==="no_state_change"){
+    const {data:applied,error:applyError}=await db.rpc("ww_apply_host_arbitration_atomic",{
+     p_arbitration_id:id,
+     p_expected_room_version:r.version,
+     p_engine_state:r.engine_state||{},
+     p_public_state:r.public_state||{},
+     p_host_state:r.host_state||{},
+     p_status:r.status,
+     p_phase:r.phase,
+     p_player_updates:[],
+     p_events:[],
+     p_execution_summary:{kind:"no_state_change",confirmedBy:"host",note:"主持人选择维持当前游戏状态"},
+    });
+    if(applyError){
+     if(applyError.code==="40001")return out({error:"state_conflict_retry",message:"房间状态已更新，请重新点击执行裁定"},409);
+     throw applyError;
+    }
+    return out({ok:true,arbitration:{id,status:applied.status},execution:"applied_no_state_change",existing:!!applied.existing});
+   }
+   return out({ok:true,arbitration:{id,status:confirmed.status,resolution_payload:confirmed.resolution_payload},execution:"confirmed_not_yet_applied",reason:execution.reason,existing:!!confirmed.existing});
   }
   if(action==="set_screen_presentation"){
    if(b.preset!==undefined){const preset=Number(b.preset);if(![1,2,3,4].includes(preset))return out({error:"invalid_screen_preset"},400);hs.screenPreset=preset;}
