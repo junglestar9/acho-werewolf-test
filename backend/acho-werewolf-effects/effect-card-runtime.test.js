@@ -81,3 +81,14 @@ test("confirmed processing reserves a submission and cannot be player-cancelled"
   ledger = cancelEffectCard(ledger, s.submission.submissionId, { host: true }).ledger;
   assert.equal(ledger.cards[0].status, "available");
 });
+
+test("quota is rechecked at final confirmation to prevent concurrent draft overrun", () => {
+  let ledger = grant(grant(createEffectCardLedger("m"), "p", "不信"), "p", "反弹");
+  const first = submitEffectCard(ledger, { playerId: "p", cardId: ledger.cards[0].cardId, round: 1 });
+  ledger = first.ledger;
+  const second = submitEffectCard(ledger, { playerId: "p", cardId: ledger.cards[1].cardId, round: 1 });
+  ledger = second.ledger;
+  ledger = confirmEffectCard(ledger, first.submission.submissionId).ledger;
+  assert.throws(() => confirmEffectCard(ledger, second.submission.submissionId),
+    /round_card_quota_reached/);
+});
