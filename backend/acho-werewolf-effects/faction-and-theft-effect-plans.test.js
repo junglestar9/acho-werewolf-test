@@ -38,6 +38,34 @@ test("rebellion changes faction, disables native skill and preserves stolen skil
   assert.equal(result.recheckVictory, true);
 });
 
+test("rebellion preserves a consumed stolen skill without reactivating it", () => {
+  const state = base();
+  state.effectCardRuntime.stolenProfessionSkills.a = {
+    skill: { skillId: "witch_potions" }, status: "consumed", used: true,
+    consumedAt: "2026-12-04T12:00:00.000Z",
+  };
+  const result = planRebellion({
+    engineState: state, playerId: "a", newFaction: "wolf", hostOpened: true,
+  });
+  assert.equal(result.status, "planned");
+  assert.deepEqual(result.engineState.effectCardRuntime.stolenProfessionSkills.a,
+    state.effectCardRuntime.stolenProfessionSkills.a);
+});
+
+test("rebellion preserves invalidated stolen skill state", () => {
+  const state = base();
+  state.effectCardRuntime.stolenProfessionSkills.a = {
+    skill: { skillId: "witch_potions" }, status: "invalidated", used: false,
+    invalidatedReason: "host_invalidated",
+  };
+  const result = planRebellion({
+    engineState: state, playerId: "a", newFaction: "wolf", hostOpened: true,
+  });
+  assert.equal(result.status, "planned");
+  assert.deepEqual(result.engineState.effectCardRuntime.stolenProfessionSkills.a,
+    state.effectCardRuntime.stolenProfessionSkills.a);
+});
+
 test("rebellion with missing faction context goes to host arbitration", () => {
   const state = base();
   delete state.players[0].faction;
