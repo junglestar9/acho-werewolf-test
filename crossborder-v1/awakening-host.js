@@ -153,7 +153,7 @@
       const el=$("fixedAwakeningStatus"); if(el)el.textContent="已保存到服务器。已分配 "+fixedAwakeningData.assignments.length+" / 6 项。";
     } catch(error) {
       const el=$("fixedAwakeningStatus"); if(el)el.textContent="保存失败："+error.message;
-    } finally { renderFixedAwakenings(); }
+    } finally { if(button)button.disabled=!fixedAwakeningData.editable; }
   }
 
   async function refreshAll() {
@@ -323,6 +323,14 @@
   $("awAbilitySave")?.addEventListener("click",saveAbility);
   $("awRefresh")?.addEventListener("click",refreshAll);
   $("fixedAwakeningRefresh")?.addEventListener("click",async()=>{try{await refreshFixedAwakenings()}catch(e){const el=$("fixedAwakeningStatus");if(el)el.textContent="读取失败："+e.message;}});
+  $("fixedAwakeningRows")?.addEventListener("change",event=>{
+    const select=event.target.closest("[data-fixed-awakening]");
+    if(!select)return;
+    fixedAwakeningData.assignments=[...document.querySelectorAll("[data-fixed-awakening]")]
+      .map(x=>({awakeningId:x.dataset.fixedAwakening,playerId:x.value})).filter(x=>x.playerId);
+    renderFixedAwakenings();
+    const el=$("fixedAwakeningStatus");if(el)el.textContent="有未保存的分配修改。";
+  });
   $("fixedAwakeningSave")?.addEventListener("click",saveFixedAwakenings);
   $("awTemplateSave")?.addEventListener("click",saveTemplate);
   $("awTemplateReset")?.addEventListener("click",()=>{
