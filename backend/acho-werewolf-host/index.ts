@@ -35,6 +35,10 @@ Deno.serve(async req=>{
   e.rules={...DEFAULT_RULES,...(e.rules||{})};e.roleConfig=e.roleConfig||roleConfigFor(r.max_players);e.lockedSeats=Array.isArray(e.lockedSeats)?e.lockedSeats:[];
   hs.room=hs.room||r.public_state||{};hs.screenScene=hs.screenScene||"lobby";hs.screenTitle=hs.screenTitle??"月夜大厅";hs.screenMessage=hs.screenMessage??"等待玩家入场";hs.screenControlMode=hs.screenControlMode==="manual"?"manual":"auto";hs.screenPreset=[1,2,3,4].includes(Number(hs.screenPreset))?Number(hs.screenPreset):1;
   let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||"");
+  const rosterSnapshot=()=>JSON.stringify(players.map((p:any)=>({id:String(p.id),seat:Number(p.seat),name:String(p.display_name||"")})).sort((a:any,b:any)=>a.seat-b.seat));
+  const openingActive=hs.openingConfirmation?.active===true;
+  const openingLockedActions=["set_roles","set_manual_roles","set_manual_role_mode","set_auto_role_mode","set_rules","set_flow_modes","add_test_bot","remove_test_bot","kick_player","replace_player","swap_player_seats","lock_seat","unlock_seat"];
+  if(openingActive&&openingLockedActions.includes(action))return out({error:"opening_confirmation_locked",message:"开局确认窗口打开期间，分配与房间设置暂时锁定"},409);
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
   const privateRoleEvents=(assigned:any[])=>assigned.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"role_assigned",payload:{role:p.role,roleName:NAMES[p.role]}}));
@@ -124,6 +128,25 @@ Deno.serve(async req=>{
     screenEvent("screen_scene",{scene,title:hs.screenTitle,message:hs.screenMessage,phase,round:e.round||0,manual:true});
    }
    hostEvent("screen_presentation_updated",{mode:hs.screenControlMode,scene:hs.manualScreenScene||hs.screenScene,preset:hs.screenPreset});
+  if(action==="open_start_confirmation"){
+   if(status!=="waiting")return out({error:"game_already_started"},409);
+   const snapshot=rosterSnapshot();
+   if(!hs.openingConfirmation?.active){
+    hs.openingConfirmation={active:true,rosterSnapshot:snapshot,openedAt:new Date().toISOString(),requiresAcknowledgement:false};
+    hostEvent("opening_confirmation_opened",{playerCount:players.length});
+   }
+   result={...result,openingConfirmation:hs.openingConfirmation};
+  }else if(action==="acknowledge_opening_roster"){
+   if(status!=="waiting"||!hs.openingConfirmation?.active)return out({error:"opening_confirmation_not_active"},409);
+   hs.openingConfirmation={...hs.openingConfirmation,rosterSnapshot:rosterSnapshot(),requiresAcknowledgement:false,acknowledgedAt:new Date().toISOString()};
+   hostEvent("opening_roster_acknowledged",{playerCount:players.length});
+   result={...result,openingConfirmation:hs.openingConfirmation};
+  }else if(action==="cancel_start_confirmation"){
+   if(hs.openingConfirmation?.active){
+    hs.openingConfirmation={...hs.openingConfirmation,active:false,cancelledAt:new Date().toISOString()};
+    hostEvent("opening_confirmation_cancelled",{});
+   }
+   result={...result,cancelled:true};
   }else if(action==="pause_game"){
    if(status!=="in_game"||e.paused)return out({error:"game_not_running"},409);
    const now=Date.now();e.pauseState={pausedAt:now,remaining:{wolfTurnDeadline:e.wolfTurnDeadline?Math.max(0,Number(e.wolfTurnDeadline)-now):null,roleTurnDeadline:e.roleTurnDeadline?Math.max(0,Number(e.roleTurnDeadline)-now):null,wolfRunoffDeadline:e.wolfRunoffDeadline?Math.max(0,Number(e.wolfRunoffDeadline)-now):null,roleIntroDeadline:e.roleIntroDeadline?Math.max(0,Number(e.roleIntroDeadline)-now):null}};e.paused=true;hostEvent("game_paused",{pausedAt:now});
@@ -357,6 +380,9 @@ Deno.serve(async req=>{
    e.nightMode=nightMode;e.dayMode=dayMode;hostEvent("flow_modes_updated",{nightMode,dayMode});
   }else if(action==="start_game"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
+   if(!hs.openingConfirmation?.active)return out({error:"opening_confirmation_required",message:"请先完成开局确认窗口"},409);
+   if(hs.openingConfirmation.rosterSnapshot!==rosterSnapshot())return out({error:"opening_roster_changed",message:"玩家名单已变化，请重新核对"},409);
+   hs.openingConfirmation={...hs.openingConfirmation,active:false,confirmedAt:new Date().toISOString()};
    if(players.length<4||players.length>r.max_players)return out({error:"invalid_player_count"},409);
    const cfg=e.roleConfig||{};if(ROLES.reduce((n,k)=>n+Number(cfg[k]||0),0)!==players.length)return out({error:"role_count_must_match_players"},409);
    if(!Number(cfg.wolf))return out({error:"at_least_one_wolf_required"},400);
