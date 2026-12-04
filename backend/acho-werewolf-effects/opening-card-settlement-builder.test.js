@@ -105,3 +105,25 @@ test("point stone refuses unknown profession interactions for arbitration", () =
   });
   assert.equal(result.status, "awaiting_host_arbitration");
 });
+
+
+test("opening settlement records a victory candidate but never ends room before host approval", () => {
+  const state = structuredClone(engineState);
+  state.players = [
+    { id: "a", role: "wolf", alive: true },
+    { id: "b", role: "villager", alive: true },
+  ];
+  const result = buildPointStoneSettlement({
+    room,
+    submission: { ...submission, request_payload: { targetPlayerId: "b" } },
+    card: { ...card, card_name: "点石成渣" },
+    engineState: state,
+    hostState: { room: { status: "waiting", phase: "waiting" } },
+    publicState,
+  });
+  assert.equal(result.victoryCandidate?.winner, "狼人阵营");
+  assert.equal(result.hostState.pendingVictoryCheck.status, "awaiting_host_confirmation");
+  assert.equal(result.hostState.room.status, "waiting");
+  assert.equal(result.publicState.status, undefined);
+  assert.equal(result.recheckVictory, true);
+});
