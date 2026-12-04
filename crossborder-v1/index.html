@@ -3254,11 +3254,11 @@ function renderOpeningConfirmation(data){
  $("startConfirmationNoAwakening").innerHTML=noAwakening.length?noAwakening.map(p=>'<div style="padding:5px 0">'+escapeHtml(p.seat)+'号 · '+escapeHtml(p.display_name)+'</div>').join(""):'<p class="muted">所有玩家均已获得觉醒技能。</p>';
 }
 async function refreshOpeningConfirmationData(){
- const [fixed,state]=await Promise.all([
+ const [fixed,roster]=await Promise.all([
   api("awakening",{roomCode:s.code,hostToken:s.host,action:"list_fixed_awakenings"}),
-  api("state",{mode:"host",roomCode:s.code,hostToken:s.host})
+  host("get_opening_confirmation")
  ]);
- const players=state.hostState?.players||[];
+ const players=roster.players||[];
  openingRosterFingerprint=openingRosterSignature(players);
  renderOpeningConfirmation(fixed);
  return players;
@@ -3272,8 +3272,8 @@ function setOpeningRosterChanged(changed){
 async function pollOpeningRoster(){
  if($("startConfirmationModal").classList.contains("hidden"))return;
  try{
-  const state=await api("state",{mode:"host",roomCode:s.code,hostToken:s.host});
-  const current=openingRosterSignature(state.hostState?.players||[]);
+  const roster=await host("get_opening_confirmation");
+  const current=openingRosterSignature(roster.players||[]);
   if(current!==openingRosterFingerprint){
    setOpeningRosterChanged(true);
    const fixed=await api("awakening",{roomCode:s.code,hostToken:s.host,action:"list_fixed_awakenings"});
