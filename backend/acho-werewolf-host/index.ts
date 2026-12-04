@@ -222,8 +222,9 @@ Deno.serve(async req=>{
     throw resolutionError;
    }
    if(resolution.execution==="failed"){
-    return out({error:"arbitration_execution_failed",message:resolution.message||"裁定执行失败",
-     retryable:resolution.retryable===true,errorCode:resolution.error_code||null},409);
+    return out({ok:true,arbitration:{id,status:"failed"},
+     execution:"failed",message:resolution.message||"裁定执行失败",
+     retryable:resolution.retryable===true,errorCode:resolution.error_code||null});
    }
    const execution=resolveArbitrationExecution(resolution.resolution_payload);
    if(resolution.execution==="applied_no_state_change"){
