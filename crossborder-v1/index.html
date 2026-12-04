@@ -3831,7 +3831,12 @@ $("effectHostSubmissions")?.addEventListener("click",async ev=>{
  const action=button.dataset.effectExecute?"execute_opening_card":button.dataset.effectConfirm?"confirm_card":button.dataset.effectReject?"reject_card":"cancel_card";
  try{
   const d=await api("effects",{roomCode:s.code,hostToken:s.host,action,submissionId:id});
-  say(action==="execute_opening_card"?"换帅已原子结算":action==="confirm_card"?"服务端执行器尚未接通，暂不能确认执行":action==="reject_card"?"已拒绝，卡牌保留":"已取消处理中提交，卡牌已恢复可用");
+  if(d.awaitingHostArbitration){
+   say("发现未覆盖的效果卡交互，已自动登记主持人裁定。争议卡牌尚未结算或消耗。");
+   await refreshArbitrations();
+  }else{
+   say(action==="execute_opening_card"?"开局效果卡已原子结算":action==="confirm_card"?"服务端执行器尚未接通，暂不能确认执行":action==="reject_card"?"已拒绝，卡牌保留":"已取消处理中提交，卡牌已恢复可用");
+  }
   await refreshEffectCardsHost(true);
  }catch(e){say("操作失败："+e.message);}
 });
