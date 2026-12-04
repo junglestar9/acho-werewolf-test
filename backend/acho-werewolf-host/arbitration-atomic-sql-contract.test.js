@@ -25,11 +25,11 @@ test("only no-state-change and validated swap_roles candidates are auto-applied"
   assert.match(sql, /SWAP_ROLES_STATE_MISMATCH/);
   assert.match(sql, /SWAP_ROLES_ENGINE_STATE_MISMATCH/);
   assert.match(sql, /SWAP_ROLES_WINDOW_CLOSED/);
-  assert.match(sql, /execution',\s*case when v_resolution->'candidate'->>'id' = 'swap_roles'/i);
+  assert.match(sql, /execution',\s*case when v_resolution->'candidate'->>'id'='swap_roles'/i);
 });
 
 test("already-applied arbitration returns an idempotent acknowledgement", () => {
-  assert.match(sql, /if a\.status = 'applied' then[\s\S]*'existing', true/i);
+  assert.match(sql, /if a\.status='applied' then[\s\S]*'existing',true/i);
 });
 
 test("host endpoint uses the atomic wrapper instead of separate confirm/apply RPCs", () => {
