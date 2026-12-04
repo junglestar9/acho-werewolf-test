@@ -21,8 +21,10 @@ function victory(players:any[],rules:any){
 function die(e:any,p:any,reason:string){
  if(!p||!alive(p))return false;
  p.alive=false;p.lastWords=null;
- const hasHunterSkill=p.role==="hunter"||e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId==="hunter_shot";
- if(hasHunterSkill){
+ const nativeSkillState=e.professionSkillState?.[String(p.id)]||{};
+ const hasNativeHunterSkill=p.role==="hunter"&&nativeSkillState.nativeSkillDisabled!==true&&nativeSkillState.frozenUntilRoundEnd!==true;
+ const hasCopiedHunterSkill=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId==="hunter_shot";
+ if(hasNativeHunterSkill||hasCopiedHunterSkill){
   const poisoned=reason.includes("中毒");
   if(!poisoned||(e.rules||{}).hunterPoisonShot)e.pendingHunters.push(p.seat);
  }
@@ -34,7 +36,21 @@ function finishAfterDeaths(e:any,players:any[],resume:string){
  const win=victory(players,e.rules);
  if(win){e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;return win;}
  e.phase=resume;
- if(resume==="night"){e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];e.nightQueue=["wolf","seer","witch"].filter(role=>players.some((p:any)=>alive(p)&&(p.role===role||({seer:"seer_check",witch:"witch_potions"} as any)[role]===e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId)));}
+ if(resume==="night"){
+  // End-of-round boundary: release every original skill freeze created by
+  // 移花接木 before preparing the next round's role queue.
+  for(const state of Object.values(e.professionSkillState||{}) as any[]){
+   if(state?.frozenUntilRoundEnd===true){state.frozenUntilRoundEnd=false;state.frozenReason=null;}
+  }
+  e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];
+  e.nightQueue=["wolf","seer","witch"].filter(role=>players.some((p:any)=>{
+   if(!alive(p))return false;
+   const native=e.professionSkillState?.[String(p.id)]||{};
+   const nativeAvailable=p.role===role&&native.nativeSkillDisabled!==true&&native.frozenUntilRoundEnd!==true;
+   const copiedSkill=({seer:"seer_check",witch:"witch_potions"} as any)[role];
+   return nativeAvailable||copiedSkill===e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId;
+  }));
+ }
  return null;
 }
 Deno.serve(async req=>{
@@ -207,8 +223,10 @@ Deno.serve(async req=>{
    result={...result,phase:e.phase,skippedHunterSeats:skipped,winner:win?.winner||null};
   }else if(action==="hunter_shot"||action==="hunter_pass"){
    if(host||!actor)return out({error:"players_only"},403);
-   const hasHunterSkill=actor.role==="hunter"||e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]?.skill?.skillId==="hunter_shot";
-   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||!hasHunterSkill||alive(actor))return out({error:"not_your_hunter_turn"},409);
+   const nativeHunterState=e.professionSkillState?.[String(actor.id)]||{};
+   const hasNativeHunterSkill=actor.role==="hunter"&&nativeHunterState.nativeSkillDisabled!==true&&nativeHunterState.frozenUntilRoundEnd!==true;
+   const hasCopiedHunterSkill=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]?.skill?.skillId==="hunter_shot";
+   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||!(hasNativeHunterSkill||hasCopiedHunterSkill)||alive(actor))return out({error:"not_your_hunter_turn"},409);
    if(action==="hunter_shot"&&isSilencedForNight(e.fixedAwakeningRuntime||{},actor.id,Number(e.round||1)))return out({error:"profession_skill_silenced",message:"你本夜不能使用职业技能。"},403);
    if(Date.now()<Number(e.hunterIntroDeadline||0))return out({error:"hunter_intro_not_expired"},409);
    if(Date.now()>=Number(e.hunterTurnDeadline||0)&&action==="hunter_shot")return out({error:"hunter_turn_expired"},409);
