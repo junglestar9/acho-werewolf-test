@@ -110,7 +110,7 @@ Deno.serve(async req=>{
 
 
   if(action==="list_arbitrations"){
-   const {data:items,error}=await db.from("ww_host_arbitrations").select("id,event_number,event_key,phase,trigger_reason,issue,affected_scopes,involved_player_ids,event_snapshot,candidate_results,status,selected_candidate_id,custom_result,resolution_payload,resolution_scope,created_at,confirmed_at,applied_at").eq("room_id",r.id).in("status",["pending","confirmed","failed"]).order("created_at",{ascending:false}).limit(20);
+   const {data:items,error}=await db.from("ww_host_arbitrations").select("id,event_number,event_key,phase,trigger_reason,issue,affected_scopes,involved_player_ids,event_snapshot,candidate_results,status,selected_candidate_id,custom_result,resolution_payload,resolution_scope,created_at,confirmed_at,applied_at").eq("room_id",r.id).in("status",["pending","confirmed","applied","failed"]).order("created_at",{ascending:false}).limit(20);
    if(error)throw error;
    return out({ok:true,arbitrations:items||[]});
   }
