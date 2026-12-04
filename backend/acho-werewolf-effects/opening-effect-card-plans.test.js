@@ -63,12 +63,19 @@ test("unknown role is routed to host arbitration", () => {
   assert.equal(result.status, "awaiting_host_arbitration");
 });
 
-test("point stone pauses when target owns a separately copied profession skill", () => {
+test("point stone disables native profession and awakening but preserves a separately copied skill", () => {
   const state = engine();
   state.fixedAwakeningRuntime.copiedProfessionSkills = {
-    a: { skill: { skillId: "seer_check" } },
+    a: { skill: { skillId: "seer_check" }, status: "active", remainingUses: 1 },
   };
   const result = planPointStoneToVillager({ engineState: state, targetPlayerId: "a" });
-  assert.equal(result.status, "awaiting_host_arbitration");
-  assert.equal(result.reason, "target_has_separately_copied_profession_skill");
+  assert.equal(result.status, "planned");
+  assert.equal(result.engineState.players[0].role, "villager");
+  assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.disabled, true);
+  assert.deepEqual(result.engineState.fixedAwakeningRuntime.copiedProfessionSkills.a, {
+    skill: { skillId: "seer_check" }, status: "active", remainingUses: 1,
+  });
+  assert.equal(result.playerRoleUpdates[0].role, "villager");
+  assert.equal(result.consumesCard, true);
+  assert.equal(state.players[0].role, "seer");
 });
