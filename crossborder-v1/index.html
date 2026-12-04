@@ -3601,6 +3601,8 @@ $('start').onclick=async()=>{
    try{
     const latest=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host});
     if(latest.publicState?.status==='in_game'||latest.engineState?.status==='in_game'){
+     try{await api('awakening',{roomCode:s.code,hostToken:s.host,action:'sync_match'})}
+     catch(syncError){console.warn('awakening match recovery sync failed',syncError)}
      manualRoleDraft={};await refresh();say('服务器已确认本局开始，已恢复游戏界面。');return;
     }
    }catch(stateCheckError){console.warn('start-game state verification failed',stateCheckError)}
