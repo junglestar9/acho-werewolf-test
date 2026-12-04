@@ -73,7 +73,8 @@ Deno.serve(async req=>{
    const dbp={player_id:p.id,is_alive:false};
    updates.push(dbp);
    publicEvents.push(d.reason);
-   if(p.role==="hunter"&&(d.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true))pendingHunters.push(p.seat);
+   const hasHunterSkill=p.role==="hunter"||e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId==="hunter_shot";
+   if(hasHunterSkill&&(d.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true))pendingHunters.push(p.seat);
   }
   if(!deaths.length)publicEvents.push("昨夜是平安夜");
   e.lastNight={wolfTargetId,witchSave:!!save,poisonTargetId:poison?.targetPlayerId||null,deaths:deaths.map(d=>({playerId:d.id,reason:d.reason})),wolfTied};
