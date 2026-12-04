@@ -4,7 +4,7 @@ const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVI
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 const hash=async(s:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
-const NAMES:Record<string,string>={villager:"平民",wolf:"噬夜者",witch:"秘药师",hunter:"夜行者",seer:"言灵师"};
+const NAMES:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"};
 const pub=(p:any)=>({id:p.id,seat:p.seat,name:p.display_name,alive:p.is_alive!==false,online:p.is_online,avatar:p.private_state?.avatar||null});
 async function authenticateHostSession(roomId:string,credential:string,legacyHash:string){
  const suppliedHash=await hash(credential);
@@ -76,37 +76,42 @@ Deno.serve(async req=>{
    if(heartbeatError)throw heartbeatError;
   }
   const e=r.engine_state||{},acts=Array.isArray(e.actions)?e.actions:[];
-  const role=me.role||null,storedPrivateState=me.private_state||{},used=storedPrivateState.used||{};
+  const role=me.role||null,storedPrivateState=me.private_state||{};
+  const copiedProfession=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(me.id)]||null;
+  const copiedSkillId=copiedProfession?.skill?.skillId||null;
+  const copiedRole=copiedSkillId==="seer_check"?"seer":copiedSkillId==="witch_potions"?"witch":copiedSkillId==="hunter_shot"?"hunter":null;
+  const isCopiedWitch=!!copiedRole&&copiedRole==="witch"&&role!=="witch";
+  const used=isCopiedWitch?(copiedProfession.resourceState?.used||{}):(storedPrivateState.used||{});
   const myNightActions=acts.filter((a:any)=>a.playerId===me.id).map((a:any)=>a.type);
   // Recover a seer result from the private engine action if the player row private_state was not persisted.
-  const seerAction=role==="seer"?acts.find((a:any)=>a.type==="seer_check"&&a.playerId===me.id):null;
+  const seerAction=(role==="seer"||copiedRole==="seer")?acts.find((a:any)=>a.type==="seer_check"&&a.playerId===me.id):null;
   const seerTarget=seerAction?((e.players||[]).find((p:any)=>p.id===seerAction.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===seerAction.targetPlayerId)):null;
   const allSeerActions=[...(Array.isArray(e.seerHistory)?e.seerHistory:[]),...acts.filter((a:any)=>a.type==="seer_check")];
-  const seerHistory=role==="seer"?allSeerActions.map((a:any)=>{const target=(e.players||[]).find((p:any)=>p.id===a.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===a.targetPlayerId);return target?{targetPlayerId:target.id,seat:target.seat,name:target.name||target.display_name||"玩家",alignment:target.role==="wolf"?"wolf":"good",checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
-  const seerResult=seerHistory.length?seerHistory[seerHistory.length-1]:(role==="seer"?storedPrivateState.privateResult||null:null);
-  const privateState=role==="seer"&&seerResult?{...storedPrivateState,privateResult:seerResult}:storedPrivateState;
+  const seerHistory=(role==="seer"||copiedRole==="seer")?allSeerActions.filter((a:any)=>a.playerId===me.id).map((a:any)=>{const target=(e.players||[]).find((p:any)=>p.id===a.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===a.targetPlayerId);return target?{targetPlayerId:target.id,seat:target.seat,name:target.name||target.display_name||"玩家",alignment:target.role==="wolf"?"wolf":"good",checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
+  const seerResult=seerHistory.length?seerHistory[seerHistory.length-1]:((role==="seer"||copiedRole==="seer")?storedPrivateState.privateResult||null:null);
+  const privateState=(role==="seer"||copiedRole==="seer")&&seerResult?{...storedPrivateState,privateResult:seerResult}:storedPrivateState;
   const allWitchActions=[...(Array.isArray(e.witchHistory)?e.witchHistory:[]),...acts.filter((a:any)=>a.type==="witch_save"||a.type==="witch_poison")];
-  const witchHistory=role==="witch"?allWitchActions.map((a:any)=>{const target=(e.players||[]).find((p:any)=>p.id===a.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===a.targetPlayerId);return target?{action:a.type,seat:target.seat,name:target.name||target.display_name||"玩家",checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
+  const witchHistory=(role==="witch"||copiedRole==="witch")?allWitchActions.filter((a:any)=>a.playerId===me.id).map((a:any)=>{const target=(e.players||[]).find((p:any)=>p.id===a.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===a.targetPlayerId);return target?{action:a.type,seat:target.seat,name:target.name||target.display_name||"玩家",checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
   const myVoteKind=r.phase==="runoff"?"runoff_vote":"vote";
   const myVoteAction=acts.filter((a:any)=>a.playerId===me.id&&a.kind===myVoteKind).slice(-1)[0]||null;
   const myVote=!!myVoteAction;
   const myVoteTargetSeat=myVoteAction&&!myVoteAction.abstain?Number(myVoteAction.target):null;
-  const activeTurn=!e.paused&&r.status==="in_game"&&r.phase==="night"&&e.activeRole===role&&me.is_alive!==false;
-  const canWolfVote=activeTurn&&role==="wolf";
+  const activeTurn=!e.paused&&r.status==="in_game"&&r.phase==="night"&&(e.activeRole===role||e.activeRole===copiedRole)&&me.is_alive!==false;
+  const canWolfVote=activeTurn&&role==="wolf"&&e.activeRole==="wolf";
   const wolfTeamVotes=role==="wolf"&&me.is_alive!==false&&r.status==="in_game"&&r.phase==="night"?(e.players||[]).filter((p:any)=>p.role==="wolf").map((w:any)=>{const own=acts.filter((a:any)=>a.playerId===w.id&&["wolf_vote","wolf_runoff_vote"].includes(a.type));const first=own.filter((a:any)=>a.type==="wolf_vote").slice(-1)[0],second=own.filter((a:any)=>a.type==="wolf_runoff_vote").slice(-1)[0],latest=second||first,target=latest?(e.players||[]).find((p:any)=>p.id===latest.targetPlayerId):null,firstTarget=first?(e.players||[]).find((p:any)=>p.id===first.targetPlayerId):null,secondTarget=second?(e.players||[]).find((p:any)=>p.id===second.targetPlayerId):null;return {seat:w.seat,name:w.name,targetSeat:target?.seat||null,targetName:target?.name||null,firstTargetSeat:firstTarget?.seat||null,firstTargetName:firstTarget?.name||null,secondTargetSeat:secondTarget?.seat||null,secondTargetName:secondTarget?.name||null};}):[];
-  const canSeerCheck=activeTurn&&role==="seer"&&!myNightActions.includes("seer_check");
+  const canSeerCheck=activeTurn&&(role==="seer"||copiedRole==="seer")&&e.activeRole==="seer"&&!myNightActions.includes("seer_check");
   const witchActedThisNight=myNightActions.some((t:string)=>t==="witch_save"||t==="witch_poison");
-  const canWitchSave=activeTurn&&role==="witch"&&!used.save&&!witchActedThisNight;
-  const canWitchPoison=activeTurn&&role==="witch"&&!used.poison&&!witchActedThisNight;
+  const canWitchSave=activeTurn&&(role==="witch"||copiedRole==="witch")&&e.activeRole==="witch"&&!used.save&&!witchActedThisNight;
+  const canWitchPoison=activeTurn&&(role==="witch"||copiedRole==="witch")&&e.activeRole==="witch"&&!used.poison&&!witchActedThisNight;
   let witchVictim:any=null;
-  if(role==="witch"&&r.status==="in_game"&&r.phase==="night"){
+  if((role==="witch"||copiedRole==="witch")&&r.status==="in_game"&&r.phase==="night"){
    const wolves=(e.players||[]).filter((p:any)=>p.alive&&p.role==="wolf");
    const votes=acts.filter((a:any)=>a.type===((e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote")))&&wolves.some((w:any)=>w.id===a.playerId)&& (e.players||[]).some((p:any)=>p.id===a.targetPlayerId&&p.alive));
    const counts:Record<string,number>={};for(const v of votes)counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
    const vals=Object.values(counts),max=vals.length?Math.max(...vals):0,leaders=Object.keys(counts).filter(k=>counts[k]===max);
    if(max>0&&leaders.length===1){const victim=(e.players||[]).find((p:any)=>p.id===leaders[0]&&p.alive);if(victim)witchVictim={seat:victim.seat,name:victim.name};}
   }
-  const canHunterShot=role==="hunter"&&me.is_alive===false&&r.phase==="hunter"&&(e.pendingHunters||[])[0]===me.seat;
+  const canHunterShot=(role==="hunter"||copiedRole==="hunter")&&me.is_alive===false&&r.phase==="hunter"&&(e.pendingHunters||[])[0]===me.seat;
   const canLastWords=!e.paused&&me.is_alive===false&&e.rules?.lastWordsEnabled!==false&&!me.private_state?.lastWords;
   let wolfChat:any[]=[];const canWolfChat=r.status==="in_game"&&role==="wolf"&&me.is_alive!==false;
   if(canWolfChat){const {data:chat,error:chatError}=await db.from("ww_wolf_chat").select("id,seat,sender_name,sender_type,message,created_at").eq("room_id",r.id).order("created_at",{ascending:true}).limit(100);if(chatError)throw chatError;wolfChat=chat||[];}
@@ -119,6 +124,6 @@ Deno.serve(async req=>{
    eliminationStatus=poisoned?"被毒走":takenAway?"被带走":votedOut?"被票离":"被带走";
   }
   const playerRoster=(e.players||[]).map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:p.alive!==false}));
-  return out({ok:true,mode,version:r.version,serverNow:Date.now(),publicState:{...publicState,status:r.status,phase:e.phase||r.phase,round:e.round||publicState.round||0,players:playerRoster,runoffCandidates:Array.isArray(e.runoffCandidates)?e.runoffCandidates:[],dayFlow:e.dayFlow||null,dayReactions:(e.dayReactions||publicState.dayReactions||[]).slice(-60),winner:e.winner||null,winReason:e.winReason||null},me:{id:me.id,seat:me.seat,name:me.display_name,alive:me.is_alive,online:me.is_online,avatar:me.private_state?.avatar||null,status:eliminationStatus},privateState,seerResult,seerHistory,witchHistory,paused:!!e.paused,pendingRole:e.pendingRole===role?e.pendingRole:null,roleIntroDeadline:e.pendingRole===role?e.roleIntroDeadline||null:null,seerDebug:role==="seer"?{activeRole:e.activeRole||null,phase:r.phase,status:r.status,actionsCount:acts.length,actionFound:!!seerAction,actionTargetId:seerAction?.targetPlayerId||null,targetFound:!!seerTarget,targetSeat:seerTarget?.seat||null,targetRole:seerTarget?.role||null,privateResultFound:!!seerResult,deadline:e.roleTurnDeadline||null,playerId:me.id}:null,role,roleName:role?NAMES[role]:null,roleAssigned:!!role,canAct:canWolfVote||canSeerCheck||canWitchSave||canWitchPoison,wolfTurnDeadline:role==="wolf"&&me.is_alive===true&&r.status==="in_game"&&r.phase==="night"&&e.activeRole==="wolf"?e.wolfTurnDeadline||null:null,wolfRunoff:role==="wolf"&&!!e.wolfRunoff,wolfRunoffCandidates:role==="wolf"?(e.wolfRunoffCandidates||[]).map((id:string)=>{const p=(e.players||[]).find((x:any)=>x.id===id);return p?{id:p.id,seat:p.seat,name:p.name}:null}).filter(Boolean):[],wolfRunoffDeadline:role==="wolf"?(e.wolfRunoffDeadline||null):null,wolfSelectionHistory:role==="wolf"?(e.wolfSelectionHistory||[]):[],roleTurnDeadline:(role==="seer"||role==="witch")&&activeTurn&&((role==="seer"&&canSeerCheck)||(role==="witch"&&(canWitchSave||canWitchPoison)))?e.roleTurnDeadline||null:null,witchVictim,wolfTeamVotes,canWolfVote,canSeerCheck,canWitchSave,canWitchPoison,canHunterShot,hunterIntroDeadline:canHunterShot?e.hunterIntroDeadline||null:null,hunterTurnDeadline:canHunterShot?e.hunterTurnDeadline||null:null,canLastWords,canWolfChat,wolfChat,submittedVote:myVote,myVoteTargetSeat,nightActionSubmitted:myNightActions});
+  return out({ok:true,mode,version:r.version,serverNow:Date.now(),publicState:{...publicState,status:r.status,phase:e.phase||r.phase,round:e.round||publicState.round||0,players:playerRoster,runoffCandidates:Array.isArray(e.runoffCandidates)?e.runoffCandidates:[],dayFlow:e.dayFlow||null,dayReactions:(e.dayReactions||publicState.dayReactions||[]).slice(-60),winner:e.winner||null,winReason:e.winReason||null},me:{id:me.id,seat:me.seat,name:me.display_name,alive:me.is_alive,online:me.is_online,avatar:me.private_state?.avatar||null,status:eliminationStatus},privateState,seerResult,seerHistory,witchHistory,paused:!!e.paused,pendingRole:e.pendingRole===role||e.pendingRole===copiedRole?e.pendingRole:null,roleIntroDeadline:e.pendingRole===role||e.pendingRole===copiedRole?e.roleIntroDeadline||null:null,seerDebug:role==="seer"?{activeRole:e.activeRole||null,phase:r.phase,status:r.status,actionsCount:acts.length,actionFound:!!seerAction,actionTargetId:seerAction?.targetPlayerId||null,targetFound:!!seerTarget,targetSeat:seerTarget?.seat||null,targetRole:seerTarget?.role||null,privateResultFound:!!seerResult,deadline:e.roleTurnDeadline||null,playerId:me.id}:null,role,roleName:role?NAMES[role]:null,roleAssigned:!!role,canAct:canWolfVote||canSeerCheck||canWitchSave||canWitchPoison,wolfTurnDeadline:role==="wolf"&&me.is_alive===true&&r.status==="in_game"&&r.phase==="night"&&e.activeRole==="wolf"?e.wolfTurnDeadline||null:null,wolfRunoff:role==="wolf"&&!!e.wolfRunoff,wolfRunoffCandidates:role==="wolf"?(e.wolfRunoffCandidates||[]).map((id:string)=>{const p=(e.players||[]).find((x:any)=>x.id===id);return p?{id:p.id,seat:p.seat,name:p.name}:null}).filter(Boolean):[],wolfRunoffDeadline:role==="wolf"?(e.wolfRunoffDeadline||null):null,wolfSelectionHistory:role==="wolf"?(e.wolfSelectionHistory||[]):[],roleTurnDeadline:(e.activeRole==="seer"&&canSeerCheck)||(e.activeRole==="witch"&&(canWitchSave||canWitchPoison))?e.roleTurnDeadline||null:null,witchVictim,wolfTeamVotes,canWolfVote,canSeerCheck,canWitchSave,canWitchPoison,canHunterShot,hunterIntroDeadline:canHunterShot?e.hunterIntroDeadline||null:null,hunterTurnDeadline:canHunterShot?e.hunterTurnDeadline||null:null,canLastWords,canWolfChat,wolfChat,submittedVote:myVote,myVoteTargetSeat,nightActionSubmitted:myNightActions});
  }catch(err){console.error("acho-werewolf-state",err);const x:any=err||{};const detail=JSON.stringify({name:x.name||null,message:x.message||null,code:x.code||null,details:x.details||null,hint:x.hint||null,status:x.status||null,stack:typeof x.stack==="string"?x.stack.slice(0,500):null});return out({error:"internal_error",detail:detail.slice(0,1200)},500);}
 });
