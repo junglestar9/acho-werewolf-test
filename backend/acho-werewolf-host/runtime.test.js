@@ -472,6 +472,39 @@ test("Durable guardian continuation resumes from its snapshot and preserves the 
   }, 3), /guardian_request_already_applied/);
 });
 
+test("Guardian continuation accumulates all eliminations across multiple dice interruptions", () => {
+  const first = createGuardianRelation("guardian-a", "target-a", []);
+  const second = createGuardianRelation("guardian-b", "target-b", ["target-a"]);
+  const players = [
+    { id: "guardian-a", alive: true },
+    { id: "target-a", alive: true },
+    { id: "guardian-b", alive: true },
+    { id: "target-b", alive: true },
+  ];
+  const eliminations = [
+    { player: { id: "target-a" }, reason: "被投票放逐" },
+    { player: { id: "target-b" }, reason: "被投票放逐" },
+  ];
+  const pending = prepareGuardianInterception([first, second], eliminations[0].player, eliminations[0].reason, 1).pending;
+  const snapshot = createGuardianContinuationSnapshot({
+    source: "day_vote", round: 1, phase: "voting",
+    engineState: { players, guardianRelations: [first, second], fixedAwakeningRuntime: runtime() },
+    eliminations, pending,
+  });
+  const firstRoll = resumeGuardianContinuationSnapshot(snapshot, {
+    guardianRoll: 1, hostRoll: 6, requestId: "guardian-first-roll",
+  }, 1);
+  assert.equal(firstRoll.complete, false);
+  assert.deepEqual(firstRoll.snapshot.appliedEliminations.map((item) => item.id), ["guardian-a"]);
+  const secondRoll = resumeGuardianContinuationSnapshot(firstRoll.snapshot, {
+    guardianRoll: 6, hostRoll: 1, requestId: "guardian-second-roll",
+  }, 1);
+  assert.equal(secondRoll.complete, true);
+  assert.deepEqual(secondRoll.snapshot.appliedEliminations.map((item) => item.id), ["guardian-a"]);
+  assert.equal(secondRoll.snapshot.engineState.players.find((player) => player.id === "target-a").alive, true);
+  assert.equal(secondRoll.snapshot.engineState.players.find((player) => player.id === "target-b").alive, true);
+});
+
 test("Durable guardian continuation rejects malformed request IDs before settlement", () => {
   const relation = createGuardianRelation("guardian-a", "target-a", []);
   const elimination = [{ player: { id: "target-a" }, reason: "被投票放逐" }];
