@@ -1,0 +1,80 @@
+const clone = (value) => structuredClone(value ?? {});
+
+const normalizeText = (value) => String(value ?? "").trim().replace(/\s+/g, " ");
+const normalizeEventKey = (value) => normalizeText(value)
+  .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/gi, "{id}");
+
+const sortUnique = (values) => [...new Set((values || []).map(String))].sort();
+
+/**
+ * Build a cross-room rule signature from the semantic shape of an arbitration.
+ * Room/player identifiers and timestamps are deliberately excluded. The
+ * exact issue text, phase, trigger, scope and normalized event key remain part
+ * of the signature so merely similar incidents do not inherit a ruling.
+ */
+export function buildGlobalArbitrationRuleDescriptor(eventSnapshot) {
+  const event = eventSnapshot?.event || {};
+  const room = eventSnapshot?.room || {};
+  const phase = normalizeText(event.phase || room.phase);
+  const triggerReason = normalizeText(event.triggerReason);
+  const issue = normalizeText(event.issue);
+  const affectedScopes = sortUnique(event.affectedScopes);
+  const eventKey = normalizeEventKey(event.eventKey);
+
+  if (!phase || !triggerReason || !issue || !affectedScopes.length || !eventKey) {
+    return { eligible: false, reason: "global_rule_signature_incomplete" };
+  }
+
+  const condition = {
+    schemaVersion: 1,
+    phase,
+    triggerReason,
+    issue,
+    affectedScopes,
+    eventKey,
+  };
+  const canonical = JSON.stringify(condition);
+  return { eligible: true, condition, ruleKey: canonical };
+}
+
+/**
+ * Only a previously confirmed, successfully applied, typed candidate can be
+ * reused. Free-text rulings are intentionally excluded from automatic reuse.
+ */
+export function buildReusableArbitrationOutcome(arbitration) {
+  if (arbitration?.status !== "applied" || !arbitration?.resolution_payload) {
+    return { eligible: false, reason: "arbitration_not_successfully_applied" };
+  }
+  const payload = arbitration.resolution_payload;
+  if (payload.kind !== "candidate" || !payload.candidate?.id) {
+    return { eligible: false, reason: "custom_or_untyped_ruling_not_reusable" };
+  }
+  const candidateId = String(payload.candidate.id);
+  if (!["no_state_change", "swap_roles"].includes(candidateId)) {
+    return { eligible: false, reason: "candidate_has_no_safe_automatic_executor" };
+  }
+  return {
+    eligible: true,
+    outcome: {
+      kind: "candidate",
+      candidate: {
+        id: candidateId,
+        label: normalizeText(payload.candidate.label),
+      },
+    },
+  };
+}
+
+export function matchGlobalArbitrationRule(rule, descriptor) {
+  if (!descriptor?.eligible || !rule?.active || !rule?.condition || !rule?.outcome) {
+    return { matched: false, reason: "rule_or_descriptor_unavailable" };
+  }
+  if (JSON.stringify(rule.condition) !== JSON.stringify(descriptor.condition)) {
+    return { matched: false, reason: "global_rule_condition_mismatch" };
+  }
+  if (rule.outcome.kind !== "candidate" ||
+      !["no_state_change", "swap_roles"].includes(String(rule.outcome.candidate?.id || ""))) {
+    return { matched: false, reason: "global_rule_outcome_not_executable" };
+  }
+  return { matched: true, outcome: clone(rule.outcome) };
+}
