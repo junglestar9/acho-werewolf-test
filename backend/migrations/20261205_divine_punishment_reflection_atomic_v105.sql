@@ -123,6 +123,7 @@ begin
      set current_target_player_id=ch.previous_target_player_id,
          previous_target_player_id=ch.current_target_player_id,
          step_number=v_step,
+         used_reflection_card_ids=array_append(ch.used_reflection_card_ids,c.id),
          status=case when v_previous.is_alive then 'active' else 'terminated' end,
          pending_action=null,
          pending_payload='{}'::jsonb,
