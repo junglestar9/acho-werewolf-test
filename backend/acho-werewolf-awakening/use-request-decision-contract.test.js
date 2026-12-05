@@ -1,0 +1,32 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const migration=readFileSync(new URL("../migrations/20261205_atomic_awakening_use_request_decision.sql",import.meta.url),"utf8");
+const host=readFileSync(new URL("./index.ts",import.meta.url),"utf8");
+const ui=readFileSync(new URL("../../crossborder-v1/awakening-host.js",import.meta.url),"utf8");
+const html=readFileSync(new URL("../../crossborder-v1/index.html",import.meta.url),"utf8");
+
+test("host decision RPC locks room and request, supports idempotent same-decision retry",()=>{
+  assert.match(migration,/ww_rooms[\s\S]*for update/i);
+  assert.match(migration,/ww_awakening_use_requests[\s\S]*for update/i);
+  assert.match(migration,/duplicateDecision',true/);
+  assert.match(migration,/AWAKENING_USE_REQUEST_ALREADY_DECIDED/);
+});
+test("approval and rejection never consume uses or claim effect execution",()=>{
+  assert.match(migration,/effectApplied',false/);
+  assert.match(migration,/usesConsumed',false/);
+  assert.doesNotMatch(migration,/update public\.ww_player_awakenings/i);
+});
+test("host endpoint authenticates first and invokes the atomic decision RPC",()=>{
+  const auth=host.indexOf("if(!hostAuth)return out({error:\"invalid_host_token\"},403)");
+  const action=host.indexOf('if(action==="decide_use_request")');
+  const rpc=host.indexOf('ww_decide_awakening_use_request_atomic',action);
+  assert.ok(auth>=0&&action>auth&&rpc>action);
+});
+test("host UI lists requests, offers approve/reject and explains approval is not execution",()=>{
+  assert.match(ui,/list_use_requests/);
+  assert.match(ui,/data-aw-use-approve/);
+  assert.match(ui,/data-aw-use-reject/);
+  assert.match(html,/批准仅代表主持确认申请可进入后续结算/);
+  assert.match(ui,/申请已批准，但尚未执行效果或扣除次数/);
+});
