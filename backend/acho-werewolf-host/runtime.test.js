@@ -647,3 +647,71 @@ test("A guardian can protect only one player for the entire game, even after inv
   );
   assert.equal(first.targetId, "target-a");
 });
+
+
+test("Guardian queue preserves multiple protected targets and Flame Rebirth outcomes in order",()=>{
+ const roster=[
+  {id:"guardian-a",role:"villager",alive:true},
+  {id:"target-a",role:"villager",alive:false},
+  {id:"guardian-b",role:"villager",alive:true},
+  {id:"target-b",role:"villager",alive:false},
+  {id:"ordinary",role:"villager",alive:false},
+ ];
+ const awakening=createAwakeningRuntime([{playerId:"guardian-a",awakeningId:AWAKENING_IDS.flameRebirth}],roster,1);
+ const relations=[
+  createGuardianRelation("guardian-a","target-a",[]),
+  createGuardianRelation("guardian-b","target-b",[],["guardian-a"]),
+ ];
+ const batch=[
+  {player:roster[1],reason:"夜枭袭击"},
+  {player:roster[3],reason:"掌药者毒杀"},
+  {player:roster[4],reason:"其他出局"},
+ ];
+ const firstPending=prepareNextGuardianInterception(relations,batch,4).pending;
+ const first=settleGuardianInterceptionQueueStep({
+  runtime:awakening,relations,players:roster,pending:firstPending,
+  deferredEliminations:batch,guardianRoll:1,hostRoll:6,
+ });
+ assert.equal(first.complete,false);
+ assert.equal(first.pending.targetId,"target-b");
+ assert.equal(first.players.find(p=>p.id==="guardian-a").alive,true);
+ assert.equal(first.players.find(p=>p.id==="target-a").alive,true);
+ assert.equal(first.runtime.byPlayer["guardian-a"].state.extraRoundActive,true);
+ assert.deepEqual(first.appliedEliminations,[]);
+ assert.equal(first.awakeningTriggers[0].playerId,"guardian-a");
+ const second=settleGuardianInterceptionQueueStep({
+  runtime:first.runtime,relations:first.relations,players:first.players,pending:first.pending,
+  deferredEliminations:first.deferredEliminations,guardianRoll:1,hostRoll:6,
+ });
+ assert.equal(second.complete,true);
+ assert.equal(second.players.find(p=>p.id==="guardian-b").alive,false);
+ assert.equal(second.players.find(p=>p.id==="target-b").alive,true);
+ assert.equal(second.players.find(p=>p.id==="ordinary").alive,false);
+ assert.deepEqual(second.appliedEliminations.map(x=>x.id),["guardian-b","ordinary"]);
+ assert.equal(second.relations.every(x=>x.status==="consumed"),true);
+});
+
+test("Guardian queue does not process later candidates before the next protected target",()=>{
+ const roster=[
+  {id:"guardian-a",alive:true},{id:"target-a",alive:false},
+  {id:"ordinary",alive:false},{id:"guardian-b",alive:true},{id:"target-b",alive:false},
+ ];
+ const relations=[
+  createGuardianRelation("guardian-a","target-a",[]),
+  createGuardianRelation("guardian-b","target-b",[],["guardian-a"]),
+ ];
+ const batch=[
+  {player:roster[1],reason:"先处理守护目标"},
+  {player:roster[2],reason:"普通出局"},
+  {player:roster[4],reason:"后续守护目标"},
+ ];
+ const pending=prepareNextGuardianInterception(relations,batch,2).pending;
+ const first=settleGuardianInterceptionQueueStep({
+  runtime:runtime(),relations,players:roster,pending,deferredEliminations:batch,
+  guardianRoll:6,hostRoll:1,
+ });
+ assert.equal(first.pending.targetId,"target-b");
+ assert.equal(first.players.find(p=>p.id==="ordinary").alive,false);
+ assert.deepEqual(first.appliedEliminations.map(x=>x.id),["ordinary"]);
+ assert.deepEqual(first.deferredEliminations.map(x=>x.player.id),["target-b"]);
+});
