@@ -64,3 +64,16 @@ test("player recovery RPC is service-role only", () => {
   assert.match(consumeMigration, /revoke all on function public\.ww_recover_player/);
   assert.match(consumeMigration, /to service_role/);
 });
+
+const replayMigration = readFileSync(new URL("../migrations/20261205_recovery_replay_error_priority.sql", import.meta.url), "utf8");
+
+test("replayed recovery code is detected before stale room version conflict", () => {
+  const playerLock = replayMigration.indexOf("where id=p_player_id and room_id=p_room_id");
+  const recoveryCheck = replayMigration.indexOf("p.private_state->>'recoveryHash' is distinct from p_recovery_hash");
+  const expiryCheck = replayMigration.indexOf("recoveryExpiresAt");
+  const versionCheck = replayMigration.indexOf("r.version <> p_expected_version");
+  assert.ok(playerLock >= 0 && recoveryCheck > playerLock && expiryCheck > recoveryCheck && versionCheck > expiryCheck);
+  assert.match(replayMigration, /PLAYER_RECOVERY_ALREADY_USED/);
+  assert.match(replayMigration, /private_state=coalesce\(p\.private_state,'\{\}'::jsonb\) - 'recoveryHash' - 'recoveryExpiresAt'/);
+  assert.match(replayMigration, /coalesce\(length\(p_new_token_hash\),0\) <> 64/);
+});
