@@ -161,7 +161,7 @@ Deno.serve(async (req: Request) => {
       });
       if(decisionError){
         const message=String(decisionError.message||"");
-        if(["ALREADY_DECIDED","NOT_PENDING","NOT_ACTIVE","USES_DEPLETED","PLAYER_NOT_ACTIVE","MATCH_NOT_ACTIVE","ROLE_NOT_ALLOWED"].some(code=>message.includes(code)))return out({error:"awakening_use_request_conflict",reason:message.split(":")[0]},409);
+        if(["ALREADY_DECIDED","NOT_PENDING","NOT_ACTIVE","USES_DEPLETED","PLAYER_NOT_ACTIVE","MATCH_NOT_ACTIVE"].some(code=>message.includes(code)))return out({error:"awakening_use_request_conflict",reason:message.split(":")[0]},409);
         if(message.includes("NOT_FOUND"))return out({error:"awakening_use_request_not_found"},404);
         throw decisionError;
       }
