@@ -3639,6 +3639,19 @@ if(customBox&&customList){
  const escAw=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const requestByGrant=new Map();
  requests.forEach(x=>{if(!requestByGrant.has(x.awakening_id))requestByGrant.set(x.awakening_id,x)});
+ // A confirmed terminal result closes the ambiguous retry window. Clear only
+ // the matching idempotency record so a rejected/cancelled/settled grant can
+ // start a genuinely new request without reusing the old request ID.
+ requests.forEach(x=>{
+  if(!["rejected","applied","cancelled"].includes(x.status))return;
+  const retryKey="acho_aw_use_request_v1:"+s.code+":"+x.awakening_id;
+  try{
+   const saved=sessionStorage.getItem(retryKey)||"";
+   let savedId=saved;
+   try{const parsed=JSON.parse(saved);if(parsed&&typeof parsed.requestId==="string")savedId=parsed.requestId;}catch(_){}
+   if(savedId&&savedId===x.request_id)sessionStorage.removeItem(retryKey);
+  }catch(_){}
+ });
  const visibleGrants=grants.filter(g=>g.status==="active"&&g.ability);
  customBox.classList.toggle("hidden",p.status!=="in_game"||!grants.length);
  customList.innerHTML=visibleGrants.length?visibleGrants.map(g=>{
