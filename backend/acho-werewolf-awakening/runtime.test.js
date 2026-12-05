@@ -138,6 +138,7 @@ test("fragrance ranger snipe consumes its once-per-game chance on submission", (
   let state = createAwakeningRuntime([{playerId:"p4",awakeningId:AWAKENING_IDS.fragrance}], players, 1);
   state = syncFragranceBranch(state, "p4", "hunter");
   state = submitFragranceSnipe(state, "p4", players[0]);
+  assert.throws(() => submitFragranceSnipe(state, "p4", {alive:true}), /snipe_target_required/);
   assert.equal(state.byPlayer.p4.used, true);
   assert.equal(state.byPlayer.p4.state.snipeTargetPlayerId, "p1");
   assert.equal(canUseAwakening(state, "p4"), false);
