@@ -86,3 +86,24 @@ test("global rule matches only an exact semantic condition and executable outcom
     ...rule, outcome: { kind: "custom", description: "do something" },
   }, descriptor).matched, false);
 });
+
+
+test("event key normalization changes only standalone UUID segments", () => {
+  const volatileA = buildGlobalArbitrationRuleDescriptor(snapshot({
+    eventKey: "opening-effect-card:11111111-1111-4111-8111-111111111111",
+    issue: "对象 11111111-1111-4111-8111-111111111111 的职业组合",
+  }));
+  const volatileB = buildGlobalArbitrationRuleDescriptor(snapshot({
+    eventKey: "opening-effect-card:22222222-2222-4222-8222-222222222222",
+    issue: "对象 11111111-1111-4111-8111-111111111111 的职业组合",
+  }));
+  assert.equal(volatileA.ruleKey, volatileB.ruleKey);
+
+  const meaningfulA = buildGlobalArbitrationRuleDescriptor(snapshot({
+    eventKey: "effect:card-11111111-1111-4111-8111-111111111111:target-a",
+  }));
+  const meaningfulB = buildGlobalArbitrationRuleDescriptor(snapshot({
+    eventKey: "effect:card-22222222-2222-4222-8222-222222222222:target-a",
+  }));
+  assert.notEqual(meaningfulA.ruleKey, meaningfulB.ruleKey);
+});
