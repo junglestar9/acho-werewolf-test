@@ -17,6 +17,7 @@ import {
   applyGuardianInterceptionToPlayers,
   settleGuardianInterceptionQueueStep,
   createGuardianContinuationSnapshot,
+  createDayVoteGuardianContinuation,
   validateGuardianContinuationSnapshot,
   resumeGuardianContinuationSnapshot,
   resolveGuardianElimination,
@@ -298,6 +299,41 @@ test("Guardian continuation validation rejects phase, round, and candidate tampe
   assert.throws(() => validateGuardianContinuationSnapshot({ ...base, pending: { ...pending, round: 1 } }, 2), /guardian_pending_round_mismatch/);
   assert.throws(() => validateGuardianContinuationSnapshot({ ...base, eliminations: [...elimination, ...elimination] }, 2), /guardian_pending_target_not_unique_in_batch/);
   assert.throws(() => validateGuardianContinuationSnapshot({ ...base, pending: { ...pending, reason: "不同原因" } }, 2), /guardian_pending_reason_mismatch/);
+});
+
+test("Day vote guardian continuation preserves the exact ballot and precomputed result", () => {
+  const relation = createGuardianRelation("guardian", "target", []);
+  const target = { id: "target", role: "villager", alive: true };
+  const pending = prepareGuardianInterception([relation], target, "被投票放逐", 4).pending;
+  const engineState = {
+    players: [{ id: "guardian", alive: true }, target],
+    guardianRelations: [relation],
+    fixedAwakeningRuntime: runtime(),
+    actions: [],
+  };
+  const submissions = [
+    { kind: "vote", playerId: "voter-a", target: 2, abstain: false },
+    { kind: "vote", playerId: "voter-b", target: 2, abstain: false },
+  ];
+  const result = { phase: "voting", eliminatedSeat: 2, winner: null };
+  const snapshot = createDayVoteGuardianContinuation({
+    engineState,
+    round: 4,
+    phase: "voting",
+    eliminations: [{ player: target, reason: "被投票放逐" }],
+    pending,
+    voteResolution: {
+      submissions,
+      counts: { "2": 2 },
+      tiedSeats: [],
+      result,
+      eliminatedSeat: 2,
+    },
+  });
+  assert.equal(snapshot.source, "day_vote");
+  assert.deepEqual(snapshot.continuation.voteResolution.submissions, submissions);
+  assert.deepEqual(snapshot.continuation.voteResolution.result, result);
+  assert.equal(engineState.players[1].alive, true);
 });
 
 test("Guardian queue applies intervening unprotected eliminations before pausing at the next protected target", () => {
