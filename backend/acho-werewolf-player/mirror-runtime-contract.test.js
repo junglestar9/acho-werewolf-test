@@ -17,5 +17,5 @@ test("Mirror accepts only the same profession-skill fields as the host runtime",
   assert.match(mirror, /new Set\(\["kind", "role", "skillId", "initialResourceState"\]\)/);
   assert.match(mirror, /professionSkill\.kind === "profession_skill"/);
   assert.match(mirror, /hasOnlyProfessionSkillFields/);
-  assert.ok(mirror.indexOf("hasOnlyProfessionSkillFields") < mirror.indexOf("entry.used = true"));
+  assert.ok(mirror.indexOf("mirror_rejects_non_profession_skill_payload") < mirror.indexOf("entry.used = true"));
 });
