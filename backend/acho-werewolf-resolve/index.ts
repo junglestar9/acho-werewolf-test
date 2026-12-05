@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { clearNightSilence } from "./awakening-runtime.js";
+import { clearNightSilence } from "../acho-werewolf-player/awakening-runtime.js";
+import { resolveFlameRebirthElimination } from "../acho-werewolf-host/runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
@@ -66,16 +67,18 @@ Deno.serve(async req=>{
   const pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
   const updates:any[]=[];
   const publicEvents:string[]=[];
+  const settledDeaths:{id:string;reason:string}[]=[];
   for(const d of deaths){
    const p=players.find((x:any)=>x.id===d.id);
    if(!p||!alive(p))continue;
-   p.alive=false;
+   if(e.fixedAwakeningRuntime){const rebirth=resolveFlameRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));e.fixedAwakeningRuntime=rebirth.runtime;if(rebirth.survives){publicEvents.push("烈焰重生触发，获得额外一整轮");continue;}}
+   p.alive=false;settledDeaths.push(d);
    const dbp={player_id:p.id,is_alive:false};
-   updates.push(dbp);
-   publicEvents.push(d.reason);
+   updates.push(dbp);publicEvents.push(d.reason);
    const hasHunterSkill=p.role==="hunter"||e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId==="hunter_shot";
    if(hasHunterSkill&&(d.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true))pendingHunters.push(p.seat);
   }
+  deaths.splice(0,deaths.length,...settledDeaths);
   if(!deaths.length)publicEvents.push("昨夜是平安夜");
   e.lastNight={wolfTargetId,witchSave:!!save,poisonTargetId:poison?.targetPlayerId||null,deaths:deaths.map(d=>({playerId:d.id,reason:d.reason})),wolfTied};
   const playerLabel=(id:string)=>{const p=players.find((x:any)=>x.id===id);return p?{playerId:p.id,seat:p.seat,name:p.name}:null;};
