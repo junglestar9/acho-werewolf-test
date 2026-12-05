@@ -87,7 +87,7 @@ export function advanceDivinePunishmentChain(state, input = {}) {
     }
   } else if (input.defense === "反弹") {
     const selectedCard = selectOldestAvailableReflectionCard(input.availableReflectionCards);
-    if (!selectedCard && input.reflectionCardAvailable !== true) fail("reflection_card_unavailable");
+    if (!selectedCard) fail("reflection_card_unavailable");
     return { status: "redirected", reason: "reflected_to_original_attacker",
       consumesReflectionCard: true, reflectionCardId: selectedCard?.cardId ?? null,
       originalAttackConsumed: true, nextTargetId: attackerId };
