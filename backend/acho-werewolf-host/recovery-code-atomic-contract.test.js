@@ -735,3 +735,28 @@ test("recovered player receives the rotated token before the client replaces its
   assert.match(join,/clearPendingJoin\(\)/);
   assert.match(join,/\$\('recoveryCode'\)\.value=''/);
 });
+
+test("ending a match clears pending guardian continuation and per-match skill runtime",()=>{
+  const endStart=host.indexOf('}else if(action==="end_game"){');
+  const endEnd=host.indexOf('}else if(e.paused&&',endStart);
+  assert.ok(endStart>=0&&endEnd>endStart);
+  const end=host.slice(endStart,endEnd);
+  assert.match(end,/e\.guardianContinuation=null/);
+  assert.match(end,/e\.guardianRelations=\[\]/);
+  assert.match(end,/e\.fixedAwakeningRuntime=null/);
+  assert.match(end,/e\.effectCardRuntime=null/);
+  assert.match(end,/e\.professionSkillState=\{\}/);
+});
+
+test("starting a new match initializes fresh guardian, awakening, profession, and effect runtime",()=>{
+  const start=host.indexOf('}else if(action==="start_game"){');
+  const next=host.indexOf('}else if(',start+10);
+  assert.ok(start>=0&&next>start);
+  const branch=host.slice(start,next);
+  assert.match(branch,/e\.fixedAwakeningRuntime=createAwakeningRuntime/);
+  assert.match(branch,/e\.guardianRelations=\[\]/);
+  assert.match(branch,/e\.guardianContinuation=null/);
+  assert.match(branch,/e\.eliminationInterceptions=\[\]/);
+  assert.match(branch,/e\.effectCardRuntime=null/);
+  assert.match(branch,/e\.professionSkillState=\{\}/);
+});
