@@ -23,8 +23,21 @@ test("swap changes profession identity only and preserves player-owned awakening
   assert.equal(result.engineState.players[0].role, "witch");
   assert.equal(result.engineState.players[1].role, "seer");
   assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.awakeningId, "awakening_01");
+  assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.branch, "掌药者");
+  assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.status, "active");
+  assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.used, false);
   assert.equal(before.players[0].role, "seer");
   assert.equal(result.recheckVictory, true);
+});
+
+test("swap to a non-profession identity makes Fragrance dormant without moving ownership", () => {
+  const result = planSwapProfessionIdentity({ engineState: engine(), playerAId: "a", playerBId: "c" });
+  assert.equal(result.status, "planned");
+  assert.equal(result.engineState.players[0].role, "villager");
+  assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.branch, null);
+  assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.status, "dormant");
+  assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.awakeningId, "awakening_01");
+  assert.equal(result.engineState.fixedAwakeningRuntime.byPlayer.a.used, false);
 });
 
 test("swap rejects eliminated player", () => {
