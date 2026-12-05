@@ -18,6 +18,7 @@ import {
   settleGuardianInterceptionQueueStep,
   createGuardianContinuationSnapshot,
   validateGuardianContinuationSnapshot,
+  resumeGuardianContinuationSnapshot,
   resolveGuardianElimination,
   invalidateGuardianRelation,
   confirmSlashCard,
@@ -326,6 +327,62 @@ test("Guardian queue settles one protected target and advances to the next", () 
   assert.equal(result.pending.targetId, "target-b");
   assert.equal(result.complete, false);
   assert.equal(result.relations.find((r) => r.guardianId === "guardian-a").status, "consumed");
+});
+
+test("Durable guardian continuation resumes from its snapshot and preserves the next pending target", () => {
+  const first = createGuardianRelation("guardian-a", "target-a", []);
+  const second = createGuardianRelation("guardian-b", "target-b", ["target-a"]);
+  const players = [
+    { id: "guardian-a", alive: true },
+    { id: "target-a", alive: true },
+    { id: "guardian-b", alive: true },
+    { id: "target-b", alive: true },
+  ];
+  const eliminations = [
+    { player: { id: "target-a" }, reason: "夜枭袭击" },
+    { player: { id: "target-b" }, reason: "掌药者毒杀" },
+  ];
+  const pending = prepareGuardianInterception([first, second], players[1], "夜枭袭击", 3).pending;
+  const snapshot = createGuardianContinuationSnapshot({
+    source: "night_resolve",
+    round: 3,
+    phase: "night",
+    engineState: {
+      players,
+      guardianRelations: [first, second],
+      fixedAwakeningRuntime: runtime(),
+    },
+    playerUpdates: [],
+    events: [],
+    eliminations,
+    pending,
+  });
+  const resumed = resumeGuardianContinuationSnapshot(snapshot, {
+    guardianRoll: 6, hostRoll: 2, requestId: "guardian-roll-0001",
+  }, 3);
+  assert.equal(resumed.complete, false);
+  assert.equal(resumed.nextPending.targetId, "target-b");
+  assert.equal(resumed.snapshot.engineState.players.find((p) => p.id === "target-a").alive, true);
+  assert.equal(snapshot.engineState.guardianRelations[0].status, "active");
+  assert.equal(resumed.snapshot.status, "awaiting_host_rolls");
+  assert.throws(() => resumeGuardianContinuationSnapshot(resumed.snapshot, {
+    guardianRoll: 6, hostRoll: 2, requestId: "guardian-roll-0001",
+  }, 3), /guardian_request_already_applied/);
+});
+
+test("Durable guardian continuation rejects malformed request IDs before settlement", () => {
+  const relation = createGuardianRelation("guardian-a", "target-a", []);
+  const elimination = [{ player: { id: "target-a" }, reason: "被投票放逐" }];
+  const pending = prepareGuardianInterception([relation], elimination[0].player, elimination[0].reason, 1).pending;
+  const snapshot = createGuardianContinuationSnapshot({
+    source: "day_vote", round: 1, phase: "voting",
+    engineState: { players: [{ id: "guardian-a", alive: true }, { id: "target-a", alive: true }],
+      guardianRelations: [relation], fixedAwakeningRuntime: runtime() },
+    playerUpdates: [], events: [], eliminations: elimination, pending,
+  });
+  assert.throws(() => resumeGuardianContinuationSnapshot(snapshot, {
+    guardianRoll: 6, hostRoll: 1, requestId: "bad",
+  }, 1), /invalid_guardian_request_id/);
 });
 
 test("Guardian queue completes when no protected eliminations remain", () => {
