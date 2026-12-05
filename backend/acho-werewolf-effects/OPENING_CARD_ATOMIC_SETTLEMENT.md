@@ -1,37 +1,34 @@
-# Opening effect-card atomic settlement (v102)
+# Opening effect-card atomic settlement
 
-Migration: `20261204_opening_effect_card_atomic_settlement_v102.sql`
+Status: integrated on `feature/awakening-v1` and applied to the Singapore test project.
+
+## Database migrations
+- `20261204_opening_effect_card_atomic_settlement_v102.sql`
+- `20261205_opening_card_target_lock_v102.sql`
+- `20261205_opening_card_failure_consumption_v103.sql`
 
 RPC: `ww_settle_opening_effect_card`
 
-## Transaction contract
+## Execution flow
+1. Players submit the four opening cards during the shared 60-second window.
+2. Host resolves the opening operations after the window closes.
+3. Host executes each supported opening-card submission while the room is still waiting.
+4. The Edge Function reloads authoritative room, match, submission, card, and player records.
+5. It builds a server-side settlement plan and checks durable player identity/alive snapshots.
+6. The SQL RPC locks the room, match, submission, involved players (including payload targets), and physical card in deterministic order.
+7. Room state, player role/private-state updates, events, submission result, and card consumption are committed atomically.
 
-The RPC is intentionally staged on `feature/awakening-v1`. It is not applied to Supabase yet and the Edge Function does not call it yet.
+Supported opening-card executors: 换帅、点石成渣、反水、移花接木.
 
-A successful call must include the complete authoritative room state:
-- `p_engine_state`
-- `p_public_state`
-- `p_host_state`
-- `p_player_updates`
-- `p_events`
-- `p_expected_room_version`
+## No-effect consumption exceptions
+- 点石成渣 targets 平民: no role change, card is consumed.
+- 移花接木 targets 平民/夜枭 or a profession explicitly disabled by the host whitelist: no skill is stolen, card is consumed.
+- Other failed or ambiguous conditions do not silently consume the card. Uncovered rule interactions go to host arbitration only when the authoritative state is complete and the reason is eligible.
 
-The database serializes settlement by room, rechecks the active match, processing submission, processing physical card, and pre-game window, then calls `ww_commit_game_state` and marks the submission/card executed in the same Postgres transaction.
-
-If the submission is already executed, the RPC returns `existing: true` before trying to apply state again. A failed effect marks the submission failed and returns the card to available without changing room/player state.
-
-Only the four opening cards are accepted: 换帅、反水、点石成渣、移花接木.
-
-## Important integration requirements before deployment
-
-1. The Edge Function must build state from fresh server-side database reads, never accept authoritative engine/player state from the browser.
-2. It must call the pure planner and validator, and refuse settlement for `awaiting_host_arbitration`.
-3. The Edge Function must update the public and host projections consistently with the authoritative engine state.
-4. The host UI must refresh after settlement and handle `ROOM_VERSION_CONFLICT` by reloading authoritative state.
-5. Host arbitration must be persisted through the existing arbitration system, not treated as a successful or failed card execution.
-6. Faction mapping for 反水 and the profession-skill registry/whitelist must be explicitly wired from persisted room settings. Do not infer them.
-7. Lock ordering across existing effect-card RPCs must be reviewed before applying this migration; current confirm/submit helpers use their own row-lock sequence.
-
-## Why this is not deployed
-
-The current opening-card validator is validation-only, and the host UI does not yet submit a trusted state plan. Applying this RPC before those pieces are integrated would create an unused database surface, not a working feature. No existing room data is changed by this migration file.
+## Safety rules
+- The browser never submits authoritative engine/player state.
+- Execution is allowed only after `openingOperations.status === "resolved"`, while room status remains `waiting` and before the match starts.
+- The SQL RPC is restricted to `service_role`.
+- Duplicate execution is idempotent.
+- Public projections do not expose private identities.
+- Formal production deployment and branch merge are intentionally separate and have not been performed by this test deployment.
