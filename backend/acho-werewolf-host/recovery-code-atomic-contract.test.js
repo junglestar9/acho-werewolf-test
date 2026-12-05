@@ -215,7 +215,7 @@ test("player state polling restores online status after reconnect using the same
   assert.match(heartbeat, /is_online!==true/);
   assert.match(heartbeat, /update\(\{is_online:true,updated_at:new Date\(\)\.toISOString\(\)\}\)/);
   assert.match(heartbeat, /eq\("id",me\.id\)\.eq\("room_id",r\.id\)/);
-  assert.match(heartbeat, /eq\("token_hash",th\)/);
+  assert.match(state, /\.eq\("room_id",r\.id\)\.eq\("token_hash",th\)/);
 });
 
 test("resume with the existing player token marks only the matching player online", () => {
