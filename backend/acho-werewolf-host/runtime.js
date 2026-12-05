@@ -388,6 +388,40 @@ export function resolveGuardianRelation(relation, guardianRoll, hostRoll) {
   };
 }
 
+/**
+ * Resolve a protected player's elimination occurrence.
+ * The protected player always survives this occurrence. If the guardian loses
+ * the roll, their sacrifice is checked against their own awakening protections.
+ */
+export function resolveGuardianElimination(runtime, relation, guardianRoll, hostRoll, currentRound) {
+  const guardianResult = resolveGuardianRelation(relation, guardianRoll, hostRoll);
+  let nextRuntime = clone(runtime);
+  let guardianSurvives = false;
+  let guardianProtectionOutcome = null;
+  if (guardianResult.guardianSacrifices) {
+    const rebirth = resolveFlameRebirthElimination(
+      nextRuntime,
+      String(relation.guardianId),
+      Number(currentRound),
+    );
+    nextRuntime = rebirth.runtime;
+    guardianSurvives = rebirth.survives;
+    guardianProtectionOutcome = rebirth.outcome;
+  }
+  return {
+    runtime: nextRuntime,
+    relation: guardianResult.relation,
+    protectedPlayerSurvives: true,
+    guardianSacrifices: guardianResult.guardianSacrifices && !guardianSurvives,
+    guardianSurvives,
+    blocksThisOccurrence: guardianResult.blocksThisOccurrence,
+    guardianProtectionOutcome,
+    guardianRoll: guardianResult.guardianRoll,
+    hostRoll: guardianResult.hostRoll,
+    success: guardianResult.success,
+  };
+}
+
 /** Guardian leaving or being formally removed ends the relation without transfer. */
 export function invalidateGuardianRelation(relation, reason) {
   if (!relation || relation.status !== "active") return clone(relation);
