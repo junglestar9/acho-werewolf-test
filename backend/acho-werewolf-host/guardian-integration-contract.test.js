@@ -8,6 +8,7 @@ const night=readFileSync(resolve(root,"backend/acho-werewolf-resolve/index.ts"),
 const day=readFileSync(resolve(root,"backend/acho-werewolf-day/index.ts"),"utf8");
 const host=readFileSync(resolve(root,"backend/acho-werewolf-host/index.ts"),"utf8");
 const ui=readFileSync(resolve(root,"crossborder-v1/index.html"),"utf8");
+const runtime=readFileSync(resolve(root,"backend/acho-werewolf-host/runtime.js"),"utf8");
 
 test("night resolution pauses before applying a guardian-protected elimination",()=>{
   assert.match(night,/prepareGuardianInterception\(e\.guardianRelations,candidate,deaths\[i\]\.reason/);
@@ -49,6 +50,9 @@ test("hunter shot pauses on guardian and resumes without consuming the turn earl
   assert.match(day,/source:"hunter_shot"/);
   assert.match(day,/action==="resume_guardian_hunter"/);
   assert.match(day,/hunterSources\.useStolenHunterSkill\)consumeStolenHunterSkill/);
+  assert.match(runtime,/snapshot\.source === "hunter_shot"/);
+  assert.match(runtime,/guardian_hunter_turn_snapshot_mismatch/);
+  assert.match(runtime,/guardian_hunter_elimination_batch_invalid/);
   assert.match(day,/status==="ready_to_resume"&&!\["resume_guardian_vote","resume_guardian_hunter"\]\.includes\(action\)/);
 });
 
