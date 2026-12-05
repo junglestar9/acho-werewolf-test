@@ -90,3 +90,38 @@ export function matchGlobalArbitrationRule(rule, descriptor) {
   }
   return { matched: true, outcome: clone(rule.outcome) };
 }
+
+
+/**
+ * Decide whether a new arbitration may bypass the host UI. This is a pure
+ * policy gate; callers must still reload the current room/player state and
+ * apply through the atomic room-version RPC before reporting success.
+ */
+export function planGlobalArbitrationReuse(rules, descriptor) {
+  if (!descriptor?.eligible) {
+    return { action: "host_review", reason: descriptor?.reason || "global_rule_signature_incomplete" };
+  }
+  const matches = (Array.isArray(rules) ? rules : [])
+    .map((rule) => ({ rule, match: matchGlobalArbitrationRule(rule, descriptor) }))
+    .filter((entry) => entry.match.matched);
+
+  if (matches.length > 1) {
+    return { action: "host_review", reason: "multiple_global_rules_matched" };
+  }
+  if (matches.length === 0) {
+    const conflicted = (Array.isArray(rules) ? rules : []).some((rule) =>
+      rule?.conflicted === true && stableStringify(rule.condition) === stableStringify(descriptor.condition)
+    );
+    return {
+      action: "host_review",
+      reason: conflicted ? "global_rule_conflicted" : "no_reusable_global_rule",
+    };
+  }
+
+  const { rule, match } = matches[0];
+  return {
+    action: "auto_apply_candidate",
+    ruleId: rule.id || null,
+    outcome: match.outcome,
+  };
+}
