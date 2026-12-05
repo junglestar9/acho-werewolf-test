@@ -23,7 +23,7 @@ async function persistReusableGlobalArbitrationRule(arbitration:any,resolution:a
   .select("id,outcome,conflicted").eq("rule_key",descriptor.ruleKey).maybeSingle();
  if(readError)throw readError;
  if(!existing)return {saved:false,reason:"global_rule_readback_missing"};
- if(JSON.stringify(existing.outcome)!==JSON.stringify(reusable.outcome)){
+ if(existing.outcome?.kind!==reusable.outcome.kind||existing.outcome?.candidate?.id!==reusable.outcome.candidate.id){
   const {error:conflictError}=await db.from("ww_global_host_arbitration_rules")
    .update({conflicted:true,active:false,updated_at:new Date().toISOString()}).eq("id",existing.id);
   if(conflictError)throw conflictError;
