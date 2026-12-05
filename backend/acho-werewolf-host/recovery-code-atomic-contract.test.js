@@ -439,3 +439,28 @@ test("player opening-operation retry is limited to an explicit version conflict 
   assert.match(branch, /await api\("player",payload\)/);
   assert.doesNotMatch(branch, /payload\.[A-Za-z_$][\w$]*\s*=/);
 });
+
+const awakeningHostUi = readFileSync(new URL("../../crossborder-v1/awakening-host.js", import.meta.url), "utf8");
+
+test("awakening grant UI retains the same request ID after an ambiguous network failure", () => {
+  const start = awakeningHostUi.indexOf('let pendingAwakeningGrant=null;');
+  const end = awakeningHostUi.indexOf('$("awNewAbility")', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = awakeningHostUi.slice(start, end);
+  assert.match(branch, /pendingAwakeningGrant\.fingerprint!==fingerprint/);
+  assert.match(branch, /grantRequestId:pendingAwakeningGrant\.requestId/);
+  assert.match(branch, /pendingAwakeningGrant=null/);
+  assert.match(branch, /if\(button\.disabled\)return;button\.disabled=true/);
+});
+
+test("effect-card grant UI retains its idempotency key on retry and blocks rapid repeat clicks", () => {
+  const start = hostUi.indexOf('let pendingEffectGrant=null;');
+  const end = hostUi.indexOf('$("saveStealableProfessions")', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = hostUi.slice(start, end);
+  assert.match(branch, /pendingEffectGrant\.fingerprint!==fingerprint/);
+  assert.match(branch, /grantRequestId:pendingEffectGrant\.requestId/);
+  assert.match(branch, /pendingEffectGrant=null/);
+  assert.match(branch, /if\(button\.disabled\)return/);
+  assert.match(branch, /button\.disabled=true/);
+});
