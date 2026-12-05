@@ -2980,18 +2980,6 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <h3>📜 本局觉醒记录</h3>
 <div id="awGrantList"><p class="muted">尚未读取觉醒记录。</p></div>
 </section>
-<section class="phase-controls" style="margin-top:14px">
-<h3>📚 觉醒方案模板</h3>
-<p class="muted">可创建、复制、编辑、导入和导出方案。模板保存或预览都不会自动发放能力。</p>
-<div id="awTemplateEditorTitle"><strong>创建方案模板</strong></div>
-<label>方案名称 <input id="awTemplateName" maxlength="80" placeholder="例如：进阶觉醒方案"></label>
-<label>方案说明 <textarea id="awTemplateDescription" rows="2" maxlength="1000" placeholder="这套方案的玩法说明"></textarea></label>
-<div><strong>选择方案包含的能力</strong><div id="awTemplateAbilities"></div></div>
-<div class="grid"><button type="button" id="awTemplateSave">保存方案</button><button type="button" id="awTemplateReset" class="alt">新建空白方案</button><button type="button" id="awImportButton" class="alt">导入 JSON</button></div>
-<input id="awImportFile" type="file" accept="application/json,.json" class="hidden">
-<div id="awTemplateList"></div>
-<h4>方案预览</h4><pre id="awTemplatePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;padding:10px;border-radius:10px;background:rgba(0,0,0,.25)">选择方案后点击「预览」</pre>
-</section>
 <p id="awStatus" class="muted" role="status">觉醒管理模块尚未读取数据。</p>
 </div>
 <div id="player" class="panel hidden"><h2>玩家面板</h2><button id="playerExit" type="button" class="alt" style="float:right">退出房间</button><p id="playerInfo"></p><section id="playerOpeningOperations" class="phase-controls hidden" style="margin:10px 0;padding:14px;border:1px solid #b58b45;background:linear-gradient(145deg,#292638,#151c2a)">
