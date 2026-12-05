@@ -656,3 +656,12 @@ test("player state returns only the authenticated player's active-match awakenin
   assert.match(awakeningPlayerStateRuntime, /privateState,myAwakenings,seerResult/);
   assert.doesNotMatch(awakeningPlayerStateRuntime, /\.from\("ww_player_awakenings"\)[\s\S]{0,500}\.select\("\*"\)/);
 });
+
+
+test("host awakening page refreshes grant records periodically while visible", () => {
+  assert.match(awakeningTemplateLifecycleUi, /async function refreshGrantRecords\(\)/);
+  assert.match(awakeningTemplateLifecycleUi, /request\("list_grants"\)/);
+  assert.match(awakeningTemplateLifecycleUi, /setInterval\(refreshGrantRecords, 8000\)/);
+  assert.match(awakeningTemplateLifecycleUi, /document\.hidden/);
+  assert.match(awakeningTemplateLifecycleUi, /renderGrantPanel\(\)/);
+});
