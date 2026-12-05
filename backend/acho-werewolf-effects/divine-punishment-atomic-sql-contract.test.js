@@ -39,3 +39,21 @@ test("divine chain SQL leaves unresolved defense decisions pending instead of in
   assert.doesNotMatch(startSql, /random\(\)|set is_alive=false/i);
   assert.doesNotMatch(reflectSql, /random\(\)|set is_alive=false/i);
 });
+
+const defenseChoiceSql = await readFile(
+  new URL("../migrations/20261205_divine_punishment_defense_choice_atomic_v106.sql", import.meta.url),
+  "utf8",
+);
+
+test("divine defense choice persists a server-side ten-second deadline and defaults to 不信", () => {
+  assert.match(defenseChoiceSql, /create or replace function public\\.ww_divine_punishment_defense_choice_atomic/);
+  assert.match(defenseChoiceSql, /now\\(\\)\\+interval '10 seconds'/);
+  assert.match(defenseChoiceSql, /v_choice := '不信'/);
+  assert.match(defenseChoiceSql, /divine_defense_choice_not_expired/);
+  assert.match(defenseChoiceSql, /divine_defense_choice_expired/);
+  assert.match(defenseChoiceSql, /unbelief_card_no_longer_available/);
+  assert.match(defenseChoiceSql, /selected_defense_unavailable/);
+  assert.match(defenseChoiceSql, /unique|request_id/);
+  assert.match(defenseChoiceSql, /grant execute on function public\\.ww_divine_punishment_defense_choice_atomic\\(uuid,uuid,uuid,text,boolean\\)\\s+to service_role/);
+  assert.doesNotMatch(defenseChoiceSql, /random\\(\\)|set is_alive=false/i);
+});
