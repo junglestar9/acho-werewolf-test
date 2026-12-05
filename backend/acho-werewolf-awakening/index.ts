@@ -22,7 +22,6 @@ const hash = async (value: string) => {
 const safeEqual = (a: string, b: string) =>
   a.length === b.length && [...a].reduce((n, c, i) => n | (c.charCodeAt(0) ^ b.charCodeAt(i)), 0) === 0;
 
-const ROLES = ["villager", "wolf", "witch", "hunter", "seer"];
 const CATEGORIES = ["information", "attack", "defense", "support", "control", "special"];
 const EXECUTION_MODES = ["automatic", "player", "host", "passive"];
 const STACKING = ["host_decides", "stack", "replace", "strongest", "reject"];
@@ -36,8 +35,6 @@ function normalizeAbility(input: any) {
   const name = cleanText(input.name, 80);
   const category = String(input.category || "");
   if (!name || !CATEGORIES.includes(category)) throw fail("invalid_ability_fields");
-  const roles = Array.isArray(input.allowed_roles) ? [...new Set(input.allowed_roles.map(String))] : [];
-  if (roles.some((role: string) => !ROLES.includes(role))) throw fail("invalid_allowed_roles");
   const uses = input.uses_per_grant === null || input.uses_per_grant === "" || input.uses_per_grant === undefined
     ? null : Number(input.uses_per_grant);
   if (uses !== null && (!Number.isInteger(uses) || uses < 1 || uses > 99)) throw fail("invalid_uses_per_grant");
@@ -53,7 +50,8 @@ function normalizeAbility(input: any) {
   }
   return {
     name, category, description: cleanText(input.description, 1000),
-    allowed_roles: roles,
+    // Legacy field retained for snapshot compatibility; awakening is not profession-bound.
+    allowed_roles: [],
     allowed_factions: Array.isArray(input.allowed_factions) ? [...new Set(input.allowed_factions.map((x: string) => cleanText(x, 40)))] : [],
     uses_per_grant: uses, execution_mode: execution,
     effect_type: cleanText(input.effect_type || "custom", 60),
@@ -387,10 +385,6 @@ Deno.serve(async (req: Request) => {
         .select("id,seat,display_name,role,is_alive").eq("id", playerId).eq("room_id", roomId).maybeSingle();
       if (playerError) throw playerError;
       if (!player) return out({ error: "player_not_found" }, 404);
-      if (Array.isArray(ability.allowed_roles) && ability.allowed_roles.length &&
-          !ability.allowed_roles.includes(String(player.role || ""))) {
-        return out({ error: "ability_not_allowed_for_player_role" }, 409);
-      }
 
       const visibility = String(body.visibility || ability.default_visibility || "private");
       if (!VISIBILITY.includes(visibility)) return out({ error: "invalid_visibility" }, 400);
