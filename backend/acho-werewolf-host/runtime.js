@@ -375,6 +375,18 @@ export function createGuardianRelation(guardianId, targetId, existingProtectedId
   };
 }
 
+/** Find the single active guardian protecting a player before an elimination is settled. */
+export function findActiveGuardianRelationForTarget(relations, targetId) {
+  assert(Array.isArray(relations), "invalid_guardian_relations");
+  const matches = relations.filter((relation) =>
+    relation?.status === "active" &&
+    relation.used !== true &&
+    String(relation.targetId) === String(targetId)
+  );
+  assert(matches.length <= 1, "duplicate_active_guardian_relations");
+  return matches[0] ? clone(matches[0]) : null;
+}
+
 export function resolveGuardianRelation(relation, guardianRoll, hostRoll) {
   assert(relation?.status === "active" && relation.used !== true, "guardian_relation_unavailable");
   const roll = resolveGuardianRoll(guardianRoll, hostRoll);
