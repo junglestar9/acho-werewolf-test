@@ -408,6 +408,9 @@ export function invalidateGuardianRelation(relation, reason) {
 export function resolveFlameRebirthElimination(runtime, playerId, currentRound) {
   const entry = runtime.byPlayer?.[String(playerId)];
   if (entry?.state?.extraRoundActive) {
+    if (Number(currentRound) < Number(entry.state.finalRound)) {
+      return { runtime: clone(runtime), outcome: "extra_round_still_protected", survives: true };
+    }
     const next = clone(runtime);
     const activeEntry = next.byPlayer[String(playerId)];
     activeEntry.state.extraRoundActive = false;
