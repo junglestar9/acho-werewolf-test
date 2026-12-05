@@ -23,7 +23,6 @@ for (const [name, patch, code] of [
   ["rejects another player's grant", { player:{id:"player-2",role:"seer",alive:true} }, "awakening_not_owned_by_player"],
   ["rejects inactive grant", { grant:{...base().grant,status:"revoked"} }, "awakening_not_active"],
   ["rejects ended match", { match:{id:"match-1",status:"ended"} }, "awakening_match_not_active"],
-  ["rejects disallowed role", { player:{id:"player-1",role:"wolf",alive:true} }, "awakening_role_not_allowed"],
   ["rejects disallowed faction", { currentFaction:"wolf" }, "awakening_faction_not_allowed"],
   ["rejects eliminated player", { player:{id:"player-1",role:"seer",alive:false} }, "player_eliminated"],
   ["rejects depleted uses", { grant:{...base().grant,remaining_uses:0} }, "awakening_uses_depleted"],
@@ -33,6 +32,15 @@ for (const [name, patch, code] of [
     assert.throws(() => validateCustomAwakeningUseRequest(input), {code});
   });
 }
+
+test("allows the original player to use awakening after profession identity changes", () => {
+  const input = base();
+  input.player.role = "wolf";
+  const result = validateCustomAwakeningUseRequest(input);
+  assert.equal(result.playerId, "player-1");
+  assert.equal(result.requiresHostReview, true);
+  assert.equal(result.effectApplied, false);
+});
 
 test("rejects missing or malformed idempotency request id", () => {
   assert.throws(() => validateCustomAwakeningUseRequest({...base(),requestId:"bad"}), {code:"invalid_awakening_request_id"});
