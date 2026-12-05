@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resolveHunterSkillSources, consumeStolenHunterSkill } from "./hunter-skill-runtime.js";
-import { isSilencedForNight, clearNightSilence, resolveFlameRebirthElimination, prepareGuardianInterception, createDayVoteGuardianContinuation } from "../acho-werewolf-host/runtime.js";
+import { isSilencedForNight, clearNightSilence, resolveFlameRebirthElimination } from "../acho-werewolf-host/runtime.js";
+import { prepareGuardianInterception, createDayVoteGuardianContinuation } from "../acho-werewolf-host/runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
