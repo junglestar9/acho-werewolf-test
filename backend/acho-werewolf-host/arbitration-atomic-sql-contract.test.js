@@ -118,7 +118,7 @@ test("durable execution failure is returned as a refreshable business result", (
 
 
 test("failed global-rule auto-application returns the arbitration to host review", () => {
-  assert.match(globalAutoFallback, /p_execution_summary->>'source'\s*=\s*'global_rule_reuse'/i);
+  assert.match(globalAutoFallback, /coalesce\\(p_execution_summary->>'source',''\\)='global_rule_reuse'/i);
   assert.match(globalAutoFallback, /set status='pending'[\s\S]*resolution_payload=null[\s\S]*resolved_by=null/i);
   assert.match(globalAutoFallback, /global_rule_auto_apply_returned_to_host/);
   assert.match(globalAutoFallback, /'execution','requires_host_review'/);
