@@ -169,3 +169,26 @@ test("player state polling refreshes the online heartbeat after ten seconds", ()
   assert.match(playerBranch, /is_online!==true/);
   assert.match(playerBranch, /update\(\{is_online:true,updated_at:new Date\(\)\.toISOString\(\)\}\)/);
 });
+
+
+test("explicit player exit authenticates the exact room token and marks only that player offline", () => {
+  const start = room.indexOf('if(action==="leave_player"){');
+  const end = room.indexOf('if(action==="heartbeat_host"){', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = room.slice(start, end);
+  assert.match(branch, /const tokenHash=await hash\(playerToken\)/);
+  assert.match(branch, /x\.players\.find\(\(p:any\)=>eq\(p\.token_hash,tokenHash\)\)/);
+  assert.match(branch, /update\(\{is_online:false,updated_at:new Date\(\)\.toISOString\(\)\}\)/);
+  assert.match(branch, /eq\("id",player\.id\)\.eq\("room_id",x\.room\.id\)\.eq\("token_hash",tokenHash\)/);
+  assert.doesNotMatch(branch, /\.update\(\{is_online:false\}\)\.eq\("room_id",x\.room\.id\)/);
+});
+
+test("player exit UI waits for server acknowledgement before clearing local credentials", () => {
+  const start = playerUi.indexOf("$('playerExit').onclick=async()=>");
+  const end = playerUi.indexOf("$('closeRecoveryModal').onclick=", start);
+  assert.ok(start >= 0 && end > start);
+  const handler = playerUi.slice(start, end);
+  assert.match(handler, /room\('leave_player',\{roomCode:s\.code,playerToken:s\.player\}\)/);
+  assert.ok(handler.indexOf("await room('leave_player'") < handler.indexOf("clearSession()"));
+  assert.match(handler, /本地凭证未清除，请重试/);
+});
