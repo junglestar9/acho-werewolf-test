@@ -3909,9 +3909,11 @@ async function refreshEffectCardsHost(force=false){
     targetSummary=control.opened?"主持人指定："+playerLabel(control.targetPlayerId)+" → "+(control.targetFaction==="wolf"?"夜枭阵营":"好人阵营"):"主持人尚未开启或指定反水对象";
    }else if(Object.keys(payload).length)targetSummary="提交参数："+JSON.stringify(payload);
    const canExecute=["换帅","点石成渣","反水","移花接木"].includes(card?.card_name);
-   const executeButton=canExecute
-    ?'<button type="button" data-effect-execute="'+x.id+'" '+(openingReady?'':'disabled title="请等待统一60秒开局操作结束并完成结算"')+'>'+(openingReady?(x.status==="processing"?"重试结算":"执行"):"等待60秒结算")+esc(card.card_name)+'</button>'
-    :'<button type="button" disabled title="该卡牌的服务端执行器尚未接通">执行器尚未接通</button>';
+   const executeButton=card?.card_name==="神罚"
+    ?'<button type="button" data-effect-divine-start="'+x.id+'">主持人指定目标并启动神罚</button>'
+    :canExecute
+     ?'<button type="button" data-effect-execute="'+x.id+'" '+(openingReady?'':'disabled title="请等待统一60秒开局操作结束并完成结算"')+'>'+(openingReady?(x.status==="processing"?"重试结算":"执行"):"等待60秒结算")+esc(card.card_name)+'</button>'
+     :'<button type="button" disabled title="该卡牌的服务端执行器尚未接通">执行器尚未接通</button>';
    const buttons=x.status==="awaiting_confirmation"
     ?executeButton+'<button type="button" class="alt" data-effect-reject="'+x.id+'">拒绝</button>'
     :executeButton+'<button type="button" class="alt" data-effect-cancel="'+x.id+'">主持人取消处理中</button>';
@@ -3996,6 +3998,25 @@ $("saveStealableProfessions")?.addEventListener("click",async()=>{
 $("effectRefreshButton")?.addEventListener("click",()=>refreshEffectCardsHost(true));
 $("effectHostSubmissions")?.addEventListener("click",async ev=>{
  const button=ev.target.closest("button");if(!button)return;
+ if(button.dataset.effectDivineStart){
+  const submissionId=button.dataset.effectDivineStart;
+  const livePlayers=(window.__effectHostPlayers||[]).filter(p=>p.is_alive!==false&&p.alive!==false);
+  const choices=livePlayers.map(p=>p.seat+"号 "+p.name).join("\\n");
+  const answer=window.prompt("请选择神罚目标，输入座位号码：\\n"+choices);
+  if(answer===null)return;
+  const target=livePlayers.find(p=>Number(p.seat)===Number(answer.trim()));
+  if(!target){say("目标座位无效，请重新选择");return;}
+  button.disabled=true;
+  try{
+   const started=await api("effects",{roomCode:s.code,hostToken:s.host,action:"host_start_divine_punishment",submissionId,requestId:crypto.randomUUID(),targetPlayerId:target.id});
+   const chain=started.chain||started,chainId=chain.chainId||chain.id;
+   if(chainId)await api("effects",{roomCode:s.code,hostToken:s.host,action:"host_prepare_divine_defense",chainId,requestId:crypto.randomUUID()});
+   say("神罚已启动，目标："+target.seat+"号 "+target.name);
+   await refreshEffectCardsHost(true);
+  }catch(e){say("神罚启动失败："+e.message);}
+  finally{button.disabled=false;}
+  return;
+ }
  const id=button.dataset.effectExecute||button.dataset.effectConfirm||button.dataset.effectReject||button.dataset.effectCancel;
  if(!id)return;
  const action=button.dataset.effectExecute?"execute_opening_card":button.dataset.effectConfirm?"confirm_card":button.dataset.effectReject?"reject_card":"cancel_card";
