@@ -13,3 +13,12 @@ test("day handler imports fixed awakening helpers from the shared host runtime",
   assert.match(source,/import \{ isSilencedForNight, clearNightSilence, resolveFlameRebirthElimination \} from "\.\.\/acho-werewolf-host\/runtime\.js"/);
   assert.doesNotMatch(source,/from "\.\/awakening-runtime\.js"/);
 });
+
+test("day vote pauses before applying a protected elimination and resumes from its saved ballot",()=>{
+  assert.match(source,/function pauseVoteForGuardian/);
+  assert.match(source,/createDayVoteGuardianContinuation\(/);
+  assert.match(source,/if\(action==="resume_guardian_vote"\)/);
+  assert.match(source,/vote\.submissions/);
+  assert.match(source,/protectedSeat:vote\.eliminatedSeat/);
+  assert.match(source,/guardianInterception:e\.guardianContinuation\?\.status==="awaiting_host_rolls"/);
+});
