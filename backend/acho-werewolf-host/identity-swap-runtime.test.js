@@ -23,7 +23,7 @@ test("swaps only role and faction while preserving player-owned state", () => {
   });
 });
 
-test("keeps awakening ownership and adjusts only holder-bound Fragrance branch", () => {
+test("keeps the complete awakening state and branch with the original player", () => {
   const awakeningRuntime = {
     byPlayer: {
       a: { playerId: "a", awakeningId: "awakening_01", branch: "言灵师", status: "active", used: true },
@@ -36,10 +36,12 @@ test("keeps awakening ownership and adjusts only holder-bound Fragrance branch",
     "a", "b", awakeningRuntime,
   );
   assert.equal(result.awakeningRuntime.byPlayer.a.awakeningId, "awakening_01");
-  assert.equal(result.awakeningRuntime.byPlayer.a.branch, "游侠");
+  assert.equal(result.awakeningRuntime.byPlayer.a.branch, "言灵师");
   assert.equal(result.awakeningRuntime.byPlayer.a.used, true);
+  assert.equal(result.awakeningRuntime.byPlayer.a.status, "active");
   assert.equal(result.awakeningRuntime.byPlayer.b.awakeningId, "awakening_05");
   assert.deepEqual(result.awakeningRuntime.copiedProfessionSkills, awakeningRuntime.copiedProfessionSkills);
+  assert.deepEqual(result.awakeningRuntime, awakeningRuntime);
   assert.equal(awakeningRuntime.byPlayer.a.branch, "言灵师");
 });
 
