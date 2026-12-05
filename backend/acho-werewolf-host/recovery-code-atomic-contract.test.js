@@ -116,3 +116,32 @@ test("recovered player status is sourced from live database rows across host, sc
   assert.match(playerBranch, /eq\("token_hash",th\)/);
   assert.match(playerBranch, /update\(\{is_online:true,updated_at:new Date\(\)\.toISOString\(\)\}\)/);
 });
+
+
+test("successful player recovery stores the rotated token, clears the used code, and refreshes player state", () => {
+  const joinStart = playerUi.indexOf("$('join').onclick=async()=>");
+  const catchStart = playerUi.indexOf("}catch(e){const messages=", joinStart);
+  assert.ok(joinStart >= 0 && catchStart > joinStart);
+  const joinSuccess = playerUi.slice(joinStart, catchStart);
+  const storeToken = joinSuccess.indexOf("Object.assign(s,{mode:'player',code:d.roomCode,player:d.playerToken,me:d.me})");
+  const persistSession = joinSuccess.indexOf("persist()", storeToken);
+  const clearPending = joinSuccess.indexOf("clearPendingJoin()", persistSession);
+  const showPlayer = joinSuccess.indexOf("show('player')", clearPending);
+  const refreshPlayer = joinSuccess.indexOf("poll()", showPlayer);
+  const clearRecoveryCode = joinSuccess.indexOf("$('recoveryCode').value=''", refreshPlayer);
+  assert.ok(storeToken >= 0 && persistSession > storeToken);
+  assert.ok(clearPending > persistSession && showPlayer > clearPending);
+  assert.ok(refreshPlayer > showPlayer && clearRecoveryCode > refreshPlayer);
+  assert.match(joinSuccess, /d\.recovered\?'已恢复原座位：'/);
+});
+
+test("failed player recovery keeps the entered recovery code available for a safe retry", () => {
+  const joinStart = playerUi.indexOf("$('join').onclick=async()=>");
+  const catchStart = playerUi.indexOf("}catch(e){const messages=", joinStart);
+  const finallyStart = playerUi.indexOf("}finally{joinBusy=false;", catchStart);
+  assert.ok(joinStart >= 0 && catchStart > joinStart && finallyStart > catchStart);
+  const failureBranch = playerUi.slice(catchStart, finallyStart);
+  assert.doesNotMatch(failureBranch, /\$\('recoveryCode'\)\.value\s*=/);
+  assert.match(failureBranch, /state_conflict_retry/);
+  assert.match(failureBranch, /recovery_code_already_used/);
+});
