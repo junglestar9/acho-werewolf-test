@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { inspectAwakeningEffect } from "./effect-registry.js";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -187,7 +188,7 @@ Deno.serve(async (req: Request) => {
         :{data:[],error:null};
       if(playersError)throw playersError;
       const byId=new Map((players||[]).map((p:any)=>[String(p.id),p]));
-      return out({ok:true,requests:(requests||[]).map((x:any)=>({...x,player:byId.get(String(x.player_id))||null}))});
+      return out({ok:true,requests:(requests||[]).map((x:any)=>({...x,player:byId.get(String(x.player_id))||null,effectCapability:inspectAwakeningEffect(x.ability_snapshot?.effect_type)}))});
     }
 
     if (action === "list_fixed_awakenings") {
