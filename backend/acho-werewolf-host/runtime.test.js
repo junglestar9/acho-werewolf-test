@@ -185,6 +185,8 @@ test("Fragrance Ranger branch validates target and consumes on submission", () =
   assert.equal(submitted.byPlayer.scent.used, true);
   assert.equal(submitted.byPlayer.scent.state.snipeTargetPlayerId, "target");
   assert.throws(() => submitFragranceSnipe(active, "scent", { id: "scent", alive: true }), /snipe_cannot_target_self/);
+  assert.throws(() => submitFragranceSnipe(active, "scent", { alive: true }), /snipe_target_required/);
+  assert.throws(() => submitFragranceSnipe(active, "scent", { id: "   ", alive: true }), /snipe_target_required/);
 });
 
 test("Guardian lookup returns only an active relation for the exact protected player", () => {
