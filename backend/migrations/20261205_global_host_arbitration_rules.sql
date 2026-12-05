@@ -9,7 +9,8 @@ create table if not exists public.ww_global_host_arbitration_rules (
   created_from_arbitration_id uuid references public.ww_host_arbitrations(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  active boolean not null default true
+  active boolean not null default true,
+  conflicted boolean not null default false
 );
 create index if not exists ww_global_host_arbitration_rules_active
   on public.ww_global_host_arbitration_rules(active,updated_at desc);
