@@ -179,7 +179,7 @@ Deno.serve(async (req: Request) => {
     if(action==="list_use_requests"){
       const statuses=Array.isArray(body.statuses)?body.statuses.map(String).filter((x:string)=>["pending","approved","rejected","applied","cancelled"].includes(x)):["pending"];
       const {data:requests,error:requestError}=await db.from("ww_awakening_use_requests")
-        .select("id,match_id,awakening_id,player_id,request_id,ability_snapshot,request_payload,game_phase,status,created_at,host_decision,decided_at")
+        .select("id,match_id,awakening_id,player_id,request_id,ability_snapshot,request_payload,game_phase,status,created_at,host_decision,decided_by,decided_at")
         .eq("room_id",roomId).in("status",statuses).order("created_at",{ascending:true}).limit(100);
       if(requestError)throw requestError;
       const playerIds=[...new Set((requests||[]).map((x:any)=>String(x.player_id)))];
