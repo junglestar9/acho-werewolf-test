@@ -60,6 +60,7 @@ Deno.serve(async (req) => {
       "confirm_card", "reject_card", "cancel_card",
       "freeze_player_cards", "restore_player_cards", "invalidate_player_cards",
       "reclaim_card", "validate_opening_card", "execute_opening_card",
+      "host_prepare_divine_defense", "host_resolve_divine_defense_timeout",
     ].includes(action);
 
     let actorPlayerId: string | null = null;
@@ -400,6 +401,46 @@ Deno.serve(async (req) => {
         .eq("match_id", match.id).eq("player_id", actorPlayerId).order("grant_sequence");
       if (error) throw error;
       return out({ ok: true, cards: data || [] });
+    }
+
+    if (action === "divine_defense_choice") {
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const chainId = String(b.chainId || "");
+      const requestId = String(b.requestId || "");
+      const choice = b.choice == null ? null : String(b.choice);
+      if (!uuid.test(chainId) || !uuid.test(requestId) ||
+          (choice !== null && choice !== "不信" && choice !== "反弹")) {
+        return out({ error: "invalid_divine_defense_choice_input" }, 400);
+      }
+      const { data: actor, error: actorError } = await db.from("ww_players")
+        .select("id,is_alive").eq("id", actorPlayerId).eq("room_id", room.id).maybeSingle();
+      if (actorError) throw actorError;
+      if (!actor || actor.is_alive !== true) return out({ error: "player_not_alive" }, 403);
+      const { data, error } = await db.rpc("ww_divine_punishment_defense_choice_atomic", {
+        p_chain_id: chainId, p_request_id: requestId,
+        p_actor_player_id: actorPlayerId, p_choice: choice, p_timed_out: false,
+      });
+      if (error) return out({ error: String(error.message || "divine_defense_choice_failed").split("\\n")[0] }, 409);
+      return out({ ok: true, defense: data });
+    }
+
+    if (action === "host_prepare_divine_defense" || action === "host_resolve_divine_defense_timeout") {
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const chainId = String(b.chainId || "");
+      const requestId = String(b.requestId || "");
+      if (!uuid.test(chainId) || !uuid.test(requestId)) return out({ error: "invalid_divine_defense_input" }, 400);
+      const { data: chain, error: chainError } = await db.from("ww_divine_punishment_chains")
+        .select("id,current_target_player_id,status,pending_action")
+        .eq("id", chainId).eq("room_id", room.id).eq("match_id", match.id).maybeSingle();
+      if (chainError) throw chainError;
+      if (!chain) return out({ error: "divine_chain_not_found" }, 404);
+      const { data, error } = await db.rpc("ww_divine_punishment_defense_choice_atomic", {
+        p_chain_id: chainId, p_request_id: requestId,
+        p_actor_player_id: chain.current_target_player_id,
+        p_choice: null, p_timed_out: action === "host_resolve_divine_defense_timeout",
+      });
+      if (error) return out({ error: String(error.message || "divine_defense_checkpoint_failed").split("\\n")[0] }, 409);
+      return out({ ok: true, defense: data });
     }
 
     if (action === "reflect_divine_punishment") {
