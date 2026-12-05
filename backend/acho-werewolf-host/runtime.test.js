@@ -150,6 +150,35 @@ test("Guardian lookup rejects corrupted state with multiple active guardians", (
   );
 });
 
+test("Guardian interception creates a host-review record without mutating the relation", () => {
+  const relation = createGuardianRelation("guardian-a", "target-a", []);
+  const pending = prepareGuardianInterception([relation], { id: "target-a" }, "被投票放逐", 3);
+  assert.equal(pending.required, true);
+  assert.deepEqual(pending.pending, {
+    status: "awaiting_host_rolls",
+    guardianId: "guardian-a",
+    targetId: "target-a",
+    reason: "被投票放逐",
+    round: 3,
+    relationSnapshot: relation,
+  });
+  assert.equal(relation.status, "active");
+  assert.equal(relation.used, false);
+});
+
+test("Guardian interception does not create a review when no active relation exists", () => {
+  const relation = { ...createGuardianRelation("guardian-a", "target-a", []), status: "consumed", used: true };
+  assert.deepEqual(
+    prepareGuardianInterception([relation], { id: "target-a" }, "昨夜出局", 1),
+    { required: false, pending: null },
+  );
+});
+
+test("Guardian interception rejects incomplete elimination context", () => {
+  assert.throws(() => prepareGuardianInterception([], null, "出局", 1), /guardian_target_required/);
+  assert.throws(() => prepareGuardianInterception([], { id: "target" }, " ", 1), /guardian_elimination_reason_required/);
+});
+
 test("Guardian relation resolves success and sacrifice from host dice", () => {
   const relation = createGuardianRelation("guardian", "target", []);
   const success = resolveGuardianRelation(relation, 5, 4);
