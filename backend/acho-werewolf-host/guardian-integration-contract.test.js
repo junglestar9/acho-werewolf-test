@@ -27,7 +27,7 @@ test("night guardian continuation restores the saved batch exactly once",()=>{
 test("host guardian roll endpoint keeps the next pending guardian visible",()=>{
   assert.match(host,/action==="submit_guardian_rolls"/);
   assert.match(host,/nextTargetId:resumed\.nextPending\?\.targetId/);
-  assert.match(host,/guardianInterception:e\.guardianContinuation\?\.status==="awaiting_host_rolls"/);
+  assert.match(host,/hs\.guardianInterception=e\.guardianContinuation\?\.status==="awaiting_host_rolls"/);
 });
 
 test("host UI resumes day vote and night resolution through their own endpoints",()=>{
