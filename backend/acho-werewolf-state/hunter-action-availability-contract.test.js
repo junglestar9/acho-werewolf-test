@@ -11,3 +11,10 @@ test("player state hides native hunter action when native skill is disabled or f
   assert.ok(source.includes('const nativeHunterSkillAvailable=role==="hunter"&&nativeSkillState.nativeSkillDisabled!==true&&nativeSkillState.frozenUntilRoundEnd!==true;'));
   assert.ok(source.includes('(nativeHunterSkillAvailable||copiedRole==="hunter"||(stolenActive&&stolenRole==="hunter"))'));
 });
+
+
+test("player endpoint writes private state with the atomic RPC player_id key",()=>{
+  const playerSource=readFileSync(resolve(here,"../acho-werewolf-player/index.ts"),"utf8");
+  assert.ok(playerSource.includes('p_player_updates:[{player_id:actor.id,private_state:privateState}]'));
+  assert.ok(!playerSource.includes('p_player_updates:[{id:actor.id,private_state:privateState}]'));
+});
