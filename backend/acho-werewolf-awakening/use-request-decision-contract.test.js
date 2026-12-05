@@ -44,3 +44,10 @@ test("host queue annotates each request with the explicit effect registry capabi
   assert.match(ui,/未注册执行器，禁止自动执行/);
   assert.match(ui,/效果执行状态/);
 });
+
+test("host must explicitly confirm approval when an effect type has no registered executor",()=>{
+  assert.match(ui,/该觉醒效果尚未注册执行器/);
+  assert.match(ui,/批准只代表主持认可申请进入后续处理/);
+  assert.match(ui,/不会执行效果，也不会扣除次数/);
+  assert.match(ui,/if\(decision==="approve"&&!capability\.registered&&!confirm/);
+});
