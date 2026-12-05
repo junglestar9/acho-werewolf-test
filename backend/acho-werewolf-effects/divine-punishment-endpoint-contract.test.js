@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const endpoint = await readFile(new URL("./index.ts", import.meta.url), "utf8");
+const playerUi = await readFile(new URL("../../crossborder-v1/index.html", import.meta.url), "utf8");
 
 test("divine reflection endpoint is player-authenticated, not host-authenticated", () => {
   assert.match(endpoint, /if \(action === "reflect_divine_punishment"\)/);
@@ -54,4 +55,16 @@ test("player divine-chain read is restricted to the authenticated current target
   assert.match(block, /current_target_player_id", actorPlayerId/);
   assert.match(block, /awaiting_player_choice/);
   assert.match(block, /pending_payload/);
+});
+
+test("host endpoint lists active divine chains and host UI submits expired default choice", () => {
+  const start = endpoint.indexOf('if (action === "host_list_divine_chains")');
+  const end = endpoint.indexOf('if (action === "host_prepare_divine_defense")', start);
+  const block = endpoint.slice(start, end);
+  assert.match(block, /current_target_player_id/);
+  assert.match(block, /pending_payload/);
+  assert.match(block, /awaiting_player_choice/);
+  assert.match(playerUi, /action:"host_list_divine_chains"/);
+  assert.match(playerUi, /host_resolve_divine_defense_timeout/);
+  assert.match(playerUi, /Date\.now\(\)>=deadline/);
 });
