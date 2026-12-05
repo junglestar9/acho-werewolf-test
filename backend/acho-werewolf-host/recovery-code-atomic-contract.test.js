@@ -192,3 +192,15 @@ test("player exit UI waits for server acknowledgement before clearing local cred
   assert.ok(handler.indexOf("await room('leave_player'") < handler.indexOf("clearSession()"));
   assert.match(handler, /本地凭证未清除，请重试/);
 });
+
+
+test("player pagehide sends a best-effort keepalive leave request without affecting other modes", () => {
+  const start = playerUi.indexOf("window.addEventListener('pagehide',()=>");
+  const end = playerUi.indexOf("let refreshQueued=", start);
+  assert.ok(start >= 0 && end > start);
+  const handler = playerUi.slice(start, end);
+  assert.match(handler, /s\.mode!=='player'/);
+  assert.match(handler, /action:'leave_player'/);
+  assert.match(handler, /keepalive:true/);
+  assert.match(handler, /playerToken:s\.player/);
+});
