@@ -584,31 +584,34 @@ test("Slash awakening records one host-confirmed card grant only once", () => {
 });
 
 
-test("Guardian sacrifice checks the guardian's own Flame Rebirth protection", () => {
-  const runtime = createAwakeningRuntime(
-    [{ playerId: "guardian", awakeningId: AWAKENING_IDS.flameRebirth }],
+test("Guardian sacrifice never invokes a second awakening on the same player", () => {
+  const assigned = createAwakeningRuntime(
+    [{ playerId: "guardian", awakeningId: AWAKENING_IDS.guardian }],
     [{ id: "guardian", role: "villager", alive: true }],
     1,
   );
   const relation = createGuardianRelation("guardian", "target", []);
-  const result = resolveGuardianElimination(runtime, relation, 2, 6, 1);
+  const result = resolveGuardianElimination(assigned, relation, 2, 6, 1);
   assert.equal(result.protectedPlayerSurvives, true);
-  assert.equal(result.guardianSacrifices, false);
-  assert.equal(result.guardianSurvives, true);
-  assert.equal(result.guardianProtectionOutcome, "extra_round_granted");
+  assert.equal(result.guardianSacrifices, true);
+  assert.equal(result.guardianSurvives, false);
+  assert.equal(result.guardianProtectionOutcome, null);
+  assert.equal(result.runtime.byPlayer.guardian.awakeningId, AWAKENING_IDS.guardian);
+  assert.equal(result.runtime.byPlayer.guardian.used, false);
   assert.equal(result.relation.status, "consumed");
 });
 
-test("Guardian success does not consume the guardian's Flame Rebirth", () => {
-  const runtime = createAwakeningRuntime(
-    [{ playerId: "guardian", awakeningId: AWAKENING_IDS.flameRebirth }],
+test("Guardian success protects the target without changing the Guardian assignment", () => {
+  const assigned = createAwakeningRuntime(
+    [{ playerId: "guardian", awakeningId: AWAKENING_IDS.guardian }],
     [{ id: "guardian", role: "villager", alive: true }],
     1,
   );
   const relation = createGuardianRelation("guardian", "target", []);
-  const result = resolveGuardianElimination(runtime, relation, 6, 2, 1);
+  const result = resolveGuardianElimination(assigned, relation, 6, 2, 1);
   assert.equal(result.blocksThisOccurrence, true);
   assert.equal(result.guardianSurvives, false);
+  assert.equal(result.runtime.byPlayer.guardian.awakeningId, AWAKENING_IDS.guardian);
   assert.equal(result.runtime.byPlayer.guardian.used, false);
 });
 
