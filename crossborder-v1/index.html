@@ -3916,14 +3916,25 @@ $("effectPrepareMatchButton")?.addEventListener("click",async()=>{
   await refreshEffectCardsHost(true);
  }catch(e){say("准备失败："+e.message);}
 });
+let pendingEffectGrant=null;
 $("effectGrantButton")?.addEventListener("click",async()=>{
+ const button=$("effectGrantButton");
+ if(button.disabled)return;
  const playerId=$("effectGrantPlayer")?.value,cardName=$("effectGrantName")?.value;
  if(!playerId){say("请先选择玩家");return;}
+ const requestPayload={roomCode:s.code,playerId,cardName};
+ const fingerprint=JSON.stringify(requestPayload);
+ if(!pendingEffectGrant||pendingEffectGrant.fingerprint!==fingerprint){
+  pendingEffectGrant={fingerprint,requestId:crypto.randomUUID()};
+ }
+ button.disabled=true;
  try{
-  const d=await api("effects",{roomCode:s.code,hostToken:s.host,action:"grant_card",playerId,cardName,grantRequestId:crypto.randomUUID()});
+  const d=await api("effects",{roomCode:s.code,hostToken:s.host,action:"grant_card",playerId,cardName,grantRequestId:pendingEffectGrant.requestId});
+  pendingEffectGrant=null;
   say(d.existing?"这张卡已发放过，未重复发放":"效果卡已发放");
   await refreshEffectCardsHost(true);
- }catch(e){say("发放失败："+e.message);}
+ }catch(e){say("发放失败："+e.message+"。若服务器已收到请求，再次重试会沿用同一请求编号。");}
+ finally{button.disabled=false;}
 });
 $("saveStealableProfessions")?.addEventListener("click",async()=>{
  const button=$("saveStealableProfessions");if(button.disabled)return;
