@@ -267,3 +267,16 @@ test("player heartbeat cannot restore online status after host kick or token rep
   assert.match(heartbeat, /select\("id"\)\.maybeSingle\(\)/);
   assert.match(heartbeat, /if\(!heartbeatPlayer\)return out\(\{error:"invalid_player_token"\},403\)/);
 });
+
+
+test("player state response revalidates token and room version after assembling the snapshot", () => {
+  const finalCheck = state.indexOf("// Revalidate the player credential and room version after assembling the response.");
+  const response = state.indexOf("return out({ok:true,mode,version:r.version", finalCheck);
+  assert.ok(finalCheck >= 0 && response > finalCheck);
+  const guard = state.slice(finalCheck, response);
+  assert.match(guard, /from\("ww_players"\)\.select\("id"\)\.eq\("id",me\.id\)\.eq\("room_id",r\.id\)\.eq\("token_hash",th\)/);
+  assert.match(guard, /if\(!currentPlayer\)return out\(\{error:"invalid_player_token"\},403\)/);
+  assert.match(guard, /from\("ww_rooms"\)\.select\("version"\)\.eq\("id",r\.id\)/);
+  assert.match(guard, /Number\(currentRoom\.version\)!==Number\(r\.version\)/);
+  assert.match(guard, /state_conflict_retry/);
+});
