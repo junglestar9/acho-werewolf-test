@@ -321,3 +321,19 @@ test("player replacement rotates the credential inside the room-version guarded 
   assert.match(branch, /p_token_hash:await hash\(invalidatedToken\)/);
   assert.match(branch, /if\(replaceError\)\{if\(replaceError\.code==="40001"\)return out\(\{error:"state_conflict_retry"\},409\)/);
 });
+
+
+test("state version conflict refreshes latest snapshot without replaying the previous user action", () => {
+  const refreshStart = playerUi.indexOf("let refreshQueued=false;async function refresh()");
+  const refreshEnd = playerUi.indexOf("function esc(v)", refreshStart);
+  assert.ok(refreshStart >= 0 && refreshEnd > refreshStart);
+  const refreshBody = playerUi.slice(refreshStart, refreshEnd);
+  assert.match(refreshBody, /e\.message==='state_conflict_retry'[\s\S]*?refreshQueued=true/);
+  assert.match(refreshBody, /finally\{busy=false;if\(refreshQueued\)[\s\S]*?refresh\(\)/);
+  const actionStart = playerUi.indexOf("async function act(action,extra={})");
+  const actionEnd = playerUi.indexOf("function renderWolfChat", actionStart);
+  assert.ok(actionStart >= 0 && actionEnd > actionStart);
+  const actionBody = playerUi.slice(actionStart, actionEnd);
+  assert.match(actionBody, /catch\(e\)\{say\('操作失败：'\+e\.message\)\}/);
+  assert.doesNotMatch(actionBody, /state_conflict_retry[\s\S]*?act\(action/);
+});
