@@ -57,5 +57,6 @@ test("divine defense choice persists a server-side ten-second deadline and defau
     "request_id",
     "to service_role",
   ]) assert.ok(defenseChoiceSql.includes(fragment), "missing SQL contract: " + fragment);
-  assert.ok(!/random\\s*\\(|set is_alive=false/i.test(defenseChoiceSql));
+  assert.ok(!defenseChoiceSql.includes("random("));
+  assert.ok(!defenseChoiceSql.includes("set is_alive=false"));
 });
