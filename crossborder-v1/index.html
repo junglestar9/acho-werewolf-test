@@ -2981,6 +2981,11 @@ body:has(#screen.preset-one:not(.hidden)) main{
 .player-awakening-status-rejected,.player-awakening-status-cancelled{border-color:#a66f70;color:#e8aaaa}
 .player-awakening-history-item>p{margin:6px 0 0;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
 .player-awakening-decision-note{padding:7px 9px;border-left:2px solid #c49a54;background:rgba(196,154,84,.08);color:#e8d5ad}
+.player-awakening-depleted,.player-awakening-revoked,.player-awakening-expired{opacity:.78}
+.player-awakening-depleted .player-awakening-status{border-color:#a66f70;color:#e8aaaa}
+.player-awakening-revoked .player-awakening-status,.player-awakening-expired .player-awakening-status{border-color:#7d8798;color:#b8c1cf}
+.player-awakening-pending .player-awakening-status{border-color:#c49a54;color:#f2cf83}
+
 
 .player-effect-card-available .player-effect-card-state{border-color:#6b9b7b;color:#a8dfb7}
 .player-effect-card-processing .player-effect-card-state{border-color:#c49a54;color:#f2cf83}
@@ -3637,7 +3642,7 @@ if(p.status==="in_game"&&(!window.__fixedAwakeningLastFetch||Date.now()-window._
    if(entry){
     $("playerAwakeningName").textContent=entry.name;
     const branch=entry.branch&&entry.branch!=="default"?" · "+entry.branch+"分支":"";
-    const state=entry.disabled?"本局已失效":entry.status==="dormant"?"当前身份没有对应分支":entry.used?"本局已发动":"可用";
+    const state=d.me?.alive===false?(entry.used?"已发动 · 玩家已出局":"玩家已出局，无法发动"):entry.disabled?"本局已失效":entry.status==="dormant"?"当前身份没有对应分支":entry.used?"本局已发动":"可用";
     $("playerAwakeningStatus").textContent=state+branch;
     card.classList.remove("hidden");
    }else card.classList.add("hidden");
@@ -3656,15 +3661,18 @@ if(customBox&&customList){
  const requestStatusClass={pending:"pending",approved:"approved",rejected:"rejected",applied:"applied",cancelled:"cancelled"};
  const requestByGrant=new Map();
  requests.forEach(x=>{if(!requestByGrant.has(String(x.awakening_id)))requestByGrant.set(String(x.awakening_id),x)});
- const visibleGrants=grants.filter(g=>g.status==="active"&&g.ability);
+ const visibleGrants=grants.filter(g=>g.ability);
  customBox.classList.toggle("hidden",p.status!=="in_game"||(!grants.length&&!requests.length));
  const grantCards=visibleGrants.map(g=>{
   const a=g.ability||{},latest=requestByGrant.get(String(g.id)),remaining=g.remainingUses===null?"不限":String(g.remainingUses??0),passive=a.execution_mode==="passive";
+  const grantStatusLabel={pending:"待生效",active:"生效中",depleted:"次数已耗尽",revoked:"已撤销",expired:"已过期"};
+  const grantStatus=grantStatusLabel[g.status]||("状态："+String(g.status||"未知"));
   const statusText=latest?(requestStatusLabel[latest.status]||("申请状态："+String(latest.status||"未知"))):passive?"被动能力 · 无需主动申请":"尚未提交申请";
   const disabled=latest&&["pending","approved"].includes(latest.status);
-  const requestControls=passive?'<p class="muted" style="margin:8px 0 0">此能力自动生效或按规则触发，无需玩家提交申请。</p>':'<label>申请内容<textarea rows="2" maxlength="500" data-aw-use-payload="'+escAw(g.id)+'" placeholder="填写目标、选择或申请说明"></textarea></label><button type="button" data-aw-use-submit="'+escAw(g.id)+'" '+(disabled||g.remainingUses===0||d.me?.alive===false?"disabled":"")+'>提交使用申请</button>';
+  const canSubmit=g.status==="active"&&g.remainingUses!==0&&d.me?.alive!==false&&!passive;
+  let requestControls=passive?'<p class="muted" style="margin:8px 0 0">此能力自动生效或按规则触发，无需玩家提交申请。</p>':canSubmit?'<label>申请内容<textarea rows="2" maxlength="500" data-aw-use-payload="'+escAw(g.id)+'" placeholder="填写目标、选择或申请说明"></textarea></label><button type="button" data-aw-use-submit="'+escAw(g.id)+'" '+(disabled?"disabled":"")+'>提交使用申请</button>':'<p class="muted" style="margin:8px 0 0">'+(d.me?.alive===false?"你已出局，不能再提交觉醒申请。":g.status==="depleted"||g.remainingUses===0?"该觉醒次数已耗尽。":g.status==="revoked"?"该觉醒已被主持人撤销。":g.status==="expired"?"该觉醒已过期。":"该觉醒尚未生效，暂时不能申请。")+'</p>';
   const latestNote=latest?( '<p class="player-awakening-latest">最近状态：'+escAw(statusText)+(latest.host_decision?.note?' · 主持人备注：'+escAw(latest.host_decision.note):'')+'</p>'):"";
-  return '<article class="player-awakening-item"><div class="player-awakening-item-head"><strong>'+escAw(a.name||"觉醒能力")+'</strong><span class="player-awakening-uses">剩余次数：'+remaining+'</span></div>'+latestNote+requestControls+'</article>';
+  return '<article class="player-awakening-item player-awakening-'+escAw(g.status)+'"><div class="player-awakening-item-head"><strong>'+escAw(a.name||"觉醒能力")+'</strong><span class="player-awakening-status">'+escAw(grantStatus)+'</span><span class="player-awakening-uses">剩余次数：'+remaining+'</span></div>'+latestNote+requestControls+'</article>';
  }).join("");
  const requestHistory=requests.length?'<div class="player-awakening-history"><strong>📜 申请处理记录</strong>'+requests.map(x=>{
   const abilityName=x.ability_snapshot?.name||visibleGrants.find(g=>String(g.id)===String(x.awakening_id))?.ability?.name||"觉醒能力";
