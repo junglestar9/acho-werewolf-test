@@ -33,3 +33,16 @@ test("player defense choice and host timeout call the durable atomic checkpoint"
   assert.match(endpoint, /p_timed_out: action === "host_resolve_divine_defense_timeout"/);
   assert.match(endpoint, /"host_resolve_divine_defense_timeout"/);
 });
+
+test("host can start a divine chain only through the host-authenticated atomic start RPC", () => {
+  assert.match(endpoint, /"host_start_divine_punishment"/);
+  const start = endpoint.indexOf('if (action === "host_start_divine_punishment")');
+  const end = endpoint.indexOf('if (action === "divine_defense_choice")', start);
+  const block = endpoint.slice(start, end);
+  assert.match(block, /invalid_divine_punishment_start_input/);
+  assert.match(block, /ww_divine_punishment_start_atomic/);
+  assert.match(block, /p_submission_id: submissionId/);
+  assert.match(block, /p_request_id: requestId/);
+  assert.match(block, /p_target_player_id: targetPlayerId/);
+  assert.match(endpoint.slice(endpoint.indexOf("const isHostAction"), endpoint.indexOf("let actorPlayerId")), /"host_start_divine_punishment"/);
+});
