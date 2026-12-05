@@ -48,3 +48,20 @@ test("player retry preserves the original payload together with its request ID a
   assert.match(submit,/sessionStorage\.setItem\(retryKey,JSON\.stringify\(retryRecord\)\)/);
   assert.match(submit,/再次重试会沿用原申请内容和编号/);
 });
+
+test("confirmed terminal awakening request clears only its matching stale retry key",()=>{
+  const playerUi=readFileSync(new URL("../../crossborder-v1/index.html",import.meta.url),"utf8");
+  const start=playerUi.indexOf("// A confirmed terminal result closes the ambiguous retry window.");
+  const end=playerUi.indexOf("const visibleGrants=",start);
+  const block=playerUi.slice(start,end);
+  assert.match(block,/\["rejected","applied","cancelled"\]/);
+  assert.match(block,/savedId===x\.request_id/);
+  assert.match(block,/sessionStorage\.removeItem\(retryKey\)/);
+  assert.doesNotMatch(block,/sessionStorage\.clear\(/);
+});
+
+test("pending and approved awakening requests remain locked until terminal confirmation",()=>{
+  const playerUi=readFileSync(new URL("../../crossborder-v1/index.html",import.meta.url),"utf8");
+  assert.match(playerUi,/\["pending","approved"\]/);
+  assert.match(playerUi,/\["rejected","applied","cancelled"\]/);
+});
