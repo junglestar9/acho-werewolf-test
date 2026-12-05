@@ -10,5 +10,6 @@ test("removing a player invalidates active guardian relations involving that pla
   assert.match(hostSource, /const invalidateGuardianRelationsForPlayer=\(playerId:string,reason:string\)/);
   assert.match(hostSource, /invalidateGuardianRelationsForPlayer\(String\(bot\.id\),"guardian_or_target_removed"\)/);
   assert.match(hostSource, /invalidateGuardianRelationsForPlayer\(String\(p\.id\),"guardian_or_target_removed"\)/);
+  assert.match(hostSource, /invalidateGuardianRelationsForPlayer\(String\(target\.id\),"player_replaced"\)/);
   assert.match(runtimeSource, /export function invalidateGuardianRelation/);
 });
