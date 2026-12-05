@@ -4001,15 +4001,15 @@ $("effectHostSubmissions")?.addEventListener("click",async ev=>{
  if(button.dataset.effectDivineStart){
   const submissionId=button.dataset.effectDivineStart;
   const livePlayers=(window.__effectHostPlayers||[]).filter(p=>p.is_alive!==false&&p.alive!==false);
-  const choices=livePlayers.map(p=>p.seat+"号 "+p.name).join("\\n");
-  const answer=window.prompt("请选择神罚目标，输入座位号码：\\n"+choices);
+  const choices=livePlayers.map(p=>p.seat+"号 "+p.name).join("\n");
+  const answer=window.prompt("请选择神罚目标，输入座位号码：\n"+choices);
   if(answer===null)return;
   const target=livePlayers.find(p=>Number(p.seat)===Number(answer.trim()));
   if(!target){say("目标座位无效，请重新选择");return;}
   button.disabled=true;
   try{
    const started=await api("effects",{roomCode:s.code,hostToken:s.host,action:"host_start_divine_punishment",submissionId,requestId:crypto.randomUUID(),targetPlayerId:target.id});
-   const chain=started.chain||started,chainId=chain.chainId||chain.id;
+   const chain=started.chain||started,chainId=chain.chain_id||chain.chainId||chain.id;
    if(chainId)await api("effects",{roomCode:s.code,hostToken:s.host,action:"host_prepare_divine_defense",chainId,requestId:crypto.randomUUID()});
    say("神罚已启动，目标："+target.seat+"号 "+target.name);
    await refreshEffectCardsHost(true);
