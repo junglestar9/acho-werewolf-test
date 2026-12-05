@@ -591,7 +591,7 @@ export function validateGuardianContinuationSnapshot(snapshot, currentRound) {
     assert(target && Number(vote.eliminatedSeat) === Number(target.seat), "guardian_vote_target_mismatch");
     assert(Number(vote.result.eliminatedSeat) === Number(target.seat), "guardian_vote_result_target_mismatch");
     assert(vote.submissions.every((item) =>
-      item && typeof item.playerId === "string" &&
+      item && typeof item.playerId === "string" && item.playerId.length > 0 &&
       (item.abstain === true || Number.isInteger(Number(item.target)))
     ), "invalid_guardian_vote_submission");
   }
