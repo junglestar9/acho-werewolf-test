@@ -517,10 +517,23 @@ export function createGuardianContinuationSnapshot({
 export function validateGuardianContinuationSnapshot(snapshot, currentRound) {
   assert(snapshot?.schemaVersion === 1, "guardian_continuation_version_unsupported");
   assert(snapshot.status === "awaiting_host_rolls", "guardian_continuation_not_pending");
+  assert(Number.isInteger(Number(snapshot.round)) && Number(snapshot.round) >= 1, "invalid_guardian_round");
   assert(Number(snapshot.round) === Number(currentRound), "guardian_continuation_round_stale");
   assert(["day_vote", "night_resolve", "hunter_shot"].includes(snapshot.source), "invalid_guardian_source");
+  const expectedPhase = { day_vote: ["voting", "runoff"], night_resolve: ["night"], hunter_shot: ["hunter"] };
+  assert(expectedPhase[snapshot.source].includes(snapshot.phase), "guardian_continuation_phase_mismatch");
+  assert(snapshot.engineState && typeof snapshot.engineState === "object" && !Array.isArray(snapshot.engineState), "invalid_guardian_engine_snapshot");
+  assert(Array.isArray(snapshot.playerUpdates), "invalid_guardian_player_updates");
+  assert(Array.isArray(snapshot.events), "invalid_guardian_events");
   assert(Array.isArray(snapshot.eliminations) && snapshot.eliminations.length > 0, "invalid_guardian_eliminations");
   assert(snapshot.pending?.status === "awaiting_host_rolls", "guardian_interception_not_pending");
+  assert(Number(snapshot.pending.round) === Number(snapshot.round), "guardian_pending_round_mismatch");
+  const pendingTarget = String(snapshot.pending.targetId ?? "");
+  const pendingGuardian = String(snapshot.pending.guardianId ?? "");
+  assert(pendingTarget && pendingGuardian && pendingTarget !== pendingGuardian, "guardian_pending_players_invalid");
+  const matching = snapshot.eliminations.filter((item) => String(item?.player?.id ?? "") === pendingTarget);
+  assert(matching.length === 1, "guardian_pending_target_not_unique_in_batch");
+  assert(String(matching[0].reason ?? "").trim() === String(snapshot.pending.reason ?? "").trim(), "guardian_pending_reason_mismatch");
   return true;
 }
 
