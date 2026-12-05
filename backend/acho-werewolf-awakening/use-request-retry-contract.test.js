@@ -51,8 +51,9 @@ test("player retry preserves the original payload together with its request ID a
 
 test("confirmed terminal awakening request clears only its matching stale retry key",()=>{
   const playerUi=readFileSync(new URL("../../crossborder-v1/index.html",import.meta.url),"utf8");
-  const start=playerUi.indexOf("// A confirmed terminal result closes the ambiguous retry window.");
-  const end=playerUi.indexOf("const visibleGrants=",start);
+  const statusStart=playerUi.indexOf("const requestStatusLabel=");
+  const start=playerUi.indexOf("requests.forEach(x=>{",statusStart);
+  const end=playerUi.indexOf("const requestByGrant=",start);
   const block=playerUi.slice(start,end);
   assert.match(block,/\["rejected","applied","cancelled"\]/);
   assert.match(block,/savedId===x\.request_id/);
