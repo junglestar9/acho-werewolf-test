@@ -15,6 +15,7 @@ import {
   prepareNextGuardianInterception,
   settleGuardianInterception,
   applyGuardianInterceptionToPlayers,
+  settleGuardianInterceptionQueueStep,
   resolveGuardianElimination,
   invalidateGuardianRelation,
   confirmSlashCard,
@@ -252,6 +253,54 @@ test("Guardian interception keeps the target alive and applies guardian sacrific
   });
   assert.equal(rebirth.find((p) => p.id === "guardian-a").alive, true);
   assert.equal(rebirth.find((p) => p.id === "target-a").alive, true);
+});
+
+test("Guardian queue settles one protected target and advances to the next", () => {
+  const first = createGuardianRelation("guardian-a", "target-a", []);
+  const second = createGuardianRelation("guardian-b", "target-b", ["target-a"]);
+  const players = [
+    { id: "guardian-a", alive: true },
+    { id: "target-a", alive: true },
+    { id: "guardian-b", alive: true },
+    { id: "target-b", alive: true },
+  ];
+  const batch = [
+    { player: { id: "target-a" }, reason: "夜枭袭击" },
+    { player: { id: "target-b" }, reason: "掌药者毒杀" },
+  ];
+  const pending = prepareGuardianInterception([first, second], batch[0].player, batch[0].reason, 3).pending;
+  const result = settleGuardianInterceptionQueueStep({
+    runtime: runtime(),
+    relations: [first, second],
+    players,
+    pending,
+    deferredEliminations: batch,
+    guardianRoll: 5,
+    hostRoll: 2,
+  });
+  assert.equal(result.players.find((p) => p.id === "target-a").alive, true);
+  assert.equal(result.pending.targetId, "target-b");
+  assert.equal(result.complete, false);
+  assert.equal(result.relations.find((r) => r.guardianId === "guardian-a").status, "consumed");
+});
+
+test("Guardian queue completes when no protected eliminations remain", () => {
+  const relation = createGuardianRelation("guardian-a", "target-a", []);
+  const players = [{ id: "guardian-a", alive: true }, { id: "target-a", alive: true }];
+  const batch = [{ player: { id: "target-a" }, reason: "被投票放逐" }];
+  const pending = prepareGuardianInterception([relation], batch[0].player, batch[0].reason, 1).pending;
+  const result = settleGuardianInterceptionQueueStep({
+    runtime: runtime(),
+    relations: [relation],
+    players,
+    pending,
+    deferredEliminations: batch,
+    guardianRoll: 6,
+    hostRoll: 1,
+  });
+  assert.equal(result.complete, true);
+  assert.equal(result.pending, null);
+  assert.deepEqual(result.deferredEliminations, []);
 });
 
 test("Guardian player application rejects unresolved or incomplete outcomes", () => {
