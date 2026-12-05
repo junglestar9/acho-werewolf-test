@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
       "freeze_player_cards", "restore_player_cards", "invalidate_player_cards",
       "reclaim_card", "validate_opening_card", "execute_opening_card",
       "host_prepare_divine_defense", "host_resolve_divine_defense_timeout",
-      "host_start_divine_punishment",
+      "host_start_divine_punishment", "host_list_divine_chains",
     ].includes(action);
 
     let actorPlayerId: string | null = null;
@@ -455,6 +455,29 @@ Deno.serve(async (req) => {
       });
       if (error) return out({ error: String(error.message || "divine_defense_choice_failed").split("\\n")[0] }, 409);
       return out({ ok: true, defense: data });
+    }
+
+    if (action === "host_list_divine_chains") {
+      const { data, error } = await db.from("ww_divine_punishment_chains")
+        .select("id,status,pending_action,pending_payload,current_target_player_id,previous_target_player_id,attacker_player_id,step_number,created_at")
+        .eq("room_id", room.id).eq("match_id", match.id)
+        .in("status", ["active", "awaiting_player_choice", "awaiting_unbelief_resolution", "awaiting_guardian_roll", "awaiting_host_arbitration"])
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      const ids = [...new Set((data || []).flatMap((x: any) => [
+        x.current_target_player_id, x.previous_target_player_id, x.attacker_player_id,
+      ]).filter(Boolean))];
+      const { data: people, error: peopleError } = await db.from("ww_players")
+        .select("id,seat,display_name,is_alive").in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+      if (peopleError) throw peopleError;
+      const byId = new Map((people || []).map((p: any) => [String(p.id), p]));
+      return out({ ok: true, chains: (data || []).map((x: any) => ({
+        id: x.id, status: x.status, pendingAction: x.pending_action,
+        pendingPayload: x.pending_payload || {}, stepNumber: x.step_number,
+        currentTarget: byId.get(String(x.current_target_player_id)) || null,
+        previousTarget: byId.get(String(x.previous_target_player_id)) || null,
+        attacker: byId.get(String(x.attacker_player_id)) || null,
+      })) });
     }
 
     if (action === "host_prepare_divine_defense" || action === "host_resolve_divine_defense_timeout") {
