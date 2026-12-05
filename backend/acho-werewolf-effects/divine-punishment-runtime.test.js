@@ -70,7 +70,7 @@ test("神罚命中已出局目标时立即终止", () => {
 
 test("反弹转移回原攻击者并消耗一张反弹卡", () => {
   const result = advanceDivinePunishmentChain(chain(), {
-    defense: "反弹", availableReflectionCards: [{ cardId: "reflection-1", cardName: "反弹", sequence: 1, status: "available" }],
+    defense: "反弹", availableReflectionCards: [{ playerId: "target", cardId: "reflection-1", cardName: "反弹", sequence: 1, status: "available" }],
   });
   assert.equal(result.status, "redirected");
   assert.equal(result.nextTargetId, "attacker");
