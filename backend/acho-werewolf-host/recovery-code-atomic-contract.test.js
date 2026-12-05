@@ -615,3 +615,32 @@ test("awakening template export reads one locked snapshot and preserves the v1 p
   assert.match(awakeningImportExportSql, /ww_export_awakening_template_atomic[\s\S]*?for share[\s\S]*?jsonb_agg\(to_jsonb\(a\)/);
   assert.match(awakeningImportExportSql, /'ability_id',ti\.ability_id/);
 });
+
+
+const awakeningPreviewRuntime = readFileSync(new URL("../acho-werewolf-awakening/index.ts", import.meta.url), "utf8");
+const awakeningPreviewSql = readFileSync(new URL("../migrations/20261205_atomic_awakening_template_preview.sql", import.meta.url), "utf8");
+const awakeningPreviewUi = readFileSync(new URL("../../crossborder-v1/awakening-host.js", import.meta.url), "utf8");
+
+test("awakening template preview uses a single locked snapshot and rejects stale template versions", () => {
+  const start = awakeningPreviewRuntime.indexOf('if (action === "preview_template")');
+  const end = awakeningPreviewRuntime.indexOf('return out({ error: "unknown_action" }', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = awakeningPreviewRuntime.slice(start, end);
+  assert.match(branch, /ww_preview_awakening_template_atomic/);
+  assert.match(branch, /p_expected_version: expectedVersion/);
+  assert.match(branch, /template_version_conflict/);
+  assert.doesNotMatch(branch, /getTemplateItems|\.from\("ww_awakening_abilities"\)/);
+  assert.match(awakeningPreviewSql, /where id=p_room_id and deleted_at is null for share/);
+  assert.match(awakeningPreviewSql, /where id=p_template_id and room_id=p_room_id for share/);
+  assert.match(awakeningPreviewSql, /for share of a/);
+  assert.match(awakeningPreviewSql, /readyToApply/);
+});
+
+test("awakening template preview reports unavailable abilities and never grants players", () => {
+  assert.match(awakeningPreviewRuntime, /applied: false, grantsCreated: 0/);
+  assert.match(awakeningPreviewSql, /coalesce\(a\.is_active,false\)/);
+  assert.match(awakeningPreviewSql, /'available',coalesce\(a\.is_active,false\)/);
+  assert.match(awakeningPreviewUi, /expectedVersion:Number\(preview\.dataset\.version\|\|1\)/);
+  assert.match(awakeningPreviewUi, /预览不会发放觉醒/);
+  assert.match(awakeningPreviewUi, /data-aw-template-preview="\+esc\(t\.id\)\+" data-version=/);
+});
