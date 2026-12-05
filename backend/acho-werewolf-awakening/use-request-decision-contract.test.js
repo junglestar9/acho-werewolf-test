@@ -51,3 +51,17 @@ test("host must explicitly confirm approval when an effect type has no registere
   assert.match(ui,/不会执行效果，也不会扣除次数/);
   assert.match(ui,/if\(decision==="approve"&&!capability\.registered&&!confirm/);
 });
+
+test("host decisions append usage and event audit records in the same atomic RPC",()=>{
+  const audit=readFileSync(new URL("../migrations/20261205_awakening_use_decision_audit_ledger.sql",import.meta.url),"utf8");
+  assert.match(audit,/insert into public\.ww_awakening_usage_logs/i);
+  assert.match(audit,/insert into public\.ww_awakening_event_logs/i);
+  assert.match(audit,/use_approved/);
+  assert.match(audit,/use_rejected/);
+  assert.match(audit,/requestRecordId/);
+  assert.match(audit,/effectApplied',false/);
+  assert.match(audit,/usesConsumed',false/);
+  assert.match(audit,/duplicateDecision',true/);
+  assert.match(audit,/if v_request\.status in \('approved','rejected'\) then[\s\S]*?return jsonb_build_object/);
+  assert.doesNotMatch(audit,/update public\.ww_player_awakenings/i);
+});
