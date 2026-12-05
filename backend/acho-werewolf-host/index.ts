@@ -212,6 +212,9 @@ Deno.serve(async req=>{
       candidates.push({id:reusableCandidate.id,label:String(reusableCandidate.label||reusableCandidate.id)});
     }
    }
+   if(globalReusePlan.previousRuling){
+    eventSnapshot.specialSystems.previousRuling=globalReusePlan.previousRuling;
+   }
    const {data:created,error}=await db.rpc("ww_open_host_arbitration",{
     p_room_id:r.id,p_event_key:eventKey,p_phase:phaseName,p_trigger_reason:reason,p_issue:issue,
     p_affected_scopes:scopes,p_involved_player_ids:playerIds,
