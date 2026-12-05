@@ -86,7 +86,7 @@ export function advanceDivinePunishmentChain(state, input = {}) {
       return { status: "awaiting_resolution", reason: "unbelief_outcome_required" };
     }
   } else if (input.defense === "反弹") {
-    const selectedCard = selectOldestAvailableReflectionCard(input.availableReflectionCards);
+    const selectedCard = selectOldestAvailableReflectionCard(input.availableReflectionCards, currentTargetId);
     if (!selectedCard) fail("reflection_card_unavailable");
     return { status: "redirected", reason: "reflected_to_original_attacker",
       consumesReflectionCard: true, reflectionCardId: selectedCard?.cardId ?? null,
@@ -119,10 +119,11 @@ export function advanceDivinePunishmentChain(state, input = {}) {
  * The caller must pass the current target's owned cards; used/frozen/
  * invalidated/reclaimed cards are never eligible.
  */
-export function selectOldestAvailableReflectionCard(cards = []) {
+export function selectOldestAvailableReflectionCard(cards = [], ownerPlayerId) {
   if (!Array.isArray(cards)) fail("reflection_cards_must_be_array");
+  if (!ownerPlayerId) fail("reflection_card_owner_required");
   return cards
-    .filter((card) => card?.cardName === "反弹" && card.status === "available" && card.cardId)
+    .filter((card) => card?.playerId === String(ownerPlayerId) && card?.cardName === "反弹" && card.status === "available" && card.cardId)
     .slice()
     .sort((a, b) => Number(a.sequence || 0) - Number(b.sequence || 0) ||
       String(a.grantedAt || "").localeCompare(String(b.grantedAt || "")) ||
