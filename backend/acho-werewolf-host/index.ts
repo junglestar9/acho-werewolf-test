@@ -977,8 +977,9 @@ Deno.serve(async req=>{
       e.fixedAwakeningRuntime=copyProfessionSkill(e.fixedAwakeningRuntime,task.playerId,target,professionSkill);
       task.effectApplied=true;
      }else if(task.kind==="guardian_target"){
-      const protectedIds=e.guardianRelations.filter((x:any)=>x.status==="active").map((x:any)=>String(x.targetId));
-      const relation=createGuardianRelation(task.playerId,String(task.choice),protectedIds);
+      const protectedIds=e.guardianRelations.map((x:any)=>String(x.targetId));
+      const assignedGuardianIds=e.guardianRelations.map((x:any)=>String(x.guardianId));
+      const relation=createGuardianRelation(task.playerId,String(task.choice),protectedIds,assignedGuardianIds);
       e.guardianRelations.push(relation);task.effectApplied=true;
      }else if(task.kind==="silence_activation"){
       const entry=e.fixedAwakeningRuntime?.byPlayer?.[String(task.playerId)];
