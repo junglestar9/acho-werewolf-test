@@ -21,3 +21,9 @@ test("executor returns a clear response while opening operations are unresolved"
   assert.match(executor, /opening_operations_not_resolved/);
   assert.match(executor, /请先结束统一60秒操作窗口并完成开局操作结算/);
 });
+
+test("host UI keeps opening-card execution disabled until operations resolve", () => {
+  const hostUi = readFileSync("crossborder-v1/index.html", "utf8");
+  assert.match(hostUi, /const openingReady=state\.engineState\?\.openingOperations\?\.status==="resolved"/);
+  assert.match(hostUi, /等待统一60秒开局操作结束并完成结算/);
+});
