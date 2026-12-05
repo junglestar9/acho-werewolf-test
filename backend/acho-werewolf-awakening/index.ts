@@ -164,13 +164,15 @@ Deno.serve(async (req: Request) => {
         throw decisionError;
       }
       const decided=decisionResult?.request||{};
-      const {error:actionLogError}=await db.from("ww_host_action_logs").insert({
-        room_id:roomId,host_session_id:hostAuth.sessionId,actor_slot:hostAuth.slot,
-        actor_label:"主持端 "+hostAuth.slot,action:"awakening_use_"+decision,
-        target:String(decided.player_id||requestRecordId),result:"success",
-        details:{requestRecordId,decision,duplicateDecision:decisionResult?.duplicateDecision===true,effectApplied:false,usesConsumed:false}
-      });
-      if(actionLogError)throw actionLogError;
+      if(decisionResult?.duplicateDecision!==true){
+        const {error:actionLogError}=await db.from("ww_host_action_logs").insert({
+          room_id:roomId,host_session_id:hostAuth.sessionId,actor_slot:hostAuth.slot,
+          actor_label:"主持端 "+hostAuth.slot,action:"awakening_use_"+decision,
+          target:String(decided.player_id||requestRecordId),result:"success",
+          details:{requestRecordId,decision,effectApplied:false,usesConsumed:false}
+        });
+        if(actionLogError)throw actionLogError;
+      }
       return out({ok:true,request:decided,duplicateDecision:decisionResult?.duplicateDecision===true,effectApplied:false,usesConsumed:false});
     }
 
@@ -189,15 +191,16 @@ Deno.serve(async (req: Request) => {
         throw settlementError;
       }
       const settled=settlement?.request||{};
-      const {error:actionLogError}=await db.from("ww_host_action_logs").insert({
-        room_id:roomId,host_session_id:hostAuth.sessionId,actor_slot:hostAuth.slot,
-        actor_label:"主持端 "+hostAuth.slot,action:"awakening_use_settled",
-        target:String(settled.player_id||requestRecordId),result:"success",
-        details:{requestRecordId,duplicateSettlement:settlement?.duplicateSettlement===true,
-          remainingUses:settlement?.remainingUses??null,grantStatus:settlement?.grantStatus||null,
-          resolutionMode:"host_confirmed_manual",effectApplied:false,usesConsumed:settlement?.usesConsumed===true}
-      });
-      if(actionLogError)throw actionLogError;
+      if(settlement?.duplicateSettlement!==true){
+        const {error:actionLogError}=await db.from("ww_host_action_logs").insert({
+          room_id:roomId,host_session_id:hostAuth.sessionId,actor_slot:hostAuth.slot,
+          actor_label:"主持端 "+hostAuth.slot,action:"awakening_use_settled",
+          target:String(settled.player_id||requestRecordId),result:"success",
+          details:{requestRecordId,remainingUses:settlement?.remainingUses??null,grantStatus:settlement?.grantStatus||null,
+            resolutionMode:"host_confirmed_manual",effectApplied:false,usesConsumed:settlement?.usesConsumed===true}
+        });
+        if(actionLogError)throw actionLogError;
+      }
       return out({ok:true,...settlement});
     }
 
