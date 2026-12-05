@@ -167,7 +167,7 @@ Deno.serve(async req=>{
   let myAwakeningUseRequests:any[]=[];
   if(activeAwakeningMatch){
    const {data,error}=await db.from("ww_awakening_use_requests")
-    .select("id,awakening_id,request_id,request_payload,game_phase,status,created_at,host_decision,decided_by,decided_at")
+    .select("id,awakening_id,request_id,ability_snapshot,request_payload,game_phase,status,created_at,host_decision,decided_by,decided_at")
     .eq("room_id",r.id).eq("player_id",me.id).eq("match_id",activeAwakeningMatch.id)
     .order("created_at",{ascending:false}).limit(30);
    if(error)throw error;
