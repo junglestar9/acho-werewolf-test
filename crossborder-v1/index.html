@@ -3010,6 +3010,10 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <strong style="color:#f4d58e">✨ 我的觉醒技能</strong>
 <div id="playerAwakeningName" style="font-size:20px;font-weight:800;margin-top:8px"></div>
 <p id="playerAwakeningStatus" class="muted" style="margin:6px 0 0"></p>
+</section><section id="playerCustomAwakenings" class="phase-controls hidden" style="margin:10px 0;border:1px solid #8b7445;background:linear-gradient(145deg,#262536,#151c2a)">
+<strong style="color:#f4d58e">✨ 自定义觉醒申请</strong>
+<p class="muted">选择自己持有的觉醒提交申请。申请需要主持人审核；批准不代表效果已经生效，也不会立即扣除次数。</p>
+<div id="playerCustomAwakeningList"><p class="muted">正在读取我的觉醒…</p></div>
 </section><section id="playerEffectCards" class="phase-controls hidden" style="margin:10px 0;border:1px solid #b58b45;background:linear-gradient(145deg,#292638,#151c2a)">
 <strong style="color:#f4d58e">🃏 我的独立效果卡</strong>
 <div id="playerEffectCardList" style="margin-top:8px"></div>
@@ -3341,7 +3345,36 @@ if(p.status==="in_game"&&(!window.__fixedAwakeningLastFetch||Date.now()-window._
 }else if(p.status!=="in_game"){
  $("playerAwakeningCard")?.classList.add("hidden");
  window.__fixedAwakeningLastFetch=0;
-}if(d.me.avatar&&!d.me.avatar.startsWith('data:image/svg+xml')){$('playerAvatarPreview').src=d.me.avatar;$('playerAvatarPreview').style.display='block'}else{$('playerAvatarPreview').src=royalAvatarAsset('neutral');$('playerAvatarPreview').style.display='block'}$('playerInfo').textContent='房间 '+s.code+' · '+d.me.seat+' 号 '+d.me.name+' · '+(p.status==='ended'?(p.winner==='狼人阵营'?'🏆 夜枭胜利':'🏆 平民胜利'):(d.paused?'⏸ 已暂停':({waiting:'等待中',day:'白天',night:'夜晚',voting:'白天投票',runoff:'白天加投',hunter:'游侠反击'}[p.phase]||p.phase)));if(p.status==='ended'&&p.winReason)$('playerInfo').textContent+=' · '+p.winReason;$('role').textContent=d.roleName||'等待分配身份';const status=$('playerCurrentStatus'),statusText=d.me?.status||(d.me?.alive===false?'被带走':'存活');status.textContent=statusText;status.classList.toggle('is-out',statusText!=='存活');if(d.role!=='wolf'||d.roleName!=='夜枭'){d.wolfTurnDeadline=null;d.wolfRunoff=false;const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}playerActions(d);if(d.role!=='wolf'||d.roleName!=='夜枭'){const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}renderWolfChat('wolfChatPanel','wolfChatMessages','wolfChatInput','wolfChatSend',d.wolfChat,d.canWolfChat,'player')}
+}if(d.me.avatar&&!d.me.avatar.startsWith('data:image/svg+xml')){$('playerAvatarPreview').src=d.me.avatar;$('playerAvatarPreview').style.display='block'}else{$('playerAvatarPreview').src=royalAvatarAsset('neutral');$('playerAvatarPreview').style.display='block'}$('playerInfo').textContent='房间 '+s.code+' · '+d.me.seat+' 号 '+d.me.name+' · '+(p.status==='ended'?(p.winner==='狼人阵营'?'🏆 夜枭胜利':'🏆 平民胜利'):(d.paused?'⏸ 已暂停':({waiting:'等待中',day:'白天',night:'夜晚',voting:'白天投票',runoff:'白天加投',hunter:'游侠反击'}[p.phase]||p.phase)));if(p.status==='ended'&&p.winReason)$('playerInfo').textContent+=' · '+p.winReason;$('role').textContent=d.roleName||'等待分配身份';const status=$('playerCurrentStatus'),statusText=d.me?.status||(d.me?.alive===false?'被带走':'存活');status.textContent=statusText;status.classList.toggle('is-out',statusText!=='存活');if(d.role!=='wolf'||d.roleName!=='夜枭'){d.wolfTurnDeadline=null;d.wolfRunoff=false;const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}playerActions(d);
+const customBox=$("playerCustomAwakenings"),customList=$("playerCustomAwakeningList");
+if(customBox&&customList){
+ const grants=Array.isArray(d.myAwakenings)?d.myAwakenings:[];
+ const requests=Array.isArray(d.myAwakeningUseRequests)?d.myAwakeningUseRequests:[];
+ const escAw=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const requestByGrant=new Map();
+ requests.forEach(x=>{if(!requestByGrant.has(x.awakening_id))requestByGrant.set(x.awakening_id,x)});
+ const usable=grants.filter(g=>g.status==="active"&&g.ability&&g.ability.execution_mode!=="passive");
+ customBox.classList.toggle("hidden",p.status!=="in_game"||!grants.length);
+ customList.innerHTML=usable.length?usable.map(g=>{
+  const a=g.ability||{},latest=requestByGrant.get(g.id),remaining=g.remainingUses===null?"不限":String(g.remainingUses??0);
+  const statusText=latest?({pending:"申请已提交，等待主持人审核",approved:"主持人已批准，等待效果结算",rejected:"申请已驳回",applied:"效果已结算",cancelled:"申请已取消"}[latest.status]||latest.status):"尚未提交申请";
+  const disabled=latest&&["pending","approved"].includes(latest.status);
+  return '<article style="padding:12px;margin:10px 0;border:1px solid #4c5366;border-radius:10px"><strong>'+escAw(a.name||"觉醒能力")+'</strong><p class="muted">剩余次数：'+remaining+' · '+escAw(statusText)+'</p><label>申请内容<textarea rows="2" maxlength="500" data-aw-use-payload="'+escAw(g.id)+'" placeholder="填写目标、选择或申请说明"></textarea></label><button type="button" data-aw-use-submit="'+escAw(g.id)+'" '+(disabled||g.remainingUses===0||d.me?.alive===false?"disabled":"")+'>提交使用申请</button>'+(latest?'<p class="muted">最近申请：'+escAw(new Date(latest.created_at).toLocaleString())+' · 编号 '+escAw(String(latest.request_id||"").slice(0,8))+(latest.host_decision?.note?' · '+escAw(latest.host_decision.note):'')+'</p>':'')+'</article>';
+ }).join(""):'<p class="muted">目前没有可申请使用的自定义觉醒能力。</p>';
+ customList.onclick=async ev=>{
+  const btn=ev.target.closest("[data-aw-use-submit]");if(!btn||btn.disabled)return;
+  const id=btn.dataset.awUseSubmit,field=customList.querySelector('[data-aw-use-payload="'+CSS.escape(id)+'"]'),description=String(field?.value||"").trim();
+  if(!description){say("请先填写觉醒申请内容。");field?.focus();return;}
+  btn.disabled=true;
+  try{
+   const result=await api("player",{roomCode:s.code,playerToken:s.player,action:"request_custom_awakening_use",awakeningId:id,requestId:crypto.randomUUID(),payload:{description}});
+   say(result.duplicateRequest?"已读取原申请记录。":"觉醒使用申请已提交，等待主持人审核。");
+   await refresh();
+  }catch(error){say("提交觉醒申请失败："+error.message);}
+  finally{btn.disabled=false;}
+ };
+}
+if(d.role!=='wolf'||d.roleName!=='夜枭'){const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}renderWolfChat('wolfChatPanel','wolfChatMessages','wolfChatInput','wolfChatSend',d.wolfChat,d.canWolfChat,'player')}
  if(s.mode==='host'&&p.status==='in_game'&&!engine.paused){
   const flow=engine.dayFlow||p.dayFlow||null,now=serverNow();
   if(engine.nightMode!=='manual'&&p.phase==='night'&&!window.__nightAutoBusy){const step=Number(engine.nightStep??-1),active=engine.activeRole,acts=engine.actions||[],living=(engine.players||[]).filter(x=>x.alive!==false);let completed=false;if(active==='wolf'){const wolves=living.filter(x=>x.role==='wolf'),kind=engine.wolfRunoff?'wolf_runoff_vote':'wolf_vote';completed=wolves.length>0&&wolves.every(w=>acts.some(a=>a.playerId===w.id&&a.type===kind))}else if(active==='witch'){completed=acts.some(a=>a.type==='witch_save'||a.type==='witch_poison')}else if(active==='seer'){completed=acts.some(a=>a.type==='seer_check')}if((step<0&&!engine.pendingRole&&!active)||completed){window.__nightAutoBusy=true;host('next_night_role').then(()=>refresh()).catch(e=>{if(e.message!=='night_actions_complete'&&e.message!=='state_conflict_retry')say('夜间自动推进失败：'+e.message)}).finally(()=>window.__nightAutoBusy=false)}}
