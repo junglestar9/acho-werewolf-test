@@ -393,9 +393,10 @@ export function resolveFragranceSeerCheck(runtime, holderId, checkedPlayers, des
  * choose a phase, or apply deaths. The caller must persist the returned runtime
  * atomically and route the pending request through the confirmed settlement flow.
  */
-export function recordFragranceActionRequest(runtime, holderId, request, players) {
+export function recordFragranceActionRequest(runtime, holderId, request, engineState) {
   assert(request && /^[0-9a-f-]{36}$/i.test(String(request.requestId || "")), "invalid_fragrance_request_id");
-  assert(Array.isArray(players), "fragrance_player_snapshot_required");
+  assert(Array.isArray(engineState?.players), "fragrance_authoritative_room_snapshot_required");
+  const players = engineState.players;
   const next = clone(runtime);
   const entry = next.byPlayer?.[String(holderId)];
   assert(entry?.awakeningId === AWAKENING_IDS.fragrance && ["言灵师", "游侠"].includes(entry.branch), "fragrance_branch_not_active");
@@ -411,10 +412,20 @@ export function recordFragranceActionRequest(runtime, holderId, request, players
   const snapshot = targetIds.map((id) => {
     const player = players.find((candidate) => String(candidate?.id ?? "") === id);
     assert(player && player.alive !== false && player.is_alive !== false, "fragrance_target_not_alive");
-    const faction = player.faction === "wolf" || player.alignment === "wolf" || player.role === "wolf"
-      ? "wolf"
-      : player.faction === "good" || player.alignment === "good" || ["villager", "seer", "witch", "hunter"].includes(String(player.role))
-        ? "good"
+
+    // Only the server-owned room snapshot is accepted. Never trust alignment,
+    // request payload fields, or infer faction from profession: Rebellion can
+    // intentionally separate a player's faction from their profession.
+    const storedFactions = [
+      player.faction,
+      player.privateState?.faction,
+      player.private_state?.faction,
+    ].filter((value) => value !== undefined && value !== null && String(value).trim() !== "")
+      .map((value) => String(value));
+    const faction = storedFactions.length > 0 &&
+      storedFactions.every((value) => value === "good" || value === "wolf") &&
+      new Set(storedFactions).size === 1
+        ? storedFactions[0]
         : null;
     assert(faction, "fragrance_target_faction_unresolved");
     return { playerId: id, faction };
