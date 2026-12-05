@@ -68,6 +68,8 @@ test("Flame Rebirth grants one extra round on first elimination and eliminates o
  const initial=createAwakeningRuntime([{playerId:"phoenix",awakeningId:AWAKENING_IDS.flameRebirth}],[{id:"phoenix",role:"villager",alive:true}],1);
  const first=resolveFlameRebirthElimination(initial,"phoenix",2);
  assert.equal(first.survives,true);assert.equal(first.outcome,"extra_round_granted");assert.equal(first.runtime.byPlayer.phoenix.used,true);assert.equal(first.runtime.byPlayer.phoenix.state.finalRound,3);
+ const sameRound=resolveFlameRebirthElimination(first.runtime,"phoenix",2);
+ assert.equal(sameRound.survives,true);assert.equal(sameRound.outcome,"extra_round_still_protected");assert.equal(sameRound.runtime.byPlayer.phoenix.state.extraRoundActive,true);
  const second=resolveFlameRebirthElimination(first.runtime,"phoenix",3);
  assert.equal(second.survives,false);assert.equal(second.outcome,"eliminated_immediately");assert.equal(second.runtime.byPlayer.phoenix.state.extraRoundActive,false);
 });
