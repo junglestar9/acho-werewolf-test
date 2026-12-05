@@ -204,3 +204,34 @@ test("player pagehide sends a best-effort keepalive leave request without affect
   assert.match(handler, /keepalive:true/);
   assert.match(handler, /playerToken:s\.player/);
 });
+
+
+test("player state polling restores online status after reconnect using the same player token", () => {
+  const heartbeatStart = state.indexOf("// Player state polling doubles as a heartbeat.");
+  const heartbeatEnd = state.indexOf("const e=r.engine_state", heartbeatStart);
+  assert.ok(heartbeatStart >= 0 && heartbeatEnd > heartbeatStart);
+  const heartbeat = state.slice(heartbeatStart, heartbeatEnd);
+  assert.match(heartbeat, /is_online!==true/);
+  assert.match(heartbeat, /update\(\{is_online:true,updated_at:new Date\(\)\.toISOString\(\)\}\)/);
+  assert.match(heartbeat, /eq\("id",me\.id\)\.eq\("room_id",r\.id\)/);
+  assert.match(heartbeat, /eq\("token_hash",th\)/);
+});
+
+test("resume with the existing player token marks only the matching player online", () => {
+  const start = room.indexOf("if(resume){");
+  const end = room.indexOf("const serviceSecret=", start);
+  assert.ok(start >= 0 && end > start);
+  const branch = room.slice(start, end);
+  assert.match(branch, /eq\(v\.token_hash,h\)/);
+  assert.match(branch, /update\(\{is_online:true,updated_at:new Date\(\)\.toISOString\(\)\}\)/);
+  assert.match(branch, /eq\("id",p\.id\)/);
+});
+
+test("player restored from browser back-forward cache immediately refreshes state", () => {
+  const start = playerUi.indexOf("window.addEventListener('pageshow',event=>");
+  const end = playerUi.indexOf("let refreshQueued=", start);
+  assert.ok(start >= 0 && end > start);
+  const handler = playerUi.slice(start, end);
+  assert.match(handler, /event\.persisted&&s\.mode==='player'/);
+  assert.match(handler, /refresh\(\)/);
+});
