@@ -65,3 +65,15 @@ test("pending and approved awakening requests remain locked until terminal confi
   assert.match(playerUi,/\["pending","approved"\]/);
   assert.match(playerUi,/\["rejected","applied","cancelled"\]/);
 });
+
+test("host serializes approve/reject/settlement actions per request and reconciles uncertain responses",()=>{
+  const hostUi=readFileSync(new URL("../../crossborder-v1/awakening-host.js",import.meta.url),"utf8");
+  assert.match(hostUi,/const useRequestActionBusy = new Set\(\)/);
+  assert.match(hostUi,/useRequestActionBusy\.has\(r\.id\)/);
+  assert.match(hostUi,/useRequestActionBusy\.add\(requestId\);renderUseRequests\(\)/);
+  assert.match(hostUi,/useRequestActionBusy\.delete\(requestId\);renderUseRequests\(\)/);
+  assert.match(hostUi,/await refreshUseRequests\(\);\s*status\("裁定结果未确认，已重新读取申请状态："/);
+  assert.match(hostUi,/await refreshUseRequests\(\);\s*status\("结算结果未确认，已重新读取申请状态："/);
+  assert.match(hostUi,/result\.duplicateDecision/);
+  assert.match(hostUi,/result\.duplicateSettlement/);
+});
