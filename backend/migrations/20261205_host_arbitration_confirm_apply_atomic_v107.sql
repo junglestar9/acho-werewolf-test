@@ -43,6 +43,12 @@ begin
   );
 
   return v_application || jsonb_build_object(
+    'execution',case
+      when coalesce(p_execution_summary->>'kind','')='no_state_change'
+        then 'applied_no_state_change'
+      else 'applied'
+    end,
+    'resolution_payload',coalesce(v_confirmation->'resolution_payload','null'::jsonb),
     'confirmation_existing',coalesce((v_confirmation->>'existing')::boolean,false)
   );
 end
