@@ -55,7 +55,7 @@ test("拒绝选择目标没有的防御卡", () => {
 });
 
 
-import { advanceDivinePunishmentChain } from "./divine-punishment-runtime.js";
+import { advanceDivinePunishmentChain, selectOldestAvailableReflectionCard } from "./divine-punishment-runtime.js";
 
 const chain = (overrides = {}) => ({
   attackerId: "attacker", currentTargetId: "target",
@@ -124,4 +124,38 @@ test("缺少不信或守护的裁定结果时暂停，不擅自结算", () => {
   assert.equal(advanceDivinePunishmentChain(chain(), {
     guardianStatus: "active",
   }).reason, "guardian_roll_required");
+});
+
+
+test("连续反弹时每次只选当前持有的最早可用反弹卡", () => {
+  const cards = [
+    { cardId: "later", cardName: "反弹", sequence: 8, status: "available" },
+    { cardId: "used", cardName: "反弹", sequence: 2, status: "used" },
+    { cardId: "first", cardName: "反弹", sequence: 3, status: "available" },
+    { cardId: "frozen", cardName: "反弹", sequence: 1, status: "frozen" },
+  ];
+  assert.deepEqual(selectOldestAvailableReflectionCard(cards), {
+    cardId: "first", sequence: 3,
+  });
+});
+
+test("神罚反弹返回原攻击者时明确记录消耗的最早反弹卡", () => {
+  const result = advanceDivinePunishmentChain(chain(), {
+    defense: "反弹",
+    availableReflectionCards: [
+      { cardId: "second", cardName: "反弹", sequence: 2, status: "available" },
+      { cardId: "first", cardName: "反弹", sequence: 1, status: "available" },
+    ],
+  });
+  assert.equal(result.reflectionCardId, "first");
+  assert.equal(result.nextTargetId, "attacker");
+});
+
+test("没有可用反弹卡时不能反弹", () => {
+  assert.throws(() => advanceDivinePunishmentChain(chain(), {
+    defense: "反弹",
+    availableReflectionCards: [
+      { cardId: "used", cardName: "反弹", sequence: 1, status: "used" },
+    ],
+  }), /reflection_card_unavailable/);
 });
