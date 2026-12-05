@@ -443,6 +443,33 @@ export function settleGuardianInterception(runtime, relations, pending, guardian
   };
 }
 
+/**
+ * Apply the already-resolved guardian outcome to an in-memory player list.
+ * The protected target is spared; a sacrificing guardian is eliminated only
+ * when their own Flame Rebirth did not preserve them.
+ */
+export function applyGuardianInterceptionToPlayers(players, pending, resolution) {
+  assert(Array.isArray(players), "invalid_player_list");
+  assert(pending?.status === "resolved", "guardian_interception_not_resolved");
+  assert(resolution?.blocksThisOccurrence === true, "guardian_interception_resolution_required");
+  const guardianId = String(pending.guardianId ?? "");
+  const targetId = String(pending.targetId ?? "");
+  assert(guardianId && targetId && guardianId !== targetId, "guardian_pending_players_invalid");
+  const guardian = players.find((player) => String(player.id) === guardianId);
+  const target = players.find((player) => String(player.id) === targetId);
+  assert(guardian && target, "guardian_player_missing");
+  const next = clone(players);
+  for (const player of next) {
+    if (String(player.id) === targetId) player.alive = true;
+    if (String(player.id) === guardianId && resolution.guardianSacrifices) {
+      player.alive = false;
+    } else if (String(player.id) === guardianId && resolution.guardianSurvives) {
+      player.alive = true;
+    }
+  }
+  return next;
+}
+
 export function resolveGuardianRelation(relation, guardianRoll, hostRoll) {
   assert(relation?.status === "active" && relation.used !== true, "guardian_relation_unavailable");
   const roll = resolveGuardianRoll(guardianRoll, hostRoll);
