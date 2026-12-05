@@ -105,7 +105,7 @@ Deno.serve(async (req: Request) => {
     const hostAuth=await authenticateHostSession(room.id,hostToken,String(room.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
 
     const roomId = room.id;
-    const awakeningMutationActions=["grant_awakening","revoke_awakening","decide_use_request","save_ability","set_ability_active","save_template","duplicate_template","set_template_active","delete_template","apply_template","import_template"];
+    const awakeningMutationActions=["grant_awakening","revoke_awakening","decide_use_request","settle_use_request","save_ability","set_ability_active","save_template","duplicate_template","set_template_active","delete_template","apply_template","import_template"];
     if(awakeningMutationActions.includes(action)){
       const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations").select("event_number").eq("room_id",roomId).in("status",["pending","confirmed"]).overlaps("affected_scopes",["awakening"]).order("created_at",{ascending:true}).limit(1).maybeSingle();
       if(arbitrationReadError)throw arbitrationReadError;
@@ -172,6 +172,33 @@ Deno.serve(async (req: Request) => {
       });
       if(actionLogError)throw actionLogError;
       return out({ok:true,request:decided,duplicateDecision:decisionResult?.duplicateDecision===true,effectApplied:false,usesConsumed:false});
+    }
+
+    if(action==="settle_use_request"){
+      const requestRecordId=String(body.requestRecordId||"");
+      if(!/^[0-9a-f-]{36}$/i.test(requestRecordId))return out({error:"invalid_awakening_use_request_id"},400);
+      const note=String(body.note||"").slice(0,500);
+      const {data:settlement,error:settlementError}=await db.rpc("ww_settle_awakening_use_request_atomic",{
+        p_room_id:roomId,p_request_record_id:requestRecordId,p_note:note,
+        p_host_label:"主持端 "+hostAuth.slot
+      });
+      if(settlementError){
+        const message=String(settlementError.message||"");
+        if(["NOT_APPROVED","NOT_ACTIVE","USES_DEPLETED","PLAYER_NOT_ACTIVE","MATCH_NOT_ACTIVE"].some(code=>message.includes(code)))return out({error:"awakening_use_settlement_conflict",reason:message.split(":")[0]},409);
+        if(message.includes("NOT_FOUND"))return out({error:"awakening_use_request_not_found"},404);
+        throw settlementError;
+      }
+      const settled=settlement?.request||{};
+      const {error:actionLogError}=await db.from("ww_host_action_logs").insert({
+        room_id:roomId,host_session_id:hostAuth.sessionId,actor_slot:hostAuth.slot,
+        actor_label:"主持端 "+hostAuth.slot,action:"awakening_use_settled",
+        target:String(settled.player_id||requestRecordId),result:"success",
+        details:{requestRecordId,duplicateSettlement:settlement?.duplicateSettlement===true,
+          remainingUses:settlement?.remainingUses??null,grantStatus:settlement?.grantStatus||null,
+          resolutionMode:"host_confirmed_manual",effectApplied:false,usesConsumed:settlement?.usesConsumed===true}
+      });
+      if(actionLogError)throw actionLogError;
+      return out({ok:true,...settlement});
     }
 
     if(action==="list_use_requests"){
