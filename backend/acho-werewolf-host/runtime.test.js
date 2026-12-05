@@ -5,6 +5,7 @@ import {
   AWAKENING_IDS,
   createAwakeningRuntime,
   copyProfessionSkill,
+  hasUsableNightProfessionSkill,
   resolveFlameRebirthElimination,
   syncFragranceBranch,
   resolveFragranceSeerCheck,
@@ -40,6 +41,30 @@ function runtime() {
     1,
   );
 }
+
+test("Silence only targets players with an available night profession skill", () => {
+  assert.equal(hasUsableNightProfessionSkill({ id: "s", role: "seer" }, {}), true);
+  assert.equal(hasUsableNightProfessionSkill({ id: "w", role: "witch" }, {}), true);
+  assert.equal(hasUsableNightProfessionSkill({ id: "h", role: "hunter" }, {}), false);
+  assert.equal(hasUsableNightProfessionSkill({ id: "s", role: "seer" }, {
+    professionSkillState: { s: { nativeSkillDisabled: true } },
+  }), false);
+  assert.equal(hasUsableNightProfessionSkill({ id: "s", role: "seer" }, {
+    professionSkillState: { s: { frozenUntilRoundEnd: true } },
+  }), false);
+  assert.equal(hasUsableNightProfessionSkill({ id: "v", role: "villager" }, {
+    fixedAwakeningRuntime: { copiedProfessionSkills: { v: { skill: { skillId: "seer_check" } } } },
+  }), true);
+  assert.equal(hasUsableNightProfessionSkill({ id: "v", role: "villager" }, {
+    fixedAwakeningRuntime: { copiedProfessionSkills: { v: { skill: { skillId: "hunter_shot" } } } },
+  }), false);
+  assert.equal(hasUsableNightProfessionSkill({ id: "v", role: "villager" }, {
+    effectCardRuntime: { stolenProfessionSkills: { v: { status: "active", used: false, skill: { skillId: "witch_potions" } } } },
+  }), true);
+  assert.equal(hasUsableNightProfessionSkill({ id: "v", role: "villager" }, {
+    effectCardRuntime: { stolenProfessionSkills: { v: { status: "active", used: true, skill: { skillId: "seer_check" } } } },
+  }), false);
+});
 
 test("Mirror is consumed when the selected living target has no profession skill", () => {
   const next = copyProfessionSkill(runtime(), "mirror", players[1], null);
