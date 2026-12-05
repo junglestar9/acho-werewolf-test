@@ -47,7 +47,7 @@ test("opening victory confirmation re-evaluates the current faction state before
   assert.ok(start >= 0 && end > start);
   const block = host.slice(start, end);
   assert.match(block, /evaluateFactionVictory\(currentEngine\.players\|\|\[\],currentEngine\.rules\|\|\{\}\)/);
-  assert.match(block, /!candidate \\|\\| candidate\\.winner!==pending\\.winner \\|\\| candidate\\.reason!==pending\\.reason/);
+  assert.ok(block.includes("if(!candidate || candidate.winner!==pending.winner || candidate.reason!==pending.reason)"));
   assert.match(block, /opening_victory_candidate_stale/);
   assert.match(block, /currentEngine\.status="ended";currentEngine\.phase="ended"/);
   assert.match(block, /ww_confirm_opening_victory_atomic/);
