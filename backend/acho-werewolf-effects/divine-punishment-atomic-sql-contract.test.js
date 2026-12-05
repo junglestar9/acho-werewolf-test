@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const startSql = await readFile(
+  new URL("../migrations/20261205_divine_punishment_chain_start_atomic_v105.sql", import.meta.url),
+  "utf8",
+);
+const reflectSql = await readFile(
+  new URL("../migrations/20261205_divine_punishment_reflection_atomic_v105.sql", import.meta.url),
+  "utf8",
+);
+
+test("divine chain start is service-role only and consumes the submitted divine card atomically", () => {
+  assert.match(startSql, /create or replace function public\.ww_divine_punishment_start_atomic/);
+  assert.match(startSql, /where id=p_submission_id and room_id=r\.id and match_id=m\.id for update/);
+  assert.match(startSql, /order by p\.id for update of p/);
+  assert.match(startSql, /c\.card_name<>'神罚'/);
+  assert.match(startSql, /set status='used',used_at=now\(\),used_round=s\.round_number/);
+  assert.match(startSql, /set status='executed',completed_at=now\(\)/);
+  assert.match(startSql, /grant execute on function public\.ww_divine_punishment_start_atomic\(uuid,uuid,uuid\)\s+to service_role/);
+  assert.match(startSql, /revoke all on function public\.ww_divine_punishment_start_atomic\(uuid,uuid,uuid\)\s+from public,anon,authenticated/);
+});
+
+test("divine reflection consumes only the current target's oldest available card and journals idempotently", () => {
+  assert.match(reflectSql, /create or replace function public\.ww_divine_punishment_reflect_atomic/);
+  assert.match(reflectSql, /c\.player_id=ch\.current_target_player_id/);
+  assert.match(reflectSql, /order by c\.grant_sequence asc,c\.granted_at asc,c\.id asc/);
+  assert.match(reflectSql, /v_oldest_id<>p_reflection_card_id/);
+  assert.match(reflectSql, /array_append\(ch\.used_reflection_card_ids,c\.id\)/);
+  assert.match(reflectSql, /unique|request_id/);
+  assert.match(reflectSql, /grant execute on function public\.ww_divine_punishment_reflect_atomic\(uuid,uuid,uuid,uuid\)\s+to service_role/);
+});
+
+test("divine chain SQL leaves unresolved defense decisions pending instead of inventing outcomes", () => {
+  assert.match(startSql, /p_target_player_id uuid/);
+  assert.doesNotMatch(startSql, /random\(\)|set is_alive=false/i);
+  assert.doesNotMatch(reflectSql, /random\(\)|set is_alive=false/i);
+});
