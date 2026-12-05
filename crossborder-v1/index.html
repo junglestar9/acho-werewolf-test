@@ -3669,7 +3669,7 @@ if(customBox&&customList){
    let savedId="";
    try{savedId=String(JSON.parse(saved)?.requestId||"");}
    catch(_){savedId=saved;}
-   if(savedId===String(x.request_id||""))sessionStorage.removeItem(retryKey);
+   if(savedId===x.request_id)sessionStorage.removeItem(retryKey);
   }catch(_){}
  });
  const requestByGrant=new Map();
