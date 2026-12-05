@@ -384,7 +384,9 @@ export function resolveGuardianRelation(relation, guardianRoll, hostRoll) {
     ...roll,
     protectedPlayerSurvives: true,
     guardianSacrifices: !roll.success,
-    blocksThisOccurrence: roll.success,
+    // The protected player survives either result; the roll decides whether
+    // the guardian must sacrifice themselves, not whether protection applies.
+    blocksThisOccurrence: true,
   };
 }
 
