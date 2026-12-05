@@ -3337,18 +3337,27 @@ async function act(action,extra={}){try{await api('player',{roomCode:s.code,play
 function renderWolfChat(panelId,messagesId,inputId,buttonId,messages,enabled,mode){const panel=$(panelId);if(!panel)return;panel.classList.toggle("hidden",!enabled);if(!enabled)return;const box=$(messagesId),list=messages||[],sig=list.map(m=>m.id).join(",");if(box.dataset.signature!==sig){box.dataset.signature=sig;box.innerHTML=list.length?list.map(m=>'<div style="padding:6px 2px;border-bottom:1px solid #344056"><strong>'+esc((m.sender_type==="host"?"主持人":m.sender_type==="wolf_rebel"?"夜枭成员":m.seat+"号 "+m.sender_name))+"</strong><span class=\"muted\" style=\"font-size:12px;margin-left:8px\">"+esc(new Date(m.created_at).toLocaleTimeString())+"</span><div style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(m.message)+"</div></div>").join(""):'<span class="muted">暂无密聊消息</span>';box.scrollTop=box.scrollHeight}const input=$(inputId),button=$(buttonId);button.onclick=async()=>{const message=input.value.trim();if(!message)return;button.disabled=true;try{await api(mode==="host"?"host":"player",{roomCode:s.code,[mode==="host"?"hostToken":"playerToken"]:mode==="host"?s.host:s.player,action:"wolf_chat_send",message});input.value="";await refresh()}catch(e){say("发送失败："+e.message)}finally{button.disabled=false}};input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();button.click()}}}
 async function renderOpeningSwapCard(data){
  const box=$("playerOpeningSwapCard");if(!box)return;
- if(!data?.active||data.status!=="collecting"||Number(data.deadline||0)<=Number(data.serverNow||Date.now())||!s.me?.id){box.innerHTML="";window.__swapCardUiLast=0;return;}
+ if(!data?.active||data.status!=="collecting"||Number(data.deadline||0)<=Number(data.serverNow||Date.now())||!s.me?.id){
+  box.innerHTML="";window.__swapCardUiLast=0;return;
+ }
  const now=Date.now();if(now-(window.__swapCardUiLast||0)<2500)return;window.__swapCardUiLast=now;box.innerHTML="";
  try{
   const result=await api("effects",{roomCode:s.code,playerToken:s.player,action:"my_cards"});
-  const cards=(result.cards||[]).filter(c=>c.card_name==="换帅"&&c.status==="available");
+  const openingNames=["换帅","点石成渣","反水","移花接木"];
+  const cards=(result.cards||[]).filter(c=>openingNames.includes(c.card_name)&&c.status==="available");
   const targets=(window.__achoPlayerPublicPlayers||[]).filter(p=>String(p.id)!==String(s.me.id)&&p.alive!==false);
-  if(!cards.length||!targets.length)return;
+  if(!cards.length)return;
   box.innerHTML=cards.map(card=>{
+   const needsTarget=card.card_name!=="反水";
    const options=targets.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.seat)+'号 · '+esc(p.name||"玩家")+'</option>').join("");
-   return '<div class="phase-controls" style="padding:10px;border:1px solid #b58b45;border-radius:10px"><strong>🃏 换帅 · 使用前确认</strong><p class="muted" style="margin:5px 0">仅限本次60秒开局操作窗口。选择一名玩家，提交后等待主持人确认。</p><label>交换对象<select data-swap-target style="width:100%">'+options+'</select></label><button type="button" data-swap-submit="'+esc(card.id)+'" style="margin-top:8px">提交换帅请求</button></div>';
+   const targetLabel=card.card_name==="换帅"?"交换对象":"目标玩家";
+   const targetControl=needsTarget
+    ?'<label>'+targetLabel+'<select data-opening-effect-target style="width:100%">'+options+'</select></label>'
+    :'<p class="muted" style="margin:6px 0">此卡由主持人预先开启并指定阵营；你只需提交申请。</p>';
+   const disabled=needsTarget&&!targets.length?'disabled':'';
+   return '<div data-opening-effect-card-wrap="'+esc(card.card_name)+'" class="phase-controls" style="padding:10px;border:1px solid #b58b45;border-radius:10px"><strong>🃏 '+esc(card.card_name)+' · 使用前确认</strong><p class="muted" style="margin:5px 0">'+esc(EFFECT_CARD_DESCRIPTION[card.card_name]||"按本卡专属规则执行")+'</p>'+targetControl+'<button type="button" data-opening-effect-submit="'+esc(card.id)+'" style="margin-top:8px" '+disabled+'>提交'+esc(card.card_name)+'请求</button></div>';
   }).join("");
- }catch(error){box.textContent="换帅卡读取失败："+error.message;}
+ }catch(error){box.textContent="开局效果卡读取失败："+error.message;}
 }
 function renderOpeningOperations(data){
  const panel=$("playerOpeningOperations");if(!panel)return;
@@ -3409,16 +3418,26 @@ $("playerOpeningTaskList")?.addEventListener("click",async event=>{
  finally{buttons.forEach(x=>x.disabled=false);}
 });
 $("playerOpeningSwapCard")?.addEventListener("click",async event=>{
- const button=event.target.closest("[data-swap-submit]");if(!button)return;
- const cardId=button.dataset.swapSubmit;
- const targetId=button.parentElement.querySelector("[data-swap-target]")?.value;
- if(!targetId||String(targetId)===String(s.me?.id)){say("请选择另一名玩家");return;}
+ const button=event.target.closest("[data-opening-effect-submit]");if(!button)return;
+ const cardId=button.dataset.openingEffectSubmit;
+ const cardWrap=button.closest("[data-opening-effect-card-wrap]");
+ const cardName=cardWrap?.dataset.openingEffectCardWrap||"";
+ const targetId=cardWrap?.querySelector("[data-opening-effect-target]")?.value||"";
+ let payload={};
+ if(cardName==="换帅"){
+  if(!targetId||String(targetId)===String(s.me?.id)){say("请选择另一名玩家");return;}
+  payload={playerAId:String(s.me.id),playerBId:String(targetId)};
+ }else if(cardName==="点石成渣"||cardName==="移花接木"){
+  if(!targetId||String(targetId)===String(s.me?.id)){say("请选择其他目标玩家");return;}
+  payload={targetPlayerId:String(targetId)};
+ }else if(cardName!=="反水"){return;}
  button.disabled=true;
  try{
-  const result=await api("effects",{roomCode:s.code,playerToken:s.player,action:"submit_card",cardId,payload:{playerAId:String(s.me.id),playerBId:String(targetId)}});
-  say(result.existing?"换帅请求已存在，等待主持人处理":"换帅请求已提交，等待主持人确认");
+  const result=await api("effects",{roomCode:s.code,playerToken:s.player,action:"submit_card",cardId,payload});
+  say(result.existing?cardName+"请求已存在，等待主持人处理":cardName+"请求已提交，等待主持人确认");
   await refreshMyEffectCards(true);
- }catch(error){say("换帅提交失败："+error.message);button.disabled=false;}
+  await renderOpeningSwapCard({active:true,status:"collecting",deadline:window.__playerOpeningDeadline,serverNow:Date.now()+(window.__playerOpeningServerOffset||0)});
+ }catch(error){say(cardName+"提交失败："+error.message);button.disabled=false;}
 });
 function playerActions(d){let a=$('actions'),p=d.publicState||{},alive=d.me?.alive!==false,html='',runoffCandidatesRaw=p.runoffCandidates||d.runoffCandidates||[],runoffCandidateSeats=new Set(runoffCandidatesRaw.map(x=>Number(typeof x==='object'?(x.seat??x.playerSeat??x):x)).filter(Number.isFinite)),isRunoffVote=p.phase==='runoff'||p.dayFlow?.runoff===true||p.dayFlow?.isRunoff===true||p.ballot==='runoff',targets=(p.players||[]).filter(x=>x.alive!==false&&(isRunoffVote?runoffCandidateSeats.has(Number(x.seat)):x.id!==d.me.id)),roleDeadline=Number(d.roleTurnDeadline||0),wolfTargets=d.wolfRunoff?(d.wolfRunoffCandidates||[]):(p.players||[]).filter(x=>x.alive&&(x.id===d.me.id||!(d.wolfTeamVotes||[]).some(w=>w.seat===x.seat)))
  if(d.wolfRunoff&&!window.__wolfRunoffSeen){window.__wolfSelectedSeat=0;window.__wolfRunoffSeen=true}else if(!d.wolfRunoff){window.__wolfRunoffSeen=false}
