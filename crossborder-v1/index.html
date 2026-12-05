@@ -3650,19 +3650,35 @@ if(customBox&&customList){
  }).join(""):'<p class="muted">目前没有可显示的自定义觉醒能力。</p>';
  customList.onclick=async ev=>{
   const btn=ev.target.closest("[data-aw-use-submit]");if(!btn||btn.disabled)return;
-  const id=btn.dataset.awUseSubmit,field=customList.querySelector('[data-aw-use-payload="'+CSS.escape(id)+'"]'),description=String(field?.value||"").trim();
+  const id=btn.dataset.awUseSubmit,field=customList.querySelector('[data-aw-use-payload="'+CSS.escape(id)+'"]');
+  let description=String(field?.value||"").trim();
   if(!description){say("请先填写觉醒申请内容。");field?.focus();return;}
   btn.disabled=true;
   try{
    const retryKey="acho_aw_use_request_v1:"+s.code+":"+id;
-   let requestId="";
-   try{requestId=sessionStorage.getItem(retryKey)||"";}catch(_){}
-   if(!/^[0-9a-f-]{36}$/i.test(requestId)){requestId=crypto.randomUUID();try{sessionStorage.setItem(retryKey,requestId);}catch(_){}}
-   const result=await api("player",{roomCode:s.code,playerToken:s.player,action:"request_custom_awakening_use",awakeningId:id,requestId,payload:{description}});
+   let retryRecord=null;
+   try{
+    const saved=sessionStorage.getItem(retryKey)||"";
+    if(saved){
+     try{const parsed=JSON.parse(saved);if(parsed&&/^[0-9a-f-]{36}$/i.test(String(parsed.requestId||""))&&typeof parsed.description==="string")retryRecord=parsed;}
+     catch(_){if(/^[0-9a-f-]{36}$/i.test(saved))retryRecord={requestId:saved,description};}
+    }
+   }catch(_){}
+   if(retryRecord){
+    if(retryRecord.description!==description){
+     description=retryRecord.description;
+     if(field)field.value=description;
+     say("检测到上次提交结果尚未确认，已恢复原申请内容并沿用原编号重试。");
+    }
+   }else{
+    retryRecord={requestId:crypto.randomUUID(),description};
+    try{sessionStorage.setItem(retryKey,JSON.stringify(retryRecord));}catch(_){}
+   }
+   const result=await api("player",{roomCode:s.code,playerToken:s.player,action:"request_custom_awakening_use",awakeningId:id,requestId:retryRecord.requestId,payload:{description}});
    try{sessionStorage.removeItem(retryKey);}catch(_){}
    say(result.duplicateRequest?"已读取原申请记录。":"觉醒使用申请已提交，等待主持人审核。");
    await refresh();
-  }catch(error){say("提交觉醒申请失败："+error.message);}
+  }catch(error){say("提交觉醒申请失败："+error.message+"。再次重试会沿用原申请内容和编号。");}
   finally{btn.disabled=false;}
  };
 }
