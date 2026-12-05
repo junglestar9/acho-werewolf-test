@@ -5,6 +5,12 @@ import {
   createAwakeningRuntime,
   copyProfessionSkill,
   resolveFlameRebirthElimination,
+  syncFragranceBranch,
+  resolveFragranceSeerCheck,
+  submitFragranceSnipe,
+  createGuardianRelation,
+  resolveGuardianRelation,
+  confirmSlashCard,
 } from "./runtime.js";
 
 const players = [
@@ -72,4 +78,77 @@ test("Flame Rebirth grants one extra round on first elimination and eliminates o
  assert.equal(sameRound.survives,true);assert.equal(sameRound.outcome,"extra_round_still_protected");assert.equal(sameRound.runtime.byPlayer.phoenix.state.extraRoundActive,true);
  const second=resolveFlameRebirthElimination(first.runtime,"phoenix",3);
  assert.equal(second.survives,false);assert.equal(second.outcome,"eliminated_immediately");assert.equal(second.runtime.byPlayer.phoenix.state.extraRoundActive,false);
+});
+
+
+test("Fragrance branch follows the holder's current profession identity", () => {
+  const initial = createAwakeningRuntime(
+    [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
+    [{ id: "scent", role: "seer", alive: true }],
+    1,
+  );
+  const seer = syncFragranceBranch(initial, "scent", "seer");
+  assert.equal(seer.byPlayer.scent.branch, "言灵师");
+  const ranger = syncFragranceBranch(seer, "scent", "hunter");
+  assert.equal(ranger.byPlayer.scent.branch, "游侠");
+  const dormant = syncFragranceBranch(ranger, "scent", "villager");
+  assert.equal(dormant.byPlayer.scent.status, "dormant");
+});
+
+test("Fragrance Seer branch consumes once and resolves two targets", () => {
+  const initial = createAwakeningRuntime(
+    [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
+    [{ id: "scent", role: "seer", alive: true }],
+    1,
+  );
+  const active = syncFragranceBranch(initial, "scent", "seer");
+  const result = resolveFragranceSeerCheck(
+    active,
+    "scent",
+    [
+      { id: "good", alignment: "good", alive: true },
+      { id: "wolf-a", alignment: "wolf", alive: true },
+    ],
+    null,
+  );
+  assert.equal(result.result, "单爪狼");
+  assert.equal(result.runtime.byPlayer.scent.used, true);
+  assert.throws(() => resolveFragranceSeerCheck(active, "scent", [], null), /seer_check_requires_two_targets/);
+});
+
+test("Fragrance Ranger branch validates target and consumes on submission", () => {
+  const initial = createAwakeningRuntime(
+    [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
+    [{ id: "scent", role: "hunter", alive: true }],
+    1,
+  );
+  const active = syncFragranceBranch(initial, "scent", "hunter");
+  const submitted = submitFragranceSnipe(active, "scent", { id: "target", alive: true });
+  assert.equal(submitted.byPlayer.scent.used, true);
+  assert.equal(submitted.byPlayer.scent.state.snipeTargetPlayerId, "target");
+  assert.throws(() => submitFragranceSnipe(active, "scent", { id: "scent", alive: true }), /snipe_cannot_target_self/);
+});
+
+test("Guardian relation resolves success and sacrifice from host dice", () => {
+  const relation = createGuardianRelation("guardian", "target", []);
+  const success = resolveGuardianRelation(relation, 5, 4);
+  assert.equal(success.blocksThisOccurrence, true);
+  assert.equal(success.protectedPlayerSurvives, true);
+  assert.equal(success.guardianSacrifices, false);
+  const failure = resolveGuardianRelation(relation, 2, 6);
+  assert.equal(failure.blocksThisOccurrence, false);
+  assert.equal(failure.protectedPlayerSurvives, true);
+  assert.equal(failure.guardianSacrifices, true);
+});
+
+test("Slash awakening records one host-confirmed card grant only once", () => {
+  const initial = createAwakeningRuntime(
+    [{ playerId: "slasher", awakeningId: AWAKENING_IDS.slash }],
+    [{ id: "slasher", role: "villager", alive: true }],
+    1,
+  );
+  const granted = confirmSlashCard(initial, "slasher", "card-1", (id) => ({ granted: id }));
+  assert.equal(granted.runtime.byPlayer.slasher.used, true);
+  assert.equal(granted.runtime.byPlayer.slasher.state.grantedCardId, "card-1");
+  assert.throws(() => confirmSlashCard(granted.runtime, "slasher", "card-2", () => ({})), /slash_already_used_or_disabled/);
 });
