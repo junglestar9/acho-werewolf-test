@@ -624,14 +624,15 @@ export function settleGuardianInterceptionQueueStep({
   const remaining = deferredEliminations.filter((item) =>
     String(item?.player?.id) !== String(pending.targetId)
   );
+  const eligibleRemaining = remaining.filter((item) => {
+    const player = nextPlayers.find((candidate) =>
+      String(candidate.id) === String(item?.player?.id)
+    );
+    return player?.alive !== false;
+  });
   const next = prepareNextGuardianInterception(
     settled.relations,
-    remaining.filter((item) => {
-      const player = nextPlayers.find((candidate) =>
-        String(candidate.id) === String(item?.player?.id)
-      );
-      return player?.alive !== false;
-    }),
+    eligibleRemaining,
     pending.round,
   );
 
@@ -640,8 +641,8 @@ export function settleGuardianInterceptionQueueStep({
   let nextRuntime = settled.runtime;
   const appliedEliminations = [];
   const awakeningTriggers = [];
-  const processCount = next.required ? next.nextIndex : remaining.length;
-  for (const item of remaining.slice(0, processCount)) {
+  const processCount = next.required ? next.nextIndex : eligibleRemaining.length;
+  for (const item of eligibleRemaining.slice(0, processCount)) {
     const player = nextPlayers.find((candidate) =>
       String(candidate.id) === String(item?.player?.id)
     );
@@ -666,7 +667,7 @@ export function settleGuardianInterceptionQueueStep({
     player.alive = false;
     appliedEliminations.push({ id: String(player.id), reason: item.reason });
   }
-  const stillDeferred = next.required ? remaining.slice(processCount) : [];
+  const stillDeferred = next.required ? eligibleRemaining.slice(processCount) : [];
   return {
     runtime: nextRuntime,
     relations: settled.relations,
