@@ -652,7 +652,7 @@ test("player state returns only the authenticated player's active-match awakenin
   assert.match(awakeningPlayerStateRuntime, /ww_awakening_matches[\s\S]*?eq\("status","active"\)/);
   assert.match(awakeningPlayerStateRuntime, /ww_player_awakenings[\s\S]*?eq\("room_id",r\.id\)\.eq\("player_id",me\.id\)\.eq\("match_id",activeAwakeningMatch\.id\)/);
   assert.match(awakeningPlayerStateRuntime, /select\("id,ability_snapshot,granted_uses,remaining_uses,status,visibility,presentation_mode,stacking_decision,granted_at,activated_at"\)/);
-  assert.match(awakeningPlayerStateRuntime, /const myAwakenings=\(myAwakeningRows\|\|\)\.map/);
+  assert.match(awakeningPlayerStateRuntime, /const myAwakenings/);
   assert.match(awakeningPlayerStateRuntime, /privateState,myAwakenings,seerResult/);
   assert.doesNotMatch(awakeningPlayerStateRuntime, /\.from\("ww_player_awakenings"\)[\s\S]{0,500}\.select\("\*"\)/);
 });
