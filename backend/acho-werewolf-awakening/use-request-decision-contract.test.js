@@ -74,3 +74,9 @@ test("host request history includes decision actor, timestamp and stable request
   assert.match(ui,/r\.request_id/);
 });
 
+
+test("awakening grant endpoint does not bind an assigned skill to the player's profession",()=>{
+  const grant=host.slice(host.indexOf('if (action === "grant_awakening")'),host.indexOf('if (action === "revoke_awakening")'));
+  assert.doesNotMatch(grant,/ability_not_allowed_for_player_role|allowed_roles\.includes\(String\(player\.role/);
+  assert.match(host,/allowed_roles: \[\]/);
+});
