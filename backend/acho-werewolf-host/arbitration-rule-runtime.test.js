@@ -110,7 +110,7 @@ test("event key normalization changes only standalone UUID segments", () => {
 });
 
 
-test("global reuse planner auto-applies only one exact active typed rule", () => {
+test("previous global ruling is shown as reference but never auto-applied", () => {
   const descriptor = buildGlobalArbitrationRuleDescriptor(snapshot());
   const rule = {
     id: "global-rule-1",
@@ -119,8 +119,10 @@ test("global reuse planner auto-applies only one exact active typed rule", () =>
     condition: descriptor.condition,
     outcome: { kind: "candidate", candidate: { id: "swap_roles", label: "交换身份" } },
   };
-  assert.deepEqual(planGlobalArbitrationReuse([rule], descriptor), {
-    action: "auto_apply_candidate",
+  const plan = planGlobalArbitrationReuse([rule], descriptor);
+  assert.equal(plan.action, "host_review");
+  assert.equal(plan.reason, "previous_ruling_available_for_reference");
+  assert.deepEqual(plan.previousRuling, {
     ruleId: "global-rule-1",
     outcome: rule.outcome,
   });
