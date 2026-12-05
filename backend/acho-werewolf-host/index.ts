@@ -1,4 +1,4 @@
-import { createAwakeningRuntime, copyProfessionSkill, createGuardianRelation, chooseSilenceTarget } from "./runtime.js";
+import { createAwakeningRuntime, copyProfessionSkill, createGuardianRelation, invalidateGuardianRelation, chooseSilenceTarget } from "./runtime.js";
 import { createOpeningOperationState, resolveOpeningChoices, OPENING_EFFECT_CARDS } from "./opening-operations-runtime.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { evaluateFactionVictory, isWolfFactionMember } from "./acho-werewolf-effects/faction-runtime.js";
@@ -130,6 +130,12 @@ Deno.serve(async req=>{
   const openingLockedActions=["set_roles","set_manual_roles","set_manual_role_mode","set_auto_role_mode","set_rules","set_effect_card_settings","set_flow_modes","end_game","add_test_bot","remove_test_bot","kick_player","replace_player","swap_player_seats","lock_seat","unlock_seat"];
   if(openingActive&&openingLockedActions.includes(action))return out({error:"opening_confirmation_locked",message:"开局确认窗口打开期间，分配与房间设置暂时锁定"},409);
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
+  const invalidateGuardianRelationsForPlayer=(playerId:string,reason:string)=>{
+   e.guardianRelations=(Array.isArray(e.guardianRelations)?e.guardianRelations:[]).map((relation:any)=>{
+    if(relation.status!=="active"||![String(relation.guardianId),String(relation.targetId)].includes(String(playerId)))return relation;
+    return invalidateGuardianRelation(relation,reason);
+   });
+  };
   if(action==="get_opening_confirmation")return out({ok:true,openingConfirmation:hs.openingConfirmation||null,players:players.map(pub)});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
   const privateRoleEvents=(assigned:any[])=>assigned.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"role_assigned",payload:{role:p.role,roleName:NAMES[p.role]}}));
@@ -693,6 +699,7 @@ Deno.serve(async req=>{
    if(status!=="waiting")return out({error:"bots_only_before_game"},409);
    const seat=Number(b.seat),bot=players.find((p:any)=>p.seat===seat&&p.private_state?.isTestBot);
    if(!bot)return out({error:"test_bot_not_found"},404);
+   invalidateGuardianRelationsForPlayer(String(bot.id),"guardian_or_target_removed");
    const special=Number(e.roleConfig?.wolf||0)+Number(e.roleConfig?.witch||0)+Number(e.roleConfig?.hunter||0)+Number(e.roleConfig?.seer||0);if(special>players.length-1)return out({error:"role_config_exceeds_player_count"},409);
    const oldRemaining=players.filter((p:any)=>p.id!==bot.id).sort((a:any,b:any)=>a.seat-b.seat);
    const {error:compactError}=await db.rpc("ww_kick_and_compact_players",{p_room_id:r.id,p_player_id:bot.id});if(compactError)throw compactError;
@@ -723,6 +730,7 @@ Deno.serve(async req=>{
   }else if(action==="kick_player"){
    if(status!=="waiting")return out({error:"kick_only_before_game"},409);
    const seat=Number(b.seat),p=players.find((x:any)=>x.seat===seat);if(!p)return out({error:"player_not_found"},404);
+   invalidateGuardianRelationsForPlayer(String(p.id),"guardian_or_target_removed");
    const oldRemaining=players.filter((x:any)=>x.id!==p.id).sort((a:any,b:any)=>a.seat-b.seat);
    const remaining=oldRemaining.map((x:any,i:number)=>({...x,seat:i+1}));
    const nextAssignments:Record<string,string>={};
