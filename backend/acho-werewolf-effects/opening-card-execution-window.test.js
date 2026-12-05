@@ -27,3 +27,12 @@ test("host UI keeps opening-card execution disabled until operations resolve", (
   assert.match(hostUi, /const openingReady=state\.engineState\?\.openingOperations\?\.status==="resolved"/);
   assert.match(hostUi, /等待统一60秒开局操作结束并完成结算/);
 });
+
+test("atomic SQL allows only defined opening-card no-effect consumption exceptions", () => {
+  const migration = readFileSync(
+    "backend/migrations/20261205_opening_card_failure_consumption_v103.sql",
+    "utf8",
+  );
+  assert.match(migration, /c\.card_name not in \('点石成渣','移花接木'\)/);
+  assert.match(migration, /unconfirmed_failure_only_allowed_for_defined_no_effect_cards/);
+});
