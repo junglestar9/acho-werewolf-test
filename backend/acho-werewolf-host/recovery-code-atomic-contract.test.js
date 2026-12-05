@@ -681,7 +681,7 @@ test("awakening requests remain bound to the same player ID and active match aft
   const playerAuth=playerRuntime.indexOf('const th=await hash(token),actorRow=');
   const requestAction=playerRuntime.indexOf('if(action==="request_custom_awakening_use")');
   assert.ok(playerAuth>=0&&requestAction>playerAuth);
-  assert.match(playerRuntime,/players\)\.find\(\(p:any\)=>eq\(p\.token_hash,th\)\)/);
+  assert.match(playerRuntime,/\(dbps\|\|\[\]\)\.find\(\(p:any\)=>eq\(p\.token_hash,th\)\)/);
   assert.match(playerRuntime,/p_player_id:actorRow\.id/);
   const stateStart=awakeningState.indexOf('const token=String(b.playerToken||"")');
   const grantQuery=awakeningState.indexOf('from("ww_player_awakenings")',stateStart);
