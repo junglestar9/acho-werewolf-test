@@ -204,22 +204,39 @@ export function clearNightSilence(runtime, round) {
  * Caller must not pass awakening or effect-card records here.
  */
 export function copyProfessionSkill(runtime, copierId, target, professionSkill) {
-  assert(target && target.alive !== false, "mirror_target_not_alive");
+  assert(target && target.alive !== false && String(target.id || ""), "mirror_target_required");
   assert(String(target.id) !== String(copierId), "mirror_cannot_target_self");
-  assert(!["villager", "wolf"].includes(String(target.role)), "mirror_target_has_no_profession_skill");
-  assert(professionSkill && professionSkill.kind === "profession_skill", "mirror_requires_profession_skill");
   const next = clone(runtime);
   const entry = next.byPlayer?.[String(copierId)];
   assert(entry?.awakeningId === AWAKENING_IDS.mirror, "mirror_not_assigned");
   assert(!entry.disabled && !entry.used, "mirror_already_used_or_disabled");
+
+  // V102: choosing a living player without a profession skill still consumes Mirror.
   entry.used = true;
+  const hasCopyableSkill =
+    !["villager", "wolf"].includes(String(target.role)) &&
+    professionSkill && professionSkill.kind === "profession_skill";
+
+  next.mirrorCopyResults = next.mirrorCopyResults || {};
+  if (!hasCopyableSkill) {
+    next.mirrorCopyResults[String(copierId)] = {
+      success: false,
+      sourcePlayerId: String(target.id),
+      reason: "mirror_target_has_no_profession_skill",
+    };
+    return next;
+  }
+
   next.copiedProfessionSkills[String(copierId)] = {
     sourcePlayerId: String(target.id),
     sourceRole: String(target.role),
     skill: clone(professionSkill),
-    // The copy owns its resources; later source-player changes do not mutate it.
     resourceState: clone(professionSkill.initialResourceState ?? {}),
     activeUntilMatchEnd: true,
+  };
+  next.mirrorCopyResults[String(copierId)] = {
+    success: true,
+    sourcePlayerId: String(target.id),
   };
   return next;
 }
