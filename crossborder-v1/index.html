@@ -2994,9 +2994,12 @@ async function refreshHostEffectInventory(force=false){
  const renderRows=(target,rows,empty,mapper)=>{if(!target)return;if(!rows.length){target.textContent=empty;return;}target.innerHTML=rows.map(mapper).join('');};
  const queued=Array.isArray(engine.pendingOpeningEffectGrants)?engine.pendingOpeningEffectGrants.filter(x=>x.status!=='cancelled'&&x.status!=='voided'):[];
  let effectRows=[];
- if(p.status==='waiting')effectRows=queued.map(x=>({playerId:x.playerId,cardName:x.cardName,status:'queued'}));
- else if(p.status==='in_game'&&s.hostRecovery){try{const data=await assignmentEffects('host_list_cards');effectRows=(data.cards||[]).map(x=>({playerId:x.player_id,cardName:x.card_name,status:x.status,round:x.used_round}));}catch(err){if(box)box.textContent='读取效果卡记录失败：'+err.message;}}
- else if(p.status==='in_game'){if(box)box.textContent='主持人恢复凭证不可用，暂时无法读取效果卡明细。';}
+ const openingActive=['collecting','resolved','awaiting_host_decision'].includes(String(engine.openingOperations?.status||''));
+ if(p.status==='waiting'&&openingActive){
+  try{const data=await assignmentEffects('host_list_cards');effectRows=(data.cards||[]).map(x=>({playerId:x.player_id,cardName:x.card_name,status:x.status,round:x.used_round}));}
+  catch(err){effectRows=queued.map(x=>({playerId:x.playerId,cardName:x.cardName,status:'queued'}));if(!effectRows.length&&box)box.textContent='开局卡牌记录暂时无法读取：'+err.message;}
+ }else if(p.status==='waiting')effectRows=queued.map(x=>({playerId:x.playerId,cardName:x.cardName,status:'queued'}));
+ else if(p.status==='in_game'){try{const data=await assignmentEffects('host_list_cards');effectRows=(data.cards||[]).map(x=>({playerId:x.player_id,cardName:x.card_name,status:x.status,round:x.used_round}));}catch(err){if(box)box.textContent='读取效果卡记录失败：'+err.message;}}
  else if(box)box.textContent='本局尚未开始发放效果卡。';
  renderRows(box,effectRows,'目前没有已发放或待发放的效果卡。',x=>'<div class="seat" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span><b>'+esc(nameFor(x.playerId))+'</b> · '+esc(x.cardName)+'</span><span class="muted">'+esc(x.status==='queued'?'待开局发放':statusLabel(x.status))+(x.round?' · 第'+esc(String(x.round))+'轮':'')+'</span></div>');
  let awakeningRows=[];
