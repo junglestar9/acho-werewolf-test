@@ -10,7 +10,7 @@ const snapshot = () => ({
     { id: "p2", seat: 2, role: "wolf", faction: "wolf", alive: true },
   ],
 });
-const room = () => ({ version: 7, status: "waiting", phase: "opening" });
+const room = () => ({ version: 8, status: "waiting", phase: "opening" });
 const players = () => [
   { id: "p1", seat: 1, role: "seer", is_alive: true, private_state: {} },
   { id: "p2", seat: 2, role: "wolf", is_alive: true, private_state: {} },
@@ -21,7 +21,7 @@ test("global reuse accepts unchanged room and involved player state", () => {
 });
 
 test("global reuse rejects room version, status, or phase changes", () => {
-  assert.equal(validateGlobalArbitrationFreshState(snapshot(), { ...room(), version: 8 }, players()).reason,
+  assert.equal(validateGlobalArbitrationFreshState(snapshot(), { ...room(), version: 9 }, players()).reason,
     "global_rule_room_version_changed");
   assert.equal(validateGlobalArbitrationFreshState(snapshot(), { ...room(), status: "in_game" }, players()).reason,
     "global_rule_room_state_changed");
@@ -51,4 +51,13 @@ test("global reuse rejects changed faction or alive status", () => {
   eliminated[0] = { ...eliminated[0], is_alive: false };
   assert.equal(validateGlobalArbitrationFreshState(snapshot(), room(), eliminated).reason,
     "global_rule_involved_player_state_changed");
+});
+
+
+test("global reuse accepts only the single version increment caused by opening its arbitration", () => {
+  assert.deepEqual(validateGlobalArbitrationFreshState(snapshot(), room(), players()), { valid: true });
+  assert.equal(validateGlobalArbitrationFreshState(snapshot(), { ...room(), version: 7 }, players()).reason,
+    "global_rule_room_version_changed");
+  assert.equal(validateGlobalArbitrationFreshState(snapshot(), { ...room(), version: 9 }, players()).reason,
+    "global_rule_room_version_changed");
 });
