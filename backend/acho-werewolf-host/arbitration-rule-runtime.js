@@ -1,8 +1,11 @@
 const clone = (value) => structuredClone(value ?? {});
 
 const normalizeText = (value) => String(value ?? "").trim().replace(/\s+/g, " ");
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
+// Normalize only a UUID occupying a complete event-key segment. UUID-looking
+// values embedded in issue text or meaningful event-key parameters stay exact.
 const normalizeEventKey = (value) => normalizeText(value)
-  .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/gi, "{id}");
+  .replace(new RegExp(`(^|[:/])(${UUID})(?=$|[:/])`, "gi"), "$1{id}");
 
 const sortUnique = (values) => [...new Set((values || []).map(String))].sort();
 const stableStringify = (value) => {
