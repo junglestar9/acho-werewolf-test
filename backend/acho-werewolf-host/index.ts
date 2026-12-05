@@ -317,7 +317,8 @@ Deno.serve(async req=>{
    return out({ok:true,arbitration:{id,status:cancelled.status},existing:!!cancelled.existing});
   }
   if(action==="confirm_arbitration"){
-   const id=String(b.arbitrationId||""),candidateId=String(b.candidateId||""),customResult=String(b.customResult||"").trim(),scope=b.scope==="room_rule"?"room_rule":"single_event";
+   const id=String(b.arbitrationId||""),customResult=String(b.customResult||"").trim(),scope=b.scope==="room_rule"?"room_rule":"single_event";
+   let candidateId=String(b.candidateId||"");
    if(scope==="room_rule")return out({error:"room_rule_validation_not_implemented"},409);
    if(!id)return out({error:"arbitration_id_required"},400);
    if(candidateId&&customResult)return out({error:"choose_candidate_or_custom_result"},400);
@@ -326,6 +327,28 @@ Deno.serve(async req=>{
     .eq("id",id).eq("room_id",r.id).maybeSingle();
    if(arbitrationReadError)throw arbitrationReadError;
    if(!arbitration)return out({error:"arbitration_not_found"},404);
+   if(arbitration.status==="confirmed"&&!candidateId&&!customResult){
+    const saved=arbitration.resolution_payload;
+    if(saved?.kind!=="candidate"||![NO_STATE_CHANGE_CANDIDATE_ID,SWAP_ROLES_CANDIDATE_ID].includes(String(saved?.candidate?.id||""))){
+     return out({ok:true,arbitration:{id,status:"confirmed"},execution:"requires_manual_review",
+      message:"该裁定没有安全的自动执行器，保留主持人裁定记录，不会自动改变游戏状态。"});
+    }
+    candidateId=String(saved.candidate.id);
+   }
+   if(!candidateId||![NO_STATE_CHANGE_CANDIDATE_ID,SWAP_ROLES_CANDIDATE_ID].includes(candidateId)){
+    const {data:confirmed,error:confirmError}=await db.rpc("ww_confirm_host_arbitration",{
+     p_room_id:r.id,p_arbitration_id:id,p_candidate_id:candidateId||null,p_custom_result:customResult||null
+    });
+    if(confirmError){
+     const message=String(confirmError.message||"");
+     if(message.includes("ARBITRATION_NOT_PENDING"))return out({error:"arbitration_not_pending"},409);
+     if(message.includes("INVALID_ARBITRATION_CANDIDATE"))return out({error:"invalid_arbitration_candidate"},400);
+     if(message.includes("ARBITRATION_RESULT_REQUIRED"))return out({error:"arbitration_result_required"},400);
+     throw confirmError;
+    }
+    return out({ok:true,arbitration:{id,status:confirmed?.status||"confirmed"},
+     execution:"requires_manual_review",message:"裁定已记录，但没有安全的自动执行器；游戏状态未改变，也不会保存为自动复用规则。"});
+   }
 
    let engineForApply=e,hostForApply=hs,playerUpdates:any[]=[],applyEvents:any[]=[],executionSummary:any={
     kind:"no_state_change",confirmedBy:"host",note:"主持人选择维持当前状态"
