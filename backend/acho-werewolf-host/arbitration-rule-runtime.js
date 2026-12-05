@@ -119,9 +119,14 @@ export function planGlobalArbitrationReuse(rules, descriptor) {
   }
 
   const { rule, match } = matches[0];
+  // Historical rulings are reference material only. Every occurrence still
+  // requires an explicit host decision; never silently execute an old ruling.
   return {
-    action: "auto_apply_candidate",
-    ruleId: rule.id || null,
-    outcome: match.outcome,
+    action: "host_review",
+    reason: "previous_ruling_available_for_reference",
+    previousRuling: {
+      ruleId: rule.id || null,
+      outcome: clone(match.outcome),
+    },
   };
 }
