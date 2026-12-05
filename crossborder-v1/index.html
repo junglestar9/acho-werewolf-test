@@ -3315,7 +3315,8 @@ $('openingVictoryPanel').onclick=async e=>{
 };
 function renderGuardianInterception(pending){
  const modal=$('guardianInterceptionModal');if(!modal)return;
- if(!pending||pending.status!=='awaiting_host_rolls'){modal.classList.add('hidden');return;}
+ if(!pending||pending.status!=='awaiting_host_rolls'){modal.classList.add('hidden');window.__guardianSource=null;return;}
+ window.__guardianSource=pending.source||null;
  const item=pending.pending||{},players=Array.isArray(window.__hostPlayers)?window.__hostPlayers:[];
  const guardian=players.find(p=>String(p.id)===String(item.guardianId));
  const target=players.find(p=>String(p.id)===String(item.targetId));
@@ -3331,8 +3332,13 @@ $('guardianInterceptionModal').onclick=async e=>{
   const requestId='guardian-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.floor(Math.random()*1e9));
   const settled=await host('submit_guardian_rolls',{guardianRoll,hostRoll,requestId});
   if(settled.guardianInterception?.complete){
-   await day('resume_guardian_vote');
-   say('守护结算完成，白天投票流程已恢复');
+   if(window.__guardianSource==='night_resolve'){
+    await api('resolve',{roomCode:s.code,hostToken:s.host,action:'resume_guardian_night'});
+    say('守护结算完成，夜间结果已恢复并进入白天');
+   }else if(window.__guardianSource==='day_vote'){
+    await day('resume_guardian_vote');
+    say('守护结算完成，白天投票流程已恢复');
+   }else throw new Error('暂不支持此来源的守护恢复流程');
   }else{
    say('当前守护已结算，继续处理下一名守护目标');
   }
