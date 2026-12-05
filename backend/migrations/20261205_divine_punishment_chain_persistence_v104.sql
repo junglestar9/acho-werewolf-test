@@ -4,6 +4,10 @@
 -- executor or consume cards until the complete server-side atomic settlement
 -- path is implemented and reviewed.
 
+-- PostgreSQL requires a unique key for the composite card/match reference.
+create unique index if not exists ww_effect_cards_id_match_uidx
+  on public.ww_effect_cards(id, match_id);
+
 create table public.ww_divine_punishment_chains (
   id uuid primary key default gen_random_uuid(),
   match_id uuid not null references public.ww_awakening_matches(id) on delete cascade,
