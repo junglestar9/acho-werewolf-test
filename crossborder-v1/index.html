@@ -2965,9 +2965,77 @@ body:has(#screen.preset-one:not(.hidden)) main{
   background:rgba(8,13,23,.48)!important;
 }
 #playerAvatarBox{
-  margin:14px 0!important;
-  border-radius:16px!important;
+  display:block;
+  margin:10px 0 14px!important;
+  padding:0!important;
+  overflow:hidden;
+  border:1px solid rgba(193,160,100,.34);
+  border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(40,27,38,.82),rgba(16,22,34,.9));
 }
+#playerAvatarBox>summary{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-height:70px;
+  padding:9px 12px;
+  cursor:pointer;
+  list-style:none;
+  touch-action:manipulation;
+}
+#playerAvatarBox>summary::-webkit-details-marker{display:none}
+#playerAvatarBox>summary img{
+  display:block;
+  flex:0 0 48px;
+  width:48px!important;
+  height:48px!important;
+  border:1px solid rgba(214,173,97,.8);
+  border-radius:12px;
+  background:#4b1023;
+  object-fit:contain;
+}
+#playerAvatarBox>summary>span:nth-of-type(1){
+  display:flex;
+  flex:1;
+  min-width:0;
+  flex-direction:column;
+  gap:4px;
+}
+#playerAvatarBox>summary strong{color:#f4d58d;font-size:14px}
+#playerAvatarBox>summary small{color:#aeb9ca;font-size:11px;line-height:1.4}
+#playerAvatarBox .avatar-settings-chevron{
+  color:#e4c987;
+  font-size:22px;
+  transition:transform .18s ease;
+}
+#playerAvatarBox[open] .avatar-settings-chevron{transform:rotate(180deg)}
+#playerAvatarBox .player-avatar-tools{
+  padding:0 12px 12px;
+  border-top:1px solid rgba(193,160,100,.18);
+}
+#playerAvatarBox .player-avatar-presets{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin:11px 0 8px;
+}
+#playerAvatarBox .player-avatar-presets button,
+#playerAvatarBox .player-avatar-upload{
+  min-height:40px;
+  padding:8px 11px!important;
+  border:1px solid rgba(130,145,174,.42);
+  border-radius:10px;
+  font-size:12px;
+}
+#playerAvatarBox .player-avatar-upload{
+  display:inline-flex;
+  align-items:center;
+  cursor:pointer;
+  color:#fff;
+  background:rgba(39,49,69,.72);
+}
+#playerAvatarBox .player-avatar-upload input{display:none}
+#playerAvatarBox .player-avatar-tools>.muted{font-size:11px;line-height:1.5;margin:4px 0 0}
 #player .player-role-status{
   display:flex;
   align-items:center;
@@ -3171,7 +3239,22 @@ body:has(#screen.preset-one:not(.hidden)) main{
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-divine-choice="不信">使用不信</button><button type="button" data-divine-choice="反弹" class="alt">使用反弹</button></div>
 </div>
 <p class="muted" style="margin-bottom:0">此处显示你持有的效果卡状态；需要你作出选择时，会在这里出现对应操作。</p>
-</section><div id="playerAvatarBox" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 16px;padding:12px;border:1px solid #8d6b3c;border-radius:14px;background:linear-gradient(145deg,#28131d,#120b13)"><img id="playerAvatarPreview" alt="玩家头像" style="width:68px;height:68px;border-radius:12px;object-fit:contain;border:1px solid #d6ad61;background:#4b1023"><div style="display:flex;flex-direction:column;gap:7px;min-width:0"><strong style="color:#f4d58d">选择玩家头像</strong><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="avatarNeutral" type="button" class="alt" style="padding:7px 10px">◇ 中性默认</button><button id="avatarMale" type="button" class="alt" style="padding:7px 10px">♂ 男性剪影</button><button id="avatarFemale" type="button" class="alt" style="padding:7px 10px">♀ 女性剪影</button><label style="display:inline-block;padding:7px 10px;border:1px solid #596782;border-radius:9px;cursor:pointer;color:#fff">🖼️ 自定义头像<input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" style="display:none"></label></div><span class="muted" style="font-size:12px">选择后同步显示于第一预设「皇家舞会风」投屏玩家卡片</span></div></div><div class="player-role-status"><h2 id="role"></h2><span id="playerCurrentStatus" class="player-status-chip">存活</span></div><div id="actions"></div><section id="wolfChatPanel" class="hidden"><h3>🐺 夜枭密聊</h3><p class="muted">本局全程开放，只有存活的夜枭可以查看和发送。</p><div id="wolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="wolfChatInput" maxlength="300" placeholder="输入密聊内容（最多300字）"><button id="wolfChatSend">发送</button></div></section></div>
+</section><details id="playerAvatarBox">
+ <summary>
+  <img id="playerAvatarPreview" alt="当前玩家头像">
+  <span><strong>头像设置</strong><small>更换头像 · 同步至第一预设「皇家舞会风」投屏</small></span>
+  <span class="avatar-settings-chevron" aria-hidden="true">⌄</span>
+ </summary>
+ <div class="player-avatar-tools">
+  <div class="player-avatar-presets">
+   <button id="avatarNeutral" type="button" class="alt">◇ 中性默认</button>
+   <button id="avatarMale" type="button" class="alt">♂ 男性剪影</button>
+   <button id="avatarFemale" type="button" class="alt">♀ 女性剪影</button>
+   <label class="player-avatar-upload">🖼️ 自定义头像<input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*"></label>
+  </div>
+  <span class="muted">头像仅用于显示，不影响身份、阵营或游戏操作。</span>
+ </div>
+</details><div class="player-role-status"><h2 id="role"></h2><span id="playerCurrentStatus" class="player-status-chip">存活</span></div><div id="actions"></div><section id="wolfChatPanel" class="hidden"><h3>🐺 夜枭密聊</h3><p class="muted">本局全程开放，只有存活的夜枭可以查看和发送。</p><div id="wolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="wolfChatInput" maxlength="300" placeholder="输入密聊内容（最多300字）"><button id="wolfChatSend">发送</button></div></section></div>
 <div id="screen" class="panel hidden" style="position:relative;overflow:hidden"><header class="screen-header"><div class="screen-brand">☾ <strong>狼声夜宴</strong></div><div class="screen-round" id="screenRound">狼声夜宴</div></header>
 <div id="screenRandomCardOverlay" class="hidden" style="position:absolute;inset:0;z-index:1000;background:rgba(5,8,18,.92);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px">
  <div style="max-width:620px;width:100%;padding:32px;border:2px solid #d5b15c;border-radius:22px;background:radial-gradient(circle at 50% 0%,#4a3a24,#161b2b 68%);box-shadow:0 0 50px rgba(213,177,92,.28)">
