@@ -404,7 +404,7 @@ test("opening slash grants persist the request ID before grant and safely reuse 
 
 test("starting the game commits the resolved profession, awakening and opening-operation snapshot together", () => {
   const start = host.indexOf('}else if(action==="start_game"){');
-  const end = host.indexOf('}else if(action==="pause_game"){', start);
+  const end = host.indexOf('const publicState=', start);
   assert.ok(start >= 0 && end > start);
   const branch = host.slice(start, end);
   assert.match(branch, /openingOperations\.status!== "resolved"|openingOperations\.status!=="resolved"/);
