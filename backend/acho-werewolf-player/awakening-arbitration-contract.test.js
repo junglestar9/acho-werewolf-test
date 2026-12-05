@@ -31,7 +31,7 @@ test("request identity is derived from the authenticated player token, never a c
   assert.ok(auth>=0&&action>auth&&rpc>action);
   const block=player.slice(auth,rpc+220);
   assert.match(block,/eq\(p\.token_hash,th\)/);
-  assert.match(block,/players\.find\(\(p:any\)=>eq\(p\.token_hash,th\)\)/);
+  assert.match(block,/(dbps||[]).find\\(\\(p:any\\)=>eq\\(p\\.token_hash,th\\)\\)/);
   assert.match(block,/p_player_id:actorRow\.id/);
   assert.doesNotMatch(block,/p_player_id:b\./);
   assert.match(block,/players\.find\(\(p:any\)=>p\.id===actorRow\.id\)/);
