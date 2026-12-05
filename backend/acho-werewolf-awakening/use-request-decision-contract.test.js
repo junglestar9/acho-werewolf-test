@@ -73,3 +73,16 @@ test("host request history includes decision actor, timestamp and stable request
   assert.match(ui,/r\.decided_at/);
   assert.match(ui,/r\.request_id/);
 });
+
+const roleRevalidation=readFileSync(new URL("../migrations/20261206_awakening_approval_role_revalidation.sql",import.meta.url),"utf8");
+
+test("approval revalidates the live player role after identity exchange",()=>{
+  assert.match(roleRevalidation,/v_grant\.ability_snapshot->'allowed_roles'/);
+  assert.match(roleRevalidation,/v_player\.role/);
+  assert.match(roleRevalidation,/AWAKENING_ROLE_NOT_ALLOWED/);
+  assert.match(host,/ROLE_NOT_ALLOWED/);
+  assert.match(roleRevalidation,/insert into public\.ww_awakening_usage_logs/i);
+  assert.match(roleRevalidation,/insert into public\.ww_awakening_event_logs/i);
+  assert.match(roleRevalidation,/effectApplied',false/);
+  assert.match(roleRevalidation,/usesConsumed',false/);
+});
