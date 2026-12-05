@@ -387,6 +387,28 @@ export function findActiveGuardianRelationForTarget(relations, targetId) {
   return matches[0] ? clone(matches[0]) : null;
 }
 
+/**
+ * Build a deterministic host-review record before an elimination is applied.
+ * No dice are generated and no player/runtime state is mutated here.
+ */
+export function prepareGuardianInterception(relations, target, reason, round) {
+  assert(target && target.id !== undefined && target.id !== null, "guardian_target_required");
+  assert(typeof reason === "string" && reason.trim().length > 0, "guardian_elimination_reason_required");
+  const relation = findActiveGuardianRelationForTarget(relations, target.id);
+  if (!relation) return { required: false, pending: null };
+  return {
+    required: true,
+    pending: {
+      status: "awaiting_host_rolls",
+      guardianId: String(relation.guardianId),
+      targetId: String(target.id),
+      reason: reason.trim(),
+      round: Number(round) || 1,
+      relationSnapshot: relation,
+    },
+  };
+}
+
 export function resolveGuardianRelation(relation, guardianRoll, hostRoll) {
   assert(relation?.status === "active" && relation.used !== true, "guardian_relation_unavailable");
   const roll = resolveGuardianRoll(guardianRoll, hostRoll);
