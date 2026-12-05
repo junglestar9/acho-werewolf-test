@@ -160,3 +160,11 @@ test("没有可用反弹卡时不能反弹", () => {
     ],
   }), /reflection_card_unavailable/);
 });
+
+
+test("不能使用其他玩家持有的反弹卡", () => {
+  assert.equal(selectOldestAvailableReflectionCard([
+    { playerId: "another-player", cardId: "foreign", cardName: "反弹", sequence: 1, status: "available" },
+  ], "target"), null);
+  assert.throws(() => selectOldestAvailableReflectionCard([], null), /reflection_card_owner_required/);
+});
