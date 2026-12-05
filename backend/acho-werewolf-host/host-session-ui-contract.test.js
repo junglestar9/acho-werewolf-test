@@ -17,3 +17,11 @@ test("new host sessions are persisted separately from the legacy host action tok
 test("legacy saved host sessions are reclaimed before host polling resumes", () => {
   assert.match(html, /room\('claim_host',\{roomCode:s\.code,recoveryToken:s\.host,deviceId\}\)/);
 });
+
+test("manual host recovery claims a session before reading host state", () => {
+  assert.match(html, /functions\/v1\/acho-werewolf-room/);
+  assert.match(html, /action:'claim_host',roomCode:code,recoveryToken:token,deviceId:deviceId/);
+  assert.match(html, /hostToken:claimed\.hostSessionToken/);
+  assert.match(html, /hostSession:claimed\.hostSessionToken/);
+  assert.match(html, /acho_ww_host_device_v1/);
+});
