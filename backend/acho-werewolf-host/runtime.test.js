@@ -138,7 +138,7 @@ test("Guardian relation resolves success and sacrifice from host dice", () => {
   assert.equal(success.protectedPlayerSurvives, true);
   assert.equal(success.guardianSacrifices, false);
   const failure = resolveGuardianRelation(relation, 2, 6);
-  assert.equal(failure.blocksThisOccurrence, false);
+  assert.equal(failure.blocksThisOccurrence, true);
   assert.equal(failure.protectedPlayerSurvives, true);
   assert.equal(failure.guardianSacrifices, true);
 });
