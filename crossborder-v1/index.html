@@ -2966,7 +2966,8 @@ body:has(#screen.preset-one:not(.hidden)) main{
 .player-effect-card-state{flex:0 0 auto;padding:3px 9px;border:1px solid rgba(214,190,140,.35);border-radius:999px;color:#e9d5a8;font-size:11px}
 .player-effect-card>p{margin:6px 0 0}
 .player-effect-card-description{color:#d5d9e2;font-size:12px;line-height:1.55}
-.player-effect-card-hint{color:#aeb9ca;font-size:11px;line-height:1.45}.player-effect-card-submission{margin:8px 0 0;padding:7px 9px;border-left:2px solid #c49a54;border-radius:5px;background:rgba(196,154,84,.09);color:#e8d5ad;font-size:11px;line-height:1.5;overflow-wrap:anywhere}.player-effect-card-submission strong{color:#f3d28d}
+.player-effect-card-hint{color:#aeb9ca;font-size:11px;line-height:1.45}.player-effect-card-eliminated{padding:7px 9px;border-left:2px solid #a66f70;color:#e8aaaa;background:rgba(166,111,112,.08)}
+.player-effect-card-submission{margin:8px 0 0;padding:7px 9px;border-left:2px solid #c49a54;border-radius:5px;background:rgba(196,154,84,.09);color:#e8d5ad;font-size:11px;line-height:1.5;overflow-wrap:anywhere}.player-effect-card-submission strong{color:#f3d28d}
 .player-awakening-item,.player-awakening-history-item{padding:11px 12px;margin:8px 0;border:1px solid rgba(128,107,69,.55);border-radius:11px;background:rgba(10,12,20,.35)}
 .player-awakening-item-head{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
 .player-awakening-item-head strong{color:#f4dfad}
@@ -3747,7 +3748,7 @@ async function act(action,extra={}){try{await api('player',{roomCode:s.code,play
 function renderWolfChat(panelId,messagesId,inputId,buttonId,messages,enabled,mode){const panel=$(panelId);if(!panel)return;panel.classList.toggle("hidden",!enabled);if(!enabled)return;const box=$(messagesId),list=messages||[],sig=list.map(m=>m.id).join(",");if(box.dataset.signature!==sig){box.dataset.signature=sig;box.innerHTML=list.length?list.map(m=>'<div style="padding:6px 2px;border-bottom:1px solid #344056"><strong>'+esc((m.sender_type==="host"?"主持人":m.sender_type==="wolf_rebel"?"夜枭成员":m.seat+"号 "+m.sender_name))+"</strong><span class=\"muted\" style=\"font-size:12px;margin-left:8px\">"+esc(new Date(m.created_at).toLocaleTimeString())+"</span><div style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(m.message)+"</div></div>").join(""):'<span class="muted">暂无密聊消息</span>';box.scrollTop=box.scrollHeight}const input=$(inputId),button=$(buttonId);button.onclick=async()=>{const message=input.value.trim();if(!message)return;button.disabled=true;try{await api(mode==="host"?"host":"player",{roomCode:s.code,[mode==="host"?"hostToken":"playerToken"]:mode==="host"?s.host:s.player,action:"wolf_chat_send",message});input.value="";await refresh()}catch(e){say("发送失败："+e.message)}finally{button.disabled=false}};input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();button.click()}}}
 async function renderOpeningSwapCard(data){
  const box=$("playerOpeningSwapCard");if(!box)return;
- if(!data?.active||data.status!=="collecting"||Number(data.deadline||0)<=Number(data.serverNow||Date.now())||!s.me?.id){
+ if(!data?.active||data.status!=="collecting"||Number(data.deadline||0)<=Number(data.serverNow||Date.now())||!s.me?.id||s.me?.alive===false){
   box.innerHTML="";window.__swapCardUiLast=0;return;
  }
  const now=Date.now();if(now-(window.__swapCardUiLast||0)<2500)return;window.__swapCardUiLast=now;box.innerHTML="";
@@ -4298,6 +4299,7 @@ async function refreshMyEffectCards(force=false){
    api("effects",{roomCode:s.code,playerToken:s.player,action:"my_submissions"})
   ]);
   const cards=d.cards||[];
+  const playerAlive=s.me?.alive!==false;
   const submissions=submissionData.submissions||[];
   const latestSubmissionByCard=new Map();
   submissions.forEach(item=>{
@@ -4322,7 +4324,7 @@ async function refreshMyEffectCards(force=false){
   const cardStateLabel={available:"可使用",processing:"处理中",used:"已使用",frozen:"冻结中",invalid:"已失效",reclaimed:"已收回"};
   const cardStateHint={available:"这张卡目前可以提交使用",processing:"已提交，正在等待主持人处理或系统结算",used:"这张卡本局已消耗，不能再次使用",frozen:"这张卡暂时被冻结，恢复前不能使用",invalid:"这张卡已失效，不能使用",reclaimed:"这张卡已被主持人收回"};
   const invalidReasonLabel={player_left:"持有玩家已离开房间",player_replaced:"玩家座位已更换",host_reclaimed:"主持人已收回",match_ended:"本局已结束"};
-  $("playerEffectCardList").innerHTML=cards.length?cards.map(c=>{
+  const cardItems=cards.length?cards.map(c=>{
    const state=cardStateLabel[c.status]||("状态："+String(c.status||"未知"));
    const hint=cardStateHint[c.status]||"如状态有疑问，请联系主持人核对";
    const reason=c.invalid_reason?(invalidReasonLabel[c.invalid_reason]||String(c.invalid_reason)):"";
@@ -4335,6 +4337,7 @@ async function refreshMyEffectCards(force=false){
    const submissionResult=submission?( '<p class="player-effect-card-submission"><strong>最近提交：</strong>'+esc(submissionStatus)+(submission.round_number?' · 第'+Number(submission.round_number)+'轮':'')+(submissionTime?' · '+esc(submissionTime):'')+(submissionError?' · 原因：'+esc(submissionError):'')+'</p>'):"";
    return '<article class="player-effect-card player-effect-card-'+esc(c.status)+'"><div class="player-effect-card-head"><strong>'+esc(c.card_name)+'</strong><span class="player-effect-card-state">'+esc(state)+'</span></div><p class="muted">来源：'+esc(EFFECT_CARD_SOURCE_LABEL[c.source]||c.source)+' · '+quota+round+'</p><p class="player-effect-card-description">'+esc(EFFECT_CARD_DESCRIPTION[c.card_name]||"按本卡专属规则执行")+'</p><p class="player-effect-card-hint">'+esc(hint)+(reason?" · 原因："+esc(reason):"")+'</p>'+submissionResult+'</article>';
   }).join(""):'<p class="muted">目前没有发放给你的效果卡。</p>';
+  $("playerEffectCardList").innerHTML=(playerAlive?"":'<p class="player-effect-card-hint player-effect-card-eliminated">你已出局，效果卡仅供查看，不能继续提交使用。</p>')+cardItems;
   const divine=await api("effects",{roomCode:s.code,playerToken:s.player,action:"my_divine_punishment"});
   const pending=(divine.chains||[]).find(x=>x.pendingAction==="awaiting_player_choice"&&x.status==="awaiting_player_choice");
   box.classList.toggle("hidden",!cards.length&&!pending);
@@ -4350,7 +4353,8 @@ async function refreshMyEffectCards(force=false){
   }
  }catch(e){
   if(e.message==="effect_cards_not_enabled_for_active_match"){box.classList.add("hidden");return;}
-  $("playerEffectCardList").textContent="暂时无法读取效果卡："+e.message;
+  $("playerEffectCardList").textContent="暂时无法读取效果卡："+e.message+"。请稍后刷新，避免根据过期状态操作。";
+  if(s.me?.alive===false)box.classList.remove("hidden");
  }
 }
 $("playerDivineDefense")?.addEventListener("click",async ev=>{
