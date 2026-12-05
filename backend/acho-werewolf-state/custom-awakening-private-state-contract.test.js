@@ -30,3 +30,10 @@ test("player request action binds authenticated actor and uses atomic queue RPC"
   assert.match(block,/ww_submit_awakening_use_request_atomic/);
   assert.match(block,/usesConsumed:false,effectApplied:false/);
 });
+
+test("player request retries reuse a session-persisted idempotency key until confirmed",()=>{
+  assert.match(html,/acho_aw_use_request_v1:/);
+  assert.match(html,/sessionStorage\.getItem\(retryKey\)/);
+  assert.match(html,/sessionStorage\.setItem\(retryKey,requestId\)/);
+  assert.match(html,/sessionStorage\.removeItem\(retryKey\)/);
+});
