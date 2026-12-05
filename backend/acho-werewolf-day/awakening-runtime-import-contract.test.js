@@ -22,3 +22,10 @@ test("day vote pauses before applying a protected elimination and resumes from i
   assert.match(source,/protectedSeat:vote\.eliminatedSeat/);
   assert.match(source,/guardianInterception:e\.guardianContinuation\?\.status==="awaiting_host_rolls"/);
 });
+
+test("day flow expires active Flame Rebirth on victory and completes it at round boundary",()=>{
+  assert.match(source,/expireFlameRebirthAtGameEnd\\(e\\.fixedAwakeningRuntime,playerId\\)/);
+  assert.match(source,/completeFlameRebirthRound\\(e\\.fixedAwakeningRuntime,playerId,Number\\(e\\.round\\|\\|1\\)\\)/);
+  assert.match(source,/extra_round_expired/);
+  assert.match(source,/win=victory\\(players,e\\.rules\\)/);
+});
