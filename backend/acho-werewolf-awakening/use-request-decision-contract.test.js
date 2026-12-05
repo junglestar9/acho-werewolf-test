@@ -100,3 +100,14 @@ test("manual awakening settlement consumes one use atomically and is idempotent"
   assert.match(settlement,/revoke all on function public\.ww_settle_awakening_use_request_atomic/);
   assert.match(settlement,/grant execute on function public\.ww_settle_awakening_use_request_atomic.*service_role/);
 });
+
+
+test("host endpoint exposes authenticated manual settlement and the UI requires explicit confirmation",()=>{
+  assert.match(host,/if\(action==="settle_use_request"\)/);
+  assert.match(host,/ww_settle_awakening_use_request_atomic/);
+  assert.match(host,/action:"awakening_use_settled"/);
+  assert.match(ui,/data-aw-use-settle/);
+  assert.match(ui,/确认已处理效果并结算次数/);
+  assert.match(ui,/主持人确认手动效果已处理/);
+  assert.match(ui,/statuses:\["pending","approved","rejected","applied"\]/);
+});
