@@ -61,3 +61,15 @@ test("global reuse accepts only the single version increment caused by opening i
   assert.equal(validateGlobalArbitrationFreshState(snapshot(), { ...room(), version: 9 }, players()).reason,
     "global_rule_room_version_changed");
 });
+
+
+test("global reuse rejects changed private awakening abilities and card usage state", () => {
+  const changedAbility = players();
+  changedAbility[0] = { ...changedAbility[0], private_state: { awakening_01: { ability: "守护" } } };
+  assert.equal(validateGlobalArbitrationFreshState(snapshot(), room(), changedAbility).reason,
+    "global_rule_involved_player_state_changed");
+  const changedUsage = players();
+  changedUsage[1] = { ...changedUsage[1], private_state: { used: { poison: true } } };
+  assert.equal(validateGlobalArbitrationFreshState(snapshot(), room(), changedUsage).reason,
+    "global_rule_involved_player_state_changed");
+});
