@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const player = readFileSync(new URL("../acho-werewolf-player/index.ts", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../migrations/20261205_atomic_player_avatar_update.sql", import.meta.url), "utf8");
+
+test("avatar update uses a token-guarded RPC instead of replacing a stale private_state snapshot", () => {
+  const start = player.indexOf('if(action==="update_avatar"){');
+  const end = player.indexOf("\n  }", start);
+  assert.ok(start >= 0 && end > start);
+  const branch = player.slice(start, end);
+  assert.match(branch, /ww_update_player_avatar/);
+  assert.match(branch, /p_expected_token_hash:actorRow\.token_hash/);
+  assert.doesNotMatch(branch, /\.from\("ww_players"\)\.update/);
+  assert.doesNotMatch(branch, /nextPrivate/);
+});
+
+test("avatar RPC serializes with room commits and merges only the avatar key", () => {
+  const roomLock = migration.indexOf("where id=p_room_id and deleted_at is null");
+  const playerLock = migration.indexOf("where id=p_player_id and room_id=p_room_id");
+  const credentialCheck = migration.indexOf("p.token_hash is distinct from p_expected_token_hash");
+  const roomVersion = migration.indexOf("set version=version+1");
+  const avatarWrite = migration.indexOf("jsonb_set(coalesce(p.private_state");
+  assert.ok(roomLock >= 0 && playerLock > roomLock && credentialCheck > playerLock);
+  assert.ok(roomVersion > credentialCheck && avatarWrite > roomVersion);
+  assert.match(migration, /PLAYER_CREDENTIAL_CHANGED/);
+  assert.match(migration, /'\{avatar\}'/);
+});
+
+test("avatar RPC is service-role only", () => {
+  assert.match(migration, /revoke all on function public\.ww_update_player_avatar/);
+  assert.match(migration, /to service_role/);
+});
