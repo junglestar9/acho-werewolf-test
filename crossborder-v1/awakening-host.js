@@ -263,9 +263,9 @@
     const preview = event.target.closest("[data-aw-template-preview]");
     if (preview) {
       try {
-        const result=await request("preview_template",{templateId:preview.dataset.awTemplatePreview});
+        const result=await request("preview_template",{templateId:preview.dataset.awTemplatePreview,expectedVersion:Number(preview.dataset.version||1)});
         $("awTemplatePreview").textContent=JSON.stringify(result.preview,null,2);
-        status("已生成方案预览，没有发放能力。");
+        status(result.readyToApply?"方案快照有效，所有能力均可用。预览不会发放觉醒。":"方案已预览，但含停用/缺失能力或方案已停用，不能应用。预览不会发放觉醒。",!result.readyToApply);
       } catch(e) { status("预览失败："+e.message,true); }
     }
     const exportButton = event.target.closest("[data-aw-template-export]");
