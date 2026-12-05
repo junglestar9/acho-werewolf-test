@@ -29,3 +29,38 @@ test("recovery issuance function is service-role only", () => {
   assert.match(migration, /revoke all on function public\.ww_issue_player_recovery_code/);
   assert.match(migration, /to service_role/);
 });
+
+const room = readFileSync(new URL("../acho-werewolf-room/index.ts", import.meta.url), "utf8");
+const consumeMigration = readFileSync(new URL("../migrations/20261205_atomic_player_recovery_consume.sql", import.meta.url), "utf8");
+
+test("player recovery consumes the code through one atomic room-versioned RPC", () => {
+  const start = room.indexOf('if(action==="join_room"){');
+  const end = room.indexOf('if(action==="get_state"){', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = room.slice(start, end);
+  assert.match(branch, /ww_recover_player/);
+  assert.match(branch, /p_expected_version:x\.room\.version/);
+  assert.match(branch, /p_expected_token_hash:p\.token_hash/);
+  assert.doesNotMatch(branch, /\.from\("ww_players"\)\.update/);
+});
+
+test("player recovery locks room and player, validates one-time code, and increments room version", () => {
+  const roomLock = consumeMigration.indexOf("where id=p_room_id and deleted_at is null");
+  const versionCheck = consumeMigration.indexOf("r.version <> p_expected_version");
+  const playerLock = consumeMigration.indexOf("where id=p_player_id and room_id=p_room_id");
+  const credentialCheck = consumeMigration.indexOf("p.token_hash is distinct from p_expected_token_hash");
+  const recoveryCheck = consumeMigration.indexOf("p.private_state->>'recoveryHash' is distinct from p_recovery_hash");
+  const roomVersionUpdate = consumeMigration.indexOf("set version=version+1");
+  const tokenUpdate = consumeMigration.indexOf("set token_hash=p_new_token_hash");
+  assert.ok(roomLock >= 0 && versionCheck > roomLock && playerLock > versionCheck);
+  assert.ok(credentialCheck > playerLock && recoveryCheck > credentialCheck);
+  assert.ok(roomVersionUpdate > recoveryCheck && tokenUpdate > roomVersionUpdate);
+  assert.match(consumeMigration, /ROOM_VERSION_CONFLICT/);
+  assert.match(consumeMigration, /PLAYER_RECOVERY_ALREADY_USED/);
+  assert.match(consumeMigration, /PLAYER_RECOVERY_INVALID/);
+});
+
+test("player recovery RPC is service-role only", () => {
+  assert.match(consumeMigration, /revoke all on function public\.ww_recover_player/);
+  assert.match(consumeMigration, /to service_role/);
+});
