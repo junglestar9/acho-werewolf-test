@@ -160,6 +160,10 @@ test("flame rebirth triggers once, then an extra-round hit eliminates immediatel
   let state = createAwakeningRuntime([{playerId:"p1",awakeningId:AWAKENING_IDS.flameRebirth}], players, 1);
   const first = resolveFlameRebirthElimination(state, "p1", 2);
   assert.equal(first.outcome, "extra_round_granted");
+  const sameRound = resolveFlameRebirthElimination(first.runtime, "p1", 2);
+  assert.equal(sameRound.outcome, "extra_round_still_protected");
+  assert.equal(sameRound.survives, true);
+  assert.equal(sameRound.runtime.byPlayer.p1.state.extraRoundActive, true);
   const second = resolveFlameRebirthElimination(first.runtime, "p1", 3);
   assert.equal(second.outcome, "eliminated_immediately");
   const expired = expireFlameRebirthAtGameEnd(first.runtime, "p1");
