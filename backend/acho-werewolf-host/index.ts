@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { evaluateFactionVictory, isWolfFactionMember } from "./acho-werewolf-effects/faction-runtime.js";
 import { buildArbitrationEventSnapshot } from "./acho-werewolf-effects/arbitration-snapshot.js";
 import { NO_STATE_CHANGE_CANDIDATE_ID, SWAP_ROLES_CANDIDATE_ID, resolveArbitrationExecution } from "./arbitration-resolution-runtime.js";
-import { buildGlobalArbitrationRuleDescriptor, buildReusableArbitrationOutcome } from "./arbitration-rule-runtime.js";
+import { buildGlobalArbitrationRuleDescriptor, buildReusableArbitrationOutcome, planGlobalArbitrationReuse } from "./arbitration-rule-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -193,6 +193,25 @@ Deno.serve(async req=>{
     room:r,status,phase,engineState:e,hostState:hs,publicState:r.public_state||{},specialSystems,
     event:{eventKey,phase:phaseName,triggerReason:reason,issue,affectedScopes:scopes,involvedPlayerIds:playerIds},
    });
+   const globalDescriptor=buildGlobalArbitrationRuleDescriptor(eventSnapshot);
+   let globalReusePlan:any={action:"host_review",reason:"global_rule_lookup_unavailable"};
+   if(globalDescriptor.eligible){
+    try{
+     const {data:globalRules,error:globalRulesError}=await db.from("ww_global_host_arbitration_rules")
+      .select("id,rule_key,condition,outcome,active,conflicted").eq("rule_key",globalDescriptor.ruleKey);
+     if(globalRulesError)throw globalRulesError;
+     globalReusePlan=planGlobalArbitrationReuse(globalRules||[],globalDescriptor);
+    }catch(_error){globalReusePlan={action:"host_review",reason:"global_rule_lookup_unavailable"};}
+   }
+   if(globalReusePlan.action==="auto_apply_candidate"){
+    const reusableCandidate=globalReusePlan.outcome?.candidate;
+    if(reusableCandidate?.id==="swap_roles"&&(playerIds.length!==2||status!=="waiting")){
+     globalReusePlan={action:"host_review",reason:"swap_roles_current_room_precondition_failed"};
+    }else if(reusableCandidate?.id==="no_state_change"||reusableCandidate?.id==="swap_roles"){
+     if(!candidates.some((candidate:any)=>candidate.id===reusableCandidate.id))
+      candidates.push({id:reusableCandidate.id,label:String(reusableCandidate.label||reusableCandidate.id)});
+    }
+   }
    const {data:created,error}=await db.rpc("ww_open_host_arbitration",{
     p_room_id:r.id,p_event_key:eventKey,p_phase:phaseName,p_trigger_reason:reason,p_issue:issue,
     p_affected_scopes:scopes,p_involved_player_ids:playerIds,
@@ -202,7 +221,65 @@ Deno.serve(async req=>{
    if(error)throw error;
    const row=Array.isArray(created)?created[0]:created;
    if(!row?.arbitration_id)return out({error:"arbitration_create_failed"},500);
-   return out({ok:true,existing:!!row.existing,arbitration:{id:row.arbitration_id,event_number:row.event_number,status:"pending"}});
+   const arbitrationId=String(row.arbitration_id);
+   if(!row.existing&&globalReusePlan.action==="auto_apply_candidate"){
+    try{
+     const [{data:freshRoom,error:freshRoomError},{data:freshPlayers,error:freshPlayersError}]=await Promise.all([
+      db.from("ww_rooms").select("*").eq("id",r.id).maybeSingle(),
+      db.from("ww_players").select("id,seat,display_name,is_alive,is_online,role,private_state,token_hash").eq("room_id",r.id).order("seat")
+     ]);
+     if(freshRoomError)throw freshRoomError;
+     if(freshPlayersError)throw freshPlayersError;
+     if(!freshRoom)throw new Error("room_reload_missing");
+     const freshEngine=structuredClone(freshRoom.engine_state||{}),freshHost=structuredClone(freshRoom.host_state||{});
+     freshEngine.players=(freshPlayers||[]).map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,
+      faction:p.private_state?.faction||(p.role==="wolf"?"wolf":p.role?"good":null),privateState:p.private_state||{},
+      alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},
+      privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null}));
+     freshEngine.rules={...DEFAULT_RULES,...(freshEngine.rules||{})};
+     freshEngine.roleConfig=freshEngine.roleConfig||roleConfigFor(freshRoom.max_players);
+     freshEngine.lockedSeats=Array.isArray(freshEngine.lockedSeats)?freshEngine.lockedSeats:[];
+     const candidateId=String(globalReusePlan.outcome.candidate.id);
+     let engineForApply=freshEngine,hostForApply=freshHost,playerUpdates:any[]=[],applyEvents:any[]=[];
+     let executionSummary:any={kind:candidateId,source:"global_rule_reuse",globalRuleId:globalReusePlan.ruleId};
+     if(candidateId===SWAP_ROLES_CANDIDATE_ID){
+      const resolved=resolveArbitrationExecution({kind:"candidate",candidate:{id:SWAP_ROLES_CANDIDATE_ID}},
+       {...eventSnapshot,room:{...(eventSnapshot.room||{}),status:freshRoom.status},players:freshEngine.players,engineState:freshEngine});
+      if(!resolved.supported)throw new Error(resolved.reason||"global_swap_roles_precheck_failed");
+      const involved=playerIds.map(String),swappedIds=new Set(involved),nextPlayers=resolved.players;
+      engineForApply={...freshEngine,players:nextPlayers,fixedAwakeningRuntime:resolved.awakeningRuntime??freshEngine.fixedAwakeningRuntime};
+      hostForApply={...freshHost,players:nextPlayers.map((p:any)=>({...p,roleName:NAMES[p.role]}))};
+      if(freshHost.pendingVictoryCheck?.status==="awaiting_host_confirmation")throw new Error("victory_confirmation_already_pending");
+      const swapVictory=evaluateFactionVictory(nextPlayers,freshEngine.rules||{});
+      if(swapVictory)hostForApply.pendingVictoryCheck={status:"awaiting_host_confirmation",winner:swapVictory.winner,reason:swapVictory.reason,sourceCard:"全局裁定",createdAt:new Date().toISOString()};
+      playerUpdates=nextPlayers.filter((p:any)=>swappedIds.has(String(p.id))).map((p:any)=>({player_id:p.id,role:p.role,private_state:p.privateState||{}}));
+      const byId=new Map(nextPlayers.map((p:any)=>[String(p.id),p]));
+      applyEvents=involved.map((playerId:string)=>{const player:any=byId.get(playerId);return {audience:"player_private",recipient_player_id:playerId,event_type:"role_assigned",payload:{role:player.role,roleName:NAMES[player.role]}};});
+      const first:any=byId.get(involved[0]),second:any=byId.get(involved[1]);
+      applyEvents.push({audience:"host",event_type:"profession_identities_swapped",payload:{firstSeat:first.seat,firstRole:NAMES[first.role],secondSeat:second.seat,secondRole:NAMES[second.role]}});
+      if(swapVictory)applyEvents.push({audience:"host",event_type:"opening_victory_confirmation_required",payload:{winner:swapVictory.winner,winReason:swapVictory.reason,sourceCard:"全局裁定"}});
+      executionSummary={...executionSummary,playerIds:involved,victoryCheck:swapVictory?"pending_host_confirmation":"no_winner"};
+     }
+     const {data:autoResolution,error:autoError}=await db.rpc("ww_confirm_and_apply_host_arbitration_atomic",{
+      p_room_id:r.id,p_arbitration_id:arbitrationId,p_candidate_id:candidateId,p_custom_result:null,
+      p_expected_room_version:freshRoom.version,p_engine_state:engineForApply,p_public_state:freshRoom.public_state||{},
+      p_host_state:hostForApply,p_status:freshRoom.status,p_phase:freshRoom.phase,p_player_updates:playerUpdates,
+      p_events:applyEvents,p_execution_summary:executionSummary
+     });
+     if(autoError)throw autoError;
+     if(autoResolution?.execution==="applied"||autoResolution?.execution==="applied_no_state_change")
+      return out({ok:true,existing:false,autoApplied:true,globalRuleId:globalReusePlan.ruleId,
+       arbitration:{id:arbitrationId,event_number:row.event_number,status:autoResolution.status},execution:autoResolution.execution});
+     return out({ok:true,existing:false,autoApplied:false,autoApplyReason:autoResolution?.message||autoResolution?.execution||"global_rule_execution_not_applied",
+      arbitration:{id:arbitrationId,event_number:row.event_number,status:autoResolution?.status||"pending"}});
+    }catch(error){
+     return out({ok:true,existing:false,autoApplied:false,autoApplyReason:"global_rule_execution_requires_host_review",
+      detail:String((error as any)?.message||error).slice(0,500),arbitration:{id:arbitrationId,event_number:row.event_number,status:"pending"}});
+    }
+   }
+   return out({ok:true,existing:!!row.existing,autoApplied:false,autoApplyReason:globalReusePlan.reason||"host_review_required",
+    arbitration:{id:arbitrationId,event_number:row.event_number,status:"pending"}});
+
   }
   if(action==="cancel_arbitration"){
    const id=String(b.arbitrationId||"");
