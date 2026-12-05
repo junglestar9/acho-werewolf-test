@@ -1,3 +1,10 @@
+const stable = (value) => {
+  if (Array.isArray(value)) return value.map(stable);
+  if (value && typeof value === "object") return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stable(value[key])]));
+  return value;
+};
+const same = (left, right) => JSON.stringify(stable(left ?? {})) === JSON.stringify(stable(right ?? {}));
+
 /**
  * Reject automatic reuse when the room or involved players changed after the
  * arbitration snapshot was captured. The atomic RPC still performs the final
@@ -38,8 +45,8 @@ export function validateGlobalArbitrationFreshState(snapshot, freshRoom, freshPl
         beforeRole !== afterRole ||
         beforeFaction !== afterFaction ||
         (before.alive !== false) !== (after.is_alive !== false) ||
-        JSON.stringify(before.privateState ?? {}) !== JSON.stringify(after.private_state ?? {}) ||
-        JSON.stringify(before.used ?? {}) !== JSON.stringify(after.private_state?.used ?? {})) {
+        !same(before.privateState, after.private_state) ||
+        !same(before.used, after.private_state?.used)) {
       return { valid: false, reason: "global_rule_involved_player_state_changed" };
     }
   }
