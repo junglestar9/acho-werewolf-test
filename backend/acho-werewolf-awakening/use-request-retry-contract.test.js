@@ -27,3 +27,13 @@ test("request retry migration preserves service-role-only RPC access",()=>{
   assert.match(retryMigration,/revoke all on function public\.ww_submit_awakening_use_request_atomic/);
   assert.match(retryMigration,/grant execute on function public\.ww_submit_awakening_use_request_atomic.*service_role/);
 });
+
+test("same-decision and same-settlement retries do not append duplicate host action logs",()=>{
+  const host=readFileSync(new URL("./index.ts",import.meta.url),"utf8");
+  const decision=host.slice(host.indexOf('if(action==="decide_use_request")'),host.indexOf('if(action==="settle_use_request")'));
+  const settlement=host.slice(host.indexOf('if(action==="settle_use_request")'),host.indexOf('if(action==="list_use_requests")'));
+  assert.match(decision,/if\(decisionResult\?\.duplicateDecision!==true\)/);
+  assert.match(settlement,/if\(settlement\?\.duplicateSettlement!==true\)/);
+  assert.match(decision,/ww_host_action_logs/);
+  assert.match(settlement,/ww_host_action_logs/);
+});
