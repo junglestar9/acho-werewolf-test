@@ -32,10 +32,8 @@ export function validateCustomAwakeningUseRequest({
     fail("awakening_snapshot_invalid");
   }
 
-  const roles = Array.isArray(ability.allowed_roles) ? ability.allowed_roles.map(String) : [];
-  if (roles.length && !roles.includes(String(player.role || ""))) {
-    fail("awakening_role_not_allowed");
-  }
+  // Awakening grants belong to players and are not restricted by profession identity.
+  // Legacy allowed_roles metadata is intentionally ignored.
   const factions = Array.isArray(ability.allowed_factions) ? ability.allowed_factions.map(String) : [];
   if (factions.length && !factions.includes(String(currentFaction || ""))) {
     fail("awakening_faction_not_allowed");
