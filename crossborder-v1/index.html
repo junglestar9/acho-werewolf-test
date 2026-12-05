@@ -2960,6 +2960,17 @@ body:has(#screen.preset-one:not(.hidden)) main{
   display:grid;
   gap:9px;
 }
+.player-effect-card{padding:11px 12px;margin:8px 0;border:1px solid rgba(128,107,69,.75);border-radius:11px;background:rgba(10,12,20,.38)}
+.player-effect-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.player-effect-card-head strong{color:#f4dfad;font-size:15px}
+.player-effect-card-state{flex:0 0 auto;padding:3px 9px;border:1px solid rgba(214,190,140,.35);border-radius:999px;color:#e9d5a8;font-size:11px}
+.player-effect-card>p{margin:6px 0 0}
+.player-effect-card-description{color:#d5d9e2;font-size:12px;line-height:1.55}
+.player-effect-card-hint{color:#aeb9ca;font-size:11px;line-height:1.45}
+.player-effect-card-available .player-effect-card-state{border-color:#6b9b7b;color:#a8dfb7}
+.player-effect-card-processing .player-effect-card-state{border-color:#c49a54;color:#f2cf83}
+.player-effect-card-used,.player-effect-card-invalid,.player-effect-card-reclaimed{opacity:.72}
+.player-effect-card-frozen .player-effect-card-state{border-color:#7894b7;color:#b7d0ef}
 #playerCustomAwakeningList>div,
 #playerEffectCardList>div{
   border-radius:12px!important;
@@ -4219,10 +4230,17 @@ async function refreshMyEffectCards(force=false){
  try{
   const d=await api("effects",{roomCode:s.code,playerToken:s.player,action:"my_cards"});
   const cards=d.cards||[];
+  const cardStateLabel={available:"可使用",processing:"处理中",used:"已使用",frozen:"冻结中",invalid:"已失效",reclaimed:"已收回"};
+  const cardStateHint={available:"这张卡目前可以提交使用",processing:"已提交，正在等待主持人处理或系统结算",used:"这张卡本局已消耗，不能再次使用",frozen:"这张卡暂时被冻结，恢复前不能使用",invalid:"这张卡已失效，不能使用",reclaimed:"这张卡已被主持人收回"};
+  const invalidReasonLabel={player_left:"持有玩家已离开房间",player_replaced:"玩家座位已更换",host_reclaimed:"主持人已收回",match_ended:"本局已结束"};
   $("playerEffectCardList").innerHTML=cards.length?cards.map(c=>{
-   const state={available:"可使用",processing:"处理中",used:"已使用",frozen:"冻结中",invalid:"已失效",reclaimed:"已收回"}[c.status]||c.status;
-   return '<div style="padding:9px;margin:6px 0;border:1px solid #806b45;border-radius:9px;background:rgba(10,12,20,.35)"><strong>'+esc(c.card_name)+'</strong><br><span class="muted">来源：'+esc(EFFECT_CARD_SOURCE_LABEL[c.source]||c.source)+' · '+state+'</span><p style="margin:6px 0 0">'+esc(EFFECT_CARD_DESCRIPTION[c.card_name]||'按本卡专属规则执行')+'</p></div>';
-  }).join(""):'';
+   const state=cardStateLabel[c.status]||("状态："+String(c.status||"未知"));
+   const hint=cardStateHint[c.status]||"如状态有疑问，请联系主持人核对";
+   const reason=c.invalid_reason?(invalidReasonLabel[c.invalid_reason]||String(c.invalid_reason)):"";
+   const round=c.used_round?(" · 使用轮次：第"+Number(c.used_round)+"轮"):"";
+   const quota=c.counts_toward_round_quota?"计入每轮使用额度":"不计入每轮使用额度";
+   return '<article class="player-effect-card player-effect-card-'+esc(c.status)+'"><div class="player-effect-card-head"><strong>'+esc(c.card_name)+'</strong><span class="player-effect-card-state">'+esc(state)+'</span></div><p class="muted">来源：'+esc(EFFECT_CARD_SOURCE_LABEL[c.source]||c.source)+' · '+quota+round+'</p><p class="player-effect-card-description">'+esc(EFFECT_CARD_DESCRIPTION[c.card_name]||"按本卡专属规则执行")+'</p><p class="player-effect-card-hint">'+esc(hint)+(reason?" · 原因："+esc(reason):"")+'</p></article>';
+  }).join(""):'<p class="muted">目前没有发放给你的效果卡。</p>';
   const divine=await api("effects",{roomCode:s.code,playerToken:s.player,action:"my_divine_punishment"});
   const pending=(divine.chains||[]).find(x=>x.pendingAction==="awaiting_player_choice"&&x.status==="awaiting_player_choice");
   box.classList.toggle("hidden",!cards.length&&!pending);
