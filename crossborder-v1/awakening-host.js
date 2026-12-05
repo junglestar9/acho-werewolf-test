@@ -177,6 +177,22 @@
       status("已同步："+abilities.length+" 项能力，"+templates.length+" 套方案 · "+(currentMatch ? "第 "+currentMatch.match_number+" 局" : "当前无进行中对局"));
     } catch (e) { status("读取失败："+e.message,true); }
   }
+  let grantRefreshBusy = false;
+  async function refreshGrantRecords() {
+    if (grantRefreshBusy || document.hidden || $("hostPageAwakening")?.classList.contains("hidden")) return;
+    grantRefreshBusy = true;
+    try {
+      const g = await request("list_grants");
+      currentMatch = g.match || null;
+      matchPlayers = g.players || [];
+      grants = g.grants || [];
+      renderGrantPanel();
+    } catch (e) {
+      // Keep the last confirmed list visible; the manual refresh reports errors.
+    } finally {
+      grantRefreshBusy = false;
+    }
+  }
   async function saveAbility() {
     let effectConfig;
     try { effectConfig = JSON.parse($("awAbilityEffectConfig").value || "{}"); }
@@ -335,6 +351,10 @@
   $("awAbilityCancel")?.addEventListener("click",()=>$("awAbilityEditor").classList.add("hidden"));
   $("awAbilitySave")?.addEventListener("click",saveAbility);
   $("awRefresh")?.addEventListener("click",refreshAll);
+  const grantRefreshTimer = setInterval(refreshGrantRecords, 8000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !$("hostPageAwakening")?.classList.contains("hidden")) refreshGrantRecords();
+  });
   $("fixedAwakeningRefresh")?.addEventListener("click",async()=>{try{await refreshFixedAwakenings()}catch(e){const el=$("fixedAwakeningStatus");if(el)el.textContent="读取失败："+e.message;}});
   $("fixedAwakeningRows")?.addEventListener("change",event=>{
     const select=event.target.closest("[data-fixed-awakening]");
