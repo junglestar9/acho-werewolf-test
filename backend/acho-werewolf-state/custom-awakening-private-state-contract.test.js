@@ -59,3 +59,13 @@ test("player state retains exhausted, revoked, and expired awakening grants for 
   assert.match(html,/expired:"已过期"/);
   assert.match(html,/你已出局，不能再提交觉醒申请/);
 });
+
+
+test("player awakening retry key is cleared only after a matching terminal decision",()=>{
+  const start=html.indexOf("// A confirmed terminal result closes the ambiguous retry window.");
+  const end=html.indexOf("const requestByGrant=",start);
+  const block=html.slice(start,end);
+  assert.match(block,/\["rejected","applied","cancelled"\]/);
+  assert.match(block,/savedId===x\.request_id/);
+  assert.match(block,/sessionStorage\.removeItem\(retryKey\)/);
+});
