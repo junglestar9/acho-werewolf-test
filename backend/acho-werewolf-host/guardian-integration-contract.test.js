@@ -36,3 +36,9 @@ test("host UI resumes day vote and night resolution through their own endpoints"
   assert.match(ui,/window\.__guardianSource==='day_vote'/);
   assert.match(ui,/resume_guardian_vote/);
 });
+
+test("guardian-ready snapshots block unrelated actions until their original flow resumes",()=>{
+  assert.match(host,/status==="ready_to_resume"&&action!=="list_arbitrations"/);
+  assert.match(day,/status==="ready_to_resume"&&action!=="resume_guardian_vote"/);
+  assert.match(night,/status==="ready_to_resume"&&action!=="resume_guardian_night"/);
+});
