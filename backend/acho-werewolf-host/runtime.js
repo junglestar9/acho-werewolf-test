@@ -818,27 +818,17 @@ export function resolveGuardianRelation(relation, guardianRoll, hostRoll) {
  */
 export function resolveGuardianElimination(runtime, relation, guardianRoll, hostRoll, currentRound) {
   const guardianResult = resolveGuardianRelation(relation, guardianRoll, hostRoll);
-  let nextRuntime = clone(runtime);
-  let guardianSurvives = false;
-  let guardianProtectionOutcome = null;
-  if (guardianResult.guardianSacrifices) {
-    const rebirth = resolveFlameRebirthElimination(
-      nextRuntime,
-      String(relation.guardianId),
-      Number(currentRound),
-    );
-    nextRuntime = rebirth.runtime;
-    guardianSurvives = rebirth.survives;
-    guardianProtectionOutcome = rebirth.outcome;
-  }
+  // Guardian and Flame Rebirth are mutually exclusive awakening assignments.
+  // A failed Guardian roll therefore sacrifices its holder without attempting
+  // to invoke another awakening on the same player.
   return {
-    runtime: nextRuntime,
+    runtime: clone(runtime),
     relation: guardianResult.relation,
     protectedPlayerSurvives: true,
-    guardianSacrifices: guardianResult.guardianSacrifices && !guardianSurvives,
-    guardianSurvives,
+    guardianSacrifices: guardianResult.guardianSacrifices,
+    guardianSurvives: false,
     blocksThisOccurrence: guardianResult.blocksThisOccurrence,
-    guardianProtectionOutcome,
+    guardianProtectionOutcome: null,
     guardianRoll: guardianResult.guardianRoll,
     hostRoll: guardianResult.hostRoll,
     success: guardianResult.success,
