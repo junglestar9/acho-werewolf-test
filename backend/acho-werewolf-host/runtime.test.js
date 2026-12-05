@@ -11,6 +11,8 @@ import {
   createGuardianRelation,
   resolveGuardianRelation,
   findActiveGuardianRelationForTarget,
+  prepareGuardianInterception,
+  settleGuardianInterception,
   resolveGuardianElimination,
   invalidateGuardianRelation,
   confirmSlashCard,
@@ -177,6 +179,31 @@ test("Guardian interception does not create a review when no active relation exi
 test("Guardian interception rejects incomplete elimination context", () => {
   assert.throws(() => prepareGuardianInterception([], null, "出局", 1), /guardian_target_required/);
   assert.throws(() => prepareGuardianInterception([], { id: "target" }, " ", 1), /guardian_elimination_reason_required/);
+});
+
+test("Guardian settlement consumes only the current matching relation after host dice", () => {
+  const relation = createGuardianRelation("guardian-a", "target-a", []);
+  const pending = prepareGuardianInterception([relation], { id: "target-a" }, "投票出局", 2).pending;
+  const result = settleGuardianInterception(runtime(), [relation], pending, 6, 2);
+  assert.equal(result.pending.status, "resolved");
+  assert.equal(result.relations[0].status, "consumed");
+  assert.equal(result.resolution.protectedPlayerSurvives, true);
+  assert.equal(result.resolution.success, true);
+});
+
+test("Guardian settlement rejects stale or already-consumed relations", () => {
+  const relation = createGuardianRelation("guardian-a", "target-a", []);
+  const pending = prepareGuardianInterception([relation], { id: "target-a" }, "夜晚出局", 2).pending;
+  const consumed = { ...relation, status: "consumed", used: true };
+  assert.throws(() => settleGuardianInterception(runtime(), [consumed], pending, 6, 2), /guardian_relation_unavailable/);
+});
+
+test("Guardian settlement validates host dice before consuming relation", () => {
+  const relation = createGuardianRelation("guardian-a", "target-a", []);
+  const pending = prepareGuardianInterception([relation], { id: "target-a" }, "夜晚出局", 2).pending;
+  assert.throws(() => settleGuardianInterception(runtime(), [relation], pending, 9, 2), /invalid_guardian_roll/);
+  assert.equal(relation.status, "active");
+  assert.equal(relation.used, false);
 });
 
 test("Guardian relation resolves success and sacrifice from host dice", () => {
