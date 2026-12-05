@@ -168,3 +168,46 @@ test("不能使用其他玩家持有的反弹卡", () => {
   ], "target"), null);
   assert.throws(() => selectOldestAvailableReflectionCard([], null), /reflection_card_owner_required/);
 });
+
+
+test("同一条神罚链允许双方连续反弹，并在每次反弹时消耗当前目标最早可用卡", () => {
+  const first = advanceDivinePunishmentChain(chain(), {
+    defense: "反弹",
+    availableReflectionCards: [
+      { playerId: "target", cardId: "target-oldest", cardName: "反弹", sequence: 1, status: "available" },
+      { playerId: "target", cardId: "target-next", cardName: "反弹", sequence: 2, status: "available" },
+    ],
+  });
+  assert.equal(first.nextTargetId, "attacker");
+  assert.equal(first.nextPreviousTargetId, "target");
+  assert.equal(first.reflectionCardId, "target-oldest");
+
+  const second = advanceDivinePunishmentChain({
+    attackerId: "attacker",
+    currentTargetId: first.nextTargetId,
+    originalTargetId: first.nextPreviousTargetId,
+    originalAttackerRevived: false,
+  }, {
+    defense: "反弹",
+    availableReflectionCards: [
+      { playerId: "attacker", cardId: "attacker-reflection", cardName: "反弹", sequence: 4, status: "available" },
+    ],
+  });
+  assert.equal(second.nextTargetId, "target");
+  assert.equal(second.nextPreviousTargetId, "attacker");
+  assert.equal(second.reflectionCardId, "attacker-reflection");
+
+  const third = advanceDivinePunishmentChain({
+    attackerId: "attacker",
+    currentTargetId: second.nextTargetId,
+    originalTargetId: second.nextPreviousTargetId,
+    originalAttackerRevived: false,
+  }, {
+    defense: "反弹",
+    availableReflectionCards: [
+      { playerId: "target", cardId: "target-next", cardName: "反弹", sequence: 2, status: "available" },
+    ],
+  });
+  assert.equal(third.nextTargetId, "attacker");
+  assert.equal(third.reflectionCardId, "target-next");
+});
