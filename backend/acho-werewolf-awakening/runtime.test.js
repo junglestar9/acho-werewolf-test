@@ -148,6 +148,7 @@ test("Fragrance action request validates authoritative targets and is idempotent
     { id: "good", role: "villager", faction: "good", alive: true },
     { id: "wolf", role: "villager", faction: "wolf", alive: true },
     { id: "dead", role: "wolf", faction: "wolf", alive: false },
+    { id: "unknown", role: "unknown", alive: true },
   ];
   const request = {
     requestId: "123e4567-e89b-12d3-a456-426614174000",
