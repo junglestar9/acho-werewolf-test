@@ -8,7 +8,9 @@ Endpoint: `/functions/v1/acho-werewolf-effects`
 
 Every request is POST JSON with `roomCode` and `action`.
 
-Before granting cards, the host calls the Awakening endpoint action `prepare_match` while the room is waiting and after the role-count configuration is valid. This creates the match ledger before the formal game start, so pre-game cards can be stored. `start_game` marks the prepared match as started; `end_game` closes it. This currently prepares only the match/card ledger: the legacy host engine still assigns the actual player roles inside `start_game` and immediately begins the night. The shared 60-second opening operation phase and pre-start role reveal/selection flow are not yet implemented, so pre-game card effects must remain disabled until that phase is built.\n\nHost-authenticated actions use `hostToken`:
+Before granting cards, the host calls the Awakening endpoint action `prepare_match` while the room is waiting and after the role-count configuration is valid. This creates the match ledger before the formal game start. `start_game` marks the prepared match as started; `end_game` closes it.
+
+Host-authenticated actions use `hostToken`:
 - `host_list_cards`
 - `host_list_submissions`
 - `grant_card` (`playerId`, `cardName`, `grantRequestId`); manual host grants are recorded only as `awakening_designated`.
@@ -17,8 +19,9 @@ Before granting cards, the host calls the Awakening endpoint action `prepare_mat
 - `reclaim_card` (`cardId`)
 
 Player-authenticated actions use `playerToken`:
-- `my_cards`
-- `submit_card` (`cardId`, optional object `payload`)
+- `my_cards`: returns only the authenticated player's physical cards in the active match.
+- `my_submissions`: returns up to the latest 30 submissions belonging to the authenticated player, newest first. It deliberately omits other players' identities and request payloads.
+- `submit_card` (`cardId`, optional object `payload`).
 
 The API verifies the room host token or player token itself. The host list and player card list are sorted by the v102 source order: awakening-designated, match-random, slash, then acquisition order. Edge Function JWT verification is disabled to preserve the project's existing custom-token authentication model.
 
@@ -38,10 +41,9 @@ Only `service_role` can access these tables and execute their RPCs. Browser clie
 - Each physical card can execute at most once per match.
 - At most two ordinary cards per player per round.
 - Submission is editable/cancellable before confirmation. Rejection/cancellation does not consume the card.
-- Confirmation reserves the card as processing. Successful completion consumes it; failed execution returns it to available.
 - Elimination/leave lifecycle helpers freeze, restore or invalidate unspent cards.
 - Host reclaim is only allowed before the room enters `in_game`.
 
 ## Deliberate non-implementation
 
-This layer does not implement the ten individual card effects, attack resolution priority, or unresolved awakening/card interactions. Confirmation currently moves a submission into `processing`; it does not apply player-state changes. Do not call `ww_finish_effect_card(..., true, ...)` until the corresponding card effect has been implemented and its outcome is durably applied.
+The ten individual card effects and unresolved effect interactions are not all implemented. `confirm_card` currently returns `effect_executor_not_ready`; it does not reserve or consume the physical card. Keep the submission available until the corresponding effect has a complete server-side executor and its result can be durably applied atomically.
