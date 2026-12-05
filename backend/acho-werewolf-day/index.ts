@@ -63,11 +63,14 @@ function finishAfterDeaths(e:any,players:any[],resume:string){
     if(completed.eliminate){
      const player=players.find((p:any)=>String(p.id)===String(playerId));
      if(player&&alive(player)){
-      player.alive=false;player.lastWords=null;
-      (e.publicEvents??=[]).push({text:"烈焰重生额外回合结束，玩家出局",seat:player.seat,name:player.name,playerId:player.id,round:Number(e.round||1),outcome:"extra_round_expired"});
+      die(e,player,"烈焰重生额外回合结束，玩家出局");
+      (e.publicEvents??=[]).push({text:"烈焰重生额外回合结束",seat:player.seat,name:player.name,playerId:player.id,round:Number(e.round||1),outcome:"extra_round_expired"});
      }
     }
    }
+  }
+  if(e.pendingHunters.length){
+   e.resumePhase=resume;e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;return null;
   }
   win=victory(players,e.rules);
   if(win){
