@@ -80,3 +80,23 @@ test("awakening grant endpoint does not bind an assigned skill to the player's p
   assert.doesNotMatch(grant,/ability_not_allowed_for_player_role|allowed_roles\.includes\(String\(player\.role/);
   assert.match(host,/allowed_roles: \[\]/);
 });
+
+
+test("manual awakening settlement consumes one use atomically and is idempotent",()=>{
+  const settlement=readFileSync(new URL("../migrations/20261206_atomic_awakening_use_request_settlement.sql",import.meta.url),"utf8");
+  assert.match(settlement,/ww_rooms[\\s\\S]*for update/i);
+  assert.match(settlement,/ww_awakening_use_requests[\\s\\S]*for update/i);
+  assert.match(settlement,/v_request\.status='applied'[\\s\\S]*duplicateSettlement',true/);
+  assert.match(settlement,/v_request\.status <> 'approved'/);
+  assert.match(settlement,/ww_awakening_matches[\\s\\S]*status='active' for update/);
+  assert.match(settlement,/ww_players[\\s\\S]*for update/);
+  assert.match(settlement,/ww_player_awakenings[\\s\\S]*for update/);
+  assert.match(settlement,/remaining_uses=v_remaining/);
+  assert.match(settlement,/status=v_grant_status/);
+  assert.match(settlement,/set status='applied'/);
+  assert.match(settlement,/resolutionMode','host_confirmed_manual/);
+  assert.match(settlement,/usesConsumed',true/);
+  assert.match(settlement,/effectApplied',false/);
+  assert.match(settlement,/revoke all on function public\.ww_settle_awakening_use_request_atomic/);
+  assert.match(settlement,/grant execute on function public\.ww_settle_awakening_use_request_atomic.*service_role/);
+});
