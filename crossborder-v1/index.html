@@ -2883,6 +2883,153 @@ body:has(#screen.preset-one:not(.hidden)) main{
  #screen.preset-one:not(.hidden) #sceneMessage::after{inset:10% 12%}
 }
 @media(max-width:520px){.opening-confirm-actions{grid-template-columns:1fr!important}.opening-confirm-actions button{min-height:44px}}
+
+/* Player page refresh: clearer hierarchy, responsive cards, and touch-friendly controls */
+#player{
+  position:relative;
+  overflow:hidden;
+  padding:clamp(14px,2.6vw,26px)!important;
+  border:1px solid rgba(210,178,112,.38)!important;
+  border-radius:22px!important;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(108,78,150,.18),transparent 38%),
+    linear-gradient(155deg,#1c2031 0%,#141a28 58%,#111723 100%)!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.035)!important;
+}
+#player>h2{
+  margin:0 132px 8px 0!important;
+  color:#f4d58e!important;
+  font-size:clamp(23px,4vw,30px)!important;
+  letter-spacing:.04em;
+}
+#playerExit{
+  min-height:40px;
+  border:1px solid rgba(218,190,139,.38)!important;
+  border-radius:11px!important;
+}
+#playerInfo{
+  clear:both;
+  display:block;
+  margin:0 0 16px!important;
+  padding:10px 13px;
+  border:1px solid rgba(193,164,105,.25);
+  border-radius:12px;
+  background:rgba(8,13,23,.42);
+  color:#c9d2e2!important;
+  font-size:13px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+#player>section{
+  margin:12px 0!important;
+  padding:15px!important;
+  border-radius:16px!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.025);
+}
+#player>section>strong{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:28px;
+  color:#f3d89d!important;
+  font-size:16px;
+  letter-spacing:.025em;
+}
+#playerOpeningOperations{
+  border-color:#b58b45!important;
+  background:linear-gradient(145deg,rgba(63,49,55,.96),rgba(23,27,42,.98))!important;
+}
+#playerOpeningCountdown{
+  min-width:54px;
+  padding:5px 10px;
+  border:1px solid rgba(245,211,139,.5);
+  border-radius:12px;
+  background:rgba(8,12,22,.5);
+  text-align:center;
+}
+#playerAwakeningCard,#playerCustomAwakenings,#playerEffectCards{
+  border-color:rgba(193,160,100,.45)!important;
+  background:linear-gradient(145deg,rgba(43,39,57,.96),rgba(20,26,40,.98))!important;
+}
+#playerAwakeningName{
+  color:#ffe7ad;
+  line-height:1.45;
+}
+#playerCustomAwakeningList,#playerEffectCardList{
+  display:grid;
+  gap:9px;
+}
+#playerCustomAwakeningList>div,
+#playerEffectCardList>div{
+  border-radius:12px!important;
+  background:rgba(8,13,23,.48)!important;
+}
+#playerAvatarBox{
+  margin:14px 0!important;
+  border-radius:16px!important;
+}
+#player .player-role-status{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:14px 0;
+  padding:14px 16px;
+  border:1px solid rgba(226,194,126,.48);
+  border-radius:16px;
+  background:linear-gradient(110deg,rgba(74,49,54,.78),rgba(30,35,54,.92));
+}
+#player .player-role-status #role{
+  color:#ffe5ac;
+  font-size:clamp(24px,4.5vw,34px)!important;
+  letter-spacing:.06em;
+  overflow-wrap:anywhere;
+}
+#player .player-status-chip{
+  flex:0 0 auto;
+  padding:6px 13px;
+  border-radius:999px;
+}
+#player #actions{
+  display:grid;
+  gap:10px;
+  min-width:0;
+}
+#player #actions>section,
+#player #actions>.panel,
+#player #actions>.action-card{
+  min-width:0;
+  border-radius:14px;
+}
+#player #actions button,
+#player #wolfChatPanel button{
+  min-height:44px;
+  touch-action:manipulation;
+}
+#player #actions input,
+#player #actions select,
+#player #wolfChatPanel input{
+  min-height:44px;
+  min-width:0;
+  max-width:100%;
+}
+#wolfChatPanel{
+  margin-top:14px;
+  padding:14px!important;
+  border:1px solid rgba(126,145,184,.36);
+  border-radius:16px;
+  background:rgba(10,16,29,.55);
+}
+#wolfChatPanel h3{margin-top:0;color:#d8c6f3}
+@media(max-width:560px){
+  #player{padding:12px!important;border-radius:16px!important}
+  #player>h2{font-size:22px!important;margin-right:104px!important}
+  #player>section{padding:12px!important}
+  #player .player-role-status{align-items:flex-start;flex-direction:column}
+  #player .player-role-status #role{font-size:27px!important}
+  #player #actions button{width:100%;white-space:normal}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
