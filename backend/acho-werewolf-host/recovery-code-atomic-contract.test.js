@@ -665,3 +665,58 @@ test("host awakening page refreshes grant records periodically while visible", (
   assert.match(awakeningTemplateLifecycleUi, /document\.hidden/);
   assert.match(awakeningTemplateLifecycleUi, /renderGrantPanel\(\)/);
 });
+
+const awakeningQueueSql = readFileSync(new URL("../migrations/20261206_atomic_awakening_request_retry.sql", import.meta.url), "utf8");
+const awakeningState = readFileSync(new URL("../acho-werewolf-state/index.ts", import.meta.url), "utf8");
+const playerRuntime = readFileSync(new URL("../acho-werewolf-player/index.ts", import.meta.url), "utf8");
+
+test("recovery rotates only the credential and preserves the original player identity and private game state",()=>{
+  assert.match(consumeMigration,/update public\.ww_players[\s\S]*?set token_hash=p_new_token_hash/);
+  assert.match(consumeMigration,/private_state=coalesce\(p\.private_state,'\{\}'::jsonb\)[\s\S]*?jsonb_build_object\('recoveryHash',null,'recoveryExpiresAt',null\)/);
+  assert.doesNotMatch(consumeMigration,/delete from public\.ww_players|insert into public\.ww_players/);
+  assert.match(consumeMigration,/where id=p_player_id and room_id=p_room_id/);
+});
+
+test("awakening requests remain bound to the same player ID and active match after credential recovery",()=>{
+  const playerAuth=playerRuntime.indexOf('const th=await hash(token),actorRow=');
+  const requestAction=playerRuntime.indexOf('if(action==="request_custom_awakening_use")');
+  assert.ok(playerAuth>=0&&requestAction>playerAuth);
+  assert.match(playerRuntime,/players\)\.find\(\(p:any\)=>eq\(p\.token_hash,th\)\)/);
+  assert.match(playerRuntime,/p_player_id:actorRow\.id/);
+  const stateStart=awakeningState.indexOf('const token=String(b.playerToken||"")');
+  const grantQuery=awakeningState.indexOf('from("ww_player_awakenings")',stateStart);
+  const requestQuery=awakeningState.indexOf('from("ww_awakening_use_requests")',grantQuery);
+  assert.ok(stateStart>=0&&grantQuery>stateStart&&requestQuery>grantQuery);
+  assert.match(awakeningState,/\.eq\("player_id",me\.id\)\.eq\("match_id",activeAwakeningMatch\.id\)/);
+  assert.match(awakeningQueueSql,/where room_id=p_room_id and player_id=p_player_id and request_id=p_request_id/);
+  assert.match(awakeningQueueSql,/v_existing\.awakening_id <> p_awakening_id or v_existing\.match_id <> v_match\.id/);
+});
+
+test("old device credentials are invalidated after recovery and cannot restore online status",()=>{
+  assert.match(consumeMigration,/set token_hash=p_new_token_hash/);
+  assert.match(room,/if\(!p\)return out\(\{error:"invalid_player_token"\},403\)/);
+  const resumeStart=room.indexOf("if(resume){");
+  const resumeEnd=room.indexOf("const serviceSecret=",resumeStart);
+  const resumeBlock=room.slice(resumeStart,resumeEnd);
+  assert.match(resumeBlock,/eq\(v\.token_hash,h\)/);
+  assert.match(resumeBlock,/if\(!resumedPlayer\)return out\(\{error:"invalid_player_token"\},403\)/);
+  const heartbeatStart=awakeningState.indexOf("// Player state polling doubles as a heartbeat.");
+  const heartbeatEnd=awakeningState.indexOf("const e=r.engine_state",heartbeatStart);
+  assert.match(awakeningState.slice(heartbeatStart,heartbeatEnd),/eq\("token_hash",th\)/);
+  assert.match(awakeningState.slice(heartbeatStart,heartbeatEnd),/if\(!heartbeatPlayer\)return out\(\{error:"invalid_player_token"\},403\)/);
+});
+
+test("recovered player receives the rotated token before the client replaces its saved session",()=>{
+  const recoveryStart=room.indexOf("if(recoveryCode){");
+  const recoveryEnd=room.indexOf("if(resume){",recoveryStart);
+  const branch=room.slice(recoveryStart,recoveryEnd);
+  assert.match(branch,/playerToken=token\(\)/);
+  assert.match(branch,/p_new_token_hash:await hash\(playerToken\)/);
+  assert.match(branch,/playerToken,player:me,me/);
+  const joinStart=playerUi.indexOf("$('join').onclick=async()=>");
+  const joinEnd=playerUi.indexOf("$('autoRoles').onclick=",joinStart);
+  const join=playerUi.slice(joinStart,joinEnd);
+  assert.ok(join.indexOf("player:d.playerToken")<join.indexOf("persist()"));
+  assert.match(join,/clearPendingJoin\(\)/);
+  assert.match(join,/\$\('recoveryCode'\)\.value=''/);
+});
