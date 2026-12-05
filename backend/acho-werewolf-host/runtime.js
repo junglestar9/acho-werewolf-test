@@ -224,7 +224,9 @@ export function copyProfessionSkill(runtime, copierId, target, professionSkill) 
     hasOnlyProfessionSkillFields;
 
   next.mirrorCopyResults = next.mirrorCopyResults || {};
-  if (professionSkill && professionSkill.kind === "profession_skill" && !hasOnlyProfessionSkillFields) {
+  if (professionSkill != null &&
+      (typeof professionSkill !== "object" || Array.isArray(professionSkill) ||
+       professionSkill.kind !== "profession_skill" || !hasOnlyProfessionSkillFields)) {
     assert(false, "mirror_rejects_non_profession_skill_payload");
   }
   if (!hasCopyableSkill) {
