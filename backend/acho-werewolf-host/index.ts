@@ -567,6 +567,9 @@ Deno.serve(async req=>{
    const target=players.find((x:any)=>x.seat===seat);
    if(!target)return out({error:"player_not_found"},404);
    invalidateGuardianRelationsForPlayer(String(target.id),"player_replaced");
+   // A replacement inherits the seat, not the previous occupant's fixed awakening.
+   e.fixedAwakeningAssignments=(Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[])
+    .filter((assignment:any)=>String(assignment.playerId)!==String(target.id));
    if(players.some((x:any)=>x.id!==target.id&&x.display_name===newName))return out({error:"player_name_taken"},409);
    const recoveryCode=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,"0")).join("");
    const recoveryHash=await hash(recoveryCode),expiresAt=new Date(Date.now()+10*60*1000).toISOString();
