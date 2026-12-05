@@ -214,8 +214,9 @@ test("player state polling restores online status after reconnect using the same
   const heartbeat = state.slice(heartbeatStart, heartbeatEnd);
   assert.match(heartbeat, /is_online!==true/);
   assert.match(heartbeat, /update\(\{is_online:true,updated_at:new Date\(\)\.toISOString\(\)\}\)/);
-  assert.match(heartbeat, /eq\("id",me\.id\)\.eq\("room_id",r\.id\)/);
-  assert.match(state, /\.eq\("room_id",r\.id\)\.eq\("token_hash",th\)/);
+  assert.match(heartbeat, /eq\("id",me\.id\)\.eq\("room_id",r\.id\)\.eq\("token_hash",th\)/);
+  assert.match(heartbeat, /select\("id"\)\.maybeSingle\(\)/);
+  assert.match(heartbeat, /if\(!heartbeatPlayer\)return out\(\{error:"invalid_player_token"\},403\)/);
 });
 
 test("resume with the existing player token marks only the matching player online", () => {
@@ -254,4 +255,15 @@ test("join-request retry cannot revive a player row removed by the host", () => 
   const branch = room.slice(start, end);
   assert.match(branch, /\.eq\("id",existing\.id\)\.eq\("room_id",x\.room\.id\)\.eq\("token_hash",playerHash\)/);
   assert.match(branch, /if\(!resumedPlayer\)return out\(\{error:"join_request_conflict"\},409\)/);
+});
+
+
+test("player heartbeat cannot restore online status after host kick or token replacement", () => {
+  const start = state.indexOf("// Player state polling doubles as a heartbeat.");
+  const end = state.indexOf("const e=r.engine_state", start);
+  assert.ok(start >= 0 && end > start);
+  const heartbeat = state.slice(start, end);
+  assert.match(heartbeat, /eq\("room_id",r\.id\)\.eq\("token_hash",th\)/);
+  assert.match(heartbeat, /select\("id"\)\.maybeSingle\(\)/);
+  assert.match(heartbeat, /if\(!heartbeatPlayer\)return out\(\{error:"invalid_player_token"\},403\)/);
 });
