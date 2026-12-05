@@ -8,6 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const sql = readFileSync(join(here, "20261205_atomic_swap_roles_arbitration.sql"), "utf8");
 const recovery = readFileSync(join(here, "20261205_arbitration_failure_recovery.sql"), "utf8");
 const lifecycle = readFileSync(join(here, "20261205_arbitration_event_key_lifecycle.sql"), "utf8");
+const globalAutoFallback = readFileSync(join(here, "20261205_global_auto_apply_host_fallback.sql"), "utf8");
 const host = readFileSync(join(here, "index.ts"), "utf8");
 const html = readFileSync(join(here, "../../crossborder-v1/index.html"), "utf8");
 
@@ -113,4 +114,13 @@ test("durable execution failure is returned as a refreshable business result", (
   assert.doesNotMatch(block, /arbitration_execution_failed/);
   assert.match(html, /裁定执行失败：/);
   assert.match(html, /可安全重试/);
+});
+
+
+test("failed global-rule auto-application returns the arbitration to host review", () => {
+  assert.match(globalAutoFallback, /p_execution_summary->>'source'\s*=\s*'global_rule_reuse'/i);
+  assert.match(globalAutoFallback, /set status='pending'[\s\S]*resolution_payload=null[\s\S]*resolved_by=null/i);
+  assert.match(globalAutoFallback, /global_rule_auto_apply_returned_to_host/);
+  assert.match(globalAutoFallback, /'execution','requires_host_review'/);
+  assert.match(globalAutoFallback, /set status='failed'/);
 });
