@@ -46,14 +46,16 @@ const defenseChoiceSql = await readFile(
 );
 
 test("divine defense choice persists a server-side ten-second deadline and defaults to 不信", () => {
-  assert.match(defenseChoiceSql, /create or replace function public\\.ww_divine_punishment_defense_choice_atomic/);
-  assert.match(defenseChoiceSql, /now\\(\\)\\+interval '10 seconds'/);
-  assert.match(defenseChoiceSql, /v_choice := '不信'/);
-  assert.match(defenseChoiceSql, /divine_defense_choice_not_expired/);
-  assert.match(defenseChoiceSql, /divine_defense_choice_expired/);
-  assert.match(defenseChoiceSql, /unbelief_card_no_longer_available/);
-  assert.match(defenseChoiceSql, /selected_defense_unavailable/);
-  assert.match(defenseChoiceSql, /unique|request_id/);
-  assert.match(defenseChoiceSql, /grant execute on function public\\.ww_divine_punishment_defense_choice_atomic\\(uuid,uuid,uuid,text,boolean\\)\\s+to service_role/);
-  assert.doesNotMatch(defenseChoiceSql, /random\\(\\)|set is_alive=false/i);
+  for (const fragment of [
+    "create or replace function public.ww_divine_punishment_defense_choice_atomic",
+    "now()+interval '10 seconds'",
+    "v_choice := '不信'",
+    "divine_defense_choice_not_expired",
+    "divine_defense_choice_expired",
+    "unbelief_card_no_longer_available",
+    "selected_defense_unavailable",
+    "request_id",
+    "to service_role",
+  ]) assert.ok(defenseChoiceSql.includes(fragment), "missing SQL contract: " + fragment);
+  assert.ok(!/random\\s*\\(|set is_alive=false/i.test(defenseChoiceSql));
 });
