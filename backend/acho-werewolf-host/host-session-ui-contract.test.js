@@ -25,3 +25,8 @@ test("manual host recovery claims a session before reading host state", () => {
   assert.match(html, /hostSession:claimed\.hostSessionToken/);
   assert.match(html, /acho_ww_host_device_v1/);
 });
+
+test("host session heartbeat refreshes the five-minute lease every 60 seconds", () => {
+  assert.match(html, /room\('heartbeat_host',\{roomCode:s\.code,hostSessionToken:s\.hostSession\}\)/);
+  assert.match(html, /hostHeartbeatTimer=setInterval\(heartbeat,60000\)/);
+});
