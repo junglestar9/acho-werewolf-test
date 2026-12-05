@@ -174,6 +174,7 @@
       renderTemplates();
       renderTemplateAbilityChoices(new Set());
       renderGrantPanel();
+      await refreshUseRequests();
       status("已同步："+abilities.length+" 项能力，"+templates.length+" 套方案 · "+(currentMatch ? "第 "+currentMatch.match_number+" 局" : "当前无进行中对局"));
     } catch (e) { status("读取失败："+e.message,true); }
   }
@@ -192,6 +193,25 @@
     } finally {
       grantRefreshBusy = false;
     }
+  }
+  let useRequests = [], useRequestRefreshBusy = false;
+  function renderUseRequests() {
+    const box=$("awUseRequestList"); if(!box)return;
+    const labels={pending:"待主持裁定",approved:"已批准，等待效果结算",rejected:"已驳回",applied:"已结算",cancelled:"已取消"};
+    box.innerHTML=useRequests.length?useRequests.map(r=>{
+      const p=r.player||{}, snap=r.ability_snapshot||{}, payload=r.request_payload||{};
+      const target=payload.targetName||payload.target||payload.description||payload.choice||"未填写目标/说明";
+      const time=r.created_at?new Date(r.created_at).toLocaleString():"";
+      const pending=r.status==="pending";
+      return '<article class="phase-controls" style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+esc(p.seat??"?")+'号 '+esc(p.display_name||"玩家")+' · '+esc(snap.name||"觉醒能力")+'</strong><span class="muted">'+esc(labels[r.status]||r.status)+'</span></div><p class="muted">阶段：'+esc(r.game_phase||"未知")+' · 申请时间：'+esc(time)+'</p><p>申请内容：'+esc(typeof target==="string"?target:JSON.stringify(target))+'</p>'+(pending?'<div class="grid"><button type="button" data-aw-use-approve="'+esc(r.id)+'">批准申请（等待效果结算）</button><button type="button" class="alt" data-aw-use-reject="'+esc(r.id)+'">驳回申请</button></div>':'')+(r.host_decision?.note?'<p class="muted">主持备注：'+esc(r.host_decision.note)+'</p>':'')+'</article>';
+    }).join(""):'<p class="muted">目前没有待处理的自定义觉醒申请。</p>';
+  }
+  async function refreshUseRequests() {
+    if(useRequestRefreshBusy||document.hidden||$("hostPageAwakening")?.classList.contains("hidden"))return;
+    useRequestRefreshBusy=true;
+    try{const result=await request("list_use_requests",{statuses:["pending","approved","rejected"]});useRequests=result.requests||[];renderUseRequests();}
+    catch(e){/* retain last confirmed queue */}
+    finally{useRequestRefreshBusy=false;}
   }
   async function saveAbility() {
     let effectConfig;
@@ -250,7 +270,7 @@
     if (tab) {
       const isAwakening = tab.dataset.hostPage === "awakening";
       $("hostPageAwakening")?.classList.toggle("hidden",!isAwakening);
-      if (isAwakening) refreshAll();
+      if (isAwakening) { refreshAll(); refreshUseRequests(); }
     }
     const edit = event.target.closest("[data-aw-edit]");
     if (edit) { const a=abilities.find(x=>x.id===edit.dataset.awEdit); if(a) editAbility(a); }
@@ -307,6 +327,17 @@
         status("觉醒已撤销，历史记录已保留。");
       } catch(e) { status("撤销失败："+e.message,true); }
     }
+    const approveUse=event.target.closest("[data-aw-use-approve]");
+    const rejectUse=event.target.closest("[data-aw-use-reject]");
+    if(approveUse||rejectUse){
+      const button=approveUse||rejectUse, decision=approveUse?"approve":"reject";
+      const note=decision==="reject"?"主持人驳回申请":"主持人批准申请，等待后续效果结算";
+      if(decision==="reject"&&!confirm("确定驳回这项自定义觉醒申请？不会扣除使用次数。"))return;
+      button.disabled=true;
+      try{await request("decide_use_request",{requestRecordId:button.dataset.awUseApprove||button.dataset.awUseReject,decision,note});await refreshUseRequests();status(decision==="approve"?"申请已批准，但尚未执行效果或扣除次数。":"申请已驳回，未扣除使用次数。");}
+      catch(e){status("处理申请失败："+e.message,true);}
+      finally{button.disabled=false;}
+    }
     const del = event.target.closest("[data-aw-template-delete]");
     if (del) {
       if(!confirm("确定删除这套方案？系统会保留历史记录，只将方案停用。"))return;
@@ -352,8 +383,9 @@
   $("awAbilitySave")?.addEventListener("click",saveAbility);
   $("awRefresh")?.addEventListener("click",refreshAll);
   const grantRefreshTimer = setInterval(refreshGrantRecords, 8000);
+  const useRequestRefreshTimer = setInterval(refreshUseRequests, 8000);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && !$("hostPageAwakening")?.classList.contains("hidden")) refreshGrantRecords();
+    if (!document.hidden && !$("hostPageAwakening")?.classList.contains("hidden")) { refreshGrantRecords(); refreshUseRequests(); }
   });
   $("fixedAwakeningRefresh")?.addEventListener("click",async()=>{try{await refreshFixedAwakenings()}catch(e){const el=$("fixedAwakeningStatus");if(el)el.textContent="读取失败："+e.message;}});
   $("fixedAwakeningRows")?.addEventListener("change",event=>{
