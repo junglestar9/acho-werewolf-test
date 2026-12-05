@@ -653,7 +653,7 @@ test("player state returns only the authenticated player's active-match awakenin
   assert.match(awakeningPlayerStateRuntime, /ww_player_awakenings[\s\S]*?eq\("room_id",r\.id\)\.eq\("player_id",me\.id\)\.eq\("match_id",activeAwakeningMatch\.id\)/);
   assert.match(awakeningPlayerStateRuntime, /select\("id,ability_snapshot,granted_uses,remaining_uses,status,visibility,presentation_mode,stacking_decision,granted_at,activated_at"\)/);
   assert.match(awakeningPlayerStateRuntime, /const myAwakenings/);
-  assert.match(awakeningPlayerStateRuntime, /privateState,myAwakenings,myAwakeningUseRequests,seerResult/);
+  assert.match(awakeningPlayerStateRuntime, /privateState,myAwakenings,myAwakeningUseRequests,activeAwakeningMatchId:activeAwakeningMatch\?\.id\|\|null,seerResult/);
   assert.doesNotMatch(awakeningPlayerStateRuntime, /\.from\("ww_player_awakenings"\)[\s\S]{0,500}\.select\("\*"\)/);
 });
 
@@ -669,6 +669,8 @@ test("host awakening page refreshes grant records periodically while visible", (
 const awakeningQueueSql = readFileSync(new URL("../migrations/20261206_atomic_awakening_request_retry.sql", import.meta.url), "utf8");
 const awakeningState = readFileSync(new URL("../acho-werewolf-state/index.ts", import.meta.url), "utf8");
 const playerRuntime = readFileSync(new URL("../acho-werewolf-player/index.ts", import.meta.url), "utf8");
+const awakeningHostRuntime = readFileSync(new URL("../acho-werewolf-awakening/index.ts", import.meta.url), "utf8");
+const awakeningPlayerUi = readFileSync(new URL("../../crossborder-v1/index.html", import.meta.url), "utf8");
 
 test("recovery rotates only the credential and preserves the original player identity and private game state",()=>{
   assert.match(consumeMigration,/update public\.ww_players[\s\S]*?set token_hash=p_new_token_hash/);
@@ -692,6 +694,18 @@ test("awakening requests remain bound to the same player ID and active match aft
   assert.match(awakeningQueueSql,/v_existing\.awakening_id <> p_awakening_id or v_existing\.match_id <> v_match\.id/);
 });
 
+test("host awakening request queue and player retry identifiers are isolated by active match",()=>{
+  const queueStart=awakeningHostRuntime.indexOf('if(action==="list_use_requests"){');
+  const queueEnd=awakeningHostRuntime.indexOf('if (action === "list_fixed_awakenings")',queueStart);
+  assert.ok(queueStart>=0&&queueEnd>queueStart);
+  const queue=awakeningHostRuntime.slice(queueStart,queueEnd);
+  assert.match(queue,/ww_awakening_matches[\\s\\S]*?eq\\("status","active"\\)/);
+  assert.match(queue,/eq\\("room_id",roomId\\)\\.eq\\("match_id",activeMatch\\.id\\)\\.in\\("status",statuses\\)/);
+  assert.match(queue,/matchId:activeMatch\\.id/);
+  assert.match(awakeningPlayerUi,/activeAwakeningMatchId:activeAwakeningMatch\\?\\.id\\|\\|null/);
+  assert.match(awakeningPlayerUi,/acho_aw_use_request_v1:\\\"\\+s\\.code\\+\\":\\\"\\+String\\(d\\.activeAwakeningMatchId\\|\\|\\\"no-match\\\"\\)/);
+});
+ 
 test("old device credentials are invalidated after recovery and cannot restore online status",()=>{
   assert.match(consumeMigration,/set token_hash=p_new_token_hash/);
   assert.match(room,/if\(!p\)return out\(\{error:"invalid_player_token"\},403\)/);
