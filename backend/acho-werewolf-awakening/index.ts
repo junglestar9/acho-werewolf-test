@@ -149,6 +149,21 @@ Deno.serve(async (req: Request) => {
     };
 
 
+    if(action==="list_use_requests"){
+      const statuses=Array.isArray(body.statuses)?body.statuses.map(String).filter((x:string)=>["pending","approved","rejected","applied","cancelled"].includes(x)):["pending"];
+      const {data:requests,error:requestError}=await db.from("ww_awakening_use_requests")
+        .select("id,match_id,awakening_id,player_id,request_id,ability_snapshot,request_payload,game_phase,status,created_at,host_decision,decided_at")
+        .eq("room_id",roomId).in("status",statuses).order("created_at",{ascending:true}).limit(100);
+      if(requestError)throw requestError;
+      const playerIds=[...new Set((requests||[]).map((x:any)=>String(x.player_id)))];
+      const {data:players,error:playersError}=playerIds.length
+        ?await db.from("ww_players").select("id,seat,display_name,role,is_alive").in("id",playerIds)
+        :{data:[],error:null};
+      if(playersError)throw playersError;
+      const byId=new Map((players||[]).map((p:any)=>[String(p.id),p]));
+      return out({ok:true,requests:(requests||[]).map((x:any)=>({...x,player:byId.get(String(x.player_id))||null}))});
+    }
+
     if (action === "list_fixed_awakenings") {
       const { data: players, error: playersError } = await db.from("ww_players")
         .select("id,seat,display_name,role,is_alive,is_online").eq("room_id", roomId).order("seat");
