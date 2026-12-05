@@ -17,8 +17,8 @@ test("same request retry is resolved before the grant's depleted or inactive sta
 
 test("duplicate retry returns the original record without inserting another request or audit entry",()=>{
   const existing=retryMigration.indexOf("if found then");
-  const duplicateEnd=retryMigration.indexOf("end if;",existing);
-  const duplicateBlock=retryMigration.slice(existing,duplicateEnd);
+  const duplicateReturn=retryMigration.indexOf("return jsonb_build_object('request',to_jsonb(v_existing),'duplicateRequest',true);",existing);
+  const duplicateBlock=retryMigration.slice(existing,duplicateReturn+"return jsonb_build_object('request',to_jsonb(v_existing),'duplicateRequest',true);".length);
   assert.match(duplicateBlock,/return jsonb_build_object\('request',to_jsonb\(v_existing\),'duplicateRequest',true\)/);
   assert.doesNotMatch(duplicateBlock,/insert into public\.ww_awakening_(use_requests|usage_logs|event_logs)/i);
 });
