@@ -703,7 +703,7 @@ test("host awakening request queue and player retry identifiers are isolated by 
   assert.ok(queue.includes('.eq("status","active")'));
   assert.ok(queue.includes('.eq("room_id",roomId).eq("match_id",activeMatch.id).in("status",statuses)'));
   assert.ok(queue.includes('matchId:activeMatch.id'));
-  assert.ok(awakeningPlayerUi.includes('activeAwakeningMatchId:activeAwakeningMatch?.id||null'));
+  assert.ok(awakeningState.includes('activeAwakeningMatchId:activeAwakeningMatch?.id||null'));
   assert.ok(awakeningPlayerUi.includes('String(d.activeAwakeningMatchId||"no-match")'));
 });
 
