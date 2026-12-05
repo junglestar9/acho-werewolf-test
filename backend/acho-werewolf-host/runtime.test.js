@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { resolveFlameRebirthElimination as resolvePlayerFlameRebirthElimination } from "../acho-werewolf-player/awakening-runtime.js";
 import {
   AWAKENING_IDS,
   createAwakeningRuntime,
@@ -714,4 +715,32 @@ test("Guardian queue does not process later candidates before the next protected
  assert.equal(first.players.find(p=>p.id==="ordinary").alive,false);
  assert.deepEqual(first.appliedEliminations.map(x=>x.id),["ordinary"]);
  assert.deepEqual(first.deferredEliminations.map(x=>x.player.id),["target-b"]);
+});
+
+
+test("player and shared Flame Rebirth runtimes agree on repeated attacks during the protected round",()=>{
+ const assigned=createAwakeningRuntime(
+  [{playerId:"phoenix",awakeningId:AWAKENING_IDS.flameRebirth}],
+  [{id:"phoenix",role:"villager",alive:true}],1,
+ );
+ const firstShared=resolveFlameRebirthElimination(assigned,"phoenix",2);
+ const firstPlayer=resolvePlayerFlameRebirthElimination(assigned,"phoenix",2);
+ assert.equal(firstShared.survives,true);
+ assert.equal(firstPlayer.survives,true);
+ assert.equal(firstShared.runtime.byPlayer.phoenix.state.finalRound,3);
+ assert.equal(firstPlayer.runtime.byPlayer.phoenix.state.finalRound,3);
+ const repeatedShared=resolveFlameRebirthElimination(firstShared.runtime,"phoenix",2);
+ const repeatedPlayer=resolvePlayerFlameRebirthElimination(firstPlayer.runtime,"phoenix",2);
+ assert.equal(repeatedShared.survives,true);
+ assert.equal(repeatedPlayer.survives,true);
+ assert.equal(repeatedShared.outcome,"extra_round_still_protected");
+ assert.equal(repeatedPlayer.outcome,"extra_round_still_protected");
+ const nextShared=resolveFlameRebirthElimination(firstShared.runtime,"phoenix",3);
+ const nextPlayer=resolvePlayerFlameRebirthElimination(firstPlayer.runtime,"phoenix",3);
+ assert.equal(nextShared.survives,false);
+ assert.equal(nextPlayer.survives,false);
+ assert.equal(nextShared.runtime.byPlayer.phoenix.state.eliminatedDuringExtraRound,true);
+ assert.equal(nextPlayer.runtime.byPlayer.phoenix.state.eliminatedDuringExtraRound,true);
+ assert.equal(nextShared.runtime.byPlayer.phoenix.used,true);
+ assert.equal(nextPlayer.runtime.byPlayer.phoenix.used,true);
 });
