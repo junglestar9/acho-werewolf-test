@@ -412,3 +412,30 @@ test("starting the game commits the resolved profession, awakening and opening-o
   assert.match(branch, /e\.status="in_game"/);
   assert.match(host, /: await db\.rpc\("ww_commit_game_state",\{p_room_id:r\.id,p_expected_version:r\.version/);
 });
+
+
+const hostUi = readFileSync(new URL("../../crossborder-v1/index.html", import.meta.url), "utf8");
+
+test("host UI coalesces overlapping requests for the same action until the first request settles", () => {
+  assert.match(hostUi, /const hostInFlight=new Map\(\)/);
+  assert.match(hostUi, /if\(hostInFlight\.has\(action\)\)return hostInFlight\.get\(action\)/);
+  assert.match(hostUi, /hostInFlight\.set\(action,request\)/);
+  assert.match(hostUi, /if\(hostInFlight\.get\(action\)===request\)hostInFlight\.delete\(action\)/);
+});
+
+test("host opening confirmation and start-game controls remain locked while their action is pending", () => {
+  assert.match(hostUi, /if\(openingConfirmationBusy\)return/);
+  assert.match(hostUi, /const button=\$\("startConfirmationConfirm"\);button\.disabled=true/);
+  assert.match(hostUi, /const btn=\$\('start'\);if\(btn\.disabled\)return;btn\.disabled=true/);
+});
+
+test("player opening-operation retry is limited to an explicit version conflict and does not alter the submitted payload", () => {
+  const start = hostUi.indexOf('let saved=false,lastError=null;');
+  const end = hostUi.indexOf('const latest=await api("player"', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = hostUi.slice(start, end);
+  assert.match(branch, /attempt<2&&!saved/);
+  assert.match(branch, /error\.message!=="state_conflict_retry"\|\|attempt===1/);
+  assert.match(branch, /await api\("player",payload\)/);
+  assert.doesNotMatch(branch, /payload\.[A-Za-z_$][\w$]*\s*=/);
+});
