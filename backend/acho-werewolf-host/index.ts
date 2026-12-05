@@ -242,6 +242,13 @@ Deno.serve(async req=>{
      if(freshRoomError)throw freshRoomError;
      if(freshPlayersError)throw freshPlayersError;
      if(!freshRoom)throw new Error("room_reload_missing");
+     if(candidateId===SWAP_ROLES_CANDIDATE_ID){
+      const involved=(openedArbitration.event_snapshot?.event?.involvedPlayerIds||[]).map(String);
+      const currentIds=new Set((freshPlayers||[]).map((player:any)=>String(player.id)));
+      if(freshRoom.status!=="waiting")throw new Error("swap_roles_window_closed");
+      if(involved.length!==2||new Set(involved).size!==2||involved.some((id:string)=>!currentIds.has(id)))
+       throw new Error("swap_roles_targets_changed");
+     }
      const freshEngine=structuredClone(freshRoom.engine_state||{}),freshHost=structuredClone(freshRoom.host_state||{});
      freshEngine.players=(freshPlayers||[]).map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,
       faction:p.private_state?.faction||(p.role==="wolf"?"wolf":p.role?"good":null),privateState:p.private_state||{},
