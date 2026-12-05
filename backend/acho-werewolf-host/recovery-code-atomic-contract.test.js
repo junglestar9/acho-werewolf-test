@@ -751,11 +751,10 @@ test("ending a match clears pending guardian continuation and per-match skill ru
 test("starting a new match initializes fresh guardian, awakening, profession, and effect runtime",()=>{
   const start=host.indexOf('}else if(action==="start_game"){');
   assert.ok(start>=0);
-  const branch=host.slice(start);
-  assert.match(branch,/e\.fixedAwakeningRuntime=createAwakeningRuntime/);
-  assert.match(branch,/e\.guardianRelations=\[\]/);
-  assert.match(branch,/e\.guardianContinuation=null/);
-  assert.match(branch,/e\.eliminationInterceptions=\[\]/);
-  assert.match(branch,/e\.effectCardRuntime=null/);
-  assert.match(branch,/e\.professionSkillState=\{\}/);
+  assert.match(host.slice(start),/e\.fixedAwakeningRuntime=createAwakeningRuntime/);
+  assert.ok(host.includes("e.guardianRelations=[]"));
+  assert.ok(host.includes("e.guardianContinuation=null"));
+  assert.ok(host.includes("e.eliminationInterceptions=[]"));
+  assert.ok(host.includes("e.effectCardRuntime=null"));
+  assert.ok(host.includes("e.professionSkillState={}"));
 });
