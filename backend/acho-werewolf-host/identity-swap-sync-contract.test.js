@@ -23,7 +23,7 @@ test("host-confirmed profession swap targets private role events to the two affe
 
 test("host-confirmed profession swap writes each changed role to its matching player row", () => {
   const start = host.indexOf('if(candidateId===SWAP_ROLES_CANDIDATE_ID){', host.indexOf('if(action==="confirm_arbitration"){'));
-  const end = host.indexOf("const {data:resolution,error:resolutionError}", start);
+  const end = host.indexOf("if(resolutionError)", start);
   const block = host.slice(start, end);
   assert.match(block, /playerUpdates=nextPlayers\.filter\(\(p:any\)=>swappedIds\.has\(String\(p\.id\)\)\)/);
   assert.match(block, /player_id:p\.id,role:p\.role,private_state:p\.privateState\|\|\{\}/);
