@@ -61,6 +61,7 @@ Deno.serve(async (req) => {
       "freeze_player_cards", "restore_player_cards", "invalidate_player_cards",
       "reclaim_card", "validate_opening_card", "execute_opening_card",
       "host_prepare_divine_defense", "host_resolve_divine_defense_timeout",
+      "host_start_divine_punishment",
     ].includes(action);
 
     let actorPlayerId: string | null = null;
@@ -401,6 +402,23 @@ Deno.serve(async (req) => {
         .eq("match_id", match.id).eq("player_id", actorPlayerId).order("grant_sequence");
       if (error) throw error;
       return out({ ok: true, cards: data || [] });
+    }
+
+    if (action === "host_start_divine_punishment") {
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const submissionId = String(b.submissionId || "");
+      const requestId = String(b.requestId || "");
+      const targetPlayerId = String(b.targetPlayerId || "");
+      if (!uuid.test(submissionId) || !uuid.test(requestId) || !uuid.test(targetPlayerId)) {
+        return out({ error: "invalid_divine_punishment_start_input" }, 400);
+      }
+      const { data, error } = await db.rpc("ww_divine_punishment_start_atomic", {
+        p_submission_id: submissionId,
+        p_request_id: requestId,
+        p_target_player_id: targetPlayerId,
+      });
+      if (error) return out({ error: String(error.message || "divine_punishment_start_failed").split("\\n")[0] }, 409);
+      return out({ ok: true, chain: data });
     }
 
     if (action === "divine_defense_choice") {
