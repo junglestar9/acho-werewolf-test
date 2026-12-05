@@ -30,3 +30,9 @@ test("host session heartbeat refreshes the five-minute lease every 60 seconds", 
   assert.match(html, /room\('heartbeat_host',\{roomCode:s\.code,hostSessionToken:s\.hostSession\}\)/);
   assert.match(html, /hostHeartbeatTimer=setInterval\(heartbeat,60000\)/);
 });
+
+test("host heartbeat is refreshed immediately when the tab resumes or reconnects", () => {
+  assert.match(html, /document\.addEventListener\('visibilitychange',\(\)=>\{if\(document\.visibilityState==='visible'\)\{sendHostHeartbeat\(\);refresh\(\)\}\}\)/);
+  assert.match(html, /window\.addEventListener\('focus',\(\)=>\{sendHostHeartbeat\(\);refresh\(\)\}\)/);
+  assert.match(html, /window\.addEventListener\('online',\(\)=>\{sendHostHeartbeat\(\);refresh\(\)\}\)/);
+});
