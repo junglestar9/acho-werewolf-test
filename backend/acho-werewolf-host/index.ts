@@ -1,4 +1,4 @@
-import { createAwakeningRuntime, copyProfessionSkill, createGuardianRelation, invalidateGuardianRelation, chooseSilenceTarget } from "./runtime.js";
+import { createAwakeningRuntime, copyProfessionSkill, createGuardianRelation, invalidateGuardianRelation, chooseSilenceTarget, resumeGuardianContinuationSnapshot } from "./runtime.js";
 import { createOpeningOperationState, resolveOpeningChoices, OPENING_EFFECT_CARDS } from "./opening-operations-runtime.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { evaluateFactionVictory, isWolfFactionMember } from "./acho-werewolf-effects/faction-runtime.js";
@@ -149,7 +149,54 @@ Deno.serve(async req=>{
   }
 
 
-  if(action==="list_arbitrations"){
+  if(action==="submit_guardian_rolls"){
+   const snapshot=e.guardianContinuation;
+   if(!snapshot||snapshot.status!=="awaiting_host_rolls")return out({error:"guardian_interception_not_pending"},409);
+   if(Number(snapshot.round)!==Number(e.round||1))return out({error:"guardian_continuation_round_stale"},409);
+   const sourcePhase=({day_vote:["voting","runoff"],night_resolve:["night"],hunter_shot:["hunter"]} as any)[snapshot.source];
+   if(!sourcePhase||!sourcePhase.includes(phase))return out({error:"guardian_continuation_phase_mismatch"},409);
+   const requestId=String(b.requestId||"");
+   let resumed:any;
+   try{
+    resumed=resumeGuardianContinuationSnapshot(snapshot,{
+     guardianRoll:Number(b.guardianRoll),
+     hostRoll:Number(b.hostRoll),
+     requestId
+    },Number(e.round||1));
+   }catch(error){
+    const code=String((error as any)?.code||(error as any)?.message||"guardian_roll_rejected");
+    const known=["invalid_guardian_roll","invalid_host_roll","invalid_guardian_request_id","guardian_request_already_applied","guardian_relation_unavailable","guardian_relation_changed","guardian_pending_snapshot_mismatch","guardian_continuation_round_stale","guardian_continuation_phase_mismatch"];
+    return out({error:known.includes(code)?code:"guardian_roll_rejected"},409);
+   }
+   const before=new Map((e.players||[]).map((player:any)=>[String(player.id),player.alive!==false]));
+   e.guardianContinuation=resumed.snapshot;
+   e.players=resumed.snapshot.engineState.players;
+   e.guardianRelations=resumed.snapshot.engineState.guardianRelations;
+   e.fixedAwakeningRuntime=resumed.snapshot.engineState.fixedAwakeningRuntime;
+   for(const player of e.players){
+    const previous=before.get(String(player.id));
+    if(previous!==undefined&&previous!==(player.alive!==false)){
+     updates.push({player_id:player.id,is_alive:player.alive!==false});
+    }
+   }
+   hostEvent("guardian_interception_roll_resolved",{
+    guardianId:resumed.snapshot.pending?.guardianId||snapshot.pending.guardianId,
+    targetId:snapshot.pending.targetId,
+    guardianRoll:Number(b.guardianRoll),hostRoll:Number(b.hostRoll),
+    success:resumed.resolution.success,
+    guardianSacrifices:resumed.resolution.guardianSacrifices,
+    guardianSurvives:resumed.resolution.guardianSurvives,
+    nextTargetId:resumed.nextPending?.targetId||null,
+    readyToResume:resumed.complete,
+    requestId
+   });
+   result={...result,guardianInterception:{
+    complete:resumed.complete,
+    status:resumed.snapshot.status,
+    nextPending:resumed.nextPending,
+    resolution:resumed.resolution
+   }};
+  }else if(action==="list_arbitrations"){
    const {data:items,error}=await db.from("ww_host_arbitrations").select("id,event_number,event_key,phase,trigger_reason,issue,affected_scopes,involved_player_ids,event_snapshot,candidate_results,status,selected_candidate_id,custom_result,resolution_payload,resolution_scope,created_at,confirmed_at,applied_at,cancelled_at,resolved_by,execution_error").eq("room_id",r.id).in("status",["pending","confirmed","applied","failed","cancelled"]).order("created_at",{ascending:false}).limit(20);
    if(error)throw error;
    const normalized=(items||[]).map((item:any)=>{
