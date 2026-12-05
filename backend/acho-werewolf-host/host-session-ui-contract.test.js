@@ -9,7 +9,7 @@ test("host state polling authenticates with the dedicated host session token", (
 });
 
 test("new host sessions are persisted separately from the legacy host action token", () => {
-  assert.match(html, /hostSession=d\\.hostSessionToken/);
+  assert.match(html, /hostSession=d\.hostSessionToken/);
   assert.match(html, /hostSession:s\.hostSession\|\|''/);
   assert.match(html, /deviceId:s\.deviceId\|\|''/);
 });
