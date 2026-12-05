@@ -103,3 +103,13 @@ test("quota is rechecked at final confirmation to prevent concurrent draft overr
   assert.throws(() => confirmEffectCard(ledger, "quota-awaiting-3"),
     /round_card_quota_reached/);
 });
+
+
+test("player UI keeps eliminated users in read-only effect-card view and hides opening-card entry", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = readFileSync(new URL("../../crossborder-v1/index.html", import.meta.url), "utf8");
+  assert.match(html,/const playerAlive=s\.me\?\.alive!==false/);
+  assert.match(html,/你已出局，效果卡仅供查看，不能继续提交使用/);
+  assert.match(html,/s\.me\?\.alive===false\)/);
+  assert.match(html,/请稍后刷新，避免根据过期状态操作/);
+});
