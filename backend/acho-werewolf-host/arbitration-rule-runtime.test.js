@@ -196,3 +196,36 @@ test("duplicate matching rulings never select an arbitrary historical outcome", 
   assert.equal(plan.action, "host_review");
   assert.equal(plan.reason, "multiple_global_rules_matched");
 });
+
+
+test("inactive and conflicted exact rules never auto-apply even if their outcome is valid", () => {
+  const descriptor = buildGlobalArbitrationRuleDescriptor(snapshot());
+  const valid = {
+    id: "historical-rule",
+    condition: descriptor.condition,
+    outcome: { kind: "candidate", candidate: { id: "no_state_change", label: "维持当前状态" } },
+  };
+  for (const rule of [
+    { ...valid, active: false, conflicted: false },
+    { ...valid, active: true, conflicted: true },
+    { ...valid, active: false, conflicted: true },
+  ]) {
+    assert.equal(matchGlobalArbitrationRule(rule, descriptor).matched, false);
+    assert.equal(planGlobalArbitrationReuse([rule], descriptor).action, "host_review");
+  }
+});
+
+test("corrupted condition and unsupported stored outcomes are rejected", () => {
+  const descriptor = buildGlobalArbitrationRuleDescriptor(snapshot());
+  const base = {
+    id: "corrupted-rule",
+    active: true,
+    conflicted: false,
+    condition: descriptor.condition,
+    outcome: { kind: "candidate", candidate: { id: "no_state_change" } },
+  };
+  const corruptedCondition = { ...base, condition: { ...base.condition, schemaVersion: 99 } };
+  const unsupportedOutcome = { ...base, outcome: { kind: "candidate", candidate: { id: "custom_magic" } } };
+  assert.equal(planGlobalArbitrationReuse([corruptedCondition], descriptor).action, "host_review");
+  assert.equal(planGlobalArbitrationReuse([unsupportedOutcome], descriptor).action, "host_review");
+});
