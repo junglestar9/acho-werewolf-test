@@ -22,7 +22,7 @@ function victory(players:any[],rules:any){
 }
 function die(e:any,p:any,reason:string){
  if(!p||!alive(p))return false;
- if(e.fixedAwakeningRuntime){const rebirth=resolveFlameRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));e.fixedAwakeningRuntime=rebirth.runtime;if(rebirth.survives){(e.publicEvents??=[]).push({text:"烈焰重生触发，获得额外一整轮",seat:p.seat,name:p.name});return false;}}
+ if(e.fixedAwakeningRuntime){const rebirth=resolveFlameRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));e.fixedAwakeningRuntime=rebirth.runtime;if(rebirth.survives){const event={text:"烈焰重生触发，获得额外一整轮",seat:p.seat,name:p.name,playerId:p.id,round:Number(e.round||1),outcome:rebirth.outcome};(e.publicEvents??=[]).push(event);e.eliminationInterceptions=Array.isArray(e.eliminationInterceptions)?e.eliminationInterceptions:[];e.eliminationInterceptions.push(event);return false;}}
  p.alive=false;p.lastWords=null;
  const hunterSkillSources=resolveHunterSkillSources(e,p);
  if(hunterSkillSources.hasAnyHunterSkill){
@@ -196,7 +196,7 @@ Deno.serve(async req=>{
    const voterLabel=(id:string)=>{const p=players.find((x:any)=>x.id===id);return p?{playerId:p.id,seat:p.seat,name:p.name}:null;};
    const ballotRows=submissions.map((v:any)=>({voter:voterLabel(v.playerId),abstain:!!v.abstain,target:v.abstain?null:(()=>{const p=players.find((x:any)=>x.seat===Number(v.target));return p?{seat:p.seat,name:p.name}:null;})()}));
    const countRows=Object.entries(counts).map(([seat,count])=>{const p=players.find((x:any)=>x.seat===Number(seat));return{target:p?{seat:p.seat,name:p.name}:{seat:Number(seat),name:"未知玩家"},votes:count};});
-   e.dayVoteHistory.push({round:e.round||1,ballot:phase==="runoff"?"第二轮复投":"第一轮投票",at:Date.now(),votes:ballotRows,counts:countRows,abstentions:ballotRows.filter((v:any)=>v.abstain).map((v:any)=>v.voter),tiedSeats:tied.length>1?tied.map(Number):[],resultPhase:e.phase,runoffStarted:e.phase==="runoff",eliminated:deaths.map((p:any)=>({seat:p.seat,name:p.name})),outcome:String(result.phase||e.phase),eliminatedSeat:result.eliminatedSeat??null});
+   e.dayVoteHistory.push({round:e.round||1,awakeningTriggers:(e.eliminationInterceptions||[]).filter((x:any)=>Number(x.round)===Number(e.round||1)),ballot:phase==="runoff"?"第二轮复投":"第一轮投票",at:Date.now(),votes:ballotRows,counts:countRows,abstentions:ballotRows.filter((v:any)=>v.abstain).map((v:any)=>v.voter),tiedSeats:tied.length>1?tied.map(Number):[],resultPhase:e.phase,runoffStarted:e.phase==="runoff",eliminated:deaths.map((p:any)=>({seat:p.seat,name:p.name})),outcome:String(result.phase||e.phase),eliminatedSeat:result.eliminatedSeat??null});
    events.push({audience:"host",event_type:"vote_resolved",payload:{phase:e.phase,result,eliminated:deaths.map((p:any)=>({seat:p.seat,name:p.name})),voteReveal:e.lastVoteResults}});
   }else if(action==="start_next_night"){
    if(!host)return out({error:"host_only"},403);
