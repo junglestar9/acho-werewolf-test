@@ -32,7 +32,7 @@ test("host-confirmed profession swap writes each changed role to its matching pl
 
 test("player endpoint derives the authenticated player's role from their own persisted player row", () => {
   assert.match(player, /actorRow=\(dbps\|\|\[\]\)\.find\(\(p:any\)=>eq\(p\.token_hash,th\)\)/);
-  assert.match(player, /const role=me\.role\|\|null/);
+  assert.match(player, /players\.find\(\(p:any\)=>p\.id===actorRow\.id\)/);
   assert.match(player, /fixedAwakeningRuntime\?\.byPlayer\?\.\[String\(actor\.id\)\]/);
 });
 
