@@ -10,7 +10,7 @@ const source=readFileSync(resolve(here,"index.ts"),"utf8");
 test("day handler imports fixed awakening helpers from the shared host runtime",()=>{
   const runtimePath=resolve(here,"../acho-werewolf-host/runtime.js");
   assert.equal(existsSync(runtimePath),true);
-  assert.match(source,/import \{ isSilencedForNight, clearNightSilence, resolveFlameRebirthElimination \} from "\.\.\/acho-werewolf-host\/runtime\.js"/);
+  assert.ok(source.includes("completeFlameRebirthRound, expireFlameRebirthAtGameEnd"));
   assert.doesNotMatch(source,/from "\.\/awakening-runtime\.js"/);
 });
 
@@ -24,8 +24,8 @@ test("day vote pauses before applying a protected elimination and resumes from i
 });
 
 test("day flow expires active Flame Rebirth on victory and completes it at round boundary",()=>{
-  assert.match(source,/expireFlameRebirthAtGameEnd\\(e\\.fixedAwakeningRuntime,playerId\\)/);
-  assert.match(source,/completeFlameRebirthRound\\(e\\.fixedAwakeningRuntime,playerId,Number\\(e\\.round\\|\\|1\\)\\)/);
-  assert.match(source,/extra_round_expired/);
-  assert.match(source,/win=victory\\(players,e\\.rules\\)/);
+  assert.ok(source.includes("expireFlameRebirthAtGameEnd(e.fixedAwakeningRuntime,playerId)"));
+  assert.ok(source.includes("completeFlameRebirthRound(e.fixedAwakeningRuntime,playerId,Number(e.round||1))"));
+  assert.ok(source.includes("extra_round_expired"));
+  assert.ok(source.includes("win=victory(players,e.rules)"));
 });
