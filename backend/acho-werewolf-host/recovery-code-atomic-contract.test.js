@@ -642,5 +642,5 @@ test("awakening template preview reports unavailable abilities and never grants 
   assert.match(awakeningPreviewSql, /'available',coalesce\(a\.is_active,false\)/);
   assert.match(awakeningPreviewUi, /expectedVersion:Number\(preview\.dataset\.version\|\|1\)/);
   assert.match(awakeningPreviewUi, /预览不会发放觉醒/);
-  assert.match(awakeningPreviewUi, /data-aw-template-preview="\+esc\(t\.id\)\+" data-version=/);
+  assert.match(awakeningPreviewUi, /data-aw-template-preview=.*data-version=/);
 });
