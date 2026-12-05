@@ -147,11 +147,18 @@ Deno.serve(async req=>{
   if(currentRoomError)throw currentRoomError;
   if(!currentPlayer)return out({error:"invalid_player_token"},403);
   if(!currentRoom||Number(currentRoom.version)!==Number(r.version))return out({error:"state_conflict_retry"},409);
-  const {data:myAwakeningRows,error:myAwakeningError}=await db.from("ww_player_awakenings")
-   .select("id,ability_snapshot,granted_uses,remaining_uses,status,visibility,presentation_mode,stacking_decision,granted_at,activated_at")
-   .eq("room_id",r.id).eq("player_id",me.id).eq("match_id",e.awakeningMatchId||"00000000-0000-0000-0000-000000000000")
-   .in("status",["pending","active"]).order("granted_at",{ascending:false});
-  if(myAwakeningError)throw myAwakeningError;
+  const {data:activeAwakeningMatch,error:activeAwakeningMatchError}=await db.from("ww_awakening_matches")
+   .select("id").eq("room_id",r.id).eq("status","active").maybeSingle();
+  if(activeAwakeningMatchError)throw activeAwakeningMatchError;
+  let myAwakeningRows:any[]=[];
+  if(activeAwakeningMatch){
+   const {data,error}=await db.from("ww_player_awakenings")
+    .select("id,ability_snapshot,granted_uses,remaining_uses,status,visibility,presentation_mode,stacking_decision,granted_at,activated_at")
+    .eq("room_id",r.id).eq("player_id",me.id).eq("match_id",activeAwakeningMatch.id)
+    .in("status",["pending","active"]).order("granted_at",{ascending:false});
+   if(error)throw error;
+   myAwakeningRows=data||[];
+  }
   const myAwakenings=(myAwakeningRows||[]).map((g:any)=>({
    id:g.id,ability:g.ability_snapshot,grantedUses:g.granted_uses,remainingUses:g.remaining_uses,
    status:g.status,visibility:g.visibility,presentationMode:g.presentation_mode,
