@@ -414,12 +414,15 @@ Deno.serve(async (req) => {
         .eq("room_id", room.id).eq("player_id", actorPlayerId).maybeSingle();
       if (ownedCardError) throw ownedCardError;
       if (!ownedCard) return out({ error: "card_not_owned" }, 403);
-      if (ownedCard.card_name === "换帅") {
+      const openingCardNames = new Set(["换帅", "点石成渣", "反水", "移花接木"]);
+      if (openingCardNames.has(ownedCard.card_name)) {
         const opening = room.engine_state?.openingOperations;
         if (room.status !== "waiting" || match.game_started === true ||
             opening?.status !== "collecting" || Number(opening.deadline || 0) <= Date.now()) {
-          return out({ error: "opening_card_window_closed", message: "换帅只能在开局前60秒操作窗口内提交" }, 409);
+          return out({ error: "opening_card_window_closed", message: "这张卡只能在开局前统一60秒操作窗口内提交" }, 409);
         }
+      }
+      if (ownedCard.card_name === "换帅") {
         const playerAId = String(safePayload.playerAId || "");
         const playerBId = String(safePayload.playerBId || "");
         if (playerAId !== String(actorPlayerId) || !playerBId || playerAId === playerBId) {
@@ -430,6 +433,16 @@ Deno.serve(async (req) => {
         const target = statePlayers.find((p: any) => String(p.id) === playerBId);
         if (!a || !target || a.alive === false || a.is_alive === false || target.alive === false || target.is_alive === false ||
             !a.role || !target.role) return out({ error: "swap_targets_must_be_alive_and_assigned" }, 409);
+      }
+      if (ownedCard.card_name === "点石成渣" || ownedCard.card_name === "移花接木") {
+        const targetPlayerId = String(safePayload.targetPlayerId || "");
+        if (!targetPlayerId) return out({ error: "target_player_required" }, 400);
+        const { data: target, error: targetError } = await db.from("ww_players")
+          .select("id,role,is_alive").eq("id", targetPlayerId).eq("room_id", room.id).maybeSingle();
+        if (targetError) throw targetError;
+        if (!target || target.is_alive !== true || !target.role) {
+          return out({ error: "target_must_be_alive_and_assigned" }, 409);
+        }
       }
       const { data, error } = await db.rpc("ww_submit_effect_card", {
         p_match_id: match.id, p_player_id: actorPlayerId, p_card_id: cardId,
