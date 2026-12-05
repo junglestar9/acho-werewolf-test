@@ -69,3 +69,16 @@ test("player awakening retry key is cleared only after a matching terminal decis
   assert.match(block,/savedId===String\(x\.request_id\|\|""\)/);
   assert.match(block,/sessionStorage\.removeItem\(retryKey\)/);
 });
+
+test("player awakening history keeps the newest request per grant and refreshes it from server state",()=>{
+  const query=state.slice(state.indexOf('from("ww_awakening_use_requests")'),state.indexOf('const playerRoster=',state.indexOf('from("ww_awakening_use_requests")')));
+  assert.match(query,/\.order\("created_at",\{ascending:false\}\)/);
+  assert.match(query,/\.limit\(30\)/);
+  const statusStart=html.indexOf("const requestStatusLabel=");
+  const mapStart=html.indexOf("const requestByGrant=new Map()",statusStart);
+  const mapEnd=html.indexOf("const visibleGrants=",mapStart);
+  const mapBlock=html.slice(mapStart,mapEnd);
+  assert.match(mapBlock,/requests\.forEach\(x=>\{if\(!requestByGrant\.has\(String\(x\.awakening_id\)\)\)requestByGrant\.set\(String\(x\.awakening_id\),x\)\}\)/);
+  assert.match(html,/setInterval\(\(\)=>\{pollTick\+\+;if\(document\.visibilityState==='visible'&&\(window\.__hostSpeechFastPoll\|\|pollTick%4===0\)\)refresh\(\)\},250\)/);
+  assert.match(html,/if\(refreshQueued\)[\s\S]*refresh\(\)\}\}\}/);
+});
