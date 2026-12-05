@@ -203,7 +203,9 @@
       const target=payload.targetName||payload.target||payload.description||payload.choice||"未填写目标/说明";
       const time=r.created_at?new Date(r.created_at).toLocaleString():"";
       const pending=r.status==="pending";
-      return '<article class="phase-controls" style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+esc(p.seat??"?")+'号 '+esc(p.display_name||"玩家")+' · '+esc(snap.name||"觉醒能力")+'</strong><span class="muted">'+esc(labels[r.status]||r.status)+'</span></div><p class="muted">阶段：'+esc(r.game_phase||"未知")+' · 申请时间：'+esc(time)+'</p><p>申请内容：'+esc(typeof target==="string"?target:JSON.stringify(target))+'</p>'+(pending?'<div class="grid"><button type="button" data-aw-use-approve="'+esc(r.id)+'">批准申请（等待效果结算）</button><button type="button" class="alt" data-aw-use-reject="'+esc(r.id)+'">驳回申请</button></div>':'')+(r.host_decision?.note?'<p class="muted">主持备注：'+esc(r.host_decision.note)+'</p>':'')+'</article>';
+      const capability=r.effectCapability||{registered:false,executable:false};
+      const capabilityText=capability.registered?(capability.executable?"已注册自动执行器":"已注册，仅支持主持裁定"):"未注册执行器，禁止自动执行";
+      return '<article class="phase-controls" style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+esc(p.seat??"?")+'号 '+esc(p.display_name||"玩家")+' · '+esc(snap.name||"觉醒能力")+'</strong><span class="muted">'+esc(labels[r.status]||r.status)+'</span></div><p class="muted">阶段：'+esc(r.game_phase||"未知")+' · 申请时间：'+esc(time)+'</p><p>申请内容：'+esc(typeof target==="string"?target:JSON.stringify(target))+'</p><p class="muted">效果执行状态：'+esc(capabilityText)+'</p>'+(pending?'<div class="grid"><button type="button" data-aw-use-approve="'+esc(r.id)+'">批准申请（等待效果结算）</button><button type="button" class="alt" data-aw-use-reject="'+esc(r.id)+'">驳回申请</button></div>':'')+(r.host_decision?.note?'<p class="muted">主持备注：'+esc(r.host_decision.note)+'</p>':'')+'</article>';
     }).join(""):'<p class="muted">目前没有待处理的自定义觉醒申请。</p>';
   }
   async function refreshUseRequests() {
