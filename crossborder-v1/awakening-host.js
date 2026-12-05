@@ -74,7 +74,7 @@
     const list = $("awTemplateList");
     if (!list) return;
     list.innerHTML = templates.length ? templates.map(t =>
-      '<article class="phase-controls" style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+esc(t.name)+'</strong><span class="muted">'+(t.is_active ? "启用中" : "已停用")+' · '+((t.items || []).length)+' 项能力</span></div><p class="muted">'+esc(t.description || "暂无说明")+'</p><div class="grid"><button type="button" class="alt" data-aw-template-preview="'+esc(t.id)+'">预览</button><button type="button" class="alt" data-aw-template-edit="'+esc(t.id)+'">编辑</button><button type="button" class="alt" data-aw-template-copy="'+esc(t.id)+'">复制</button><button type="button" class="alt" data-aw-template-export="'+esc(t.id)+'">导出</button>'+(t.is_active?'<button type="button" class="alt" data-aw-template-delete="'+esc(t.id)+'">删除</button>':'<button type="button" class="alt" data-aw-template-activate="'+esc(t.id)+'">恢复</button>')+'</div></article>'
+      '<article class="phase-controls" style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+esc(t.name)+'</strong><span class="muted">'+(t.is_active ? "启用中" : "已停用")+' · '+((t.items || []).length)+' 项能力</span></div><p class="muted">'+esc(t.description || "暂无说明")+'</p><div class="grid"><button type="button" class="alt" data-aw-template-preview="'+esc(t.id)+'">预览</button><button type="button" class="alt" data-aw-template-edit="'+esc(t.id)+'">编辑</button><button type="button" class="alt" data-aw-template-copy="'+esc(t.id)+'" data-version="'+esc(t.version||1)+'">复制</button><button type="button" class="alt" data-aw-template-export="'+esc(t.id)+'">导出</button>'+(t.is_active?'<button type="button" class="alt" data-aw-template-delete="'+esc(t.id)+'" data-version="'+esc(t.version||1)+'">删除</button>':'<button type="button" class="alt" data-aw-template-activate="'+esc(t.id)+'" data-version="'+esc(t.version||1)+'">恢复</button>')+'</div></article>'
     ).join("") : '<p class="muted">还没有方案模板。选择能力后可以保存成一套方案。</p>';
   }
   function renderGrantPanel() {
@@ -257,7 +257,7 @@
     const copy = event.target.closest("[data-aw-template-copy]");
     if (copy) {
       const t=templates.find(x=>x.id===copy.dataset.awTemplateCopy); if(!t)return;
-      try { await request("duplicate_template",{templateId:t.id}); await refreshAll(); status("方案已复制"); }
+      try { await request("duplicate_template",{templateId:t.id,expectedVersion:Number(t.version||1)}); await refreshAll(); status("方案已复制"); }
       catch(e) { status("复制失败："+e.message,true); }
     }
     const preview = event.target.closest("[data-aw-template-preview]");
@@ -278,7 +278,7 @@
     }
     const activate = event.target.closest("[data-aw-template-activate]");
     if (activate) {
-      try { await request("set_template_active",{templateId:activate.dataset.awTemplateActivate,active:true}); await refreshAll(); status("方案已恢复"); }
+      try { await request("set_template_active",{templateId:activate.dataset.awTemplateActivate,expectedVersion:Number(activate.dataset.version||1),active:true}); await refreshAll(); status("方案已恢复"); }
       catch(e) { status("恢复方案失败："+e.message,true); }
     }
     const revoke = event.target.closest("[data-aw-revoke]");
@@ -294,7 +294,7 @@
     const del = event.target.closest("[data-aw-template-delete]");
     if (del) {
       if(!confirm("确定删除这套方案？系统会保留历史记录，只将方案停用。"))return;
-      try { await request("delete_template",{templateId:del.dataset.awTemplateDelete}); await refreshAll(); status("方案已删除（历史保留）"); }
+      try { await request("delete_template",{templateId:del.dataset.awTemplateDelete,expectedVersion:Number(del.dataset.version||1)}); await refreshAll(); status("方案已删除（历史保留）"); }
       catch(e) { status("删除失败："+e.message,true); }
     }
   });
