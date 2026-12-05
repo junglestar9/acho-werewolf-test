@@ -37,11 +37,15 @@ test("player recovery consumes the code through one atomic room-versioned RPC", 
   const start = room.indexOf('if(action==="join_room"){');
   const end = room.indexOf('if(action==="get_state"){', start);
   assert.ok(start >= 0 && end > start);
-  const branch = room.slice(start, end);
-  assert.match(branch, /ww_recover_player/);
-  assert.match(branch, /p_expected_version:x\.room\.version/);
-  assert.match(branch, /p_expected_token_hash:p\.token_hash/);
-  assert.doesNotMatch(branch, /\.from\("ww_players"\)\.update/);
+  const joinBranch = room.slice(start, end);
+  const recoveryStart = joinBranch.indexOf("if(recoveryCode){");
+  const recoveryEnd = joinBranch.indexOf("if(resume){", recoveryStart);
+  assert.ok(recoveryStart >= 0 && recoveryEnd > recoveryStart);
+  const recoveryBranch = joinBranch.slice(recoveryStart, recoveryEnd);
+  assert.match(recoveryBranch, /ww_recover_player/);
+  assert.match(recoveryBranch, /p_expected_version:x\.room\.version/);
+  assert.match(recoveryBranch, /p_expected_token_hash:p\.token_hash/);
+  assert.doesNotMatch(recoveryBranch, /\.from\("ww_players"\)\.update/);
 });
 
 test("player recovery locks room and player, validates one-time code, and increments room version", () => {
