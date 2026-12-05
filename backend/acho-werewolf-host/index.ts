@@ -1,4 +1,4 @@
-import { createAwakeningRuntime, copyProfessionSkill, createGuardianRelation, invalidateGuardianRelation, chooseSilenceTarget, resumeGuardianContinuationSnapshot } from "./runtime.js";
+import { createAwakeningRuntime, copyProfessionSkill, createGuardianRelation, invalidateGuardianRelation, chooseSilenceTarget, hasUsableNightProfessionSkill, resumeGuardianContinuationSnapshot } from "./runtime.js";
 import { createOpeningOperationState, resolveOpeningChoices, OPENING_EFFECT_CARDS } from "./opening-operations-runtime.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { evaluateFactionVictory, isWolfFactionMember } from "./acho-werewolf-effects/faction-runtime.js";
@@ -1042,7 +1042,7 @@ Deno.serve(async req=>{
     if(silenceHolder){
      const candidates=(e.players||[]).map((p:any)=>({
       ...p,
-      hasProfessionSkill:["seer","witch","hunter"].includes(String(p.role))||!!e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]||(e.effectCardRuntime?.stolenProfessionSkills?.[String(p.id)]?.status==="active"&&e.effectCardRuntime?.stolenProfessionSkills?.[String(p.id)]?.used!==true),
+      hasProfessionSkill:hasUsableNightProfessionSkill(p,e),
      }));
      const selected=chooseSilenceTarget(e.fixedAwakeningRuntime,String((silenceHolder as any).playerId),candidates,Number(e.round||1),()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296);
      e.fixedAwakeningRuntime=selected.runtime;
