@@ -537,6 +537,57 @@ export function validateGuardianContinuationSnapshot(snapshot, currentRound) {
   return true;
 }
 
+/**
+ * Resume one durable guardian interruption using only the persisted snapshot.
+ * Returns a new snapshot; callers persist it atomically with the updated room.
+ */
+export function resumeGuardianContinuationSnapshot(snapshot, {
+  guardianRoll,
+  hostRoll,
+  requestId,
+}, currentRound) {
+  validateGuardianContinuationSnapshot(snapshot, currentRound);
+  assert(typeof requestId === "string" && /^[a-zA-Z0-9_-]{8,120}$/.test(requestId), "invalid_guardian_request_id");
+  const pending = snapshot.pending;
+  const prior = snapshot.lastResolutionRequestId;
+  assert(!prior || prior !== requestId, "guardian_request_already_applied");
+  const state = snapshot.engineState;
+  assert(Array.isArray(state.players), "guardian_continuation_players_missing");
+  assert(Array.isArray(state.guardianRelations), "guardian_continuation_relations_missing");
+  assert(state.fixedAwakeningRuntime && typeof state.fixedAwakeningRuntime === "object", "guardian_continuation_awakening_missing");
+  const settled = settleGuardianInterceptionQueueStep({
+    runtime: state.fixedAwakeningRuntime,
+    relations: state.guardianRelations,
+    players: state.players,
+    pending,
+    deferredEliminations: snapshot.eliminations,
+    guardianRoll,
+    hostRoll,
+  });
+  const nextEngineState = {
+    ...clone(state),
+    players: settled.players,
+    guardianRelations: settled.relations,
+    fixedAwakeningRuntime: settled.runtime,
+  };
+  const nextPending = settled.pending;
+  const next = {
+    ...clone(snapshot),
+    engineState: nextEngineState,
+    pending: nextPending,
+    eliminations: settled.deferredEliminations,
+    lastResolutionRequestId: requestId,
+    status: settled.complete ? "ready_to_resume" : "awaiting_host_rolls",
+    lastResolution: clone(settled.resolution),
+  };
+  return {
+    snapshot: next,
+    complete: settled.complete,
+    nextPending,
+    resolution: settled.resolution,
+  };
+}
+
 export function settleGuardianInterceptionQueueStep({
   runtime,
   relations,
