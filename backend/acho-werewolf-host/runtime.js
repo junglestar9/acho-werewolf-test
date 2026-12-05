@@ -478,6 +478,52 @@ export function settleGuardianInterception(runtime, relations, pending, guardian
  * Resolve one queued guardian interception and identify the next protected
  * elimination without applying any later elimination prematurely.
  */
+/**
+ * Build a durable continuation snapshot before a host dice interruption.
+ * The snapshot is data-only and deliberately does not mutate game state.
+ */
+export function createGuardianContinuationSnapshot({
+  source,
+  round,
+  phase,
+  engineState,
+  playerUpdates = [],
+  events = [],
+  eliminations,
+  pending,
+}) {
+  assert(["day_vote", "night_resolve", "hunter_shot"].includes(source), "invalid_guardian_source");
+  assert(Number.isInteger(Number(round)) && Number(round) >= 1, "invalid_guardian_round");
+  assert(typeof phase === "string" && phase.length > 0, "invalid_guardian_phase");
+  assert(engineState && typeof engineState === "object" && !Array.isArray(engineState), "invalid_guardian_engine_snapshot");
+  assert(Array.isArray(playerUpdates), "invalid_guardian_player_updates");
+  assert(Array.isArray(events), "invalid_guardian_events");
+  assert(Array.isArray(eliminations) && eliminations.length > 0, "invalid_guardian_eliminations");
+  assert(pending?.status === "awaiting_host_rolls", "guardian_interception_not_pending");
+  return {
+    schemaVersion: 1,
+    source,
+    round: Number(round),
+    phase,
+    engineState: clone(engineState),
+    playerUpdates: clone(playerUpdates),
+    events: clone(events),
+    eliminations: clone(eliminations),
+    pending: clone(pending),
+    status: "awaiting_host_rolls",
+  };
+}
+
+export function validateGuardianContinuationSnapshot(snapshot, currentRound) {
+  assert(snapshot?.schemaVersion === 1, "guardian_continuation_version_unsupported");
+  assert(snapshot.status === "awaiting_host_rolls", "guardian_continuation_not_pending");
+  assert(Number(snapshot.round) === Number(currentRound), "guardian_continuation_round_stale");
+  assert(["day_vote", "night_resolve", "hunter_shot"].includes(snapshot.source), "invalid_guardian_source");
+  assert(Array.isArray(snapshot.eliminations) && snapshot.eliminations.length > 0, "invalid_guardian_eliminations");
+  assert(snapshot.pending?.status === "awaiting_host_rolls", "guardian_interception_not_pending");
+  return true;
+}
+
 export function settleGuardianInterceptionQueueStep({
   runtime,
   relations,
