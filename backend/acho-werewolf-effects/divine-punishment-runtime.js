@@ -54,3 +54,60 @@ export function chooseDivinePunishmentDefense({
   if (choice !== null && choice !== onlyDefense) fail("selected_defense_unavailable");
   return { status: "selected", defense: onlyDefense, requiresChoice: false, reason: "only_available_defense" };
 }
+
+
+/**
+ * Resolve one documented 神罚-chain checkpoint. The caller supplies the
+ * persisted chain state and externally resolved defense outcomes. This helper
+ * never mutates card inventory or player state.
+ *
+ * Required state: attackerId, currentTargetId, originalAttackerRevived.
+ * Optional state: currentTargetAlive, defense, unbeliefOutcome,
+ * guardianStatus ("active"|"inactive"), guardianOutcome ("success"|"failure").
+ */
+export function advanceDivinePunishmentChain(state, input = {}) {
+  if (!state?.attackerId || !state?.currentTargetId) fail("divine_chain_state_invalid");
+  const currentTargetId = String(state.currentTargetId);
+  const attackerId = String(state.attackerId);
+
+  if (input.currentTargetAlive === false) {
+    return { status: "terminated", reason: "target_already_eliminated", nextTargetId: null };
+  }
+  if (currentTargetId === attackerId && state.originalAttackerRevived === true) {
+    return { status: "terminated", reason: "original_attacker_revived", nextTargetId: null };
+  }
+
+  if (input.defense === "不信") {
+    if (input.unbeliefOutcome === "success") {
+      return { status: "terminated", reason: "unbelief_blocked", consumesDivineCard: true,
+        consumesUnbelief: true, nextTargetId: null };
+    }
+    if (input.unbeliefOutcome !== "failed") {
+      return { status: "awaiting_resolution", reason: "unbelief_outcome_required" };
+    }
+  } else if (input.defense === "反弹") {
+    if (input.reflectionCardAvailable !== true) fail("reflection_card_unavailable");
+    return { status: "redirected", reason: "reflected_to_original_attacker",
+      consumesReflectionCard: true, originalAttackConsumed: true,
+      nextTargetId: attackerId };
+  } else if (input.defense != null) {
+    fail("unknown_divine_defense");
+  }
+
+  if (input.guardianStatus === "active") {
+    if (input.guardianOutcome === "success") {
+      return { status: "terminated", reason: "guardian_blocked", nextTargetId: null };
+    }
+    if (input.guardianOutcome === "failure") {
+      return { status: "terminated", reason: "guardian_sacrificed_for_target",
+        guardianSacrifices: true, protectedTargetSurvives: true, nextTargetId: null };
+    }
+    return { status: "awaiting_resolution", reason: "guardian_roll_required" };
+  }
+  if (input.guardianStatus != null && input.guardianStatus !== "inactive") {
+    fail("invalid_guardian_status");
+  }
+
+  return { status: "apply_attack", reason: "no_remaining_divine_defense",
+    nextTargetId: currentTargetId };
+}
