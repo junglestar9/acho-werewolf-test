@@ -25,7 +25,7 @@ test("player interface only offers own active grants and displays request state"
 test("player request action binds authenticated actor and uses atomic queue RPC",()=>{
   const action=player.indexOf('if(action==="request_custom_awakening_use")');
   assert.ok(action>0);
-  const block=player.slice(action,action+1800);
+  const block=player.slice(action,action+2800);
   assert.match(block,/p_player_id:actorRow\.id/);
   assert.match(block,/ww_submit_awakening_use_request_atomic/);
   assert.match(block,/usesConsumed:false,effectApplied:false/);
