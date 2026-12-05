@@ -653,7 +653,7 @@ test("A guardian can protect only one player for the entire game, even after inv
 });
 
 
-test("Guardian queue preserves multiple protected targets and Flame Rebirth outcomes in order",()=>{
+test("Guardian queue preserves multiple protected targets and a separate player's Flame Rebirth outcome in order",()=>{
  const roster=[
   {id:"guardian-a",role:"villager",alive:true},
   {id:"target-a",role:"villager",alive:true},
@@ -661,7 +661,7 @@ test("Guardian queue preserves multiple protected targets and Flame Rebirth outc
   {id:"target-b",role:"villager",alive:true},
   {id:"ordinary",role:"villager",alive:true},
  ];
- const awakening=createAwakeningRuntime([{playerId:"guardian-a",awakeningId:AWAKENING_IDS.flameRebirth}],roster,1);
+ const awakening=createAwakeningRuntime([{playerId:"ordinary",awakeningId:AWAKENING_IDS.flameRebirth}],roster,1);
  const relations=[
   createGuardianRelation("guardian-a","target-a",[]),
   createGuardianRelation("guardian-b","target-b",[],["guardian-a"]),
@@ -678,11 +678,10 @@ test("Guardian queue preserves multiple protected targets and Flame Rebirth outc
  });
  assert.equal(first.complete,false);
  assert.equal(first.pending.targetId,"target-b");
- assert.equal(first.players.find(p=>p.id==="guardian-a").alive,true);
+ assert.equal(first.players.find(p=>p.id==="guardian-a").alive,false);
  assert.equal(first.players.find(p=>p.id==="target-a").alive,true);
- assert.equal(first.runtime.byPlayer["guardian-a"].state.extraRoundActive,true);
- assert.deepEqual(first.appliedEliminations,[]);
- assert.equal(first.awakeningTriggers[0].playerId,"guardian-a");
+ assert.equal(first.runtime.byPlayer.ordinary.used,false);
+ assert.deepEqual(first.appliedEliminations.map(x=>x.id),["guardian-a"]);
  const second=settleGuardianInterceptionQueueStep({
   runtime:first.runtime,relations:first.relations,players:first.players,pending:first.pending,
   deferredEliminations:first.deferredEliminations,guardianRoll:1,hostRoll:6,
@@ -690,8 +689,10 @@ test("Guardian queue preserves multiple protected targets and Flame Rebirth outc
  assert.equal(second.complete,true);
  assert.equal(second.players.find(p=>p.id==="guardian-b").alive,false);
  assert.equal(second.players.find(p=>p.id==="target-b").alive,true);
- assert.equal(second.players.find(p=>p.id==="ordinary").alive,false);
- assert.deepEqual(second.appliedEliminations.map(x=>x.id),["guardian-b","ordinary"]);
+ assert.equal(second.players.find(p=>p.id==="ordinary").alive,true);
+ assert.equal(second.runtime.byPlayer.ordinary.state.extraRoundActive,true);
+ assert.deepEqual(second.appliedEliminations.map(x=>x.id),["guardian-b"]);
+ assert.deepEqual(second.awakeningTriggers.map(x=>x.playerId),["ordinary"]);
  assert.equal(second.relations.every(x=>x.status==="consumed"),true);
 });
 
