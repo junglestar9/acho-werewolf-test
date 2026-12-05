@@ -746,42 +746,40 @@ test("player and shared Flame Rebirth runtimes agree on repeated attacks during 
 });
 
 
-test("Guardian interception takes priority over the protected target's Flame Rebirth",()=>{
+
+test("Guardian interception takes priority over the protected target's Flame Rebirth without stacking awakenings",()=>{
  const assigned=createAwakeningRuntime(
-  [{playerId:"target",awakeningId:AWAKENING_IDS.flameRebirth}],
+  [
+   {playerId:"target",awakeningId:AWAKENING_IDS.flameRebirth},
+   {playerId:"guardian",awakeningId:AWAKENING_IDS.guardian},
+  ],
   [{id:"guardian",role:"villager",alive:true},{id:"target",role:"villager",alive:true}],
   1,
  );
  const relation=createGuardianRelation("guardian","target",[]);
  const pending=prepareGuardianInterception([relation],{id:"target"},"夜枭袭击",2).pending;
- const settled=settleGuardianInterception(
-  assigned,[relation],pending,6,2,
- );
+ const settled=settleGuardianInterception(assigned,[relation],pending,6,2);
  assert.equal(settled.resolution.blocksThisOccurrence,true);
  assert.equal(settled.resolution.protectedPlayerSurvives,true);
  assert.equal(settled.runtime.byPlayer.target.used,false);
+ assert.equal(settled.runtime.byPlayer.guardian.awakeningId,AWAKENING_IDS.guardian);
  assert.deepEqual(prepareGuardianInterception(
   settled.relations,{id:"target"},"同轮再次攻击",2,
  ),{required:false,pending:null});
 });
 
-test("Guardian sacrifice checks the guardian's Flame Rebirth only after interception",()=>{
- const assigned=createAwakeningRuntime(
-  [{playerId:"guardian",awakeningId:AWAKENING_IDS.flameRebirth}],
-  [{id:"guardian",role:"villager",alive:true},{id:"target",role:"villager",alive:true}],
-  1,
+test("A player assigned Guardian cannot also receive Flame Rebirth",()=>{
+ const players=[
+  {id:"guardian",role:"villager",alive:true},
+  {id:"target",role:"villager",alive:true},
+ ];
+ assert.throws(
+  ()=>createAwakeningRuntime([
+   {playerId:"guardian",awakeningId:AWAKENING_IDS.guardian},
+   {playerId:"guardian",awakeningId:AWAKENING_IDS.flameRebirth},
+  ],players,1),
+  /player_has_multiple_awakenings/,
  );
- const relation=createGuardianRelation("guardian","target",[]);
- const pending=prepareGuardianInterception([relation],{id:"target"},"夜枭袭击",2).pending;
- const settled=settleGuardianInterception(
-  assigned,[relation],pending,1,6,
- );
- assert.equal(settled.resolution.blocksThisOccurrence,true);
- assert.equal(settled.resolution.protectedPlayerSurvives,true);
- assert.equal(settled.resolution.guardianSacrifices,false);
- assert.equal(settled.resolution.guardianSurvives,true);
- assert.equal(settled.runtime.byPlayer.guardian.used,true);
- assert.equal(settled.runtime.byPlayer.guardian.state.finalRound,3);
 });
 
 test("A consumed Guardian relation cannot record a second interception for the same target",()=>{
@@ -792,30 +790,4 @@ test("A consumed Guardian relation cannot record a second interception for the s
  assert.deepEqual(prepareGuardianInterception(
   settled.relations,{id:"target"},"同轮再次攻击",2,
  ),{required:false,pending:null});
-});
-
-
-test("Guardian sacrifice respects an already-active Flame Rebirth extra round without granting another",()=>{
- let assigned=createAwakeningRuntime(
-  [{playerId:"guardian",awakeningId:AWAKENING_IDS.flameRebirth}],
-  [{id:"guardian",role:"villager",alive:true},{id:"target",role:"villager",alive:true}],
-  1,
- );
- assigned=resolveFlameRebirthElimination(assigned,"guardian",1).runtime;
- assert.equal(assigned.byPlayer.guardian.state.finalRound,2);
- const relation=createGuardianRelation("guardian","target",[]);
- const result=resolveGuardianElimination(assigned,relation,1,6,2);
- assert.equal(result.protectedPlayerSurvives,true);
- assert.equal(result.guardianSacrifices,false);
- assert.equal(result.guardianSurvives,true);
- assert.equal(result.guardianProtectionOutcome,"extra_round_still_protected");
- assert.equal(result.runtime.byPlayer.guardian.state.finalRound,2);
- const repeated=resolveFlameRebirthElimination(result.runtime,"guardian",2);
- assert.equal(repeated.survives,true);
- assert.equal(repeated.outcome,"extra_round_still_protected");
- const final=resolveFlameRebirthElimination(result.runtime,"guardian",3);
- assert.equal(final.survives,false);
- assert.equal(final.outcome,"eliminated_immediately");
- assert.equal(final.runtime.byPlayer.guardian.state.extraRoundActive,false);
- assert.equal(final.runtime.byPlayer.guardian.state.eliminatedDuringExtraRound,true);
 });
