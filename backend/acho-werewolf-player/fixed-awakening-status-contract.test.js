@@ -10,8 +10,8 @@ test("fixed awakening player status reflects guardian relation consumption and i
   assert.ok(start >= 0 && end > start);
   const block = player.slice(start, end);
   assert.match(block, /entry\.awakeningId==="awakening_05"/);
-  assert.match(block, /relation\.status==="consumed"\|\|relation\.used===true/);
-  assert.match(block, /relation\.status==="invalidated"/);
+  assert.match(block, /guardianRelation\?\.status==="consumed"\|\|guardianRelation\?\.used===true/);
+  assert.match(block, /guardianRelation\?\.status==="invalidated"/);
   assert.match(block, /const used=entry\.used===true\|\|guardianConsumed/);
   assert.match(block, /const disabled=entry\.disabled===true\|\|guardianInvalidated/);
 });
