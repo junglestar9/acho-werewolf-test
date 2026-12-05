@@ -131,7 +131,7 @@ Deno.serve(async req=>{
     eliminated.alive=false;eliminated.lastWords=null;
     const sources=resolveHunterSkillSources(e,eliminated);
     if(sources.hasAnyHunterSkill&&!e.pendingHunters.includes(eliminated.seat))e.pendingHunters.push(eliminated.seat);
-    updates.push({id:eliminated.id,is_alive:false});
+    updates.push({player_id:eliminated.id,is_alive:false});
     e.publicEvents.push({text:String(item.reason||"出局"),seat:eliminated.seat,name:eliminated.name});
    }
    for(const trigger of (snapshot.awakeningTriggers||[])){
@@ -173,7 +173,7 @@ Deno.serve(async req=>{
      const hunterSources=resolveHunterSkillSources(e,player);
      if(hunterSources.hasAnyHunterSkill)e.pendingHunters.push(player.seat);
     }
-    updates.push({id:player.id,is_alive:false});
+    updates.push({player_id:player.id,is_alive:false});
     e.publicEvents.push({text:String(item.reason||"出局"),seat:player.seat,name:player.name});
    }
    for(const trigger of (snapshot.awakeningTriggers||[])){
