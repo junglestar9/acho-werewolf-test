@@ -27,6 +27,8 @@ test("divine reflection consumes only the current target's oldest available card
   assert.match(reflectSql, /c\.player_id=ch\.current_target_player_id/);
   assert.match(reflectSql, /order by c\.grant_sequence asc,c\.granted_at asc,c\.id asc/);
   assert.match(reflectSql, /v_oldest_id<>p_reflection_card_id/);
+  assert.match(reflectSql, /d\.card_name='不信' and d\.status='available'/);
+  assert.match(reflectSql, /divine_defense_choice_required/);
   assert.match(reflectSql, /array_append\(ch\.used_reflection_card_ids,c\.id\)/);
   assert.match(reflectSql, /unique|request_id/);
   assert.match(reflectSql, /grant execute on function public\.ww_divine_punishment_reflect_atomic\(uuid,uuid,uuid,uuid\)\s+to service_role/);
