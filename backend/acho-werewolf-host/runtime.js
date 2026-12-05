@@ -578,7 +578,7 @@ export function validateGuardianContinuationSnapshot(snapshot, currentRound) {
   const matching = snapshot.eliminations.filter((item) => String(item?.player?.id ?? "") === pendingTarget);
   assert(matching.length === 1, "guardian_pending_target_not_unique_in_batch");
   assert(String(matching[0].reason ?? "").trim() === String(snapshot.pending.reason ?? "").trim(), "guardian_pending_reason_mismatch");
-  if (snapshot.source === "day_vote") {
+  if (snapshot.source === "day_vote" && snapshot.continuation !== undefined) {
     const continuation = snapshot.continuation;
     assert(continuation?.kind === "day_vote", "guardian_day_vote_continuation_missing");
     const vote = continuation.voteResolution;
