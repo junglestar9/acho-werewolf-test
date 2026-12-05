@@ -27,7 +27,7 @@ test("day flow expires active Flame Rebirth on victory and completes it at round
   assert.ok(source.includes("expireFlameRebirthAtGameEnd(e.fixedAwakeningRuntime,playerId)"));
   assert.ok(source.includes("completeFlameRebirthRound(e.fixedAwakeningRuntime,playerId,Number(e.round||1))"));
   assert.ok(source.includes("extra_round_expired"));
-  assert.match(source,/die\\(e,player,"烈焰重生额外回合结束，玩家出局"\\)/);
-  assert.match(source,/if\\(e\\.pendingHunters\\.length\\)\\{\\s*e\\.resumePhase=resume;e\\.phase="hunter"/);
+  assert.ok(source.includes(`die(e,player,"烈焰重生额外回合结束，玩家出局")`));
+  assert.ok(source.includes(`if(e.pendingHunters.length){\n   e.resumePhase=resume;e.phase="hunter"`));
   assert.ok(source.includes("win=victory(players,e.rules)"));
 });
