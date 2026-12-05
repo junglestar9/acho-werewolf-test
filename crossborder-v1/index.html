@@ -3300,6 +3300,9 @@ $('victoryModalClose').onclick=()=> $('victoryModal').classList.add('hidden');
 async function sendHostHeartbeat(){if(s.mode!=='host'||!s.hostSession)return;try{await room('heartbeat_host',{roomCode:s.code,hostSessionToken:s.hostSession})}catch(e){if(e.message==='invalid_host_session'||e.message==='missing_host_session')say('主持会话已失效，请重新认领主持会话后继续。')}}
 function poll(){if(timer)clearInterval(timer);if(hostHeartbeatTimer)clearInterval(hostHeartbeatTimer);if(s.mode==='host'&&s.hostSession){sendHostHeartbeat();hostHeartbeatTimer=setInterval(sendHostHeartbeat,60000)}let pollTick=0;timer=setInterval(()=>{pollTick++;if(document.visibilityState==='visible'&&(window.__hostSpeechFastPoll||pollTick%4===0))refresh()},250);refresh()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sendHostHeartbeat();refresh()}});window.addEventListener('focus',()=>{sendHostHeartbeat();refresh()});window.addEventListener('online',()=>{sendHostHeartbeat();refresh()});
+window.addEventListener('pageshow',event=>{
+ if(event.persisted&&s.mode==='player'){refresh();}
+});
 window.addEventListener('pagehide',()=>{
  if(s.mode!=='player'||!s.code||!s.player)return;
  try{
