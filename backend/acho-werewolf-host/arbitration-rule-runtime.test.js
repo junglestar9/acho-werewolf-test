@@ -4,6 +4,7 @@ import {
   buildGlobalArbitrationRuleDescriptor,
   buildReusableArbitrationOutcome,
   matchGlobalArbitrationRule,
+  planGlobalArbitrationReuse,
 } from "./arbitration-rule-runtime.js";
 
 const snapshot = (overrides = {}) => ({
@@ -106,4 +107,38 @@ test("event key normalization changes only standalone UUID segments", () => {
     eventKey: "effect:card-22222222-2222-4222-8222-222222222222:target-a",
   }));
   assert.notEqual(meaningfulA.ruleKey, meaningfulB.ruleKey);
+});
+
+
+test("global reuse planner auto-applies only one exact active typed rule", () => {
+  const descriptor = buildGlobalArbitrationRuleDescriptor(snapshot());
+  const rule = {
+    id: "global-rule-1",
+    active: true,
+    conflicted: false,
+    condition: descriptor.condition,
+    outcome: { kind: "candidate", candidate: { id: "swap_roles", label: "交换身份" } },
+  };
+  assert.deepEqual(planGlobalArbitrationReuse([rule], descriptor), {
+    action: "auto_apply_candidate",
+    ruleId: "global-rule-1",
+    outcome: rule.outcome,
+  });
+  assert.equal(planGlobalArbitrationReuse([], descriptor).action, "host_review");
+  assert.equal(planGlobalArbitrationReuse([{ ...rule, active: false }], descriptor).action, "host_review");
+  assert.equal(planGlobalArbitrationReuse([{ ...rule, conflicted: true, active: false }], descriptor).reason, "global_rule_conflicted");
+});
+
+test("global reuse planner refuses multiple matches and incomplete signatures", () => {
+  const descriptor = buildGlobalArbitrationRuleDescriptor(snapshot());
+  const rule = {
+    id: "global-rule",
+    active: true,
+    conflicted: false,
+    condition: descriptor.condition,
+    outcome: { kind: "candidate", candidate: { id: "no_state_change", label: "维持当前状态" } },
+  };
+  const duplicated = [{ ...rule, id: "one" }, { ...rule, id: "two" }];
+  assert.equal(planGlobalArbitrationReuse(duplicated, descriptor).reason, "multiple_global_rules_matched");
+  assert.equal(planGlobalArbitrationReuse([rule], { eligible: false, reason: "incomplete" }).reason, "incomplete");
 });
