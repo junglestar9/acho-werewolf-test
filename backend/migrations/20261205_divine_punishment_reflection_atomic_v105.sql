@@ -24,6 +24,7 @@ declare
   v_oldest_id uuid;
   v_step integer;
   v_result jsonb;
+  v_existing_step public.ww_divine_punishment_chain_steps%rowtype;
 begin
   if p_chain_id is null or p_request_id is null
      or p_actor_player_id is null or p_reflection_card_id is null then
@@ -52,12 +53,12 @@ begin
   if not found then raise exception 'divine_chain_not_found'; end if;
 
   -- Idempotent replay returns the already committed step without consuming again.
-  select * into v_result
+  select * into v_existing_step
     from public.ww_divine_punishment_chain_steps
    where chain_id=ch.id and request_id=p_request_id;
   if found then
     return jsonb_build_object(
-      'ok',true,'existing',true,'step',to_jsonb(v_result),
+      'ok',true,'existing',true,'step',to_jsonb(v_existing_step),
       'chain_id',ch.id,'status',ch.status,
       'current_target_player_id',ch.current_target_player_id,
       'previous_target_player_id',ch.previous_target_player_id
