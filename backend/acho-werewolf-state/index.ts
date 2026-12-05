@@ -155,7 +155,7 @@ Deno.serve(async req=>{
    const {data,error}=await db.from("ww_player_awakenings")
     .select("id,ability_snapshot,granted_uses,remaining_uses,status,visibility,presentation_mode,stacking_decision,granted_at,activated_at")
     .eq("room_id",r.id).eq("player_id",me.id).eq("match_id",activeAwakeningMatch.id)
-    .in("status",["pending","active"]).order("granted_at",{ascending:false});
+    .in("status",["pending","active","depleted","revoked","expired"]).order("granted_at",{ascending:false});
    if(error)throw error;
    myAwakeningRows=data||[];
   }
