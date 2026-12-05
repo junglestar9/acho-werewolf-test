@@ -53,3 +53,75 @@ test("拒绝选择目标没有的防御卡", () => {
     hasUnbelief: true, hasReflection: true, choice: "未知",
   }), /invalid_divine_defense_choice/);
 });
+
+
+import { advanceDivinePunishmentChain } from "./divine-punishment-runtime.js";
+
+const chain = (overrides = {}) => ({
+  attackerId: "attacker", currentTargetId: "target",
+  originalAttackerRevived: false, ...overrides,
+});
+
+test("神罚命中已出局目标时立即终止", () => {
+  assert.equal(advanceDivinePunishmentChain(chain(), {
+    currentTargetAlive: false,
+  }).reason, "target_already_eliminated");
+});
+
+test("反弹转移回原攻击者并消耗一张反弹卡", () => {
+  const result = advanceDivinePunishmentChain(chain(), {
+    defense: "反弹", reflectionCardAvailable: true,
+  });
+  assert.equal(result.status, "redirected");
+  assert.equal(result.nextTargetId, "attacker");
+  assert.equal(result.consumesReflectionCard, true);
+  assert.equal(result.originalAttackConsumed, true);
+});
+
+test("原攻击者在神罚返回前已复活则攻击终止", () => {
+  const result = advanceDivinePunishmentChain(chain({
+    currentTargetId: "attacker", originalAttackerRevived: true,
+  }), { currentTargetAlive: true });
+  assert.equal(result.reason, "original_attacker_revived");
+});
+
+test("不信成功抵挡后结束整条神罚链并消耗神罚卡", () => {
+  const result = advanceDivinePunishmentChain(chain(), {
+    defense: "不信", unbeliefOutcome: "success",
+  });
+  assert.equal(result.status, "terminated");
+  assert.equal(result.consumesDivineCard, true);
+  assert.equal(result.consumesUnbelief, true);
+});
+
+test("不信未抵挡后继续检查守护", () => {
+  const result = advanceDivinePunishmentChain(chain(), {
+    defense: "不信", unbeliefOutcome: "failed",
+    guardianStatus: "active", guardianOutcome: "failure",
+  });
+  assert.equal(result.reason, "guardian_sacrificed_for_target");
+  assert.equal(result.guardianSacrifices, true);
+  assert.equal(result.protectedTargetSurvives, true);
+});
+
+test("守护成功终止神罚链", () => {
+  assert.equal(advanceDivinePunishmentChain(chain(), {
+    guardianStatus: "active", guardianOutcome: "success",
+  }).reason, "guardian_blocked");
+});
+
+test("守护者已出局时不进行守护判定，正常应用攻击", () => {
+  const result = advanceDivinePunishmentChain(chain(), {
+    guardianStatus: "inactive",
+  });
+  assert.equal(result.status, "apply_attack");
+});
+
+test("缺少不信或守护的裁定结果时暂停，不擅自结算", () => {
+  assert.equal(advanceDivinePunishmentChain(chain(), {
+    defense: "不信",
+  }).status, "awaiting_resolution");
+  assert.equal(advanceDivinePunishmentChain(chain(), {
+    guardianStatus: "active",
+  }).reason, "guardian_roll_required");
+});
