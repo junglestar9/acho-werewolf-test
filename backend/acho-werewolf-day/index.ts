@@ -107,7 +107,52 @@ Deno.serve(async req=>{
 
   const updates:any[]=[],events:any[]=[];
   let result:any={ok:true};
-  if(action==="speech_timeout"){
+  if(action==="resume_guardian_vote"){
+   if(!host)return out({error:"host_only"},403);
+   const snapshot=e.guardianContinuation;
+   if(!snapshot||snapshot.source!=="day_vote"||snapshot.status!=="ready_to_resume")return out({error:"guardian_vote_not_ready_to_resume"},409);
+   if(Number(snapshot.round)!==Number(e.round||1)||!snapshot.continuation?.voteResolution)return out({error:"guardian_vote_snapshot_stale"},409);
+   e.players=snapshot.engineState.players;
+   e.guardianRelations=snapshot.engineState.guardianRelations;
+   e.fixedAwakeningRuntime=snapshot.engineState.fixedAwakeningRuntime;
+   const applied=Array.isArray(snapshot.appliedEliminations)?snapshot.appliedEliminations:[];
+   e.pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
+   e.publicEvents=Array.isArray(e.publicEvents)?e.publicEvents:[];
+   for(const item of applied){
+    const player=e.players.find((p:any)=>String(p.id)===String(item.id));
+    if(!player)continue;
+    player.alive=false;player.lastWords=null;
+    if(!e.pendingHunters.includes(player.seat)){
+     const hunterSources=resolveHunterSkillSources(e,player);
+     if(hunterSources.hasAnyHunterSkill)e.pendingHunters.push(player.seat);
+    }
+    updates.push({id:player.id,is_alive:false});
+    e.publicEvents.push({text:String(item.reason||"出局"),seat:player.seat,name:player.name});
+   }
+   for(const trigger of (snapshot.awakeningTriggers||[])){
+    const event={text:trigger.text||"烈焰重生触发，获得额外一整轮",seat:trigger.seat??e.players.find((p:any)=>String(p.id)===String(trigger.playerId))?.seat??null,name:trigger.name??e.players.find((p:any)=>String(p.id)===String(trigger.playerId))?.name??null,playerId:trigger.playerId,round:Number(trigger.round||e.round||1),outcome:trigger.outcome};
+    e.publicEvents.push(event);
+    e.eliminationInterceptions=Array.isArray(e.eliminationInterceptions)?e.eliminationInterceptions:[];
+    e.eliminationInterceptions.push(event);
+   }
+   const vote=snapshot.continuation.voteResolution;
+   const phase=snapshot.phase;
+   const submissions=vote.submissions||[];
+   const voterLabel=(id:string)=>{const p=e.players.find((x:any)=>String(x.id)===String(id));return p?{playerId:p.id,seat:p.seat,name:p.name}:null;};
+   const ballotRows=submissions.map((v:any)=>({voter:voterLabel(v.playerId),abstain:!!v.abstain,target:v.abstain?null:(()=>{const p=e.players.find((x:any)=>x.seat===Number(v.target));return p?{seat:p.seat,name:p.name}:null;})()}));
+   const countRows=Object.entries(vote.counts||{}).map(([seat,count])=>{const p=e.players.find((x:any)=>x.seat===Number(seat));return{target:p?{seat:p.seat,name:p.name}:{seat:Number(seat),name:"未知玩家"},votes:count};});
+   e.runoffCandidates=[];
+   e.dayFlow=null;
+   const win=finishAfterDeaths(e,e.players,"day");
+   const finalResult={...vote.result,phase:e.phase,winner:win?.winner||null,guardianInterceptionResolved:true};
+   e.dayVoteHistory=Array.isArray(e.dayVoteHistory)?e.dayVoteHistory:[];
+   e.dayVoteHistory.push({round:e.round||1,awakeningTriggers:(e.eliminationInterceptions||[]).filter((x:any)=>Number(x.round)===Number(e.round||1)),ballot:phase==="runoff"?"第二轮复投":"第一轮投票",at:Date.now(),votes:ballotRows,counts:countRows,abstentions:ballotRows.filter((v:any)=>v.abstain).map((v:any)=>v.voter),tiedSeats:Array.isArray(vote.tiedSeats)?vote.tiedSeats:[],resultPhase:e.phase,runoffStarted:false,eliminated:applied.map((item:any)=>{const p=e.players.find((x:any)=>String(x.id)===String(item.id));return p?{seat:p.seat,name:p.name}:null;}).filter(Boolean),outcome:String(e.phase),eliminatedSeat:vote.eliminatedSeat??null});
+   snapshot.status="completed";snapshot.completedAt=new Date().toISOString();snapshot.finalResult=finalResult;
+   e.guardianContinuation=snapshot;
+   events.push({audience:"host",event_type:"vote_resolved",payload:{phase:e.phase,result:finalResult,eliminated:applied.map((item:any)=>{const p=e.players.find((x:any)=>String(x.id)===String(item.id));return p?{seat:p.seat,name:p.name}:null;}).filter(Boolean),voteReveal:e.lastVoteResults}});
+   events.push({audience:"screen",event_type:"guardian_interception_completed",payload:{round:e.round,eliminated:applied.map((item:any)=>{const p=e.players.find((x:any)=>String(x.id)===String(item.id));return p?{seat:p.seat,name:p.name}:null;}).filter(Boolean)}});
+   result={...result,phase:e.phase,guardianInterceptionCompleted:true,eliminated:applied.length,winner:win?.winner||null};
+  }else if(action==="speech_timeout"){
    if(host||!actor)return out({error:"players_only"},403);
    const flow=e.dayFlow;
    if(e.phase!=="day"||!flow||flow.stage!=="speech")return out({error:"speech_not_active"},409);
