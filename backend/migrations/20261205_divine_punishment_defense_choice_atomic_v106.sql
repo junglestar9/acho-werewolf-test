@@ -26,6 +26,7 @@ declare
   v_choice text;
   v_existing public.ww_divine_punishment_chain_steps%rowtype;
   v_result jsonb;
+  v_step integer;
 begin
   if p_chain_id is null or p_request_id is null or p_actor_player_id is null then
     raise exception 'divine_defense_choice_input_required';
@@ -81,7 +82,7 @@ begin
       if now()<v_deadline then raise exception 'divine_defense_choice_not_expired'; end if;
       v_choice := '不信';
     else
-      if now()>=v_deadline then raise exception 'divine_defense_choice_expired';
+      if now()>=v_deadline then raise exception 'divine_defense_choice_expired'; end if;
       if p_choice is null then
         return jsonb_build_object('ok',true,'status','awaiting_player_choice',
           'deadline',v_deadline,'server_now',now(),'choices',jsonb_build_array('不信','反弹'));
@@ -99,8 +100,9 @@ begin
     if v_has_unbelief and v_has_reflection then
       if p_choice is not null or p_timed_out then raise exception 'divine_defense_choice_window_not_open'; end if;
       v_deadline := now()+interval '10 seconds';
+      v_step := ch.step_number+1;
       update public.ww_divine_punishment_chains
-       set status='awaiting_player_choice',pending_action='awaiting_player_choice',
+       set status='awaiting_player_choice',pending_action='awaiting_player_choice',step_number=v_step,
            pending_payload=jsonb_build_object('deadline',v_deadline,'choices',jsonb_build_array('不信','反弹')),
            updated_at=now()
        where id=ch.id;
@@ -113,8 +115,9 @@ begin
   end if;
 
   if v_choice is not null or (not v_has_unbelief and not v_has_reflection) then
+    v_step := ch.step_number+1;
     update public.ww_divine_punishment_chains
-     set status='active',pending_action=case when v_choice is null then 'apply_attack' else 'defense_selected' end,
+     set status='active',step_number=v_step,pending_action=case when v_choice is null then 'apply_attack' else 'defense_selected' end,
          pending_payload=case when v_choice is null then '{}'::jsonb
            else jsonb_build_object('defense',v_choice,'selected_at',now(),
              'selection_reason',case when p_timed_out then 'timeout_default' else 'player_choice_or_single_defense' end) end,
@@ -129,7 +132,7 @@ begin
   insert into public.ww_divine_punishment_chain_steps(
     chain_id,step_number,request_id,actor_player_id,action,target_player_id,input_payload,result_payload
   ) values (
-    ch.id,ch.step_number+1,p_request_id,v_actor.id,'defense_choice_checkpoint',
+    ch.id,coalesce(v_step,ch.step_number+1),p_request_id,v_actor.id,'defense_choice_checkpoint',
     ch.current_target_player_id,
     jsonb_build_object('choice',p_choice,'timed_out',p_timed_out),
     coalesce(v_result,'{}'::jsonb)
