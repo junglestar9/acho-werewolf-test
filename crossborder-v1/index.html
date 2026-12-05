@@ -3367,7 +3367,12 @@ if(customBox&&customList){
   if(!description){say("请先填写觉醒申请内容。");field?.focus();return;}
   btn.disabled=true;
   try{
-   const result=await api("player",{roomCode:s.code,playerToken:s.player,action:"request_custom_awakening_use",awakeningId:id,requestId:crypto.randomUUID(),payload:{description}});
+   const retryKey="acho_aw_use_request_v1:"+s.code+":"+id;
+   let requestId="";
+   try{requestId=sessionStorage.getItem(retryKey)||"";}catch(_){}
+   if(!/^[0-9a-f-]{36}$/i.test(requestId)){requestId=crypto.randomUUID();try{sessionStorage.setItem(retryKey,requestId);}catch(_){}}
+   const result=await api("player",{roomCode:s.code,playerToken:s.player,action:"request_custom_awakening_use",awakeningId:id,requestId,payload:{description}});
+   try{sessionStorage.removeItem(retryKey);}catch(_){}
    say(result.duplicateRequest?"已读取原申请记录。":"觉醒使用申请已提交，等待主持人审核。");
    await refresh();
   }catch(error){say("提交觉醒申请失败："+error.message);}
