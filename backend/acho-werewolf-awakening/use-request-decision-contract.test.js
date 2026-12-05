@@ -37,3 +37,10 @@ test("host UI lists requests, offers approve/reject and explains approval is not
   assert.match(html,/批准仅代表主持确认申请可进入后续结算/);
   assert.match(ui,/申请已批准，但尚未执行效果或扣除次数/);
 });
+
+test("host queue annotates each request with the explicit effect registry capability",()=>{
+  assert.match(host,/inspectAwakeningEffect/);
+  assert.match(host,/effectCapability:inspectAwakeningEffect/);
+  assert.match(ui,/未注册执行器，禁止自动执行/);
+  assert.match(ui,/效果执行状态/);
+});
