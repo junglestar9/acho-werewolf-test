@@ -31,9 +31,9 @@ Deno.serve(async req=>{
    const avatar=String(b.avatar||"");
    if(avatar && (!/^data:image\/(jpeg|png|webp);base64,/.test(avatar)||avatar.length>140000))return out({error:"invalid_avatar"},400);
    if(avatar.length>140000)return out({error:"invalid_avatar"},400);
-   const nextPrivate={...(actorRow.private_state||{}),avatar:avatar||null};
-   const {error:ue}=await db.from("ww_players").update({private_state:nextPrivate,updated_at:new Date().toISOString()}).eq("id",actorRow.id);
-   if(ue)throw ue;
+   const {data:updated,error:ue}=await db.rpc("ww_update_player_avatar",{p_room_id:r.id,p_player_id:actorRow.id,p_expected_token_hash:actorRow.token_hash,p_avatar:avatar||null});
+   if(ue){if(ue.code==="40001")return out({error:"player_session_changed_retry"},409);throw ue;}
+   if(!updated)return out({error:"player_not_found"},404);
    return out({ok:true,avatarUpdated:true});
   }
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);
