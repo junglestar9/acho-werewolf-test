@@ -7,21 +7,6 @@
  */
 const clone = (value) => structuredClone(value ?? {});
 
-const FRAGRANCE_BRANCH_BY_ROLE = Object.freeze({
-  seer: "言灵师",
-  witch: "掌药者",
-  hunter: "游侠",
-});
-
-function syncHolderAwakening(awakeningRuntime, playerId, role) {
-  const next = clone(awakeningRuntime);
-  const entry = next.byPlayer?.[String(playerId)];
-  if (!entry || entry.awakeningId !== "awakening_01" || entry.disabled) return next;
-  entry.branch = FRAGRANCE_BRANCH_BY_ROLE[role] ?? null;
-  entry.status = entry.branch ? "active" : "dormant";
-  return next;
-}
-
 export function swapProfessionIdentities(players, firstPlayerId, secondPlayerId, awakeningRuntime = null) {
   if (!Array.isArray(players)) throw new Error("invalid_player_list");
   const firstId = String(firstPlayerId ?? "");
@@ -48,11 +33,9 @@ export function swapProfessionIdentities(players, firstPlayerId, secondPlayerId,
   first.privateState = { ...(first.privateState || {}), faction: secondFaction };
   second.privateState = { ...(second.privateState || {}), faction: firstFaction };
 
-  let nextAwakeningRuntime = awakeningRuntime == null ? null : clone(awakeningRuntime);
-  if (nextAwakeningRuntime) {
-    nextAwakeningRuntime = syncHolderAwakening(nextAwakeningRuntime, firstId, first.role);
-    nextAwakeningRuntime = syncHolderAwakening(nextAwakeningRuntime, secondId, second.role);
-  }
+  // Awakening skills and their branches belong to the player, not the
+  // profession identity. Preserve the complete awakening runtime unchanged.
+  const nextAwakeningRuntime = awakeningRuntime == null ? null : clone(awakeningRuntime);
 
   return {
     players: nextPlayers,
