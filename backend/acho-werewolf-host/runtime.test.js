@@ -10,6 +10,7 @@ import {
   submitFragranceSnipe,
   createGuardianRelation,
   resolveGuardianRelation,
+  invalidateGuardianRelation,
   confirmSlashCard,
 } from "./runtime.js";
 
