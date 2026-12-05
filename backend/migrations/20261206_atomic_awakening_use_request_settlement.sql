@@ -81,7 +81,7 @@ begin
     coalesce(p_host_label,'主持人'),'awakening_use_settled',
     jsonb_build_object('requestRecordId',v_request.id,'playerId',v_player.id,
       'remainingUses',v_remaining,'grantStatus',v_grant_status,
-      'resolutionMode','host_confirmed_manual','effectApplied',false,'usesConsumed',true)
+      'resolutionMode','host_confirmed_manual','effectApplied',false,'usesConsumed',v_uses_consumed)
   );
   return jsonb_build_object('request',to_jsonb(v_request),'duplicateSettlement',false,
     'remainingUses',v_remaining,'grantStatus',v_grant_status,
