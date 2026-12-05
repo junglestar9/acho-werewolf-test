@@ -404,6 +404,17 @@ Deno.serve(async (req) => {
       return out({ ok: true, cards: data || [] });
     }
 
+    if (action === "my_submissions") {
+      // Player tokens may read only their own submission history. Never expose
+      // another player's targets, payloads, or host decisions.
+      const { data, error } = await db.from("ww_effect_card_submissions")
+        .select("id,card_id,status,round_number,submitted_at,confirmed_at,completed_at,error_code,submission_sequence,result_payload")
+        .eq("match_id", match.id).eq("room_id", room.id).eq("player_id", actorPlayerId)
+        .order("submission_sequence", { ascending: false }).limit(30);
+      if (error) throw error;
+      return out({ ok: true, submissions: data || [] });
+    }
+
     if (action === "host_start_divine_punishment") {
       const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
       const submissionId = String(b.submissionId || "");
