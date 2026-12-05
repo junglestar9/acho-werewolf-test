@@ -50,3 +50,12 @@ test("player state refresh exposes settlement status and refreshed remaining use
   assert.match(html,/remainingUses/);
   assert.match(html,/setInterval\(\(\)=>\{pollTick\+\+;[\s\S]*refresh\(\)\},250\)/);
 });
+
+
+test("player state retains exhausted, revoked, and expired awakening grants for display",()=>{
+  assert.match(state,/\.in\("status",\["pending","active","depleted","revoked","expired"\]\)/);
+  assert.match(html,/depleted:"次数已耗尽"/);
+  assert.match(html,/revoked:"已撤销"/);
+  assert.match(html,/expired:"已过期"/);
+  assert.match(html,/你已出局，不能再提交觉醒申请/);
+});
