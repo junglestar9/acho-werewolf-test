@@ -145,3 +145,54 @@ test("global reuse planner refuses multiple matches and incomplete signatures", 
   assert.equal(planGlobalArbitrationReuse(duplicated, descriptor).reason, "multiple_global_rules_matched");
   assert.equal(planGlobalArbitrationReuse([rule], { eligible: false, reason: "incomplete" }).reason, "incomplete");
 });
+
+
+test("phase, trigger reason, affected scope and event key are independent safety boundaries", () => {
+  const base = buildGlobalArbitrationRuleDescriptor(snapshot());
+  for (const override of [
+    { phase: "night" },
+    { triggerReason: "rule_conflict" },
+    { affectedScopes: ["awakening"] },
+    { eventKey: "opening-effect-card:other-target" },
+  ]) {
+    const changed = buildGlobalArbitrationRuleDescriptor(snapshot(override));
+    assert.equal(changed.eligible, true);
+    assert.notEqual(changed.ruleKey, base.ruleKey);
+    const rule = {
+      active: true,
+      conflicted: false,
+      condition: base.condition,
+      outcome: { kind: "candidate", candidate: { id: "no_state_change" } },
+    };
+    assert.equal(planGlobalArbitrationReuse([rule], changed).action, "host_review");
+  }
+});
+
+test("conflicted historical rulings block automatic reuse even when inactive", () => {
+  const descriptor = buildGlobalArbitrationRuleDescriptor(snapshot());
+  const conflictedRule = {
+    id: "conflicted-rule",
+    active: false,
+    conflicted: true,
+    condition: descriptor.condition,
+    outcome: { kind: "candidate", candidate: { id: "no_state_change" } },
+  };
+  const plan = planGlobalArbitrationReuse([conflictedRule], descriptor);
+  assert.equal(plan.action, "host_review");
+  assert.equal(plan.reason, "global_rule_conflicted");
+});
+
+test("duplicate matching rulings never select an arbitrary historical outcome", () => {
+  const descriptor = buildGlobalArbitrationRuleDescriptor(snapshot());
+  const base = {
+    active: true,
+    conflicted: false,
+    condition: descriptor.condition,
+  };
+  const plan = planGlobalArbitrationReuse([
+    { ...base, id: "rule-a", outcome: { kind: "candidate", candidate: { id: "no_state_change" } } },
+    { ...base, id: "rule-b", outcome: { kind: "candidate", candidate: { id: "swap_roles" } } },
+  ], descriptor);
+  assert.equal(plan.action, "host_review");
+  assert.equal(plan.reason, "multiple_global_rules_matched");
+});
