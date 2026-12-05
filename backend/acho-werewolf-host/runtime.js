@@ -409,6 +409,40 @@ export function prepareGuardianInterception(relations, target, reason, round) {
   };
 }
 
+/**
+ * Apply a host-confirmed guardian interception against the current relation list.
+ * The pending record is only a request snapshot; current server state remains authoritative.
+ */
+export function settleGuardianInterception(runtime, relations, pending, guardianRoll, hostRoll) {
+  assert(pending?.status === "awaiting_host_rolls", "guardian_interception_not_pending");
+  const current = findActiveGuardianRelationForTarget(relations, pending.targetId);
+  assert(current, "guardian_relation_unavailable");
+  assert(String(current.guardianId) === String(pending.guardianId), "guardian_relation_changed");
+  assert(String(pending.relationSnapshot?.guardianId) === String(current.guardianId) &&
+    String(pending.relationSnapshot?.targetId) === String(current.targetId), "guardian_pending_snapshot_mismatch");
+  const resolution = resolveGuardianElimination(
+    runtime,
+    current,
+    guardianRoll,
+    hostRoll,
+    pending.round,
+  );
+  const nextRelations = relations.map((relation) =>
+    relation?.status === "active" &&
+    relation.used !== true &&
+    String(relation.guardianId) === String(current.guardianId) &&
+    String(relation.targetId) === String(current.targetId)
+      ? clone(resolution.relation)
+      : relation
+  );
+  return {
+    runtime: resolution.runtime,
+    relations: nextRelations,
+    pending: { ...clone(pending), status: "resolved", resolvedAtRound: Number(pending.round) },
+    resolution,
+  };
+}
+
 export function resolveGuardianRelation(relation, guardianRoll, hostRoll) {
   assert(relation?.status === "active" && relation.used !== true, "guardian_relation_unavailable");
   const roll = resolveGuardianRoll(guardianRoll, hostRoll);
