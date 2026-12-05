@@ -423,34 +423,45 @@ Deno.serve(async (req: Request) => {
 
     if (action === "save_ability") {
       const ability = normalizeAbility(body.ability);
-      let saved: any;
-      if (body.abilityId) {
-        const id = String(body.abilityId);
-        await getAbility(id);
-        const { data, error } = await db.from("ww_awakening_abilities").update({ ...ability, updated_at: new Date().toISOString() })
-          .eq("id", id).eq("room_id", roomId).select("*").single();
-        if (error) throw error;
-        saved = data;
-      } else {
-        const { data, error } = await db.from("ww_awakening_abilities").insert({
-          ...ability, room_id: roomId, room_code_snapshot: roomCode,
-        }).select("*").single();
-        if (error) throw error;
-        saved = data;
+      const abilityId = body.abilityId ? String(body.abilityId) : null;
+      const expectedVersion = abilityId ? Number(body.expectedVersion) : null;
+      if (abilityId && (!Number.isInteger(expectedVersion) || expectedVersion < 1)) {
+        return out({ error: "ability_version_required" }, 400);
       }
-      await logEvent(body.abilityId ? "ability_updated" : "ability_created", { abilityId: saved.id, name: saved.name });
-      return out({ ok: true, ability: saved });
+      const { data, error } = await db.rpc("ww_save_awakening_ability_atomic", {
+        p_room_id: roomId,
+        p_room_code_snapshot: roomCode,
+        p_ability_id: abilityId,
+        p_expected_version: expectedVersion,
+        p_ability: ability,
+      });
+      if (error) {
+        const message = String(error.message || "").split("\\n")[0];
+        if (message.includes("ability_version_conflict")) return out({ error: "ability_version_conflict", message: "能力已被其他操作更新，请刷新后再编辑。" }, 409);
+        if (message.includes("ability_not_found")) return out({ error: "ability_not_found" }, 404);
+        throw error;
+      }
+      await logEvent(abilityId ? "ability_updated" : "ability_created", { abilityId: data.id, name: data.name, version: data.version });
+      return out({ ok: true, ability: data });
     }
 
     if (action === "set_ability_active") {
       const id = String(body.abilityId || "");
-      await getAbility(id);
-      const active = body.active === true;
-      const { data, error } = await db.from("ww_awakening_abilities").update({
-        is_active: active, updated_at: new Date().toISOString(),
-      }).eq("id", id).eq("room_id", roomId).select("*").single();
-      if (error) throw error;
-      await logEvent(active ? "ability_activated" : "ability_deactivated", { abilityId: id });
+      const expectedVersion = Number(body.expectedVersion);
+      if (!Number.isInteger(expectedVersion) || expectedVersion < 1) return out({ error: "ability_version_required" }, 400);
+      const { data, error } = await db.rpc("ww_set_awakening_ability_active_atomic", {
+        p_room_id: roomId,
+        p_ability_id: id,
+        p_expected_version: expectedVersion,
+        p_active: body.active === true,
+      });
+      if (error) {
+        const message = String(error.message || "").split("\\n")[0];
+        if (message.includes("ability_version_conflict")) return out({ error: "ability_version_conflict", message: "能力状态已被其他操作更新，请刷新后重试。" }, 409);
+        if (message.includes("ability_not_found")) return out({ error: "ability_not_found" }, 404);
+        throw error;
+      }
+      await logEvent(data.is_active ? "ability_activated" : "ability_deactivated", { abilityId: id, version: data.version });
       return out({ ok: true, ability: data });
     }
 
