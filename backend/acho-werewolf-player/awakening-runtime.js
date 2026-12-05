@@ -211,19 +211,26 @@ export function copyProfessionSkill(runtime, copierId, target, professionSkill) 
   assert(entry?.awakeningId === AWAKENING_IDS.mirror, "mirror_not_assigned");
   assert(!entry.disabled && !entry.used, "mirror_already_used_or_disabled");
 
-  // The v102 rule explicitly consumes Mirror when the selected other player
-  // has no copyable profession skill. Do not turn this into a free retry.
-  entry.used = true;
   const allowedSkillKeys = new Set(["kind", "role", "skillId", "initialResourceState"]);
   const hasOnlyProfessionSkillFields =
     professionSkill &&
+    typeof professionSkill === "object" &&
+    !Array.isArray(professionSkill) &&
     Object.keys(professionSkill).every((key) => allowedSkillKeys.has(key));
+  if (professionSkill != null &&
+      (typeof professionSkill !== "object" || Array.isArray(professionSkill) ||
+       professionSkill.kind !== "profession_skill" || !hasOnlyProfessionSkillFields)) {
+    assert(false, "mirror_rejects_non_profession_skill_payload");
+  }
+
   const hasCopyableSkill =
     !["villager", "wolf"].includes(String(target.role)) &&
     professionSkill &&
     professionSkill.kind === "profession_skill" &&
     hasOnlyProfessionSkillFields;
 
+  // A valid selection consumes Mirror even when the target has no profession skill.
+  entry.used = true;
   next.mirrorCopyResults = next.mirrorCopyResults || {};
   if (!hasCopyableSkill) {
     next.mirrorCopyResults[String(copierId)] = {
@@ -238,7 +245,6 @@ export function copyProfessionSkill(runtime, copierId, target, professionSkill) 
     sourcePlayerId: String(target.id),
     sourceRole: String(target.role),
     skill: clone(professionSkill),
-    // The copy owns its resources; later source-player changes do not mutate it.
     resourceState: clone(professionSkill.initialResourceState ?? {}),
     activeUntilMatchEnd: true,
   };
