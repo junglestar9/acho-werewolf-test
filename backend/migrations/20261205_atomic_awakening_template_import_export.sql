@@ -54,8 +54,8 @@ begin
       or jsonb_typeof(coalesce(a->'allowed_factions','[]'::jsonb))<>'array' then
       raise exception 'invalid_import_ability';
     end if;
-    if exists(select 1 from jsonb_array_elements_text(coalesce(a->'allowed_roles','[]'::jsonb)) x
-      where x not in ('villager','wolf','witch','hunter','seer')) then
+    if exists(select 1 from jsonb_array_elements_text(coalesce(a->'allowed_roles','[]'::jsonb)) as e(v)
+      where v not in ('villager','wolf','witch','hunter','seer')) then
       raise exception 'invalid_import_ability';
     end if;
     if a ? 'uses_per_grant' and a->'uses_per_grant'<>'null'::jsonb
@@ -70,8 +70,8 @@ begin
     ) values (
       p_room_id,p_room_code_snapshot,trim(a->>'name'),a->>'category',
       coalesce(a->>'description',''),
-      array(select distinct jsonb_array_elements_text(coalesce(a->'allowed_roles','[]'::jsonb))),
-      array(select distinct left(x,40) from jsonb_array_elements_text(coalesce(a->'allowed_factions','[]'::jsonb)) x),
+      array(select distinct v from jsonb_array_elements_text(coalesce(a->'allowed_roles','[]'::jsonb)) as e(v)),
+      array(select distinct left(v,40) from jsonb_array_elements_text(coalesce(a->'allowed_factions','[]'::jsonb)) as e(v)),
       case when not (a ? 'uses_per_grant') or a->'uses_per_grant'='null'::jsonb then null else (a->>'uses_per_grant')::integer end,
       coalesce(a->>'execution_mode','player'),coalesce(nullif(a->>'effect_type',''),'custom'),
       coalesce(a->'effect_config','{}'::jsonb),coalesce((a->>'allow_duplicate')::boolean,true),
@@ -95,7 +95,64 @@ begin
   returning * into t;
 
   for i in select value from jsonb_array_elements(p_items) loop
-    pos := case when coalesce(i->>'position','') ~ '^-?[0-9]+$' then (i->>'position')::integer else item_count-1 end;
+    pos := case when coalesce(i->>'position','') ~ '^-?[0-9]+(template_id,ability_id,position,config_overrides)
+    values(t.id,(id_map->>(i->>'ability_id'))::uuid,pos,coalesce(i->'config_overrides','{}'::jsonb));
+    pos := pos+1;
+  end loop;
+
+  select coalesce(jsonb_agg(to_jsonb(x) order by x.position,x.created_at),'[]'::jsonb)
+    into saved_items from public.ww_awakening_template_items x where x.template_id=t.id;
+  return jsonb_build_object('template',to_jsonb(t),'items',saved_items,'abilityCount',ability_count);
+end;
+$$;
+
+create or replace function public.ww_export_awakening_template_atomic(
+  p_room_id uuid,
+  p_template_id uuid
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  r public.ww_rooms%rowtype;
+  t public.ww_awakening_templates%rowtype;
+  abilities jsonb;
+  items jsonb;
+begin
+  select * into r from public.ww_rooms where id=p_room_id and deleted_at is null for share;
+  if not found then raise exception 'room_not_found'; end if;
+  select * into t from public.ww_awakening_templates
+    where id=p_template_id and room_id=p_room_id for share;
+  if not found then raise exception 'template_not_found'; end if;
+
+  perform a.id from public.ww_awakening_abilities a
+    join public.ww_awakening_template_items ti on ti.ability_id=a.id
+    where ti.template_id=t.id and a.room_id=p_room_id for share of a;
+
+  select coalesce(jsonb_agg(to_jsonb(a) order by a.created_at,a.id),'[]'::jsonb)
+    into abilities
+    from public.ww_awakening_abilities a
+    join public.ww_awakening_template_items ti on ti.ability_id=a.id
+    where ti.template_id=t.id and a.room_id=p_room_id;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+      'ability_id',ti.ability_id,'position',ti.position,'config_overrides',ti.config_overrides
+    ) order by ti.position,ti.created_at),'[]'::jsonb)
+    into items from public.ww_awakening_template_items ti where ti.template_id=t.id;
+
+  return jsonb_build_object(
+    'template',jsonb_build_object('name',t.name,'description',t.description,'version',t.version),
+    'abilities',abilities,'items',items
+  );
+end;
+$$;
+
+revoke all on function public.ww_import_awakening_template_atomic(uuid,text,text,text,jsonb,jsonb) from public,anon,authenticated;
+revoke all on function public.ww_export_awakening_template_atomic(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.ww_import_awakening_template_atomic(uuid,text,text,text,jsonb,jsonb) to service_role;
+grant execute on function public.ww_export_awakening_template_atomic(uuid,uuid) to service_role;
+ then (i->>'position')::integer else pos end;
     insert into public.ww_awakening_template_items(template_id,ability_id,position,config_overrides)
     values(t.id,(id_map->>(i->>'ability_id'))::uuid,pos,coalesce(i->'config_overrides','{}'::jsonb));
   end loop;
