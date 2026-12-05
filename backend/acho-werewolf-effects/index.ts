@@ -421,6 +421,21 @@ Deno.serve(async (req) => {
       return out({ ok: true, chain: data });
     }
 
+    if (action === "my_divine_punishment") {
+      const { data: chains, error } = await db.from("ww_divine_punishment_chains")
+        .select("id,status,pending_action,pending_payload,current_target_player_id")
+        .eq("match_id", match.id).eq("room_id", room.id)
+        .eq("current_target_player_id", actorPlayerId)
+        .in("status", ["active", "awaiting_player_choice", "awaiting_unbelief_resolution", "awaiting_guardian_roll", "awaiting_host_arbitration"])
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return out({ ok: true, chains: (chains || []).map((chain: any) => ({
+        id: chain.id, status: chain.status, pendingAction: chain.pending_action,
+        deadline: chain.pending_payload?.deadline || null,
+        choices: chain.pending_payload?.choices || [],
+      })) });
+    }
+
     if (action === "divine_defense_choice") {
       const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
       const chainId = String(b.chainId || "");
