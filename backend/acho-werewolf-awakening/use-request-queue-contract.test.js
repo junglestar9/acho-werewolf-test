@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const migration=readFileSync(new URL("../migrations/20261205_atomic_awakening_use_request_queue.sql",import.meta.url),"utf8");
-const player=readFileSync(new URL("./index.ts",import.meta.url),"utf8");
+const player=readFileSync(new URL("../acho-werewolf-player/index.ts",import.meta.url),"utf8");
 const host=readFileSync(new URL("../acho-werewolf-awakening/index.ts",import.meta.url),"utf8");
 
 test("atomic request queue locks room, player, active match and owned grant",()=>{
