@@ -572,3 +572,46 @@ test("applying a template atomically rejects inactive abilities and snapshots ac
   assert.match(awakeningTemplateLifecycleSql, /template_snapshot=v_snapshot/);
   assert.match(awakeningTemplateLifecycleSql, /for update/);
 });
+
+
+const awakeningImportExportRuntime = readFileSync(new URL("../acho-werewolf-awakening/index.ts", import.meta.url), "utf8");
+const awakeningImportExportSql = readFileSync(new URL("../migrations/20261205_atomic_awakening_template_import_export.sql", import.meta.url), "utf8");
+
+test("awakening template import creates abilities, template and items through one atomic RPC", () => {
+  const start = awakeningImportExportRuntime.indexOf('if (action === "import_template")');
+  const end = awakeningImportExportRuntime.indexOf('if (action === "preview_template")', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = awakeningImportExportRuntime.slice(start, end);
+  assert.match(branch, /ww_import_awakening_template_atomic/);
+  assert.match(branch, /p_abilities: normalizedAbilities/);
+  assert.match(branch, /p_items:/);
+  assert.doesNotMatch(branch, /\.from\("ww_awakening_abilities"\)\.insert/);
+  assert.doesNotMatch(branch, /\.from\("ww_awakening_templates"\)\.insert/);
+  assert.doesNotMatch(branch, /\.from\("ww_awakening_template_items"\)\.insert/);
+  assert.match(awakeningImportExportSql, /ww_import_awakening_template_atomic[\s\S]*?for update[\s\S]*?insert into public\.ww_awakening_abilities[\s\S]*?insert into public\.ww_awakening_templates[\s\S]*?insert into public\.ww_awakening_template_items/);
+  assert.match(awakeningImportExportSql, /id_map \? source_id/);
+  assert.match(awakeningImportExportSql, /invalid_import_template_items/);
+});
+
+test("awakening import validation failures roll back all writes in the SQL transaction", () => {
+  assert.match(awakeningImportExportSql, /language plpgsql[\s\S]*?security definer[\s\S]*?ww_import_awakening_template_atomic/);
+  assert.match(awakeningImportExportSql, /raise exception 'invalid_import_ability'/);
+  assert.match(awakeningImportExportSql, /raise exception 'invalid_import_template_items'/);
+  assert.match(awakeningImportExportSql, /return jsonb_build_object\('template',to_jsonb\(t\),'items',saved_items/);
+  assert.match(awakeningImportExportRuntime, /invalid_import_package/);
+});
+
+test("awakening template export reads one locked snapshot and preserves the v1 package shape", () => {
+  const start = awakeningImportExportRuntime.indexOf('if (action === "export_template")');
+  const end = awakeningImportExportRuntime.indexOf('if (action === "import_template")', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = awakeningImportExportRuntime.slice(start, end);
+  assert.match(branch, /ww_export_awakening_template_atomic/);
+  assert.match(branch, /format: "acho-awakening-template", version: 1/);
+  assert.match(branch, /template: data\.template/);
+  assert.match(branch, /abilities: data\.abilities/);
+  assert.match(branch, /items: data\.items/);
+  assert.doesNotMatch(branch, /getTemplateItems|\.from\("ww_awakening_abilities"\)/);
+  assert.match(awakeningImportExportSql, /ww_export_awakening_template_atomic[\s\S]*?for share[\s\S]*?jsonb_agg\(to_jsonb\(a\)/);
+  assert.match(awakeningImportExportSql, /'ability_id',ti\.ability_id/);
+});
