@@ -10,5 +10,5 @@ test("player replacement is blocked by the server after game start", () => {
 });
 
 test("host UI only renders replace-player action while room is waiting", () => {
-  assert.match(ui, /data-replace-seat=[\s\S]{0,220}p\.status==='waiting'/);
+  assert.match(ui, /p\.status==='waiting'[\s\S]{0,180}data-replace-seat=/);
 });
