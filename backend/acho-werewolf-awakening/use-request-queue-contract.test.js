@@ -30,3 +30,8 @@ test("host endpoint lists pending request queue with private player metadata",()
   assert.match(host,/ww_awakening_use_requests/);
   assert.match(host,/ability_snapshot,request_payload,game_phase,status/);
 });
+
+
+test("awakening request queue does not restrict the player's profession identity",()=>{
+  assert.doesNotMatch(migration,/allowed_roles|AWAKENING_ROLE_NOT_ALLOWED|v_player\.role/);
+});
