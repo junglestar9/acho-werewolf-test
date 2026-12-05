@@ -90,10 +90,14 @@ Deno.serve(async (req) => {
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId)) {
         return out({ error: "invalid_submission_id" }, 400);
       }
+      // Players submit during the shared 60-second window. Host settlement
+      // happens only after that window has resolved, while the room is still waiting.
       if (room.status !== "waiting" || match.game_started === true ||
-          room.engine_state?.openingOperations?.status !== "collecting" ||
-          Number(room.engine_state?.openingOperations?.deadline || 0) <= Date.now()) {
-        return out({ error: "opening_card_window_closed", message: "开局前60秒操作窗口已结束，换帅不能继续结算" }, 409);
+          room.engine_state?.openingOperations?.status !== "resolved") {
+        return out({
+          error: "opening_operations_not_resolved",
+          message: "请先结束统一60秒操作窗口并完成开局操作结算，再执行开局效果卡",
+        }, 409);
       }
 
       const { data: submission, error: submissionError } = await db.from("ww_effect_card_submissions")
