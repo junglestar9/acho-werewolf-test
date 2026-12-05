@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resolveHunterSkillSources, consumeStolenHunterSkill } from "./hunter-skill-runtime.js";
-import { isSilencedForNight, clearNightSilence, resolveFlameRebirthElimination } from "../acho-werewolf-host/runtime.js";
+import { isSilencedForNight, clearNightSilence, resolveFlameRebirthElimination, prepareGuardianInterception, createDayVoteGuardianContinuation } from "../acho-werewolf-host/runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
@@ -29,6 +29,20 @@ function die(e:any,p:any,reason:string){
   if(!poisoned||(e.rules||{}).hunterPoisonShot)e.pendingHunters.push(p.seat);
  }
  (e.publicEvents??=[]).push({text:reason,seat:p.seat,name:p.name});
+ return true;
+}
+function pauseVoteForGuardian(e:any,player:any,reason:string,phase:string,voteResolution:any){
+ if(!Array.isArray(e.guardianRelations)||!e.fixedAwakeningRuntime)return false;
+ const prepared=prepareGuardianInterception(e.guardianRelations,player,reason,Number(e.round||1));
+ if(!prepared.required)return false;
+ e.guardianContinuation=createDayVoteGuardianContinuation({
+  engineState:e,
+  round:Number(e.round||1),
+  phase,
+  eliminations:[{player:structuredClone(player),reason}],
+  pending:prepared.pending,
+  voteResolution,
+ });
  return true;
 }
 function finishAfterDeaths(e:any,players:any[],resume:string){
@@ -169,10 +183,20 @@ Deno.serve(async req=>{
     const mode=e.rules?.tieMode||"runoff";
     if(mode==="random"){
      const seat=Number(tied[crypto.getRandomValues(new Uint32Array(1))[0]%tied.length]);
-     const p=players.find((x:any)=>x.seat===seat);if(p&&die(e,p,"平票后随机抽选放逐")){deaths.push(p);updates.push({id:p.id,is_alive:false});}
-     e.runoffCandidates=[];
-     const win=finishAfterDeaths(e,players,"day");
-     result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
+     const p=players.find((x:any)=>x.seat===seat);
+     const voteResult={phase,eliminatedSeat:seat,winner:null};
+     const paused=p?pauseVoteForGuardian(e,p,"平票后随机抽选放逐",phase,{
+      submissions,counts,tiedSeats:tied.map(Number),result:voteResult,eliminatedSeat:seat,
+     }):false;
+     if(paused){
+      result={...result,phase:e.phase,eliminatedSeat:seat,guardianInterceptionPending:true};
+      events.push({audience:"host",event_type:"guardian_interception_required",payload:{guardianId:e.guardianContinuation.pending.guardianId,targetId:p.id,targetSeat:p.seat,reason:"平票后随机抽选放逐",source:"day_vote"}});
+     }else{
+      if(p&&die(e,p,"平票后随机抽选放逐")){deaths.push(p);updates.push({id:p.id,is_alive:false});}
+      e.runoffCandidates=[];
+      const win=finishAfterDeaths(e,players,"day");
+      result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
+     }
     }else if(mode==="no_kill"||phase==="runoff"){
      e.publicEvents=[...(e.publicEvents||[]),phase==="runoff"?"二次投票仍然平票，本轮无人出局":"投票平票，本轮无人出局"];
      e.runoffCandidates=[];
@@ -185,19 +209,32 @@ Deno.serve(async req=>{
     }
    }else{
     const seat=Number(tied[0]),p=players.find((x:any)=>x.seat===seat);
-    if(p&&die(e,p,"被投票放逐")){deaths.push(p);updates.push({id:p.id,is_alive:false});}
-    e.runoffCandidates=[];
-    const win=finishAfterDeaths(e,players,"day");
-    result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
+    const voteResult={phase,eliminatedSeat:seat,winner:null};
+    const paused=p?pauseVoteForGuardian(e,p,"被投票放逐",phase,{
+     submissions,counts,tiedSeats:tied.map(Number),result:voteResult,eliminatedSeat:seat,
+    }):false;
+    if(paused){
+     result={...result,phase:e.phase,eliminatedSeat:seat,guardianInterceptionPending:true};
+     events.push({audience:"host",event_type:"guardian_interception_required",payload:{guardianId:e.guardianContinuation.pending.guardianId,targetId:p.id,targetSeat:p.seat,reason:"被投票放逐",source:"day_vote"}});
+    }else{
+     if(p&&die(e,p,"被投票放逐")){deaths.push(p);updates.push({id:p.id,is_alive:false});}
+     e.runoffCandidates=[];
+     const win=finishAfterDeaths(e,players,"day");
+     result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
+    }
    }
    
 
+   if(e.guardianContinuation?.status==="awaiting_host_rolls"&&e.guardianContinuation.source==="day_vote"){
+    e.dayVoteHistory=Array.isArray(e.dayVoteHistory)?e.dayVoteHistory:[];
+   }else{
    e.dayVoteHistory=Array.isArray(e.dayVoteHistory)?e.dayVoteHistory:[];
    const voterLabel=(id:string)=>{const p=players.find((x:any)=>x.id===id);return p?{playerId:p.id,seat:p.seat,name:p.name}:null;};
    const ballotRows=submissions.map((v:any)=>({voter:voterLabel(v.playerId),abstain:!!v.abstain,target:v.abstain?null:(()=>{const p=players.find((x:any)=>x.seat===Number(v.target));return p?{seat:p.seat,name:p.name}:null;})()}));
    const countRows=Object.entries(counts).map(([seat,count])=>{const p=players.find((x:any)=>x.seat===Number(seat));return{target:p?{seat:p.seat,name:p.name}:{seat:Number(seat),name:"未知玩家"},votes:count};});
    e.dayVoteHistory.push({round:e.round||1,awakeningTriggers:(e.eliminationInterceptions||[]).filter((x:any)=>Number(x.round)===Number(e.round||1)),ballot:phase==="runoff"?"第二轮复投":"第一轮投票",at:Date.now(),votes:ballotRows,counts:countRows,abstentions:ballotRows.filter((v:any)=>v.abstain).map((v:any)=>v.voter),tiedSeats:tied.length>1?tied.map(Number):[],resultPhase:e.phase,runoffStarted:e.phase==="runoff",eliminated:deaths.map((p:any)=>({seat:p.seat,name:p.name})),outcome:String(result.phase||e.phase),eliminatedSeat:result.eliminatedSeat??null});
    events.push({audience:"host",event_type:"vote_resolved",payload:{phase:e.phase,result,eliminated:deaths.map((p:any)=>({seat:p.seat,name:p.name})),voteReveal:e.lastVoteResults}});
+   }
   }else if(action==="start_next_night"){
    if(!host)return out({error:"host_only"},403);
    if(e.phase!=="day")return out({error:"not_day_phase"},409);
