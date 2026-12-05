@@ -66,6 +66,19 @@ test("global rule matches only an exact semantic condition and executable outcom
     outcome: { kind: "candidate", candidate: { id: "swap_roles", label: "交换身份" } },
   };
   assert.equal(matchGlobalArbitrationRule(rule, descriptor).matched, true);
+  const jsonbReordered = {
+    active: true,
+    condition: {
+      eventKey: rule.condition.eventKey,
+      issue: rule.condition.issue,
+      affectedScopes: rule.condition.affectedScopes,
+      triggerReason: rule.condition.triggerReason,
+      phase: rule.condition.phase,
+      schemaVersion: rule.condition.schemaVersion,
+    },
+    outcome: rule.outcome,
+  };
+  assert.equal(matchGlobalArbitrationRule(jsonbReordered, descriptor).matched, true);
   assert.equal(matchGlobalArbitrationRule({
     ...rule, condition: { ...rule.condition, issue: "another issue" },
   }, descriptor).matched, false);
