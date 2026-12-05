@@ -812,3 +812,32 @@ test("Guardian dice failure eliminates the Guardian holder while the protected p
  assert.equal(result.runtime.byPlayer.guardian.awakeningId,AWAKENING_IDS.guardian);
  assert.equal(result.runtime.byPlayer.guardian.used,false);
 });
+
+
+test("Mirror rejects awakening payloads even when mislabeled as profession skills", () => {
+  const invalidPayloads = [
+    { kind: "profession_skill", skillId: "fake", awakeningId: "awakening_04" },
+    { kind: "profession_skill", skillId: "fake", effectCardId: "card-1" },
+    { kind: "awakening_skill", skillId: "awakening_02" },
+    { kind: "effect_card", cardId: "card-1" },
+  ];
+  for (const payload of invalidPayloads) {
+    assert.throws(
+      () => copyProfessionSkill(runtime(), "mirror", players[2], payload),
+      /mirror_rejects_non_profession_skill_payload|mirror_target_has_no_profession_skill/,
+    );
+  }
+});
+
+test("Mirror copies only the whitelisted profession skill snapshot fields", () => {
+  const skill = {
+    kind: "profession_skill",
+    role: "seer",
+    skillId: "seer_check",
+    initialResourceState: { usesRemaining: 1 },
+  };
+  const next = copyProfessionSkill(runtime(), "mirror", players[2], skill);
+  assert.deepEqual(next.copiedProfessionSkills.mirror.skill, skill);
+  assert.equal("awakeningId" in next.copiedProfessionSkills.mirror.skill, false);
+  assert.equal("effectCardId" in next.copiedProfessionSkills.mirror.skill, false);
+});
