@@ -46,3 +46,12 @@ test("host can start a divine chain only through the host-authenticated atomic s
   assert.match(block, /p_target_player_id: targetPlayerId/);
   assert.match(endpoint.slice(endpoint.indexOf("const isHostAction"), endpoint.indexOf("let actorPlayerId")), /"host_start_divine_punishment"/);
 });
+
+test("player divine-chain read is restricted to the authenticated current target", () => {
+  const start = endpoint.indexOf('if (action === "my_divine_punishment")');
+  const end = endpoint.indexOf('if (action === "divine_defense_choice")', start);
+  const block = endpoint.slice(start, end);
+  assert.match(block, /current_target_player_id", actorPlayerId/);
+  assert.match(block, /awaiting_player_choice/);
+  assert.match(block, /pending_payload/);
+});
