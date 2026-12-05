@@ -66,7 +66,7 @@ export function buildReusableArbitrationOutcome(arbitration) {
 }
 
 export function matchGlobalArbitrationRule(rule, descriptor) {
-  if (!descriptor?.eligible || !rule?.active || !rule?.condition || !rule?.outcome) {
+  if (!descriptor?.eligible || !rule?.active || rule?.conflicted || !rule?.condition || !rule?.outcome) {
     return { matched: false, reason: "rule_or_descriptor_unavailable" };
   }
   if (JSON.stringify(rule.condition) !== JSON.stringify(descriptor.condition)) {
