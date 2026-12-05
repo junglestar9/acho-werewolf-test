@@ -3871,12 +3871,25 @@ async function refreshEffectCardsHost(force=false){
  window.__effectCardsHostLast=now;
  const status=$("effectHostStatus");if(!status)return;
  try{
-  const [cards,subs,state]=await Promise.all([
+  const [cards,subs,state,divineState]=await Promise.all([
    api("effects",{roomCode:s.code,hostToken:s.host,action:"host_list_cards"}),
    api("effects",{roomCode:s.code,hostToken:s.host,action:"host_list_submissions"}),
-   api("state",{mode:"host",roomCode:s.code,hostToken:(s.hostSession||s.host)})
+   api("state",{mode:"host",roomCode:s.code,hostToken:(s.hostSession||s.host)}),
+   api("effects",{roomCode:s.code,hostToken:s.host,action:"host_list_divine_chains"})
   ]);
   const players=state.hostState?.players||[];
+  window.__effectHostPlayers=players;
+  const divineChains=divineState.chains||[];
+  for(const chain of divineChains){
+   const deadline=new Date(chain.pendingPayload?.deadline||0).getTime();
+   if(chain.pendingAction==="awaiting_player_choice"&&deadline>0&&Date.now()>=deadline){
+    try{
+     await api("effects",{roomCode:s.code,hostToken:s.host,action:"host_resolve_divine_defense_timeout",chainId:chain.id,requestId:crypto.randomUUID()});
+    }catch(error){
+     if(!String(error.message||"").includes("divine_defense_choice_not_expired"))throw error;
+    }
+   }
+  }
   const select=$("effectGrantPlayer"),old=select.value;
   const options=players.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.seat+'号 '+p.name)+'</option>').join("");
   select.innerHTML=options;
@@ -3895,7 +3908,8 @@ async function refreshEffectCardsHost(force=false){
     :"尚未完成设置。移花接木遇到职业目标时将暂停，不会自动猜测。";
   const names=cards.cards||[],submissions=subs.submissions||[];
   const openingReady=state.engineState?.openingOperations?.status==="resolved";
-  status.textContent='本局卡牌 '+names.length+' 张 · 提交记录 '+submissions.length+' 条 · 开局操作'+(openingReady?'已结算':'等待60秒结算');
+  const activeDivine=divineChains.filter(x=>!["terminated","completed"].includes(x.status));
+  status.textContent='本局卡牌 '+names.length+' 张 · 提交记录 '+submissions.length+' 条 · 神罚链 '+activeDivine.length+' 条 · 开局操作'+(openingReady?'已结算':'等待60秒结算');
   $("effectHostCards").innerHTML=names.length?names.map(c=>{
    const owner=players.find(p=>p.id===c.player_id);
    const stateText={available:"可使用",processing:"处理中",used:"已使用",frozen:"冻结",invalid:"失效",reclaimed:"已收回"}[c.status]||c.status;
