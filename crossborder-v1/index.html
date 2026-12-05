@@ -3657,8 +3657,21 @@ if(customBox&&customList){
  const grants=Array.isArray(d.myAwakenings)?d.myAwakenings:[];
  const requests=Array.isArray(d.myAwakeningUseRequests)?d.myAwakeningUseRequests:[];
  const escAw=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const requestStatusLabel={pending:"等待主持人审核",approved:"主持人已批准，等待效果结算",rejected:"主持人已驳回",applied:"申请已结算",cancelled:"申请已取消"};
+ const requestStatusLabel={pending:"等待主持人审核",approved:"主持人已批准，等待效果结算",rejected:"主持人已驳回",applied:"效果已结算",cancelled:"申请已取消"};
  const requestStatusClass={pending:"pending",approved:"approved",rejected:"rejected",applied:"applied",cancelled:"cancelled"};
+ // A confirmed terminal result closes the ambiguous retry window.
+ requests.forEach(x=>{
+  if(!["rejected","applied","cancelled"].includes(String(x.status||"")))return;
+  const retryKey="acho_aw_use_request_v1:"+s.code+":"+String(x.awakening_id||"");
+  try{
+   const saved=sessionStorage.getItem(retryKey)||"";
+   if(!saved)return;
+   let savedId="";
+   try{savedId=String(JSON.parse(saved)?.requestId||"");}
+   catch(_){savedId=saved;}
+   if(savedId===String(x.request_id||""))sessionStorage.removeItem(retryKey);
+  }catch(_){}
+ });
  const requestByGrant=new Map();
  requests.forEach(x=>{if(!requestByGrant.has(String(x.awakening_id)))requestByGrant.set(String(x.awakening_id),x)});
  const visibleGrants=grants.filter(g=>g.ability);
