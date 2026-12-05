@@ -123,9 +123,26 @@ Deno.serve(async req=>{
    target.alive=true;
    e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];
    e.hunterHistory.push({round:e.round,hunterSeat:context.hunterSeat,targetSeat:context.targetSeat,action:"shot"});
+   e.pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
+   e.publicEvents=Array.isArray(e.publicEvents)?e.publicEvents:[];
+   for(const item of (snapshot.appliedEliminations||[])){
+    const eliminated=e.players.find((p:any)=>String(p.id)===String(item.id));
+    if(!eliminated)continue;
+    eliminated.alive=false;eliminated.lastWords=null;
+    const sources=resolveHunterSkillSources(e,eliminated);
+    if(sources.hasAnyHunterSkill&&!e.pendingHunters.includes(eliminated.seat))e.pendingHunters.push(eliminated.seat);
+    updates.push({id:eliminated.id,is_alive:false});
+    e.publicEvents.push({text:String(item.reason||"出局"),seat:eliminated.seat,name:eliminated.name});
+   }
+   for(const trigger of (snapshot.awakeningTriggers||[])){
+    const reborn=e.players.find((p:any)=>String(p.id)===String(trigger.playerId));
+    const event={text:trigger.text||"烈焰重生触发，获得额外一整轮",seat:trigger.seat??reborn?.seat??null,name:trigger.name??reborn?.name??null,playerId:trigger.playerId,round:Number(trigger.round||e.round||1),outcome:trigger.outcome};
+    e.publicEvents.push(event);
+    e.eliminationInterceptions=Array.isArray(e.eliminationInterceptions)?e.eliminationInterceptions:[];
+    e.eliminationInterceptions.push(event);
+   }
    const hunterSources=resolveHunterSkillSources(e,hunter);
    if(hunterSources.useStolenHunterSkill)consumeStolenHunterSkill(e,hunter.id);
-   e.pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
    if(e.pendingHunters[0]!==hunter.seat)return out({error:"guardian_hunter_turn_stale"},409);
    e.pendingHunters.shift();
    delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;
