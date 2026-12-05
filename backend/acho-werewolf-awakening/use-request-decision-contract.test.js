@@ -11,6 +11,11 @@ test("host decision RPC locks room and request, supports idempotent same-decisio
   assert.match(migration,/ww_awakening_use_requests[\s\S]*for update/i);
   assert.match(migration,/duplicateDecision',true/);
   assert.match(migration,/AWAKENING_USE_REQUEST_ALREADY_DECIDED/);
+  assert.ok(migration.includes("if p_decision = 'approve' then"));
+  assert.ok(migration.includes("where id=v_request.match_id and room_id=p_room_id and status='active' for update"));
+  assert.ok(migration.includes("where id=v_request.player_id and room_id=p_room_id for update"));
+  assert.ok(migration.includes("where id=v_request.awakening_id and room_id=p_room_id"));
+  assert.ok(migration.includes("AWAKENING_USES_DEPLETED"));
 });
 test("approval and rejection never consume uses or claim effect execution",()=>{
   assert.match(migration,/effectApplied',false/);
