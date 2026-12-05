@@ -86,10 +86,11 @@ export function advanceDivinePunishmentChain(state, input = {}) {
       return { status: "awaiting_resolution", reason: "unbelief_outcome_required" };
     }
   } else if (input.defense === "反弹") {
-    if (input.reflectionCardAvailable !== true) fail("reflection_card_unavailable");
+    const selectedCard = selectOldestAvailableReflectionCard(input.availableReflectionCards);
+    if (!selectedCard && input.reflectionCardAvailable !== true) fail("reflection_card_unavailable");
     return { status: "redirected", reason: "reflected_to_original_attacker",
-      consumesReflectionCard: true, originalAttackConsumed: true,
-      nextTargetId: attackerId };
+      consumesReflectionCard: true, reflectionCardId: selectedCard?.cardId ?? null,
+      originalAttackConsumed: true, nextTargetId: attackerId };
   } else if (input.defense != null) {
     fail("unknown_divine_defense");
   }
@@ -110,4 +111,21 @@ export function advanceDivinePunishmentChain(state, input = {}) {
 
   return { status: "apply_attack", reason: "no_remaining_divine_defense",
     nextTargetId: currentTargetId };
+}
+
+
+/**
+ * Select the oldest currently available 反弹 card from the ledger.
+ * The caller must pass the current target's owned cards; used/frozen/
+ * invalidated/reclaimed cards are never eligible.
+ */
+export function selectOldestAvailableReflectionCard(cards = []) {
+  if (!Array.isArray(cards)) fail("reflection_cards_must_be_array");
+  return cards
+    .filter((card) => card?.cardName === "反弹" && card.status === "available" && card.cardId)
+    .slice()
+    .sort((a, b) => Number(a.sequence || 0) - Number(b.sequence || 0) ||
+      String(a.grantedAt || "").localeCompare(String(b.grantedAt || "")) ||
+      String(a.cardId).localeCompare(String(b.cardId)))
+    .map((card) => ({ cardId: String(card.cardId), sequence: Number(card.sequence || 0) }))[0] ?? null;
 }
