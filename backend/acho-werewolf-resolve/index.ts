@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { clearNightSilence } from "../acho-werewolf-player/awakening-runtime.js";
-import { resolveFlameRebirthElimination } from "../acho-werewolf-host/runtime.js";
+import { resolveFlameRebirthElimination, prepareGuardianInterception, createGuardianContinuationSnapshot } from "../acho-werewolf-host/runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
@@ -39,6 +39,59 @@ Deno.serve(async req=>{
    if(pendingArbitration)return out({error:"arbitration_pending",message:"当前事件等待主持人裁定",eventNumber:pendingArbitration.event_number},409);
   }
 
+  const action=String(b.action||"resolve_night");
+  if(action==="resume_guardian_night"){
+   if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_in_night_phase"},409);
+   const e=structuredClone(r.engine_state||{}),snapshot=e.guardianContinuation;
+   if(!snapshot||snapshot.source!=="night_resolve"||snapshot.status!=="ready_to_resume"||!snapshot.continuation?.context)return out({error:"guardian_night_not_ready_to_resume"},409);
+   const state=snapshot.engineState||{};
+   const players=Array.isArray(state.players)?state.players:[];
+   e.players=players;e.guardianRelations=state.guardianRelations;e.fixedAwakeningRuntime=state.fixedAwakeningRuntime;
+   e.actions=Array.isArray(state.actions)?state.actions:[];
+   const applied=Array.isArray(snapshot.appliedEliminations)?snapshot.appliedEliminations:[];
+   const triggers=Array.isArray(snapshot.awakeningTriggers)?snapshot.awakeningTriggers:[];
+   const pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
+   const updates=applied.map((item:any)=>({player_id:item.id,is_alive:false}));
+   const settledDeaths=applied.map((item:any)=>({id:item.id,reason:item.reason}));
+   for(const item of applied){
+    const player=players.find((p:any)=>String(p.id)===String(item.id));
+    if(!player)continue;
+    player.alive=false;player.lastWords=null;
+    const hasHunterSkill=player.role==="hunter"||e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(player.id)]?.skill?.skillId==="hunter_shot";
+    if(hasHunterSkill&&(item.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true)&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
+   }
+   const context=snapshot.continuation.context;
+   const wolfTargetId=context.wolfTargetId||null,save=context.witchSaved?{type:"witch_save"}:null,poisonTargetId=context.poisonTargetId||null,wolfTied=!!context.wolfTied;
+   const publicEvents=triggers.map((item:any)=>item.text||"烈焰重生触发，获得额外一整轮");
+   if(!settledDeaths.length&&!triggers.length)publicEvents.push("昨夜是平安夜");
+   e.lastNight={wolfTargetId,witchSave:!!save,poisonTargetId,deaths:settledDeaths.map(d=>({playerId:d.id,reason:d.reason})),wolfTied};
+   const playerLabel=(id:string)=>{const p=players.find((x:any)=>String(x.id)===String(id));return p?{playerId:p.id,seat:p.seat,name:p.name}:null;};
+   const actions=e.actions;
+   const wolves=players.filter((p:any)=>alive(p)&&p.role==="wolf");
+   const seerChecks=actions.filter((a:any)=>a.type==="seer_check").map((a:any)=>{const target=players.find((p:any)=>p.id===a.targetPlayerId);return{seer:playerLabel(a.playerId),target:playerLabel(a.targetPlayerId),result:target?(target.role==="wolf"?"夜枭":"好人"):"目标不存在"};});
+   const wolfVoteRows=actions.filter((a:any)=>["wolf_vote","wolf_runoff_vote"].includes(a.type)&&wolves.some((p:any)=>p.id===a.playerId)).map((a:any)=>({roundType:a.type==="wolf_runoff_vote"?"第二轮":"第一轮",voter:playerLabel(a.playerId),target:playerLabel(a.targetPlayerId)}));
+   const countRows=Object.entries(context.counts||{}).map(([id,count])=>({target:playerLabel(id),votes:count}));
+   const witchActions=actions.filter((a:any)=>["witch_save","witch_poison"].includes(a.type)).map((a:any)=>({action:a.type==="witch_save"?"解药":"毒药",target:playerLabel(a.targetPlayerId)}));
+   e.nightHistory=Array.isArray(e.nightHistory)?e.nightHistory:[];
+   e.nightHistory.push({round:e.round||1,at:Date.now(),wolfVotes:wolfVoteRows,wolfCounts:countRows,wolfTied,wolfTieTargets:(context.leaders||[]).map(playerLabel).filter(Boolean),wolfFinalTarget:playerLabel(wolfTargetId),witchActions,seerChecks,deathResults:settledDeaths.map(d=>({target:playerLabel(d.id),reason:d.reason})),awakeningTriggers:triggers});
+   e.actions=[];e.activeRole=null;e.nightComplete=false;e.pendingHunters=pendingHunters;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfTurnDeadline=null;e.wolfVoteFinalType=null;
+   e.publicEvents=[...(e.publicEvents||[]),...publicEvents].slice(-30);
+   let status="in_game",phase="day",winner=null,winReason=null;
+   if(pendingHunters.length){phase="hunter";e.resumePhase="day";}
+   else{
+    if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=clearNightSilence(e.fixedAwakeningRuntime,Number(e.round||1));
+    const result=victory(players,e.rules);
+    if(result){status="ended";phase="ended";winner=result.winner;winReason=result.reason;e.winner=winner;e.winReason=winReason;}
+   }
+   e.status=status;e.phase=phase;snapshot.status="completed";snapshot.completedAt=new Date().toISOString();
+   const hostPlayers=players.map((p:any)=>({...p,roleName:({villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"} as any)[p.role]}));
+   const hostState={...(r.host_state||{}),screenControlMode:"auto",screenScene:status==="ended"?"victory":phase==="hunter"?"elimination":"day",screenTitle:status==="ended"?"本局胜利":phase==="hunter"?"玩家出局":"天亮了",screenMessage:status==="ended"?(winReason||((winner||"好人阵营")+"获胜！")):phase==="hunter"?"夜晚结算完成，等待游侠反击":"天亮了，请存活玩家开始发言",room:{...(r.host_state?.room||{}),status,phase,round:e.round},players:hostPlayers,actions:[],activeRole:null,nightComplete:false,pendingHunterSeat:pendingHunters[0]||null,lastNight:e.lastNight,winner,winReason,guardianInterception:null};
+   const publicState={...(r.public_state||{}),status,phase,round:e.round,players:players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online})),events:[...(r.public_state?.events||[]),"夜间结算完成"].slice(-30),winner,winReason};
+   const events=[{audience:"host",event_type:"night_resolved",payload:{phase,status,deaths:settledDeaths.map(d=>({playerId:d.id,reason:d.reason})),awakeningTriggers:triggers,wolfTargetId,witchSaved:!!save,poisonTargetId,pendingHunterSeat:pendingHunters[0]||null,winner,winReason}},{audience:"screen",event_type:"night_resolved",payload:{phase,status,deaths:settledDeaths.map(d=>({playerId:d.id,reason:d.reason})),awakeningTriggers}}];
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
+   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+   return out({ok:true,version:v,status,phase,deathCount:settledDeaths.length,pendingHunterSeat:pendingHunters[0]||null,winner,winReason});
+  }
   if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_in_night_phase"},409);
   const e=structuredClone(r.engine_state||{});
   if(e.guardianContinuation?.status==="awaiting_host_rolls")return out({error:"guardian_interception_pending",message:"守护骰点尚未完成，暂时不能结算夜晚。"},409);
