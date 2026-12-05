@@ -27,6 +27,8 @@ test("host endpoint authenticates first and invokes the atomic decision RPC",()=
   const action=host.indexOf('if(action==="decide_use_request")');
   const rpc=host.indexOf('ww_decide_awakening_use_request_atomic',action);
   assert.ok(auth>=0&&action>auth&&rpc>action);
+  assert.ok(host.includes('"decide_use_request"'));
+  assert.ok(host.includes('message.includes(code)'));
 });
 test("host UI lists requests, offers approve/reject and explains approval is not execution",()=>{
   assert.match(ui,/list_use_requests/);
