@@ -334,7 +334,10 @@
     if(approveUse||rejectUse){
       const button=approveUse||rejectUse, decision=approveUse?"approve":"reject";
       const note=decision==="reject"?"主持人驳回申请":"主持人批准申请，等待后续效果结算";
+      const selectedRequest=useRequests.find(x=>x.id===(button.dataset.awUseApprove||button.dataset.awUseReject));
+      const capability=selectedRequest?.effectCapability||{registered:false};
       if(decision==="reject"&&!confirm("确定驳回这项自定义觉醒申请？不会扣除使用次数。"))return;
+      if(decision==="approve"&&!capability.registered&&!confirm("该觉醒效果尚未注册执行器。批准只代表主持认可申请进入后续处理，不会执行效果，也不会扣除次数。仍要批准吗？"))return;
       button.disabled=true;
       try{await request("decide_use_request",{requestRecordId:button.dataset.awUseApprove||button.dataset.awUseReject,decision,note});await refreshUseRequests();status(decision==="approve"?"申请已批准，但尚未执行效果或扣除次数。":"申请已驳回，未扣除使用次数。");}
       catch(e){status("处理申请失败："+e.message,true);}
