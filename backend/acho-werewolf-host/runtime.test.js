@@ -950,3 +950,39 @@ test("Mirror copies only the whitelisted profession skill snapshot fields", () =
   assert.equal("awakeningId" in next.copiedProfessionSkills.mirror.skill, false);
   assert.equal("effectCardId" in next.copiedProfessionSkills.mirror.skill, false);
 });
+
+
+test("creating a new match resets all six awakening uses, disabled flags, and private skill state",()=>{
+ const assignments=[
+  {playerId:"p1",awakeningId:AWAKENING_IDS.fragrance},
+  {playerId:"p2",awakeningId:AWAKENING_IDS.mirror},
+  {playerId:"p3",awakeningId:AWAKENING_IDS.slash},
+  {playerId:"p4",awakeningId:AWAKENING_IDS.flameRebirth},
+  {playerId:"p5",awakeningId:AWAKENING_IDS.guardian},
+  {playerId:"p6",awakeningId:AWAKENING_IDS.silence},
+ ];
+ const roster=assignments.map((x)=>({id:x.playerId,role:"seer",alive:true}));
+ const previous=createAwakeningRuntime(assignments,roster,8);
+ for(const entry of Object.values(previous.byPlayer)){
+  entry.used=true;entry.disabled=true;entry.disabledReason="previous_match";entry.state={stale:true};
+ }
+ previous.silence={lastTargetPlayerId:"old-target",currentTargetPlayerId:"old-target",currentRound:8,history:[{round:8,targetPlayerId:"old-target"}]};
+ previous.copiedProfessionSkills={p2:{sourcePlayerId:"old-source",activeUntilMatchEnd:true}};
+ const next=createAwakeningRuntime(assignments,roster,9);
+ assert.equal(next.matchNumber,9);
+ for(const item of assignments){
+  const entry=next.byPlayer[item.playerId];
+  assert.equal(entry.awakeningId,item.awakeningId);
+  assert.equal(entry.assignedAtMatch,9);
+  assert.equal(entry.used,false);
+  assert.equal(entry.disabled,false);
+  assert.equal(entry.disabledReason,null);
+  assert.deepEqual(entry.state,{});
+ }
+ assert.equal(next.silence.lastTargetPlayerId,null);
+ assert.equal(next.silence.currentTargetPlayerId,null);
+ assert.equal(next.silence.currentRound,null);
+ assert.deepEqual(next.silence.history,[]);
+ assert.deepEqual(next.copiedProfessionSkills,{});
+ assert.deepEqual(next.mirrorCopyResults,undefined);
+});
