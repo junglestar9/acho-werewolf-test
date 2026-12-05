@@ -1,0 +1,32 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const state=readFileSync(new URL("./index.ts",import.meta.url),"utf8");
+const html=readFileSync(new URL("../../crossborder-v1/index.html",import.meta.url),"utf8");
+const player=readFileSync(new URL("../acho-werewolf-player/index.ts",import.meta.url),"utf8");
+
+test("state endpoint returns only the authenticated player's own active-match awakening requests",()=>{
+  const query=state.indexOf('from("ww_awakening_use_requests")');
+  assert.ok(query>0);
+  const block=state.slice(query,query+900);
+  assert.match(block,/\.eq\("room_id",r\.id\)/);
+  assert.match(block,/\.eq\("player_id",me\.id\)/);
+  assert.match(block,/\.eq\("match_id",activeAwakeningMatch\.id\)/);
+  assert.match(block,/\.limit\(30\)/);
+  assert.match(state,/myAwakenings,myAwakeningUseRequests/);
+});
+test("player interface only offers own active grants and displays request state",()=>{
+  assert.match(html,/id="playerCustomAwakenings"/);
+  assert.match(html,/data-aw-use-submit/);
+  assert.match(html,/申请已提交，等待主持人审核/);
+  assert.match(html,/remainingUses/);
+  assert.match(html,/myAwakeningUseRequests/);
+});
+test("player request action binds authenticated actor and uses atomic queue RPC",()=>{
+  const action=player.indexOf('if(action==="request_custom_awakening_use")');
+  assert.ok(action>0);
+  const block=player.slice(action,action+1800);
+  assert.match(block,/p_player_id:actorRow\.id/);
+  assert.match(block,/ww_submit_awakening_use_request_atomic/);
+  assert.match(block,/usesConsumed:false,effectApplied:false/);
+});
