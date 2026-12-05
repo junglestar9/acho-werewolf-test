@@ -402,6 +402,32 @@ Deno.serve(async (req) => {
       return out({ ok: true, cards: data || [] });
     }
 
+    if (action === "reflect_divine_punishment") {
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const chainId = String(b.chainId || "");
+      const requestId = String(b.requestId || "");
+      const reflectionCardId = String(b.reflectionCardId || "");
+      if (!uuid.test(chainId) || !uuid.test(requestId) || !uuid.test(reflectionCardId)) {
+        return out({ error: "invalid_divine_reflection_input" }, 400);
+      }
+      const { data: actor, error: actorError } = await db.from("ww_players")
+        .select("id,is_alive").eq("id", actorPlayerId).eq("room_id", room.id).maybeSingle();
+      if (actorError) throw actorError;
+      if (!actor || actor.is_alive !== true) return out({ error: "player_not_alive" }, 403);
+
+      const { data, error } = await db.rpc("ww_divine_punishment_reflect_atomic", {
+        p_chain_id: chainId,
+        p_request_id: requestId,
+        p_actor_player_id: actorPlayerId,
+        p_reflection_card_id: reflectionCardId,
+      });
+      if (error) {
+        const message = String(error.message || "divine_reflection_failed").split("\\n")[0];
+        return out({ error: message }, 409);
+      }
+      return out({ ok: true, reflection: data });
+    }
+
     if (action === "grant_card") {
       const playerId = String(b.playerId || "");
       const cardName = String(b.cardName || "");
