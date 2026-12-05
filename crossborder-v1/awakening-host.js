@@ -3,7 +3,7 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const roleNames = {villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"};
   const categoryNames = {information:"信息",attack:"攻击",defense:"防御",support:"辅助",control:"控制",special:"特殊"};
-  let abilities = [], templates = [], matchPlayers = [], grants = [], currentMatch = null, editingAbilityId = null, editingAbilityActive = true, editingTemplateId = null, editingTemplateVersion = null;
+  let abilities = [], templates = [], matchPlayers = [], grants = [], currentMatch = null, editingAbilityId = null, editingAbilityVersion = null, editingAbilityActive = true, editingTemplateId = null, editingTemplateVersion = null;
   let fixedAwakeningData = { players: [], assignments: [], editable: false };
   const fixedAwakeningSkills = [
     {id:"awakening_01",name:"寻香魅影"},{id:"awakening_02",name:"万镜"},{id:"awakening_03",name:"斩击"},
@@ -20,6 +20,7 @@
   }
   function resetAbilityForm() {
     editingAbilityId = null;
+    editingAbilityVersion = null;
     editingAbilityActive = true;
     $("awAbilityName").value = "";
     $("awAbilityCategory").value = "information";
@@ -37,6 +38,7 @@
   }
   function editAbility(a) {
     editingAbilityId = a.id;
+    editingAbilityVersion = Number(a.version || 1);
     editingAbilityActive = a.is_active !== false;
     $("awAbilityName").value = a.name || "";
     $("awAbilityCategory").value = a.category || "special";
@@ -196,7 +198,7 @@
     };
     if (!ability.name) { status("请填写能力名称",true); return; }
     try {
-      await request("save_ability",{ability, ...(editingAbilityId ? {abilityId:editingAbilityId} : {})});
+      await request("save_ability",{ability, ...(editingAbilityId ? {abilityId:editingAbilityId,expectedVersion:editingAbilityVersion} : {})});
       $("awAbilityEditor").classList.add("hidden");
       await refreshAll();
       status(editingAbilityId ? "能力已更新" : "能力已创建");
@@ -238,8 +240,11 @@
     if (edit) { const a=abilities.find(x=>x.id===edit.dataset.awEdit); if(a) editAbility(a); }
     const toggle = event.target.closest("[data-aw-toggle]");
     if (toggle) {
-      try { await request("set_ability_active",{abilityId:toggle.dataset.awToggle,active:toggle.dataset.active==="true"}); await refreshAll(); }
+      const targetAbility=abilities.find(x=>x.id===toggle.dataset.awToggle);if(!targetAbility)return;
+      toggle.disabled=true;
+      try { await request("set_ability_active",{abilityId:targetAbility.id,expectedVersion:Number(targetAbility.version||1),active:toggle.dataset.active==="true"}); await refreshAll(); }
       catch(e) { status("更新能力状态失败："+e.message,true); }
+      finally { toggle.disabled=false; }
     }
     const tEdit = event.target.closest("[data-aw-template-edit]");
     if (tEdit) {
