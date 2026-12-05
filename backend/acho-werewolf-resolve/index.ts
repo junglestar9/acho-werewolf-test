@@ -41,6 +41,7 @@ Deno.serve(async req=>{
 
   if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_in_night_phase"},409);
   const e=structuredClone(r.engine_state||{});
+  if(e.guardianContinuation?.status==="awaiting_host_rolls")return out({error:"guardian_interception_pending",message:"守护骰点尚未完成，暂时不能结算夜晚。"},409);
   // 主持人可强制结算：保留已写入 actions 的行动，跳过尚未提交行动的当前职业及后续职业。\n  e.nightComplete=true;e.activeRole=null;
   const players=Array.isArray(e.players)?e.players:[];
   const actions=Array.isArray(e.actions)?e.actions:[];
