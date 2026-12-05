@@ -18,6 +18,11 @@ const base = () => ({
       a: { skill: { skillId: "witch_potions" }, status: "active", used: false },
     },
   },
+  fixedAwakeningRuntime: {
+    byPlayer: {
+      a: { playerId: "a", awakeningId: "awakening_01", branch: "言灵师", status: "active", used: false, disabled: false },
+    },
+  },
 });
 
 test("rebellion requires host opening", () => {
@@ -35,6 +40,11 @@ test("rebellion changes faction, disables native skill and preserves stolen skil
   assert.equal(result.engineState.professionSkillState.a.nativeSkillDisabled, true);
   assert.equal(result.playerRoleUpdates[0].private_state.faction, "wolf");
   assert.equal(result.engineState.effectCardRuntime.stolenProfessionSkills.a.status, "active");
+  assert.deepEqual(
+    result.engineState.fixedAwakeningRuntime.byPlayer.a,
+    base().fixedAwakeningRuntime.byPlayer.a,
+    "faction change must not alter the player's profession-bound Fragrance branch",
+  );
   assert.equal(result.recheckVictory, true);
 });
 
