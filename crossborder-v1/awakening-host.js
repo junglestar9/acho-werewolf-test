@@ -3,7 +3,7 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const roleNames = {villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"};
   const categoryNames = {information:"信息",attack:"攻击",defense:"防御",support:"辅助",control:"控制",special:"特殊"};
-  let abilities = [], templates = [], matchPlayers = [], grants = [], currentMatch = null, editingAbilityId = null, editingAbilityActive = true, editingTemplateId = null;
+  let abilities = [], templates = [], matchPlayers = [], grants = [], currentMatch = null, editingAbilityId = null, editingAbilityActive = true, editingTemplateId = null, editingTemplateVersion = null;
   let fixedAwakeningData = { players: [], assignments: [], editable: false };
   const fixedAwakeningSkills = [
     {id:"awakening_01",name:"寻香魅影"},{id:"awakening_02",name:"万镜"},{id:"awakening_03",name:"斩击"},
@@ -210,9 +210,10 @@
         name:$("awTemplateName").value.trim(),
         description:$("awTemplateDescription").value.trim(),
         items:selected.map((id,position)=>({ability_id:id,position,config_overrides:{}})),
-        ...(editingTemplateId ? {templateId:editingTemplateId} : {})
+        ...(editingTemplateId ? {templateId:editingTemplateId,expectedVersion:editingTemplateVersion} : {})
       });
       editingTemplateId = null;
+      editingTemplateVersion = null;
       $("awTemplateName").value = "";
       $("awTemplateDescription").value = "";
       renderTemplateAbilityChoices(new Set());
@@ -243,7 +244,7 @@
     const tEdit = event.target.closest("[data-aw-template-edit]");
     if (tEdit) {
       const t=templates.find(x=>x.id===tEdit.dataset.awTemplateEdit); if(!t)return;
-      editingTemplateId=t.id; $("awTemplateName").value=t.name; $("awTemplateDescription").value=t.description||"";
+      editingTemplateId=t.id; editingTemplateVersion=Number(t.version||1); $("awTemplateName").value=t.name; $("awTemplateDescription").value=t.description||"";
       renderTemplateAbilityChoices(new Set((t.items||[]).map(x=>x.ability_id)));
       $("awTemplateEditorTitle").textContent="编辑方案："+t.name;
       $("awTemplateName").scrollIntoView({behavior:"smooth",block:"center"});
@@ -341,7 +342,7 @@
   $("fixedAwakeningSave")?.addEventListener("click",saveFixedAwakenings);
   $("awTemplateSave")?.addEventListener("click",saveTemplate);
   $("awTemplateReset")?.addEventListener("click",()=>{
-    editingTemplateId=null;$("awTemplateName").value="";$("awTemplateDescription").value="";
+    editingTemplateId=null;editingTemplateVersion=null;$("awTemplateName").value="";$("awTemplateDescription").value="";
     $("awTemplateEditorTitle").textContent="创建方案模板";renderTemplateAbilityChoices(new Set());
   });
   $("awImportButton")?.addEventListener("click",()=>$("awImportFile")?.click());
