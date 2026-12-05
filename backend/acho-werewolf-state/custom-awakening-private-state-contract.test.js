@@ -66,6 +66,6 @@ test("player awakening retry key is cleared only after a matching terminal decis
   const end=html.indexOf("const requestByGrant=",start);
   const block=html.slice(start,end);
   assert.match(block,/\["rejected","applied","cancelled"\]/);
-  assert.match(block,/savedId===x\.request_id/);
+  assert.match(block,/savedId===String\(x\.request_id\|\|""\)/);
   assert.match(block,/sessionStorage\.removeItem\(retryKey\)/);
 });
