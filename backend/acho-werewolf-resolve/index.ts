@@ -118,6 +118,49 @@ Deno.serve(async req=>{
   if(wolfTargetId&&!save)deaths.push({id:wolfTargetId,reason:"昨夜出局"});
   if(poison?.targetPlayerId&&!deaths.some(d=>d.id===poison.targetPlayerId)&&players.some((p:any)=>p.id===poison.targetPlayerId&&alive(p)))
     deaths.push({id:poison.targetPlayerId,reason:"昨夜中毒出局"});
+  if(Array.isArray(e.guardianRelations)&&e.fixedAwakeningRuntime){
+   let firstGuardianIndex=-1,firstGuardianPending:any=null;
+   for(let i=0;i<deaths.length;i++){
+    const candidate=players.find((p:any)=>String(p.id)===String(deaths[i].id));
+    if(!candidate||!alive(candidate))continue;
+    const prepared=prepareGuardianInterception(e.guardianRelations,candidate,deaths[i].reason,Number(e.round||1));
+    if(prepared.required){firstGuardianIndex=i;firstGuardianPending=prepared.pending;break;}
+   }
+   if(firstGuardianIndex>=0){
+    const priorEliminations:any[]=[],priorTriggers:any[]=[];
+    const pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
+    for(const item of deaths.slice(0,firstGuardianIndex)){
+     const player=players.find((p:any)=>String(p.id)===String(item.id));
+     if(!player||!alive(player))continue;
+     const rebirth=resolveFlameRebirthElimination(e.fixedAwakeningRuntime,String(player.id),Number(e.round||1));
+     e.fixedAwakeningRuntime=rebirth.runtime;
+     if(rebirth.survives){priorTriggers.push({playerId:player.id,seat:player.seat,name:player.name,round:Number(e.round||1),outcome:rebirth.outcome,text:"烈焰重生触发，获得额外一整轮"});continue;}
+     player.alive=false;player.lastWords=null;
+     priorEliminations.push({id:String(player.id),reason:item.reason});
+     const hasHunterSkill=player.role==="hunter"||e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(player.id)]?.skill?.skillId==="hunter_shot";
+     if(hasHunterSkill&&(item.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true)&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
+    }
+    e.pendingHunters=pendingHunters;
+    e.publicEvents=[...(e.publicEvents||[]),...priorTriggers.map((x:any)=>x.text),...priorEliminations.map((x:any)=>x.reason)].slice(-30);
+    const remaining=deaths.slice(firstGuardianIndex).map((item:any)=>({player:structuredClone(players.find((p:any)=>String(p.id)===String(item.id))),reason:item.reason}));
+    const snapshot=createGuardianContinuationSnapshot({
+     source:"night_resolve",round:Number(e.round||1),phase:"night",
+     engineState:e,playerUpdates:priorEliminations.map((x:any)=>({player_id:x.id,is_alive:false})),events:[],
+     eliminations:remaining,pending:firstGuardianPending,
+    });
+    snapshot.appliedEliminations=priorEliminations;
+    snapshot.awakeningTriggers=priorTriggers;
+    snapshot.continuation={kind:"night_resolve",context:{wolfTargetId,witchSaved:!!save,poisonTargetId:poison?.targetPlayerId||null,wolfTied,counts,leaders}};
+    e.guardianContinuation=snapshot;
+    const hostPlayers=players.map((p:any)=>({...p,roleName:({villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"} as any)[p.role]}));
+    const hostState={...(r.host_state||{}),room:{...(r.host_state?.room||{}),status:r.status,phase:"night",round:e.round},players:hostPlayers,guardianInterception:{status:"awaiting_host_rolls",source:"night_resolve",round:e.round,pending:firstGuardianPending},pendingHunterSeat:pendingHunters[0]||null};
+    const publicState={...(r.public_state||{}),status:r.status,phase:"night",round:e.round,players:players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online}))};
+    const priorUpdates=priorEliminations.map((x:any)=>({player_id:x.id,is_alive:false}));
+    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:r.status,p_phase:"night",p_player_updates:priorUpdates,p_events:[{audience:"host",event_type:"guardian_interception_required",payload:{source:"night_resolve",guardianId:firstGuardianPending.guardianId,targetId:firstGuardianPending.targetId,reason:firstGuardianPending.reason} }]});
+    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+    return out({ok:true,guardianInterceptionPending:true,source:"night_resolve",version:v,phase:"night",pending:firstGuardianPending});
+   }
+  }
   const pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
   const updates:any[]=[];
   const publicEvents:string[]=[];
