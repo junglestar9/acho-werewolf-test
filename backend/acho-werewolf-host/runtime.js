@@ -640,8 +640,14 @@ export function resumeGuardianContinuationSnapshot(snapshot, {
     lastResolutionRequestId: requestId,
     status: settled.complete ? "ready_to_resume" : "awaiting_host_rolls",
     lastResolution: clone(settled.resolution),
-    appliedEliminations: clone(settled.appliedEliminations || []),
-    awakeningTriggers: clone(settled.awakeningTriggers || []),
+    appliedEliminations: [
+      ...clone(snapshot.appliedEliminations || []),
+      ...clone(settled.appliedEliminations || []),
+    ],
+    awakeningTriggers: [
+      ...clone(snapshot.awakeningTriggers || []),
+      ...clone(settled.awakeningTriggers || []),
+    ],
   };
   return {
     snapshot: next,
@@ -693,6 +699,20 @@ export function settleGuardianInterceptionQueueStep({
   let nextRuntime = settled.runtime;
   const appliedEliminations = [];
   const awakeningTriggers = [];
+  if (settled.resolution.guardianSacrifices) {
+    appliedEliminations.push({
+      id: String(pending.guardianId),
+      reason: "守护骰点失败，守护者牺牲",
+    });
+  }
+  if (settled.resolution.guardianSurvives) {
+    awakeningTriggers.push({
+      playerId: String(pending.guardianId),
+      round: Number(pending.round),
+      outcome: settled.resolution.guardianProtectionOutcome || "extra_round_granted",
+      text: "烈焰重生触发，守护者获得额外一整轮",
+    });
+  }
   const processCount = next.required ? next.nextIndex : eligibleRemaining.length;
   for (const item of eligibleRemaining.slice(0, processCount)) {
     const player = nextPlayers.find((candidate) =>
