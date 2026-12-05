@@ -474,6 +474,57 @@ export function settleGuardianInterception(runtime, relations, pending, guardian
  * The protected target is spared; a sacrificing guardian is eliminated only
  * when their own Flame Rebirth did not preserve them.
  */
+/**
+ * Resolve one queued guardian interception and identify the next protected
+ * elimination without applying any later elimination prematurely.
+ */
+export function settleGuardianInterceptionQueueStep({
+  runtime,
+  relations,
+  players,
+  pending,
+  deferredEliminations,
+  guardianRoll,
+  hostRoll,
+}) {
+  assert(Array.isArray(deferredEliminations), "invalid_deferred_eliminations");
+  const settled = settleGuardianInterception(
+    runtime,
+    relations,
+    pending,
+    guardianRoll,
+    hostRoll,
+  );
+  const nextPlayers = applyGuardianInterceptionToPlayers(
+    players,
+    settled.pending,
+    settled.resolution,
+  );
+  const remaining = deferredEliminations.filter((item) =>
+    String(item?.player?.id) !== String(pending.targetId)
+  );
+  const next = prepareNextGuardianInterception(
+    settled.relations,
+    remaining.filter((item) => {
+      const player = nextPlayers.find((candidate) =>
+        String(candidate.id) === String(item?.player?.id)
+      );
+      return player?.alive !== false;
+    }),
+    pending.round,
+  );
+  return {
+    runtime: settled.runtime,
+    relations: settled.relations,
+    players: nextPlayers,
+    pending: next.pending,
+    deferredEliminations: next.deferredEliminations,
+    nextIndex: next.nextIndex,
+    complete: !next.required,
+    resolution: settled.resolution,
+  };
+}
+
 export function applyGuardianInterceptionToPlayers(players, pending, resolution) {
   assert(Array.isArray(players), "invalid_player_list");
   assert(pending?.status === "resolved", "guardian_interception_not_resolved");
