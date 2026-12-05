@@ -413,6 +413,32 @@ export function prepareGuardianInterception(relations, target, reason, round) {
  * Apply a host-confirmed guardian interception against the current relation list.
  * The pending record is only a request snapshot; current server state remains authoritative.
  */
+/**
+ * Inspect an ordered batch of pending eliminations and return the first one
+ * that must pause for guardian dice. Non-protected eliminations remain untouched.
+ */
+export function prepareNextGuardianInterception(relations, eliminations, round) {
+  assert(Array.isArray(eliminations), "invalid_elimination_batch");
+  for (const item of eliminations) {
+    assert(item && item.player && item.player.id !== undefined, "invalid_elimination_candidate");
+    const prepared = prepareGuardianInterception(
+      relations,
+      item.player,
+      item.reason,
+      round,
+    );
+    if (prepared.required) {
+      return {
+        required: true,
+        pending: prepared.pending,
+        deferredEliminations: clone(eliminations),
+        nextIndex: eliminations.indexOf(item),
+      };
+    }
+  }
+  return { required: false, pending: null, deferredEliminations: [], nextIndex: -1 };
+}
+
 export function settleGuardianInterception(runtime, relations, pending, guardianRoll, hostRoll) {
   assert(pending?.status === "awaiting_host_rolls", "guardian_interception_not_pending");
   const current = findActiveGuardianRelationForTarget(relations, pending.targetId);
