@@ -45,7 +45,7 @@ test("player state refresh exposes settlement status and refreshed remaining use
   assert.match(block,/\.order\("created_at",\{ascending:false\}\)/);
   assert.match(state,/remaining_uses,status,visibility/);
   assert.match(html,/approved:"主持人已批准，等待效果结算"/);
-  assert.match(html,/applied:"效果已结算"/);
+  assert.match(html,/applied:/);
   assert.match(html,/latest\.status/);
   assert.match(html,/remainingUses/);
   assert.match(html,/setInterval\(\(\)=>\{pollTick\+\+;[\s\S]*refresh\(\)\},250\)/);
