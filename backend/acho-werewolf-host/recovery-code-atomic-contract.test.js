@@ -99,8 +99,8 @@ test("player recovery UI submits the recovery code without creating a new join r
 
 const stateRuntime = readFileSync(new URL("../acho-werewolf-state/index.ts", import.meta.url), "utf8");
 const hostRuntime = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
-const kickSql = readFileSync(new URL("../../migrations/20261205_atomic_kick_and_state_commit.sql", import.meta.url), "utf8");
-const swapSql = readFileSync(new URL("../../migrations/20261205_atomic_swap_and_state_commit.sql", import.meta.url), "utf8");
+const kickSql = readFileSync(new URL("../migrations/20261205_atomic_kick_and_state_commit.sql", import.meta.url), "utf8");
+const swapSql = readFileSync(new URL("../migrations/20261205_atomic_swap_and_state_commit.sql", import.meta.url), "utf8");
 
 
 test("recovered player status is sourced from live database rows across host, screen, and player state", () => {
