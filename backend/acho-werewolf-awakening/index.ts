@@ -641,21 +641,23 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "preview_template") {
-      const template = await getTemplate(String(body.templateId || ""));
-      const items = await getTemplateItems(template.id);
-      const ids = items.map((item: any) => item.ability_id);
-      let abilities: any[] = [];
-      if (ids.length) {
-        const { data, error } = await db.from("ww_awakening_abilities").select("*").eq("room_id", roomId).in("id", ids);
-        if (error) throw error;
-        abilities = data || [];
+      const templateId = String(body.templateId || "");
+      const expectedVersion = Number(body.expectedVersion);
+      if (!/^[0-9a-f-]{36}$/i.test(templateId)) return out({ error: "template_not_found" }, 404);
+      if (!Number.isInteger(expectedVersion) || expectedVersion < 1) return out({ error: "template_version_required" }, 400);
+      const { data, error } = await db.rpc("ww_preview_awakening_template_atomic", {
+        p_room_id: roomId, p_template_id: templateId, p_expected_version: expectedVersion,
+      });
+      if (error) {
+        const message = String(error.message || "");
+        if (message.includes("template_not_found")) return out({ error: "template_not_found" }, 404);
+        if (message.includes("template_version_conflict")) return out({ error: "template_version_conflict", message: "方案已更新，请刷新列表后重新预览。" }, 409);
+        throw error;
       }
-      const byId = new Map(abilities.map((ability: any) => [ability.id, ability]));
       return out({
         ok: true, applied: false, grantsCreated: 0,
-        preview: { template: { id: template.id, name: template.name, description: template.description }, items: items.map((item: any) => ({
-          position: item.position, ability: byId.get(item.ability_id) || null, config_overrides: item.config_overrides,
-        })) },
+        readyToApply: data.readyToApply === true,
+        preview: data,
       });
     }
 
