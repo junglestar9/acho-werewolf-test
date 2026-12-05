@@ -3189,7 +3189,7 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
     var result=await Promise.race([request,timeout]);response=result.response;data=result.data;
    }catch(fetchError){if(fetchError.name==='AbortError')throw new Error('验证请求超时：15秒内未收到完整服务器响应。请检查网络或 Supabase 服务');throw fetchError}finally{clearTimeout(restoreTimeout)}
    if(!response.ok||data.error)throw new Error(data.error||('HTTP '+response.status));
-   var session={mode:'host',code:code,host:token,screen:data.screenTopic||''};
+   var previousHostSession=null;try{previousHostSession=JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||'null')}catch(storageReadError){}var session={mode:'host',code:code,host:token,hostRecovery:previousHostSession&&previousHostSession.code===code?(previousHostSession.hostRecovery||''):'',deviceId:previousHostSession&&previousHostSession.code===code?(previousHostSession.deviceId||''):'',hostSlot:previousHostSession&&previousHostSession.code===code?Number(previousHostSession.hostSlot||1):1,screen:data.screenTopic||''};
    sessionStorage.setItem('acho_ww_session_v1',JSON.stringify(session));
    localStorage.setItem('acho_ww_host_session_v1',JSON.stringify(session));
    try{localStorage.setItem('acho_ww_host_session_v1',JSON.stringify(session));}catch(storageError){throw new Error('主持会话验证成功，但浏览器拒绝保存登录状态，请检查隐私/存储权限');}
