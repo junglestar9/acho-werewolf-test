@@ -56,7 +56,7 @@ test("confirmed terminal awakening request clears only its matching stale retry 
   const end=playerUi.indexOf("const requestByGrant=",start);
   const block=playerUi.slice(start,end);
   assert.match(block,/\["rejected","applied","cancelled"\]/);
-  assert.match(block,/savedId===String\(x\.request_id\|\|""\)/);
+  assert.match(block,/savedId===x\.request_id/);
   assert.match(block,/sessionStorage\.removeItem\(retryKey\)/);
   assert.doesNotMatch(block,/sessionStorage\.clear\(/);
 });
