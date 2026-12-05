@@ -178,8 +178,8 @@ Deno.serve(async req=>{
    p.alive=false;settledDeaths.push(d);
    const dbp={player_id:p.id,is_alive:false};
    updates.push(dbp);publicEvents.push(d.reason);
-   const hasHunterSkill=p.role==="hunter"||e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(p.id)]?.skill?.skillId==="hunter_shot";
-   if(hasHunterSkill&&(d.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true))pendingHunters.push(p.seat);
+   const hasHunterSkill=resolveHunterSkillSources(e,p).hasAnyHunterSkill;
+   if(hasHunterSkill&&(d.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true)&&!pendingHunters.includes(p.seat))pendingHunters.push(p.seat);
   }
   deaths.splice(0,deaths.length,...settledDeaths);
   if(!deaths.length&&!awakeningTriggers.length)publicEvents.push("昨夜是平安夜");
