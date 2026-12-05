@@ -117,6 +117,21 @@ test("durable execution failure is returned as a refreshable business result", (
 });
 
 
+test("global swap auto-application uses the same victory source as manual swap", () => {
+  const globalStart = host.indexOf('if(!row.existing&&globalReusePlan.action==="auto_apply_candidate"){');
+  const manualStart = host.indexOf('if(candidateId===SWAP_ROLES_CANDIDATE_ID){', host.indexOf('if(action==="confirm_arbitration"){'));
+  const manualEnd = host.indexOf('const {data:resolution,error:resolutionError}', manualStart);
+  assert.ok(globalStart >= 0 && manualStart >= 0 && manualEnd > manualStart);
+  const globalBlock = host.slice(globalStart, manualStart);
+  const manualBlock = host.slice(manualStart, manualEnd);
+  assert.match(globalBlock, /candidateId===SWAP_ROLES_CANDIDATE_ID/);
+  assert.match(globalBlock, /sourceCard:"换帅"/);
+  assert.match(globalBlock, /opening_victory_confirmation_required/);
+  assert.match(manualBlock, /sourceCard:"换帅"/);
+  assert.match(manualBlock, /opening_victory_confirmation_required/);
+  assert.doesNotMatch(globalBlock, /sourceCard:"全局裁定"/);
+});
+
 test("failed global-rule auto-application returns the arbitration to host review", () => {
   assert.ok(globalAutoFallback.includes("coalesce(p_execution_summary->>'source','')='global_rule_reuse'"));
   assert.match(globalAutoFallback, /set status='pending'[\s\S]*resolution_payload=null[\s\S]*resolved_by=null/i);
