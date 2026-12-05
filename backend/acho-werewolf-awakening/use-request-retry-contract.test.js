@@ -37,3 +37,14 @@ test("same-decision and same-settlement retries do not append duplicate host act
   assert.match(decision,/ww_host_action_logs/);
   assert.match(settlement,/ww_host_action_logs/);
 });
+
+test("player retry preserves the original payload together with its request ID after an ambiguous failure",()=>{
+  const playerUi=readFileSync(new URL("../../crossborder-v1/index.html",import.meta.url),"utf8");
+  const submit=playerUi.slice(playerUi.indexOf('const retryKey="acho_aw_use_request_v1:"'),playerUi.indexOf('if(d.role!==\'wolf\'||d.roleName!==\'夜枭\')',playerUi.indexOf('const retryKey="acho_aw_use_request_v1:"')));
+  assert.match(submit,/JSON\.parse\(saved\)/);
+  assert.match(submit,/retryRecord=parsed/);
+  assert.match(submit,/description=retryRecord\.description/);
+  assert.match(submit,/requestId:retryRecord\.requestId/);
+  assert.match(submit,/sessionStorage\.setItem\(retryKey,JSON\.stringify\(retryRecord\)\)/);
+  assert.match(submit,/再次重试会沿用原申请内容和编号/);
+});
