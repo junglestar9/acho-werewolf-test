@@ -588,6 +588,8 @@ export function resumeGuardianContinuationSnapshot(snapshot, {
     lastResolutionRequestId: requestId,
     status: settled.complete ? "ready_to_resume" : "awaiting_host_rolls",
     lastResolution: clone(settled.resolution),
+    appliedEliminations: clone(settled.appliedEliminations || []),
+    awakeningTriggers: clone(settled.awakeningTriggers || []),
   };
   return {
     snapshot: next,
@@ -632,14 +634,49 @@ export function settleGuardianInterceptionQueueStep({
     }),
     pending.round,
   );
+
+  // Resolve every unprotected candidate that precedes the next protected
+  // candidate. Keep later candidates deferred so their order is preserved.
+  let nextRuntime = settled.runtime;
+  const appliedEliminations = [];
+  const awakeningTriggers = [];
+  const processCount = next.required ? next.nextIndex : remaining.length;
+  for (const item of remaining.slice(0, processCount)) {
+    const player = nextPlayers.find((candidate) =>
+      String(candidate.id) === String(item?.player?.id)
+    );
+    if (!player || player.alive === false) continue;
+    const rebirth = resolveFlameRebirthElimination(
+      nextRuntime,
+      String(player.id),
+      Number(pending.round),
+    );
+    nextRuntime = rebirth.runtime;
+    if (rebirth.survives) {
+      awakeningTriggers.push({
+        playerId: player.id,
+        seat: player.seat ?? null,
+        name: player.name ?? null,
+        round: Number(pending.round),
+        outcome: rebirth.outcome,
+        text: "烈焰重生触发，获得额外一整轮",
+      });
+      continue;
+    }
+    player.alive = false;
+    appliedEliminations.push({ id: String(player.id), reason: item.reason });
+  }
+  const stillDeferred = next.required ? remaining.slice(processCount) : [];
   return {
-    runtime: settled.runtime,
+    runtime: nextRuntime,
     relations: settled.relations,
     players: nextPlayers,
     pending: next.pending,
-    deferredEliminations: next.deferredEliminations,
-    nextIndex: next.nextIndex,
+    deferredEliminations: stillDeferred,
+    nextIndex: next.required ? 0 : -1,
     complete: !next.required,
+    appliedEliminations,
+    awakeningTriggers,
     resolution: settled.resolution,
   };
 }
