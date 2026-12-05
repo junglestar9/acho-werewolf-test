@@ -139,3 +139,16 @@ test("failed global-rule auto-application returns the arbitration to host review
   assert.match(globalAutoFallback, /'execution','requires_host_review'/);
   assert.match(globalAutoFallback, /set status='failed'/);
 });
+
+test("global-rule swap victory checks use the same source label as host-confirmed swaps", () => {
+  const globalStart = host.indexOf('if(!row.existing&&globalReusePlan.action==="auto_apply_candidate"){');
+  const globalEnd = host.indexOf('if(action==="cancel_arbitration"){', globalStart);
+  assert.ok(globalStart >= 0 && globalEnd > globalStart);
+  const globalBlock = host.slice(globalStart, globalEnd);
+  const confirmStart = host.indexOf('if(action==="confirm_arbitration"){');
+  const confirmEnd = host.indexOf('if(action==="set_screen_presentation"){', confirmStart);
+  const confirmBlock = host.slice(confirmStart, confirmEnd);
+  assert.match(globalBlock, /sourceCard:"换帅"/);
+  assert.match(confirmBlock, /sourceCard:"换帅"/);
+  assert.doesNotMatch(globalBlock, /sourceCard:"全局裁定"/);
+});
