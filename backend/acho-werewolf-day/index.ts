@@ -146,9 +146,9 @@ Deno.serve(async req=>{
    e.runoffCandidates=[];
    e.dayFlow=null;
    const win=finishAfterDeaths(e,e.players,"day");
-   const finalResult={...vote.result,phase:e.phase,winner:win?.winner||null,guardianInterceptionResolved:true};
+   const finalResult={...vote.result,phase:e.phase,eliminatedSeat:null,protectedSeat:vote.eliminatedSeat??null,winner:win?.winner||null,guardianInterceptionResolved:true};
    e.dayVoteHistory=Array.isArray(e.dayVoteHistory)?e.dayVoteHistory:[];
-   e.dayVoteHistory.push({round:e.round||1,awakeningTriggers:(e.eliminationInterceptions||[]).filter((x:any)=>Number(x.round)===Number(e.round||1)),ballot:phase==="runoff"?"第二轮复投":"第一轮投票",at:Date.now(),votes:ballotRows,counts:countRows,abstentions:ballotRows.filter((v:any)=>v.abstain).map((v:any)=>v.voter),tiedSeats:Array.isArray(vote.tiedSeats)?vote.tiedSeats:[],resultPhase:e.phase,runoffStarted:false,eliminated:applied.map((item:any)=>{const p=e.players.find((x:any)=>String(x.id)===String(item.id));return p?{seat:p.seat,name:p.name}:null;}).filter(Boolean),outcome:String(e.phase),eliminatedSeat:vote.eliminatedSeat??null});
+   e.dayVoteHistory.push({round:e.round||1,awakeningTriggers:(e.eliminationInterceptions||[]).filter((x:any)=>Number(x.round)===Number(e.round||1)),ballot:phase==="runoff"?"第二轮复投":"第一轮投票",at:Date.now(),votes:ballotRows,counts:countRows,abstentions:ballotRows.filter((v:any)=>v.abstain).map((v:any)=>v.voter),tiedSeats:Array.isArray(vote.tiedSeats)?vote.tiedSeats:[],resultPhase:e.phase,runoffStarted:false,eliminated:applied.map((item:any)=>{const p=e.players.find((x:any)=>String(x.id)===String(item.id));return p?{seat:p.seat,name:p.name}:null;}).filter(Boolean),outcome:String(e.phase),eliminatedSeat:applied.length===1?(e.players.find((p:any)=>String(p.id)===String(applied[0].id))?.seat??null):null,protectedSeat:vote.eliminatedSeat??null});
    snapshot.status="completed";snapshot.completedAt=new Date().toISOString();snapshot.finalResult=finalResult;
    e.guardianContinuation=snapshot;
    events.push({audience:"host",event_type:"vote_resolved",payload:{phase:e.phase,result:finalResult,eliminated:applied.map((item:any)=>{const p=e.players.find((x:any)=>String(x.id)===String(item.id));return p?{seat:p.seat,name:p.name}:null;}).filter(Boolean),voteReveal:e.lastVoteResults}});
