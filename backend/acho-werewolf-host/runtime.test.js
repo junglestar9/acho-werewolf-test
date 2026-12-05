@@ -652,10 +652,10 @@ test("A guardian can protect only one player for the entire game, even after inv
 test("Guardian queue preserves multiple protected targets and Flame Rebirth outcomes in order",()=>{
  const roster=[
   {id:"guardian-a",role:"villager",alive:true},
-  {id:"target-a",role:"villager",alive:false},
+  {id:"target-a",role:"villager",alive:true},
   {id:"guardian-b",role:"villager",alive:true},
-  {id:"target-b",role:"villager",alive:false},
-  {id:"ordinary",role:"villager",alive:false},
+  {id:"target-b",role:"villager",alive:true},
+  {id:"ordinary",role:"villager",alive:true},
  ];
  const awakening=createAwakeningRuntime([{playerId:"guardian-a",awakeningId:AWAKENING_IDS.flameRebirth}],roster,1);
  const relations=[
@@ -684,17 +684,17 @@ test("Guardian queue preserves multiple protected targets and Flame Rebirth outc
   deferredEliminations:first.deferredEliminations,guardianRoll:1,hostRoll:6,
  });
  assert.equal(second.complete,true);
- assert.equal(second.players.find(p=>p.id==="guardian-b").alive,false);
+ assert.equal(second.players.find(p=>p.id==="guardian-b").alive,true);
  assert.equal(second.players.find(p=>p.id==="target-b").alive,true);
  assert.equal(second.players.find(p=>p.id==="ordinary").alive,false);
- assert.deepEqual(second.appliedEliminations.map(x=>x.id),["guardian-b","ordinary"]);
+ assert.deepEqual(second.appliedEliminations.map(x=>x.id),["ordinary"]);
  assert.equal(second.relations.every(x=>x.status==="consumed"),true);
 });
 
 test("Guardian queue does not process later candidates before the next protected target",()=>{
  const roster=[
-  {id:"guardian-a",alive:true},{id:"target-a",alive:false},
-  {id:"ordinary",alive:false},{id:"guardian-b",alive:true},{id:"target-b",alive:false},
+  {id:"guardian-a",alive:true},{id:"target-a",alive:true},
+  {id:"ordinary",alive:true},{id:"guardian-b",alive:true},{id:"target-b",alive:true},
  ];
  const relations=[
   createGuardianRelation("guardian-a","target-a",[]),
