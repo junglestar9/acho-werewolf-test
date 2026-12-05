@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resolveHunterSkillSources, consumeStolenHunterSkill } from "./hunter-skill-runtime.js";
 import { isSilencedForNight, clearNightSilence, resolveFlameRebirthElimination } from "../acho-werewolf-host/runtime.js";
-import { prepareGuardianInterception, createDayVoteGuardianContinuation } from "../acho-werewolf-host/runtime.js";
+import { prepareGuardianInterception, createDayVoteGuardianContinuation, createGuardianContinuationSnapshot } from "../acho-werewolf-host/runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
@@ -109,7 +109,34 @@ Deno.serve(async req=>{
 
   const updates:any[]=[],events:any[]=[];
   let result:any={ok:true};
-  if(action==="resume_guardian_vote"){
+  if(action==="resume_guardian_hunter"){
+   if(!host)return out({error:"host_only"},403);
+   const snapshot=e.guardianContinuation;
+   if(!snapshot||snapshot.source!=="hunter_shot"||snapshot.status!=="ready_to_resume"||!snapshot.continuation?.context)return out({error:"guardian_hunter_not_ready_to_resume"},409);
+   const context=snapshot.continuation.context;
+   const state=snapshot.engineState||{};
+   players.splice(0,players.length,...(state.players||[]));
+   e.players=players;e.guardianRelations=state.guardianRelations;e.fixedAwakeningRuntime=state.fixedAwakeningRuntime;
+   const target=players.find((p:any)=>String(p.id)===String(context.targetId));
+   const hunter=players.find((p:any)=>String(p.id)===String(context.hunterId));
+   if(!target||!hunter)return out({error:"guardian_hunter_snapshot_player_missing"},409);
+   target.alive=true;
+   e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];
+   e.hunterHistory.push({round:e.round,hunterSeat:context.hunterSeat,targetSeat:context.targetSeat,action:"shot"});
+   const hunterSources=resolveHunterSkillSources(e,hunter);
+   if(hunterSources.useStolenHunterSkill)consumeStolenHunterSkill(e,hunter.id);
+   e.pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
+   if(e.pendingHunters[0]!==hunter.seat)return out({error:"guardian_hunter_turn_stale"},409);
+   e.pendingHunters.shift();
+   delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;
+   let win=null;
+   if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
+   else{if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=clearNightSilence(e.fixedAwakeningRuntime,Number(e.round||1));win=finishAfterDeaths(e,players,e.resumePhase||"day");}
+   snapshot.status="completed";snapshot.completedAt=new Date().toISOString();e.guardianContinuation=snapshot;
+   events.push({audience:"host",event_type:"hunter_shot",payload:{hunterSeat:hunter.seat,targetSeat:target.seat,guardianInterceptionResolved:true}});
+   events.push({audience:"screen",event_type:"guardian_interception_completed",payload:{round:e.round,protectedSeat:target.seat}});
+   result={...result,phase:e.phase,targetSeat:target.seat,guardianInterceptionCompleted:true,winner:win?.winner||null};
+  }else if(action==="resume_guardian_vote"){
    if(!host)return out({error:"host_only"},403);
    const snapshot=e.guardianContinuation;
    if(!snapshot||snapshot.source!=="day_vote"||snapshot.status!=="ready_to_resume")return out({error:"guardian_vote_not_ready_to_resume"},409);
@@ -320,9 +347,18 @@ Deno.serve(async req=>{
    if(action==="hunter_shot"){
     const seat=Number(b.targetSeat);target=players.find((p:any)=>alive(p)&&p.seat===seat);
     if(!target||target.id===actor.id)return out({error:"invalid_hunter_target"},400);
-    if(die(e,target,"被游侠开枪带走"))updates.push({id:target.id,is_alive:false});
-    e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:target.seat,action:"shot"});
-    events.push({audience:"host",event_type:"hunter_shot",payload:{hunterSeat:actor.seat,targetSeat:target.seat}});
+    const prepared=Array.isArray(e.guardianRelations)&&e.fixedAwakeningRuntime?prepareGuardianInterception(e.guardianRelations,target,"被游侠开枪带走",Number(e.round||1)):{required:false};
+    if(prepared.required){
+     const snapshot=createGuardianContinuationSnapshot({source:"hunter_shot",round:Number(e.round||1),phase:"hunter",engineState:e,eliminations:[{player:structuredClone(target),reason:"被游侠开枪带走"}],pending:prepared.pending});
+     snapshot.continuation={kind:"hunter_shot",context:{hunterId:String(actor.id),hunterSeat:actor.seat,targetId:String(target.id),targetSeat:target.seat}};
+     e.guardianContinuation=snapshot;
+     events.push({audience:"host",event_type:"guardian_interception_required",payload:{source:"hunter_shot",guardianId:prepared.pending.guardianId,targetId:target.id,targetSeat:target.seat,reason:"被游侠开枪带走"}});
+     result={...result,phase:e.phase,targetSeat:target.seat,guardianInterceptionPending:true};
+    }else{
+     if(die(e,target,"被游侠开枪带走"))updates.push({id:target.id,is_alive:false});
+     e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:target.seat,action:"shot"});
+     events.push({audience:"host",event_type:"hunter_shot",payload:{hunterSeat:actor.seat,targetSeat:target.seat}});
+    }
    }else{
     e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:null,action:"pass"});
     events.push({audience:"host",event_type:"hunter_passed",payload:{hunterSeat:actor.seat}});
