@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isSilencedForNight, clearNightSilence } from "./awakening-runtime.js";
 import { resolveHunterSkillSources, consumeStolenHunterSkill } from "./hunter-skill-runtime.js";
+import { resolveFlameRebirthElimination } from "../acho-werewolf-host/runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
@@ -21,6 +22,7 @@ function victory(players:any[],rules:any){
 }
 function die(e:any,p:any,reason:string){
  if(!p||!alive(p))return false;
+ if(e.fixedAwakeningRuntime){const rebirth=resolveFlameRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));e.fixedAwakeningRuntime=rebirth.runtime;if(rebirth.survives){(e.publicEvents??=[]).push({text:"烈焰重生触发，获得额外一整轮",seat:p.seat,name:p.name});return false;}}
  p.alive=false;p.lastWords=null;
  const hunterSkillSources=resolveHunterSkillSources(e,p);
  if(hunterSkillSources.hasAnyHunterSkill){
