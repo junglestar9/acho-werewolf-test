@@ -40,6 +40,12 @@ Deno.serve(async req=>{
   if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);}
   if(!actor)return out({error:"player_state_missing"},409);
   if(action==="request_custom_awakening_use"){
+   const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations")
+    .select("event_number").eq("room_id",r.id).in("status",["pending","confirmed"])
+    .overlaps("affected_scopes",["awakening","identity_changes","victory_checks"])
+    .order("created_at",{ascending:true}).limit(1).maybeSingle();
+   if(arbitrationReadError)throw arbitrationReadError;
+   if(pendingArbitration)return out({error:"arbitration_pending",message:"当前事件等待主持人裁定",eventNumber:pendingArbitration.event_number},409);
    if(r.status!=="in_game")return out({error:"game_not_started"},409);
    if(e.paused)return out({error:"game_paused"},409);
    const awakeningId=String(b.awakeningId||"").trim(),requestId=String(b.requestId||"").trim();
