@@ -63,7 +63,12 @@ function finishAfterDeaths(e:any,players:any[],resume:string){
     if(completed.eliminate){
      const player=players.find((p:any)=>String(p.id)===String(playerId));
      if(player&&alive(player)){
+      const wasAlive=alive(player);
       die(e,player,"烈焰重生额外回合结束，玩家出局");
+      if(wasAlive&&!alive(player)){
+       e.pendingPlayerUpdates=Array.isArray(e.pendingPlayerUpdates)?e.pendingPlayerUpdates:[];
+       e.pendingPlayerUpdates.push({player_id:player.id,is_alive:false});
+      }
       (e.publicEvents??=[]).push({text:"烈焰重生额外回合结束",seat:player.seat,name:player.name,playerId:player.id,round:Number(e.round||1),outcome:"extra_round_expired"});
      }
     }
@@ -432,6 +437,12 @@ Deno.serve(async req=>{
   const publicPlayers=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online}));
   const publicState={...(r.public_state||{}),status,phase,round:e.round,dayFlow:e.dayFlow||null,dayReactions:(e.dayReactions||[]).slice(-60),players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null,winReason:status==="ended"?e.winReason:null,runoffCandidates:phase==="runoff"?(e.runoffCandidates||[]):[]};
   const hostState={...(r.host_state||{}),room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":(r.host_state||{}).screenScene,screenTitle:status==="ended"?"本局胜利":(r.host_state||{}).screenTitle,screenMessage:status==="ended"?(e.winReason||((e.winner||"好人阵营")+"获胜！")):(r.host_state||{}).screenMessage,players:players.map((p:any)=>({...p,roleName:roleName[p.role]})),actions:e.actions||[],pendingHunterSeat:e.pendingHunters?.[0]||null,guardianInterception:e.guardianContinuation?.status==="awaiting_host_rolls"?{status:e.guardianContinuation.status,source:e.guardianContinuation.source,round:e.guardianContinuation.round,pending:e.guardianContinuation.pending}:null,runoffCandidates:e.runoffCandidates||[],lastVoteResults:e.lastVoteResults||[],winner:e.winner||null,winReason:e.winReason||null};
+  if(Array.isArray(e.pendingPlayerUpdates)&&e.pendingPlayerUpdates.length){
+   const merged=new Map<string,any>();
+   for(const item of [...updates,...e.pendingPlayerUpdates])merged.set(String(item.player_id??item.id),item);
+   updates.splice(0,updates.length,...merged.values());
+   delete e.pendingPlayerUpdates;
+  }
   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
   if(status==="ended"){
