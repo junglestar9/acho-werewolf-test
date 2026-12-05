@@ -3827,7 +3827,8 @@ async function refreshEffectCardsHost(force=false){
     ?"已载入主持人设置。未勾选的职业不可偷取。"
     :"尚未完成设置。移花接木遇到职业目标时将暂停，不会自动猜测。";
   const names=cards.cards||[],submissions=subs.submissions||[];
-  status.textContent='本局卡牌 '+names.length+' 张 · 提交记录 '+submissions.length+' 条';
+  const openingReady=state.engineState?.openingOperations?.status==="resolved";
+  status.textContent='本局卡牌 '+names.length+' 张 · 提交记录 '+submissions.length+' 条 · 开局操作'+(openingReady?'已结算':'等待60秒结算');
   $("effectHostCards").innerHTML=names.length?names.map(c=>{
    const owner=players.find(p=>p.id===c.player_id);
    const stateText={available:"可使用",processing:"处理中",used:"已使用",frozen:"冻结",invalid:"失效",reclaimed:"已收回"}[c.status]||c.status;
@@ -3847,7 +3848,7 @@ async function refreshEffectCardsHost(force=false){
    }else if(Object.keys(payload).length)targetSummary="提交参数："+JSON.stringify(payload);
    const canExecute=["换帅","点石成渣","反水","移花接木"].includes(card?.card_name);
    const executeButton=canExecute
-    ?'<button type="button" data-effect-execute="'+x.id+'">'+(x.status==="processing"?"重试结算":"执行")+esc(card.card_name)+'</button>'
+    ?'<button type="button" data-effect-execute="'+x.id+'" '+(openingReady?'':'disabled title="请等待统一60秒开局操作结束并完成结算"')+'>'+(openingReady?(x.status==="processing"?"重试结算":"执行"):"等待60秒结算")+esc(card.card_name)+'</button>'
     :'<button type="button" disabled title="该卡牌的服务端执行器尚未接通">执行器尚未接通</button>';
    const buttons=x.status==="awaiting_confirmation"
     ?executeButton+'<button type="button" class="alt" data-effect-reject="'+x.id+'">拒绝</button>'
