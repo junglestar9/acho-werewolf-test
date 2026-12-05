@@ -80,6 +80,7 @@ begin
     if v_deadline is null then raise exception 'divine_defense_deadline_missing'; end if;
     if p_timed_out then
       if now()<v_deadline then raise exception 'divine_defense_choice_not_expired'; end if;
+      if not v_has_unbelief then raise exception 'unbelief_card_no_longer_available'; end if;
       v_choice := '不信';
     else
       if now()>=v_deadline then raise exception 'divine_defense_choice_expired'; end if;
