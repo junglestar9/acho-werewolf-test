@@ -10,6 +10,7 @@ import {
   submitFragranceSnipe,
   createGuardianRelation,
   resolveGuardianRelation,
+  findActiveGuardianRelationForTarget,
   resolveGuardianElimination,
   invalidateGuardianRelation,
   confirmSlashCard,
@@ -129,6 +130,24 @@ test("Fragrance Ranger branch validates target and consumes on submission", () =
   assert.equal(submitted.byPlayer.scent.used, true);
   assert.equal(submitted.byPlayer.scent.state.snipeTargetPlayerId, "target");
   assert.throws(() => submitFragranceSnipe(active, "scent", { id: "scent", alive: true }), /snipe_cannot_target_self/);
+});
+
+test("Guardian lookup returns only an active relation for the exact protected player", () => {
+  const active = createGuardianRelation("guardian-a", "target-a", []);
+  const consumed = { ...createGuardianRelation("guardian-b", "target-a", []), status: "consumed", used: true };
+  const invalidated = { ...createGuardianRelation("guardian-c", "target-a", []), status: "invalidated" };
+  assert.deepEqual(findActiveGuardianRelationForTarget([consumed, invalidated, active], "target-a"), active);
+  assert.equal(findActiveGuardianRelationForTarget([active], "other-target"), null);
+  assert.equal(findActiveGuardianRelationForTarget([consumed, invalidated], "target-a"), null);
+});
+
+test("Guardian lookup rejects corrupted state with multiple active guardians", () => {
+  const first = createGuardianRelation("guardian-a", "target-a", []);
+  const second = createGuardianRelation("guardian-b", "target-a", []);
+  assert.throws(
+    () => findActiveGuardianRelationForTarget([first, second], "target-a"),
+    /duplicate_active_guardian_relations/,
+  );
 });
 
 test("Guardian relation resolves success and sacrifice from host dice", () => {
