@@ -351,6 +351,59 @@ export function resolveFragranceSeerCheck(runtime, holderId, checkedPlayers, des
 }
 
 /**
+ * Record a fixed-Fragrance action request against the authoritative room snapshot.
+ * This is an idempotent preparation step only: it does not consume the awakening,
+ * choose a phase, or apply deaths. The caller must persist the returned runtime
+ * atomically and route the pending request through the confirmed settlement flow.
+ */
+export function recordFragranceActionRequest(runtime, holderId, request, players) {
+  assert(request && /^[0-9a-f-]{36}$/i.test(String(request.requestId || "")), "invalid_fragrance_request_id");
+  assert(Array.isArray(players), "fragrance_player_snapshot_required");
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(holderId)];
+  assert(entry?.awakeningId === AWAKENING_IDS.fragrance && ["言灵师", "游侠"].includes(entry.branch), "fragrance_branch_not_active");
+  assert(!entry.disabled && !entry.used, "fragrance_already_used");
+
+  const expectedCount = entry.branch === "言灵师" ? 2 : 1;
+  assert(Array.isArray(request.targetPlayerIds) && request.targetPlayerIds.length === expectedCount, "fragrance_invalid_target_count");
+  const targetIds = request.targetPlayerIds.map((id) => String(id ?? "").trim());
+  assert(targetIds.every(Boolean), "fragrance_target_required");
+  assert(!targetIds.includes(String(holderId)), "fragrance_cannot_target_self");
+  assert(new Set(targetIds).size === targetIds.length, "fragrance_targets_must_be_distinct");
+
+  const snapshot = targetIds.map((id) => {
+    const player = players.find((candidate) => String(candidate?.id ?? "") === id);
+    assert(player && player.alive !== false && player.is_alive !== false, "fragrance_target_not_alive");
+    const faction = player.faction === "wolf" || player.alignment === "wolf" || player.role === "wolf"
+      ? "wolf"
+      : player.faction === "good" || player.alignment === "good" || ["villager", "seer", "witch", "hunter"].includes(String(player.role))
+        ? "good"
+        : null;
+    assert(faction, "fragrance_target_faction_unresolved");
+    return { playerId: id, faction };
+  });
+
+  const requestId = String(request.requestId);
+  const payload = { requestId, branch: entry.branch, targetPlayerIds: targetIds };
+  const existing = entry.state?.actionRequest;
+  if (existing) {
+    const same = existing.requestId === requestId &&
+      existing.branch === payload.branch &&
+      JSON.stringify(existing.targetPlayerIds) === JSON.stringify(targetIds);
+    if (same) return { runtime, duplicate: true, request: structuredClone(existing) };
+    assert(existing.requestId !== requestId, "fragrance_request_id_conflict");
+    assert(existing.status !== "pending", "fragrance_action_already_pending");
+    assert(false, "fragrance_already_used");
+  }
+
+  entry.state = {
+    ...(entry.state || {}),
+    actionRequest: { ...payload, targetSnapshot: snapshot, status: "pending" },
+  };
+  return { runtime: next, duplicate: false, request: structuredClone(entry.state.actionRequest) };
+}
+
+/**
  * Fragrance / Ranger shot: validate target first, then consume the chance on
  * submission. Later defense, resistance, or reflection does not refund it.
  */
