@@ -139,6 +139,7 @@ Deno.serve(async req=>{
   if(action==="get_opening_confirmation")return out({ok:true,openingConfirmation:hs.openingConfirmation||null,players:players.map(pub)});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
   const privateRoleEvents=(assigned:any[])=>assigned.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"role_assigned",payload:{role:p.role,roleName:NAMES[p.role]}}));
+  if(e.guardianContinuation?.status==="awaiting_host_rolls"&&!["submit_guardian_rolls","list_arbitrations"].includes(action))return out({error:"guardian_interception_pending",message:"守护骰点尚未完成，请先完成当前守护裁定。"},409);
   const arbitrationActionScope:Record<string,string|string[]>={next_night_role:"night_actions",set_night_role:"night_actions",reset_night:"night_actions",start_day_flow:"day_speech",next_day_speaker:"day_speech",start_day_discussion:"day_speech",start_day_voting:"voting",day_flow_tick:"day_speech",set_day_speaker:"day_speech",set_roles:"identity_changes",set_manual_roles:"identity_changes",set_auto_role_mode:"identity_changes",set_manual_role_mode:"identity_changes",start_game:"identity_changes",end_game:"identity_changes",kick_player:"identity_changes",replace_player:"identity_changes"};
   const arbitrationScopesRaw=arbitrationActionScope[action];
   const arbitrationScopes=Array.isArray(arbitrationScopesRaw)?arbitrationScopesRaw:(arbitrationScopesRaw?[arbitrationScopesRaw]:[]);
