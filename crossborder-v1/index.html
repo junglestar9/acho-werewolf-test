@@ -2967,6 +2967,21 @@ body:has(#screen.preset-one:not(.hidden)) main{
 .player-effect-card>p{margin:6px 0 0}
 .player-effect-card-description{color:#d5d9e2;font-size:12px;line-height:1.55}
 .player-effect-card-hint{color:#aeb9ca;font-size:11px;line-height:1.45}.player-effect-card-submission{margin:8px 0 0;padding:7px 9px;border-left:2px solid #c49a54;border-radius:5px;background:rgba(196,154,84,.09);color:#e8d5ad;font-size:11px;line-height:1.5;overflow-wrap:anywhere}.player-effect-card-submission strong{color:#f3d28d}
+.player-awakening-item,.player-awakening-history-item{padding:11px 12px;margin:8px 0;border:1px solid rgba(128,107,69,.55);border-radius:11px;background:rgba(10,12,20,.35)}
+.player-awakening-item-head{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.player-awakening-item-head strong{color:#f4dfad}
+.player-awakening-uses{color:#b9c4d5;font-size:11px}
+.player-awakening-latest{margin:7px 0;color:#e4d1a7;font-size:12px;line-height:1.5}
+.player-awakening-history{margin-top:14px;padding-top:12px;border-top:1px solid rgba(193,160,100,.25)}
+.player-awakening-history>strong{display:block;color:#f4d58d;margin-bottom:7px}
+.player-awakening-status{padding:3px 8px;border:1px solid rgba(214,190,140,.35);border-radius:999px;font-size:11px;color:#e9d5a8}
+.player-awakening-status-pending{border-color:#c49a54;color:#f2cf83}
+.player-awakening-status-approved{border-color:#7894b7;color:#b7d0ef}
+.player-awakening-status-applied{border-color:#6b9b7b;color:#a8dfb7}
+.player-awakening-status-rejected,.player-awakening-status-cancelled{border-color:#a66f70;color:#e8aaaa}
+.player-awakening-history-item>p{margin:6px 0 0;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.player-awakening-decision-note{padding:7px 9px;border-left:2px solid #c49a54;background:rgba(196,154,84,.08);color:#e8d5ad}
+
 .player-effect-card-available .player-effect-card-state{border-color:#6b9b7b;color:#a8dfb7}
 .player-effect-card-processing .player-effect-card-state{border-color:#c49a54;color:#f2cf83}
 .player-effect-card-used,.player-effect-card-invalid,.player-effect-card-reclaimed{opacity:.72}
@@ -3637,30 +3652,30 @@ if(customBox&&customList){
  const grants=Array.isArray(d.myAwakenings)?d.myAwakenings:[];
  const requests=Array.isArray(d.myAwakeningUseRequests)?d.myAwakeningUseRequests:[];
  const escAw=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const requestStatusLabel={pending:"等待主持人审核",approved:"主持人已批准，等待效果结算",rejected:"主持人已驳回",applied:"申请已结算",cancelled:"申请已取消"};
+ const requestStatusClass={pending:"pending",approved:"approved",rejected:"rejected",applied:"applied",cancelled:"cancelled"};
  const requestByGrant=new Map();
- requests.forEach(x=>{if(!requestByGrant.has(x.awakening_id))requestByGrant.set(x.awakening_id,x)});
- // A confirmed terminal result closes the ambiguous retry window. Clear only
- // the matching idempotency record so a rejected/cancelled/settled grant can
- // start a genuinely new request without reusing the old request ID.
- requests.forEach(x=>{
-  if(!["rejected","applied","cancelled"].includes(x.status))return;
-  const retryKey="acho_aw_use_request_v1:"+s.code+":"+x.awakening_id;
-  try{
-   const saved=sessionStorage.getItem(retryKey)||"";
-   let savedId=saved;
-   try{const parsed=JSON.parse(saved);if(parsed&&typeof parsed.requestId==="string")savedId=parsed.requestId;}catch(_){}
-   if(savedId&&savedId===x.request_id)sessionStorage.removeItem(retryKey);
-  }catch(_){}
- });
+ requests.forEach(x=>{if(!requestByGrant.has(String(x.awakening_id)))requestByGrant.set(String(x.awakening_id),x)});
  const visibleGrants=grants.filter(g=>g.status==="active"&&g.ability);
- customBox.classList.toggle("hidden",p.status!=="in_game"||!grants.length);
- customList.innerHTML=visibleGrants.length?visibleGrants.map(g=>{
-  const a=g.ability||{},latest=requestByGrant.get(g.id),remaining=g.remainingUses===null?"不限":String(g.remainingUses??0),passive=a.execution_mode==="passive";
-  const statusText=latest?({pending:"申请已提交，等待主持人审核",approved:"主持人已批准，等待效果结算",rejected:"申请已驳回",applied:"效果已结算",cancelled:"申请已取消"}[latest.status]||latest.status):passive?"被动能力 · 无需主动申请":"尚未提交申请";
+ customBox.classList.toggle("hidden",p.status!=="in_game"||(!grants.length&&!requests.length));
+ const grantCards=visibleGrants.map(g=>{
+  const a=g.ability||{},latest=requestByGrant.get(String(g.id)),remaining=g.remainingUses===null?"不限":String(g.remainingUses??0),passive=a.execution_mode==="passive";
+  const statusText=latest?(requestStatusLabel[latest.status]||("申请状态："+String(latest.status||"未知"))):passive?"被动能力 · 无需主动申请":"尚未提交申请";
   const disabled=latest&&["pending","approved"].includes(latest.status);
   const requestControls=passive?'<p class="muted" style="margin:8px 0 0">此能力自动生效或按规则触发，无需玩家提交申请。</p>':'<label>申请内容<textarea rows="2" maxlength="500" data-aw-use-payload="'+escAw(g.id)+'" placeholder="填写目标、选择或申请说明"></textarea></label><button type="button" data-aw-use-submit="'+escAw(g.id)+'" '+(disabled||g.remainingUses===0||d.me?.alive===false?"disabled":"")+'>提交使用申请</button>';
-  return '<article style="padding:12px;margin:10px 0;border:1px solid #4c5366;border-radius:10px"><strong>'+escAw(a.name||"觉醒能力")+'</strong><p class="muted">剩余次数：'+remaining+' · '+escAw(statusText)+'</p>'+requestControls+(latest?'<p class="muted">最近申请：'+escAw(new Date(latest.created_at).toLocaleString())+' · 编号 '+escAw(String(latest.request_id||"").slice(0,8))+(latest.host_decision?.note?' · '+escAw(latest.host_decision.note):'')+'</p>':'')+'</article>';
- }).join(""):'<p class="muted">目前没有可显示的自定义觉醒能力。</p>';
+  const latestNote=latest?( '<p class="player-awakening-latest">最近状态：'+escAw(statusText)+(latest.host_decision?.note?' · 主持人备注：'+escAw(latest.host_decision.note):'')+'</p>'):"";
+  return '<article class="player-awakening-item"><div class="player-awakening-item-head"><strong>'+escAw(a.name||"觉醒能力")+'</strong><span class="player-awakening-uses">剩余次数：'+remaining+'</span></div>'+latestNote+requestControls+'</article>';
+ }).join("");
+ const requestHistory=requests.length?'<div class="player-awakening-history"><strong>📜 申请处理记录</strong>'+requests.map(x=>{
+  const abilityName=x.ability_snapshot?.name||visibleGrants.find(g=>String(g.id)===String(x.awakening_id))?.ability?.name||"觉醒能力";
+  const status=requestStatusLabel[x.status]||("申请状态："+String(x.status||"未知"));
+  const payload=String(x.request_payload?.description||"").trim();
+  const decisionNote=String(x.host_decision?.settlementNote||x.host_decision?.note||"").trim();
+  const time=x.created_at?new Date(x.created_at).toLocaleString():"";
+  const decided=x.decided_at?new Date(x.decided_at).toLocaleString():"";
+  return '<article class="player-awakening-history-item"><div class="player-awakening-item-head"><strong>'+escAw(abilityName)+'</strong><span class="player-awakening-status player-awakening-status-'+escAw(requestStatusClass[x.status]||"other")+'">'+escAw(status)+'</span></div>'+(payload?'<p>申请内容：'+escAw(payload)+'</p>':'')+(time?'<p class="muted">提交时间：'+escAw(time)+'</p>':'')+(decided?'<p class="muted">处理时间：'+escAw(decided)+'</p>':'')+(decisionNote?'<p class="player-awakening-decision-note">主持人备注：'+escAw(decisionNote)+'</p>':'')+'</article>';
+ }).join("")+'</div>':'';
+ customList.innerHTML=(grantCards||'<p class="muted">目前没有可主动使用的觉醒能力。</p>')+requestHistory;
  customList.onclick=async ev=>{
   const btn=ev.target.closest("[data-aw-use-submit]");if(!btn||btn.disabled)return;
   const id=btn.dataset.awUseSubmit,field=customList.querySelector('[data-aw-use-payload="'+CSS.escape(id)+'"]');
