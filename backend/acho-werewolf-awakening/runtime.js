@@ -356,13 +356,15 @@ export function resolveFragranceSeerCheck(runtime, holderId, checkedPlayers, des
  */
 export function submitFragranceSnipe(runtime, holderId, target) {
   assert(target && target.alive !== false, "snipe_target_not_alive");
-  assert(String(target.id) !== String(holderId), "snipe_cannot_target_self");
+  const targetId = String(target.id ?? "").trim();
+  assert(targetId.length > 0, "snipe_target_required");
+  assert(targetId !== String(holderId), "snipe_cannot_target_self");
   const next = clone(runtime);
   const entry = next.byPlayer?.[String(holderId)];
   assert(entry?.awakeningId === AWAKENING_IDS.fragrance && entry.branch === "游侠", "fragrance_ranger_branch_not_active");
   assert(!entry.disabled && !entry.used, "fragrance_already_used");
   entry.used = true;
-  entry.state = { snipeTargetPlayerId: String(target.id), submitted: true };
+  entry.state = { snipeTargetPlayerId: targetId, submitted: true };
   return next;
 }
 
