@@ -1,0 +1,23 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const source = readFileSync("backend/acho-werewolf-effects/index.ts", "utf8");
+const start = source.indexOf('if (action === "execute_opening_card")');
+const end = source.indexOf('if (action === "validate_opening_card")', start);
+assert.notEqual(start, -1, "opening-card executor route must exist");
+assert.notEqual(end, -1, "opening-card validation route must follow executor route");
+const executor = source.slice(start, end);
+
+test("opening cards settle only after the shared 60-second window resolves", () => {
+  assert.match(executor, /openingOperations\?\.status !== "resolved"/);
+  assert.match(executor, /room\.status !== "waiting"/);
+  assert.match(executor, /match\.game_started === true/);
+  assert.doesNotMatch(executor, /openingOperations\?\.status !== "collecting"/);
+  assert.doesNotMatch(executor, /openingOperations\?\.deadline/);
+});
+
+test("executor returns a clear response while opening operations are unresolved", () => {
+  assert.match(executor, /opening_operations_not_resolved/);
+  assert.match(executor, /请先结束统一60秒操作窗口并完成开局操作结算/);
+});
