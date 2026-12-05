@@ -33,9 +33,16 @@ export function swapProfessionIdentities(players, firstPlayerId, secondPlayerId,
   first.privateState = { ...(first.privateState || {}), faction: secondFaction };
   second.privateState = { ...(second.privateState || {}), faction: firstFaction };
 
-  // Awakening skills and their branches belong to the player, not the
-  // profession identity. Preserve the complete awakening runtime unchanged.
+  // Awakening ownership and usage belong to the player. Fragrance's branch,
+  // however, follows that player's current profession identity.
   const nextAwakeningRuntime = awakeningRuntime == null ? null : clone(awakeningRuntime);
+  const fragranceBranchByRole = { seer: "言灵师", witch: "掌药者", hunter: "游侠" };
+  for (const player of [first, second]) {
+    const entry = nextAwakeningRuntime?.byPlayer?.[String(player.id)];
+    if (!entry || entry.awakeningId !== "awakening_01" || entry.disabled) continue;
+    entry.branch = fragranceBranchByRole[String(player.role)] ?? null;
+    entry.status = entry.branch ? "active" : "dormant";
+  }
 
   return {
     players: nextPlayers,
