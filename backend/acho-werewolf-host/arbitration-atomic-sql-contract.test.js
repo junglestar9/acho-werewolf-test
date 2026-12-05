@@ -156,3 +156,10 @@ test("global-rule swap victory checks use the same source label as host-confirme
   assert.match(confirmBlock, /sourceCard:"换帅"/);
   assert.doesNotMatch(globalBlock, /sourceCard:"全局裁定"/);
 });
+
+
+test("swap persistence never transfers effect-card or awakening ownership between players", () => {
+  assert.doesNotMatch(sql, /update\\s+public\\.(ww_effect_cards|ww_player_awakenings)/i);
+  assert.match(sql, /upd\\.value->>'player_id'=target_id::text/i);
+  assert.match(sql, /upd\\.value->'private_state'-'faction'[\\s\\S]*current_player\\.private_state-'faction'/i);
+});
