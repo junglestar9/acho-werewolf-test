@@ -3842,9 +3842,14 @@ $("effectHostSubmissions")?.addEventListener("click",async ev=>{
 });
 
 const FIXED_AWAKENING_OPTIONS=[["awakening_01","寻香魅影"],["awakening_02","万镜"],["awakening_03","斩击"],["awakening_04","烈焰重生"],["awakening_05","守护"],["awakening_06","沉默"]];
-let __integratedAwakeningData={players:[],assignments:[],editable:false},__integratedEffectCards=[],__integratedAssignmentBusy=false;
-async function refreshIntegratedPlayerAssignments(players){
+let __integratedAwakeningData={players:[],assignments:[],editable:false},__integratedEffectCards=[],__integratedAssignmentBusy=false,__integratedAssignmentLastRead=0,__integratedAssignmentRosterKey="";
+async function refreshIntegratedPlayerAssignments(players,force=false){
  const box=$("playerCardAssignments");if(!box||s.mode!=="host")return;
+ const rosterKey=(players||[]).map(p=>String(p.id)).join("|");
+ const now=Date.now();
+ if(!force&&rosterKey===__integratedAssignmentRosterKey&&now-__integratedAssignmentLastRead<12000)return;
+ if(__integratedAssignmentBusy)return;
+ __integratedAssignmentRosterKey=rosterKey;__integratedAssignmentLastRead=now;
  const draftAwakening=new Map([...box.querySelectorAll("[data-player-awakening]")].map(x=>[x.dataset.playerAwakening,x.value]));
  const draftCards=new Map();box.querySelectorAll("[data-player-card]:checked:not(:disabled)").forEach(x=>{const key=x.dataset.playerCard;if(!draftCards.has(key))draftCards.set(key,[]);draftCards.get(key).push(x.value);});
  try{
@@ -3871,7 +3876,7 @@ $("playerCardAssignments")?.addEventListener("click",async event=>{
   const selectedCards=[...document.querySelectorAll('[data-player-card="'+CSS.escape(playerId)+'"]:checked:not(:disabled)')].map(x=>x.value);
   if(selectedCards.length){await api("awakening",{roomCode:s.code,hostToken:s.host,action:"prepare_match"});for(const cardName of selectedCards)await api("effects",{roomCode:s.code,hostToken:s.host,action:"grant_card",playerId,cardName,grantRequestId:crypto.randomUUID()});}
   say("玩家觉醒技能与效果卡分配已保存");
-  const state=await api("state",{mode:"host",roomCode:s.code,hostToken:s.host});await refreshIntegratedPlayerAssignments(state.hostState?.players||[]);await refreshEffectCardsHost(true);
+  const state=await api("state",{mode:"host",roomCode:s.code,hostToken:s.host});await refreshIntegratedPlayerAssignments(state.hostState?.players||[],true);await refreshEffectCardsHost(true);
  }catch(e){say("保存分配失败："+e.message);button.disabled=false;button.textContent="重试保存";}
  finally{__integratedAssignmentBusy=false;}
 });
