@@ -284,6 +284,21 @@ test("Guardian continuation snapshot rejects incomplete or unsupported transacti
   assert.throws(() => createGuardianContinuationSnapshot({ source: "unknown" }), /invalid_guardian_source/);
 });
 
+test("Guardian continuation validation rejects phase, round, and candidate tampering", () => {
+  const relation = createGuardianRelation("guardian-a", "target-a", []);
+  const elimination = [{ player: { id: "target-a" }, reason: "被投票放逐" }];
+  const pending = prepareGuardianInterception([relation], elimination[0].player, elimination[0].reason, 2).pending;
+  const base = createGuardianContinuationSnapshot({
+    source: "day_vote", round: 2, phase: "voting",
+    engineState: { phase: "voting" }, playerUpdates: [], events: [],
+    eliminations: elimination, pending,
+  });
+  assert.throws(() => validateGuardianContinuationSnapshot({ ...base, phase: "night" }, 2), /guardian_continuation_phase_mismatch/);
+  assert.throws(() => validateGuardianContinuationSnapshot({ ...base, pending: { ...pending, round: 1 } }, 2), /guardian_pending_round_mismatch/);
+  assert.throws(() => validateGuardianContinuationSnapshot({ ...base, eliminations: [...elimination, ...elimination] }, 2), /guardian_pending_target_not_unique_in_batch/);
+  assert.throws(() => validateGuardianContinuationSnapshot({ ...base, pending: { ...pending, reason: "不同原因" } }, 2), /guardian_pending_reason_mismatch/);
+});
+
 test("Guardian queue settles one protected target and advances to the next", () => {
   const first = createGuardianRelation("guardian-a", "target-a", []);
   const second = createGuardianRelation("guardian-b", "target-b", ["target-a"]);
