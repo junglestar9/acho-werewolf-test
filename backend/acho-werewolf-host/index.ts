@@ -516,6 +516,7 @@ Deno.serve(async req=>{
    if(!newName||[...newName].length>16)return out({error:"invalid_player_name"},400);
    const target=players.find((x:any)=>x.seat===seat);
    if(!target)return out({error:"player_not_found"},404);
+   invalidateGuardianRelationsForPlayer(String(target.id),"player_replaced");
    if(players.some((x:any)=>x.id!==target.id&&x.display_name===newName))return out({error:"player_name_taken"},409);
    const recoveryCode=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,"0")).join("");
    const recoveryHash=await hash(recoveryCode),expiresAt=new Date(Date.now()+10*60*1000).toISOString();
