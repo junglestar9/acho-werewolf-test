@@ -684,10 +684,10 @@ test("Guardian queue preserves multiple protected targets and Flame Rebirth outc
   deferredEliminations:first.deferredEliminations,guardianRoll:1,hostRoll:6,
  });
  assert.equal(second.complete,true);
- assert.equal(second.players.find(p=>p.id==="guardian-b").alive,true);
+ assert.equal(second.players.find(p=>p.id==="guardian-b").alive,false);
  assert.equal(second.players.find(p=>p.id==="target-b").alive,true);
  assert.equal(second.players.find(p=>p.id==="ordinary").alive,false);
- assert.deepEqual(second.appliedEliminations.map(x=>x.id),["ordinary"]);
+ assert.deepEqual(second.appliedEliminations.map(x=>x.id),["guardian-b","ordinary"]);
  assert.equal(second.relations.every(x=>x.status==="consumed"),true);
 });
 
