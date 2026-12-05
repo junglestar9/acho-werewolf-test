@@ -236,3 +236,22 @@ test("player restored from browser back-forward cache immediately refreshes stat
   assert.match(handler, /event\.persisted&&s\.mode==='player'/);
   assert.match(handler, /refresh\(\)/);
 });
+
+
+test("stale player resume after host kick is rejected when the row was already deleted", () => {
+  const start = room.indexOf("if(resume){");
+  const end = room.indexOf("const serviceSecret=", start);
+  assert.ok(start >= 0 && end > start);
+  const branch = room.slice(start, end);
+  assert.match(branch, /\.eq\("id",p\.id\)\.eq\("room_id",x\.room\.id\)\.eq\("token_hash",h\)\.select\("id,seat,display_name,is_alive"\)\.maybeSingle\(\)/);
+  assert.match(branch, /if\(!resumedPlayer\)return out\(\{error:"invalid_player_token"\},403\)/);
+});
+
+test("join-request retry cannot revive a player row removed by the host", () => {
+  const start = room.indexOf("if(requestId){");
+  const end = room.indexOf("if(x.room.status!==", start);
+  assert.ok(start >= 0 && end > start);
+  const branch = room.slice(start, end);
+  assert.match(branch, /\.eq\("id",existing\.id\)\.eq\("room_id",x\.room\.id\)\.eq\("token_hash",playerHash\)/);
+  assert.match(branch, /if\(!resumedPlayer\)return out\(\{error:"join_request_conflict"\},409\)/);
+});
