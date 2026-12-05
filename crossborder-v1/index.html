@@ -3338,6 +3338,9 @@ $('guardianInterceptionModal').onclick=async e=>{
    }else if(window.__guardianSource==='day_vote'){
     await day('resume_guardian_vote');
     say('守护结算完成，白天投票流程已恢复');
+   }else if(window.__guardianSource==='hunter_shot'){
+    await day('resume_guardian_hunter');
+    say('守护结算完成，游侠开枪流程已恢复');
    }else throw new Error('暂不支持此来源的守护恢复流程');
   }else{
    say('当前守护已结算，继续处理下一名守护目标');
