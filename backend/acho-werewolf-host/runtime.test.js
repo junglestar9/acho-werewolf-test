@@ -16,6 +16,8 @@ import {
   settleGuardianInterception,
   applyGuardianInterceptionToPlayers,
   settleGuardianInterceptionQueueStep,
+  createGuardianContinuationSnapshot,
+  validateGuardianContinuationSnapshot,
   resolveGuardianElimination,
   invalidateGuardianRelation,
   confirmSlashCard,
@@ -253,6 +255,33 @@ test("Guardian interception keeps the target alive and applies guardian sacrific
   });
   assert.equal(rebirth.find((p) => p.id === "guardian-a").alive, true);
   assert.equal(rebirth.find((p) => p.id === "target-a").alive, true);
+});
+
+test("Guardian continuation snapshot preserves source context without mutating inputs", () => {
+  const relation = createGuardianRelation("guardian-a", "target-a", []);
+  const elimination = [{ player: { id: "target-a" }, reason: "被投票放逐" }];
+  const pending = prepareGuardianInterception([relation], elimination[0].player, elimination[0].reason, 2).pending;
+  const engineState = { phase: "voting", actions: [{ kind: "vote" }], marker: { value: 1 } };
+  const snapshot = createGuardianContinuationSnapshot({
+    source: "day_vote",
+    round: 2,
+    phase: "voting",
+    engineState,
+    playerUpdates: [{ id: "target-a", is_alive: false }],
+    events: [{ audience: "host", event_type: "vote_resolved" }],
+    eliminations: elimination,
+    pending,
+  });
+  engineState.marker.value = 9;
+  elimination[0].reason = "changed";
+  assert.equal(snapshot.engineState.marker.value, 1);
+  assert.equal(snapshot.eliminations[0].reason, "被投票放逐");
+  assert.equal(validateGuardianContinuationSnapshot(snapshot, 2), true);
+  assert.throws(() => validateGuardianContinuationSnapshot(snapshot, 3), /guardian_continuation_round_stale/);
+});
+
+test("Guardian continuation snapshot rejects incomplete or unsupported transactions", () => {
+  assert.throws(() => createGuardianContinuationSnapshot({ source: "unknown" }), /invalid_guardian_source/);
 });
 
 test("Guardian queue settles one protected target and advances to the next", () => {
