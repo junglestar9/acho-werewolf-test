@@ -155,6 +155,29 @@ export function consumeAwakening(runtime, playerId) {
 }
 
 /**
+ * Silence only targets profession skills that can actually be used at night.
+ * Hunter shots are death-triggered, so a living hunter (or copied/stolen
+ * hunter shot) is not a valid night-silence target.
+ */
+export function hasUsableNightProfessionSkill(player, engineState = {}) {
+  const playerId = String(player?.id ?? "");
+  if (!playerId) return false;
+  const native = engineState.professionSkillState?.[playerId] || {};
+  const copiedSkillId = engineState.fixedAwakeningRuntime?.copiedProfessionSkills?.[playerId]?.skill?.skillId;
+  const stolen = engineState.effectCardRuntime?.stolenProfessionSkills?.[playerId];
+  const nativeAvailable =
+    ["seer", "witch"].includes(String(player?.role)) &&
+    native.nativeSkillDisabled !== true &&
+    native.frozenUntilRoundEnd !== true;
+  const copiedAvailable = ["seer_check", "witch_potions"].includes(String(copiedSkillId));
+  const stolenAvailable =
+    stolen?.status === "active" &&
+    stolen?.used !== true &&
+    ["seer_check", "witch_potions"].includes(String(stolen?.skill?.skillId));
+  return nativeAvailable || copiedAvailable || stolenAvailable;
+}
+
+/**
  * Pick one other living player with an actual profession skill. The previous
  * night's target is excluded when another eligible target exists; repetition
  * is allowed when only one eligible target remains.
