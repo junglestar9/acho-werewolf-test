@@ -36,11 +36,10 @@ create table public.ww_divine_punishment_chains (
     deferrable initially immediate
 );
 
--- One live 神罚 chain per match prevents concurrent chains from racing the
--- same player/card state. A terminated/completed chain remains as audit data.
-create unique index ww_divine_chain_one_live_per_match_idx
-  on public.ww_divine_punishment_chains(match_id)
-  where status not in ('terminated','completed');
+-- Multiple chains may coexist unless a separately confirmed game rule limits them.
+-- Concurrency is controlled by the future RPC's row locks and card ownership checks.
+create index ww_divine_chain_match_status_idx
+  on public.ww_divine_punishment_chains(match_id, status, created_at);
 create index ww_divine_chain_room_status_idx
   on public.ww_divine_punishment_chains(room_id, status, created_at);
 
