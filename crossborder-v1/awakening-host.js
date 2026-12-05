@@ -299,23 +299,30 @@
     $("awGrantUses").value="";
     $("awGrantStacking").value=ability.stacking_policy&&ability.stacking_policy!=="host_decides"?ability.stacking_policy:"independent";
   });
+  let pendingAwakeningGrant=null;
   $("awGrantButton")?.addEventListener("click",async()=>{
     const playerId=$("awGrantPlayer").value,abilityId=$("awGrantAbility").value;
     if(!currentMatch?.id||!playerId||!abilityId){status("请先开始游戏，并选择玩家与能力。",true);return;}
     const rawUses=$("awGrantUses").value.trim();
-    const payload={
-      matchId:currentMatch.id,playerId,abilityId,grantRequestId:crypto.randomUUID(),
+    const requestPayload={
+      matchId:currentMatch.id,playerId,abilityId,
       visibility:$("awGrantVisibility").value,
       presentationMode:$("awGrantPresentation").value,
       stackingDecision:$("awGrantStacking").value,
       ...(rawUses?{uses:Number(rawUses)}:{})
     };
-    const button=$("awGrantButton");button.disabled=true;
+    const fingerprint=JSON.stringify(requestPayload);
+    if(!pendingAwakeningGrant||pendingAwakeningGrant.fingerprint!==fingerprint){
+      pendingAwakeningGrant={fingerprint,requestId:crypto.randomUUID()};
+    }
+    const payload={...requestPayload,grantRequestId:pendingAwakeningGrant.requestId};
+    const button=$("awGrantButton");if(button.disabled)return;button.disabled=true;
     try{
       const result=await request("grant_awakening",payload);
+      pendingAwakeningGrant=null;
       await refreshAll();
       status("觉醒已发放给指定玩家。"+(result.replacedCount?"已替换 "+result.replacedCount+" 个旧实例。":""));
-    }catch(e){status("发放失败："+e.message,true);}
+    }catch(e){status("发放失败："+e.message+"。若服务器已收到请求，再次重试会沿用同一请求编号。",true);}
     finally{button.disabled=false;renderGrantPanel();}
   });
   $("awNewAbility")?.addEventListener("click",resetAbilityForm);
