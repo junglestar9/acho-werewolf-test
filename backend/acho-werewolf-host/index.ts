@@ -511,6 +511,7 @@ Deno.serve(async req=>{
   }else if(e.paused&&["set_night_role","reset_night","next_night_role"].includes(action)){
    return out({error:"game_paused"},409);
   }else if(action==="replace_player"){
+   if(status!=="waiting")return out({error:"replace_only_before_game",message:"点击开始游戏后不能更换玩家"},409);
    const seat=Number(b.seat),newName=String(b.name||"").trim();
    if(!Number.isInteger(seat)||seat<1)return out({error:"invalid_seat"},400);
    if(!newName||[...newName].length>16)return out({error:"invalid_player_name"},400);
