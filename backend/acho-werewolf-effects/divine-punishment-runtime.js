@@ -74,7 +74,6 @@ export function advanceDivinePunishmentChain(state, input = {}) {
   const currentTargetId = String(state.currentTargetId);
   const attackerId = String(state.attackerId);
   const previousTargetId = String(state.originalTargetId ?? attackerId);
-  if (previousTargetId === currentTargetId) fail("divine_chain_previous_target_invalid");
 
   if (input.currentTargetAlive === false) {
     return { status: "terminated", reason: "target_already_eliminated", nextTargetId: null };
@@ -82,6 +81,7 @@ export function advanceDivinePunishmentChain(state, input = {}) {
   if (currentTargetId === attackerId && state.originalAttackerRevived === true) {
     return { status: "terminated", reason: "original_attacker_revived", nextTargetId: null };
   }
+  if (previousTargetId === currentTargetId) fail("divine_chain_previous_target_invalid");
 
   if (input.defense === "不信") {
     if (input.unbeliefOutcome === "success") {
