@@ -166,16 +166,17 @@ Deno.serve(async req=>{
    if(resume){
     const h=await hash(resume),p=x.players.find((v:any)=>eq(v.token_hash,h));
     if(!p)return out({error:"invalid_player_token"},403);
-    const {error}=await db.from("ww_players").update({is_online:true,updated_at:new Date().toISOString()}).eq("id",p.id);
+    const {data:resumedPlayer,error}=await db.from("ww_players").update({is_online:true,updated_at:new Date().toISOString()}).eq("id",p.id).eq("room_id",x.room.id).eq("token_hash",h).select("id,seat,display_name,is_alive").maybeSingle();
     if(error)throw error;
-    const me={id:p.id,seat:p.seat,name:p.display_name,alive:p.is_alive};return out({ok:true,resumed:true,playerToken:resume,player:me,me,roomCode:code,room:publicState(x.room,x.players)});
+    if(!resumedPlayer)return out({error:"invalid_player_token"},403);
+    const me={id:resumedPlayer.id,seat:resumedPlayer.seat,name:resumedPlayer.display_name,alive:resumedPlayer.is_alive};return out({ok:true,resumed:true,playerToken:resume,player:me,me,roomCode:code,room:publicState(x.room,x.players)});
    }
    const serviceSecret=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
    const stableToken=async()=>{const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(serviceSecret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const sig=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode("acho-join:"+x.room.id+":"+requestId));return [...new Uint8Array(sig)].map(v=>v.toString(16).padStart(2,"0")).join("");};
    const findByRequest=async()=>{if(!requestId)return null;const {data,error}=await db.from("ww_players").select("id,seat,display_name,is_alive,is_online,token_hash").eq("room_id",x.room.id).eq("private_state->>joinRequestId",requestId).maybeSingle();if(error)throw error;return data;};
    if(requestId){
     const existing=await findByRequest();
-    if(existing){const playerToken=await stableToken();if(!eq(existing.token_hash,await hash(playerToken)))return out({error:"join_request_conflict"},409);const {error}=await db.from("ww_players").update({is_online:true,updated_at:new Date().toISOString()}).eq("id",existing.id);if(error)throw error;const me={id:existing.id,seat:existing.seat,name:existing.display_name,alive:existing.is_alive};return out({ok:true,resumed:true,playerToken,player:me,me,roomCode:code,room:publicState(x.room,x.players)});}
+    if(existing){const playerToken=await stableToken(),playerHash=await hash(playerToken);if(!eq(existing.token_hash,playerHash))return out({error:"join_request_conflict"},409);const {data:resumedPlayer,error}=await db.from("ww_players").update({is_online:true,updated_at:new Date().toISOString()}).eq("id",existing.id).eq("room_id",x.room.id).eq("token_hash",playerHash).select("id,seat,display_name,is_alive").maybeSingle();if(error)throw error;if(!resumedPlayer)return out({error:"join_request_conflict"},409);const me={id:resumedPlayer.id,seat:resumedPlayer.seat,name:resumedPlayer.display_name,alive:resumedPlayer.is_alive};return out({ok:true,resumed:true,playerToken,player:me,me,roomCode:code,room:publicState(x.room,x.players)});}
    }
    if(x.room.status!=="waiting")return out({error:"room_not_accepting_players"},409);
    if(x.players.length>=x.room.max_players)return out({error:"room_full"},409);
