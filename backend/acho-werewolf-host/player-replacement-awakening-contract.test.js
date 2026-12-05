@@ -3,20 +3,39 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
-const start = source.indexOf('}else if(action==="replace_player"){');
-const end = source.indexOf('}else if(action==="issue_recovery_code"){', start);
-assert.ok(start >= 0 && end > start, "replace_player action must exist");
-const block = source.slice(start, end);
+
+function actionBlock(action, nextAction) {
+  const start = source.indexOf(`}else if(action==="${action}"){`);
+  const end = source.indexOf(`}else if(action==="${nextAction}"){`, start);
+  assert.ok(start >= 0 && end > start, `${action} action must exist`);
+  return source.slice(start, end);
+}
 
 test("replacing a waiting-room player removes their fixed awakening assignment", () => {
+  const block = actionBlock("replace_player", "issue_recovery_code");
   const removal = block.indexOf("e.fixedAwakeningAssignments=");
   const replacement = block.indexOf('p_display_name:newName');
   assert.ok(removal >= 0, "fixed awakening assignment must be filtered");
   assert.ok(replacement > removal, "assignment cleanup must be persisted with player replacement");
-  assert.match(block, /String\(assignment\.playerId\)!==String\(target\.id\)/);
+  assert.ok(block.includes('String(assignment.playerId)!==String(target.id)'));
+  assert.ok(block.includes('invalidateGuardianRelationsForPlayer(String(target.id),"player_replaced")'));
 });
 
-test("replacement invalidates guardian links and does not transfer the old awakening", () => {
-  assert.match(block, /invalidateGuardianRelationsForPlayer\(String\(target\.id\),"player_replaced"\)/);
-  assert.match(block, /fixedAwakeningAssignments=.*filter/);
+test("removing a test bot clears its fixed awakening assignment after validation", () => {
+  const block = actionBlock("remove_test_bot", "lock_seat");
+  const validation = block.indexOf('role_config_exceeds_player_count');
+  const removal = block.indexOf("e.fixedAwakeningAssignments=");
+  const commit = block.indexOf('ww_kick_and_compact_players');
+  assert.ok(validation >= 0 && removal > validation, "do not mutate awakening assignments before validation");
+  assert.ok(commit > removal, "assignment cleanup must be included in the room-state commit");
+  assert.ok(block.includes('String(assignment.playerId)!==String(bot.id)'));
+});
+
+test("kicking a player clears their fixed awakening assignment in the atomic room commit", () => {
+  const block = actionBlock("kick_player", "set_flow_modes");
+  const removal = block.indexOf("e.fixedAwakeningAssignments=");
+  const removedId = block.indexOf('removedPlayerId=String(p.id)');
+  assert.ok(removal >= 0 && removedId > removal);
+  assert.ok(block.includes('String(assignment.playerId)!==String(p.id)'));
+  assert.ok(source.includes('ww_kick_and_commit_game_state'));
 });
