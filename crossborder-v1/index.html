@@ -3768,7 +3768,7 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
    var apiKey='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFodmppcnNwemJ1cXdrZWlpanpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjYxMjUsImV4cCI6MjExMTQ0MjEyNX0.nWV8hg23eLuwzyp_1b9UKIfkM4NszAo05O3REhjPSKI';
    try{
     var timeout=new Promise(function(_,reject){restoreTimeout=setTimeout(function(){controller.abort();reject(new Error('主持会话恢复超时：15秒内未收到完整服务器响应。请检查网络或 Supabase 服务'))},15000)});
-    var deviceId=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
+    var deviceId=localStorage.getItem('acho_ww_host_device_v1')||Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(x){return x.toString(16).padStart(2,'0')}).join('');localStorage.setItem('acho_ww_host_device_v1',deviceId);
     var claimRequest=fetch('https://qhvjirspzbuqwkeiijzg.supabase.co/functions/v1/acho-werewolf-room',{method:'POST',headers:{'Content-Type':'application/json','apikey':apiKey},body:JSON.stringify({action:'claim_host',roomCode:code,recoveryToken:token,deviceId:deviceId}),cache:'no-store',signal:controller.signal}).then(async function(res){var body;try{body=await res.json()}catch(parseError){throw new Error('主持会话认领响应无法读取（HTTP '+res.status+'）')}if(!res.ok||body.error)throw new Error(body.error||('HTTP '+res.status));return body});
     var claimed=await Promise.race([claimRequest,timeout]);
     if(!claimed.hostSessionToken)throw new Error('房间服务未返回主持会话令牌');
