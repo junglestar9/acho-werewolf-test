@@ -213,11 +213,20 @@ export function copyProfessionSkill(runtime, copierId, target, professionSkill) 
 
   // V102: choosing a living player without a profession skill still consumes Mirror.
   entry.used = true;
+  const allowedSkillKeys = new Set(["kind", "role", "skillId", "initialResourceState"]);
+  const hasOnlyProfessionSkillFields =
+    professionSkill &&
+    Object.keys(professionSkill).every((key) => allowedSkillKeys.has(key));
   const hasCopyableSkill =
     !["villager", "wolf"].includes(String(target.role)) &&
-    professionSkill && professionSkill.kind === "profession_skill";
+    professionSkill &&
+    professionSkill.kind === "profession_skill" &&
+    hasOnlyProfessionSkillFields;
 
   next.mirrorCopyResults = next.mirrorCopyResults || {};
+  if (professionSkill && professionSkill.kind === "profession_skill" && !hasOnlyProfessionSkillFields) {
+    assert(false, "mirror_rejects_non_profession_skill_payload");
+  }
   if (!hasCopyableSkill) {
     next.mirrorCopyResults[String(copierId)] = {
       success: false,
