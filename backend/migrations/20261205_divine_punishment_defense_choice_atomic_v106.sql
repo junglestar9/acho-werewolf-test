@@ -60,6 +60,11 @@ begin
   if ch.current_target_player_id<>p_actor_player_id then
     raise exception 'divine_defense_actor_not_current_target';
   end if;
+  if ch.pending_action in ('defense_selected','apply_attack') then
+    return jsonb_build_object('ok',true,'existing',true,'status','selected',
+      'defense',ch.pending_payload->>'defense','pending_action',ch.pending_action,
+      'current_target_player_id',ch.current_target_player_id);
+  end if;
   perform p.id from public.ww_players p
    where p.id=ch.current_target_player_id and p.room_id=r.id
    order by p.id for update;
