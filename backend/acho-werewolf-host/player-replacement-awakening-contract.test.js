@@ -22,7 +22,10 @@ test("replacing a waiting-room player removes their fixed awakening assignment",
 });
 
 test("removing a test bot clears its fixed awakening assignment after validation", () => {
-  const block = actionBlock("remove_test_bot", "lock_seat");
+  const start = source.indexOf(`}else if(action==="remove_test_bot"){`);
+  const end = source.indexOf(`}else if(action==="lock_seat"||action==="unlock_seat"){`, start);
+  assert.ok(start >= 0 && end > start, "remove_test_bot action must exist");
+  const block = source.slice(start, end);
   const validation = block.indexOf('role_config_exceeds_player_count');
   const removal = block.indexOf("e.fixedAwakeningAssignments=");
   const commit = block.indexOf('ww_kick_and_compact_players');
