@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  buildGlobalArbitrationRuleDescriptor,
+  buildReusableArbitrationOutcome,
+  matchGlobalArbitrationRule,
+} from "./arbitration-rule-runtime.js";
+
+const snapshot = (overrides = {}) => ({
+  room: { id: "room-one", status: "waiting", phase: "opening", version: 12 },
+  event: {
+    eventKey: "opening-effect-card:11111111-1111-4111-8111-111111111111",
+    phase: "opening",
+    triggerReason: "uncovered_combination",
+    issue: "换帅：目标职业身份组合未覆盖",
+    affectedScopes: ["awakening", "identity_changes"],
+    involvedPlayerIds: ["player-one", "player-two"],
+    ...overrides,
+  },
+});
+
+test("global rule descriptor ignores room/player IDs and volatile event UUIDs", () => {
+  const first = buildGlobalArbitrationRuleDescriptor(snapshot());
+  const second = buildGlobalArbitrationRuleDescriptor(snapshot({
+    eventKey: "opening-effect-card:22222222-2222-4222-8222-222222222222",
+    involvedPlayerIds: ["player-three", "player-four"],
+  }));
+  assert.equal(first.eligible, true);
+  assert.deepEqual(first.condition, second.condition);
+  assert.equal(first.ruleKey, second.ruleKey);
+});
+
+test("global rule descriptor does not merge merely similar but different issues", () => {
+  const first = buildGlobalArbitrationRuleDescriptor(snapshot());
+  const different = buildGlobalArbitrationRuleDescriptor(snapshot({ issue: "反水：目标阵营组合未覆盖" }));
+  assert.notEqual(first.ruleKey, different.ruleKey);
+});
+
+test("only successfully applied typed candidates can become reusable outcomes", () => {
+  assert.equal(buildReusableArbitrationOutcome({
+    status: "confirmed",
+    resolution_payload: { kind: "candidate", candidate: { id: "swap_roles" } },
+  }).eligible, false);
+  assert.equal(buildReusableArbitrationOutcome({
+    status: "applied",
+    resolution_payload: { kind: "custom", description: "特殊处理" },
+  }).eligible, false);
+  assert.equal(buildReusableArbitrationOutcome({
+    status: "applied",
+    resolution_payload: { kind: "candidate", candidate: { id: "unknown" } },
+  }).eligible, false);
+  assert.deepEqual(buildReusableArbitrationOutcome({
+    status: "applied",
+    resolution_payload: { kind: "candidate", candidate: { id: "swap_roles", label: "交换身份" } },
+  }), {
+    eligible: true,
+    outcome: { kind: "candidate", candidate: { id: "swap_roles", label: "交换身份" } },
+  });
+});
+
+test("global rule matches only an exact semantic condition and executable outcome", () => {
+  const descriptor = buildGlobalArbitrationRuleDescriptor(snapshot());
+  const rule = {
+    active: true,
+    condition: descriptor.condition,
+    outcome: { kind: "candidate", candidate: { id: "swap_roles", label: "交换身份" } },
+  };
+  assert.equal(matchGlobalArbitrationRule(rule, descriptor).matched, true);
+  assert.equal(matchGlobalArbitrationRule({
+    ...rule, condition: { ...rule.condition, issue: "another issue" },
+  }, descriptor).matched, false);
+  assert.equal(matchGlobalArbitrationRule({
+    ...rule, outcome: { kind: "custom", description: "do something" },
+  }, descriptor).matched, false);
+});
