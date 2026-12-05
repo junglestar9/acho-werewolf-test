@@ -14,22 +14,29 @@ async function persistReusableGlobalArbitrationRule(arbitration:any,resolution:a
  const descriptor=buildGlobalArbitrationRuleDescriptor(arbitration?.event_snapshot);
  const reusable=buildReusableArbitrationOutcome({status:resolution?.status,resolution_payload:resolution?.resolution_payload});
  if(!descriptor.eligible||!reusable.eligible)return {saved:false,reason:descriptor.reason||reusable.reason};
- const row={rule_key:descriptor.ruleKey,condition:descriptor.condition,outcome:reusable.outcome,
-  source_room_id:roomId,created_from_arbitration_id:arbitration.id,active:true};
- const {error:insertError}=await db.from("ww_global_host_arbitration_rules")
-  .upsert(row,{onConflict:"rule_key",ignoreDuplicates:true});
- if(insertError)throw insertError;
- const {data:existing,error:readError}=await db.from("ww_global_host_arbitration_rules")
-  .select("id,outcome,conflicted").eq("rule_key",descriptor.ruleKey).maybeSingle();
- if(readError)throw readError;
- if(!existing)return {saved:false,reason:"global_rule_readback_missing"};
- if(existing.outcome?.kind!==reusable.outcome.kind||existing.outcome?.candidate?.id!==reusable.outcome.candidate.id){
-  const {error:conflictError}=await db.from("ww_global_host_arbitration_rules")
-   .update({conflicted:true,active:false,updated_at:new Date().toISOString()}).eq("id",existing.id);
-  if(conflictError)throw conflictError;
-  return {saved:false,conflicted:true,reason:"different_host_rulings_for_same_signature"};
+ try{
+  const row={rule_key:descriptor.ruleKey,condition:descriptor.condition,outcome:reusable.outcome,
+   source_room_id:roomId,created_from_arbitration_id:arbitration.id,active:true};
+  const {error:insertError}=await db.from("ww_global_host_arbitration_rules")
+   .upsert(row,{onConflict:"rule_key",ignoreDuplicates:true});
+  if(insertError)throw insertError;
+  const {data:existing,error:readError}=await db.from("ww_global_host_arbitration_rules")
+   .select("id,outcome,conflicted").eq("rule_key",descriptor.ruleKey).maybeSingle();
+  if(readError)throw readError;
+  if(!existing)return {saved:false,reason:"global_rule_readback_missing"};
+  if(existing.outcome?.kind!==reusable.outcome.kind||existing.outcome?.candidate?.id!==reusable.outcome.candidate.id){
+   const {error:conflictError}=await db.from("ww_global_host_arbitration_rules")
+    .update({conflicted:true,active:false,updated_at:new Date().toISOString()}).eq("id",existing.id);
+   if(conflictError)throw conflictError;
+   return {saved:false,conflicted:true,reason:"different_host_rulings_for_same_signature"};
+  }
+  return {saved:true,conflicted:existing.conflicted===true};
+ }catch(error){
+  // Rule persistence is secondary to the already-committed arbitration.
+  // Never turn a successful state transition into an apparent API failure.
+  return {saved:false,reason:"global_rule_persistence_unavailable",
+   detail:String((error as any)?.message||error).slice(0,500)};
  }
- return {saved:true,conflicted:existing.conflicted===true};
 }
 
 const ROLES=["villager","wolf","witch","hunter","seer"];
