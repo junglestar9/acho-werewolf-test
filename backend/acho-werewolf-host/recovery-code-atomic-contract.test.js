@@ -145,3 +145,27 @@ test("failed player recovery keeps the entered recovery code available for a saf
   assert.match(failureBranch, /state_conflict_retry/);
   assert.match(failureBranch, /recovery_code_already_used/);
 });
+
+
+test("host and screen use the same 20-second player heartbeat freshness window", () => {
+  const hostStart = stateRuntime.indexOf('if(mode==="host"){');
+  const playerStart = stateRuntime.indexOf('const token=String(b.playerToken||"")');
+  const screenStart = stateRuntime.indexOf('if(mode==="screen"){');
+  assert.ok(hostStart >= 0 && playerStart > hostStart && screenStart >= 0 && screenStart < hostStart);
+  const hostBranch = stateRuntime.slice(hostStart, playerStart);
+  const screenBranch = stateRuntime.slice(screenStart, hostStart);
+  assert.match(hostBranch, /Date\.now\(\)-20000/);
+  assert.match(hostBranch, /p\.updated_at<onlineCutoff/);
+  assert.match(hostBranch, /update\(\{is_online:false\}\)/);
+  assert.match(screenBranch, /online:isPlayerOnline\(p\)/);
+  assert.match(readFileSync(new URL("../acho-werewolf-state/screen-online-status.js", import.meta.url), "utf8"), /staleAfterMs = 20_000/);
+});
+
+test("player state polling refreshes the online heartbeat after ten seconds", () => {
+  const playerStart = stateRuntime.indexOf('const token=String(b.playerToken||"")');
+  assert.ok(playerStart >= 0);
+  const playerBranch = stateRuntime.slice(playerStart);
+  assert.match(playerBranch, /Date\.now\(\)-new Date\(me\.updated_at\)\.getTime\(\)>10000/);
+  assert.match(playerBranch, /is_online!==true/);
+  assert.match(playerBranch, /update\(\{is_online:true,updated_at:new Date\(\)\.toISOString\(\)\}\)/);
+});
