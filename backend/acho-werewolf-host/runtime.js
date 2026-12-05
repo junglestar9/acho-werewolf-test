@@ -234,24 +234,27 @@ export function copyProfessionSkill(runtime, copierId, target, professionSkill) 
   assert(entry?.awakeningId === AWAKENING_IDS.mirror, "mirror_not_assigned");
   assert(!entry.disabled && !entry.used, "mirror_already_used_or_disabled");
 
-  // V102: choosing a living player without a profession skill still consumes Mirror.
-  entry.used = true;
   const allowedSkillKeys = new Set(["kind", "role", "skillId", "initialResourceState"]);
   const hasOnlyProfessionSkillFields =
     professionSkill &&
+    typeof professionSkill === "object" &&
+    !Array.isArray(professionSkill) &&
     Object.keys(professionSkill).every((key) => allowedSkillKeys.has(key));
+  if (professionSkill != null &&
+      (typeof professionSkill !== "object" || Array.isArray(professionSkill) ||
+       professionSkill.kind !== "profession_skill" || !hasOnlyProfessionSkillFields)) {
+    assert(false, "mirror_rejects_non_profession_skill_payload");
+  }
+
   const hasCopyableSkill =
     !["villager", "wolf"].includes(String(target.role)) &&
     professionSkill &&
     professionSkill.kind === "profession_skill" &&
     hasOnlyProfessionSkillFields;
 
+  // A valid selection consumes Mirror even when the target has no profession skill.
+  entry.used = true;
   next.mirrorCopyResults = next.mirrorCopyResults || {};
-  if (professionSkill != null &&
-      (typeof professionSkill !== "object" || Array.isArray(professionSkill) ||
-       professionSkill.kind !== "profession_skill" || !hasOnlyProfessionSkillFields)) {
-    assert(false, "mirror_rejects_non_profession_skill_payload");
-  }
   if (!hasCopyableSkill) {
     next.mirrorCopyResults[String(copierId)] = {
       success: false,
