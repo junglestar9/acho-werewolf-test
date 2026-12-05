@@ -365,8 +365,17 @@ export function submitFragranceSnipe(runtime, holderId, target) {
 }
 
 /** Create the pre-game one-guardian-per-target relationship. */
-export function createGuardianRelation(guardianId, targetId, existingProtectedIds = []) {
+export function createGuardianRelation(
+  guardianId,
+  targetId,
+  existingProtectedIds = [],
+  existingGuardianIds = [],
+) {
   const pair = validateGuardianPair(guardianId, targetId, existingProtectedIds);
+  assert(
+    !existingGuardianIds.map(String).includes(String(guardianId)),
+    "guardian_already_protecting_one_player_this_game",
+  );
   return {
     ...pair,
     status: "active",
