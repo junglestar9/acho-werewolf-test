@@ -4,11 +4,34 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { evaluateFactionVictory, isWolfFactionMember } from "./acho-werewolf-effects/faction-runtime.js";
 import { buildArbitrationEventSnapshot } from "./acho-werewolf-effects/arbitration-snapshot.js";
 import { NO_STATE_CHANGE_CANDIDATE_ID, SWAP_ROLES_CANDIDATE_ID, resolveArbitrationExecution } from "./arbitration-resolution-runtime.js";
+import { buildGlobalArbitrationRuleDescriptor, buildReusableArbitrationOutcome } from "./arbitration-rule-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 const hash=async(s:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
+async function persistReusableGlobalArbitrationRule(arbitration:any,resolution:any,roomId:string){
+ const descriptor=buildGlobalArbitrationRuleDescriptor(arbitration?.event_snapshot);
+ const reusable=buildReusableArbitrationOutcome({status:resolution?.status,resolution_payload:resolution?.resolution_payload});
+ if(!descriptor.eligible||!reusable.eligible)return {saved:false,reason:descriptor.reason||reusable.reason};
+ const row={rule_key:descriptor.ruleKey,condition:descriptor.condition,outcome:reusable.outcome,
+  source_room_id:roomId,created_from_arbitration_id:arbitration.id,active:true};
+ const {error:insertError}=await db.from("ww_global_host_arbitration_rules")
+  .upsert(row,{onConflict:"rule_key",ignoreDuplicates:true});
+ if(insertError)throw insertError;
+ const {data:existing,error:readError}=await db.from("ww_global_host_arbitration_rules")
+  .select("id,outcome,conflicted").eq("rule_key",descriptor.ruleKey).maybeSingle();
+ if(readError)throw readError;
+ if(!existing)return {saved:false,reason:"global_rule_readback_missing"};
+ if(JSON.stringify(existing.outcome)!==JSON.stringify(reusable.outcome)){
+  const {error:conflictError}=await db.from("ww_global_host_arbitration_rules")
+   .update({conflicted:true,active:false,updated_at:new Date().toISOString()}).eq("id",existing.id);
+  if(conflictError)throw conflictError;
+  return {saved:false,conflicted:true,reason:"different_host_rulings_for_same_signature"};
+ }
+ return {saved:true,conflicted:existing.conflicted===true};
+}
+
 const ROLES=["villager","wolf","witch","hunter","seer"];
 const NAMES:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"};
 const DEFAULT_RULES={witchSelfSave:false,hunterPoisonShot:false,victoryMode:"parity",tieMode:"runoff",lastWordsEnabled:true,wolfSelfAttack:true,revealVotes:false};
@@ -260,8 +283,13 @@ Deno.serve(async req=>{
    }
    if(resolution.execution==="failed")return out({ok:true,arbitration:{id,status:"failed"},execution:"failed",
     message:resolution.message||"裁定执行失败",retryable:resolution.retryable===true,errorCode:resolution.error_code||null});
-   if(resolution.execution==="applied_no_state_change"||resolution.execution==="applied")
-    return out({ok:true,arbitration:{id,status:resolution.status},execution:resolution.execution,existing:!!resolution.existing});
+   if(resolution.execution==="applied_no_state_change"||resolution.execution==="applied"){
+    const globalRule=await persistReusableGlobalArbitrationRule(
+     {...arbitration,status:"applied"},resolution,r.id
+    );
+    return out({ok:true,arbitration:{id,status:resolution.status},execution:resolution.execution,
+     existing:!!resolution.existing,globalRule});
+   }
    return out({ok:true,arbitration:{id,status:resolution.status,resolution_payload:resolution.resolution_payload},
     execution:resolution.execution||"confirmed_not_yet_applied",existing:!!resolution.existing});
   }
