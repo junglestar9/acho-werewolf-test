@@ -22,7 +22,7 @@ async function persistReusableGlobalArbitrationRule(arbitration:any,resolution:a
    .upsert(row,{onConflict:"rule_key",ignoreDuplicates:true});
   if(insertError)throw insertError;
   const {data:existing,error:readError}=await db.from("ww_global_host_arbitration_rules")
-   .select("id,outcome,conflicted").eq("rule_key",descriptor.ruleKey).maybeSingle();
+   .select("id,outcome,active,conflicted").eq("rule_key",descriptor.ruleKey).maybeSingle();
   if(readError)throw readError;
   if(!existing)return {saved:false,reason:"global_rule_readback_missing"};
   if(existing.outcome?.kind!==reusable.outcome.kind||existing.outcome?.candidate?.id!==reusable.outcome.candidate.id){
@@ -31,7 +31,9 @@ async function persistReusableGlobalArbitrationRule(arbitration:any,resolution:a
    if(conflictError)throw conflictError;
    return {saved:false,conflicted:true,reason:"different_host_rulings_for_same_signature"};
   }
-  return {saved:true,conflicted:existing.conflicted===true};
+  if(existing.conflicted===true)return {saved:false,conflicted:true,reason:"existing_rule_conflicted"};
+  if(existing.active!==true)return {saved:false,conflicted:false,reason:"existing_rule_inactive"};
+  return {saved:true,conflicted:false};
  }catch(error){
   // Rule persistence is secondary to the already-committed arbitration.
   // Never turn a successful state transition into an apparent API failure.
