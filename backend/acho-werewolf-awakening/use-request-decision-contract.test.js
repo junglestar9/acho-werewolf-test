@@ -95,7 +95,7 @@ test("manual awakening settlement consumes one use atomically and is idempotent"
   assert.match(settlement,/status=v_grant_status/);
   assert.match(settlement,/set status='applied'/);
   assert.match(settlement,/resolutionMode','host_confirmed_manual/);
-  assert.match(settlement,/usesConsumed',true/);
+  assert.match(settlement,/usesConsumed',v_uses_consumed/);
   assert.match(settlement,/effectApplied',false/);
   assert.match(settlement,/revoke all on function public\.ww_settle_awakening_use_request_atomic/);
   assert.match(settlement,/grant execute on function public\.ww_settle_awakening_use_request_atomic.*service_role/);
