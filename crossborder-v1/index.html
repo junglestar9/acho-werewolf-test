@@ -3336,8 +3336,9 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 async function act(action,extra={}){try{await api('player',{roomCode:s.code,playerToken:s.player,action,...extra});say('操作已提交：'+action);refresh()}catch(e){say('操作失败：'+e.message)}}
 function renderWolfChat(panelId,messagesId,inputId,buttonId,messages,enabled,mode){const panel=$(panelId);if(!panel)return;panel.classList.toggle("hidden",!enabled);if(!enabled)return;const box=$(messagesId),list=messages||[],sig=list.map(m=>m.id).join(",");if(box.dataset.signature!==sig){box.dataset.signature=sig;box.innerHTML=list.length?list.map(m=>'<div style="padding:6px 2px;border-bottom:1px solid #344056"><strong>'+esc((m.sender_type==="host"?"主持人":m.sender_type==="wolf_rebel"?"夜枭成员":m.seat+"号 "+m.sender_name))+"</strong><span class=\"muted\" style=\"font-size:12px;margin-left:8px\">"+esc(new Date(m.created_at).toLocaleTimeString())+"</span><div style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(m.message)+"</div></div>").join(""):'<span class="muted">暂无密聊消息</span>';box.scrollTop=box.scrollHeight}const input=$(inputId),button=$(buttonId);button.onclick=async()=>{const message=input.value.trim();if(!message)return;button.disabled=true;try{await api(mode==="host"?"host":"player",{roomCode:s.code,[mode==="host"?"hostToken":"playerToken"]:mode==="host"?s.host:s.player,action:"wolf_chat_send",message});input.value="";await refresh()}catch(e){say("发送失败："+e.message)}finally{button.disabled=false}};input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();button.click()}}}
 async function renderOpeningSwapCard(data){
- const box=$("playerOpeningSwapCard");if(!box)return;box.innerHTML="";
- if(!data?.active||data.status!=="collecting"||Number(data.deadline||0)<=Number(data.serverNow||Date.now())||!s.me?.id)return;
+ const box=$("playerOpeningSwapCard");if(!box)return;
+ if(!data?.active||data.status!=="collecting"||Number(data.deadline||0)<=Number(data.serverNow||Date.now())||!s.me?.id){box.innerHTML="";window.__swapCardUiLast=0;return;}
+ const now=Date.now();if(now-(window.__swapCardUiLast||0)<2500)return;window.__swapCardUiLast=now;box.innerHTML="";
  try{
   const result=await api("effects",{roomCode:s.code,playerToken:s.player,action:"my_cards"});
   const cards=(result.cards||[]).filter(c=>c.card_name==="换帅"&&c.status==="available");
