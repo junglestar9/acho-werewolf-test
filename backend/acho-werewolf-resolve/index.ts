@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { clearNightSilence } from "../acho-werewolf-player/awakening-runtime.js";
-import { resolveFlameRebirthElimination, prepareGuardianInterception, createGuardianContinuationSnapshot } from "../acho-werewolf-host/runtime.js";
+import { resolveFlameRebirthElimination, expireFlameRebirthAtGameEnd, prepareGuardianInterception, createGuardianContinuationSnapshot } from "../acho-werewolf-host/runtime.js";
 import { resolveHunterSkillSources } from "../acho-werewolf-day/hunter-skill-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -81,7 +81,10 @@ Deno.serve(async req=>{
    else{
     if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=clearNightSilence(e.fixedAwakeningRuntime,Number(e.round||1));
     const result=victory(players,e.rules);
-    if(result){status="ended";phase="ended";winner=result.winner;winReason=result.reason;e.winner=winner;e.winReason=winReason;}
+    if(result){
+     if(e.fixedAwakeningRuntime?.byPlayer)for(const playerId of Object.keys(e.fixedAwakeningRuntime.byPlayer))e.fixedAwakeningRuntime=expireFlameRebirthAtGameEnd(e.fixedAwakeningRuntime,playerId);
+     status="ended";phase="ended";winner=result.winner;winReason=result.reason;e.winner=winner;e.winReason=winReason;
+    }
    }
    e.status=status;e.phase=phase;snapshot.status="completed";snapshot.completedAt=new Date().toISOString();
    const hostPlayers=players.map((p:any)=>({...p,roleName:({villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"} as any)[p.role]}));
@@ -197,7 +200,10 @@ Deno.serve(async req=>{
   else{
    if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=clearNightSilence(e.fixedAwakeningRuntime,Number(e.round||1));
    const result=victory(players,e.rules);
-   if(result){status="ended";phase="ended";winner=result.winner;winReason=result.reason;e.winner=winner;e.winReason=winReason;}
+   if(result){
+     if(e.fixedAwakeningRuntime?.byPlayer)for(const playerId of Object.keys(e.fixedAwakeningRuntime.byPlayer))e.fixedAwakeningRuntime=expireFlameRebirthAtGameEnd(e.fixedAwakeningRuntime,playerId);
+     status="ended";phase="ended";winner=result.winner;winReason=result.reason;e.winner=winner;e.winReason=winReason;
+    }
   }
   e.status=status;e.phase=phase;
   const hostPlayers=players.map((p:any)=>({...p,roleName:({villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"} as any)[p.role]}));
