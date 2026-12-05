@@ -330,6 +330,11 @@ export function confirmSlashCard(runtime, playerId, cardId, grantCard) {
  */
 export function resolveFragranceSeerCheck(runtime, holderId, checkedPlayers, designatedNightOwlId) {
   assert(Array.isArray(checkedPlayers) && checkedPlayers.length === 2, "seer_check_requires_two_targets");
+  const targetIds = checkedPlayers.map((player) => String(player?.id ?? ""));
+  assert(targetIds.every((id) => id && id !== String(holderId)), "seer_check_targets_must_be_other_players");
+  assert(new Set(targetIds).size === 2, "seer_check_targets_must_be_distinct");
+  assert(checkedPlayers.every((player) => player?.alive !== false), "seer_check_targets_must_be_alive");
+  assert(checkedPlayers.every((player) => ["good", "wolf"].includes(String(player?.alignment))), "seer_check_target_alignment_invalid");
   const next = clone(runtime);
   const entry = next.byPlayer?.[String(holderId)];
   assert(entry?.awakeningId === AWAKENING_IDS.fragrance && entry.branch === "言灵师", "fragrance_seer_branch_not_active");
