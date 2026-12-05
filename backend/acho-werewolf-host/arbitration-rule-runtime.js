@@ -119,11 +119,12 @@ export function planGlobalArbitrationReuse(rules, descriptor) {
   }
 
   const { rule, match } = matches[0];
-  // Historical rulings are reference material only. Every occurrence still
-  // requires an explicit host decision; never silently execute an old ruling.
+  // Reuse only an exact, previously applied, typed outcome with a safe executor.
+  // The caller must reload current state and revalidate live preconditions.
   return {
-    action: "host_review",
-    reason: "previous_ruling_available_for_reference",
+    action: "auto_apply_candidate",
+    ruleId: rule.id || null,
+    outcome: clone(match.outcome),
     previousRuling: {
       ruleId: rule.id || null,
       outcome: clone(match.outcome),
