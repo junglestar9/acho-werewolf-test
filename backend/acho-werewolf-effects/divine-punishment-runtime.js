@@ -61,7 +61,11 @@ export function chooseDivinePunishmentDefense({
  * persisted chain state and externally resolved defense outcomes. This helper
  * never mutates card inventory or player state.
  *
- * Required state: attackerId, currentTargetId, originalAttackerRevived.
+ * Required state: attackerId, currentTargetId, originalTargetId (the player
+ * immediately before the current target in the chain), originalAttackerRevived.
+ * For the first checkpoint originalTargetId may be omitted and defaults to
+ * attackerId. After each reflection, persist nextTargetId as currentTargetId
+ * and nextPreviousTargetId as the new originalTargetId.
  * Optional state: currentTargetAlive, defense, unbeliefOutcome,
  * guardianStatus ("active"|"inactive"), guardianOutcome ("success"|"failure").
  */
@@ -69,6 +73,8 @@ export function advanceDivinePunishmentChain(state, input = {}) {
   if (!state?.attackerId || !state?.currentTargetId) fail("divine_chain_state_invalid");
   const currentTargetId = String(state.currentTargetId);
   const attackerId = String(state.attackerId);
+  const previousTargetId = String(state.originalTargetId ?? attackerId);
+  if (previousTargetId === currentTargetId) fail("divine_chain_previous_target_invalid");
 
   if (input.currentTargetAlive === false) {
     return { status: "terminated", reason: "target_already_eliminated", nextTargetId: null };
@@ -88,9 +94,10 @@ export function advanceDivinePunishmentChain(state, input = {}) {
   } else if (input.defense === "反弹") {
     const selectedCard = selectOldestAvailableReflectionCard(input.availableReflectionCards, currentTargetId);
     if (!selectedCard) fail("reflection_card_unavailable");
-    return { status: "redirected", reason: "reflected_to_original_attacker",
-      consumesReflectionCard: true, reflectionCardId: selectedCard?.cardId ?? null,
-      originalAttackConsumed: true, nextTargetId: attackerId };
+    return { status: "redirected", reason: "reflected_to_previous_target",
+      consumesReflectionCard: true, reflectionCardId: selectedCard.cardId,
+      originalAttackConsumed: true, nextTargetId: previousTargetId,
+      nextPreviousTargetId: currentTargetId };
   } else if (input.defense != null) {
     fail("unknown_divine_defense");
   }
