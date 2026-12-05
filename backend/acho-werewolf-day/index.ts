@@ -96,6 +96,7 @@ Deno.serve(async req=>{
    if(!actor)return out({error:"player_state_missing"},409);
   }
   if(e.guardianContinuation?.status==="awaiting_host_rolls")return out({error:"guardian_interception_pending",message:"守护骰点尚未完成，暂时不能推进游戏流程。"},409);
+  if(e.guardianContinuation?.status==="ready_to_resume"&&action!=="resume_guardian_vote")return out({error:"guardian_resume_required",message:"守护骰点已完成，请先恢复白天投票结算。"},409);
   const dayActionScope:Record<string,string|string[]>={speech_timeout:"day_speech",submit_vote:"voting",start_voting:"voting",resolve_vote:["voting","victory_checks"],start_next_night:"night_actions",force_skip_hunters:"hunter_actions",hunter_shot:"hunter_actions",hunter_pass:"hunter_actions",submit_last_words:"day_speech"};
   const arbitrationScopesRaw=dayActionScope[action];
   const arbitrationScopes=Array.isArray(arbitrationScopesRaw)?arbitrationScopesRaw:(arbitrationScopesRaw?[arbitrationScopesRaw]:[]);
