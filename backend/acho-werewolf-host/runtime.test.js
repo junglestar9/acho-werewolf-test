@@ -228,7 +228,6 @@ test("Fragrance action request uses only authoritative room factions and is idem
     { playerId: "rebel", faction: "good" },
   );
   assert.throws(() => recordFragranceActionRequest(active, "scent", request, {
-    players: engineState.players,
     targetPlayerIds: ["good", "wolf"],
   }), /fragrance_authoritative_room_snapshot_required/);
 });
