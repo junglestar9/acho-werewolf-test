@@ -490,3 +490,31 @@ test("awakening template editor sends the version it loaded to prevent stale ove
   assert.match(awakeningTemplateUi, /expectedVersion:editingTemplateVersion/);
   assert.match(awakeningTemplateUi, /editingTemplateVersion = null/);
 });
+
+const awakeningAbilityRuntime = readFileSync(new URL("../acho-werewolf-awakening/index.ts", import.meta.url), "utf8");
+const awakeningAbilityUi = readFileSync(new URL("../../crossborder-v1/awakening-host.js", import.meta.url), "utf8");
+const awakeningAbilitySql = readFileSync(new URL("../migrations/20261205_atomic_awakening_ability_version.sql", import.meta.url), "utf8");
+
+test("awakening ability edits and active-state changes use atomic version-checked RPCs", () => {
+  const saveStart = awakeningAbilityRuntime.indexOf('if (action === "save_ability")');
+  const activeStart = awakeningAbilityRuntime.indexOf('if (action === "set_ability_active")', saveStart);
+  const templatesStart = awakeningAbilityRuntime.indexOf('if (action === "list_templates")', activeStart);
+  assert.ok(saveStart >= 0 && activeStart > saveStart && templatesStart > activeStart);
+  const saveBranch = awakeningAbilityRuntime.slice(saveStart, activeStart);
+  const activeBranch = awakeningAbilityRuntime.slice(activeStart, templatesStart);
+  assert.match(saveBranch, /ww_save_awakening_ability_atomic/);
+  assert.match(saveBranch, /p_expected_version: expectedVersion/);
+  assert.match(saveBranch, /ability_version_conflict/);
+  assert.match(activeBranch, /ww_set_awakening_ability_active_atomic/);
+  assert.match(activeBranch, /p_expected_version: expectedVersion/);
+  assert.match(awakeningAbilitySql, /version=version\+1/);
+  assert.match(awakeningAbilitySql, /a\.version<>p_expected_version/);
+  assert.match(awakeningAbilitySql, /for update/);
+});
+
+test("awakening ability UI submits the version it edited and the version used for activation", () => {
+  assert.match(awakeningAbilityUi, /editingAbilityVersion = null/);
+  assert.match(awakeningAbilityUi, /editingAbilityVersion = Number\(a\.version \|\| 1\)/);
+  assert.match(awakeningAbilityUi, /expectedVersion:editingAbilityVersion/);
+  assert.match(awakeningAbilityUi, /expectedVersion:Number\(targetAbility\.version\|\|1\)/);
+});
