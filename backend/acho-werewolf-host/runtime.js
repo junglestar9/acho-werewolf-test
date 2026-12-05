@@ -578,6 +578,26 @@ export function validateGuardianContinuationSnapshot(snapshot, currentRound) {
   const matching = snapshot.eliminations.filter((item) => String(item?.player?.id ?? "") === pendingTarget);
   assert(matching.length === 1, "guardian_pending_target_not_unique_in_batch");
   assert(String(matching[0].reason ?? "").trim() === String(snapshot.pending.reason ?? "").trim(), "guardian_pending_reason_mismatch");
+  if (snapshot.source === "hunter_shot") {
+    const continuation = snapshot.continuation;
+    const context = continuation?.context;
+    assert(continuation?.kind === "hunter_shot", "guardian_hunter_continuation_missing");
+    assert(context && typeof context === "object", "guardian_hunter_context_missing");
+    const hunterId = String(context.hunterId ?? "");
+    const targetId = String(context.targetId ?? "");
+    const hunterSeat = Number(context.hunterSeat);
+    const targetSeat = Number(context.targetSeat);
+    assert(hunterId && targetId && hunterId !== targetId, "guardian_hunter_players_invalid");
+    assert(Number.isInteger(hunterSeat) && hunterSeat > 0 && Number.isInteger(targetSeat) && targetSeat > 0, "guardian_hunter_seats_invalid");
+    assert(targetId === pendingTarget, "guardian_hunter_target_mismatch");
+    const hunter = snapshot.engineState.players.find((player) => String(player.id) === hunterId);
+    const target = snapshot.engineState.players.find((player) => String(player.id) === targetId);
+    assert(hunter && target, "guardian_hunter_player_missing");
+    assert(Number(hunter.seat) === hunterSeat && Number(target.seat) === targetSeat, "guardian_hunter_seat_mismatch");
+    assert(hunter.alive === false && target.alive !== false, "guardian_hunter_player_state_invalid");
+    assert(Array.isArray(snapshot.engineState.pendingHunters) && Number(snapshot.engineState.pendingHunters[0]) === hunterSeat, "guardian_hunter_turn_snapshot_mismatch");
+    assert(snapshot.eliminations.length === 1 && String(snapshot.eliminations[0]?.player?.id) === targetId, "guardian_hunter_elimination_batch_invalid");
+  }
   if (snapshot.source === "day_vote" && snapshot.continuation !== undefined) {
     const continuation = snapshot.continuation;
     assert(continuation?.kind === "day_vote", "guardian_day_vote_continuation_missing");
