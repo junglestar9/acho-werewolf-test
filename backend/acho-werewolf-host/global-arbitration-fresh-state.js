@@ -5,7 +5,11 @@
  */
 export function validateGlobalArbitrationFreshState(snapshot, freshRoom, freshPlayers) {
   const capturedRoom = snapshot?.room || {};
-  if (!freshRoom || Number(freshRoom.version) !== Number(capturedRoom.version)) {
+  // Opening this arbitration itself increments the room version exactly once.
+  // Accept only that known lifecycle increment; any additional version change
+  // means another room mutation raced with the captured snapshot.
+  const capturedVersion = Number(capturedRoom.version);
+  if (!freshRoom || !Number.isFinite(capturedVersion) || Number(freshRoom.version) !== capturedVersion + 1) {
     return { valid: false, reason: "global_rule_room_version_changed" };
   }
   if (String(freshRoom.status || "") !== String(capturedRoom.status || "") ||
