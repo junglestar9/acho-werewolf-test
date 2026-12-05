@@ -90,7 +90,7 @@ Deno.serve(async req=>{
   const stolenSkillId=stolenProfession?.skill?.skillId||null;
   const stolenRole=stolenSkillId==="seer_check"?"seer":stolenSkillId==="witch_potions"?"witch":stolenSkillId==="hunter_shot"?"hunter":null;
   const stolenActive=stolenProfession?.status==="active"&&stolenProfession?.used!==true;
-  const nativeSkillState=e.professionSkillState?.[String(me.id)]||{};
+  const nativeSkillState=e.professionSkillState?.[String(me.id)]||{};const nativeHunterSkillAvailable=role==="hunter"&&nativeSkillState.nativeSkillDisabled!==true&&nativeSkillState.frozenUntilRoundEnd!==true;
   const nativeProfessionSkillDisabled=nativeSkillState.nativeSkillDisabled===true||nativeSkillState.frozenUntilRoundEnd===true;
   const isCopiedWitch=!!copiedRole&&copiedRole==="witch"&&role!=="witch";
   const isStolenWitch=stolenActive&&stolenRole==="witch"&&role!=="witch";
@@ -125,7 +125,7 @@ Deno.serve(async req=>{
    const vals=Object.values(counts),max=vals.length?Math.max(...vals):0,leaders=Object.keys(counts).filter(k=>counts[k]===max);
    if(max>0&&leaders.length===1){const victim=(e.players||[]).find((p:any)=>p.id===leaders[0]&&p.alive);if(victim)witchVictim={seat:victim.seat,name:victim.name};}
   }
-  const canHunterShot=(role==="hunter"||copiedRole==="hunter"||(stolenActive&&stolenRole==="hunter"))&&me.is_alive===false&&r.phase==="hunter"&&(e.pendingHunters||[])[0]===me.seat;
+  const canHunterShot=(nativeHunterSkillAvailable||copiedRole==="hunter"||(stolenActive&&stolenRole==="hunter"))&&me.is_alive===false&&r.phase==="hunter"&&(e.pendingHunters||[])[0]===me.seat;
   const canLastWords=!e.paused&&me.is_alive===false&&e.rules?.lastWordsEnabled!==false&&!me.private_state?.lastWords;
   let wolfChat:any[]=[];const canWolfChat=r.status==="in_game"&&meIsWolf&&me.is_alive!==false;
   if(canWolfChat){const {data:chat,error:chatError}=await db.from("ww_wolf_chat").select("id,seat,sender_name,sender_type,message,created_at").eq("room_id",r.id).order("created_at",{ascending:true}).limit(100);if(chatError)throw chatError;wolfChat=chat||[];}
