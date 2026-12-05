@@ -12,6 +12,7 @@ import {
   resolveGuardianRelation,
   findActiveGuardianRelationForTarget,
   prepareGuardianInterception,
+  prepareNextGuardianInterception,
   settleGuardianInterception,
   applyGuardianInterceptionToPlayers,
   resolveGuardianElimination,
@@ -180,6 +181,39 @@ test("Guardian interception does not create a review when no active relation exi
 test("Guardian interception rejects incomplete elimination context", () => {
   assert.throws(() => prepareGuardianInterception([], null, "出局", 1), /guardian_target_required/);
   assert.throws(() => prepareGuardianInterception([], { id: "target" }, " ", 1), /guardian_elimination_reason_required/);
+});
+
+test("Guardian batch preflight pauses at the first protected elimination", () => {
+  const first = createGuardianRelation("guardian-a", "target-a", []);
+  const second = createGuardianRelation("guardian-b", "target-b", []);
+  const batch = [
+    { player: { id: "unprotected" }, reason: "被投票放逐" },
+    { player: { id: "target-a" }, reason: "夜枭袭击" },
+    { player: { id: "target-b" }, reason: "掌药者毒杀" },
+  ];
+  const result = prepareNextGuardianInterception([first, second], batch, 4);
+  assert.equal(result.required, true);
+  assert.equal(result.pending.targetId, "target-a");
+  assert.equal(result.nextIndex, 1);
+  assert.deepEqual(result.deferredEliminations, batch);
+  assert.equal(first.status, "active");
+  assert.equal(second.status, "active");
+});
+
+test("Guardian batch preflight passes through when no candidate is protected", () => {
+  const result = prepareNextGuardianInterception([], [
+    { player: { id: "target-a" }, reason: "被投票放逐" },
+  ], 1);
+  assert.deepEqual(result, {
+    required: false,
+    pending: null,
+    deferredEliminations: [],
+    nextIndex: -1,
+  });
+});
+
+test("Guardian batch preflight rejects malformed candidates", () => {
+  assert.throws(() => prepareNextGuardianInterception([], [{}], 1), /invalid_elimination_candidate/);
 });
 
 test("Guardian settlement consumes only the current matching relation after host dice", () => {
