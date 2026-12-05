@@ -24,3 +24,12 @@ test("divine reflection endpoint validates UUID inputs and rejects eliminated ac
   assert.match(block, /ww_divine_punishment_reflect_atomic/);
   assert.match(block, /p_reflection_card_id: reflectionCardId/);
 });
+
+test("player defense choice and host timeout call the durable atomic checkpoint", () => {
+  assert.match(endpoint, /action === "divine_defense_choice"/);
+  assert.match(endpoint, /action === "host_prepare_divine_defense" \|\| action === "host_resolve_divine_defense_timeout"/);
+  assert.match(endpoint, /ww_divine_punishment_defense_choice_atomic/);
+  assert.match(endpoint, /p_actor_player_id: actorPlayerId/);
+  assert.match(endpoint, /p_timed_out: action === "host_resolve_divine_defense_timeout"/);
+  assert.match(endpoint, /"host_resolve_divine_defense_timeout"/);
+});
