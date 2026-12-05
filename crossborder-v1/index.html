@@ -1764,7 +1764,7 @@ body:has(#screen.preset-three:not(.hidden)) main{
 }
 #playerAvatarBox>div{gap:10px!important}
 #playerAvatarBox strong{font-family:Georgia,serif!important;font-size:17px!important;color:#ffe2a0!important;letter-spacing:.04em}
-#playerAvatarBox button#avatarNeutral,#playerAvatarBox button#avatarMale,#playerAvatarBox button#avatarFemale{
+#playerAvatarBox button#avatarSceneDefault,#playerAvatarBox button#avatarNeutral,#playerAvatarBox button#avatarMale,#playerAvatarBox button#avatarFemale{
  min-height:42px!important;padding:9px 14px!important;border:1px solid #c99b4c!important;border-radius:12px!important;
  color:#ffe8b5!important;background:linear-gradient(145deg,#67351f,#321522)!important;
  box-shadow:inset 0 1px #fff2,0 3px 8px #0005!important;font-weight:700!important;
@@ -1780,7 +1780,7 @@ body:has(#screen.preset-three:not(.hidden)) main{
 @media(max-width:560px){
  #playerAvatarBox{grid-template-columns:72px minmax(0,1fr)!important;gap:10px!important;padding:11px!important}
  #playerAvatarPreview{width:68px!important;height:84px!important}
- #playerAvatarBox button#avatarNeutral,#playerAvatarBox button#avatarMale,#playerAvatarBox button#avatarFemale,#playerAvatarBox label{font-size:12px!important;padding:7px 9px!important}
+ #playerAvatarBox button#avatarSceneDefault,#playerAvatarBox button#avatarNeutral,#playerAvatarBox button#avatarMale,#playerAvatarBox button#avatarFemale,#playerAvatarBox label{font-size:12px!important;padding:7px 9px!important}
 }
 
 /* Royal Ball neutral default avatar option — preset three player panel only */
@@ -3287,12 +3287,13 @@ body:has(#screen.preset-one:not(.hidden)) main{
  </summary>
  <div class="player-avatar-tools">
   <div class="player-avatar-presets">
-   <button id="avatarNeutral" type="button" class="alt">◇ 中性默认</button>
-   <button id="avatarMale" type="button" class="alt">♂ 男性剪影</button>
-   <button id="avatarFemale" type="button" class="alt">♀ 女性剪影</button>
+   <button id="avatarSceneDefault" type="button" class="alt">↺ 恢复场景默认</button>
+   <button id="avatarNeutral" type="button" class="alt">◇ 金色中性头像</button>
+   <button id="avatarMale" type="button" class="alt">♂ 金色男性头像</button>
+   <button id="avatarFemale" type="button" class="alt">♀ 金色女性头像</button>
    <label class="player-avatar-upload">🖼️ 自定义头像<input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*"></label>
   </div>
-  <span class="muted">这里只管理头像素材；投屏是否显示头像及具体样式，由主持人当前选择的场景预设决定。</span>
+  <span class="muted">恢复场景默认会清除自定义头像，并自动跟随主持人当前场景；金色头像和自定义头像会固定显示，不随场景切换。</span>
  </div>
 </details><div class="player-role-status"><h2 id="role"></h2><span id="playerCurrentStatus" class="player-status-chip">存活</span></div><div id="actions"></div><section id="wolfChatPanel" class="hidden"><h3>🐺 夜枭密聊</h3><p class="muted">本局全程开放，只有存活的夜枭可以查看和发送。</p><div id="wolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="wolfChatInput" maxlength="300" placeholder="输入密聊内容（最多300字）"><button id="wolfChatSend">发送</button></div></section></div>
 <div id="screen" class="panel hidden" style="position:relative;overflow:hidden"><header class="screen-header"><div class="screen-brand">☾ <strong>狼声夜宴</strong></div><div class="screen-round" id="screenRound">狼声夜宴</div></header>
@@ -3970,6 +3971,14 @@ async function setRoyalAvatar(gender){
   say((gender==='neutral'?'中性默认':gender==='female'?'女性':'男性')+'金色剪影已设置');await refresh()
  }catch(e){say('头像设置失败：'+e.message)}
 }
+async function resetSceneDefaultAvatar(){
+ try{
+  await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar:''});
+  await refresh();
+  say('已恢复场景默认头像；之后会跟随主持人切换的场景预设');
+ }catch(e){say('恢复场景默认头像失败：'+e.message)}
+}
+$('avatarSceneDefault').onclick=resetSceneDefaultAvatar;
 $('avatarNeutral').onclick=()=>setRoyalAvatar('neutral');
 $('avatarMale').onclick=()=>setRoyalAvatar('male');
 $('avatarFemale').onclick=()=>setRoyalAvatar('female');
