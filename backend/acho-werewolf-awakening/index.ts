@@ -206,9 +206,13 @@ Deno.serve(async (req: Request) => {
 
     if(action==="list_use_requests"){
       const statuses=Array.isArray(body.statuses)?body.statuses.map(String).filter((x:string)=>["pending","approved","rejected","applied","cancelled"].includes(x)):["pending"];
+      const {data:activeMatch,error:activeMatchError}=await db.from("ww_awakening_matches")
+        .select("id").eq("room_id",roomId).eq("status","active").order("started_at",{ascending:false}).limit(1).maybeSingle();
+      if(activeMatchError)throw activeMatchError;
+      if(!activeMatch)return out({ok:true,matchId:null,requests:[]});
       const {data:requests,error:requestError}=await db.from("ww_awakening_use_requests")
         .select("id,match_id,awakening_id,player_id,request_id,ability_snapshot,request_payload,game_phase,status,created_at,host_decision,decided_by,decided_at")
-        .eq("room_id",roomId).in("status",statuses).order("created_at",{ascending:true}).limit(100);
+        .eq("room_id",roomId).eq("match_id",activeMatch.id).in("status",statuses).order("created_at",{ascending:true}).limit(100);
       if(requestError)throw requestError;
       const playerIds=[...new Set((requests||[]).map((x:any)=>String(x.player_id)))];
       const {data:players,error:playersError}=playerIds.length
@@ -216,7 +220,7 @@ Deno.serve(async (req: Request) => {
         :{data:[],error:null};
       if(playersError)throw playersError;
       const byId=new Map((players||[]).map((p:any)=>[String(p.id),p]));
-      return out({ok:true,requests:(requests||[]).map((x:any)=>({...x,player:byId.get(String(x.player_id))||null,effectCapability:inspectAwakeningEffect(x.ability_snapshot?.effect_type)}))});
+      return out({ok:true,matchId:activeMatch.id,requests:(requests||[]).map((x:any)=>({...x,player:byId.get(String(x.player_id))||null,effectCapability:inspectAwakeningEffect(x.ability_snapshot?.effect_type)}))});
     }
 
     if (action === "list_fixed_awakenings") {
