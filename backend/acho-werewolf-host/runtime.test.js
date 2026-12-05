@@ -127,6 +127,26 @@ test("Fragrance Seer branch consumes once and resolves two targets", () => {
   assert.equal(result.result, "单爪狼");
   assert.equal(result.runtime.byPlayer.scent.used, true);
   assert.throws(() => resolveFragranceSeerCheck(active, "scent", [], null), /seer_check_requires_two_targets/);
+  assert.throws(() => resolveFragranceSeerCheck(active, "scent", [
+    { id: "same", alignment: "good", alive: true },
+    { id: "same", alignment: "wolf", alive: true },
+  ], null), /seer_check_targets_must_be_distinct/);
+  assert.throws(() => resolveFragranceSeerCheck(active, "scent", [
+    { id: "scent", alignment: "good", alive: true },
+    { id: "wolf-a", alignment: "wolf", alive: true },
+  ], null), /seer_check_targets_must_be_other_players/);
+  assert.throws(() => resolveFragranceSeerCheck(active, "scent", [
+    { id: "dead", alignment: "good", alive: false },
+    { id: "wolf-a", alignment: "wolf", alive: true },
+  ], null), /seer_check_targets_must_be_alive/);
+  assert.throws(() => resolveFragranceSeerCheck(active, "scent", [
+    { id: "good", alignment: "good", alive: true },
+    { id: "unknown", alignment: "unknown", alive: true },
+  ], null), /seer_check_target_alignment_invalid/);
+  assert.throws(() => resolveFragranceSeerCheck(result.runtime, "scent", [
+    { id: "good", alignment: "good", alive: true },
+    { id: "wolf-a", alignment: "wolf", alive: true },
+  ], null), /fragrance_already_used/);
 });
 
 test("Fragrance Ranger branch validates target and consumes on submission", () => {
