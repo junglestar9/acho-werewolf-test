@@ -518,3 +518,33 @@ test("awakening ability UI submits the version it edited and the version used fo
   assert.match(awakeningAbilityUi, /expectedVersion:editingAbilityVersion/);
   assert.match(awakeningAbilityUi, /expectedVersion:Number\(targetAbility\.version\|\|1\)/);
 });
+
+const awakeningGrantRuntime = readFileSync(new URL("../acho-werewolf-awakening/index.ts", import.meta.url), "utf8");
+const awakeningGrantSql = readFileSync(new URL("../migrations/20261202_awakening_atomic_grants.sql", import.meta.url), "utf8");
+const awakeningSchemaSql = readFileSync(new URL("../migrations/20261202_awakening_v1.sql", import.meta.url), "utf8");
+
+test("issued awakening instances retain their grant-time ability snapshot", () => {
+  const grantStart = awakeningGrantRuntime.indexOf('if (action === "grant_awakening")');
+  const revokeStart = awakeningGrantRuntime.indexOf('if (action === "revoke_awakening")', grantStart);
+  assert.ok(grantStart >= 0 && revokeStart > grantStart);
+  const grantBranch = awakeningGrantRuntime.slice(grantStart, revokeStart);
+  assert.match(grantBranch, /const abilitySnapshot = \{/);
+  assert.match(grantBranch, /p_ability_snapshot: abilitySnapshot/);
+  assert.match(awakeningGrantSql, /ability_snapshot, grant_request_id/);
+  assert.match(awakeningGrantSql, /p_ability_snapshot/);
+  assert.match(awakeningSchemaSql, /ability_snapshot jsonb not null/);
+  assert.match(awakeningSchemaSql, /ability_id uuid references public\.ww_awakening_abilities\(id\) on delete set null/);
+  assert.match(grantBranch, /if \(ability\.is_active !== true\).*ability_inactive/s);
+  assert.match(grantBranch, /ww_awaken_grant_atomic/);
+});
+
+test("ability library activation changes do not rewrite already-issued awakening records", () => {
+  const activeStart = awakeningGrantRuntime.indexOf('if (action === "set_ability_active")');
+  const templatesStart = awakeningGrantRuntime.indexOf('if (action === "list_templates")', activeStart);
+  const activeBranch = awakeningGrantRuntime.slice(activeStart, templatesStart);
+  assert.match(activeBranch, /ww_set_awakening_ability_active_atomic/);
+  assert.doesNotMatch(activeBranch, /ww_player_awakenings/);
+  assert.match(awakeningGrantSql, /insert into public\.ww_player_awakenings[\s\S]*?p_ability_snapshot/);
+  assert.match(awakeningGrantSql, /set status = 'revoked'/);
+  assert.match(awakeningGrantSql, /revoke_reason = p_reason/);
+});
