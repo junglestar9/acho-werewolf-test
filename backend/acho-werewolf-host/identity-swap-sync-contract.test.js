@@ -11,7 +11,7 @@ const state = readFileSync(join(here, "../acho-werewolf-state/index.ts"), "utf8"
 
 test("host-confirmed profession swap targets private role events to the two affected player IDs", () => {
   const start = host.indexOf('if(candidateId===SWAP_ROLES_CANDIDATE_ID){', host.indexOf('if(action==="confirm_arbitration"){'));
-  const end = host.indexOf("const {data:resolution,error:resolutionError}", start);
+  const end = host.indexOf("if(resolutionError)", start);
   assert.ok(start >= 0 && end > start);
   const block = host.slice(start, end);
   assert.match(block, /involved\.map\(\(playerId:string\)=>/);
