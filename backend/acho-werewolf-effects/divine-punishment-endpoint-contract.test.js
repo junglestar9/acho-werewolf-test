@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const endpoint = await readFile(new URL("./index.ts", import.meta.url), "utf8");
+
+test("divine reflection endpoint is player-authenticated, not host-authenticated", () => {
+  assert.match(endpoint, /if \(action === "reflect_divine_punishment"\)/);
+  assert.match(endpoint, /const playerToken = String\(b\.playerToken \|\| ""\)/);
+  assert.match(endpoint, /p_actor_player_id: actorPlayerId/);
+  assert.doesNotMatch(
+    endpoint.slice(endpoint.indexOf('if (action === "reflect_divine_punishment")'),
+      endpoint.indexOf('if (action === "grant_card")')),
+    /hostToken/,
+  );
+});
+
+test("divine reflection endpoint validates UUID inputs and rejects eliminated actors", () => {
+  const start = endpoint.indexOf('if (action === "reflect_divine_punishment")');
+  const end = endpoint.indexOf('if (action === "grant_card")', start);
+  const block = endpoint.slice(start, end);
+  assert.match(block, /invalid_divine_reflection_input/);
+  assert.match(block, /actor\.is_alive !== true/);
+  assert.match(block, /ww_divine_punishment_reflect_atomic/);
+  assert.match(block, /p_reflection_card_id: reflectionCardId/);
+});
