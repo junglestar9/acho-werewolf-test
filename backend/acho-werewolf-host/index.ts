@@ -224,6 +224,17 @@ Deno.serve(async req=>{
    const arbitrationId=String(row.arbitration_id);
    if(!row.existing&&globalReusePlan.action==="auto_apply_candidate"){
     try{
+     const {data:openedArbitration,error:openedArbitrationError}=await db.from("ww_host_arbitrations")
+      .select("id,status,event_snapshot,candidate_results").eq("id",arbitrationId).eq("room_id",r.id).maybeSingle();
+     if(openedArbitrationError)throw openedArbitrationError;
+     if(!openedArbitration||openedArbitration.status!=="pending")throw new Error("opened_arbitration_not_pending");
+     const persistedDescriptor=buildGlobalArbitrationRuleDescriptor(openedArbitration.event_snapshot);
+     if(!persistedDescriptor.eligible||persistedDescriptor.ruleKey!==globalDescriptor.ruleKey)
+      throw new Error("opened_arbitration_signature_changed");
+     const candidateId=String(globalReusePlan.outcome.candidate.id);
+     const persistedCandidates=Array.isArray(openedArbitration.candidate_results)?openedArbitration.candidate_results:[];
+     if(!persistedCandidates.some((candidate:any)=>candidate?.id===candidateId))
+      throw new Error("global_candidate_not_in_opened_arbitration");
      const [{data:freshRoom,error:freshRoomError},{data:freshPlayers,error:freshPlayersError}]=await Promise.all([
       db.from("ww_rooms").select("*").eq("id",r.id).maybeSingle(),
       db.from("ww_players").select("id,seat,display_name,is_alive,is_online,role,private_state,token_hash").eq("room_id",r.id).order("seat")
@@ -239,12 +250,11 @@ Deno.serve(async req=>{
      freshEngine.rules={...DEFAULT_RULES,...(freshEngine.rules||{})};
      freshEngine.roleConfig=freshEngine.roleConfig||roleConfigFor(freshRoom.max_players);
      freshEngine.lockedSeats=Array.isArray(freshEngine.lockedSeats)?freshEngine.lockedSeats:[];
-     const candidateId=String(globalReusePlan.outcome.candidate.id);
      let engineForApply=freshEngine,hostForApply=freshHost,playerUpdates:any[]=[],applyEvents:any[]=[];
      let executionSummary:any={kind:candidateId,source:"global_rule_reuse",globalRuleId:globalReusePlan.ruleId};
      if(candidateId===SWAP_ROLES_CANDIDATE_ID){
       const resolved=resolveArbitrationExecution({kind:"candidate",candidate:{id:SWAP_ROLES_CANDIDATE_ID}},
-       {...eventSnapshot,room:{...(eventSnapshot.room||{}),status:freshRoom.status},players:freshEngine.players,engineState:freshEngine});
+       {...(openedArbitration.event_snapshot||{}),room:{...((openedArbitration.event_snapshot||{}).room||{}),status:freshRoom.status},players:freshEngine.players,engineState:freshEngine});
       if(!resolved.supported)throw new Error(resolved.reason||"global_swap_roles_precheck_failed");
       const involved=playerIds.map(String),swappedIds=new Set(involved),nextPlayers=resolved.players;
       engineForApply={...freshEngine,players:nextPlayers,fixedAwakeningRuntime:resolved.awakeningRuntime??freshEngine.fixedAwakeningRuntime};
