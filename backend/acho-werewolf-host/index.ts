@@ -945,6 +945,11 @@ Deno.serve(async req=>{
       p_metadata:{awakeningId:"awakening_03",operationId:task.id},
      });
      if(grantError)return out({error:"slash_grant_failed",message:String(grantError.message||"效果卡发放失败").split("\n")[0],operationId:task.id},409);
+     const slashAwakening=e.fixedAwakeningRuntime?.byPlayer?.[String(task.playerId)];
+     if(slashAwakening?.awakeningId==="awakening_03"){
+      slashAwakening.used=true;
+      slashAwakening.state={...(slashAwakening.state||{}),grantedCardId:String(task.choice),grantRequestId:String(task.grantRequestId),grantConfirmed:true};
+     }
      task.grantConfirmed=true;task.grantResult=grantData;granted++;
     }
     hostEvent("opening_slash_grants_confirmed",{granted,total:slashTasks.length});
