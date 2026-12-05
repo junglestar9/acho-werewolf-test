@@ -111,3 +111,11 @@ test("host endpoint exposes authenticated manual settlement and the UI requires 
   assert.match(ui,/主持人确认手动效果已处理/);
   assert.match(ui,/statuses:\["pending","approved","rejected","applied"\]/);
 });
+
+test("unlimited awakening settlement does not claim that a use was consumed",()=>{
+  const settlement=readFileSync(new URL("../migrations/20261206_atomic_awakening_use_request_settlement.sql",import.meta.url),"utf8");
+  assert.match(settlement,/v_uses_consumed := v_grant\.remaining_uses is not null/);
+  assert.match(settlement,/usesConsumed',v_uses_consumed/);
+  assert.match(settlement,/host_decision->>'usesConsumed'/);
+  assert.doesNotMatch(settlement,/effectApplied',false,'usesConsumed',true/);
+});
