@@ -3663,7 +3663,7 @@ if(customBox&&customList){
  // A confirmed terminal result closes the ambiguous retry window.
  requests.forEach(x=>{
   if(!["rejected","applied","cancelled"].includes(String(x.status||"")))return;
-  const retryKey="acho_aw_use_request_v1:"+s.code+":"+String(x.awakening_id||"");
+  const retryKey="acho_aw_use_request_v1:"+s.code+":"+String(d.activeAwakeningMatchId||"no-match")+":"+String(x.awakening_id||"");
   try{
    const saved=sessionStorage.getItem(retryKey)||"";
    if(!saved)return;
@@ -3705,7 +3705,7 @@ if(customBox&&customList){
   if(!description){say("请先填写觉醒申请内容。");field?.focus();return;}
   btn.disabled=true;
   try{
-   const retryKey="acho_aw_use_request_v1:"+s.code+":"+id;
+   const retryKey="acho_aw_use_request_v1:"+s.code+":"+String(d.activeAwakeningMatchId||"no-match")+":"+id;
    let retryRecord=null;
    try{
     const saved=sessionStorage.getItem(retryKey)||"";
