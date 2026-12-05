@@ -37,3 +37,16 @@ test("player request retries reuse a session-persisted idempotency key until con
   assert.match(html,/sessionStorage\.setItem\(retryKey,requestId\)/);
   assert.match(html,/sessionStorage\.removeItem\(retryKey\)/);
 });
+
+test("player state refresh exposes settlement status and refreshed remaining uses without leaking other players",()=>{
+  const query=state.indexOf('from("ww_awakening_use_requests")');
+  const block=state.slice(query,query+900);
+  assert.match(block,/status,created_at,host_decision,decided_by,decided_at/);
+  assert.match(block,/\.order\("created_at",\{ascending:false\}\)/);
+  assert.match(state,/remaining_uses,status,visibility/);
+  assert.match(html,/approved:"主持人已批准，等待效果结算"/);
+  assert.match(html,/applied:"效果已结算"/);
+  assert.match(html,/latest\.status/);
+  assert.match(html,/remainingUses/);
+  assert.match(html,/setInterval\(\(\)=>\{pollTick\+\+;[\s\S]*refresh\(\)\},250\)/);
+});
