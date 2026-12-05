@@ -90,8 +90,10 @@ Deno.serve(async (req) => {
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId)) {
         return out({ error: "invalid_submission_id" }, 400);
       }
-      if (room.status !== "waiting" || match.game_started === true) {
-        return out({ error: "opening_card_window_closed" }, 409);
+      if (room.status !== "waiting" || match.game_started === true ||
+          room.engine_state?.openingOperations?.status !== "collecting" ||
+          Number(room.engine_state?.openingOperations?.deadline || 0) <= Date.now()) {
+        return out({ error: "opening_card_window_closed", message: "开局前60秒操作窗口已结束，换帅不能继续结算" }, 409);
       }
 
       const { data: submission, error: submissionError } = await db.from("ww_effect_card_submissions")
@@ -407,6 +409,28 @@ Deno.serve(async (req) => {
         return out({ error: "invalid_card_id" }, 400);
       }
       const safePayload = b.payload && typeof b.payload === "object" && !Array.isArray(b.payload) ? b.payload : {};
+      const { data: ownedCard, error: ownedCardError } = await db.from("ww_effect_cards")
+        .select("id,card_name,status,player_id").eq("id", cardId).eq("match_id", match.id)
+        .eq("room_id", room.id).eq("player_id", actorPlayerId).maybeSingle();
+      if (ownedCardError) throw ownedCardError;
+      if (!ownedCard) return out({ error: "card_not_owned" }, 403);
+      if (ownedCard.card_name === "换帅") {
+        const opening = room.engine_state?.openingOperations;
+        if (room.status !== "waiting" || match.game_started === true ||
+            opening?.status !== "collecting" || Number(opening.deadline || 0) <= Date.now()) {
+          return out({ error: "opening_card_window_closed", message: "换帅只能在开局前60秒操作窗口内提交" }, 409);
+        }
+        const playerAId = String(safePayload.playerAId || "");
+        const playerBId = String(safePayload.playerBId || "");
+        if (playerAId !== String(actorPlayerId) || !playerBId || playerAId === playerBId) {
+          return out({ error: "invalid_swap_targets" }, 400);
+        }
+        const statePlayers = Array.isArray(room.engine_state?.players) ? room.engine_state.players : [];
+        const a = statePlayers.find((p: any) => String(p.id) === playerAId);
+        const target = statePlayers.find((p: any) => String(p.id) === playerBId);
+        if (!a || !target || a.alive === false || a.is_alive === false || target.alive === false || target.is_alive === false ||
+            !a.role || !target.role) return out({ error: "swap_targets_must_be_alive_and_assigned" }, 409);
+      }
       const { data, error } = await db.rpc("ww_submit_effect_card", {
         p_match_id: match.id, p_player_id: actorPlayerId, p_card_id: cardId,
         p_round_number: round, p_request_payload: safePayload,
