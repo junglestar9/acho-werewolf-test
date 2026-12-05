@@ -464,3 +464,29 @@ test("effect-card grant UI retains its idempotency key on retry and blocks rapid
   assert.match(branch, /if\(button\.disabled\)return/);
   assert.match(branch, /button\.disabled=true/);
 });
+
+const awakeningTemplateRuntime = readFileSync(new URL("../acho-werewolf-awakening/index.ts", import.meta.url), "utf8");
+const awakeningTemplateUi = readFileSync(new URL("../../crossborder-v1/awakening-host.js", import.meta.url), "utf8");
+const awakeningTemplateSql = readFileSync(new URL("../migrations/20261205_atomic_awakening_template_save.sql", import.meta.url), "utf8");
+
+test("awakening template save delegates metadata and the full item replacement to one atomic RPC", () => {
+  const start = awakeningTemplateRuntime.indexOf('if (action === "save_template")');
+  const end = awakeningTemplateRuntime.indexOf('if (action === "duplicate_template")', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = awakeningTemplateRuntime.slice(start, end);
+  assert.match(branch, /ww_save_awakening_template_atomic/);
+  assert.match(branch, /p_items: items/);
+  assert.match(branch, /p_expected_version: expectedVersion/);
+  assert.match(branch, /template_version_conflict/);
+  assert.doesNotMatch(branch, /\.from\("ww_awakening_template_items"\)\.(upsert|delete)/);
+  assert.match(awakeningTemplateSql, /delete from public\.ww_awakening_template_items where template_id=t\.id/);
+  assert.match(awakeningTemplateSql, /insert into public\.ww_awakening_template_items/);
+  assert.match(awakeningTemplateSql, /t\.version<>p_expected_version/);
+});
+
+test("awakening template editor sends the version it loaded to prevent stale overwrite", () => {
+  assert.match(awakeningTemplateUi, /editingTemplateVersion = null/);
+  assert.match(awakeningTemplateUi, /editingTemplateVersion=Number\(t\.version\|\|1\)/);
+  assert.match(awakeningTemplateUi, /expectedVersion:editingTemplateVersion/);
+  assert.match(awakeningTemplateUi, /editingTemplateVersion = null/);
+});
