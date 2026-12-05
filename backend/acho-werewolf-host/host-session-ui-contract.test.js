@@ -36,3 +36,7 @@ test("host heartbeat is refreshed immediately when the tab resumes or reconnects
   assert.match(html, /window\.addEventListener\('focus',\(\)=>\{sendHostHeartbeat\(\);refresh\(\)\}\)/);
   assert.match(html, /window\.addEventListener\('online',\(\)=>\{sendHostHeartbeat\(\);refresh\(\)\}\)/);
 });
+
+test("main host refresh uses the claimed host session token", () => {
+  assert.match(html, /let d=initialHostState\|\|await api\('state',\{mode:'host',roomCode:s\.code,hostToken:\(s\.hostSession\|\|s\.host\)\}\)/);
+});
