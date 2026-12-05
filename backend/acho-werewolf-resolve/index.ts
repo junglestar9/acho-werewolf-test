@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { clearNightSilence } from "../acho-werewolf-player/awakening-runtime.js";
 import { resolveFlameRebirthElimination, prepareGuardianInterception, createGuardianContinuationSnapshot } from "../acho-werewolf-host/runtime.js";
+import { resolveHunterSkillSources } from "../acho-werewolf-day/hunter-skill-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
@@ -56,7 +57,7 @@ Deno.serve(async req=>{
     const player=players.find((p:any)=>String(p.id)===String(item.id));
     if(!player)continue;
     player.alive=false;player.lastWords=null;
-    const hasHunterSkill=player.role==="hunter"||e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(player.id)]?.skill?.skillId==="hunter_shot";
+    const hasHunterSkill=resolveHunterSkillSources(e,player).hasAnyHunterSkill;
     if(hasHunterSkill&&(item.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true)&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
    }
    const context=snapshot.continuation.context;
