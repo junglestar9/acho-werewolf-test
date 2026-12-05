@@ -11,6 +11,9 @@ as $$
 declare
   v_room public.ww_rooms%rowtype;
   v_request public.ww_awakening_use_requests%rowtype;
+  v_player public.ww_players%rowtype;
+  v_match public.ww_awakening_matches%rowtype;
+  v_grant public.ww_player_awakenings%rowtype;
   v_decision jsonb;
 begin
   if p_decision not in ('approve','reject') then raise exception 'INVALID_AWAKENING_USE_DECISION'; end if;
@@ -26,6 +29,25 @@ begin
     raise exception 'AWAKENING_USE_REQUEST_ALREADY_DECIDED';
   end if;
   if v_request.status <> 'pending' then raise exception 'AWAKENING_USE_REQUEST_NOT_PENDING'; end if;
+
+  -- Approval is valid only while the original player, match and grant remain eligible.
+  -- Rejection remains available even if the grant/player became inactive after submission.
+  if p_decision = 'approve' then
+    select * into v_match from public.ww_awakening_matches
+      where id=v_request.match_id and room_id=p_room_id and status='active' for update;
+    if not found then raise exception 'AWAKENING_MATCH_NOT_ACTIVE'; end if;
+    select * into v_player from public.ww_players
+      where id=v_request.player_id and room_id=p_room_id for update;
+    if not found or v_player.is_alive is false then raise exception 'PLAYER_NOT_ACTIVE'; end if;
+    select * into v_grant from public.ww_player_awakenings
+      where id=v_request.awakening_id and room_id=p_room_id
+        and match_id=v_request.match_id and player_id=v_request.player_id for update;
+    if not found or v_grant.status <> 'active' then raise exception 'AWAKENING_NOT_ACTIVE'; end if;
+    if v_grant.remaining_uses is not null and v_grant.remaining_uses <= 0 then
+      raise exception 'AWAKENING_USES_DEPLETED';
+    end if;
+  end if;
+
   v_decision:=jsonb_build_object('decision',p_decision,'note',coalesce(p_note,''),'hostLabel',coalesce(p_host_label,'主持人'));
   update public.ww_awakening_use_requests set
     status=case when p_decision='approve' then 'approved' else 'rejected' end,
