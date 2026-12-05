@@ -301,6 +301,39 @@ test("Guardian continuation validation rejects phase, round, and candidate tampe
   assert.throws(() => validateGuardianContinuationSnapshot({ ...base, pending: { ...pending, reason: "不同原因" } }, 2), /guardian_pending_reason_mismatch/);
 });
 
+test("Day vote guardian continuation rejects a tampered target or ballot", () => {
+  const relation = createGuardianRelation("guardian", "target", []);
+  const target = { id: "target", seat: 2, role: "villager", alive: true };
+  const pending = prepareGuardianInterception([relation], target, "被投票放逐", 4).pending;
+  const makeSnapshot = () => createDayVoteGuardianContinuation({
+    engineState: {
+      players: [{ id: "guardian", seat: 1, alive: true }, target],
+      guardianRelations: [relation],
+      fixedAwakeningRuntime: runtime(),
+      actions: [],
+    },
+    round: 4,
+    phase: "voting",
+    eliminations: [{ player: target, reason: "被投票放逐" }],
+    pending,
+    voteResolution: {
+      submissions: [{ kind: "vote", playerId: "voter-a", target: 2, abstain: false }],
+      counts: { "2": 1 },
+      tiedSeats: [],
+      result: { phase: "voting", eliminatedSeat: 2 },
+      eliminatedSeat: 2,
+    },
+  });
+  const valid = makeSnapshot();
+  assert.equal(validateGuardianContinuationSnapshot(valid, 4), true);
+  const tampered = structuredClone(valid);
+  tampered.continuation.voteResolution.eliminatedSeat = 3;
+  assert.throws(() => validateGuardianContinuationSnapshot(tampered, 4), /guardian_vote_target_mismatch/);
+  const invalidBallot = makeSnapshot();
+  invalidBallot.continuation.voteResolution.submissions[0].playerId = "";
+  assert.throws(() => validateGuardianContinuationSnapshot(invalidBallot, 4), /invalid_guardian_vote_submission/);
+});
+
 test("Day vote guardian continuation preserves the exact ballot and precomputed result", () => {
   const relation = createGuardianRelation("guardian", "target", []);
   const target = { id: "target", role: "villager", alive: true };
