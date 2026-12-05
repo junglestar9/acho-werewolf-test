@@ -180,7 +180,7 @@ Deno.serve(async req=>{
     }
    }
    hostEvent("guardian_interception_roll_resolved",{
-    guardianId:resumed.snapshot.pending?.guardianId||snapshot.pending.guardianId,
+    guardianId:snapshot.pending.guardianId,
     targetId:snapshot.pending.targetId,
     guardianRoll:Number(b.guardianRoll),hostRoll:Number(b.hostRoll),
     success:resumed.resolution.success,
@@ -1074,7 +1074,7 @@ Deno.serve(async req=>{
   const hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
   const publicPlayers=status==="waiting"&&Array.isArray(e.players)&&e.players.length?e.players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:true,online:p.online})):action==="submit_guardian_rolls"?(e.players||[]).filter((p:any)=>p.id!==b.removedPlayerId).map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:p.alive!==false,online:p.online})):players.filter((p:any)=>p.id!==b.removedPlayerId).map((p:any)=>pub(p));
   const publicState={...(r.public_state||{}),roomCode:code,status,phase,round:e.round||0,maxPlayers:r.max_players,players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null};
-  hs.room=publicState;hs.players=hostPlayers;hs.roleConfig=e.roleConfig;hs.manualRoleMode=!!e.manualRoleMode;hs.manualAssignments=e.manualAssignments||{};hs.rules=e.rules;hs.activeRole=e.activeRole||null;hs.nightStep=e.nightStep??-1;hs.nightQueue=e.nightQueue||[];hs.nightComplete=!!e.nightComplete;hs.lockedSeats=e.lockedSeats;
+  hs.room=publicState;hs.players=hostPlayers;hs.guardianInterception=e.guardianContinuation?.status==="awaiting_host_rolls"?{status:e.guardianContinuation.status,source:e.guardianContinuation.source,round:e.guardianContinuation.round,pending:e.guardianContinuation.pending}:null;hs.roleConfig=e.roleConfig;hs.manualRoleMode=!!e.manualRoleMode;hs.manualAssignments=e.manualAssignments||{};hs.rules=e.rules;hs.activeRole=e.activeRole||null;hs.nightStep=e.nightStep??-1;hs.nightQueue=e.nightQueue||[];hs.nightComplete=!!e.nightComplete;hs.lockedSeats=e.lockedSeats;
   const commitRpc=removedPlayerId
    ? await db.rpc("ww_kick_and_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_removed_player_id:removedPlayerId,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events})
    : seatSwap
