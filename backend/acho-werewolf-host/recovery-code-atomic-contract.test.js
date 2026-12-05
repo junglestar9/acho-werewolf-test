@@ -337,3 +337,78 @@ test("state version conflict refreshes latest snapshot without replaying the pre
   assert.match(actionBody, /catch\(e\)\{say\('操作失败：'\+e\.message\)\}/);
   assert.doesNotMatch(actionBody, /state_conflict_retry[\s\S]*?act\(action/);
 });
+
+
+const awakeningRuntime = readFileSync(new URL("../acho-werewolf-awakening/index.ts", import.meta.url), "utf8");
+const effectsRuntime = readFileSync(new URL("../acho-werewolf-effects/index.ts", import.meta.url), "utf8");
+const awakeningGrantSql = readFileSync(new URL("../migrations/20261202_awakening_atomic_grants.sql", import.meta.url), "utf8");
+const effectGrantSql = readFileSync(new URL("../migrations/20261204_effect_card_quota_and_idempotency_v102.sql", import.meta.url), "utf8");
+
+test("profession assignments commit as one version-guarded room-state update", () => {
+  const start = host.indexOf('}else if(action==="set_manual_roles"){');
+  const end = host.indexOf('}else if(action==="set_rules"){', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = host.slice(start, end);
+  assert.match(branch, /e\.manualAssignments=next;e\.manualRoleMode=true;e\.roleConfig=cfg/);
+  assert.match(host, /ww_commit_game_state/);
+  assert.match(host, /p_expected_version:r\.version/);
+  assert.match(host, /if\(ce\)\{if\(ce\.code==="40001"\)return out\(\{error:"state_conflict_retry"\},409\)/);
+});
+
+test("fixed awakening assignments use the same optimistic room-version guard", () => {
+  const start = awakeningRuntime.indexOf('action === "save_fixed_awakenings"');
+  const end = awakeningRuntime.indexOf('action === "prepare_match"', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = awakeningRuntime.slice(start, end);
+  assert.match(branch, /engine\.fixedAwakeningAssignments = normalized/);
+  assert.match(branch, /ww_commit_game_state/);
+  assert.match(branch, /p_expected_version: room\.version/);
+  assert.match(branch, /saveError\.code === "40001"[\s\S]*?state_conflict_retry/);
+});
+
+test("awakening grants are request-idempotent and replace decisions are atomic with the grant", () => {
+  const start = awakeningRuntime.indexOf('if (action === "grant_awakening")');
+  const end = awakeningRuntime.indexOf('if (action === "revoke_awakening")', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = awakeningRuntime.slice(start, end);
+  assert.match(branch, /grantRequestId/);
+  assert.match(branch, /ww_awaken_grant_atomic/);
+  assert.match(awakeningGrantSql, /where grant_request_id = p_grant_request_id/);
+  assert.match(awakeningGrantSql, /if found then[\s\S]*?duplicateRequest', true/);
+  assert.match(awakeningGrantSql, /update public\.ww_player_awakenings[\s\S]*?insert into public\.ww_player_awakenings/);
+});
+
+test("effect-card grants reuse a stable request ID to avoid duplicate cards after retry", () => {
+  const start = effectsRuntime.indexOf('if (action === "grant_card")');
+  const end = effectsRuntime.indexOf('if (action === "submit_card")', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = effectsRuntime.slice(start, end);
+  assert.match(branch, /grantRequestId/);
+  assert.match(branch, /ww_grant_effect_card/);
+  assert.match(effectGrantSql, /where grant_request_id=p_grant_request_id for update/);
+  assert.match(effectGrantSql, /return jsonb_build_object\('ok',true,'card_id',c\.id,'existing',true\)/);
+});
+
+test("opening slash grants persist the request ID before grant and safely reuse it on retry", () => {
+  const start = host.indexOf('}else if(action==="confirm_opening_slash_grants"){');
+  const end = host.indexOf('}else if(action==="resolve_opening_operations"){', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = host.slice(start, end);
+  const persistId = branch.indexOf("task.grantRequestId=crypto.randomUUID()");
+  const persistRoom = branch.indexOf("ww_commit_game_state", persistId);
+  const grant = branch.indexOf("ww_grant_effect_card", persistRoom);
+  assert.ok(persistId >= 0 && persistRoom > persistId && grant > persistRoom);
+  assert.match(branch, /p_grant_request_id:task\.grantRequestId/);
+  assert.match(branch, /if\(task\.grantConfirmed\)continue/);
+});
+
+test("starting the game commits the resolved profession, awakening and opening-operation snapshot together", () => {
+  const start = host.indexOf('}else if(action==="start_game"){');
+  const end = host.indexOf('}else if(action==="pause_game"){', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = host.slice(start, end);
+  assert.match(branch, /openingOperations\.status!== "resolved"|openingOperations\.status!=="resolved"/);
+  assert.match(branch, /e\.players=ep/);
+  assert.match(branch, /e\.status="in_game"/);
+  assert.match(host, /: await db\.rpc\("ww_commit_game_state",\{p_room_id:r\.id,p_expected_version:r\.version/);
+});
