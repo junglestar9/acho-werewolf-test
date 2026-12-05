@@ -744,3 +744,52 @@ test("player and shared Flame Rebirth runtimes agree on repeated attacks during 
  assert.equal(nextShared.runtime.byPlayer.phoenix.used,true);
  assert.equal(nextPlayer.runtime.byPlayer.phoenix.used,true);
 });
+
+
+test("Guardian interception takes priority over the protected target's Flame Rebirth",()=>{
+ const assigned=createAwakeningRuntime(
+  [{playerId:"target",awakeningId:AWAKENING_IDS.flameRebirth}],
+  [{id:"guardian",role:"villager",alive:true},{id:"target",role:"villager",alive:true}],
+  1,
+ );
+ const relation=createGuardianRelation("guardian","target",[]);
+ const pending=prepareGuardianInterception([relation],{id:"target"},"夜枭袭击",2).pending;
+ const settled=settleGuardianInterception(
+  assigned,[relation],pending,6,2,
+ );
+ assert.equal(settled.resolution.blocksThisOccurrence,true);
+ assert.equal(settled.resolution.protectedPlayerSurvives,true);
+ assert.equal(settled.runtime.byPlayer.target.used,false);
+ assert.deepEqual(prepareGuardianInterception(
+  settled.relations,{id:"target"},"同轮再次攻击",2,
+ ),{required:false,pending:null});
+});
+
+test("Guardian sacrifice checks the guardian's Flame Rebirth only after interception",()=>{
+ const assigned=createAwakeningRuntime(
+  [{playerId:"guardian",awakeningId:AWAKENING_IDS.flameRebirth}],
+  [{id:"guardian",role:"villager",alive:true},{id:"target",role:"villager",alive:true}],
+  1,
+ );
+ const relation=createGuardianRelation("guardian","target",[]);
+ const pending=prepareGuardianInterception([relation],{id:"target"},"夜枭袭击",2).pending;
+ const settled=settleGuardianInterception(
+  assigned,[relation],pending,1,6,
+ );
+ assert.equal(settled.resolution.blocksThisOccurrence,true);
+ assert.equal(settled.resolution.protectedPlayerSurvives,true);
+ assert.equal(settled.resolution.guardianSacrifices,false);
+ assert.equal(settled.resolution.guardianSurvives,true);
+ assert.equal(settled.runtime.byPlayer.guardian.used,true);
+ assert.equal(settled.runtime.byPlayer.guardian.state.finalRound,3);
+});
+
+test("A consumed Guardian relation cannot record a second interception for the same target",()=>{
+ const relation=createGuardianRelation("guardian","target",[]);
+ const pending=prepareGuardianInterception([relation],{id:"target"},"夜枭袭击",2).pending;
+ const settled=settleGuardianInterception(runtime(),[relation],pending,6,2);
+ assert.equal(settled.relations[0].status,"consumed");
+ assert.deepEqual(prepareGuardianInterception(
+  settled.relations,{id:"target"},"同轮再次攻击",2,
+ ),{required:false,pending:null});
+});
