@@ -471,42 +471,32 @@ Deno.serve(async (req: Request) => {
       const description = cleanText(body.description, 1000);
       if (!name) return out({ error: "template_name_required" }, 400);
       const items = normalizeTemplateItems(body.items);
-      const ids = items.map((x: any) => x.ability_id);
-      if (ids.length) {
-        const { data: abilities, error } = await db.from("ww_awakening_abilities").select("id")
-          .eq("room_id", roomId).in("id", ids);
-        if (error) throw error;
-        if ((abilities || []).length !== ids.length) return out({ error: "template_contains_foreign_or_missing_ability" }, 400);
+      const templateId = body.templateId ? String(body.templateId) : null;
+      const expectedVersion = templateId ? Number(body.expectedVersion) : null;
+      if (templateId && (!Number.isInteger(expectedVersion) || expectedVersion < 1)) {
+        return out({ error: "template_version_required" }, 400);
       }
-      let template: any;
-      if (body.templateId) {
-        const existing = await getTemplate(String(body.templateId));
-        const { data, error } = await db.from("ww_awakening_templates").update({
-          name, description, version: Number(existing.version || 1) + 1, updated_at: new Date().toISOString(),
-        }).eq("id", existing.id).eq("room_id", roomId).select("*").single();
-        if (error) throw error;
-        template = data;
-      } else {
-        const { data, error } = await db.from("ww_awakening_templates").insert({
-          room_id: roomId, room_code_snapshot: roomCode, name, description,
-        }).select("*").single();
-        if (error) throw error;
-        template = data;
+      const { data, error } = await db.rpc("ww_save_awakening_template_atomic", {
+        p_room_id: roomId,
+        p_room_code_snapshot: roomCode,
+        p_template_id: templateId,
+        p_expected_version: expectedVersion,
+        p_name: name,
+        p_description: description,
+        p_items: items,
+      });
+      if (error) {
+        const message = String(error.message || "").split("\\n")[0];
+        if (message.includes("template_version_conflict")) return out({ error: "template_version_conflict", message: "方案已被其他操作更新，请刷新后再编辑。" }, 409);
+        if (message.includes("template_not_found")) return out({ error: "template_not_found" }, 404);
+        if (message.includes("template_contains_foreign_or_missing_ability")) return out({ error: "template_contains_foreign_or_missing_ability" }, 400);
+        if (message.includes("duplicate_template_ability")) return out({ error: "duplicate_template_ability" }, 400);
+        throw error;
       }
-      if (ids.length) {
-        const rows = items.map((item: any) => ({ template_id: template.id, ...item }));
-        const { error } = await db.from("ww_awakening_template_items").upsert(rows, { onConflict: "template_id,ability_id" });
-        if (error) throw error;
-        const keep = ids.map((id: string) => '"' + id + '"').join(",");
-        const { error: deleteError } = await db.from("ww_awakening_template_items").delete()
-          .eq("template_id", template.id).not("ability_id", "in", "(" + keep + ")");
-        if (deleteError) throw deleteError;
-      } else {
-        const { error } = await db.from("ww_awakening_template_items").delete().eq("template_id", template.id);
-        if (error) throw error;
-      }
-      await logEvent(body.templateId ? "template_updated" : "template_created", { templateId: template.id, name });
-      return out({ ok: true, template: { ...template, items } });
+      const template = data?.template || null;
+      const savedItems = data?.items || [];
+      await logEvent(templateId ? "template_updated" : "template_created", { templateId: template?.id, name, version: template?.version });
+      return out({ ok: true, template: { ...template, items: savedItems } });
     }
 
     if (action === "duplicate_template") {
