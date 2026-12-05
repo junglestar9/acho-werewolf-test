@@ -546,3 +546,29 @@ test("ability library activation changes do not rewrite already-issued awakening
   assert.match(awakeningGrantSql, /set status = 'revoked'/);
   assert.match(awakeningGrantSql, /revoke_reason = p_reason/);
 });
+
+const awakeningTemplateLifecycleSql = readFileSync(new URL("../migrations/20261205_atomic_awakening_template_lifecycle.sql", import.meta.url), "utf8");
+const awakeningTemplateLifecycleUi = readFileSync(new URL("../../crossborder-v1/awakening-host.js", import.meta.url), "utf8");
+
+test("template duplication copies metadata and all items in one locked transaction", () => {
+  assert.match(awakeningRuntime, /ww_duplicate_awakening_template_atomic/);
+  assert.match(awakeningTemplateLifecycleSql, /ww_duplicate_awakening_template_atomic[\s\S]*?for update[\s\S]*?insert into public\.ww_awakening_templates[\s\S]*?insert into public\.ww_awakening_template_items/);
+  assert.match(awakeningRuntime, /p_expected_version: expectedVersion/);
+  assert.match(awakeningTemplateLifecycleUi, /expectedVersion:Number\(t\.version\|\|1\)/);
+});
+
+test("template activation and deletion use expected-version checks", () => {
+  assert.match(awakeningRuntime, /ww_set_awakening_template_active_atomic/);
+  assert.match(awakeningTemplateLifecycleSql, /t\.version<>p_expected_version/);
+  assert.match(awakeningTemplateLifecycleSql, /version=version\+1/);
+  assert.match(awakeningTemplateLifecycleUi, /expectedVersion:Number\(del\.dataset\.version\|\|1\)/);
+  assert.match(awakeningTemplateLifecycleUi, /expectedVersion:Number\(activate\.dataset\.version\|\|1\)/);
+});
+
+test("applying a template atomically rejects inactive abilities and snapshots active definitions", () => {
+  assert.match(awakeningRuntime, /ww_apply_awakening_template_atomic/);
+  assert.match(awakeningTemplateLifecycleSql, /template_contains_inactive_or_missing_ability/);
+  assert.match(awakeningTemplateLifecycleSql, /a\.is_active is true/);
+  assert.match(awakeningTemplateLifecycleSql, /template_snapshot=v_snapshot/);
+  assert.match(awakeningTemplateLifecycleSql, /for update/);
+});
