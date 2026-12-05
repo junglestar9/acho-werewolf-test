@@ -142,7 +142,7 @@ Deno.serve(async req=>{
      if(rebirth.survives){priorTriggers.push({playerId:player.id,seat:player.seat,name:player.name,round:Number(e.round||1),outcome:rebirth.outcome,text:"烈焰重生触发，获得额外一整轮"});continue;}
      player.alive=false;player.lastWords=null;
      priorEliminations.push({id:String(player.id),reason:item.reason});
-     const hasHunterSkill=player.role==="hunter"||e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(player.id)]?.skill?.skillId==="hunter_shot";
+     const hasHunterSkill=resolveHunterSkillSources(e,player).hasAnyHunterSkill;
      if(hasHunterSkill&&(item.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true)&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
     }
     e.pendingHunters=pendingHunters;
