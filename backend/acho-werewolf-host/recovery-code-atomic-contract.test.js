@@ -95,3 +95,24 @@ test("player recovery UI submits the recovery code without creating a new join r
   assert.match(joinHandler, /recovery_code_already_used/);
   assert.match(joinHandler, /state_conflict_retry/);
 });
+
+const stateRuntime = readFileSync(new URL("../acho-werewolf-state/index.ts", import.meta.url), "utf8");
+
+test("recovered player status is sourced from live database rows across host, screen, and player state", () => {
+  const hostStart = stateRuntime.indexOf('if(mode==="host"){');
+  const playerStart = stateRuntime.indexOf('const token=String(b.playerToken||"")');
+  assert.ok(hostStart >= 0 && playerStart > hostStart);
+  const hostBranch = stateRuntime.slice(hostStart, playerStart);
+  assert.match(hostBranch, /from\("ww_players"\)\.select\("id,seat,display_name,is_alive,is_online,role,private_state,updated_at"\)/);
+  assert.match(hostBranch, /players:\(hostPlayers\|\|\[\]\)\.map/);
+
+  const screenStart = stateRuntime.indexOf('if(mode==="screen"){');
+  const hostModeStart = stateRuntime.indexOf('if(mode==="host"){', screenStart);
+  const screenBranch = stateRuntime.slice(screenStart, hostModeStart);
+  assert.match(screenBranch, /from\("ww_players"\)\.select/);
+  assert.match(screenBranch, /online:isPlayerOnline\(p\)/);
+
+  const playerBranch = stateRuntime.slice(playerStart);
+  assert.match(playerBranch, /eq\("token_hash",th\)/);
+  assert.match(playerBranch, /update\(\{is_online:true,updated_at:new Date\(\)\.toISOString\(\)\}\)/);
+});
