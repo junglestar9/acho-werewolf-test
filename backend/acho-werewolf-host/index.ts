@@ -268,13 +268,13 @@ Deno.serve(async req=>{
       hostForApply={...freshHost,players:nextPlayers.map((p:any)=>({...p,roleName:NAMES[p.role]}))};
       if(freshHost.pendingVictoryCheck?.status==="awaiting_host_confirmation")throw new Error("victory_confirmation_already_pending");
       const swapVictory=evaluateFactionVictory(nextPlayers,freshEngine.rules||{});
-      if(swapVictory)hostForApply.pendingVictoryCheck={status:"awaiting_host_confirmation",winner:swapVictory.winner,reason:swapVictory.reason,sourceCard:"全局裁定",createdAt:new Date().toISOString()};
+      if(swapVictory)hostForApply.pendingVictoryCheck={status:"awaiting_host_confirmation",winner:swapVictory.winner,reason:swapVictory.reason,sourceCard:"换帅",createdAt:new Date().toISOString()};
       playerUpdates=nextPlayers.filter((p:any)=>swappedIds.has(String(p.id))).map((p:any)=>({player_id:p.id,role:p.role,private_state:p.privateState||{}}));
       const byId=new Map(nextPlayers.map((p:any)=>[String(p.id),p]));
       applyEvents=involved.map((playerId:string)=>{const player:any=byId.get(playerId);return {audience:"player_private",recipient_player_id:playerId,event_type:"role_assigned",payload:{role:player.role,roleName:NAMES[player.role]}};});
       const first:any=byId.get(involved[0]),second:any=byId.get(involved[1]);
       applyEvents.push({audience:"host",event_type:"profession_identities_swapped",payload:{firstSeat:first.seat,firstRole:NAMES[first.role],secondSeat:second.seat,secondRole:NAMES[second.role]}});
-      if(swapVictory)applyEvents.push({audience:"host",event_type:"opening_victory_confirmation_required",payload:{winner:swapVictory.winner,winReason:swapVictory.reason,sourceCard:"全局裁定"}});
+      if(swapVictory)applyEvents.push({audience:"host",event_type:"opening_victory_confirmation_required",payload:{winner:swapVictory.winner,winReason:swapVictory.reason,sourceCard:"换帅"}});
       executionSummary={...executionSummary,playerIds:involved,victoryCheck:swapVictory?"pending_host_confirmation":"no_winner"};
      }
      const {data:autoResolution,error:autoError}=await db.rpc("ww_confirm_and_apply_host_arbitration_atomic",{
