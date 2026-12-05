@@ -49,3 +49,58 @@ test("rejects invalid targets without mutating input", () => {
   assert.throws(() => swapProfessionIdentities(players, "a", "a"), /swap_same_player_not_allowed/);
   assert.equal(players[0].role, "seer");
 });
+
+
+test("profession swap keeps player identity, card ownership, and awakening ownership attached to player IDs", () => {
+  const players = [
+    {
+      id: "player-a", seat: 3, name: "甲",
+      role: "seer", faction: "good",
+      privateState: {
+        faction: "good",
+        used: { save: true, poison: false },
+        awakening_01: { branch: "言灵师", status: "active", used: true },
+        effectCardInventory: [{ cardId: "card-a", ownerPlayerId: "player-a" }],
+        privateResult: { target: "player-b" },
+        lastWords: "保留我的记录",
+      },
+    },
+    {
+      id: "player-b", seat: 8, name: "乙",
+      role: "wolf", faction: "wolf",
+      privateState: {
+        faction: "wolf",
+        used: { save: false, poison: true },
+        awakening_05: { remainingUses: 2 },
+        effectCardInventory: [{ cardId: "card-b", ownerPlayerId: "player-b" }],
+        privateResult: { target: "player-a" },
+        lastWords: "另一份记录",
+      },
+    },
+  ];
+  const awakeningRuntime = {
+    byPlayer: {
+      "player-a": { playerId: "player-a", awakeningId: "awakening_01", branch: "言灵师", status: "active", used: true },
+      "player-b": { playerId: "player-b", awakeningId: "awakening_05", status: "active", used: false },
+    },
+  };
+  const result = swapProfessionIdentities(players, "player-a", "player-b", awakeningRuntime);
+  const a = result.players.find((player) => player.id === "player-a");
+  const b = result.players.find((player) => player.id === "player-b");
+
+  assert.deepEqual(
+    { id: a.id, seat: a.seat, name: a.name, role: a.role, faction: a.faction },
+    { id: "player-a", seat: 3, name: "甲", role: "wolf", faction: "wolf" },
+  );
+  assert.deepEqual(
+    { id: b.id, seat: b.seat, name: b.name, role: b.role, faction: b.faction },
+    { id: "player-b", seat: 8, name: "乙", role: "seer", faction: "good" },
+  );
+  assert.deepEqual(a.privateState.effectCardInventory, [{ cardId: "card-a", ownerPlayerId: "player-a" }]);
+  assert.deepEqual(b.privateState.effectCardInventory, [{ cardId: "card-b", ownerPlayerId: "player-b" }]);
+  assert.deepEqual(a.privateState.used, { save: true, poison: false });
+  assert.deepEqual(b.privateState.used, { save: false, poison: true });
+  assert.equal(result.awakeningRuntime.byPlayer["player-a"].awakeningId, "awakening_01");
+  assert.equal(result.awakeningRuntime.byPlayer["player-b"].awakeningId, "awakening_05");
+  assert.equal(players[0].role, "seer", "source player records are not mutated");
+});
