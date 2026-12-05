@@ -19,6 +19,7 @@ import {
   completeFlameRebirthRound,
   confirmSlashCard,
   resolveFragranceSeerCheck,
+  recordFragranceActionRequest,
   submitFragranceSnipe,
   createGuardianRelation,
   resolveGuardianRelation,
@@ -132,6 +133,44 @@ test("fragrance seer branch resolves good, single night owl, and double night ow
   assert.deepEqual(result.eliminatedPlayerIds, ["p1","p4"]);
   assert.equal(result.cannotSpeak, true);
   assert.equal(result.settleAtNight, true);
+});
+
+
+test("Fragrance action request validates authoritative targets and is idempotent", () => {
+  const initial = createAwakeningRuntime(
+    [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
+    [{ id: "scent", role: "seer", alive: true }],
+    1,
+  );
+  const active = syncFragranceBranch(initial, "scent", "seer");
+  const roomPlayers = [
+    { id: "scent", role: "seer", faction: "good", alive: true },
+    { id: "good", role: "villager", faction: "good", alive: true },
+    { id: "wolf", role: "villager", faction: "wolf", alive: true },
+    { id: "dead", role: "wolf", faction: "wolf", alive: false },
+  ];
+  const request = {
+    requestId: "123e4567-e89b-12d3-a456-426614174000",
+    targetPlayerIds: ["good", "wolf"],
+  };
+  const submitted = recordFragranceActionRequest(active, "scent", request, roomPlayers);
+  assert.equal(submitted.duplicate, false);
+  assert.deepEqual(submitted.request.targetSnapshot, [
+    { playerId: "good", faction: "good" },
+    { playerId: "wolf", faction: "wolf" },
+  ]);
+  const repeated = recordFragranceActionRequest(submitted.runtime, "scent", request, roomPlayers);
+  assert.equal(repeated.duplicate, true);
+  assert.deepEqual(repeated.runtime, submitted.runtime);
+  assert.throws(() => recordFragranceActionRequest(submitted.runtime, "scent", {
+    ...request, targetPlayerIds: ["wolf", "good"],
+  }, roomPlayers), /fragrance_request_id_conflict/);
+  assert.throws(() => recordFragranceActionRequest(active, "scent", {
+    ...request, targetPlayerIds: ["good", "dead"],
+  }, roomPlayers), /fragrance_target_not_alive/);
+  assert.throws(() => recordFragranceActionRequest(active, "scent", {
+    ...request, targetPlayerIds: ["good", "unknown"],
+  }, roomPlayers), /fragrance_target_faction_unresolved/);
 });
 
 test("fragrance ranger snipe consumes its once-per-game chance on submission", () => {
