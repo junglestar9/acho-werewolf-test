@@ -116,9 +116,9 @@ Deno.serve(async req=>{
   const canSeerCheck=activeTurn&&((role==="seer"&&!nativeProfessionSkillDisabled)||copiedRole==="seer"||(stolenActive&&stolenRole==="seer"))&&e.activeRole==="seer"&&!myNightActions.includes("seer_check");
   const witchActedThisNight=myNightActions.some((t:string)=>t==="witch_save"||t==="witch_poison");
   const canWitchSave=activeTurn&&((role==="witch"&&!nativeProfessionSkillDisabled)||copiedRole==="witch"||(stolenActive&&stolenRole==="witch"))&&e.activeRole==="witch"&&!used.save&&!witchActedThisNight;
-  const canWitchPoison=activeTurn&&((role==="witch"&&!nativeProfessionSkillDisabled)||copiedRole==="witch")&&e.activeRole==="witch"&&!used.poison&&!witchActedThisNight;
+  const canWitchPoison=activeTurn&&((role==="witch"&&!nativeProfessionSkillDisabled)||copiedRole==="witch"||(stolenActive&&stolenRole==="witch"))&&e.activeRole==="witch"&&!used.poison&&!witchActedThisNight;
   let witchVictim:any=null;
-  if((role==="witch"||copiedRole==="witch")&&r.status==="in_game"&&r.phase==="night"){
+  if((role==="witch"||copiedRole==="witch"||(stolenActive&&stolenRole==="witch"))&&r.status==="in_game"&&r.phase==="night"){
    const wolves=(e.players||[]).filter((p:any)=>p.alive&&isWolfFactionMember(p));
    const votes=acts.filter((a:any)=>a.type===((e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote")))&&wolves.some((w:any)=>w.id===a.playerId)&& (e.players||[]).some((p:any)=>p.id===a.targetPlayerId&&p.alive));
    const counts:Record<string,number>={};for(const v of votes)counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
