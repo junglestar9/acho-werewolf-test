@@ -106,7 +106,7 @@ Deno.serve(async (req: Request) => {
     const hostAuth=await authenticateHostSession(room.id,hostToken,String(room.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
 
     const roomId = room.id;
-    const awakeningMutationActions=["grant_awakening","revoke_awakening","save_ability","set_ability_active","save_template","duplicate_template","set_template_active","delete_template","apply_template","import_template"];
+    const awakeningMutationActions=["grant_awakening","revoke_awakening","decide_use_request","save_ability","set_ability_active","save_template","duplicate_template","set_template_active","delete_template","apply_template","import_template"];
     if(awakeningMutationActions.includes(action)){
       const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations").select("event_number").eq("room_id",roomId).in("status",["pending","confirmed"]).overlaps("affected_scopes",["awakening"]).order("created_at",{ascending:true}).limit(1).maybeSingle();
       if(arbitrationReadError)throw arbitrationReadError;
@@ -160,7 +160,7 @@ Deno.serve(async (req: Request) => {
       });
       if(decisionError){
         const message=String(decisionError.message||"");
-        if(message.includes("ALREADY_DECIDED")||message.includes("NOT_PENDING"))return out({error:"awakening_use_request_conflict"},409);
+        if(["ALREADY_DECIDED","NOT_PENDING","NOT_ACTIVE","USES_DEPLETED","PLAYER_NOT_ACTIVE","MATCH_NOT_ACTIVE"].some(code=>message.includes(code)))return out({error:"awakening_use_request_conflict",reason:message.split(":")[0]},409);
         if(message.includes("NOT_FOUND"))return out({error:"awakening_use_request_not_found"},404);
         throw decisionError;
       }
