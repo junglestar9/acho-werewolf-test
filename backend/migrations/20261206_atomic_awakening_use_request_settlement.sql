@@ -17,6 +17,7 @@ declare
   v_grant public.ww_player_awakenings%rowtype;
   v_remaining integer;
   v_grant_status text;
+  v_uses_consumed boolean := false;
 begin
   select * into v_room from public.ww_rooms
     where id=p_room_id and deleted_at is null for update;
@@ -27,7 +28,7 @@ begin
   if not found then raise exception 'AWAKENING_USE_REQUEST_NOT_FOUND'; end if;
   if v_request.status='applied' then
     return jsonb_build_object('request',to_jsonb(v_request),'duplicateSettlement',true,
-      'usesConsumed',true,'effectApplied',false);
+      'usesConsumed',coalesce((v_request.host_decision->>'usesConsumed')::boolean,false),'effectApplied',false);
   end if;
   if v_request.status <> 'approved' or v_request.host_decision->>'decision' <> 'approve' then
     raise exception 'AWAKENING_USE_REQUEST_NOT_APPROVED';
@@ -49,6 +50,7 @@ begin
 
   v_remaining := case when v_grant.remaining_uses is null then null else v_grant.remaining_uses-1 end;
   v_grant_status := case when v_remaining=0 then 'depleted' else 'active' end;
+  v_uses_consumed := v_grant.remaining_uses is not null;
   update public.ww_player_awakenings
     set remaining_uses=v_remaining,status=v_grant_status
     where id=v_grant.id;
@@ -57,7 +59,7 @@ begin
     set status='applied',
         host_decision=coalesce(host_decision,'{}'::jsonb) ||
           jsonb_build_object('settledAt',now(),'settledBy',coalesce(p_host_label,'主持人'),
-            'settlementNote',coalesce(p_note,''),'resolutionMode','host_confirmed_manual')
+            'settlementNote',coalesce(p_note,''),'resolutionMode','host_confirmed_manual','usesConsumed',v_uses_consumed)
     where id=v_request.id returning * into v_request;
 
   insert into public.ww_awakening_usage_logs(
@@ -69,7 +71,7 @@ begin
     'use_settled',v_request.game_phase,'applied',
     jsonb_build_object('requestRecordId',v_request.id,'requestId',v_request.request_id,
       'remainingUses',v_remaining,'grantStatus',v_grant_status,
-      'resolutionMode','host_confirmed_manual','effectApplied',false,'usesConsumed',true,
+      'resolutionMode','host_confirmed_manual','effectApplied',false,'usesConsumed',v_uses_consumed,
       'note',coalesce(p_note,''),'hostLabel',coalesce(p_host_label,'主持人'))
   );
   insert into public.ww_awakening_event_logs(
@@ -83,7 +85,7 @@ begin
   );
   return jsonb_build_object('request',to_jsonb(v_request),'duplicateSettlement',false,
     'remainingUses',v_remaining,'grantStatus',v_grant_status,
-    'resolutionMode','host_confirmed_manual','effectApplied',false,'usesConsumed',true);
+    'resolutionMode','host_confirmed_manual','effectApplied',false,'usesConsumed',v_uses_consumed);
 end;
 $$;
 revoke all on function public.ww_settle_awakening_use_request_atomic(uuid,uuid,text,text) from public,anon,authenticated;
