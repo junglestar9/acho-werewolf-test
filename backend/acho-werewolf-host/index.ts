@@ -120,7 +120,7 @@ Deno.serve(async req=>{
   e.players=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,faction:p.private_state?.faction||(p.role==="wolf"?"wolf":p.role?"good":null),privateState:p.private_state||{},alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null}));
   e.rules={...DEFAULT_RULES,...(e.rules||{})};e.roleConfig=e.roleConfig||roleConfigFor(r.max_players);e.lockedSeats=Array.isArray(e.lockedSeats)?e.lockedSeats:[];
   hs.room=hs.room||r.public_state||{};hs.screenScene=hs.screenScene||"lobby";hs.screenTitle=hs.screenTitle??"月夜大厅";hs.screenMessage=hs.screenMessage??"等待玩家入场";hs.screenControlMode=hs.screenControlMode==="manual"?"manual":"auto";hs.screenPreset=[1,2,3,4].includes(Number(hs.screenPreset))?Number(hs.screenPreset):1;
-  let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||""),removedPlayerId:string|null=null;
+  let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||""),removedPlayerId:string|null=null,seatSwap:{playerA:string,playerB:string|null,toA:number,toB:number|null}|null=null;
   const rosterSnapshot=()=>JSON.stringify(players.map((p:any)=>({id:String(p.id),seat:Number(p.seat),name:String(p.display_name||"")})).sort((a:any,b:any)=>a.seat-b.seat));
   const openingActive=hs.openingConfirmation?.active===true;
   const openingLockedActions=["set_roles","set_manual_roles","set_manual_role_mode","set_auto_role_mode","set_rules","set_effect_card_settings","set_flow_modes","end_game","add_test_bot","remove_test_bot","kick_player","replace_player","swap_player_seats","lock_seat","unlock_seat"];
@@ -660,7 +660,8 @@ Deno.serve(async req=>{
    if(status!=="waiting")return out({error:"seat_management_only_before_game"},409);
    const from=Number(b.fromSeat),to=Number(b.toSeat);if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<1||from>r.max_players||to>r.max_players||from===to)return out({error:"invalid_seat"},400);
    const a=players.find((x:any)=>x.seat===from),z=players.find((x:any)=>x.seat===to);if(!a)return out({error:"player_not_found"},404);
-   if(z){const {error:swapError}=await db.rpc("ww_swap_player_seats",{p_room_id:r.id,p_player_a:a.id,p_player_b:z.id,p_to_a:to,p_to_b:from});if(swapError)throw swapError;z.seat=from;a.seat=to;}else{const {error:e1}=await db.from("ww_players").update({seat:to}).eq("id",a.id).eq("room_id",r.id);if(e1)throw e1;a.seat=to;}
+   seatSwap={playerA:String(a.id),playerB:z?String(z.id):null,toA:to,toB:z?from:null};
+   if(z)z.seat=from;a.seat=to;
    const mapped:Record<string,string>={};for(const [seat,role] of Object.entries(e.manualAssignments||{})){const n=Number(seat)===from?to:Number(seat)===to?from:Number(seat);mapped[String(n)]=String(role);}e.manualAssignments=mapped;e.players=players.map((x:any)=>({id:x.id,seat:x.seat,name:x.display_name,role:x.role,alive:alive(x),online:x.is_online,isBot:!!x.private_state?.isTestBot,used:x.private_state?.used||{save:false,poison:false},privateResult:x.private_state?.privateResult||null,lastWords:x.private_state?.lastWords||null}));hostEvent("player_seats_swapped",{fromSeat:from,toSeat:to});
   }else if(action==="kick_player"){
    if(status!=="waiting")return out({error:"kick_only_before_game"},409);
@@ -962,7 +963,9 @@ Deno.serve(async req=>{
   hs.room=publicState;hs.players=hostPlayers;hs.roleConfig=e.roleConfig;hs.manualRoleMode=!!e.manualRoleMode;hs.manualAssignments=e.manualAssignments||{};hs.rules=e.rules;hs.activeRole=e.activeRole||null;hs.nightStep=e.nightStep??-1;hs.nightQueue=e.nightQueue||[];hs.nightComplete=!!e.nightComplete;hs.lockedSeats=e.lockedSeats;
   const commitRpc=removedPlayerId
    ? await db.rpc("ww_kick_and_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_removed_player_id:removedPlayerId,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events})
-   : await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
+   : seatSwap
+    ? await db.rpc("ww_swap_and_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_player_a:seatSwap.playerA,p_player_b:seatSwap.playerB,p_to_a:seatSwap.toA,p_to_b:seatSwap.toB,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events})
+    : await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
   const {data:v,error:ce}=commitRpc;
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
   let chatCleared=false,chatDeletedCount=0;
