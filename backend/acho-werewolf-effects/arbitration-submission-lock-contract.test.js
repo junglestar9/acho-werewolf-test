@@ -17,3 +17,12 @@ test("effect-card submission checks pending related arbitration before queue RPC
   assert.match(block,/actorPlayerId/);
   assert.match(block,/arbitration_pending/);
 });
+
+test("effect-card arbitration lock is scoped to involved players or room-wide events",()=>{
+  const action=endpoint.indexOf('if (action === "submit_card")');
+  const rpc=endpoint.indexOf('ww_submit_effect_card',action);
+  const block=endpoint.slice(action,rpc);
+  assert.match(block,/!pendingIds\.length/);
+  assert.match(block,/pendingIds\.some/);
+  assert.match(block,/involvedNow\.has/);
+});
