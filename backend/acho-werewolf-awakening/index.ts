@@ -149,6 +149,32 @@ Deno.serve(async (req: Request) => {
     };
 
 
+    if(action==="decide_use_request"){
+      const requestRecordId=String(body.requestRecordId||"");
+      const decision=String(body.decision||"");
+      if(!/^[0-9a-f-]{36}$/i.test(requestRecordId)||!["approve","reject"].includes(decision))return out({error:"invalid_awakening_use_decision"},400);
+      const note=String(body.note||"").slice(0,500);
+      const {data:decisionResult,error:decisionError}=await db.rpc("ww_decide_awakening_use_request_atomic",{
+        p_room_id:roomId,p_request_record_id:requestRecordId,p_decision:decision,p_note:note,
+        p_host_label:"主持端 "+hostAuth.slot
+      });
+      if(decisionError){
+        const message=String(decisionError.message||"");
+        if(message.includes("ALREADY_DECIDED")||message.includes("NOT_PENDING"))return out({error:"awakening_use_request_conflict"},409);
+        if(message.includes("NOT_FOUND"))return out({error:"awakening_use_request_not_found"},404);
+        throw decisionError;
+      }
+      const decided=decisionResult?.request||{};
+      const {error:actionLogError}=await db.from("ww_host_action_logs").insert({
+        room_id:roomId,host_session_id:hostAuth.sessionId,actor_slot:hostAuth.slot,
+        actor_label:"主持端 "+hostAuth.slot,action:"awakening_use_"+decision,
+        target:String(decided.player_id||requestRecordId),result:"success",
+        details:{requestRecordId,decision,duplicateDecision:decisionResult?.duplicateDecision===true,effectApplied:false,usesConsumed:false}
+      });
+      if(actionLogError)throw actionLogError;
+      return out({ok:true,request:decided,duplicateDecision:decisionResult?.duplicateDecision===true,effectApplied:false,usesConsumed:false});
+    }
+
     if(action==="list_use_requests"){
       const statuses=Array.isArray(body.statuses)?body.statuses.map(String).filter((x:string)=>["pending","approved","rejected","applied","cancelled"].includes(x)):["pending"];
       const {data:requests,error:requestError}=await db.from("ww_awakening_use_requests")
