@@ -56,10 +56,6 @@ begin
   if v_grant.status <> 'active' then raise exception 'AWAKENING_NOT_ACTIVE'; end if;
   if v_grant.remaining_uses is not null and v_grant.remaining_uses <= 0 then raise exception 'AWAKENING_USES_DEPLETED'; end if;
   if jsonb_typeof(v_grant.ability_snapshot) <> 'object' then raise exception 'AWAKENING_SNAPSHOT_INVALID'; end if;
-  if coalesce(array_length(array(select jsonb_array_elements_text(coalesce(v_grant.ability_snapshot->'allowed_roles','[]'::jsonb))),1),0)>0
-     and not (coalesce(v_grant.ability_snapshot->'allowed_roles','[]'::jsonb) ? v_player.role) then
-    raise exception 'AWAKENING_ROLE_NOT_ALLOWED';
-  end if;
 
   select * into v_existing from public.ww_awakening_use_requests
    where room_id=p_room_id and player_id=p_player_id and request_id=p_request_id;
