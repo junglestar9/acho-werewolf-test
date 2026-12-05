@@ -37,7 +37,9 @@ export function validateGlobalArbitrationFreshState(snapshot, freshRoom, freshPl
     if (Number(before.seat) !== Number(after.seat) ||
         beforeRole !== afterRole ||
         beforeFaction !== afterFaction ||
-        (before.alive !== false) !== (after.is_alive !== false)) {
+        (before.alive !== false) !== (after.is_alive !== false) ||
+        JSON.stringify(before.privateState ?? {}) !== JSON.stringify(after.private_state ?? {}) ||
+        JSON.stringify(before.used ?? {}) !== JSON.stringify(after.private_state?.used ?? {})) {
       return { valid: false, reason: "global_rule_involved_player_state_changed" };
     }
   }
