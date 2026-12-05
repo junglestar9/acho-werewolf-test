@@ -472,9 +472,9 @@ Deno.serve(async req=>{
    const seat=Number(b.seat),p=players.find((x:any)=>x.seat===seat);
    if(!Number.isInteger(seat)||!p)return out({error:"player_not_found"},404);
    const recoveryCode=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,"0")).join(""),recoveryHash=await hash(recoveryCode),expiresAt=new Date(Date.now()+10*60*1000).toISOString();
-   const privateState={...(p.private_state||{}),recoveryHash,recoveryExpiresAt:expiresAt};
-   const {error:updateError}=await db.from("ww_players").update({private_state:privateState,updated_at:new Date().toISOString()}).eq("id",p.id).eq("room_id",r.id);
-   if(updateError)throw updateError;
+   const {data:issued,error:issueError}=await db.rpc("ww_issue_player_recovery_code",{p_room_id:r.id,p_player_id:p.id,p_expected_token_hash:p.token_hash,p_recovery_hash:recoveryHash,p_recovery_expires_at:expiresAt});
+   if(issueError){if(issueError.message?.includes("PLAYER_CREDENTIAL_CHANGED"))return out({error:"player_reconnected_retry"},409);throw issueError;}
+   if(!issued)return out({error:"player_not_found"},404);
    return out({ok:true,seat,name:p.display_name,recoveryCode,expiresAt,expiresInSeconds:600});
   }else if(action==="start_day_flow"){
    if(phase!=="day")return out({error:"not_day_phase"},409);
