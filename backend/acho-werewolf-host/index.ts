@@ -5,6 +5,7 @@ import { evaluateFactionVictory, isWolfFactionMember } from "./acho-werewolf-eff
 import { buildArbitrationEventSnapshot } from "./acho-werewolf-effects/arbitration-snapshot.js";
 import { NO_STATE_CHANGE_CANDIDATE_ID, SWAP_ROLES_CANDIDATE_ID, resolveArbitrationExecution } from "./arbitration-resolution-runtime.js";
 import { buildGlobalArbitrationRuleDescriptor, buildReusableArbitrationOutcome, planGlobalArbitrationReuse } from "./arbitration-rule-runtime.js";
+import { validateGlobalArbitrationFreshState } from "./global-arbitration-fresh-state.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -245,6 +246,8 @@ Deno.serve(async req=>{
      if(freshRoomError)throw freshRoomError;
      if(freshPlayersError)throw freshPlayersError;
      if(!freshRoom)throw new Error("room_reload_missing");
+     const freshStateCheck=validateGlobalArbitrationFreshState(openedArbitration.event_snapshot,freshRoom,freshPlayers||[]);
+     if(!freshStateCheck.valid)throw new Error(freshStateCheck.reason||"global_rule_fresh_state_changed");
      if(candidateId===SWAP_ROLES_CANDIDATE_ID){
       const involved=(openedArbitration.event_snapshot?.event?.involvedPlayerIds||[]).map(String);
       const currentIds=new Set((freshPlayers||[]).map((player:any)=>String(player.id)));
