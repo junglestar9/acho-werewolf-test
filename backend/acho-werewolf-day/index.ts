@@ -314,7 +314,7 @@ Deno.serve(async req=>{
       result={...result,phase:e.phase,eliminatedSeat:seat,guardianInterceptionPending:true};
       events.push({audience:"host",event_type:"guardian_interception_required",payload:{guardianId:e.guardianContinuation.pending.guardianId,targetId:p.id,targetSeat:p.seat,reason:"平票后随机抽选放逐",source:"day_vote"}});
      }else{
-      if(p&&die(e,p,"平票后随机抽选放逐")){deaths.push(p);updates.push({id:p.id,is_alive:false});}
+      if(p&&die(e,p,"平票后随机抽选放逐")){deaths.push(p);updates.push({player_id:p.id,is_alive:false});}
       e.runoffCandidates=[];
       const win=finishAfterDeaths(e,players,"day");
       result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
@@ -339,7 +339,7 @@ Deno.serve(async req=>{
      result={...result,phase:e.phase,eliminatedSeat:seat,guardianInterceptionPending:true};
      events.push({audience:"host",event_type:"guardian_interception_required",payload:{guardianId:e.guardianContinuation.pending.guardianId,targetId:p.id,targetSeat:p.seat,reason:"被投票放逐",source:"day_vote"}});
     }else{
-     if(p&&die(e,p,"被投票放逐")){deaths.push(p);updates.push({id:p.id,is_alive:false});}
+     if(p&&die(e,p,"被投票放逐")){deaths.push(p);updates.push({player_id:p.id,is_alive:false});}
      e.runoffCandidates=[];
      const win=finishAfterDeaths(e,players,"day");
      result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
@@ -402,7 +402,7 @@ Deno.serve(async req=>{
      events.push({audience:"host",event_type:"guardian_interception_required",payload:{source:"hunter_shot",guardianId:prepared.pending.guardianId,targetId:target.id,targetSeat:target.seat,reason:"被游侠开枪带走"}});
      result={...result,phase:e.phase,targetSeat:target.seat,guardianInterceptionPending:true};
     }else{
-     if(die(e,target,"被游侠开枪带走"))updates.push({id:target.id,is_alive:false});
+     if(die(e,target,"被游侠开枪带走"))updates.push({player_id:target.id,is_alive:false});
      e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:target.seat,action:"shot"});
      events.push({audience:"host",event_type:"hunter_shot",payload:{hunterSeat:actor.seat,targetSeat:target.seat}});
     }
@@ -426,7 +426,7 @@ Deno.serve(async req=>{
    const text=String(b.text||"").trim();
    if(!text||[...text].length>240)return out({error:"invalid_last_words"},400);
    actor.lastWords=text;
-   updates.push({id:actor.id,private_state:{...(actor.private_state||{}),lastWords:text}});
+   updates.push({player_id:actor.id,private_state:{...(actor.private_state||{}),lastWords:text}});
    events.push({audience:"host",event_type:"last_words_submitted",payload:{seat:actor.seat,name:actor.name,text}});
    events.push({audience:"screen",event_type:"last_words_notice",payload:{seat:actor.seat,name:actor.name}});
    result={...result,submitted:true};
