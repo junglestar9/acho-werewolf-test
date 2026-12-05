@@ -84,13 +84,13 @@ test("awakening grant endpoint does not bind an assigned skill to the player's p
 
 test("manual awakening settlement consumes one use atomically and is idempotent",()=>{
   const settlement=readFileSync(new URL("../migrations/20261206_atomic_awakening_use_request_settlement.sql",import.meta.url),"utf8");
-  assert.match(settlement,/ww_rooms[\\s\\S]*for update/i);
-  assert.match(settlement,/ww_awakening_use_requests[\\s\\S]*for update/i);
-  assert.match(settlement,/v_request\.status='applied'[\\s\\S]*duplicateSettlement',true/);
+  assert.match(settlement,/ww_rooms[\s\S]*for update/i);
+  assert.match(settlement,/ww_awakening_use_requests[\s\S]*for update/i);
+  assert.match(settlement,/v_request\.status='applied'[\s\S]*duplicateSettlement',true/);
   assert.match(settlement,/v_request\.status <> 'approved'/);
-  assert.match(settlement,/ww_awakening_matches[\\s\\S]*status='active' for update/);
-  assert.match(settlement,/ww_players[\\s\\S]*for update/);
-  assert.match(settlement,/ww_player_awakenings[\\s\\S]*for update/);
+  assert.match(settlement,/ww_awakening_matches[\s\S]*status='active' for update/);
+  assert.match(settlement,/ww_players[\s\S]*for update/);
+  assert.match(settlement,/ww_player_awakenings[\s\S]*for update/);
   assert.match(settlement,/remaining_uses=v_remaining/);
   assert.match(settlement,/status=v_grant_status/);
   assert.match(settlement,/set status='applied'/);
