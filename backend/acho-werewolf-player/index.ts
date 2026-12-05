@@ -111,7 +111,17 @@ Deno.serve(async req=>{
    if(r.status!=="in_game")return out({ok:true,awakening:null});
    const entry=e.fixedAwakeningRuntime?.byPlayer?.[String(actor.id)]||null;
    if(!entry)return out({ok:true,awakening:null});
-   return out({ok:true,awakening:{awakeningId:entry.awakeningId,name:entry.name,status:entry.status,branch:entry.branch,used:entry.used===true,disabled:entry.disabled===true,disabledReason:entry.disabledReason||null}});
+   // Guardian's one-time use is tracked by its relationship, not entry.used.
+   // Reflect consumed/invalidated relationships in the player's live status.
+   const guardianRelation=entry.awakeningId==="awakening_05"
+    ?(e.guardianRelations||[]).find((relation:any)=>String(relation.guardianId)===String(actor.id))
+    :null;
+   const guardianConsumed=guardianRelation?.status==="consumed"||guardianRelation?.used===true;
+   const guardianInvalidated=guardianRelation?.status==="invalidated";
+   const used=entry.used===true||guardianConsumed;
+   const disabled=entry.disabled===true||guardianInvalidated;
+   const disabledReason=entry.disabledReason||guardianRelation?.invalidReason||null;
+   return out({ok:true,awakening:{awakeningId:entry.awakeningId,name:entry.name,status:entry.status,branch:entry.branch,used,disabled,disabledReason}});
   }
   if(!alive(actor))return out({error:"player_eliminated"},403);
   if(e.paused)return out({error:"game_paused"},409);
