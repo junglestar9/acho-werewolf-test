@@ -67,11 +67,12 @@ Deno.serve(async req=>{
   const pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
   const updates:any[]=[];
   const publicEvents:string[]=[];
+  const awakeningTriggers:any[]=[];
   const settledDeaths:{id:string;reason:string}[]=[];
   for(const d of deaths){
    const p=players.find((x:any)=>x.id===d.id);
    if(!p||!alive(p))continue;
-   if(e.fixedAwakeningRuntime){const rebirth=resolveFlameRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));e.fixedAwakeningRuntime=rebirth.runtime;if(rebirth.survives){publicEvents.push("烈焰重生触发，获得额外一整轮");continue;}}
+   if(e.fixedAwakeningRuntime){const rebirth=resolveFlameRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));e.fixedAwakeningRuntime=rebirth.runtime;if(rebirth.survives){const event={playerId:p.id,seat:p.seat,name:p.name,round:Number(e.round||1),outcome:rebirth.outcome,text:"烈焰重生触发，获得额外一整轮"};awakeningTriggers.push(event);publicEvents.push(event.text);continue;}}
    p.alive=false;settledDeaths.push(d);
    const dbp={player_id:p.id,is_alive:false};
    updates.push(dbp);publicEvents.push(d.reason);
@@ -79,7 +80,8 @@ Deno.serve(async req=>{
    if(hasHunterSkill&&(d.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true))pendingHunters.push(p.seat);
   }
   deaths.splice(0,deaths.length,...settledDeaths);
-  if(!deaths.length)publicEvents.push("昨夜是平安夜");
+  if(!deaths.length&&!awakeningTriggers.length)publicEvents.push("昨夜是平安夜");
+  if(awakeningTriggers.length){e.eliminationInterceptions=Array.isArray(e.eliminationInterceptions)?e.eliminationInterceptions:[];e.eliminationInterceptions.push(...awakeningTriggers);}
   e.lastNight={wolfTargetId,witchSave:!!save,poisonTargetId:poison?.targetPlayerId||null,deaths:deaths.map(d=>({playerId:d.id,reason:d.reason})),wolfTied};
   const playerLabel=(id:string)=>{const p=players.find((x:any)=>x.id===id);return p?{playerId:p.id,seat:p.seat,name:p.name}:null;};
   const seerChecks=actions.filter((a:any)=>a.type==="seer_check").map((a:any)=>{const target=players.find((p:any)=>p.id===a.targetPlayerId);return{seer:playerLabel(a.playerId),target:playerLabel(a.targetPlayerId),result:target?(target.role==="wolf"?"夜枭":"好人"):"目标不存在"};});
@@ -87,7 +89,7 @@ Deno.serve(async req=>{
   const countRows=Object.entries(counts).map(([id,count])=>({target:playerLabel(id),votes:count}));
   const witchActions=actions.filter((a:any)=>["witch_save","witch_poison"].includes(a.type)).map((a:any)=>({action:a.type==="witch_save"?"解药":"毒药",target:playerLabel(a.targetPlayerId)}));
   e.nightHistory=Array.isArray(e.nightHistory)?e.nightHistory:[];
-  e.nightHistory.push({round:e.round||1,at:Date.now(),wolfVotes:wolfVoteRows,wolfCounts:countRows,wolfTied,wolfTieTargets:leaders.map(playerLabel).filter(Boolean),wolfFinalTarget:playerLabel(wolfTargetId),witchActions,seerChecks,deathResults:deaths.map(d=>({target:playerLabel(d.id),reason:d.reason}))});
+  e.nightHistory.push({round:e.round||1,at:Date.now(),wolfVotes:wolfVoteRows,wolfCounts:countRows,wolfTied,wolfTieTargets:leaders.map(playerLabel).filter(Boolean),wolfFinalTarget:playerLabel(wolfTargetId),witchActions,seerChecks,deathResults:deaths.map(d=>({target:playerLabel(d.id),reason:d.reason})),awakeningTriggers});
 
   e.actions=[];e.activeRole=null;e.nightComplete=false;e.pendingHunters=pendingHunters;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfTurnDeadline=null;e.wolfVoteFinalType=null;
   e.publicEvents=[...(e.publicEvents||[]),...publicEvents].slice(-30);
@@ -103,7 +105,7 @@ Deno.serve(async req=>{
   const hostState={...(r.host_state||{}),screenControlMode:"auto",screenScene:phase==="hunter"?"elimination":"day",screenTitle:phase==="hunter"?"玩家出局":"天亮了",screenMessage:phase==="hunter"?"夜晚结算完成，等待游侠反击":"天亮了，请存活玩家开始发言",room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":phase==="hunter"?"elimination":"day",screenTitle:status==="ended"?"本局胜利":phase==="hunter"?"玩家出局":"天亮了",screenMessage:status==="ended"?(winReason||((winner||"好人阵营")+"获胜！")):phase==="hunter"?"夜晚结算完成，等待游侠反击":"天亮了，请存活玩家开始发言",players:hostPlayers,actions:[],activeRole:null,nightComplete:false,pendingHunterSeat:pendingHunters[0]||null,lastNight:e.lastNight,winner,winReason};
   const publicState={...(r.public_state||{}),status,phase,round:e.round,players:players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online})),events:[...(r.public_state?.events||[]),"夜间结算完成"].slice(-30),winner,winReason};
   const events=[
-   {audience:"host",event_type:"night_resolved",payload:{phase,status,deaths:deaths.map(d=>({playerId:d.id,reason:d.reason})),wolfTargetId,witchSaved:!!save,poisonTargetId:poison?.targetPlayerId||null,pendingHunterSeat:pendingHunters[0]||null,winner,winReason}},
+   {audience:"host",event_type:"night_resolved",payload:{phase,status,deaths:deaths.map(d=>({playerId:d.id,reason:d.reason})),awakeningTriggers,wolfTargetId,witchSaved:!!save,poisonTargetId:poison?.targetPlayerId||null,pendingHunterSeat:pendingHunters[0]||null,winner,winReason}},
    ];
   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
