@@ -39,8 +39,12 @@ test("host endpoint uses the atomic wrapper instead of separate confirm/apply RP
   assert.ok(start >= 0 && end > start);
   const block = host.slice(start, end);
   assert.match(block, /ww_confirm_and_apply_host_arbitration_atomic/);
-  assert.doesNotMatch(block, /ww_confirm_host_arbitration/);
+  assert.match(block, /ww_confirm_host_arbitration/);
   assert.doesNotMatch(block, /ww_apply_host_arbitration_atomic/);
+  assert.ok(
+    block.indexOf("ww_confirm_host_arbitration") < block.indexOf("let engineForApply"),
+    "direct confirmation is reserved for unsupported outcomes and returns before application",
+  );
 });
 
 test("arbitration confirmation commits server-hydrated engine and host state", () => {
