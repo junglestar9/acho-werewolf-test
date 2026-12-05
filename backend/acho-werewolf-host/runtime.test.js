@@ -13,6 +13,7 @@ import {
   findActiveGuardianRelationForTarget,
   prepareGuardianInterception,
   settleGuardianInterception,
+  applyGuardianInterceptionToPlayers,
   resolveGuardianElimination,
   invalidateGuardianRelation,
   confirmSlashCard,
@@ -189,6 +190,38 @@ test("Guardian settlement consumes only the current matching relation after host
   assert.equal(result.relations[0].status, "consumed");
   assert.equal(result.resolution.protectedPlayerSurvives, true);
   assert.equal(result.resolution.success, true);
+});
+
+test("Guardian interception keeps the target alive and applies guardian sacrifice or rebirth", () => {
+  const players = [
+    { id: "guardian-a", alive: true },
+    { id: "target-a", alive: false },
+    { id: "other", alive: true },
+  ];
+  const pending = {
+    status: "resolved",
+    guardianId: "guardian-a",
+    targetId: "target-a",
+  };
+  const sacrifice = applyGuardianInterceptionToPlayers(players, pending, {
+    blocksThisOccurrence: true,
+    guardianSacrifices: true,
+    guardianSurvives: false,
+  });
+  assert.equal(sacrifice.find((p) => p.id === "target-a").alive, true);
+  assert.equal(sacrifice.find((p) => p.id === "guardian-a").alive, false);
+  assert.equal(sacrifice.find((p) => p.id === "other").alive, true);
+  const rebirth = applyGuardianInterceptionToPlayers(players, pending, {
+    blocksThisOccurrence: true,
+    guardianSacrifices: false,
+    guardianSurvives: true,
+  });
+  assert.equal(rebirth.find((p) => p.id === "guardian-a").alive, true);
+  assert.equal(rebirth.find((p) => p.id === "target-a").alive, true);
+});
+
+test("Guardian player application rejects unresolved or incomplete outcomes", () => {
+  assert.throws(() => applyGuardianInterceptionToPlayers([], { status: "awaiting_host_rolls" }, {}), /guardian_interception_not_resolved/);
 });
 
 test("Guardian settlement rejects stale or already-consumed relations", () => {
