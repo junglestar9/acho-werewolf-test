@@ -202,16 +202,16 @@
       const p=r.player||{}, snap=r.ability_snapshot||{}, payload=r.request_payload||{};
       const target=payload.targetName||payload.target||payload.description||payload.choice||"未填写目标/说明";
       const time=r.created_at?new Date(r.created_at).toLocaleString():"";
-      const pending=r.status==="pending";
+      const pending=r.status==="pending", approved=r.status==="approved";
       const capability=r.effectCapability||{registered:false,executable:false};
       const capabilityText=capability.registered?(capability.executable?"已注册自动执行器":"已注册，仅支持主持裁定"):"未注册执行器，禁止自动执行";
-      return '<article class="phase-controls" style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+esc(p.seat??"?")+'号 '+esc(p.display_name||"玩家")+' · '+esc(snap.name||"觉醒能力")+'</strong><span class="muted">'+esc(labels[r.status]||r.status)+'</span></div><p class="muted">阶段：'+esc(r.game_phase||"未知")+' · 申请时间：'+esc(time)+'</p><p>申请内容：'+esc(typeof target==="string"?target:JSON.stringify(target))+'</p><p class="muted">效果执行状态：'+esc(capabilityText)+'</p>'+(pending?'<div class="grid"><button type="button" data-aw-use-approve="'+esc(r.id)+'">批准申请（等待效果结算）</button><button type="button" class="alt" data-aw-use-reject="'+esc(r.id)+'">驳回申请</button></div>':'')+(r.host_decision?.note?'<p class="muted">主持备注：'+esc(r.host_decision.note)+'</p>':'')+(r.decided_at?'<p class="muted">裁定记录：'+esc(r.decided_by||r.host_decision?.hostLabel||"主持人")+' · '+esc(new Date(r.decided_at).toLocaleString())+' · 申请编号 '+esc(String(r.request_id||"").slice(0,8))+'</p>':'<p class="muted">申请编号：'+esc(String(r.request_id||"").slice(0,8))+'</p>')+'</article>';
+      return '<article class="phase-controls" style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+esc(p.seat??"?")+'号 '+esc(p.display_name||"玩家")+' · '+esc(snap.name||"觉醒能力")+'</strong><span class="muted">'+esc(labels[r.status]||r.status)+'</span></div><p class="muted">阶段：'+esc(r.game_phase||"未知")+' · 申请时间：'+esc(time)+'</p><p>申请内容：'+esc(typeof target==="string"?target:JSON.stringify(target))+'</p><p class="muted">效果执行状态：'+esc(capabilityText)+'</p>'+(pending?'<div class="grid"><button type="button" data-aw-use-approve="'+esc(r.id)+'">批准申请（等待效果结算）</button><button type="button" class="alt" data-aw-use-reject="'+esc(r.id)+'">驳回申请</button></div>':approved?'<button type="button" data-aw-use-settle="'+esc(r.id)+'">确认已处理效果并结算次数</button>':'')+(r.host_decision?.note?'<p class="muted">主持备注：'+esc(r.host_decision.note)+'</p>':'')+(r.decided_at?'<p class="muted">裁定记录：'+esc(r.decided_by||r.host_decision?.hostLabel||"主持人")+' · '+esc(new Date(r.decided_at).toLocaleString())+' · 申请编号 '+esc(String(r.request_id||"").slice(0,8))+'</p>':'<p class="muted">申请编号：'+esc(String(r.request_id||"").slice(0,8))+'</p>')+'</article>';
     }).join(""):'<p class="muted">目前没有待处理的自定义觉醒申请。</p>';
   }
   async function refreshUseRequests() {
     if(useRequestRefreshBusy||document.hidden||$("hostPageAwakening")?.classList.contains("hidden"))return;
     useRequestRefreshBusy=true;
-    try{const result=await request("list_use_requests",{statuses:["pending","approved","rejected"]});useRequests=result.requests||[];renderUseRequests();}
+    try{const result=await request("list_use_requests",{statuses:["pending","approved","rejected","applied"]});useRequests=result.requests||[];renderUseRequests();}
     catch(e){/* retain last confirmed queue */}
     finally{useRequestRefreshBusy=false;}
   }
@@ -328,6 +328,16 @@
         await refreshAll();
         status("觉醒已撤销，历史记录已保留。");
       } catch(e) { status("撤销失败："+e.message,true); }
+    }
+    const settleUse=event.target.closest("[data-aw-use-settle]");
+    if(settleUse){
+      const selectedRequest=useRequests.find(x=>x.id===settleUse.dataset.awUseSettle);
+      const abilityName=selectedRequest?.ability_snapshot?.name||"觉醒能力";
+      if(!confirm("请确认你已按规则手动处理「"+abilityName+"」的效果。确认后系统会将申请标记为已结算，并扣除一次使用次数。此操作不可重复扣次。"))return;
+      settleUse.disabled=true;
+      try{await request("settle_use_request",{requestRecordId:settleUse.dataset.awUseSettle,note:"主持人确认手动效果已处理"});await refreshUseRequests();await refreshAll();status("觉醒申请已结算，使用次数已更新。");}
+      catch(e){status("结算失败："+e.message,true);}
+      finally{settleUse.disabled=false;}
     }
     const approveUse=event.target.closest("[data-aw-use-approve]");
     const rejectUse=event.target.closest("[data-aw-use-reject]");
