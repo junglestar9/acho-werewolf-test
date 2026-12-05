@@ -276,7 +276,24 @@ Deno.serve(async (req) => {
         }, 409);
       }
 
-      // Refuse to commit if the durable player roles and engine snapshot diverge.
+      // Refuse to commit when any involved player's durable identity/alive
+      // state differs from the engine snapshot, including 移花接木 where the
+      // target is not itself mutated by the settlement.
+      const involvedIds = [...new Set([
+        submission.player_id,
+        submission.request_payload?.playerAId,
+        submission.request_payload?.playerBId,
+        submission.request_payload?.targetPlayerId,
+      ].filter(Boolean).map(String))];
+      for (const playerId of involvedIds) {
+        const row = (players || []).find((p: any) => String(p.id) === playerId);
+        const snapshot = (room.engine_state?.players || []).find((p: any) => String(p.id) === playerId);
+        const snapshotAlive = snapshot && snapshot.alive !== false && snapshot.is_alive !== false;
+        if (!row || !snapshot || String(row.role || "") !== String(snapshot.role || "") ||
+            Boolean(row.is_alive) !== Boolean(snapshotAlive)) {
+          return out({ error: "player_identity_snapshot_mismatch", playerId }, 409);
+        }
+      }
       for (const update of built.playerUpdates) {
         const row = (players || []).find((p: any) => String(p.id) === String(update.player_id));
         if (!row || !row.is_alive || String(row.role) !== String(
