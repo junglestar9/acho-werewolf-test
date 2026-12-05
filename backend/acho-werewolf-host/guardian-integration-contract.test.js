@@ -83,3 +83,22 @@ test("guardian roll state is written to the host engine and synchronized to the 
   assert.match(day,/players:publicPlayers/);
   assert.match(night,/players:players\.map\(\(p:any\)=>\(\{id:p\.id,seat:p\.seat,name:p\.name,alive:alive\(p\),online:p\.online\}\)\)/);
 });
+
+
+test("night guardian continuation recognizes native, awakening-copied, and effect-card-stolen hunter skills consistently",()=>{
+  const helper=readFileSync(resolve(root,"backend/acho-werewolf-day/hunter-skill-runtime.js"),"utf8");
+  assert.match(night,/import \{ resolveHunterSkillSources \} from "\.\.\/acho-werewolf-day\/hunter-skill-runtime\.js"/);
+  assert.match(night,/resolveHunterSkillSources\(e,player\)\.hasAnyHunterSkill/);
+  assert.match(helper,/player\?\.role === "hunter"/);
+  assert.match(helper,/fixedAwakeningRuntime\?\.copiedProfessionSkills/);
+  assert.match(helper,/effectCardRuntime\?\.stolenProfessionSkills/);
+  assert.match(helper,/hasAnyHunterSkill:/);
+});
+
+test("guardian hunter continuation appends additional eligible hunters without duplicates and preserves current turn order",()=>{
+  const hunter=day.slice(day.indexOf('if(action==="resume_guardian_hunter")'),day.indexOf('}else if(action==="resume_guardian_vote")'));
+  assert.match(hunter,/if\(sources\.hasAnyHunterSkill&&!e\.pendingHunters\.includes\(eliminated\.seat\)\)e\.pendingHunters\.push\(eliminated\.seat\)/);
+  assert.match(hunter,/if\(e\.pendingHunters\[0\]!==hunter\.seat\)return out\(\{error:"guardian_hunter_turn_stale"\},409\)/);
+  assert.match(hunter,/e\.pendingHunters\.shift\(\)/);
+  assert.ok(hunter.indexOf("e.pendingHunters.push(eliminated.seat)") < hunter.indexOf("e.pendingHunters.shift()"));
+});
