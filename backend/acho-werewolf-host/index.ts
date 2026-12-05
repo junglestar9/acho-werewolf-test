@@ -120,7 +120,7 @@ Deno.serve(async req=>{
   e.players=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,faction:p.private_state?.faction||(p.role==="wolf"?"wolf":p.role?"good":null),privateState:p.private_state||{},alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null}));
   e.rules={...DEFAULT_RULES,...(e.rules||{})};e.roleConfig=e.roleConfig||roleConfigFor(r.max_players);e.lockedSeats=Array.isArray(e.lockedSeats)?e.lockedSeats:[];
   hs.room=hs.room||r.public_state||{};hs.screenScene=hs.screenScene||"lobby";hs.screenTitle=hs.screenTitle??"月夜大厅";hs.screenMessage=hs.screenMessage??"等待玩家入场";hs.screenControlMode=hs.screenControlMode==="manual"?"manual":"auto";hs.screenPreset=[1,2,3,4].includes(Number(hs.screenPreset))?Number(hs.screenPreset):1;
-  let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||"");
+  let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||""),removedPlayerId:string|null=null;
   const rosterSnapshot=()=>JSON.stringify(players.map((p:any)=>({id:String(p.id),seat:Number(p.seat),name:String(p.display_name||"")})).sort((a:any,b:any)=>a.seat-b.seat));
   const openingActive=hs.openingConfirmation?.active===true;
   const openingLockedActions=["set_roles","set_manual_roles","set_manual_role_mode","set_auto_role_mode","set_rules","set_effect_card_settings","set_flow_modes","end_game","add_test_bot","remove_test_bot","kick_player","replace_player","swap_player_seats","lock_seat","unlock_seat"];
@@ -666,14 +666,13 @@ Deno.serve(async req=>{
    if(status!=="waiting")return out({error:"kick_only_before_game"},409);
    const seat=Number(b.seat),p=players.find((x:any)=>x.seat===seat);if(!p)return out({error:"player_not_found"},404);
    const oldRemaining=players.filter((x:any)=>x.id!==p.id).sort((a:any,b:any)=>a.seat-b.seat);
-   const {error:compactError}=await db.rpc("ww_kick_and_compact_players",{p_room_id:r.id,p_player_id:p.id});if(compactError)throw compactError;
-   const {data:renumberedPlayers,error:renumberReadError}=await db.from("ww_players").select("id,seat,display_name,is_alive,is_online,role,private_state,token_hash").eq("room_id",r.id).order("seat");
-   if(renumberReadError)throw renumberReadError;
-   const remaining=renumberedPlayers||[];
-   if(remaining.length!==oldRemaining.length||remaining.some((x:any,i:number)=>Number(x.seat)!==i+1))throw new Error("player_renumber_verification_failed");
+   const remaining=oldRemaining.map((x:any,i:number)=>({...x,seat:i+1}));
    const nextAssignments:Record<string,string>={};
-   for(let i=0;i<remaining.length;i++){const oldSeat=oldRemaining[i].seat,newSeat=Number(remaining[i].seat);if(e.manualAssignments?.[String(oldSeat)])nextAssignments[String(newSeat)]=e.manualAssignments[String(oldSeat)];}
-   e.manualAssignments=nextAssignments;e.players=remaining.map((x:any)=>({id:x.id,seat:x.seat,name:x.display_name,role:x.role,alive:alive(x),online:x.is_online,isBot:!!x.private_state?.isTestBot,used:x.private_state?.used||{save:false,poison:false},privateResult:x.private_state?.privateResult||null,lastWords:x.private_state?.lastWords||null}));
+   for(let i=0;i<remaining.length;i++){const oldSeat=oldRemaining[i].seat,newSeat=remaining[i].seat;if(e.manualAssignments?.[String(oldSeat)])nextAssignments[String(newSeat)]=e.manualAssignments[String(oldSeat)];}
+   e.manualAssignments=nextAssignments;
+   players.splice(0,players.length,...remaining);
+   e.players=remaining.map((x:any)=>({id:x.id,seat:x.seat,name:x.display_name,role:x.role,alive:alive(x),online:x.is_online,isBot:!!x.private_state?.isTestBot,used:x.private_state?.used||{save:false,poison:false},privateResult:x.private_state?.privateResult||null,lastWords:x.private_state?.lastWords||null}));
+   removedPlayerId=String(p.id);
    hostEvent("player_kicked",{seat,name:p.display_name,playersRenumbered:true});
   }else if(action==="set_flow_modes"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
@@ -961,7 +960,10 @@ Deno.serve(async req=>{
   const publicPlayers=status==="waiting"&&Array.isArray(e.players)&&e.players.length?e.players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:true,online:p.online})):players.filter((p:any)=>p.id!==b.removedPlayerId).map((p:any)=>pub(p));
   const publicState={...(r.public_state||{}),roomCode:code,status,phase,round:e.round||0,maxPlayers:r.max_players,players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null};
   hs.room=publicState;hs.players=hostPlayers;hs.roleConfig=e.roleConfig;hs.manualRoleMode=!!e.manualRoleMode;hs.manualAssignments=e.manualAssignments||{};hs.rules=e.rules;hs.activeRole=e.activeRole||null;hs.nightStep=e.nightStep??-1;hs.nightQueue=e.nightQueue||[];hs.nightComplete=!!e.nightComplete;hs.lockedSeats=e.lockedSeats;
-  const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
+  const commitRpc=removedPlayerId
+   ? await db.rpc("ww_kick_and_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_removed_player_id:removedPlayerId,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events})
+   : await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
+  const {data:v,error:ce}=commitRpc;
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
   let chatCleared=false,chatDeletedCount=0;
   if(action==="end_game"||action==="start_game"){
