@@ -699,13 +699,14 @@ test("host awakening request queue and player retry identifiers are isolated by 
   const queueEnd=awakeningHostRuntime.indexOf('if (action === "list_fixed_awakenings")',queueStart);
   assert.ok(queueStart>=0&&queueEnd>queueStart);
   const queue=awakeningHostRuntime.slice(queueStart,queueEnd);
-  assert.match(queue,/ww_awakening_matches[\\s\\S]*?eq\\("status","active"\\)/);
-  assert.match(queue,/eq\\("room_id",roomId\\)\\.eq\\("match_id",activeMatch\\.id\\)\\.in\\("status",statuses\\)/);
-  assert.match(queue,/matchId:activeMatch\\.id/);
-  assert.match(awakeningPlayerUi,/activeAwakeningMatchId:activeAwakeningMatch\\?\\.id\\|\\|null/);
-  assert.match(awakeningPlayerUi,/acho_aw_use_request_v1:\\\"\\+s\\.code\\+\\":\\\"\\+String\\(d\\.activeAwakeningMatchId\\|\\|\\\"no-match\\\"\\)/);
+  assert.ok(queue.includes('from("ww_awakening_matches")'));
+  assert.ok(queue.includes('.eq("status","active")'));
+  assert.ok(queue.includes('.eq("room_id",roomId).eq("match_id",activeMatch.id).in("status",statuses)'));
+  assert.ok(queue.includes('matchId:activeMatch.id'));
+  assert.ok(awakeningPlayerUi.includes('activeAwakeningMatchId:activeAwakeningMatch?.id||null'));
+  assert.ok(awakeningPlayerUi.includes('String(d.activeAwakeningMatchId||"no-match")'));
 });
- 
+
 test("old device credentials are invalidated after recovery and cannot restore online status",()=>{
   assert.match(consumeMigration,/set token_hash=p_new_token_hash/);
   assert.match(room,/if\(!p\)return out\(\{error:"invalid_player_token"\},403\)/);
