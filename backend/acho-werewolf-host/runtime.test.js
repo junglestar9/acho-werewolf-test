@@ -199,6 +199,10 @@ test("Fragrance action request uses only authoritative room factions and is idem
   const request = {
     requestId: "123e4567-e89b-12d3-a456-426614174000",
     targetPlayerIds: ["good", "wolf"],
+    // Deliberately forged client claims must never affect server-side results.
+    faction: "wolf",
+    alignment: "wolf",
+    targetFactions: { good: "wolf", wolf: "good" },
   };
   const submitted = recordFragranceActionRequest(active, "scent", request, engineState);
   assert.equal(submitted.duplicate, false);
