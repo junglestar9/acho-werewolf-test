@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resolveHunterSkillSources, consumeStolenHunterSkill } from "./hunter-skill-runtime.js";
-import { isSilencedForNight, clearNightSilence, resolveFlameRebirthElimination } from "../acho-werewolf-host/runtime.js";
+import { isSilencedForNight, clearNightSilence, resolveFlameRebirthElimination, completeFlameRebirthRound, expireFlameRebirthAtGameEnd } from "../acho-werewolf-host/runtime.js";
 import { prepareGuardianInterception, createDayVoteGuardianContinuation, createGuardianContinuationSnapshot } from "../acho-werewolf-host/runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -48,10 +48,32 @@ function pauseVoteForGuardian(e:any,player:any,reason:string,phase:string,voteRe
 }
 function finishAfterDeaths(e:any,players:any[],resume:string){
  if(e.pendingHunters.length){e.resumePhase=resume;e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;return null;}
- const win=victory(players,e.rules);
- if(win){e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;return win;}
+ let win=victory(players,e.rules);
+ if(win){
+  if(e.fixedAwakeningRuntime?.byPlayer)for(const playerId of Object.keys(e.fixedAwakeningRuntime.byPlayer))e.fixedAwakeningRuntime=expireFlameRebirthAtGameEnd(e.fixedAwakeningRuntime,playerId);
+  e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;return win;
+ }
  e.phase=resume;
  if(resume==="night"){
+  if(e.fixedAwakeningRuntime?.byPlayer){
+   for(const playerId of Object.keys(e.fixedAwakeningRuntime.byPlayer)){
+    if(!e.fixedAwakeningRuntime.byPlayer[playerId]?.state?.extraRoundActive)continue;
+    const completed=completeFlameRebirthRound(e.fixedAwakeningRuntime,playerId,Number(e.round||1));
+    e.fixedAwakeningRuntime=completed.runtime;
+    if(completed.eliminate){
+     const player=players.find((p:any)=>String(p.id)===String(playerId));
+     if(player&&alive(player)){
+      player.alive=false;player.lastWords=null;
+      (e.publicEvents??=[]).push({text:"烈焰重生额外回合结束，玩家出局",seat:player.seat,name:player.name,playerId:player.id,round:Number(e.round||1),outcome:"extra_round_expired"});
+     }
+    }
+   }
+  }
+  win=victory(players,e.rules);
+  if(win){
+   if(e.fixedAwakeningRuntime?.byPlayer)for(const playerId of Object.keys(e.fixedAwakeningRuntime.byPlayer))e.fixedAwakeningRuntime=expireFlameRebirthAtGameEnd(e.fixedAwakeningRuntime,playerId);
+   e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;return win;
+  }
   // End-of-round boundary: release every original skill freeze created by
   // 移花接木 before preparing the next round's role queue.
   for(const state of Object.values(e.professionSkillState||{}) as any[]){
