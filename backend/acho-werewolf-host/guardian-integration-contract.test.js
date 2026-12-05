@@ -64,3 +64,22 @@ test("host UI resumes guardian-protected hunter shots through the day endpoint",
   assert.match(ui,/window\.__guardianSource==='hunter_shot'/);
   assert.match(ui,/resume_guardian_hunter/);
 });
+
+
+test("guardian day continuations persist player deaths using atomic commit player_id keys",()=>{
+  const hunter=day.slice(day.indexOf('if(action==="resume_guardian_hunter")'),day.indexOf('}else if(action==="resume_guardian_vote")'));
+  const vote=day.slice(day.indexOf('}else if(action==="resume_guardian_vote")'),day.indexOf('}else if(action==="speech_timeout")'));
+  assert.match(hunter,/updates\.push\(\{player_id:eliminated\.id,is_alive:false\}\)/);
+  assert.doesNotMatch(hunter,/updates\.push\(\{id:eliminated\.id,is_alive:false\}\)/);
+  assert.match(vote,/updates\.push\(\{player_id:player\.id,is_alive:false\}\)/);
+  assert.doesNotMatch(vote,/updates\.push\(\{id:player\.id,is_alive:false\}\)/);
+  assert.match(hunter,/eliminated\.lastWords=null/);
+  assert.match(vote,/player\.lastWords=null/);
+});
+
+test("guardian roll state is written to the host engine and synchronized to the screen on continuation",()=>{
+  assert.match(host,/e\.players=resumed\.snapshot\.engineState\.players/);
+  assert.match(host,/updates\.push\(\{player_id:player\.id,is_alive:player\.alive!==false\}\)/);
+  assert.match(day,/players:publicPlayers/);
+  assert.match(night,/players:players\.map\(\(p:any\)=>\(\{id:p\.id,seat:p\.seat,name:p\.name,alive:alive\(p\),online:p\.online\}\)\)/);
+});
