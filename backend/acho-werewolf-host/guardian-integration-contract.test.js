@@ -53,6 +53,10 @@ test("hunter shot pauses on guardian and resumes without consuming the turn earl
   assert.match(runtime,/snapshot\.source === "hunter_shot"/);
   assert.match(runtime,/guardian_hunter_turn_snapshot_mismatch/);
   assert.match(runtime,/guardian_hunter_elimination_batch_invalid/);
+  assert.match(day,/snapshot\.appliedEliminations\|\|\[\]/);
+  assert.match(day,/snapshot\.awakeningTriggers\|\|\[\]/);
+  assert.match(day,/sources\.hasAnyHunterSkill&&!e\.pendingHunters\.includes/);
+  assert.match(day,/e\.eliminationInterceptions\.push\(event\)/);
   assert.match(day,/status==="ready_to_resume"&&!\["resume_guardian_vote","resume_guardian_hunter"\]\.includes\(action\)/);
 });
 
