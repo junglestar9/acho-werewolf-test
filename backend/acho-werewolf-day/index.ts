@@ -112,7 +112,8 @@ Deno.serve(async req=>{
    const snapshot=e.guardianContinuation;
    if(!snapshot||snapshot.source!=="day_vote"||snapshot.status!=="ready_to_resume")return out({error:"guardian_vote_not_ready_to_resume"},409);
    if(Number(snapshot.round)!==Number(e.round||1)||!snapshot.continuation?.voteResolution)return out({error:"guardian_vote_snapshot_stale"},409);
-   e.players=snapshot.engineState.players;
+   players.splice(0,players.length,...snapshot.engineState.players);
+   e.players=players;
    e.guardianRelations=snapshot.engineState.guardianRelations;
    e.fixedAwakeningRuntime=snapshot.engineState.fixedAwakeningRuntime;
    const applied=Array.isArray(snapshot.appliedEliminations)?snapshot.appliedEliminations:[];
