@@ -755,6 +755,7 @@ Deno.serve(async req=>{
    if(!bot)return out({error:"test_bot_not_found"},404);
    invalidateGuardianRelationsForPlayer(String(bot.id),"guardian_or_target_removed");
    const special=Number(e.roleConfig?.wolf||0)+Number(e.roleConfig?.witch||0)+Number(e.roleConfig?.hunter||0)+Number(e.roleConfig?.seer||0);if(special>players.length-1)return out({error:"role_config_exceeds_player_count"},409);
+   e.fixedAwakeningAssignments=(Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[]).filter((assignment:any)=>String(assignment.playerId)!==String(bot.id));
    const oldRemaining=players.filter((p:any)=>p.id!==bot.id).sort((a:any,b:any)=>a.seat-b.seat);
    const {error:compactError}=await db.rpc("ww_kick_and_compact_players",{p_room_id:r.id,p_player_id:bot.id});if(compactError)throw compactError;
    const {data:renumberedPlayers,error:renumberReadError}=await db.from("ww_players").select("id,seat,display_name,is_alive,is_online,role,private_state,token_hash").eq("room_id",r.id).order("seat");
@@ -785,6 +786,7 @@ Deno.serve(async req=>{
    if(status!=="waiting")return out({error:"kick_only_before_game"},409);
    const seat=Number(b.seat),p=players.find((x:any)=>x.seat===seat);if(!p)return out({error:"player_not_found"},404);
    invalidateGuardianRelationsForPlayer(String(p.id),"guardian_or_target_removed");
+   e.fixedAwakeningAssignments=(Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[]).filter((assignment:any)=>String(assignment.playerId)!==String(p.id));
    const oldRemaining=players.filter((x:any)=>x.id!==p.id).sort((a:any,b:any)=>a.seat-b.seat);
    const remaining=oldRemaining.map((x:any,i:number)=>({...x,seat:i+1}));
    const nextAssignments:Record<string,string>={};
