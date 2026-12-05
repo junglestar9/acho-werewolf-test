@@ -6,6 +6,7 @@ import { buildArbitrationEventSnapshot } from "./acho-werewolf-effects/arbitrati
 import { NO_STATE_CHANGE_CANDIDATE_ID, SWAP_ROLES_CANDIDATE_ID, resolveArbitrationExecution } from "./arbitration-resolution-runtime.js";
 import { buildGlobalArbitrationRuleDescriptor, buildReusableArbitrationOutcome, planGlobalArbitrationReuse } from "./arbitration-rule-runtime.js";
 import { validateGlobalArbitrationFreshState } from "./global-arbitration-fresh-state.js";
+import { validateGlobalArbitrationSpecialState } from "./global-arbitration-special-state.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -250,6 +251,30 @@ Deno.serve(async req=>{
      if(!freshRoom)throw new Error("room_reload_missing");
      const freshStateCheck=validateGlobalArbitrationFreshState(openedArbitration.event_snapshot,freshRoom,freshPlayers||[]);
      if(!freshStateCheck.valid)throw new Error(freshStateCheck.reason||"global_rule_fresh_state_changed");
+     const capturedSpecial=openedArbitration.event_snapshot?.specialSystems||{};
+     let freshSpecial:any={match:null,cards:[],submissions:[],cardLogs:[],awakenings:[],awakeningEvents:[]};
+     const {data:freshMatch,error:freshMatchError}=await db.from("ww_awakening_matches")
+      .select("id,match_number,status,game_started").eq("room_id",r.id).eq("status","active")
+      .order("started_at",{ascending:false}).limit(1).maybeSingle();
+     if(freshMatchError)throw freshMatchError;
+     freshSpecial.match=freshMatch?{id:freshMatch.id,matchNumber:freshMatch.match_number,status:freshMatch.status,gameStarted:freshMatch.game_started===true}:null;
+     if(freshMatch){
+      const [freshCards,freshSubmissions,freshCardLogs,freshAwakenings,freshAwakeningEvents]=await Promise.all([
+       db.from("ww_effect_cards").select("id,player_id,card_name,source,grant_sequence,counts_toward_round_quota,status,used_at,used_round,metadata,granted_at").eq("match_id",freshMatch.id).order("grant_sequence"),
+       db.from("ww_effect_card_submissions").select("id,card_id,player_id,submission_sequence,round_number,status,counts_toward_round_quota,request_payload,result_payload,submitted_at,confirmed_at,completed_at,error_code").eq("match_id",freshMatch.id).order("submission_sequence"),
+       db.from("ww_effect_card_logs").select("id,card_id,submission_id,actor_type,actor_player_id,action,details,created_at").eq("match_id",freshMatch.id).order("created_at",{ascending:false}).limit(60),
+       db.from("ww_player_awakenings").select("id,player_id,player_name_snapshot,player_seat_snapshot,ability_snapshot,granted_uses,remaining_uses,status,visibility,presentation_mode,stacking_decision,effect_state,granted_at,activated_at,revoked_at").eq("match_id",freshMatch.id).order("granted_at"),
+       db.from("ww_awakening_event_logs").select("id,awakening_id,actor_type,actor_player_id,actor_label,event_type,payload,created_at").eq("match_id",freshMatch.id).order("created_at",{ascending:false}).limit(60),
+      ]);
+      for(const result of [freshCards,freshSubmissions,freshCardLogs,freshAwakenings,freshAwakeningEvents])if(result.error)throw result.error;
+      freshSpecial.cards=freshCards.data||[];
+      freshSpecial.submissions=freshSubmissions.data||[];
+      freshSpecial.cardLogs=(freshCardLogs.data||[]).reverse();
+      freshSpecial.awakenings=freshAwakenings.data||[];
+      freshSpecial.awakeningEvents=(freshAwakeningEvents.data||[]).reverse();
+     }
+     const freshSpecialCheck=validateGlobalArbitrationSpecialState(capturedSpecial,freshSpecial);
+     if(!freshSpecialCheck.valid)throw new Error(freshSpecialCheck.reason||"global_rule_special_system_state_changed");
      if(candidateId===SWAP_ROLES_CANDIDATE_ID){
       const involved=(openedArbitration.event_snapshot?.event?.involvedPlayerIds||[]).map(String);
       const currentIds=new Set((freshPlayers||[]).map((player:any)=>String(player.id)));
