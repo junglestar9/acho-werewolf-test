@@ -19,4 +19,4 @@ jobs:
         with:
           node-version: 22
       - name: Run pure rules runtime tests
-        run: node --experimental-default-type=module --test backend/acho-werewolf-effects/*.test.js backend/acho-werewolf-awakening/*.test.js backend/acho-werewolf-day/*.test.js backend/acho-werewolf-host/*.test.js backend/acho-werewolf-state/*.test.js
+        run: node --experimental-default-type=module --test backend/acho-werewolf-effects/*.test.js backend/acho-werewolf-awakening/*.test.js backend/acho-werewolf-player/*.test.js backend/acho-werewolf-day/*.test.js backend/acho-werewolf-host/*.test.js backend/acho-werewolf-state/*.test.js
