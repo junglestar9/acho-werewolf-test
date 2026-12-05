@@ -152,3 +152,21 @@ test("Slash awakening records one host-confirmed card grant only once", () => {
   assert.equal(granted.runtime.byPlayer.slasher.state.grantedCardId, "card-1");
   assert.throws(() => confirmSlashCard(granted.runtime, "slasher", "card-2", () => ({})), /slash_already_used_or_disabled/);
 });
+
+
+test("Guardian relation cannot be reused after its single resolution", () => {
+  const relation = createGuardianRelation("guardian", "target", []);
+  const result = resolveGuardianRelation(relation, 6, 1);
+  assert.equal(result.relation.status, "consumed");
+  assert.equal(result.relation.used, true);
+  assert.throws(() => resolveGuardianRelation(result.relation, 6, 1), /guardian_relation_unavailable/);
+});
+
+test("Guardian relation invalidation never permits reassignment", () => {
+  const relation = createGuardianRelation("guardian", "target", []);
+  const invalidated = invalidateGuardianRelation(relation, "guardian_kicked");
+  assert.equal(invalidated.status, "invalidated");
+  assert.equal(invalidated.canReassign, false);
+  assert.equal(invalidated.invalidReason, "guardian_kicked");
+  assert.equal(invalidateGuardianRelation(invalidated, "later_reason").invalidReason, "guardian_kicked");
+});
