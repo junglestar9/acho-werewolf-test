@@ -131,10 +131,22 @@ Deno.serve(async req=>{
     if(!p)return out({error:"recovery_code_invalid"},403);
     const expiry=new Date(p.private_state?.recoveryExpiresAt||0).getTime();
     if(!Number.isFinite(expiry)||expiry<=Date.now())return out({error:"recovery_code_expired"},403);
-    const playerToken=token(),privateState={...(p.private_state||{}),recoveryHash:null,recoveryExpiresAt:null};
-    const {data:updated,error:updateError}=await db.from("ww_players").update({token_hash:await hash(playerToken),private_state:privateState,is_online:true,updated_at:new Date().toISOString()}).eq("id",p.id).eq("room_id",x.room.id).eq("token_hash",p.token_hash).eq("private_state->>recoveryHash",recoveryHash).select("id").maybeSingle();
-    if(updateError)throw updateError;
-    if(!updated)return out({error:"recovery_code_already_used"},409);
+    const playerToken=token();
+    const {data:recoveredVersion,error:recoverError}=await db.rpc("ww_recover_player",{
+     p_room_id:x.room.id,p_expected_version:x.room.version,p_player_id:p.id,
+     p_expected_token_hash:p.token_hash,p_recovery_hash:recoveryHash,
+     p_new_token_hash:await hash(playerToken)
+    });
+    if(recoverError){
+     const message=String(recoverError.message||"");
+     if(recoverError.code==="40001"){
+      if(message.includes("ROOM_VERSION_CONFLICT"))return out({error:"state_conflict_retry"},409);
+      return out({error:"recovery_code_already_used"},409);
+     }
+     if(message.includes("PLAYER_RECOVERY_INVALID"))return out({error:"recovery_code_invalid"},403);
+     throw recoverError;
+    }
+    if(!recoveredVersion)return out({error:"recovery_code_already_used"},409);
     const me={id:p.id,seat:p.seat,name:p.display_name,alive:p.is_alive};
     const refreshed=await load(code);
     return out({ok:true,resumed:true,recovered:true,playerToken,player:me,me,roomCode:code,room:publicState(refreshed!.room,refreshed!.players)});
