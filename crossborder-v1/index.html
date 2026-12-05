@@ -2966,7 +2966,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 .player-effect-card-state{flex:0 0 auto;padding:3px 9px;border:1px solid rgba(214,190,140,.35);border-radius:999px;color:#e9d5a8;font-size:11px}
 .player-effect-card>p{margin:6px 0 0}
 .player-effect-card-description{color:#d5d9e2;font-size:12px;line-height:1.55}
-.player-effect-card-hint{color:#aeb9ca;font-size:11px;line-height:1.45}
+.player-effect-card-hint{color:#aeb9ca;font-size:11px;line-height:1.45}.player-effect-card-submission{margin:8px 0 0;padding:7px 9px;border-left:2px solid #c49a54;border-radius:5px;background:rgba(196,154,84,.09);color:#e8d5ad;font-size:11px;line-height:1.5;overflow-wrap:anywhere}.player-effect-card-submission strong{color:#f3d28d}
 .player-effect-card-available .player-effect-card-state{border-color:#6b9b7b;color:#a8dfb7}
 .player-effect-card-processing .player-effect-card-state{border-color:#c49a54;color:#f2cf83}
 .player-effect-card-used,.player-effect-card-invalid,.player-effect-card-reclaimed{opacity:.72}
@@ -4228,8 +4228,32 @@ async function refreshMyEffectCards(force=false){
  window.__myEffectCardsLast=now;
  const box=$("playerEffectCards");if(!box)return;
  try{
-  const d=await api("effects",{roomCode:s.code,playerToken:s.player,action:"my_cards"});
+  const [d,submissionData]=await Promise.all([
+   api("effects",{roomCode:s.code,playerToken:s.player,action:"my_cards"}),
+   api("effects",{roomCode:s.code,playerToken:s.player,action:"my_submissions"})
+  ]);
   const cards=d.cards||[];
+  const submissions=submissionData.submissions||[];
+  const latestSubmissionByCard=new Map();
+  submissions.forEach(item=>{
+   const key=String(item.card_id||"");
+   if(key&&!latestSubmissionByCard.has(key))latestSubmissionByCard.set(key,item);
+  });
+  const submissionStatusLabel={
+   awaiting_confirmation:"等待主持人确认",
+   processing:"主持人已确认，处理中",
+   executed:"已完成",
+   rejected:"已驳回",
+   cancelled:"已取消",
+   failed:"处理失败"
+  };
+  const submissionErrorLabel={
+   effect_executor_not_ready:"该效果卡的执行功能尚未接通",
+   opening_operations_not_resolved:"等待开局60秒操作结算",
+   arbitration_pending:"相关操作正在等待主持人裁定",
+   player_not_alive:"玩家已出局",
+   target_must_be_alive_and_assigned:"目标必须存活且已分配身份"
+  };
   const cardStateLabel={available:"可使用",processing:"处理中",used:"已使用",frozen:"冻结中",invalid:"已失效",reclaimed:"已收回"};
   const cardStateHint={available:"这张卡目前可以提交使用",processing:"已提交，正在等待主持人处理或系统结算",used:"这张卡本局已消耗，不能再次使用",frozen:"这张卡暂时被冻结，恢复前不能使用",invalid:"这张卡已失效，不能使用",reclaimed:"这张卡已被主持人收回"};
   const invalidReasonLabel={player_left:"持有玩家已离开房间",player_replaced:"玩家座位已更换",host_reclaimed:"主持人已收回",match_ended:"本局已结束"};
@@ -4239,7 +4263,12 @@ async function refreshMyEffectCards(force=false){
    const reason=c.invalid_reason?(invalidReasonLabel[c.invalid_reason]||String(c.invalid_reason)):"";
    const round=c.used_round?(" · 使用轮次：第"+Number(c.used_round)+"轮"):"";
    const quota=c.counts_toward_round_quota?"计入每轮使用额度":"不计入每轮使用额度";
-   return '<article class="player-effect-card player-effect-card-'+esc(c.status)+'"><div class="player-effect-card-head"><strong>'+esc(c.card_name)+'</strong><span class="player-effect-card-state">'+esc(state)+'</span></div><p class="muted">来源：'+esc(EFFECT_CARD_SOURCE_LABEL[c.source]||c.source)+' · '+quota+round+'</p><p class="player-effect-card-description">'+esc(EFFECT_CARD_DESCRIPTION[c.card_name]||"按本卡专属规则执行")+'</p><p class="player-effect-card-hint">'+esc(hint)+(reason?" · 原因："+esc(reason):"")+'</p></article>';
+   const submission=latestSubmissionByCard.get(String(c.id));
+   const submissionStatus=submission?submissionStatusLabel[submission.status]||("提交状态："+String(submission.status||"未知")):"";
+   const submissionError=submission?.error_code?(submissionErrorLabel[submission.error_code]||String(submission.error_code)):"";
+   const submissionTime=submission?.submitted_at?new Date(submission.submitted_at).toLocaleString():"";
+   const submissionResult=submission?( '<p class="player-effect-card-submission"><strong>最近提交：</strong>'+esc(submissionStatus)+(submission.round_number?' · 第'+Number(submission.round_number)+'轮':'')+(submissionTime?' · '+esc(submissionTime):'')+(submissionError?' · 原因：'+esc(submissionError):'')+'</p>'):"";
+   return '<article class="player-effect-card player-effect-card-'+esc(c.status)+'"><div class="player-effect-card-head"><strong>'+esc(c.card_name)+'</strong><span class="player-effect-card-state">'+esc(state)+'</span></div><p class="muted">来源：'+esc(EFFECT_CARD_SOURCE_LABEL[c.source]||c.source)+' · '+quota+round+'</p><p class="player-effect-card-description">'+esc(EFFECT_CARD_DESCRIPTION[c.card_name]||"按本卡专属规则执行")+'</p><p class="player-effect-card-hint">'+esc(hint)+(reason?" · 原因："+esc(reason):"")+'</p>'+submissionResult+'</article>';
   }).join(""):'<p class="muted">目前没有发放给你的效果卡。</p>';
   const divine=await api("effects",{roomCode:s.code,playerToken:s.player,action:"my_divine_punishment"});
   const pending=(divine.chains||[]).find(x=>x.pendingAction==="awaiting_player_choice"&&x.status==="awaiting_player_choice");
