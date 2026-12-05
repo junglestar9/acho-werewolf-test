@@ -1,0 +1,29 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const retryMigration=readFileSync(new URL("../migrations/20261206_atomic_awakening_request_retry.sql",import.meta.url),"utf8");
+
+test("same request retry is resolved before the grant's depleted or inactive state is checked",()=>{
+  const existing=retryMigration.indexOf("select * into v_existing");
+  const duplicate=retryMigration.indexOf("if found then",existing);
+  const grant=retryMigration.indexOf("select * into v_grant");
+  const depleted=retryMigration.indexOf("AWAKENING_USES_DEPLETED");
+  assert.ok(existing>=0&&duplicate>existing&&grant>duplicate&&depleted>grant,
+    "durable duplicate lookup must precede current grant eligibility checks");
+  assert.match(retryMigration,/v_existing\.awakening_id <> p_awakening_id or v_existing\.match_id <> v_match\.id/);
+  assert.match(retryMigration,/duplicateRequest',true/);
+});
+
+test("duplicate retry returns the original record without inserting another request or audit entry",()=>{
+  const existing=retryMigration.indexOf("if found then");
+  const duplicateEnd=retryMigration.indexOf("end if;",existing);
+  const duplicateBlock=retryMigration.slice(existing,duplicateEnd);
+  assert.match(duplicateBlock,/return jsonb_build_object\('request',to_jsonb\(v_existing\),'duplicateRequest',true\)/);
+  assert.doesNotMatch(duplicateBlock,/insert into public\.ww_awakening_(use_requests|usage_logs|event_logs)/i);
+});
+
+test("request retry migration preserves service-role-only RPC access",()=>{
+  assert.match(retryMigration,/revoke all on function public\.ww_submit_awakening_use_request_atomic/);
+  assert.match(retryMigration,/grant execute on function public\.ww_submit_awakening_use_request_atomic.*service_role/);
+});
