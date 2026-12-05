@@ -31,3 +31,9 @@ test("day flow expires active Flame Rebirth on victory and completes it at round
   assert.ok(source.includes(`if(e.pendingHunters.length){\n   e.resumePhase=resume;e.phase="hunter"`));
   assert.ok(source.includes("win=victory(players,e.rules)"));
 });
+
+test("Flame Rebirth round-end eliminations are persisted to player rows in the atomic state commit",()=>{
+  assert.ok(source.includes('e.pendingPlayerUpdates.push({player_id:player.id,is_alive:false})'));
+  assert.ok(source.includes('for(const item of [...updates,...e.pendingPlayerUpdates])'));
+  assert.ok(source.includes('p_player_updates:updates'));
+});
