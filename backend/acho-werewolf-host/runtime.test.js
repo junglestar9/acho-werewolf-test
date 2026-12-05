@@ -492,3 +492,23 @@ test("Guardian relation invalidation never permits reassignment", () => {
   assert.equal(invalidated.invalidReason, "guardian_kicked");
   assert.equal(invalidateGuardianRelation(invalidated, "later_reason").invalidReason, "guardian_kicked");
 });
+
+
+test("A guardian can protect only one player for the entire game, even after invalidation or consumption", () => {
+  const first = createGuardianRelation("guardian-a", "target-a", []);
+  assert.throws(
+    () => createGuardianRelation("guardian-a", "target-b", ["target-a"], ["guardian-a"]),
+    /guardian_already_protecting_one_player_this_game/,
+  );
+  const invalidated = invalidateGuardianRelation(first, "target_left");
+  assert.throws(
+    () => createGuardianRelation("guardian-a", "target-b", ["target-a"], [invalidated.guardianId]),
+    /guardian_already_protecting_one_player_this_game/,
+  );
+  const consumed = { ...first, status: "consumed", used: true };
+  assert.throws(
+    () => createGuardianRelation("guardian-a", "target-b", ["target-a"], [consumed.guardianId]),
+    /guardian_already_protecting_one_player_this_game/,
+  );
+  assert.equal(first.targetId, "target-a");
+});
