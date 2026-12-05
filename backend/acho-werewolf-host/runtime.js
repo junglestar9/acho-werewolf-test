@@ -578,6 +578,23 @@ export function validateGuardianContinuationSnapshot(snapshot, currentRound) {
   const matching = snapshot.eliminations.filter((item) => String(item?.player?.id ?? "") === pendingTarget);
   assert(matching.length === 1, "guardian_pending_target_not_unique_in_batch");
   assert(String(matching[0].reason ?? "").trim() === String(snapshot.pending.reason ?? "").trim(), "guardian_pending_reason_mismatch");
+  if (snapshot.source === "day_vote") {
+    const continuation = snapshot.continuation;
+    assert(continuation?.kind === "day_vote", "guardian_day_vote_continuation_missing");
+    const vote = continuation.voteResolution;
+    assert(vote && typeof vote === "object" && !Array.isArray(vote), "invalid_guardian_vote_resolution");
+    assert(Array.isArray(vote.submissions) && vote.submissions.length > 0, "invalid_guardian_vote_submissions");
+    assert(vote.counts && typeof vote.counts === "object" && !Array.isArray(vote.counts), "invalid_guardian_vote_counts");
+    assert(Array.isArray(vote.tiedSeats), "invalid_guardian_vote_ties");
+    assert(vote.result && typeof vote.result === "object" && !Array.isArray(vote.result), "invalid_guardian_vote_result");
+    const target = snapshot.engineState.players.find((player) => String(player.id) === pendingTarget);
+    assert(target && Number(vote.eliminatedSeat) === Number(target.seat), "guardian_vote_target_mismatch");
+    assert(Number(vote.result.eliminatedSeat) === Number(target.seat), "guardian_vote_result_target_mismatch");
+    assert(vote.submissions.every((item) =>
+      item && typeof item.playerId === "string" &&
+      (item.abstain === true || Number.isInteger(Number(item.target)))
+    ), "invalid_guardian_vote_submission");
+  }
   return true;
 }
 
