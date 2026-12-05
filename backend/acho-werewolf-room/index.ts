@@ -99,6 +99,18 @@ Deno.serve(async req=>{
    if(claimError){if(String(claimError.message||"").includes("host_slots_full"))return out({error:"host_slots_full"},409);throw claimError;}
    return out({ok:true,roomCode:code,hostSessionToken,deviceId,hostSlot:Number(claimed.slot),activeHostCount:Number(claimed.activeCount||1),screenTopic:x.room.screen_topic});
   }
+  if(action==="leave_player"){
+   const code=String(b.roomCode||"").trim().toUpperCase(),playerToken=String(b.playerToken||"");
+   if(!/^[A-Z0-9]{4,12}$/.test(code)||!playerToken)return out({error:"missing_credentials"},400);
+   const x=await load(code);if(!x)return out({error:"room_not_found_or_expired"},404);
+   const tokenHash=await hash(playerToken);
+   const player=x.players.find((p:any)=>eq(p.token_hash,tokenHash));
+   if(!player)return out({error:"invalid_player_token"},403);
+   const {data:updated,error:updateError}=await db.from("ww_players").update({is_online:false,updated_at:new Date().toISOString()}).eq("id",player.id).eq("room_id",x.room.id).eq("token_hash",tokenHash).select("id").maybeSingle();
+   if(updateError)throw updateError;
+   if(!updated)return out({error:"invalid_player_token"},403);
+   return out({ok:true,left:true,playerId:player.id,seat:player.seat});
+  }
   if(action==="heartbeat_host"){
    const code=String(b.roomCode||"").trim().toUpperCase(),sessionToken=String(b.hostSessionToken||"");
    if(!/^[A-Z0-9]{4,12}$/.test(code)||!sessionToken)return out({error:"missing_host_session"},400);
