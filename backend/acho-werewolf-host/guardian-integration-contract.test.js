@@ -42,3 +42,17 @@ test("guardian-ready snapshots block unrelated actions until their original flow
   assert.match(day,/status==="ready_to_resume"&&action!=="resume_guardian_vote"/);
   assert.match(night,/status==="ready_to_resume"&&action!=="resume_guardian_night"/);
 });
+
+test("hunter shot pauses on guardian and resumes without consuming the turn early",()=>{
+  assert.match(day,/action==="hunter_shot"\|\|action==="hunter_pass"/);
+  assert.match(day,/prepareGuardianInterception\(e\.guardianRelations,target,"被游侠开枪带走"/);
+  assert.match(day,/source:"hunter_shot"/);
+  assert.match(day,/action==="resume_guardian_hunter"/);
+  assert.match(day,/hunterSources\.useStolenHunterSkill\)consumeStolenHunterSkill/);
+  assert.match(day,/status==="ready_to_resume"&&!\["resume_guardian_vote","resume_guardian_hunter"\]\.includes\(action\)/);
+});
+
+test("host UI resumes guardian-protected hunter shots through the day endpoint",()=>{
+  assert.match(ui,/window\.__guardianSource==='hunter_shot'/);
+  assert.match(ui,/resume_guardian_hunter/);
+});
