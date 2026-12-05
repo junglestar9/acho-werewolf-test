@@ -204,7 +204,7 @@ export function clearNightSilence(runtime, round) {
  * Caller must not pass awakening or effect-card records here.
  */
 export function copyProfessionSkill(runtime, copierId, target, professionSkill) {
-  assert(target && String(target.id || ""), "mirror_target_required");
+  assert(target && target.alive !== false && String(target.id || ""), "mirror_target_required");
   assert(String(target.id) !== String(copierId), "mirror_cannot_target_self");
   const next = clone(runtime);
   const entry = next.byPlayer?.[String(copierId)];
@@ -214,9 +214,15 @@ export function copyProfessionSkill(runtime, copierId, target, professionSkill) 
   // The v102 rule explicitly consumes Mirror when the selected other player
   // has no copyable profession skill. Do not turn this into a free retry.
   entry.used = true;
+  const allowedSkillKeys = new Set(["kind", "role", "skillId", "initialResourceState"]);
+  const hasOnlyProfessionSkillFields =
+    professionSkill &&
+    Object.keys(professionSkill).every((key) => allowedSkillKeys.has(key));
   const hasCopyableSkill =
     !["villager", "wolf"].includes(String(target.role)) &&
-    professionSkill && professionSkill.kind === "profession_skill";
+    professionSkill &&
+    professionSkill.kind === "profession_skill" &&
+    hasOnlyProfessionSkillFields;
 
   next.mirrorCopyResults = next.mirrorCopyResults || {};
   if (!hasCopyableSkill) {
