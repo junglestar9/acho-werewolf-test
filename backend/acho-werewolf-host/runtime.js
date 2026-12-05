@@ -523,6 +523,41 @@ export function createGuardianContinuationSnapshot({
   };
 }
 
+/**
+ * Persist the complete vote-resolution decision alongside a guardian pause.
+ * The caller supplies the already-computed ballot and outcome so resumption
+ * never has to recount votes or reroll a random tie-break.
+ */
+export function createDayVoteGuardianContinuation({
+  engineState,
+  round,
+  phase,
+  playerUpdates = [],
+  events = [],
+  eliminations,
+  pending,
+  voteResolution,
+}) {
+  assert(voteResolution && typeof voteResolution === "object" && !Array.isArray(voteResolution), "invalid_guardian_vote_resolution");
+  assert(Array.isArray(voteResolution.submissions), "invalid_guardian_vote_submissions");
+  assert(voteResolution.result && typeof voteResolution.result === "object", "invalid_guardian_vote_result");
+  const snapshot = createGuardianContinuationSnapshot({
+    source: "day_vote",
+    round,
+    phase,
+    engineState,
+    playerUpdates,
+    events,
+    eliminations,
+    pending,
+  });
+  snapshot.continuation = {
+    kind: "day_vote",
+    voteResolution: clone(voteResolution),
+  };
+  return snapshot;
+}
+
 export function validateGuardianContinuationSnapshot(snapshot, currentRound) {
   assert(snapshot?.schemaVersion === 1, "guardian_continuation_version_unsupported");
   assert(snapshot.status === "awaiting_host_rolls", "guardian_continuation_not_pending");
