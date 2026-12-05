@@ -5,6 +5,15 @@ const normalizeEventKey = (value) => normalizeText(value)
   .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/gi, "{id}");
 
 const sortUnique = (values) => [...new Set((values || []).map(String))].sort();
+const stableStringify = (value) => {
+  if (Array.isArray(value)) return "[" + value.map(stableStringify).join(",") + "]";
+  if (value && typeof value === "object") {
+    return "{" + Object.keys(value).sort().map((key) =>
+      JSON.stringify(key) + ":" + stableStringify(value[key])
+    ).join(",") + "}";
+  }
+  return JSON.stringify(value);
+};
 
 /**
  * Build a cross-room rule signature from the semantic shape of an arbitration.
@@ -33,7 +42,7 @@ export function buildGlobalArbitrationRuleDescriptor(eventSnapshot) {
     affectedScopes,
     eventKey,
   };
-  const canonical = JSON.stringify(condition);
+  const canonical = stableStringify(condition);
   return { eligible: true, condition, ruleKey: canonical };
 }
 
@@ -69,7 +78,7 @@ export function matchGlobalArbitrationRule(rule, descriptor) {
   if (!descriptor?.eligible || !rule?.active || rule?.conflicted || !rule?.condition || !rule?.outcome) {
     return { matched: false, reason: "rule_or_descriptor_unavailable" };
   }
-  if (JSON.stringify(rule.condition) !== JSON.stringify(descriptor.condition)) {
+  if (stableStringify(rule.condition) !== stableStringify(descriptor.condition)) {
     return { matched: false, reason: "global_rule_condition_mismatch" };
   }
   if (rule.outcome.kind !== "candidate" ||
