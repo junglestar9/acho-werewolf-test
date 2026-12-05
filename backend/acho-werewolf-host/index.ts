@@ -271,7 +271,8 @@ Deno.serve(async req=>{
       const resolved=resolveArbitrationExecution({kind:"candidate",candidate:{id:SWAP_ROLES_CANDIDATE_ID}},
        {...(openedArbitration.event_snapshot||{}),room:{...((openedArbitration.event_snapshot||{}).room||{}),status:freshRoom.status},players:freshEngine.players,engineState:freshEngine});
       if(!resolved.supported)throw new Error(resolved.reason||"global_swap_roles_precheck_failed");
-      const involved=playerIds.map(String),swappedIds=new Set(involved),nextPlayers=resolved.players;
+      const involved=(openedArbitration.event_snapshot?.event?.involvedPlayerIds||[]).map(String),swappedIds=new Set(involved),nextPlayers=resolved.players;
+      if(involved.length!==2||new Set(involved).size!==2)throw new Error("swap_roles_snapshot_targets_invalid");
       engineForApply={...freshEngine,players:nextPlayers,fixedAwakeningRuntime:resolved.awakeningRuntime??freshEngine.fixedAwakeningRuntime};
       hostForApply={...freshHost,players:nextPlayers.map((p:any)=>({...p,roleName:NAMES[p.role]}))};
       if(freshHost.pendingVictoryCheck?.status==="awaiting_host_confirmation")throw new Error("victory_confirmation_already_pending");
