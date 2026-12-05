@@ -512,88 +512,62 @@ Deno.serve(async (req: Request) => {
 
     if (action === "duplicate_template") {
       const source = await getTemplate(String(body.templateId || ""));
-      const sourceItems = await getTemplateItems(source.id);
+      const expectedVersion = Number(body.expectedVersion);
+      if (!Number.isInteger(expectedVersion) || expectedVersion < 1) return out({ error: "template_version_required" }, 400);
       const name = cleanText(body.name || (source.name + " 副本"), 80);
-      if (!name) return out({ error: "template_name_required" }, 400);
-      const { data: copy, error } = await db.from("ww_awakening_templates").insert({
-        room_id: roomId, room_code_snapshot: roomCode, name,
-        description: source.description, version: 1,
-      }).select("*").single();
-      if (error) throw error;
-      if (sourceItems.length) {
-        const rows = sourceItems.map((item: any) => ({
-          template_id: copy.id, ability_id: item.ability_id,
-          position: item.position, config_overrides: item.config_overrides,
-        }));
-        const { error: itemError } = await db.from("ww_awakening_template_items").insert(rows);
-        if (itemError) throw itemError;
+      const { data, error } = await db.rpc("ww_duplicate_awakening_template_atomic", {
+        p_room_id: roomId, p_room_code_snapshot: roomCode, p_source_template_id: source.id,
+        p_expected_version: expectedVersion, p_name: name,
+      });
+      if (error) {
+        const message = String(error.message || "");
+        if (message.includes("template_version_conflict")) return out({ error: "template_version_conflict" }, 409);
+        if (message.includes("template_not_found")) return out({ error: "template_not_found" }, 404);
+        throw error;
       }
-      await logEvent("template_duplicated", { sourceTemplateId: source.id, templateId: copy.id });
-      return out({ ok: true, template: { ...copy, items: sourceItems } });
+      await logEvent("template_duplicated", { sourceTemplateId: source.id, templateId: data.template.id, version: expectedVersion });
+      return out({ ok: true, template: { ...data.template, items: data.items || [] } });
     }
 
-    if (action === "set_template_active") {
+    if (action === "set_template_active" || action === "delete_template") {
       const id = String(body.templateId || "");
-      await getTemplate(id);
-      const { data, error } = await db.from("ww_awakening_templates").update({
-        is_active: body.active === true, updated_at: new Date().toISOString(),
-      }).eq("id", id).eq("room_id", roomId).select("*").single();
-      if (error) throw error;
-      await logEvent(body.active === true ? "template_activated" : "template_deactivated", { templateId: id });
-      return out({ ok: true, template: data });
-    }
-
-    if (action === "delete_template") {
-      const id = String(body.templateId || "");
-      await getTemplate(id);
-      const { data, error } = await db.from("ww_awakening_templates").update({
-        is_active: false, updated_at: new Date().toISOString(),
-      }).eq("id", id).eq("room_id", roomId).select("*").single();
-      if (error) throw error;
-      await logEvent("template_deleted", { templateId: id, softDelete: true });
-      return out({ ok: true, template: data, deleted: true });
+      const expectedVersion = Number(body.expectedVersion);
+      if (!Number.isInteger(expectedVersion) || expectedVersion < 1) return out({ error: "template_version_required" }, 400);
+      const active = action === "delete_template" ? false : body.active === true;
+      const { data, error } = await db.rpc("ww_set_awakening_template_active_atomic", {
+        p_room_id: roomId, p_template_id: id, p_expected_version: expectedVersion, p_active: active,
+      });
+      if (error) {
+        const message = String(error.message || "");
+        if (message.includes("template_version_conflict")) return out({ error: "template_version_conflict" }, 409);
+        if (message.includes("template_not_found")) return out({ error: "template_not_found" }, 404);
+        throw error;
+      }
+      await logEvent(action === "delete_template" ? "template_deleted" : (active ? "template_activated" : "template_deactivated"),
+        { templateId: id, softDelete: action === "delete_template", version: data.version });
+      return out({ ok: true, template: data, deleted: action === "delete_template" });
     }
 
     if (action === "apply_template") {
       const template = await getTemplate(String(body.templateId || ""));
-      if (template.is_active !== true) return out({ error: "template_inactive" }, 409);
+      const expectedVersion = Number(body.expectedVersion);
+      if (!Number.isInteger(expectedVersion) || expectedVersion < 1) return out({ error: "template_version_required" }, 400);
       const matchId = String(body.matchId || "");
       if (!/^[0-9a-f-]{36}$/i.test(matchId)) return out({ error: "invalid_match_id" }, 400);
-      const { data: match, error: matchError } = await db.from("ww_awakening_matches").select("id,status,special_cards_in_match")
-        .eq("id", matchId).eq("room_id", roomId).maybeSingle();
-      if (matchError) throw matchError;
-      if (!match || match.status !== "active") return out({ error: "active_match_not_found" }, 404);
-      if(match.special_cards_in_match!==true)return out({error:"special_cards_disabled_for_match"},409);
-
-      const items = await getTemplateItems(template.id);
-      const ids = items.map((item: any) => item.ability_id);
-      let abilities: any[] = [];
-      if (ids.length) {
-        const { data, error } = await db.from("ww_awakening_abilities").select("*")
-          .eq("room_id", roomId).in("id", ids);
-        if (error) throw error;
-        abilities = data || [];
-      }
-      const byId = new Map(abilities.map((ability: any) => [ability.id, ability]));
-      const snapshot = {
-        format: "acho-awakening-template-snapshot",
-        version: 1,
-        template: { id: template.id, name: template.name, description: template.description, version: template.version },
-        appliedAt: new Date().toISOString(),
-        items: items.map((item: any) => ({
-          position: item.position,
-          ability: byId.get(item.ability_id) || null,
-          config_overrides: item.config_overrides,
-        })),
-      };
-      const { error } = await db.from("ww_awakening_matches").update({
-        applied_template_id: template.id, template_snapshot: snapshot,
-      }).eq("id", matchId).eq("room_id", roomId).eq("status", "active");
-      if (error) throw error;
-      await logEvent("template_applied_to_match", {
-        templateId: template.id, matchId, itemCount: items.length, grantsCreated: 0,
+      const { data, error } = await db.rpc("ww_apply_awakening_template_atomic", {
+        p_room_id: roomId, p_template_id: template.id, p_expected_version: expectedVersion, p_match_id: matchId,
       });
-      return out({ ok: true, applied: true, grantsCreated: 0, matchId, snapshot });
+      if (error) {
+        const message = String(error.message || "");
+        if (message.includes("template_version_conflict")) return out({ error: "template_version_conflict" }, 409);
+        if (message.includes("template_inactive")) return out({ error: "template_inactive" }, 409);
+        if (message.includes("template_contains_inactive_or_missing_ability")) return out({ error: "template_contains_inactive_or_missing_ability", message: "方案内含已停用或不存在的能力，请先编辑方案。" }, 409);
+        if (message.includes("active_match_not_found")) return out({ error: "active_match_not_found" }, 404);
+        if (message.includes("special_cards_disabled_for_match")) return out({ error: "special_cards_disabled_for_match" }, 409);
+        throw error;
+      }
+      await logEvent("template_applied_to_match", { templateId: template.id, matchId, grantsCreated: 0, version: expectedVersion });
+      return out({ ok: true, ...data });
     }
 
     if (action === "export_template") {
