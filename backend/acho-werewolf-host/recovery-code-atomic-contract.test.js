@@ -31,6 +31,7 @@ test("recovery issuance function is service-role only", () => {
 });
 
 const room = readFileSync(new URL("../acho-werewolf-room/index.ts", import.meta.url), "utf8");
+const state = readFileSync(new URL("../acho-werewolf-state/index.ts", import.meta.url), "utf8");
 const consumeMigration = readFileSync(new URL("../migrations/20261205_atomic_player_recovery_consume.sql", import.meta.url), "utf8");
 
 test("player recovery consumes the code through one atomic room-versioned RPC", () => {
