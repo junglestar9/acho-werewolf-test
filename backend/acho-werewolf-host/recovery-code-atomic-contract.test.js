@@ -77,3 +77,17 @@ test("replayed recovery code is detected before stale room version conflict", ()
   assert.match(replayMigration, /private_state=coalesce\(p\.private_state,'\{\}'::jsonb\) - 'recoveryHash' - 'recoveryExpiresAt'/);
   assert.match(replayMigration, /coalesce\(length\(p_new_token_hash\),0\) <> 64/);
 });
+
+const playerUi = readFileSync(new URL("../../crossborder-v1/index.html", import.meta.url), "utf8");
+
+test("player recovery UI submits the recovery code without creating a new join request", () => {
+  assert.match(playerUi, /id="recoveryCode"[^>]*maxlength="16"/);
+  const start = playerUi.indexOf("$('join').onclick=async()=>");
+  const end = playerUi.indexOf("$('autoRoles').onclick=", start);
+  assert.ok(start >= 0 && end > start);
+  const joinHandler = playerUi.slice(start, end);
+  assert.match(joinHandler, /recoveryCode\?\'\':pendingJoinId/);
+  assert.match(joinHandler, /\?\{recoveryCode\}:\{joinRequestId\}/);
+  assert.match(joinHandler, /recovery_code_already_used/);
+  assert.match(joinHandler, /state_conflict_retry/);
+});
