@@ -39,7 +39,6 @@ Deno.serve(async req=>{
    if(pendingArbitration)return out({error:"arbitration_pending",message:"当前事件等待主持人裁定",eventNumber:pendingArbitration.event_number},409);
   }
 
-  const action=String(b.action||"resolve_night");
   if(action==="resume_guardian_night"){
    if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_in_night_phase"},409);
    const e=structuredClone(r.engine_state||{}),snapshot=e.guardianContinuation;
@@ -94,7 +93,9 @@ Deno.serve(async req=>{
   }
   if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_in_night_phase"},409);
   const e=structuredClone(r.engine_state||{});
+  const action=String(b.action||"resolve_night");
   if(e.guardianContinuation?.status==="awaiting_host_rolls")return out({error:"guardian_interception_pending",message:"守护骰点尚未完成，暂时不能结算夜晚。"},409);
+  if(e.guardianContinuation?.status==="ready_to_resume"&&action!=="resume_guardian_night")return out({error:"guardian_resume_required",message:"守护骰点已完成，请先恢复夜间结算。"},409);
   // 主持人可强制结算：保留已写入 actions 的行动，跳过尚未提交行动的当前职业及后续职业。\n  e.nightComplete=true;e.activeRole=null;
   const players=Array.isArray(e.players)?e.players:[];
   const actions=Array.isArray(e.actions)?e.actions:[];
