@@ -3764,14 +3764,18 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
   if(!/^\d{6}$/.test(code)||!token){status.textContent='请填写正确的6位房间号和主持人恢复凭证';return;}
   btn.disabled=true;
   try{
-   var controller=new AbortController(),response,data,restoreTimeout;
+   var controller=new AbortController(),restoreTimeout;
+   var apiKey='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk1ODY2MTI1LCJleHAiOjIxMTE0NDIxMjV9.nWV8hg23eLuwzyp_1b9UKIfkM4NszAo05O3REhjPSKI';
    try{
-    var request=fetch('https://qhvjirspzbuqwkeiijzg.supabase.co/functions/v1/acho-werewolf-state',{method:'POST',headers:{'Content-Type':'application/json','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFodmppcnNwemJ1cXdrZWlpanpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjYxMjUsImV4cCI6MjExMTQ0MjEyNX0.nWV8hg23eLuwzyp_1b9UKIfkM4NszAo05O3REhjPSKI'},body:JSON.stringify({mode:'host',roomCode:code,hostToken:token}),cache:'no-store',signal:controller.signal}).then(async function(res){var body;try{body=await res.json()}catch(parseError){throw new Error('服务器响应内容无法读取（HTTP '+res.status+'）')}return {response:res,data:body}});
-    var timeout=new Promise(function(_,reject){restoreTimeout=setTimeout(function(){controller.abort();reject(new Error('验证请求超时：15秒内未收到完整服务器响应。请检查网络或 Supabase 服务'))},15000)});
-    var result=await Promise.race([request,timeout]);response=result.response;data=result.data;
-   }catch(fetchError){if(fetchError.name==='AbortError')throw new Error('验证请求超时：15秒内未收到完整服务器响应。请检查网络或 Supabase 服务');throw fetchError}finally{clearTimeout(restoreTimeout)}
-   if(!response.ok||data.error)throw new Error(data.error||('HTTP '+response.status));
-   var session={mode:'host',code:code,host:token,screen:data.screenTopic||''};
+    var timeout=new Promise(function(_,reject){restoreTimeout=setTimeout(function(){controller.abort();reject(new Error('主持会话恢复超时：15秒内未收到完整服务器响应。请检查网络或 Supabase 服务'))},15000)});
+    var deviceId=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
+    var claimRequest=fetch('https://qhvjirspzbuqwkeiijzg.supabase.co/functions/v1/acho-werewolf-room',{method:'POST',headers:{'Content-Type':'application/json','apikey':apiKey},body:JSON.stringify({action:'claim_host',roomCode:code,recoveryToken:token,deviceId:deviceId}),cache:'no-store',signal:controller.signal}).then(async function(res){var body;try{body=await res.json()}catch(parseError){throw new Error('主持会话认领响应无法读取（HTTP '+res.status+'）')}if(!res.ok||body.error)throw new Error(body.error||('HTTP '+res.status));return body});
+    var claimed=await Promise.race([claimRequest,timeout]);
+    if(!claimed.hostSessionToken)throw new Error('房间服务未返回主持会话令牌');
+    var stateRequest=fetch('https://qhvjirspzbuqwkeiijzg.supabase.co/functions/v1/acho-werewolf-state',{method:'POST',headers:{'Content-Type':'application/json','apikey':apiKey},body:JSON.stringify({mode:'host',roomCode:code,hostToken:claimed.hostSessionToken}),cache:'no-store',signal:controller.signal}).then(async function(res){var body;try{body=await res.json()}catch(parseError){throw new Error('主持状态响应无法读取（HTTP '+res.status+'）')}if(!res.ok||body.error)throw new Error(body.error||('HTTP '+res.status));return body});
+    var data=await Promise.race([stateRequest,timeout]);
+   }catch(fetchError){if(fetchError.name==='AbortError')throw new Error('主持会话恢复超时：15秒内未收到完整服务器响应。请检查网络或 Supabase 服务');throw fetchError}finally{clearTimeout(restoreTimeout)}
+   var session={mode:'host',code:code,host:token,hostSession:claimed.hostSessionToken,deviceId:claimed.deviceId||deviceId,screen:data.screenTopic||claimed.screenTopic||''};
    sessionStorage.setItem('acho_ww_session_v1',JSON.stringify(session));
    localStorage.setItem('acho_ww_host_session_v1',JSON.stringify(session));
    window.__achoInitialHostState=data;window.dispatchEvent(new CustomEvent('acho-host-restored',{detail:session}));
