@@ -300,6 +300,39 @@ test("Guardian continuation validation rejects phase, round, and candidate tampe
   assert.throws(() => validateGuardianContinuationSnapshot({ ...base, pending: { ...pending, reason: "不同原因" } }, 2), /guardian_pending_reason_mismatch/);
 });
 
+test("Guardian queue applies intervening unprotected eliminations before pausing at the next protected target", () => {
+  const first = createGuardianRelation("guardian-a", "target-a", []);
+  const second = createGuardianRelation("guardian-b", "target-b", ["target-a"]);
+  const players = [
+    { id: "guardian-a", alive: true },
+    { id: "target-a", alive: true },
+    { id: "plain-target", alive: true },
+    { id: "guardian-b", alive: true },
+    { id: "target-b", alive: true },
+  ];
+  const batch = [
+    { player: { id: "target-a" }, reason: "夜枭袭击" },
+    { player: { id: "plain-target" }, reason: "掌药者毒杀" },
+    { player: { id: "target-b" }, reason: "游侠开枪" },
+  ];
+  const pending = prepareGuardianInterception([first, second], players[1], "夜枭袭击", 3).pending;
+  const result = settleGuardianInterceptionQueueStep({
+    runtime: runtime(),
+    relations: [first, second],
+    players,
+    pending,
+    deferredEliminations: batch,
+    guardianRoll: 6,
+    hostRoll: 2,
+  });
+  assert.equal(result.players.find((p) => p.id === "target-a").alive, true);
+  assert.equal(result.players.find((p) => p.id === "plain-target").alive, false);
+  assert.deepEqual(result.appliedEliminations, [{ id: "plain-target", reason: "掌药者毒杀" }]);
+  assert.equal(result.pending.targetId, "target-b");
+  assert.deepEqual(result.deferredEliminations.map((item) => item.player.id), ["target-b"]);
+  assert.equal(result.complete, false);
+});
+
 test("Guardian queue settles one protected target and advances to the next", () => {
   const first = createGuardianRelation("guardian-a", "target-a", []);
   const second = createGuardianRelation("guardian-b", "target-b", ["target-a"]);
