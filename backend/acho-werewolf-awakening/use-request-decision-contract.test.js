@@ -65,3 +65,11 @@ test("host decisions append usage and event audit records in the same atomic RPC
   assert.match(audit,/if v_request\.status in \('approved','rejected'\) then[\s\S]*?return jsonb_build_object/);
   assert.doesNotMatch(audit,/update public\.ww_player_awakenings/i);
 });
+
+test("host request history includes decision actor, timestamp and stable request reference",()=>{
+  assert.match(host,/decided_by,decided_at/);
+  assert.match(ui,/裁定记录：/);
+  assert.match(ui,/r\.decided_by/);
+  assert.match(ui,/r\.decided_at/);
+  assert.match(ui,/r\.request_id/);
+});
