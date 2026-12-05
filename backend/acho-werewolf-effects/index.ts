@@ -588,6 +588,30 @@ Deno.serve(async (req) => {
           return out({ error: "target_must_be_alive_and_assigned" }, 409);
         }
       }
+      // Submission is a mutation too: do not let a new effect-card request
+      // enter the queue while a related identity/awakening/victory event awaits host arbitration.
+      const involvedNow = new Set([
+        actorPlayerId,
+        safePayload.playerAId,
+        safePayload.playerBId,
+        safePayload.targetPlayerId,
+      ].filter(Boolean).map(String));
+      const { data: pendingArbitrations, error: arbitrationError } = await db.from("ww_host_arbitrations")
+        .select("event_number,involved_player_ids")
+        .eq("room_id", room.id).in("status", ["pending", "confirmed"])
+        .overlaps("affected_scopes", ["awakening", "identity_changes", "victory_checks"])
+        .order("created_at", { ascending: true }).limit(20);
+      if (arbitrationError) throw arbitrationError;
+      for (const pending of pendingArbitrations || []) {
+        const pendingIds = (pending.involved_player_ids || []).map(String);
+        if (!pendingIds.length || pendingIds.some((id: string) => involvedNow.has(id))) {
+          return out({
+            error: "arbitration_pending",
+            message: "相关玩家的身份、觉醒或胜负结算正在等待主持人裁定",
+            eventNumber: pending.event_number,
+          }, 409);
+        }
+      }
       const { data, error } = await db.rpc("ww_submit_effect_card", {
         p_match_id: match.id, p_player_id: actorPlayerId, p_card_id: cardId,
         p_round_number: round, p_request_payload: safePayload,
