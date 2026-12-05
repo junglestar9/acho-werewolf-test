@@ -98,6 +98,10 @@ test("player recovery UI submits the recovery code without creating a new join r
 });
 
 const stateRuntime = readFileSync(new URL("../acho-werewolf-state/index.ts", import.meta.url), "utf8");
+const hostRuntime = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+const kickSql = readFileSync(new URL("../../migrations/20261205_atomic_kick_and_state_commit.sql", import.meta.url), "utf8");
+const swapSql = readFileSync(new URL("../../migrations/20261205_atomic_swap_and_state_commit.sql", import.meta.url), "utf8");
+
 
 test("recovered player status is sourced from live database rows across host, screen, and player state", () => {
   const hostStart = stateRuntime.indexOf('if(mode==="host"){');
@@ -279,4 +283,41 @@ test("player state response revalidates token and room version after assembling 
   assert.match(guard, /from\("ww_rooms"\)\.select\("version"\)\.eq\("id",r\.id\)/);
   assert.match(guard, /Number\(currentRoom\.version\)!==Number\(r\.version\)/);
   assert.match(guard, /state_conflict_retry/);
+});
+
+
+test("host seat swap uses one version-guarded atomic database transaction", () => {
+  const start = hostRuntime.indexOf('}else if(action==="swap_player_seats"){');
+  const end = hostRuntime.indexOf('}else if(action==="kick_player"){', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = hostRuntime.slice(start, end);
+  assert.match(branch, /seatSwap=\{playerA:String\(a\.id\),playerB:z\?String\(z\.id\):null,toA:to,toB:z\?from:null\}/);
+  assert.match(hostRuntime, /ww_swap_and_commit_game_state/);
+  assert.match(hostRuntime, /if\(ce\)\{if\(ce\.code==="40001"\)return out\(\{error:"state_conflict_retry"\},409\)/);
+  assert.match(swapSql, /where id=p_room_id and version=p_expected_version/);
+  assert.match(swapSql, /set constraints ww_players_room_id_seat_key deferred/i);
+  assert.match(swapSql, /get diagnostics affected=row_count;\s*if affected<>2 then raise exception 'PLAYER_NOT_FOUND'/);
+});
+
+test("host kick atomically deletes the selected player and renumbers remaining seats", () => {
+  const start = hostRuntime.indexOf('}else if(action==="kick_player"){');
+  const end = hostRuntime.indexOf('}else if(action==="set_flow_modes"){', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = hostRuntime.slice(start, end);
+  assert.match(branch, /removedPlayerId=String\(p\.id\)/);
+  assert.match(hostRuntime, /ww_kick_and_commit_game_state/);
+  assert.match(kickSql, /where id = p_room_id and version = p_expected_version/);
+  assert.match(kickSql, /delete from public\.ww_players\s+where id = p_removed_player_id and room_id = p_room_id/i);
+  assert.match(kickSql, /row_number\(\) over \(order by seat,id\)/i);
+});
+
+test("player replacement rotates the credential inside the room-version guarded RPC", () => {
+  const start = hostRuntime.indexOf('}else if(action==="replace_player"){');
+  const end = hostRuntime.indexOf('}else if(action==="issue_recovery_code"){', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = hostRuntime.slice(start, end);
+  assert.match(branch, /ww_replace_player/);
+  assert.match(branch, /p_expected_version:r\.version/);
+  assert.match(branch, /p_token_hash:await hash\(invalidatedToken\)/);
+  assert.match(branch, /if\(replaceError\)\{if\(replaceError\.code==="40001"\)return out\(\{error:"state_conflict_retry"\},409\)/);
 });
