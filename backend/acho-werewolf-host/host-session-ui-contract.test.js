@@ -40,3 +40,8 @@ test("host heartbeat is refreshed immediately when the tab resumes or reconnects
 test("main host refresh uses the claimed host session token", () => {
   assert.match(html, /let d=initialHostState\|\|await api\('state',\{mode:'host',roomCode:s\.code,hostToken:\(s\.hostSession\|\|s\.host\)\}\)/);
 });
+
+test("all host state reads prefer the active host session token", () => {
+  assert.doesNotMatch(html, /api\(['"]state['"],\{mode:['"]host['"],roomCode:s\.code,hostToken:s\.host\}\)/);
+  assert.match(html, /api\('state',\{mode:'host',roomCode:s\.code,hostToken:\(s\.hostSession\|\|s\.host\)\}\)/);
+});
