@@ -4,6 +4,7 @@ import {
   AWAKENING_IDS,
   createAwakeningRuntime,
   copyProfessionSkill,
+  resolveFlameRebirthElimination,
 } from "./runtime.js";
 
 const players = [
@@ -61,4 +62,12 @@ test("Mirror rejects its own holder as target", () => {
     () => copyProfessionSkill(runtime(), "mirror", players[0], null),
     /mirror_cannot_target_self/,
   );
+});
+
+test("Flame Rebirth grants one extra round on first elimination and eliminates on the next", () => {
+ const initial=createAwakeningRuntime([{playerId:"phoenix",awakeningId:AWAKENING_IDS.flameRebirth}],[{id:"phoenix",role:"villager",alive:true}],1);
+ const first=resolveFlameRebirthElimination(initial,"phoenix",2);
+ assert.equal(first.survives,true);assert.equal(first.outcome,"extra_round_granted");assert.equal(first.runtime.byPlayer.phoenix.used,true);assert.equal(first.runtime.byPlayer.phoenix.state.finalRound,3);
+ const second=resolveFlameRebirthElimination(first.runtime,"phoenix",3);
+ assert.equal(second.survives,false);assert.equal(second.outcome,"eliminated_immediately");assert.equal(second.runtime.byPlayer.phoenix.state.extraRoundActive,false);
 });
