@@ -1107,6 +1107,11 @@ Deno.serve(async req=>{
     }
    }
    e.nightStep=Number(e.nightStep??-1)+1;
+   // A Fragrance Ranger eliminated earlier in the same night cannot take a later awakening turn.
+   while(e.nightStep<e.nightQueue.length&&e.nightQueue[e.nightStep]==="hunter"&&!(e.players||[]).some((p:any)=>p.alive!==false&&p.role==="hunter"&&e.fixedAwakeningRuntime?.byPlayer?.[String(p.id)]?.awakeningId==="awakening_01"&&e.fixedAwakeningRuntime?.byPlayer?.[String(p.id)]?.branch==="游侠"&&e.fixedAwakeningRuntime?.byPlayer?.[String(p.id)]?.disabled!==true)){
+    hostEvent("night_role_skipped",{role:"hunter",roleName:NAMES.hunter,reason:"fragrance_ranger_eliminated",round:e.round});
+    e.nightStep++;
+   }
    if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.pendingRole=null;e.roleIntroDeadline=null;e.nightComplete=true;hostEvent("night_roles_complete",{round:e.round});}
    else{e.pendingRole=e.nightQueue[e.nightStep];e.activeRole=null;e.roleIntroDeadline=Date.now()+3000;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfTurnDeadline=null;e.roleTurnDeadline=null;hostEvent("night_role_countdown",{role:e.pendingRole,roleName:NAMES[e.pendingRole],step:e.nightStep,seconds:3});}
   }else if(action==="set_night_role"){
