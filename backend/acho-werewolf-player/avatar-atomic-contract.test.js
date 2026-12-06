@@ -45,3 +45,19 @@ test("avatar update returns the committed profile only after credential-guarded 
   assert.match(branch, /invalid_player_token/);
   assert.match(branch, /version:currentRoom\?\.version/);
 });
+
+const playerUi = readFileSync(new URL("../../crossborder-v1/index.html", import.meta.url), "utf8");
+const stateEndpoint = readFileSync(new URL("../acho-werewolf-state/index.ts", import.meta.url), "utf8");
+
+test("player avatar defaults follow the host scene preset while uploaded custom avatars remain selected", () => {
+  assert.match(playerUi, /function sceneDefaultAvatarAsset\(preset\)\s*\{\s*const v=String\(preset\|\|'1'\);\s*return v==='1'\?royalAvatarAsset\('neutral'\):blackDefaultAvatarAsset\(\);/);
+  assert.match(playerUi, /syncAvatarPresetOptions\(p\.screenPreset\)/);
+  assert.match(playerUi, /if\(d\.me\.avatar&&\!\(Number\(p\.screenPreset\)!==1&&isGoldPlayerAvatar\)\)\{\$\('playerAvatarPreview'\)\.src=d\.me\.avatar/);
+  assert.match(playerUi, /\$\('playerAvatarPreview'\)\.src=sceneDefaultAvatarAsset\(p\.screenPreset\)/);
+  assert.match(playerUi, /function syncAvatarPresetOptions\(preset\)[\s\S]*?button\.hidden=!isFirstPreset/);
+});
+
+test("player state derives the current scene preset from host state, not player input", () => {
+  assert.match(stateEndpoint, /screenPreset:\[1,2,3,4\]\.includes\(Number\(r\.host_state\?\.screenPreset\)\)\?Number\(r\.host_state\.screenPreset\):1/);
+  assert.match(playerUi, /syncAvatarPresetOptions\(p\.screenPreset\)/);
+});
