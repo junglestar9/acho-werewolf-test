@@ -4,6 +4,7 @@ import {
   buildFragranceSnipeArbitrationCase,
   buildReusableFragranceSnipeOutcome,
   validateReusableFragranceSnipeOutcome,
+  validateFragranceSnipeHostResolution,
 } from "./fragrance-snipe-arbitration-runtime.js";
 
 const holder = { id: "ranger-id", seat: 1, role: "hunter" };
@@ -91,4 +92,21 @@ test("rejects incomplete, overlapping, stale and semantically mismatched outcome
   const mismatch = validateReusableFragranceSnipeOutcome({ kind: "fragrance_snipe_resolution", result: completeResult },
     new Set([holder.id, target.id, guardian.id]), "different-signature");
   assert.deepEqual(mismatch, { valid: false, reason: "fragrance_snipe_signature_mismatch" });
+});
+
+test("host resolution must classify every involved participant exactly once", () => {
+  const outcome = { kind: "fragrance_snipe_resolution", result: completeResult };
+  assert.deepEqual(validateFragranceSnipeHostResolution(
+    outcome, [holder.id, target.id, guardian.id], completeResult.signature,
+  ), { valid: true });
+  assert.equal(validateFragranceSnipeHostResolution(
+    outcome, [holder.id, target.id, guardian.id, "fourth-id"], completeResult.signature,
+  ).reason, "fragrance_snipe_resolution_classification_incomplete");
+  assert.equal(validateFragranceSnipeHostResolution(
+    { ...outcome, result: { ...completeResult, survivingPlayerIds: [holder.id] } },
+    [holder.id, target.id, guardian.id], completeResult.signature,
+  ).reason, "fragrance_snipe_resolution_overlap");
+  assert.equal(validateFragranceSnipeHostResolution(
+    outcome, [holder.id, target.id, guardian.id], "stale-signature",
+  ).reason, "fragrance_snipe_signature_mismatch");
 });
