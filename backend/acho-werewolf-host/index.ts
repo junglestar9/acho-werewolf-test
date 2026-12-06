@@ -49,7 +49,7 @@ const DEFAULT_RULES={witchSelfSave:false,hunterPoisonShot:false,victoryMode:"par
 const SCENES=["lobby","night","day","speech","voting","results","elimination","victory","blank","announcement"];
 const TITLES:Record<string,string>={lobby:"月夜大厅",night:"天黑请闭眼",day:"天亮了",speech:"玩家发言",voting:"投票进行中",results:"投票结果",elimination:"玩家出局",victory:"本局胜利",blank:""};
 const alive=(p:any)=>p.is_alive!==false;
-function pub(p:any){return{id:p.id,seat:p.seat,name:p.display_name,alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot};}
+function pub(p:any){return{id:p.id,seat:p.seat,name:p.display_name,alive:alive(p),online:p.is_online,avatar:p.private_state?.avatar||null,isBot:!!p.private_state?.isTestBot};}
 function roleConfigFor(n:number){const wolf=Math.max(1,Math.floor(n/4)),seer=1,witch=1,hunter=n>=9?1:0;return{villager:Math.max(0,n-wolf-seer-witch-hunter),wolf,witch,hunter,seer};}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
@@ -1087,8 +1087,8 @@ Deno.serve(async req=>{
    hostEvent("night_reset",{round:e.round});
   }else return out({error:"unsupported_action"},400);
   const hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
-  const publicPlayers=status==="waiting"&&Array.isArray(e.players)&&e.players.length?e.players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:true,online:p.online})):action==="submit_guardian_rolls"?(e.players||[]).filter((p:any)=>p.id!==b.removedPlayerId).map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:p.alive!==false,online:p.online})):players.filter((p:any)=>p.id!==b.removedPlayerId).map((p:any)=>pub(p));
-  const publicState={...(r.public_state||{}),roomCode:code,status,phase,round:e.round||0,maxPlayers:r.max_players,players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null};
+  const publicPlayers=status==="waiting"&&Array.isArray(e.players)&&e.players.length?e.players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:true,online:p.online,avatar:p.privateState?.avatar||null})):action==="submit_guardian_rolls"?(e.players||[]).filter((p:any)=>p.id!==b.removedPlayerId).map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:p.alive!==false,online:p.online})):players.filter((p:any)=>p.id!==b.removedPlayerId).map((p:any)=>pub(p));
+  const publicState={...(r.public_state||{}),roomCode:code,status,phase,round:e.round||0,maxPlayers:r.max_players,screenPreset:Number(hs.screenPreset)||1,players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null};
   hs.room=publicState;hs.players=hostPlayers;hs.guardianInterception=e.guardianContinuation?.status==="awaiting_host_rolls"?{status:e.guardianContinuation.status,source:e.guardianContinuation.source,round:e.guardianContinuation.round,pending:e.guardianContinuation.pending}:null;hs.roleConfig=e.roleConfig;hs.manualRoleMode=!!e.manualRoleMode;hs.manualAssignments=e.manualAssignments||{};hs.rules=e.rules;hs.activeRole=e.activeRole||null;hs.nightStep=e.nightStep??-1;hs.nightQueue=e.nightQueue||[];hs.nightComplete=!!e.nightComplete;hs.lockedSeats=e.lockedSeats;
   const commitRpc=removedPlayerId
    ? await db.rpc("ww_kick_and_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_removed_player_id:removedPlayerId,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events})
