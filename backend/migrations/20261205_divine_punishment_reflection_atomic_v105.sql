@@ -72,16 +72,24 @@ begin
     raise exception 'divine_reflection_actor_not_current_target';
   end if;
 
-  -- If the current target also owns an available 不信 card, a direct
-  -- reflection request must not bypass the documented 10-second choice.
-  -- The dedicated defense-choice checkpoint will decide between them.
-  if exists (
-    select 1 from public.ww_effect_cards d
-     where d.match_id=m.id and d.room_id=r.id
-       and d.player_id=ch.current_target_player_id
-       and d.card_name='不信' and d.status='available'
-  ) then
-    raise exception 'divine_defense_choice_required';
+  -- A target who has already selected 反弹 in the durable 10-second
+  -- choice must be allowed to execute that selection even if they also own
+  -- 不信. Otherwise, the selected reflection is incorrectly blocked.
+  if ch.pending_action='defense_selected' then
+    if ch.pending_payload->>'defense' <> '反弹' then
+      raise exception 'divine_reflection_not_selected';
+    end if;
+  else
+    -- Without a persisted selection, an available 不信 card requires the
+    -- dedicated choice checkpoint before reflection can proceed.
+    if exists (
+      select 1 from public.ww_effect_cards d
+       where d.match_id=m.id and d.room_id=r.id
+         and d.player_id=ch.current_target_player_id
+         and d.card_name='不信' and d.status='available'
+    ) then
+      raise exception 'divine_defense_choice_required';
+    end if;
   end if;
 
   -- Lock the two players in deterministic UUID order before touching the card.
