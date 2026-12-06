@@ -315,7 +315,7 @@ test("Fragrance action request uses only authoritative room factions and is idem
   }), /fragrance_authoritative_room_snapshot_required/);
 });
 
-test("Fragrance Ranger branch validates target and consumes on submission", () => {
+test("Fragrance Ranger active shot preserves the passive awakening", () => {
   const initial = createAwakeningRuntime(
     [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
     [{ id: "scent", role: "hunter", alive: true }],
@@ -323,8 +323,15 @@ test("Fragrance Ranger branch validates target and consumes on submission", () =
   );
   const active = syncFragranceBranch(initial, "scent", "hunter");
   const submitted = submitFragranceSnipe(active, "scent", { id: "target", alive: true });
-  assert.equal(submitted.byPlayer.scent.used, true);
-  assert.equal(submitted.byPlayer.scent.state.snipeTargetPlayerId, "target");
+  assert.equal(submitted.byPlayer.scent.used, false);
+  assert.deepEqual(submitted.byPlayer.scent.state.rangerActiveShot, {
+    targetPlayerId: "target",
+    submitted: true,
+  });
+  assert.throws(
+    () => submitFragranceSnipe(submitted, "scent", { id: "another-target", alive: true }),
+    /fragrance_ranger_active_shot_already_submitted/,
+  );
   assert.throws(() => submitFragranceSnipe(active, "scent", { id: "scent", alive: true }), /snipe_cannot_target_self/);
   assert.throws(() => submitFragranceSnipe(active, "scent", { alive: true }), /snipe_target_required/);
   assert.throws(() => submitFragranceSnipe(active, "scent", { id: "   ", alive: true }), /snipe_target_required/);
