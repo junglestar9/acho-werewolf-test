@@ -162,10 +162,56 @@ export function settleDivinePunishmentTerminalCheckpoint({
 }) {
   if (!Array.isArray(players)) fail("divine_players_must_be_array");
   if (!Number.isInteger(Number(round)) || Number(round) < 1) fail("invalid_divine_round");
-  const chainResult = advanceDivinePunishmentChain(state, input);
   const nextPlayers = players.map((player) => ({ ...player }));
   let nextAwakeningRuntime = awakeningRuntime;
   const eliminations = [];
+
+  // A reflected 神罚 reaching a Flame Rebirth holder must trigger that
+  // awakening before another defense can redirect the same strike.
+  if (input.isReflectedTarget === true && nextAwakeningRuntime) {
+    const reflectedTarget = nextPlayers.find(
+      (player) => String(player.id) === String(state?.currentTargetId),
+    );
+    if (!reflectedTarget) fail("divine_elimination_player_not_found");
+    const rebirth = resolveFlameRebirthElimination(
+      nextAwakeningRuntime,
+      String(reflectedTarget.id),
+      Number(round),
+    );
+    nextAwakeningRuntime = rebirth.runtime;
+    if (rebirth.survives) {
+      return {
+        finalized: true,
+        chain: {
+          status: "completed",
+          terminationReason: "flame_rebirth_triggered",
+        },
+        players: nextPlayers,
+        awakeningRuntime: nextAwakeningRuntime,
+        eliminations,
+        targetOutcome: { eliminated: false, reason: rebirth.outcome },
+      };
+    }
+    reflectedTarget.alive = false;
+    reflectedTarget.lastWords = null;
+    eliminations.push({
+      playerId: String(reflectedTarget.id),
+      reason: "神罚反弹命中，烈焰重生期间再次受到淘汰",
+    });
+    return {
+      finalized: true,
+      chain: {
+        status: "completed",
+        terminationReason: "flame_rebirth_extra_round_ended",
+      },
+      players: nextPlayers,
+      awakeningRuntime: nextAwakeningRuntime,
+      eliminations,
+      targetOutcome: { eliminated: true, reason: rebirth.outcome },
+    };
+  }
+
+  const chainResult = advanceDivinePunishmentChain(state, input);
 
   const eliminate = (playerId, reason) => {
     const player = nextPlayers.find((candidate) => String(candidate.id) === String(playerId));
