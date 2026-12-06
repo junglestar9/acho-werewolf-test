@@ -300,3 +300,23 @@ test("神罚守护失败时只处理守护者牺牲，受保护目标存活", ()
   assert.equal(result.awakeningRuntime.byPlayer.guardian.state.fragranceRebirth, undefined);
   assert.deepEqual(result.eliminations, [{ playerId: "guardian", reason: "神罚守护失败，守护者牺牲" }]);
 });
+
+test("守护者牺牲与其自身烈焰重生的未确认交互交由主持裁定", () => {
+  const runtime = fragranceRuntime();
+  runtime.byPlayer.guardian.awakeningId = "awakening_04";
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { guardianStatus: "active", guardianOutcome: "failure", guardianId: "guardian" },
+    awakeningRuntime: runtime,
+    players: [
+      { id: "target", alive: true },
+      { id: "guardian", alive: true },
+    ],
+    round: 2,
+  });
+  assert.equal(result.status, "awaiting_host_arbitration");
+  assert.equal(result.reason, "divine_guardian_sacrifice_flame_rebirth_interaction");
+  assert.equal(result.players.find((p) => p.id === "target").alive, true);
+  assert.equal(result.players.find((p) => p.id === "guardian").alive, true);
+  assert.deepEqual(result.eliminations, []);
+});
