@@ -42,3 +42,26 @@ test("player UI reads card inventory and own submission history together", () =>
   assert.match(block, /action:"my_submissions"/);
   assert.match(block, /submissionData\.submissions/);
 });
+
+test("my_cards returns only cards owned by the authenticated player in the active match", () => {
+  const start = endpoint.indexOf('if (action === "my_cards")');
+  const end = endpoint.indexOf('\n    if (action ===', start + 10);
+  assert.ok(start >= 0 && end > start);
+  const block = endpoint.slice(start, end);
+  assert.match(block, /from\("ww_effect_cards"\)/);
+  assert.match(block, /\.eq\("match_id", match\.id\)/);
+  assert.match(block, /\.eq\("player_id", actorPlayerId\)/);
+  assert.doesNotMatch(block, /select\("\*"\)/);
+});
+
+test("effect-card submission verifies ownership and validates targets before queuing", () => {
+  const start = endpoint.indexOf('if (action === "submit_card")');
+  const end = endpoint.indexOf('\n    if (action ===', start + 10);
+  assert.ok(start >= 0 && end > start);
+  const block = endpoint.slice(start, end);
+  assert.match(block, /\.eq\("player_id", actorPlayerId\)\.maybeSingle\(\)/);
+  assert.match(block, /if \(!ownedCard\) return out\(\{ error: "card_not_owned" \}, 403\)/);
+  assert.match(block, /opening\?\.status !== "collecting"/);
+  assert.match(block, /target_must_be_alive_and_assigned/);
+  assert.match(block, /ww_submit_effect_card/);
+});
