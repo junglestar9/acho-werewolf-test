@@ -60,6 +60,7 @@ test("Fragrance Ranger selects and resolves the active attack only during its ow
   assert.ok(start>=0&&end>start);
   const branch=player.slice(start,end);
   assert.match(branch,/r\.phase!=="night"\|\|e\.activeRole!=="hunter"/);
+  assert.match(branch,/!e\.roleTurnDeadline\|\|Date\.now\(\)>Number\(e\.roleTurnDeadline\)/);
   assert.match(branch,/entry\.used=true/);
   assert.match(branch,/actor\.alive=false/);
   assert.match(branch,/target\.alive=false/);
@@ -117,4 +118,15 @@ test("Fragrance Ranger active attack is one-time, action-stage-only, and does no
   assert.doesNotMatch(branch,/submitFragranceSnipe|pending_settlement|snipe_target_already_locked/);
   const runtime=readFileSync(new URL("../acho-werewolf-awakening/runtime.js",import.meta.url),"utf8");
   assert.match(runtime,/assert\(!entry\.disabled && !entry\.used, "fragrance_already_used"\)/);
+});
+
+test("Fragrance Ranger action timeout automatically advances the night role queue",()=>{
+  assert.match(html,/d\.canSeerCheck\|\|d\.canWitchSave\|\|d\.canWitchPoison\|\|d\.canFragranceSnipe/);
+  assert.match(html,/action:'role_turn_timeout'/);
+  const start=player.indexOf('if(action==="role_turn_timeout"');
+  const end=player.indexOf('if(action==="wolf_chat_send")',start);
+  assert.ok(start>=0&&end>start);
+  const timeout=player.slice(start,end);
+  assert.match(timeout,/e\.nightStep=Number\(e\.nightStep\?\?-1\)\+1/);
+  assert.match(timeout,/e\.nightComplete=true/);
 });
