@@ -6,6 +6,7 @@ import {
   completeFlameRebirthRound,
   createGuardianRelation,
   invalidateGuardianRelation,
+  resolveGuardianElimination,
 } from "./runtime.js";
 
 const player = (id, awakeningId) => ({ id, seat: Number(id), alive: true, role: "villager" });
@@ -45,4 +46,24 @@ test("Guardian relationship is single-use and can be invalidated without reassig
   assert.equal(invalidated.status, "invalidated");
   assert.equal(invalidated.invalidReason, "guardian_unavailable");
   assert.equal(invalidated.canReassign, false);
+});
+
+test("Guardian success preserves the guardian and does not label it as Flame Rebirth", () => {
+  const runtime = runtimeFor("awakening_05", "guardian");
+  const relation = createGuardianRelation("guardian", "target");
+  const resolved = resolveGuardianElimination(runtime, relation, 5, 3, 2);
+  assert.equal(resolved.blocksThisOccurrence, true);
+  assert.equal(resolved.guardianSacrifices, false);
+  assert.equal(resolved.guardianSurvives, true);
+  assert.equal(resolved.guardianProtectionOutcome, "guardian_survives");
+});
+
+test("Guardian failure sacrifices the guardian without activating another awakening", () => {
+  const runtime = runtimeFor("awakening_05", "guardian");
+  const relation = createGuardianRelation("guardian", "target");
+  const resolved = resolveGuardianElimination(runtime, relation, 2, 5, 2);
+  assert.equal(resolved.blocksThisOccurrence, false);
+  assert.equal(resolved.guardianSacrifices, true);
+  assert.equal(resolved.guardianSurvives, false);
+  assert.equal(resolved.guardianProtectionOutcome, "guardian_sacrificed");
 });
