@@ -3369,10 +3369,8 @@ if((p.status==="in_game"||p.status==="ended")&&(window.__fixedAwakeningLastKey!=
     if(snipeBox){
      const canSnipe=entry.awakeningId==="awakening_01"&&entry.branch==="游侠"&&!entry.disabled&&!entry.used&&d.me?.alive!==false&&p.status==="in_game"&&p.phase==="night"&&fixed.activeRole==="hunter";
      if(canSnipe){
-      const targetLabel=snipe.targetSeat?String(snipe.targetSeat)+"号玩家":"尚未选择";
-      const needsChoice=snipe.needsReselection===true||!snipe.submitted;
-      const options=(window.__achoPlayerPublicPlayers||[]).filter(x=>x.alive!==false&&x.is_alive!==false&&String(x.id)!==String(d.me.id)).map(x=>'<option value="'+esc(String(x.seat))+'" '+(Number(x.seat)===Number(snipe.targetSeat)?'selected':'')+'>'+esc(String(x.seat))+'号 '+esc(x.name||"玩家")+'</option>').join("");
-      snipeBox.innerHTML=needsChoice?'<strong>🏹 觉醒主动攻击</strong><p class="muted" style="margin:6px 0">选择一名仍存活的玩家。已出局玩家不会出现在名单中。</p><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="fragranceSnipeTarget" style="flex:1;min-width:140px">'+options+'</select><button type="button" id="fragranceSnipeSubmit">确认目标</button></div><p id="fragranceSnipeFeedback" class="muted" role="status"></p>':'<strong>🏹 觉醒主动攻击</strong><p class="muted" style="margin:6px 0">已锁定：'+esc(targetLabel)+' · 等待本夜统一结算，不可自行更改。</p>';
+      const options=(window.__achoPlayerPublicPlayers||[]).filter(x=>x.alive!==false&&x.is_alive!==false&&String(x.id)!==String(d.me.id)).map(x=>'<option value="'+esc(String(x.seat))+'">'+esc(String(x.seat))+'号 '+esc(x.name||"玩家")+'</option>').join("");
+      snipeBox.innerHTML='<strong>🏹 觉醒主动攻击</strong><p class="muted" style="margin:6px 0">现在选择攻击目标。确认后立即执行，游侠与目标均出局。</p><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="fragranceSnipeTarget" style="flex:1;min-width:140px">'+options+'</select><button type="button" id="fragranceSnipeSubmit">确认攻击</button></div><p id="fragranceSnipeFeedback" class="muted" role="status"></p>';
       snipeBox.classList.remove("hidden");
      }else snipeBox.classList.add("hidden");
     }
