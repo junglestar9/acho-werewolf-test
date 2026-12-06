@@ -49,6 +49,10 @@ const defenseChoiceSql = await readFile(
   new URL("../migrations/20261205_divine_punishment_defense_choice_atomic_v106.sql", import.meta.url),
   "utf8",
 );
+const terminalDecisionSql = await readFile(
+  new URL("../migrations/20261206_divine_punishment_terminal_decision_atomic_v108.sql", import.meta.url),
+  "utf8",
+);
 
 test("divine defense choice persists a server-side ten-second deadline and defaults to 不信", () => {
   for (const fragment of [
@@ -95,5 +99,9 @@ test("反弹命中烈焰重生持有者时在防御选择前优先触发觉醒",
   assert.match(defenseChoiceSql, /pending_action='apply_attack'/);
   assert.match(defenseChoiceSql, /flame_rebirth_preempts_reflection/);
   assert.match(reflectSql, /raise exception 'flame_rebirth_preempts_reflection'/);
+});
+
+test("烈焰重生优先时跳过守护判定，不允许守护拦截覆盖觉醒", () => {
+  assert.match(terminalDecisionSql, /preemptedDefense'='flame_rebirth'[\s\S]*?guardian_outcome_not_applicable[\s\S]*?'guardianStatus','not_checked'/);
 });
 
