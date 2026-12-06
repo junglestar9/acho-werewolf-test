@@ -107,14 +107,29 @@ begin
     if p_unbelief_outcome is not null then
       raise exception 'unexpected_unbelief_outcome';
     end if;
-    -- Guardian is checked even when the target has no 不信/反弹 card.
-    select count(*), (array_agg(rel))[1]
-      into v_guardian_count, v_relation
-      from jsonb_array_elements(coalesce(r.engine_state->'guardianRelations','[]'::jsonb)) as x(rel)
-     where rel->>'status'='active'
-       and coalesce((rel->>'used')::boolean,false)=false
-       and rel->>'targetId'=ch.current_target_player_id::text;
-    if v_guardian_count>1 then
+    if ch.pending_payload->>'preemptedDefense'='flame_rebirth' then
+      -- Flame Rebirth has priority over the entire reflected-defense chain,
+      -- including Guardian interception. Resolve it before any other defense.
+      if p_guardian_outcome is not null then
+        raise exception 'guardian_outcome_not_applicable';
+      end if;
+      v_payload := jsonb_build_object(
+        'terminalKind','apply_attack',
+        'unbeliefOutcome',null,
+        'guardianStatus','not_checked',
+        'guardianId',null,
+        'guardianOutcome',null,
+        'preemptedDefense','flame_rebirth'
+      );
+    else
+      -- Guardian is checked even when the target has no 不信/反弹 card.
+      select count(*), (array_agg(rel))[1]
+        into v_guardian_count, v_relation
+        from jsonb_array_elements(coalesce(r.engine_state->'guardianRelations','[]'::jsonb)) as x(rel)
+       where rel->>'status'='active'
+         and coalesce((rel->>'used')::boolean,false)=false
+         and rel->>'targetId'=ch.current_target_player_id::text;
+      if v_guardian_count>1 then
       raise exception 'duplicate_active_guardian_relations';
     elsif v_guardian_count=0 then
       if p_guardian_outcome is not null then
@@ -143,6 +158,7 @@ begin
         'guardianId',v_guardian_id,
         'guardianOutcome',p_guardian_outcome
       );
+      end if;
     end if;
   elsif ch.pending_action='defense_selected'
         and ch.pending_payload->>'defense'='不信' then
