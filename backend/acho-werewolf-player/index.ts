@@ -166,6 +166,7 @@ Deno.serve(async req=>{
    if(r.status!=="in_game"||r.phase!=="night"||e.activeRole!=="hunter")return out({error:"snipe_phase_not_available"},409);
    if(!alive(actor)||actor.is_alive===false||actorRow.is_alive===false)return out({error:"player_eliminated"},403);
    if(e.paused)return out({error:"game_paused"},409);
+   if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);
    const entry=e.fixedAwakeningRuntime?.byPlayer?.[String(actor.id)];
    if(entry?.awakeningId!=="awakening_01"||entry.branch!=="游侠"||entry.disabled===true)return out({error:"fragrance_ranger_branch_not_active"},403);
    if(entry.used===true||entry.state?.snipeStatus==="settled")return out({error:"fragrance_already_used"},409);
