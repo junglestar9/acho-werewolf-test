@@ -145,8 +145,8 @@ test("神罚最终结算只消费成功抵挡的不信卡，并验证固定卡�
 
 test("神罚最终结算落实守护关系消费与守护者牺牲", () => {
   assert.match(finalizerMigration, /guardianRelations/);
-  assert.match(finalizerMigration, /'consumed'/);
-  assert.match(finalizerMigration, /'used','true'/);
+  assert.match(finalizerMigration, /\"consumed\"/);
+  assert.match(finalizerMigration, /'\{used\}','true'::jsonb/);
   assert.match(finalizerMigration, /awakening_05/);
   assert.match(finalizerMigration, /divine_guardian_awakening_mismatch/);
 });
