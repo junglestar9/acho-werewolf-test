@@ -9,7 +9,6 @@ const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{.
 const hash=async(s:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 const alive=(p:any)=>p?.alive!==false;
-const isFragranceRanger=(e:any,p:any)=>{const entry=e.fixedAwakeningRuntime?.byPlayer?.[String(p?.id)];return entry?.awakeningId==="awakening_01"&&entry?.branch==="游侠"&&entry?.disabled!==true;};
 function victory(players:any[],rules:any){
  const living=players.filter(alive),wolves=living.filter(p=>p.role==="wolf").length,good=living.length-wolves;
  const villagers=living.filter(p=>p.role==="villager").length,gods=living.filter(p=>["seer","witch","hunter"].includes(p.role)).length;
@@ -60,7 +59,7 @@ Deno.serve(async req=>{
     if(!player)continue;
     player.alive=false;player.lastWords=null;
     const hasHunterSkill=resolveHunterSkillSources(e,player).hasAnyHunterSkill;
-    if(hasHunterSkill&&(item.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true||isFragranceRanger(e,player))&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
+    if(hasHunterSkill&&true&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
    }
    const context=snapshot.continuation.context;
    const wolfTargetId=context.wolfTargetId||null,save=context.witchSaved?{type:"witch_save"}:null,poisonTargetId=context.poisonTargetId||null,wolfTied=!!context.wolfTied;
@@ -186,7 +185,7 @@ Deno.serve(async req=>{
      priorEliminations.push({id:String(player.id),reason:item.reason});
      const hasHunterSkill=resolveHunterSkillSources(e,player).hasAnyHunterSkill;
      const rangerSelfSacrifice=item.reason==="寻香魅影游侠主动攻击，双方出局";
-     if(!rangerSelfSacrifice&&hasHunterSkill&&(item.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true||isFragranceRanger(e,player))&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
+     if(!rangerSelfSacrifice&&hasHunterSkill&&true&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
     }
     e.pendingHunters=pendingHunters;
     e.publicEvents=[...(e.publicEvents||[]),...priorTriggers.map((x:any)=>x.text),...priorEliminations.map((x:any)=>x.reason)].slice(-30);
@@ -223,7 +222,7 @@ Deno.serve(async req=>{
    updates.push(dbp);publicEvents.push(d.reason);
    const hasHunterSkill=resolveHunterSkillSources(e,p).hasAnyHunterSkill;
    const rangerSelfSacrifice=d.reason==="寻香魅影游侠主动攻击，双方出局";
-   if(!rangerSelfSacrifice&&hasHunterSkill&&(d.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true||isFragranceRanger(e,p))&&!pendingHunters.includes(p.seat))pendingHunters.push(p.seat);
+   if(!rangerSelfSacrifice&&hasHunterSkill&&true&&!pendingHunters.includes(p.seat))pendingHunters.push(p.seat);
   }
   deaths.splice(0,deaths.length,...settledDeaths);
   if(!deaths.length&&!awakeningTriggers.length)publicEvents.push("昨夜是平安夜");
