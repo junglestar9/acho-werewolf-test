@@ -4180,6 +4180,8 @@ async function refreshEffectCardsHost(force=false){
   const players=state.hostState?.players||[];
   window.__effectHostPlayers=players;
   const divineChains=divineState.chains||[];
+  window.__effectDivineChains=divineChains;
+  window.__effectGuardianRelations=state.engineState?.guardianRelations||[];
   for(const chain of divineChains){
    const deadline=new Date(chain.pendingPayload?.deadline||0).getTime();
    if(chain.pendingAction==="awaiting_player_choice"&&deadline>0&&Date.now()>=deadline){
