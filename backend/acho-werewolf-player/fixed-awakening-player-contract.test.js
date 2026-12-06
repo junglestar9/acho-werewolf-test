@@ -99,7 +99,7 @@ test("an eliminated Fragrance Ranger is excluded from the active night queue and
   assert.match(queueLine,/p\?\.alive&&p\?\.role==="hunter"/);
   const day=readFileSync(new URL("../acho-werewolf-day/index.ts",import.meta.url),"utf8");
   assert.match(day,/const hunterSkillSources=resolveHunterSkillSources\(e,p\);\s*if\(hunterSkillSources\.hasAnyHunterSkill\)\{/);
-  assert.match(day,/if\(!rangerSelfSacrifice&&hasHunterSkill&&true&&!pendingHunters\.includes\(p\.seat\)\)pendingHunters\.push\(p\.seat\)/);
+  assert.match(day,/if\(hunterSkillSources\.hasAnyHunterSkill\)\{\s*e\.pendingHunters=Array\.isArray\(e\.pendingHunters\)\?e\.pendingHunters:\[\];\s*if\(!e\.pendingHunters\.includes\(p\.seat\)\)e\.pendingHunters\.push\(p\.seat\)/);
   const playerAction=player.slice(player.indexOf('if(action==="submit_fragrance_snipe"){'),player.indexOf('if(!alive(actor))',player.indexOf('if(action==="submit_fragrance_snipe"){')));
   assert.match(playerAction,/const targetHunterSkill=resolveHunterSkillSources\(e,target\)/);
   assert.match(playerAction,/if\(targetHunterSkill\.hasAnyHunterSkill&&!e\.pendingHunters\.includes\(target\.seat\)\)e\.pendingHunters\.push\(target\.seat\)/);
