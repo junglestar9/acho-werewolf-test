@@ -145,3 +145,23 @@ When the chain has returned to its original attacker and this signal is true, th
 
 No other in-game effect-card revival path was found in the inspected host, day, resolve, player, effects, and awakening handlers. If another revival source is added later, it must persist an equally durable revival marker and be included in this check before it is considered supported.
 
+## Atomic finalizer implementation (v109 branch artifact)
+
+The branch now contains `20261206_divine_punishment_finalization_atomic_v109.sql` and the host-only `host_finalize_divine_punishment` action.
+
+The finalizer:
+- Locks room, active match, chain, affected players in UUID order, then the exact 不信 card when successful 不信 is being consumed.
+- Requires `awaiting_terminal_settlement / terminal_decision_ready`; a terminal checkpoint is not treated as completion.
+- Revalidates the persisted terminal kind, target/guardian player rows against the locked engine snapshot, the exact pinned 不信 card, the Guardian relation and Guardian awakening identity, and the durable 寻香魅影 revival marker.
+- Applies the fixed awakening rules to `engine_state.fixedAwakeningRuntime`: first 烈焰重生 trigger, extra-round survival/elimination, and 寻香魅影's round+4 pending revival after a real elimination.
+- Consumes the pinned 不信 card only when it successfully blocks 神罚. A failed 不信 card remains available.
+- Marks the matching Guardian relation consumed. A failed Guardian roll eliminates the 守护 holder while the protected target survives.
+- Updates the engine, public and host player snapshots, player rows/private last words, chain completion record and host/screen events in the same transaction by calling `ww_commit_game_state` exactly once.
+- Journals a unique finalization request ID so retries cannot repeat card consumption or player elimination.
+
+The host UI now presents terminal chains for host confirmation and finalization. For a normal attack, the host confirms the Guardian roll if an active relation exists. For 不信, the host confirms its outcome first; a failed 不信 proceeds to the Guardian check. A reflected chain reaching a terminal checkpoint can be finalized without asking for a second defense roll.
+
+## Flame Rebirth preemption in a reflection chain
+
+The v106 defense-choice checkpoint now checks the current target's fixed-awakening snapshot before offering 不信/反弹. If a reflected strike hits a player with an unused 烈焰重生, or a player currently inside its extra-round state, the chain moves directly to `apply_attack` with `preemptedDefense=flame_rebirth`. The v108 terminal-decision checkpoint then skips Guardian interception for this preempted occurrence, allowing the finalizer to resolve 烈焰重生 first. The reflection RPC contains a second guard against stale selected reflections, and will reject such a reflection rather than consume another 反弹 card.
+
