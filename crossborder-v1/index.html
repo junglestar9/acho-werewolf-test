@@ -4188,6 +4188,12 @@ async function refreshEffectCardsHost(force=false){
     }catch(error){
      if(!String(error.message||"").includes("divine_defense_choice_not_expired"))throw error;
     }
+   }else if(chain.status==="active"&&!chain.pendingAction){
+    try{
+     await api("effects",{roomCode:s.code,hostToken:s.host,action:"host_prepare_divine_defense",chainId:chain.id,requestId:crypto.randomUUID()});
+    }catch(error){
+     if(!String(error.message||"").includes("divine_chain_not_selectable"))throw error;
+    }
    }
   }
   const select=$("effectGrantPlayer"),old=select.value;
@@ -4327,7 +4333,16 @@ $("playerDivineDefense")?.addEventListener("click",async ev=>{
  $("playerDivineDefense").querySelectorAll("button").forEach(x=>x.disabled=true);
  try{
   await api("effects",{roomCode:s.code,playerToken:s.player,action:"divine_defense_choice",chainId,requestId:crypto.randomUUID(),choice:button.dataset.divineChoice});
-  say("神罚防御选择已提交："+button.dataset.divineChoice);
+  if(button.dataset.divineChoice==="反弹"){
+   const owned=await api("effects",{roomCode:s.code,playerToken:s.player,action:"my_cards"});
+   const reflection=(owned.cards||[]).filter(card=>card.card_name==="反弹"&&card.status==="available")
+    .sort((a,b)=>Number(a.grant_sequence||0)-Number(b.grant_sequence||0)||String(a.granted_at||"").localeCompare(String(b.granted_at||"")))[0];
+   if(!reflection)throw new Error("reflection_card_unavailable");
+   await api("effects",{roomCode:s.code,playerToken:s.player,action:"reflect_divine_punishment",chainId,requestId:crypto.randomUUID(),reflectionCardId:reflection.id});
+   say("已使用反弹，神罚转移至上一目标");
+  }else{
+   say("神罚防御选择已提交："+button.dataset.divineChoice);
+  }
   await refreshMyEffectCards(true);
  }catch(e){say("防御选择失败："+e.message);await refreshMyEffectCards(true);}
 });
