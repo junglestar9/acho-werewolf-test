@@ -160,10 +160,10 @@ Deno.serve(async req=>{
    }
    const snipeTargetId=String(ownState.snipeTargetPlayerId||"");
    const snipeTarget= snipeTargetId?(players||[]).find((p:any)=>String(p.id)===snipeTargetId):null;
-   return out({ok:true,awakening:{awakeningId:entry.awakeningId,name:entry.name,status:entry.status,branch:entry.branch,used,disabled,disabledReason,detail,snipe:{targetSeat:snipeTarget?.seat??null,targetPlayerId:snipeTargetId||null,needsReselection:ownState.snipeNeedsReselection===true,submitted:ownState.snipeSubmitted===true,status:ownState.snipeStatus||null}}});
+   return out({ok:true,activeRole:e.activeRole||null,awakening:{awakeningId:entry.awakeningId,name:entry.name,status:entry.status,branch:entry.branch,used,disabled,disabledReason,detail,snipe:{targetSeat:snipeTarget?.seat??null,targetPlayerId:snipeTargetId||null,needsReselection:ownState.snipeNeedsReselection===true,submitted:ownState.snipeSubmitted===true,status:ownState.snipeStatus||null}}});
   }
   if(action==="submit_fragrance_snipe"){
-   if(r.status!=="in_game"||!["day","night"].includes(r.phase))return out({error:"snipe_phase_not_available"},409);
+   if(r.status!=="in_game"||r.phase!=="night"||e.activeRole!=="hunter")return out({error:"snipe_phase_not_available"},409);
    if(!alive(actor)||actor.is_alive===false||actorRow.is_alive===false)return out({error:"player_eliminated"},403);
    if(e.paused)return out({error:"game_paused"},409);
    const entry=e.fixedAwakeningRuntime?.byPlayer?.[String(actor.id)];
@@ -178,7 +178,7 @@ Deno.serve(async req=>{
     e.fixedAwakeningRuntime=refreshFragranceSnipeTarget(e.fixedAwakeningRuntime,actor.id,players);
     e.fixedAwakeningRuntime=submitFragranceSnipe(e.fixedAwakeningRuntime,actor.id,{id:target.id,alive:alive(target)});
     const snipeEntry=e.fixedAwakeningRuntime.byPlayer[String(actor.id)];
-    snipeEntry.state.snipeSubmittedPhase=r.phase;
+    snipeEntry.state.snipeSubmittedPhase="night";
    }catch(error:any){return out({error:error?.message||"snipe_submission_failed"},409);}
    const events=[
     {audience:"host",event_type:"fragrance_snipe_submitted",payload:{playerId:actor.id,seat:actor.seat,targetPlayerId:target.id,targetSeat:target.seat,phase:r.phase}},
