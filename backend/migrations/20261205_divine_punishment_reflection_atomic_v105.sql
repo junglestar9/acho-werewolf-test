@@ -20,6 +20,7 @@ declare
   ch public.ww_divine_punishment_chains%rowtype;
   v_actor public.ww_players%rowtype;
   v_previous public.ww_players%rowtype;
+  v_original_attacker_revived boolean := false;
   c public.ww_effect_cards%rowtype;
   v_oldest_id uuid;
   v_step integer;
@@ -110,6 +111,15 @@ begin
    where id=ch.previous_target_player_id and room_id=r.id;
   if not found then raise exception 'divine_previous_target_not_found'; end if;
 
+  -- When reflection returns to the original attacker, use the durable fixed-
+  -- awakening marker. A live player row alone cannot prove whether revival occurred.
+  if ch.previous_target_player_id=ch.attacker_player_id then
+    v_original_attacker_revived := coalesce(
+      r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.attacker_player_id::text,'state','fragranceRebirth','status']
+        = 'revived', false
+    );
+  end if;
+
   -- Only the current target's oldest available 反弹 card is eligible.
   select c.id into v_oldest_id
     from public.ww_effect_cards c
@@ -144,10 +154,14 @@ begin
          previous_target_player_id=ch.current_target_player_id,
          step_number=v_step,
          used_reflection_card_ids=array_append(ch.used_reflection_card_ids,c.id),
-         status=case when v_previous.is_alive then 'active' else 'awaiting_terminal_settlement' end,
+         status=case when not v_previous.is_alive or v_original_attacker_revived
+                     then 'awaiting_terminal_settlement' else 'active' end,
          pending_action=null,
-         pending_payload='{}'::jsonb,
-         termination_reason=case when v_previous.is_alive then null else 'reflected_target_already_eliminated' end,
+         pending_payload=case when v_original_attacker_revived
+           then jsonb_build_object('terminalKind','original_attacker_revived','isReflectedTarget',true)
+           else '{}'::jsonb end,
+         termination_reason=case when not v_previous.is_alive then 'reflected_target_already_eliminated'
+                                 when v_original_attacker_revived then 'original_attacker_revived' else null end,
          completed_at=null,
          updated_at=now()
    where id=ch.id;
@@ -157,7 +171,9 @@ begin
     'actor_player_id',ch.current_target_player_id,
     'target_player_id',ch.previous_target_player_id,
     'consumed_card_id',c.id,
-    'result',case when v_previous.is_alive then 'reflected' else 'terminal_settlement_required' end
+    'result',case when not v_previous.is_alive then 'terminal_settlement_required'
+                  when v_original_attacker_revived then 'original_attacker_revived'
+                  else 'reflected' end
   );
 
   insert into public.ww_divine_punishment_chain_steps(
@@ -181,7 +197,8 @@ begin
 
   return jsonb_build_object(
     'ok',true,'existing',false,'chain_id',ch.id,
-    'status',case when v_previous.is_alive then 'active' else 'awaiting_terminal_settlement' end,
+    'status',case when not v_previous.is_alive or v_original_attacker_revived
+                  then 'awaiting_terminal_settlement' else 'active' end,
     'current_target_player_id',ch.previous_target_player_id,
     'previous_target_player_id',ch.current_target_player_id,
     'consumed_reflection_card_id',c.id,
