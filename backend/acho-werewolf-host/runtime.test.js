@@ -182,6 +182,17 @@ test("Fragrance Witch self-revival is recorded once and cancelled if another eff
   );
   assert.deepEqual(alreadyRevived.revivedPlayerIds, []);
   assert.equal(alreadyRevived.runtime.byPlayer.scent.state.fragranceRebirth.status, "cancelled");
+
+  // A cancelled Fragrance trigger still consumes the holder's one-time chance.
+  const cannotScheduleAgain = recordFragranceRebirthElimination(
+    alreadyRevived.runtime,
+    "scent",
+    6,
+  );
+  assert.deepEqual(
+    cannotScheduleAgain.byPlayer.scent.state.fragranceRebirth,
+    alreadyRevived.runtime.byPlayer.scent.state.fragranceRebirth,
+  );
 });
 
 test("Fragrance Seer branch consumes once and resolves two targets", () => {
