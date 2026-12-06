@@ -92,7 +92,7 @@ Deno.serve(async req=>{
   }
 
   if(action==="get_fixed_awakening"){
-   if(r.status!=="in_game")return out({ok:true,awakening:null});
+   if(r.status!=="in_game"&&r.status!=="ended")return out({ok:true,awakening:null});
    const entry=e.fixedAwakeningRuntime?.byPlayer?.[String(actor.id)]||null;
    if(!entry)return out({ok:true,awakening:null});
    // Guardian's one-time use is tracked by its relationship, not entry.used.
