@@ -320,3 +320,40 @@ test("守护者牺牲与其自身烈焰重生的未确认交互交由主持裁�
   assert.equal(result.players.find((p) => p.id === "guardian").alive, true);
   assert.deepEqual(result.eliminations, []);
 });
+
+test("神罚终端检查点只有真正结束时才标记 completed", () => {
+  const applied = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { guardianStatus: "inactive" },
+    awakeningRuntime: fragranceRuntime(),
+    players: [{ id: "target", alive: true }],
+    round: 2,
+  });
+  assert.equal(applied.finalized, true);
+  assert.equal(applied.chain.status, "completed");
+  assert.equal(applied.chain.terminationReason, "attack_applied");
+
+  const blocked = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { defense: "不信", unbeliefOutcome: "success" },
+    awakeningRuntime: fragranceRuntime(),
+    players: [{ id: "target", alive: true }],
+    round: 2,
+  });
+  assert.equal(blocked.finalized, true);
+  assert.equal(blocked.chain.status, "completed");
+  assert.equal(blocked.chain.terminationReason, "unbelief_blocked");
+
+  const redirected = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: {
+      defense: "反弹",
+      availableReflectionCards: [{ playerId: "target", cardId: "r1", cardName: "反弹", sequence: 1, status: "available" }],
+    },
+    awakeningRuntime: fragranceRuntime(),
+    players: [{ id: "target", alive: true }],
+    round: 2,
+  });
+  assert.equal(redirected.finalized, false);
+  assert.equal(redirected.chain.status, "redirected");
+});
