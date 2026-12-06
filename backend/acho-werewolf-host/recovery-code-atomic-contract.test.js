@@ -679,19 +679,12 @@ test("recovery rotates only the credential and preserves the original player ide
   assert.match(consumeMigration,/where id=p_player_id and room_id=p_room_id/);
 });
 
-test("awakening requests remain bound to the same player ID and active match after credential recovery",()=>{
-  const playerAuth=playerRuntime.indexOf('const th=await hash(token),actorRow=');
-  const requestAction=playerRuntime.indexOf('if(action==="request_custom_awakening_use")');
-  assert.ok(playerAuth>=0&&requestAction>playerAuth);
-  assert.match(playerRuntime,/\(dbps\|\|\[\]\)\.find\(\(p:any\)=>eq\(p\.token_hash,th\)\)/);
-  assert.match(playerRuntime,/p_player_id:actorRow\.id/);
+test("fixed awakening state remains scoped to the recovered player identity",()=>{
+  assert.doesNotMatch(playerRuntime,/request_custom_awakening_use|ww_submit_awakening_use_request_atomic/);
   const stateStart=awakeningState.indexOf('const token=String(b.playerToken||"")');
   const grantQuery=awakeningState.indexOf('from("ww_player_awakenings")',stateStart);
-  const requestQuery=awakeningState.indexOf('from("ww_awakening_use_requests")',grantQuery);
-  assert.ok(stateStart>=0&&grantQuery>stateStart&&requestQuery>grantQuery);
+  assert.ok(stateStart>=0&&grantQuery>stateStart);
   assert.match(awakeningState,/\.eq\("player_id",me\.id\)\.eq\("match_id",activeAwakeningMatch\.id\)/);
-  assert.match(awakeningQueueSql,/where room_id=p_room_id and player_id=p_player_id and request_id=p_request_id/);
-  assert.match(awakeningQueueSql,/v_existing\.awakening_id <> p_awakening_id or v_existing\.match_id <> v_match\.id/);
 });
 
 test("host awakening request queue and player retry identifiers are isolated by active match",()=>{
@@ -704,7 +697,7 @@ test("host awakening request queue and player retry identifiers are isolated by 
   assert.ok(queue.includes('.eq("room_id",roomId).eq("match_id",activeMatch.id).in("status",statuses)'));
   assert.ok(queue.includes('matchId:activeMatch.id'));
   assert.ok(awakeningState.includes('activeAwakeningMatchId:activeAwakeningMatch?.id||null'));
-  assert.ok(awakeningPlayerUi.includes('String(d.activeAwakeningMatchId||"no-match")'));
+  assert.ok(awakeningPlayerUi.includes('id="playerAwakeningCard"'));
 });
 
 test("old device credentials are invalidated after recovery and cannot restore online status",()=>{
