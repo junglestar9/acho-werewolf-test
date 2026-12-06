@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { submitOpeningChoice, skipOpeningChoice, publicOpeningOperation } from "./opening-operations-runtime.js";
 import { isSilencedForNight } from "./awakening-runtime.js";
-import { submitFragranceSnipe, refreshFragranceSnipeTarget } from "../acho-werewolf-awakening/runtime.js";
+import { submitFragranceSnipe } from "../acho-werewolf-awakening/runtime.js";
 import { isWolfFactionMember, getFactionAlignment } from "../acho-werewolf-effects/faction-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -173,9 +173,6 @@ Deno.serve(async req=>{
    const target=players.find((p:any)=>alive(p)&&p.is_alive!==false&&Number(p.seat)===targetSeat);
    if(!target)return out({error:"snipe_target_not_alive"},400);
    try{
-    // Revalidate the locked target against the authoritative room roster.
-    // A target eliminated before settlement unlocks the shot for reselection.
-    e.fixedAwakeningRuntime=refreshFragranceSnipeTarget(e.fixedAwakeningRuntime,actor.id,players);
     e.fixedAwakeningRuntime=submitFragranceSnipe(e.fixedAwakeningRuntime,actor.id,{id:target.id,alive:alive(target)});
     const snipeEntry=e.fixedAwakeningRuntime.byPlayer[String(actor.id)];
     snipeEntry.state.snipeSubmittedPhase="night";
