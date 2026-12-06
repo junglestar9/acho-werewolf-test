@@ -3041,7 +3041,7 @@ const URL='https://qhvjirspzbuqwkeiijzg.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsIn
 
 let s={mode:'',code:'',host:'',screen:'',player:'',me:null},timer=null,hostHeartbeatTimer=null,busy=false,refreshPending=false,joinBusy=false,hostPlayerCount=0,hostHydrated=false;
 let manualRoleDraft={};
-function resetPlayerAwakeningView(){const card=$('playerAwakeningCard');if(card)card.classList.add('hidden');const name=$('playerAwakeningName'),status=$('playerAwakeningStatus');if(name)name.textContent='';if(status)status.textContent='';window.__fixedAwakeningLastKey='';window.__fixedAwakeningLastFetch=0;}
+function resetPlayerAwakeningView(){window.__fixedAwakeningRequestSeq=(Number(window.__fixedAwakeningRequestSeq)||0)+1;const card=$('playerAwakeningCard');if(card)card.classList.add('hidden');const name=$('playerAwakeningName'),status=$('playerAwakeningStatus');if(name)name.textContent='';if(status)status.textContent='';window.__fixedAwakeningLastKey='';window.__fixedAwakeningLastFetch=0;}
 function persist(){try{sessionStorage.setItem('acho_ww_session_v1',JSON.stringify(s));if(s.mode==='host'&&s.code&&s.host){localStorage.setItem('acho_ww_host_session_v1',JSON.stringify({mode:'host',code:s.code,host:s.host,hostSession:s.hostSession||'',deviceId:s.deviceId||'',screen:s.screen||''}));localStorage.removeItem('acho_ww_player_session_v1')}else if(s.mode==='player'&&s.code&&s.player){localStorage.setItem('acho_ww_player_session_v1',JSON.stringify({mode:'player',code:s.code,player:s.player,me:s.me||null}));localStorage.removeItem('acho_ww_host_session_v1')}}catch(e){}}
 function pendingJoinId(code,name){const key='acho_ww_pending_join_v1';try{const old=JSON.parse(sessionStorage.getItem(key)||'null');if(old&&old.code===code&&old.name===name&&/^[a-f0-9]{32}$/.test(old.id))return old.id;const bytes=crypto.getRandomValues(new Uint8Array(16)),id=[...bytes].map(v=>v.toString(16).padStart(2,'0')).join('');sessionStorage.setItem(key,JSON.stringify({code,name,id}));return id}catch(e){return [...Array(32)].map(()=>Math.floor(Math.random()*16).toString(16)).join('')}}
 function clearPendingJoin(){try{sessionStorage.removeItem('acho_ww_pending_join_v1')}catch(e){}}
@@ -3345,12 +3345,18 @@ let refreshQueued=false;async function refresh(){if(!s.mode)return;if(busy){refr
  document.querySelectorAll('[data-seat-change]').forEach(btn=>btn.onclick=()=>{const fromSeat=Number(btn.dataset.seatChange),player=(h.players||[]).find(x=>x.seat===fromSeat);if(!player)return;window.__pendingPlayerAction={type:'seat',fromSeat,button:btn};$('playerActionTitle').textContent='更改玩家号码';$('playerActionDescription').textContent='为 '+fromSeat+' 号玩家「'+player.name+'」设置新号码。若目标号码已有玩家，双方将交换号码。';$('playerActionNameWrap').classList.add('hidden');$('playerActionSeatWrap').classList.remove('hidden');$('playerActionSeat').value=fromSeat;$('playerActionConfirm').textContent='确认更改';$('playerActionModal').classList.remove('hidden');$('playerActionSeat').focus()});document.querySelectorAll('[data-kick-seat]').forEach(btn=>btn.onclick=()=>{const seat=Number(btn.dataset.kickSeat),player=(h.players||[]).find(x=>x.seat===seat);if(!player)return;window.__pendingPlayerAction={type:'kick',seat,name:player.name,button:btn};$('playerActionTitle').textContent='请离玩家';$('playerActionDescription').textContent='确定请离 '+seat+' 号玩家「'+player.name+'」？该玩家将立即退出房间，座位会释放。';$('playerActionNameWrap').classList.add('hidden');$('playerActionSeatWrap').classList.add('hidden');$('playerActionConfirm').textContent='确认请离';$('playerActionModal').classList.remove('hidden')});document.querySelectorAll('[data-replace-seat]').forEach(btn=>btn.onclick=()=>{const seat=Number(btn.dataset.replaceSeat),oldPlayer=(h.players||[]).find(x=>x.seat===seat);if(!oldPlayer)return;window.__pendingPlayerAction={type:'replace',seat,name:oldPlayer.name,button:btn};$('playerActionTitle').textContent='更换玩家';$('playerActionDescription').textContent='请输入接替 '+seat+' 号「'+oldPlayer.name+'」的新玩家昵称。原身份、存活状态及游戏记录都会保留，原玩家凭证将失效。';$('playerActionNameWrap').classList.remove('hidden');$('playerActionSeatWrap').classList.add('hidden');$('playerActionName').value='';$('playerActionConfirm').textContent='确认更换';$('playerActionModal').classList.remove('hidden');$('playerActionName').focus()});}
  if(s.mode==='player'){let d=await api('state',{mode:'player',roomCode:s.code,playerToken:s.player}),p=d.publicState||{};syncVictoryModal(p);s.me=d.me;window.__achoPlayerPublicPlayers=p.players||[];refreshMyEffectCards();if(p.status==="waiting"){try{const opening=await api("player",{roomCode:s.code,playerToken:s.player,action:"get_opening_operations"});if(opening.active){d.role=opening.role;d.roleName=opening.roleName;d.roleAssigned=true;renderOpeningOperations(opening);}else renderOpeningOperations(null);}catch(error){renderOpeningOperations(null);}}else renderOpeningOperations(null);
 const awakeningSessionKey=String(s.code||"")+":"+String(s.player||"");
+if(window.__fixedAwakeningLastKey!==awakeningSessionKey){
+ resetPlayerAwakeningView();
+ window.__fixedAwakeningLastKey=awakeningSessionKey;
+}
 if((p.status==="in_game"||p.status==="ended")&&(window.__fixedAwakeningLastKey!==awakeningSessionKey||!window.__fixedAwakeningLastFetch||Date.now()-window.__fixedAwakeningLastFetch>3000)){
  window.__fixedAwakeningLastKey=awakeningSessionKey;window.__fixedAwakeningLastFetch=Date.now();
  const awakeningRequestCode=s.code,awakeningRequestPlayer=s.player;
+ const awakeningRequestSeq=window.__fixedAwakeningRequestSeq=(Number(window.__fixedAwakeningRequestSeq)||0)+1;
+ const awakeningRequestIsCurrent=()=>s.mode==="player"&&s.code===awakeningRequestCode&&s.player===awakeningRequestPlayer&&window.__fixedAwakeningRequestSeq===awakeningRequestSeq;
  try{
   const fixed=await api("player",{roomCode:awakeningRequestCode,playerToken:awakeningRequestPlayer,action:"get_fixed_awakening"});
-  if(s.mode!=="player"||s.code!==awakeningRequestCode||s.player!==awakeningRequestPlayer)throw new Error("stale_player_session");
+  if(!awakeningRequestIsCurrent())return;
   const card=$("playerAwakeningCard"),entry=fixed.awakening;
   if(card){
    if(entry){
@@ -3361,10 +3367,15 @@ if((p.status==="in_game"||p.status==="ended")&&(window.__fixedAwakeningLastKey!=
     card.classList.remove("hidden");
    }else card.classList.add("hidden");
   }
- }catch(error){if(error.message==="stale_player_session")return;}
+ }catch(error){
+  if(!awakeningRequestIsCurrent())return;
+  // A failed read must not leave another session's data visible; retry on the next poll.
+  $("playerAwakeningCard")?.classList.add("hidden");
+  window.__fixedAwakeningLastFetch=0;
+ }
 }else if(p.status!=="in_game"&&p.status!=="ended"){
- $("playerAwakeningCard")?.classList.add("hidden");
- window.__fixedAwakeningLastFetch=0;window.__fixedAwakeningLastKey=awakeningSessionKey;
+ resetPlayerAwakeningView();
+ window.__fixedAwakeningLastKey=awakeningSessionKey;
 }syncAvatarPresetOptions(p.screenPreset);const goldAvatarSet=await royalGoldAvatarSet();const isGoldPlayerAvatar=goldAvatarSet.has(d.me.avatar||'');if(d.me.avatar&&!(Number(p.screenPreset)!==1&&isGoldPlayerAvatar)){$('playerAvatarPreview').src=d.me.avatar;$('playerAvatarPreview').style.display='block'}else{$('playerAvatarPreview').src=sceneDefaultAvatarAsset(p.screenPreset);$('playerAvatarPreview').style.display='block'}$('playerInfo').textContent='房间 '+s.code+' · '+d.me.seat+' 号 '+d.me.name+' · '+(p.status==='ended'?(p.winner==='狼人阵营'?'🏆 夜枭胜利':'🏆 平民胜利'):(d.paused?'⏸ 已暂停':({waiting:'等待中',day:'白天',night:'夜晚',voting:'白天投票',runoff:'白天加投',hunter:'游侠反击'}[p.phase]||p.phase)));if(p.status==='ended'&&p.winReason)$('playerInfo').textContent+=' · '+p.winReason;$('role').textContent=d.roleName||'等待分配身份';const status=$('playerCurrentStatus'),statusText=d.me?.status||(d.me?.alive===false?'被带走':'存活');status.textContent=statusText;status.classList.toggle('is-out',statusText!=='存活');if(d.role!=='wolf'||d.roleName!=='夜枭'){d.wolfTurnDeadline=null;d.wolfRunoff=false;const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}playerActions(d);
 if(d.role!=='wolf'||d.roleName!=='夜枭'){const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}renderWolfChat('wolfChatPanel','wolfChatMessages','wolfChatInput','wolfChatSend',d.wolfChat,d.canWolfChat,'player')}
  if(s.mode==='host'&&p.status==='in_game'&&!engine.paused){
