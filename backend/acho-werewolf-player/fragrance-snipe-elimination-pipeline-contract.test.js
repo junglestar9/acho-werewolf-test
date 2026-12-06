@@ -31,3 +31,13 @@ test("a target saved by Flame Rebirth is not persisted as eliminated or queued f
 test("an actually eliminated Fragrance target records the one-time revival lifecycle",()=>{
   assert.ok(block.includes('recordFragranceRebirthElimination(e.fixedAwakeningRuntime,String(target.id),Number(e.round||1))'));
 });
+
+test("active attack response reports only players actually eliminated",()=>{
+  assert.ok(block.includes('eliminatedPlayerIds:targetRebirth.survives?[actor.id]:[actor.id,target.id]'));
+  assert.ok(block.includes('target:{id:target.id,seat:target.seat,survivedByFlameRebirth:targetRebirth.survives}'));
+});
+
+test("active attack persists the target alive when Flame Rebirth protects them",()=>{
+  assert.ok(block.includes('p_player_updates:targetRebirth.survives?[{player_id:actor.id,is_alive:false}]:[{player_id:actor.id,is_alive:false},{player_id:target.id,is_alive:false}]'));
+  assert.ok(block.includes('alive:alive(p)&&p.is_alive!==false'));
+});
