@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feature/awakening-v1
+      - integration/awakening-main-sync
   pull_request:
     branches:
       - feature/awakening-v1
+      - main
 
 jobs:
   rules-runtime:
