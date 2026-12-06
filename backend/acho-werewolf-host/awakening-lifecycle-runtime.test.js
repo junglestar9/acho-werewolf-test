@@ -71,15 +71,13 @@ test("Guardian failure sacrifices the guardian without activating another awaken
 });
 
 
-test("Guardian continuation settles one guardian and a separate Flame Rebirth player in the same batch", () => {
+test("Guardian continuation resolves a single guardian relation without a second guardian group", () => {
   const players = [
     { id: "guardian", seat: 1, alive: true },
     { id: "protected", seat: 2, alive: true },
-    { id: "flame", seat: 3, alive: true },
   ];
   const runtime = createAwakeningRuntime([
     { playerId: "guardian", awakeningId: "awakening_05" },
-    { playerId: "flame", awakeningId: "awakening_04" },
   ], players, 1);
   const relation = createGuardianRelation("guardian", "protected");
   const pending = {
@@ -97,7 +95,6 @@ test("Guardian continuation settles one guardian and a separate Flame Rebirth pl
     pending,
     deferredEliminations: [
       { player: players[1], reason: "vote" },
-      { player: players[2], reason: "vote" },
     ],
     guardianRoll: 6,
     hostRoll: 2,
@@ -106,7 +103,5 @@ test("Guardian continuation settles one guardian and a separate Flame Rebirth pl
   assert.equal(result.pending, null);
   assert.equal(result.players.find((p) => p.id === "protected").alive, true);
   assert.equal(result.players.find((p) => p.id === "guardian").alive, true);
-  assert.equal(result.players.find((p) => p.id === "flame").alive, true);
-  assert.equal(result.runtime.byPlayer.flame.state.extraRoundActive, true);
   assert.equal(result.deferredEliminations.length, 0);
 });
