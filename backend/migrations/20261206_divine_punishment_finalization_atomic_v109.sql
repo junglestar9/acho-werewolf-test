@@ -112,6 +112,10 @@ begin
    where id=ch.current_target_player_id and room_id=r.id;
   if not found then raise exception 'divine_current_target_not_found'; end if;
   v_target_alive := v_target.is_alive;
+  if not exists (
+    select 1 from jsonb_array_elements(coalesce(r.engine_state->'players','[]'::jsonb)) p(value)
+     where value->>'id'=ch.current_target_player_id::text
+  ) then raise exception 'divine_target_snapshot_missing'; end if;
   if exists (
     select 1 from jsonb_array_elements(coalesce(r.engine_state->'players','[]'::jsonb)) p(value)
      where value->>'id'=ch.current_target_player_id::text
@@ -124,6 +128,10 @@ begin
     if not found or not v_guardian.is_alive then
       raise exception 'divine_guardian_not_alive';
     end if;
+    if not exists (
+      select 1 from jsonb_array_elements(coalesce(r.engine_state->'players','[]'::jsonb)) p(value)
+       where value->>'id'=v_guardian_id::text
+    ) then raise exception 'divine_guardian_snapshot_missing'; end if;
     if exists (
       select 1 from jsonb_array_elements(coalesce(r.engine_state->'players','[]'::jsonb)) p(value)
        where value->>'id'=v_guardian_id::text
@@ -155,6 +163,11 @@ begin
   if jsonb_typeof(coalesce(v_engine->'guardianRelations','[]'::jsonb))<>'array' then
     raise exception 'guardian_relations_invalid';
   end if;
+  if jsonb_typeof(coalesce(v_engine->'players','[]'::jsonb))<>'array'
+     or jsonb_typeof(coalesce(v_public->'players','[]'::jsonb))<>'array'
+     or jsonb_typeof(coalesce(v_host->'players','[]'::jsonb))<>'array' then
+    raise exception 'divine_room_player_snapshots_invalid';
+  end if;
   v_round := coalesce(nullif(v_engine->>'round','')::integer,1);
   if v_round<1 then raise exception 'invalid_divine_round'; end if;
 
@@ -163,6 +176,10 @@ begin
 
   -- The reflection checkpoint has already identified this target as the
   -- original attacker who revived, or a previously eliminated target.
+  if v_terminal_kind in ('original_attacker_revived','target_already_eliminated')
+     and coalesce((v_payload->>'isReflectedTarget')::boolean,false)=false then
+    raise exception 'reflected_terminal_marker_missing';
+  end if;
   if v_terminal_kind='original_attacker_revived' then
     if ch.current_target_player_id<>ch.attacker_player_id then
       raise exception 'revived_attacker_target_mismatch';
@@ -182,7 +199,9 @@ begin
      where id=v_unbelief_card.id;
     v_final_reason := 'unbelief_blocked';
   elsif v_terminal_kind='guardian_blocked' or v_terminal_kind='guardian_sacrifice' then
-    if v_payload->>'guardianStatus'<>'active' or v_guardian_id is null or not v_target_alive then
+    if v_payload->>'guardianStatus'<>'active' or v_guardian_id is null or not v_target_alive
+       or (v_terminal_kind='guardian_blocked' and v_payload->>'guardianOutcome'<>'success')
+       or (v_terminal_kind='guardian_sacrifice' and v_payload->>'guardianOutcome'<>'failure') then
       raise exception 'guardian_terminal_state_mismatch';
     end if;
     select count(*),(array_agg(rel))[1]
