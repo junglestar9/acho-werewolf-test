@@ -31,3 +31,25 @@ test("after the hunter action, the flow resumes instead of waiting for another p
 test("hunter retaliation rejects targets marked eliminated in either alive field", () => {
   assert.match(source, /players\.find\(\(p:any\)=>alive\(p\)&&p\.is_alive!==false&&p\.seat===seat\)/);
 });
+
+test("both Hunter shot and pass share automatic phase resumption after consuming the queue", () => {
+  const actionStart = source.indexOf('}else if(action==="hunter_shot"||action==="hunter_pass")');
+  const actionEnd = source.indexOf('}else if(action==="submit_last_words")', actionStart);
+  const actionBody = source.slice(actionStart, actionEnd);
+  const shiftAt = actionBody.indexOf("e.pendingHunters.shift()");
+  const resumeAt = actionBody.indexOf('win=finishAfterDeaths(e,players,e.resumePhase||"day")');
+  assert.ok(actionStart >= 0 && actionEnd > actionStart);
+  assert.ok(shiftAt >= 0 && resumeAt > shiftAt);
+  assert.match(actionBody, /if\(action==="hunter_shot"\)/);
+  assert.match(actionBody, /else\{/);
+  assert.match(actionBody, /action:"pass"/);
+  assert.match(actionBody, /action:"shot"/);
+});
+
+test("the original phase is retained while the Hunter action is pending", () => {
+  const finishStart = source.indexOf("function finishAfterDeaths(");
+  const finishEnd = source.indexOf("\n}", finishStart);
+  const finishBody = source.slice(finishStart, finishEnd);
+  assert.match(finishBody, /if\(e\.pendingHunters\.length\)\{e\.resumePhase=resume;e\.phase="hunter"/);
+  assert.match(finishBody, /e\.phase=resume/);
+});
