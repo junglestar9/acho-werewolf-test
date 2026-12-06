@@ -539,3 +539,20 @@ test("神罚守护牺牲者与守护觉醒记录不一致时拒绝结算且不�
   assert.deepEqual(runtime, runtimeBefore);
   assert.deepEqual(players, playersBefore);
 });
+
+test("神罚反弹实际淘汰余香持有者时启动延迟复活计时", () => {
+  const runtime = fragranceRuntime();
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { isReflectedTarget: true },
+    awakeningRuntime: runtime,
+    players: [{ id: "target", alive: true, lastWords: "遗言" }],
+    round: 2,
+  });
+  assert.equal(result.finalized, true);
+  assert.equal(result.players[0].alive, false);
+  assert.equal(result.players[0].lastWords, null);
+  assert.deepEqual(result.awakeningRuntime.byPlayer.target.state.fragranceRebirth, {
+    status: "pending", eliminatedRound: 2, reviveAtRound: 6,
+  });
+});
