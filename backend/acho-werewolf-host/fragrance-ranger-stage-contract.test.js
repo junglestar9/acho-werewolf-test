@@ -7,12 +7,12 @@ import { fileURLToPath } from "node:url";
 const here=dirname(fileURLToPath(import.meta.url));
 const source=readFileSync(resolve(here,"index.ts"),"utf8");
 
-test("Fragrance Ranger night stage remains queued even when the holder was eliminated",()=>{
-  assert.match(source,/role==="hunter"\?\(p\?\.role==="hunter"&&e\.fixedAwakeningRuntime\?\.byPlayer/);
-  assert.match(source,/The Ranger stage remains in the night queue even when its holder was eliminated/);
-  assert.doesNotMatch(source,/while\(e\.nightStep<e\.nightQueue\.length&&e\.nightQueue\[e\.nightStep\]==="hunter"/);
+test("Fragrance Ranger night action is queued only while the assigned holder is alive",()=>{
+  assert.match(source,/role==="hunter"\?\(p\?\.alive&&p\?\.role==="hunter"&&e\.fixedAwakeningRuntime\?\.byPlayer/);
+  assert.match(source,/role==="hunter"\?\(\(p\?\.alive&&p\?\.role==="hunter"&&e\.fixedAwakeningRuntime\?\.byPlayer/);
 });
 
-test("host can manually enter the Ranger night stage for an eliminated assigned holder",()=>{
-  assert.match(source,/role==="hunter"\?\(\(p\?\.role==="hunter"&&e\.fixedAwakeningRuntime\?\.byPlayer/);
+test("an eliminated Fragrance Ranger is handled by the passive hunter retaliation phase, not a second night action",()=>{
+  assert.doesNotMatch(source,/The Ranger stage remains in the night queue even when its holder was eliminated/);
+  assert.doesNotMatch(source,/night_role_skipped.*fragrance_ranger_eliminated/);
 });
