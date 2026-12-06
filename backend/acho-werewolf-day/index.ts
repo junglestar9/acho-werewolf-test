@@ -192,7 +192,7 @@ Deno.serve(async req=>{
    delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;
    let win=null;
    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
-   else{if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=clearNightSilence(e.fixedAwakeningRuntime,Number(e.round||1));win=finishAfterDeaths(e,players,e.resumePhase||"day");}
+   else{if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=clearNightSilence(e.fixedAwakeningRuntime,Number(e.round||1));if(e.specialEvent?.type==="fragrance_ranger_attack"&&e.specialEvent.status==="awaiting_hunter_retaliation"){e.specialEvent.status="completed";e.specialEvent.completedAt=new Date().toISOString();}win=finishAfterDeaths(e,players,e.specialEvent?.type==="fragrance_ranger_attack"?e.specialEvent.resumePhase:(e.resumePhase||"day"));}
    snapshot.status="completed";snapshot.completedAt=new Date().toISOString();e.guardianContinuation=snapshot;
    events.push({audience:"host",event_type:"hunter_shot",payload:{hunterSeat:hunter.seat,targetSeat:target.seat,guardianInterceptionResolved:true}});
    events.push({audience:"screen",event_type:"guardian_interception_completed",payload:{round:e.round,protectedSeat:target.seat}});
