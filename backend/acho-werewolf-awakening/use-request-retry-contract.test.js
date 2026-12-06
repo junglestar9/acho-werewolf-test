@@ -38,33 +38,11 @@ test("same-decision and same-settlement retries do not append duplicate host act
   assert.match(settlement,/ww_host_action_logs/);
 });
 
-test("player retry preserves the original payload together with its request ID after an ambiguous failure",()=>{
+test("player page no longer contains deprecated custom awakening request retry flow",()=>{
   const playerUi=readFileSync(new URL("../../crossborder-v1/index.html",import.meta.url),"utf8");
-  const submit=playerUi.slice(playerUi.indexOf('const retryKey="acho_aw_use_request_v1:"'),playerUi.indexOf('if(d.role!==\'wolf\'||d.roleName!==\'夜枭\')',playerUi.indexOf('const retryKey="acho_aw_use_request_v1:"')));
-  assert.match(submit,/JSON\.parse\(saved\)/);
-  assert.match(submit,/retryRecord=parsed/);
-  assert.match(submit,/description=retryRecord\.description/);
-  assert.match(submit,/requestId:retryRecord\.requestId/);
-  assert.match(submit,/sessionStorage\.setItem\(retryKey,JSON\.stringify\(retryRecord\)\)/);
-  assert.match(submit,/再次重试会沿用原申请内容和编号/);
-});
-
-test("confirmed terminal awakening request clears only its matching stale retry key",()=>{
-  const playerUi=readFileSync(new URL("../../crossborder-v1/index.html",import.meta.url),"utf8");
-  const statusStart=playerUi.indexOf("const requestStatusLabel=");
-  const start=playerUi.indexOf("requests.forEach(x=>{",statusStart);
-  const end=playerUi.indexOf("const requestByGrant=",start);
-  const block=playerUi.slice(start,end);
-  assert.match(block,/\["rejected","applied","cancelled"\]/);
-  assert.match(block,/savedId===String\(x\.request_id\|\|""\)/);
-  assert.match(block,/sessionStorage\.removeItem\(retryKey\)/);
-  assert.doesNotMatch(block,/sessionStorage\.clear\(/);
-});
-
-test("pending and approved awakening requests remain locked until terminal confirmation",()=>{
-  const playerUi=readFileSync(new URL("../../crossborder-v1/index.html",import.meta.url),"utf8");
-  assert.match(playerUi,/\["pending","approved"\]/);
-  assert.match(playerUi,/\["rejected","applied","cancelled"\]/);
+  assert.doesNotMatch(playerUi,/acho_aw_use_request_v1:|request_custom_awakening_use|myAwakeningUseRequests/);
+  assert.match(playerUi,/id="playerAwakeningCard"/);
+  assert.match(playerUi,/get_fixed_awakening/);
 });
 
 test("host serializes approve/reject/settlement actions per request and reconciles uncertain responses",()=>{
