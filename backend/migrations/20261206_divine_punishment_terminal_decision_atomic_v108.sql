@@ -99,7 +99,7 @@ begin
       -- never accepted from the caller.
       select count(*), (array_agg(rel))[1]
         into v_guardian_count, v_relation
-        from jsonb_array_elements(coalesce(r.engine_state->'guardianRelations','[]'::jsonb)) rel
+        from jsonb_array_elements(coalesce(r.engine_state->'guardianRelations','[]'::jsonb)) as x(rel)
        where rel->>'status'='active'
          and coalesce((rel->>'used')::boolean,false)=false
          and rel->>'targetId'=ch.current_target_player_id::text;
