@@ -22,3 +22,23 @@ test("Other eliminated hunter-skill holders remain eligible for passive retaliat
   assert.match(source, /resolveHunterSkillSources\(e,player\)\.hasAnyHunterSkill/);
   assert.match(source, /!rangerSelfSacrifice&&hasHunterSkill/);
 });
+
+test("A successful Ranger shot adds both participants to the shared night death settlement", () => {
+  const snipeAt = source.indexOf("const snipe=resolveFragranceSnipe");
+  const settledAt = source.indexOf("if(snipe.settled)", snipeAt);
+  const holderDeathAt = source.indexOf('reason:"寻香魅影游侠主动攻击，双方出局"', settledAt);
+  const targetDeathAt = source.indexOf('reason:"被寻香魅影游侠攻击带走"', settledAt);
+  const normalSettlementAt = source.indexOf("for(const d of deaths)", targetDeathAt);
+  assert.ok(snipeAt >= 0 && settledAt > snipeAt);
+  assert.ok(holderDeathAt > settledAt);
+  assert.ok(targetDeathAt > settledAt);
+  assert.ok(normalSettlementAt > targetDeathAt, "both deaths must flow into the common elimination settlement");
+});
+
+test("A Ranger's own active-shot sacrifice is excluded, while another hunter remains queued", () => {
+  const rangerExclusionAt = source.indexOf('const rangerSelfSacrifice=d.reason==="寻香魅影游侠主动攻击，双方出局"');
+  const queueAt = source.indexOf("if(!rangerSelfSacrifice&&hasHunterSkill", rangerExclusionAt);
+  assert.ok(rangerExclusionAt >= 0);
+  assert.ok(queueAt > rangerExclusionAt);
+  assert.match(source, /pendingHunters\.push\(p\.seat\)/);
+});
