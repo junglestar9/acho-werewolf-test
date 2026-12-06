@@ -65,7 +65,8 @@ Deno.serve(async req=>{
    const canShowResults=r.status==="waiting"&&opening?.status==="resolved";
    if(r.status!=="waiting"||!opening||(!["collecting","awaiting_host_decision"].includes(opening.status)&&!canShowResults&&!randomCardReveal))return out({ok:true,active:false,tasks:[]});
    const tasks=(opening.tasks||[]).filter((task:any)=>String(task.playerId)===String(actor.id)).map((task:any)=>publicOpeningOperation(task,players));
-   return out({ok:true,active:true,status:opening.status,resultsOnly:canShowResults,startedAt:opening.startedAt,deadline:opening.deadline,serverNow:now,role:actor.role,roleName:NAMES[actor.role]||actor.role,tasks,randomCardReveal});
+   const decision=opening.hostDecisionRequired&&String(opening.hostDecisionRequired.playerId)===String(actor.id)?{taskId:String(opening.hostDecisionRequired.taskId||""),kind:String(opening.hostDecisionRequired.kind||""),reason:String(opening.hostDecisionRequired.reason||"host_decision_required")}:null;
+   return out({ok:true,active:true,status:opening.status,resultsOnly:canShowResults,hostDecisionRequired:decision,startedAt:opening.startedAt,deadline:opening.deadline,serverNow:now,role:actor.role,roleName:NAMES[actor.role]||actor.role,tasks,randomCardReveal});
   }
 
   if(action==="submit_opening_operation"||action==="skip_opening_operation"){
