@@ -3742,19 +3742,23 @@ $("playerOpeningTaskList")?.addEventListener("click",async event=>{
  if(!choiceButton&&!skipButton)return;
  const operationId=choiceButton?.dataset.openingTask||skipButton?.dataset.openingSkip;
  const action=choiceButton?"submit_opening_operation":"skip_opening_operation";
- const payload={roomCode:s.code,playerToken:s.player,action,operationId};
+ const requestCode=s.code,requestPlayer=s.player;
+ const requestIsCurrent=()=>s.mode==="player"&&s.code===requestCode&&s.player===requestPlayer;
+ const payload={roomCode:requestCode,playerToken:requestPlayer,action,operationId};
  if(choiceButton)payload.choice=choiceButton.dataset.openingChoice;
  const buttons=[...$("playerOpeningTaskList").querySelectorAll("button")];buttons.forEach(x=>x.disabled=true);
  try{
-  let saved=false,lastError=null;
+  let saved=false;
   for(let attempt=0;attempt<2&&!saved;attempt++){
    try{await api("player",payload);saved=true;}
-   catch(error){lastError=error;if(error.message!=="state_conflict_retry"||attempt===1)throw error;}
+   catch(error){if(error.message!=="state_conflict_retry"||attempt===1)throw error;}
   }
-  const latest=await api("player",{roomCode:s.code,playerToken:s.player,action:"get_opening_operations"});
+  if(!requestIsCurrent())return;
+  const latest=await api("player",{roomCode:requestCode,playerToken:requestPlayer,action:"get_opening_operations"});
+  if(!requestIsCurrent())return;
   renderOpeningOperations(latest);
- }catch(error){if(error.message==="opening_operations_expired"){say("操作时间已结束，等待系统随机处理。");}else if(error.message==="state_conflict_retry"){say("房间状态正在同步，请稍后刷新查看选择是否保存。");}else{say("操作未保存："+error.message);}}
- finally{buttons.forEach(x=>x.disabled=false);}
+ }catch(error){if(!requestIsCurrent())return;if(error.message==="opening_operations_expired"){say("操作时间已结束，等待系统随机处理。");}else if(error.message==="state_conflict_retry"){say("房间状态正在同步，请稍后刷新查看选择是否保存。");}else{say("操作未保存："+error.message);}}
+ finally{if(requestIsCurrent())buttons.forEach(x=>x.disabled=false);}
 });
 $("playerOpeningSwapCard")?.addEventListener("click",async event=>{
  const button=event.target.closest("[data-opening-effect-submit]");if(!button)return;
