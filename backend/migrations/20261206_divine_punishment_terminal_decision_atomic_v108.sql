@@ -42,6 +42,9 @@ begin
 
   select * into r from public.ww_rooms where id=v_hint.room_id for update;
   if not found then raise exception 'room_not_found'; end if;
+  if jsonb_typeof(coalesce(r.engine_state->'guardianRelations','[]'::jsonb)) <> 'array' then
+    raise exception 'guardian_relations_invalid';
+  end if;
   select * into m from public.ww_awakening_matches
    where id=v_hint.match_id and room_id=r.id for update;
   if not found or m.status<>'active' or not m.special_cards_in_match then
