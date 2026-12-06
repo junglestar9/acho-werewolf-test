@@ -320,35 +320,51 @@ export function confirmSlashCard(runtime, playerId, cardId, grantCard) {
  * Resolve the confirmed Fragrance / Seer branch result. Alignment must be
  * supplied by the caller from the current server-side faction state.
  */
-export function resolveFragranceSeerCheck(runtime, holderId, checkedPlayers, designatedNightOwlId) {
+export function resolveFragranceSeerCheck(runtime, holderId, checkedPlayers, designatedNightOwlId, round) {
   assert(Array.isArray(checkedPlayers) && checkedPlayers.length === 2, "seer_check_requires_two_targets");
+  assert(Number.isInteger(Number(round)) && Number(round) > 0, "fragrance_round_required");
   const next = clone(runtime);
   const entry = next.byPlayer?.[String(holderId)];
   assert(entry?.awakeningId === AWAKENING_IDS.fragrance && entry.branch === "言灵师", "fragrance_seer_branch_not_active");
-  assert(!entry.disabled && !entry.used, "fragrance_already_used");
+  assert(!entry.disabled, "fragrance_disabled");
+  const roundNumber = Number(round);
+  const history = Array.isArray(entry.state?.seerCheckHistory) ? entry.state.seerCheckHistory : [];
+  assert(!history.some((item) => Number(item.round) === roundNumber), "fragrance_seer_already_used_this_round");
+  const targetIds = checkedPlayers.map((player) => String(player?.id ?? ""));
+  assert(targetIds.every(Boolean) && new Set(targetIds).size === 2, "fragrance_targets_must_be_distinct");
+  assert(!targetIds.includes(String(holderId)), "fragrance_cannot_target_self");
+  const previouslyChecked = new Set(history.flatMap((item) => item.targetPlayerIds || []).map(String));
+  assert(!targetIds.some((id) => previouslyChecked.has(id)), "fragrance_seer_target_already_checked");
+  assert(checkedPlayers.every((player) => player.alive !== false), "fragrance_target_not_alive");
+
   const wolves = checkedPlayers.filter((player) => player.alignment === "wolf");
-  entry.used = true;
-
+  let result;
+  let eliminatedPlayerIds = [];
+  let cannotSpeak = false;
+  let settleAtNight = false;
+  let designated = null;
   if (wolves.length === 0) {
-    entry.state = { result: "好人" };
-    return { runtime: next, result: "好人", eliminatedPlayerIds: [], cannotSpeak: false, settleAtNight: false };
+    result = "好人";
+  } else if (wolves.length === 1) {
+    result = "单爪狼";
+  } else {
+    const chosen = String(designatedNightOwlId ?? "");
+    designated = checkedPlayers.find((player) => String(player.id) === chosen && player.alignment === "wolf" && player.alive !== false);
+    assert(designated, "designated_target_must_be_living_night_owl");
+    result = "双夜枭";
+    eliminatedPlayerIds = [String(holderId), chosen];
+    cannotSpeak = true;
+    settleAtNight = true;
   }
-  if (wolves.length === 1) {
-    entry.state = { result: "单爪狼" };
-    return { runtime: next, result: "单爪狼", eliminatedPlayerIds: [], cannotSpeak: false, settleAtNight: false };
-  }
-
-  const chosen = String(designatedNightOwlId ?? "");
-  const designated = checkedPlayers.find((player) => String(player.id) === chosen && player.alignment === "wolf" && player.alive !== false);
-  assert(designated, "designated_target_must_be_living_night_owl");
-  entry.state = { result: "双夜枭", designatedNightOwlId: chosen, cannotSpeak: true, settleAtNight: true };
-  return {
-    runtime: next,
-    result: "双夜枭",
-    eliminatedPlayerIds: [String(holderId), chosen],
-    cannotSpeak: true,
-    settleAtNight: true,
+  entry.used = false;
+  entry.state = {
+    ...(entry.state || {}),
+    result,
+    lastSeerCheckRound: roundNumber,
+    seerCheckHistory: [...history, { round: roundNumber, targetPlayerIds: targetIds }],
+    ...(designated ? { designatedNightOwlId: String(designated.id), cannotSpeak: true, settleAtNight: true } : {}),
   };
+  return { runtime: next, result, eliminatedPlayerIds, cannotSpeak, settleAtNight };
 }
 
 /**
