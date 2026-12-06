@@ -42,3 +42,8 @@ test("A Ranger's own active-shot sacrifice is excluded, while another hunter rem
   assert.ok(queueAt > rangerExclusionAt);
   assert.match(source, /pendingHunters\.push\(p\.seat\)/);
 });
+
+test("Night settlement opens the passive hunter action window with preparation and turn deadlines", () => {
+  assert.match(source, /if\(pendingHunters\.length\)\{phase="hunter";e\.resumePhase="day";e\.hunterIntroDeadline=Date\.now\(\)\+3000;e\.hunterTurnDeadline=Date\.now\(\)\+13000;\}/);
+  assert.match(source, /pendingHunterSeat:pendingHunters\[0\]\|\|null/);
+});
