@@ -64,3 +64,15 @@ test("Fragrance Ranger target submission records its chosen day or night settlem
   assert.ok(branch.includes('submitFragranceSnipe'));
   assert.ok(branch.includes('["day","night"]'));
 });
+
+test("Fragrance Ranger can only lock a target who is alive at selection time",()=>{
+  const start=player.indexOf('if(action==="submit_fragrance_snipe"){');
+  const end=player.indexOf('if(!alive(actor))',start);
+  const branch=player.slice(start,end);
+  assert.match(branch,/players\.find\(\(p:any\)=>alive\(p\)&&p\.is_alive!==false&&Number\(p\.seat\)===targetSeat\)/);
+  assert.match(branch,/if\(!target\)return out\(\{error:"snipe_target_not_alive"\},400\)/);
+  const uiStart=html.indexOf('const canSnipe=');
+  const uiEnd=html.indexOf('snipeBox.classList.remove("hidden")',uiStart);
+  const ui=html.slice(uiStart,uiEnd);
+  assert.match(ui,/filter\(x=>x\.alive!==false&&String\(x\.id\)!==String\(d\.me\.id\)\)/);
+});
