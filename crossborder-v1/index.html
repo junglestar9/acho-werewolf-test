@@ -4100,6 +4100,21 @@ $('start').onclick=async()=>{
    return;
   }
   if(resolved){
+   // Never enter the first night while a submitted opening card is still pending.
+   const [openingCardRows,openingSubmissionRows]=await Promise.all([
+    api("effects",{roomCode:s.code,hostToken:s.host,action:"host_list_cards"}),
+    api("effects",{roomCode:s.code,hostToken:s.host,action:"host_list_submissions"})
+   ]);
+   const openingCardNames=new Map((openingCardRows.cards||[]).map(card=>[String(card.id),String(card.card_name||"")]));
+   const pendingOpeningCards=(openingSubmissionRows.submissions||[]).filter(sub=>
+    ["awaiting_confirmation","processing"].includes(sub.status)&&
+    ["换帅","点石成渣","反水","移花接木"].includes(openingCardNames.get(String(sub.card_id)))
+   );
+   if(pendingOpeningCards.length){
+    await refreshEffectCardsHost(true);
+    say("还有 "+pendingOpeningCards.length+" 张开局效果卡等待主持人结算。请先逐张执行，完成后才能正式开始游戏。");
+    return;
+   }
    await host('start_game');
    manualRoleDraft={};await refresh();say('游戏开始！第一夜即将开始');
   }
