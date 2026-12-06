@@ -129,7 +129,7 @@ Deno.serve(async req=>{
      else detail="等待开局选择复制目标";
      break;
     case "awakening_03":
-     detail=ownState.grantConfirmed===true?"效果卡已确认发放："+String(ownState.grantedCardId||"已发放"):"grantPending" in ownState&&ownState.grantPending?"等待主持人确认发卡":used?"已发动":"等待选择效果卡";
+     detail=ownState.grantConfirmed===true?"效果卡已确认发放："+String(ownState.grantedCardId||"已发放"):"grantPending" in ownState&&ownState.grantPending?"效果卡发放处理中":used?"已发动":"等待选择效果卡";
      break;
     case "awakening_04":
      if(ownState.extraRoundActive===true)detail="额外存活回合进行中（第 "+String(ownState.finalRound??"?")+" 轮结束后结算）";
