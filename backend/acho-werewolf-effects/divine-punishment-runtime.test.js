@@ -420,3 +420,78 @@ test("不信失败且守护者已出局时，神罚按正常攻击结算", () =>
     status: "pending", eliminatedRound: 2, reviveAtRound: 6,
   });
 });
+
+
+test("神罚反弹命中烈焰重生持有者时先触发觉醒，不允许反弹再次转移", () => {
+  const runtime = {
+    byPlayer: {
+      target: {
+        awakeningId: "awakening_04", disabled: false, used: false, state: {},
+      },
+    },
+  };
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: {
+      isReflectedTarget: true,
+      defense: "反弹",
+      availableReflectionCards: [
+        { playerId: "target", cardId: "reflection-1", cardName: "反弹", sequence: 1, status: "available" },
+      ],
+    },
+    awakeningRuntime: runtime,
+    players: [{ id: "target", alive: true }],
+    round: 3,
+  });
+  assert.equal(result.finalized, true);
+  assert.equal(result.chain.terminationReason, "flame_rebirth_triggered");
+  assert.equal(result.players[0].alive, true);
+  assert.equal(result.awakeningRuntime.byPlayer.target.used, true);
+  assert.equal(result.awakeningRuntime.byPlayer.target.state.extraRoundActive, true);
+  assert.deepEqual(result.eliminations, []);
+});
+
+test("烈焰重生额外存活期间再次被反弹神罚命中时立即淘汰", () => {
+  const runtime = {
+    byPlayer: {
+      target: {
+        awakeningId: "awakening_04", disabled: false, used: true,
+        state: { extraRoundActive: true, finalRound: 4 },
+      },
+    },
+  };
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { isReflectedTarget: true, defense: "反弹" },
+    awakeningRuntime: runtime,
+    players: [{ id: "target", alive: true }],
+    round: 3,
+  });
+  assert.equal(result.finalized, true);
+  assert.equal(result.chain.terminationReason, "flame_rebirth_triggered");
+  assert.equal(result.players[0].alive, true);
+  assert.deepEqual(result.eliminations, []);
+});
+
+test("烈焰重生保护轮结束后再次被反弹神罚命中时淘汰", () => {
+  const runtime = {
+    byPlayer: {
+      target: {
+        awakeningId: "awakening_04", disabled: false, used: true,
+        state: { extraRoundActive: true, finalRound: 4 },
+      },
+    },
+  };
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { isReflectedTarget: true, defense: "反弹" },
+    awakeningRuntime: runtime,
+    players: [{ id: "target", alive: true }],
+    round: 4,
+  });
+  assert.equal(result.finalized, true);
+  assert.equal(result.chain.terminationReason, "flame_rebirth_extra_round_ended");
+  assert.equal(result.players[0].alive, false);
+  assert.equal(result.awakeningRuntime.byPlayer.target.state.eliminatedDuringExtraRound, true);
+  assert.equal(result.eliminations.length, 1);
+});
