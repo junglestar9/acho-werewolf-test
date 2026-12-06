@@ -3181,6 +3181,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <button id="effectPrepareMatchButton" type="button" class="alt">准备本局卡牌（开局前）</button><button id="effectGrantButton" type="button">发放觉醒指定卡</button>
 <button id="effectRefreshButton" type="button" class="alt">刷新卡牌记录</button>
 <div id="effectHostStatus" class="muted" style="margin:8px 0">等待读取本局卡牌状态</div>
+<h4>神罚链结算</h4><div id="effectHostDivineChains"><p class="muted">暂无待结算神罚链</p></div>
 <h4>本局卡牌</h4><div id="effectHostCards"></div>
 <h4>待处理提交</h4><div id="effectHostSubmissions"></div>
 </section></div>
@@ -4208,6 +4209,18 @@ async function refreshEffectCardsHost(force=false){
   const names=cards.cards||[],submissions=subs.submissions||[];
   const openingReady=state.engineState?.openingOperations?.status==="resolved";
   const activeDivine=divineChains.filter(x=>!["terminated","completed"].includes(x.status));
+  const divinePanel=$("effectHostDivineChains");
+  if(divinePanel){
+   const pendingChains=divineChains.filter(x=>x.status==="awaiting_terminal_settlement"||x.pendingAction==="apply_attack"||(x.pendingAction==="defense_selected"&&x.pendingPayload?.defense==="不信"));
+   divinePanel.innerHTML=pendingChains.length?pendingChains.map(chain=>{
+    const target=chain.currentTarget||{},targetLabel=(target.seat?target.seat+"号 ":"")+(target.display_name||target.name||"当前目标");
+    const ready=chain.pendingAction==="terminal_decision_ready";
+    const alreadyTerminal=chain.status==="awaiting_terminal_settlement"&&!chain.pendingAction;
+    const canDecide=chain.pendingAction==="apply_attack"||(chain.pendingAction==="defense_selected"&&chain.pendingPayload?.defense==="不信");
+    const label=ready?"执行最终结算":alreadyTerminal?"确认终止并结算":canDecide?"主持人确认防御结果":"等待处理";
+    return '<div class="summary-line" style="margin:6px 0;padding:10px"><strong>神罚链</strong> · '+esc(targetLabel)+'<br><span class="muted">状态：'+esc(chain.status)+' · 当前步骤：'+esc(chain.pendingAction||chain.terminationReason||"等待结算")+'</span><div style="margin-top:8px"><button type="button" data-divine-finalize="'+esc(chain.id)+'" '+(ready||alreadyTerminal||canDecide?'':'disabled')+'>'+label+'</button></div></div>';
+   }).join(""):'<p class="muted">暂无待主持人处理的神罚终局</p>';
+  }
   status.textContent='本局卡牌 '+names.length+' 张 · 提交记录 '+submissions.length+' 条 · 神罚链 '+activeDivine.length+' 条 · 开局操作'+(openingReady?'已结算':'等待60秒结算');
   $("effectHostCards").innerHTML=names.length?names.map(c=>{
    const owner=players.find(p=>p.id===c.player_id);
@@ -4376,6 +4389,50 @@ $("saveStealableProfessions")?.addEventListener("click",async()=>{
  finally{button.disabled=false;}
 });
 $("effectRefreshButton")?.addEventListener("click",()=>refreshEffectCardsHost(true));
+$("effectHostDivineChains")?.addEventListener("click",async ev=>{
+ const button=ev.target.closest("[data-divine-finalize]");if(!button||button.disabled)return;
+ const chainId=button.dataset.divineFinalize;
+ const chain=(window.__effectDivineChains||[]).find(x=>String(x.id)===String(chainId));
+ if(!chain){say("神罚链状态已刷新，请重新读取");await refreshEffectCardsHost(true);return;}
+ button.disabled=true;
+ try{
+  let terminalReady=chain.pendingAction==="terminal_decision_ready";
+  const special=chain.status==="awaiting_terminal_settlement"&&!chain.pendingAction;
+  if(!terminalReady){
+   let unbeliefOutcome=null,guardianOutcome=null;
+   const relations=window.__effectGuardianRelations||[];
+   const relation=relations.find(x=>x.status==="active"&&x.used!==true&&String(x.targetId)===String(chain.current_target_player_id||chain.currentTarget?.id));
+   if(!special&&chain.pendingAction==="defense_selected"&&chain.pendingPayload?.defense==="不信"){
+    const answer=window.prompt("不信是否成功抵挡神罚？输入：成功 / 失败");
+    if(answer===null){button.disabled=false;return;}
+    if(!["成功","失败"].includes(answer.trim())){say("请输入“成功”或“失败”");button.disabled=false;return;}
+    unbeliefOutcome=answer.trim()==="成功"?"success":"failed";
+   }else if(!special&&chain.pendingAction!=="apply_attack"){
+    say("当前神罚链尚未到主持人终局裁定步骤");button.disabled=false;return;
+   }
+   if(!special&&unbeliefOutcome!=="success"&&relation){
+    const answer=window.prompt("守护者："+(players.find(p=>String(p.id)===String(relation.guardianId))?.name||"已绑定守护者")+"。守护判定结果？输入：成功 / 失败");
+    if(answer===null){button.disabled=false;return;}
+    if(!["成功","失败"].includes(answer.trim())){say("请输入“成功”或“失败”");button.disabled=false;return;}
+    guardianOutcome=answer.trim()==="成功"?"success":"failure";
+   }
+   window.__divineDecisionRequestIds=window.__divineDecisionRequestIds||{};
+   const decisionRequestId=window.__divineDecisionRequestIds[chainId]||(window.__divineDecisionRequestIds[chainId]=crypto.randomUUID());
+   await api("effects",{roomCode:s.code,hostToken:s.host,action:"host_confirm_divine_terminal_decision",chainId,requestId:decisionRequestId,unbeliefOutcome,guardianOutcome});
+   delete window.__divineDecisionRequestIds[chainId];
+  }
+  window.__divineFinalizeRequestIds=window.__divineFinalizeRequestIds||{};
+  const finalizeRequestId=window.__divineFinalizeRequestIds[chainId]||(window.__divineFinalizeRequestIds[chainId]=crypto.randomUUID());
+  const result=await api("effects",{roomCode:s.code,hostToken:s.host,action:"host_finalize_divine_punishment",chainId,requestId:finalizeRequestId});
+  delete window.__divineFinalizeRequestIds[chainId];
+  say("神罚最终结算完成："+(result.finalization?.terminationReason||"已更新玩家与房间状态"));
+  await refreshEffectCardsHost(true);
+ }catch(error){
+  say("神罚结算未完成："+error.message);
+  button.disabled=false;
+  await refreshEffectCardsHost(true);
+ }
+});
 $("effectHostSubmissions")?.addEventListener("click",async ev=>{
  const button=ev.target.closest("button");if(!button)return;
  if(button.dataset.effectDivineStart){
