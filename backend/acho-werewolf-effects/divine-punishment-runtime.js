@@ -1,3 +1,8 @@
+import {
+  recordFragranceRebirthElimination,
+  resolveFlameRebirthElimination,
+} from "../acho-werewolf-host/runtime.js";
+
 /**
  * Divine-punishment defense selection policy (v102).
  *
@@ -221,7 +226,3 @@ export function settleDivinePunishmentTerminalCheckpoint({
  * Fragrance's delayed self-revival is eligible only after a real elimination.
  * Its timer is round+4 and is resolved by the ordinary round-start checkpoint.
  */
-import {
-  recordFragranceRebirthElimination,
-  resolveFlameRebirthElimination,
-} from "../acho-werewolf-host/runtime.js";
