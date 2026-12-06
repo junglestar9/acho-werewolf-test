@@ -29,12 +29,20 @@ Deno.serve(async req=>{
   // Avatar is a profile setting, not a game action: allow it while paused or after elimination.
   if(action==="update_avatar"){
    const avatar=String(b.avatar||"");
-   if(avatar && (!/^data:image\/(jpeg|png|webp);base64,/.test(avatar)||avatar.length>140000))return out({error:"invalid_avatar"},400);
+   if(avatar && (!/^data:image\\/(jpeg|png|webp);base64,/.test(avatar)||avatar.length>140000))return out({error:"invalid_avatar"},400);
    if(avatar.length>140000)return out({error:"invalid_avatar"},400);
    const {data:updated,error:ue}=await db.rpc("ww_update_player_avatar",{p_room_id:r.id,p_player_id:actorRow.id,p_expected_token_hash:actorRow.token_hash,p_avatar:avatar||null});
    if(ue){if(ue.code==="40001")return out({error:"player_session_changed_retry"},409);throw ue;}
    if(!updated)return out({error:"player_not_found"},404);
-   return out({ok:true,avatarUpdated:true});
+   // Read back the committed profile after the atomic credential-guarded write.
+   const [{data:currentPlayer,error:currentPlayerError},{data:currentRoom,error:currentRoomError}]=await Promise.all([
+    db.from("ww_players").select("id,seat,display_name,is_alive,private_state,token_hash").eq("id",actorRow.id).eq("room_id",r.id).eq("token_hash",actorRow.token_hash).maybeSingle(),
+    db.from("ww_rooms").select("version").eq("id",r.id).maybeSingle()
+   ]);
+   if(currentPlayerError)throw currentPlayerError;
+   if(currentRoomError)throw currentRoomError;
+   if(!currentPlayer)return out({error:"invalid_player_token"},403);
+   return out({ok:true,avatarUpdated:true,version:currentRoom?.version??null,me:{id:currentPlayer.id,seat:currentPlayer.seat,name:currentPlayer.display_name,alive:currentPlayer.is_alive,avatar:currentPlayer.private_state?.avatar||null}});
   }
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);
   if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);}
