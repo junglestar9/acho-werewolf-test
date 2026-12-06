@@ -60,11 +60,6 @@ begin
   if ch.current_target_player_id<>p_actor_player_id then
     raise exception 'divine_defense_actor_not_current_target';
   end if;
-  if ch.pending_action in ('defense_selected','apply_attack') then
-    return jsonb_build_object('ok',true,'existing',true,'status','selected',
-      'defense',ch.pending_payload->>'defense','pending_action',ch.pending_action,
-      'current_target_player_id',ch.current_target_player_id);
-  end if;
   perform p.id from public.ww_players p
    where p.id=ch.current_target_player_id and p.room_id=r.id
    order by p.id for update;
@@ -74,7 +69,8 @@ begin
 
   -- A reflected strike hitting a Flame Rebirth holder is intercepted before
   -- defense selection. Do not expose 不信/反弹 choices or consume another card.
-  if cardinality(ch.used_reflection_card_ids)>0 and (
+  if ch.pending_action is distinct from 'apply_attack'
+     and cardinality(ch.used_reflection_card_ids)>0 and (
     (
       r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'awakeningId']='awakening_04'
       and coalesce((r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'disabled'])::boolean,false)=false
@@ -97,6 +93,12 @@ begin
       ch.current_target_player_id,'{}'::jsonb,v_result
     );
     return jsonb_build_object('ok',true,'existing',false,'chain_id',ch.id) || v_result;
+  end if;
+
+  if ch.pending_action in ('defense_selected','apply_attack') then
+    return jsonb_build_object('ok',true,'existing',true,'status','selected',
+      'defense',ch.pending_payload->>'defense','pending_action',ch.pending_action,
+      'current_target_player_id',ch.current_target_player_id);
   end if;
 
   select exists(select 1 from public.ww_effect_cards c
