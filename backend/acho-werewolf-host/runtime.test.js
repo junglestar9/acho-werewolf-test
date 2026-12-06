@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { resolveFlameRebirthElimination as resolvePlayerFlameRebirthElimination } from "../acho-werewolf-player/awakening-runtime.js";
 import {
   AWAKENING_IDS,
+  recordFragranceRebirthElimination,
+  resolveFragranceRebirthAtRoundStart,
   createAwakeningRuntime,
   copyProfessionSkill,
   hasUsableNightProfessionSkill,
