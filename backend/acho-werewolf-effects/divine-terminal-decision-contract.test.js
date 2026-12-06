@@ -55,6 +55,14 @@ test("守护关系快照必须是数组，避免损坏状态被当作无守护�
   assert.match(migration, /guardian_relations_invalid/);
 });
 
+test("不信终局裁定固定具体卡片，最终结算不得改用另一张卡", () => {
+  assert.match(migration, /v_unbelief_card public\.ww_effect_cards%rowtype/);
+  assert.match(migration, /card_name='不信' and status='available'/);
+  assert.match(migration, /order by grant_sequence asc,granted_at asc,id asc/);
+  assert.match(migration, /unbeliefCardId/);
+  assert.match(migration, /unbelief_card_no_longer_available/);
+});
+
 test("不信与守护结果必须符合当前防御状态", () => {
   assert.match(migration, /unbelief_outcome_required/);
   assert.match(migration, /guardian_outcome_required/);
