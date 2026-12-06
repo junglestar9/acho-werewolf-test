@@ -3953,7 +3953,7 @@ function sceneDefaultAvatarAsset(preset){
 }
 let __royalGoldAvatarSetPromise=null;
 async function royalGoldAvatarSet(){
- if(!__royalGoldAvatarSetPromise)__royalGoldAvatarSetPromise=Promise.all(['neutral','male','female'].map(royalAvatarData)).then(items=>new Set(items));
+ if(!__royalGoldAvatarSetPromise)__royalGoldAvatarSetPromise=Promise.all(['neutral','male','female'].map(royalAvatarData)).then(items=>new Set(items)).catch(()=>new Set());
  return __royalGoldAvatarSetPromise;
 }
 async function royalAvatarData(gender){
