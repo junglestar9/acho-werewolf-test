@@ -4262,14 +4262,19 @@ async function refreshEffectCardsHost(force=false){
 }
 async function refreshMyEffectCards(force=false){
  if(s.mode!=="player")return;
- const now=Date.now();if(!force&&now-(window.__myEffectCardsLast||0)<3500)return;
- window.__myEffectCardsLast=now;
+ const requestCode=s.code,requestPlayer=s.player;
+ const requestKey=String(requestCode||"")+":"+String(requestPlayer||"");
+ const now=Date.now();
+ if(!force&&requestKey===window.__myEffectCardsLastKey&&now-(window.__myEffectCardsLast||0)<3500)return;
+ window.__myEffectCardsLastKey=requestKey;window.__myEffectCardsLast=now;
  const box=$("playerEffectCards");if(!box)return;
+ const requestIsCurrent=()=>s.mode==="player"&&s.code===requestCode&&s.player===requestPlayer&&$("playerEffectCards")===box;
  try{
   const [d,submissionData]=await Promise.all([
    api("effects",{roomCode:s.code,playerToken:s.player,action:"my_cards"}),
    api("effects",{roomCode:s.code,playerToken:s.player,action:"my_submissions"})
   ]);
+  if(!requestIsCurrent())return;
   const cards=d.cards||[];
   const playerAlive=s.me?.alive!==false;
   const submissions=submissionData.submissions||[];
@@ -4311,6 +4316,7 @@ async function refreshMyEffectCards(force=false){
   }).join(""):'<p class="muted">目前没有发放给你的效果卡。</p>';
   $("playerEffectCardList").innerHTML=(playerAlive?"":'<p class="player-effect-card-hint player-effect-card-eliminated">你已出局，效果卡仅供查看，不能继续提交使用。</p>')+cardItems;
   const divine=await api("effects",{roomCode:s.code,playerToken:s.player,action:"my_divine_punishment"});
+  if(!requestIsCurrent())return;
   const pending=(divine.chains||[]).find(x=>x.pendingAction==="awaiting_player_choice"&&x.status==="awaiting_player_choice");
   box.classList.toggle("hidden",!cards.length&&!pending);
   const panel=$("playerDivineDefense");
@@ -4324,6 +4330,7 @@ async function refreshMyEffectCards(force=false){
    }else{window.__myDivineChainId=null;}
   }
  }catch(e){
+  if(!requestIsCurrent())return;
   if(e.message==="effect_cards_not_enabled_for_active_match"){box.classList.add("hidden");return;}
   $("playerEffectCardList").textContent="暂时无法读取效果卡："+e.message+"。请稍后刷新，避免根据过期状态操作。";
   if(s.me?.alive===false)box.classList.remove("hidden");
