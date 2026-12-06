@@ -47,3 +47,17 @@ test("unrelated stolen skills cannot be consumed as hunter shots", () => {
   engineState.effectCardRuntime.stolenProfessionSkills.thief.skill.skillId = "seer_check";
   assert.equal(consumeStolenHunterSkill(engineState, "thief"), false);
 });
+
+test("overlapping native, copied, and stolen hunter sources still produce one hunter eligibility", () => {
+  const engineState = state();
+  engineState.professionSkillState.thief = { nativeSkillDisabled: false };
+  engineState.fixedAwakeningRuntime.copiedProfessionSkills.thief = {
+    skill: { skillId: "hunter_shot" },
+  };
+  const sources = resolveHunterSkillSources(engineState, { id: "thief", role: "hunter" });
+  assert.equal(sources.hasNativeHunterSkill, true);
+  assert.equal(sources.hasCopiedHunterSkill, true);
+  assert.equal(sources.hasStolenHunterSkill, true);
+  assert.equal(sources.hasAnyHunterSkill, true);
+  assert.equal(sources.useStolenHunterSkill, false);
+});
