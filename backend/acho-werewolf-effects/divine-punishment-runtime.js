@@ -267,21 +267,12 @@ export function settleDivinePunishmentTerminalCheckpoint({
   }
 
   if (chainResult.guardianSacrifices === true) {
+    // The guardian role here is awakening_05 (守护). Since each player may
+    // hold only one awakening, this player cannot also hold awakening_04
+    // (烈焰重生); the failed sacrifice is therefore a normal elimination.
     const guardianEntry = nextAwakeningRuntime?.byPlayer?.[String(input.guardianId)];
-    if (
-      guardianEntry?.awakeningId === AWAKENING_IDS.flameRebirth &&
-      !guardianEntry.disabled &&
-      (!guardianEntry.used || guardianEntry.state?.extraRoundActive === true)
-    ) {
-      return {
-        chain: chainResult,
-        status: "awaiting_host_arbitration",
-        reason: "divine_guardian_sacrifice_flame_rebirth_interaction",
-        players: nextPlayers,
-        awakeningRuntime: nextAwakeningRuntime,
-        eliminations: [],
-        protectedTargetSurvives: true,
-      };
+    if (guardianEntry && guardianEntry.awakeningId !== AWAKENING_IDS.guardian) {
+      fail("divine_guardian_awakening_mismatch");
     }
     const guardian = eliminate(input.guardianId, "神罚守护失败，守护者牺牲");
     return {
