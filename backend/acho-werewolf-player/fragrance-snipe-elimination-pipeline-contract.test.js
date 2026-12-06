@@ -10,9 +10,9 @@ const start=source.indexOf('if(action==="submit_fragrance_snipe")');
 const end=source.indexOf('\n  }',start);
 const block=source.slice(start,end);
 
-test("Ranger self-sacrifice remains guaranteed and is not routed into Hunter retaliation",()=>{
+test("Ranger active self-elimination preserves and queues the passive Hunter action",()=>{
   assert.ok(block.includes('actor.alive=false;actor.lastWords=null;'));
-  assert.ok(!block.includes('e.pendingHunters.push(actor.seat)'));
+  assert.ok(block.includes('if(!e.pendingHunters.includes(actor.seat))e.pendingHunters.push(actor.seat)'));
 });
 
 test("Ranger attack target passes through the standard Flame Rebirth elimination check",()=>{
