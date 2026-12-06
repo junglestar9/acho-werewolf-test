@@ -105,7 +105,50 @@ Deno.serve(async req=>{
    const used=entry.used===true||guardianConsumed;
    const disabled=entry.disabled===true||guardianInvalidated;
    const disabledReason=entry.disabledReason||guardianRelation?.invalidReason||null;
-   return out({ok:true,awakening:{awakeningId:entry.awakeningId,name:entry.name,status:entry.status,branch:entry.branch,used,disabled,disabledReason}});
+   const ownState=entry.state&&typeof entry.state==="object"?entry.state:{};
+   const copied=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]||null;
+   const mirrorResult=e.fixedAwakeningRuntime?.mirrorCopyResults?.[String(actor.id)]||null;
+   const silence=e.fixedAwakeningRuntime?.silence||{};
+   const silenceTarget=String(silence.currentTargetPlayerId||"")===String(actor.id)?"":String(silence.currentTargetPlayerId||"");
+   const silenceTargetPlayer=silenceTarget?(players||[]).find((p:any)=>String(p.id)===silenceTarget):null;
+   let detail="";
+   switch(String(entry.awakeningId||"")){
+    case "awakening_01":{
+     const request=ownState.actionRequest;
+     if(ownState.snipeTargetPlayerId)detail="已提交目标，等待结算";
+     else if(request?.status==="pending")detail="行动已提交，等待主持人结算";
+     else if(request?.status==="resolved")detail="行动已结算："+String(request.result||"已完成");
+     else if(request?.status==="rejected")detail="行动未通过："+String(request.reason||"主持人已处理");
+     else if(entry.branch==="言灵师"||entry.branch==="游侠")detail="对应分支已就绪";
+     break;
+    }
+    case "awakening_02":
+     if(copied?.skill)detail="已复制职业技能："+String(copied.skill.skillId||copied.skill.role||"已获得");
+     else if(mirrorResult?.success===false)detail="目标没有可复制的职业技能，本次机会已消耗";
+     else if(used)detail="已完成选择";
+     else detail="等待开局选择复制目标";
+     break;
+    case "awakening_03":
+     detail=ownState.grantConfirmed===true?"效果卡已确认发放："+String(ownState.grantedCardId||"已发放"):"grantPending" in ownState&&ownState.grantPending?"等待主持人确认发卡":used?"已发动":"等待选择效果卡";
+     break;
+    case "awakening_04":
+     if(ownState.extraRoundActive===true)detail="额外存活回合进行中（第 "+String(ownState.finalRound??"?")+" 轮结束后结算）";
+     else if(ownState.completed===true||ownState.eliminatedDuringExtraRound===true)detail="额外存活回合已结束";
+     else if(ownState.expiredAtGameEnd===true)detail="游戏结束，额外存活状态已终止";
+     else if(used)detail="已触发，等待额外回合结算";
+     else detail="尚未触发";
+     break;
+    case "awakening_05":
+     detail=guardianInvalidated?"守护关系已失效":guardianConsumed?"本局守护次数已消耗":guardianRelation?.status==="active"?"已守护目标，等待拦截结算":"等待建立守护关系";
+     break;
+    case "awakening_06":{
+     const round=Number(silence.currentRound||0);
+     const targetSeat=silenceTargetPlayer?.seat;
+     detail=ownState.preGameActivated===true?(round>0?"已启用 · 第 "+round+" 轮沉默目标："+(targetSeat?String(targetSeat)+"号玩家":"已记录"):"已启用 · 等待本轮目标选择"):"尚未启用";
+     break;
+    }
+   }
+   return out({ok:true,awakening:{awakeningId:entry.awakeningId,name:entry.name,status:entry.status,branch:entry.branch,used,disabled,disabledReason,detail}});
   }
   if(!alive(actor))return out({error:"player_eliminated"},403);
   if(e.paused)return out({error:"game_paused"},409);
