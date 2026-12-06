@@ -56,3 +56,17 @@ test("assignment UI releases the save lock before requesting a forced refresh", 
   const refresh = handler.indexOf('refreshIntegratedPlayerAssignments(refreshState.hostState?.players||[],true)');
   assert.ok(unlock >= 0 && refresh > unlock, "forced refresh must run after the busy lock is released");
 });
+
+test("opening operations lock awakening assignment reads and writes until game start", () => {
+  const listStart = awakening.indexOf('if (action === "list_fixed_awakenings")');
+  const saveStart = awakening.indexOf('if (action === "save_fixed_awakenings")');
+  const prepareStart = awakening.indexOf('if (action === "prepare_match")', saveStart);
+  assert.ok(listStart >= 0 && saveStart > listStart && prepareStart > saveStart);
+  const listBranch = awakening.slice(listStart, saveStart);
+  const saveBranch = awakening.slice(saveStart, prepareStart);
+  for (const status of ["collecting", "resolved", "awaiting_host_decision"]) {
+    assert.ok(listBranch.includes(status), `list must lock during ${status}`);
+    assert.ok(saveBranch.includes(status), `save must lock during ${status}`);
+  }
+  assert.match(saveBranch, /opening_operations_locked/);
+});
