@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createAwakeningRuntime,
+  validateAssignments,
   triggerFlameRebirth,
   completeFlameRebirthRound,
   createGuardianRelation,
@@ -37,6 +38,25 @@ test("Flame Rebirth grants exactly one extra round and marks it complete only at
 test("Flame Rebirth runtime helper rejects a second activation", () => {
   const triggered = triggerFlameRebirth(runtimeFor("awakening_04"), "p1", 1);
   assert.throws(() => triggerFlameRebirth(triggered, "p1", 2), /flame_rebirth_unavailable/);
+});
+
+test("a match cannot assign Guardian awakening to more than one player", () => {
+  const players = [
+    { id: "guardian1", seat: 1, alive: true, role: "villager" },
+    { id: "guardian2", seat: 2, alive: true, role: "villager" },
+  ];
+  assert.throws(
+    () => validateAssignments([
+      { playerId: "guardian1", awakeningId: "awakening_05" },
+      { playerId: "guardian2", awakeningId: "awakening_05" },
+    ], players),
+    /awakening_already_assigned/,
+  );
+  const valid = validateAssignments([
+    { playerId: "guardian1", awakeningId: "awakening_05" },
+    { playerId: "guardian2", awakeningId: "awakening_04" },
+  ], players);
+  assert.equal(valid.filter((item) => item.awakeningId === "awakening_05").length, 1);
 });
 
 test("Guardian relationship is single-use and can be invalidated without reassignment", () => {
