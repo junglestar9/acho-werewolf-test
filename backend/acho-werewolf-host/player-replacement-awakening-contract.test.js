@@ -42,3 +42,11 @@ test("kicking a player clears their fixed awakening assignment in the atomic roo
   assert.ok(block.includes('String(assignment.playerId)!==String(p.id)'));
   assert.ok(source.includes('ww_kick_and_commit_game_state'));
 });
+
+test("replacement does not transfer the previous occupant's private gameplay state", () => {
+  const block = actionBlock("replace_player", "issue_recovery_code");
+  assert.match(block, /const privateState=\{[\s\S]*used:\{save:false,poison:false\}/);
+  assert.match(block, /privateResult:null,lastWords:null/);
+  assert.match(block, /avatar:null,recoveryHash,recoveryExpiresAt:expiresAt/);
+  assert.doesNotMatch(block, /\.\.\.previousPrivateState/);
+});
