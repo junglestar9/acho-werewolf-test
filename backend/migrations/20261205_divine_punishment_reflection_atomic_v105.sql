@@ -144,11 +144,11 @@ begin
          previous_target_player_id=ch.current_target_player_id,
          step_number=v_step,
          used_reflection_card_ids=array_append(ch.used_reflection_card_ids,c.id),
-         status=case when v_previous.is_alive then 'active' else 'terminated' end,
+         status=case when v_previous.is_alive then 'active' else 'awaiting_terminal_settlement' end,
          pending_action=null,
          pending_payload='{}'::jsonb,
          termination_reason=case when v_previous.is_alive then null else 'reflected_target_already_eliminated' end,
-         completed_at=case when v_previous.is_alive then null else now() end,
+         completed_at=null,
          updated_at=now()
    where id=ch.id;
 
@@ -157,7 +157,7 @@ begin
     'actor_player_id',ch.current_target_player_id,
     'target_player_id',ch.previous_target_player_id,
     'consumed_card_id',c.id,
-    'result',case when v_previous.is_alive then 'reflected' else 'terminated_target_eliminated' end
+    'result',case when v_previous.is_alive then 'reflected' else 'terminal_settlement_required' end
   );
 
   insert into public.ww_divine_punishment_chain_steps(
@@ -181,7 +181,7 @@ begin
 
   return jsonb_build_object(
     'ok',true,'existing',false,'chain_id',ch.id,
-    'status',case when v_previous.is_alive then 'active' else 'terminated' end,
+    'status',case when v_previous.is_alive then 'active' else 'awaiting_terminal_settlement' end,
     'current_target_player_id',ch.previous_target_player_id,
     'previous_target_player_id',ch.current_target_player_id,
     'consumed_reflection_card_id',c.id,
