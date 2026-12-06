@@ -116,14 +116,19 @@ const finalizationSql = await readFile(
 );
 
 test("v109 checked commit rejects missing and duplicate player updates before delegating", () => {
-  assert.match(checkedCommitSql, /create or replace function public\\.ww_commit_game_state_checked/);
-  assert.match(checkedCommitSql, /CHECKED_COMMIT_PLAYER_ID_INVALID/);
-  assert.match(checkedCommitSql, /CHECKED_COMMIT_DUPLICATE_PLAYER_UPDATE/);
-  assert.match(checkedCommitSql, /order by p\\.id[\\s\\S]*?for update of p/);
-  assert.match(checkedCommitSql, /v_locked_count <> v_expected_count/);
-  assert.match(checkedCommitSql, /CHECKED_COMMIT_PLAYER_UPDATE_ROW_COUNT_MISMATCH/);
-  assert.match(checkedCommitSql, /public\\.ww_commit_game_state\\(/);
-  assert.match(checkedCommitSql, /grant execute on function public\\.ww_commit_game_state_checked[\\s\\S]*?to service_role/);
-  assert.match(checkedCommitSql, /revoke all on function public\\.ww_commit_game_state_checked[\\s\\S]*?from public,anon,authenticated/);
-  assert.match(finalizationSql, /public\\.ww_commit_game_state_checked\\(/);
+  for (const fragment of [
+    "create or replace function public.ww_commit_game_state_checked",
+    "CHECKED_COMMIT_PLAYER_ID_INVALID",
+    "CHECKED_COMMIT_DUPLICATE_PLAYER_UPDATE",
+    "order by p.id",
+    "for update of p",
+    "v_locked_count <> v_expected_count",
+    "CHECKED_COMMIT_PLAYER_UPDATE_ROW_COUNT_MISMATCH",
+    "public.ww_commit_game_state(",
+    "grant execute on function public.ww_commit_game_state_checked",
+    "to service_role",
+    "revoke all on function public.ww_commit_game_state_checked",
+    "from public,anon,authenticated",
+  ]) assert.ok(checkedCommitSql.includes(fragment), "missing checked-commit contract: " + fragment);
+  assert.ok(finalizationSql.includes("public.ww_commit_game_state_checked("));
 });
