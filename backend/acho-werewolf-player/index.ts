@@ -29,7 +29,7 @@ Deno.serve(async req=>{
   // Avatar is a profile setting, not a game action: allow it while paused or after elimination.
   if(action==="update_avatar"){
    const avatar=String(b.avatar||"");
-   if(avatar && (!/^data:image\\/(jpeg|png|webp);base64,/.test(avatar)||avatar.length>140000))return out({error:"invalid_avatar"},400);
+   if(avatar && (!/^data:image\/(jpeg|png|webp);base64,/.test(avatar)||avatar.length>140000))return out({error:"invalid_avatar"},400);
    if(avatar.length>140000)return out({error:"invalid_avatar"},400);
    // Keep avatar updates self-contained: this project may not have the optional
    // ww_update_player_avatar RPC installed. Guard the write with the player's
