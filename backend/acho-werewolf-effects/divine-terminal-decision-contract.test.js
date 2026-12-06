@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const endpoint = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../migrations/20261206_divine_punishment_terminal_decision_atomic_v108.sql", import.meta.url), "utf8");
+
+test("神罚终局裁定入口仅允许主持人调用", () => {
+  const hostList = endpoint.indexOf('"host_confirm_divine_terminal_decision"');
+  const branchStart = endpoint.indexOf('if (action === "host_confirm_divine_terminal_decision")');
+  const branchEnd = endpoint.indexOf('if (action === "execute_opening_card")', branchStart);
+  assert.ok(hostList >= 0 && branchStart > hostList && branchEnd > branchStart);
+  assert.match(endpoint.slice(hostList - 500, hostList + 100), /isHostAction/);
+  assert.match(endpoint.slice(branchStart, branchEnd), /ww_divine_punishment_terminal_decision_atomic/);
+});
+
+test("终局裁定不接受客户端指定守护者身份", () => {
+  const start = endpoint.indexOf('if (action === "host_confirm_divine_terminal_decision")');
+  const end = endpoint.indexOf('if (action === "execute_opening_card")', start);
+  const branch = endpoint.slice(start, end);
+  assert.match(branch, /guardian_id_must_be_derived_from_room_state/);
+  assert.doesNotMatch(branch, /p_guardian_id/);
+});
+
+test("终局裁定RPC按房间、对局、链、玩家顺序加锁", () => {
+  const roomLock = migration.indexOf("from public.ww_rooms where id=v_hint.room_id for update");
+  const matchLock = migration.indexOf("from public.ww_awakening_matches");
+  const chainLock = migration.indexOf("from public.ww_divine_punishment_chains");
+  const playerLock = migration.indexOf("order by p.id for update of p");
+  assert.ok(roomLock >= 0 && matchLock > roomLock && chainLock > matchLock && playerLock > chainLock);
+});
+
+test("终局裁定从房间快照读取唯一有效守护关系", () => {
+  assert.match(migration, /jsonb_array_elements\(coalesce\(r\.engine_state->'guardianRelations'/);
+  assert.match(migration, /rel->>'targetId'=ch\.current_target_player_id::text/);
+  assert.match(migration, /rel->>'status'='active'/);
+  assert.match(migration, /coalesce\(\(rel->>'used'\)::boolean,false\)=false/);
+  assert.match(migration, /duplicate_active_guardian_relations/);
+  assert.match(migration, /guardian_relation_invalid/);
+});
+
+test("不信与守护结果必须符合当前防御状态", () => {
+  assert.match(migration, /unbelief_outcome_required/);
+  assert.match(migration, /guardian_outcome_required/);
+  assert.match(migration, /guardian_outcome_not_applicable/);
+  assert.match(migration, /p_unbelief_outcome not in \('success','failed'\)/);
+  assert.match(migration, /p_guardian_outcome not in \('success','failure'\)/);
+});
+
+test("终局裁定只建立待最终结算状态，不提前标记 completed", () => {
+  assert.match(migration, /status='awaiting_terminal_settlement'/);
+  assert.match(migration, /pending_action='terminal_decision_ready'/);
+  assert.match(migration, /completed_at=null/);
+  assert.doesNotMatch(migration, /status='completed'/);
+  assert.match(migration, /unique|request_id/);
+});
+
+test("终局裁定RPC只授权service_role", () => {
+  assert.match(migration, /revoke all on function public\.ww_divine_punishment_terminal_decision_atomic/);
+  assert.match(migration, /grant execute on function public\.ww_divine_punishment_terminal_decision_atomic[\s\S]*to service_role/);
+});
