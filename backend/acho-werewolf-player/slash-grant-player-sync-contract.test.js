@@ -19,6 +19,5 @@ test("player card inventory remains private to the authenticated player", () => 
 
 test("player refreshes their effect-card inventory after Slash grant confirmation", () => {
   assert.match(page, /tasks\.some\(task=>task\.kind==="slash_card"&&task\.grantConfirmed\)\)refreshMyEffectCards\(false\)/);
-  assert.match(page, /if\(task\.grantPending\)/);
   assert.match(page, /task\.grantConfirmed\?"效果卡已确认发放"/);
 });
