@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { submitOpeningChoice, skipOpeningChoice, publicOpeningOperation } from "./opening-operations-runtime.js";
 import { isSilencedForNight } from "./awakening-runtime.js";
+import { resolveFlameRebirthElimination, recordFragranceRebirthElimination } from "../acho-werewolf-host/runtime.js";
 import { resolveHunterSkillSources } from "../acho-werewolf-day/hunter-skill-runtime.js";
 import { isWolfFactionMember, getFactionAlignment } from "../acho-werewolf-effects/faction-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
@@ -177,11 +178,22 @@ Deno.serve(async req=>{
    entry.used=true;
    entry.state={...(entry.state||{}),snipeTargetPlayerId:null,snipeSubmitted:false,snipeNeedsReselection:false,snipeStatus:"settled",settledTargetPlayerId:String(target.id),settledAt:new Date().toISOString()};
    actor.alive=false;actor.lastWords=null;
-   target.alive=false;target.lastWords=null;
-   e.publicEvents=[...(e.publicEvents||[]),"寻香魅影游侠主动攻击，双方出局"].slice(-30);
-   e.pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
-   const targetHunterSkill=resolveHunterSkillSources(e,target);
-   if(targetHunterSkill.hasAnyHunterSkill&&!e.pendingHunters.includes(target.seat))e.pendingHunters.push(target.seat);
+   const targetRebirth=e.fixedAwakeningRuntime
+    ?resolveFlameRebirthElimination(e.fixedAwakeningRuntime,String(target.id),Number(e.round||1))
+    :{runtime:e.fixedAwakeningRuntime,survives:false,outcome:"eliminated"};
+   if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=targetRebirth.runtime;
+   if(targetRebirth.survives){
+    e.publicEvents=[...(e.publicEvents||[]),"寻香魅影游侠主动攻击，游侠出局；目标触发烈焰重生，获得额外一整轮"].slice(-30);
+    e.eliminationInterceptions=Array.isArray(e.eliminationInterceptions)?e.eliminationInterceptions:[];
+    e.eliminationInterceptions.push({text:"烈焰重生触发，获得额外一整轮",seat:target.seat,name:target.name,playerId:target.id,round:Number(e.round||1),outcome:targetRebirth.outcome});
+   }else{
+    target.alive=false;target.lastWords=null;
+    if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=recordFragranceRebirthElimination(e.fixedAwakeningRuntime,String(target.id),Number(e.round||1));
+    e.publicEvents=[...(e.publicEvents||[]),"寻香魅影游侠主动攻击，双方出局"].slice(-30);
+    e.pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
+    const targetHunterSkill=resolveHunterSkillSources(e,target);
+    if(targetHunterSkill.hasAnyHunterSkill&&!e.pendingHunters.includes(target.seat))e.pendingHunters.push(target.seat);
+   }
    // The Ranger is the final night role. Complete this role immediately so
    // the normal night resolver can continue with the ordinary settlement flow.
    e.nightComplete=true;e.activeRole=null;e.pendingRole=null;e.roleTurnDeadline=null;e.nightStep=Math.max(Number(e.nightStep??-1),Number(e.nightQueue?.length||1)-1);
@@ -189,11 +201,11 @@ Deno.serve(async req=>{
    const hs={...(r.host_state||{}),players:hostPlayers,activeRole:null,nightComplete:true,nightStep:e.nightStep};
    const publicState={...(r.public_state||{}),players:players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p)&&p.is_alive!==false,online:p.online})),events:[...(r.public_state?.events||[]),"寻香魅影游侠主动攻击，双方出局"].slice(-30)};
    const events=[
-    {audience:"host",event_type:"fragrance_snipe_resolved",payload:{playerId:actor.id,seat:actor.seat,targetPlayerId:target.id,targetSeat:target.seat,eliminatedPlayerIds:[actor.id,target.id],pendingHunterSeat:e.pendingHunters[0]||null}},
+    {audience:"host",event_type:"fragrance_snipe_resolved",payload:{playerId:actor.id,seat:actor.seat,targetPlayerId:target.id,targetSeat:target.seat,eliminatedPlayerIds:targetRebirth.survives?[actor.id]:[actor.id,target.id],targetSurvivedByFlameRebirth:targetRebirth.survives,pendingHunterSeat:e.pendingHunters?.[0]||null}},
     {audience:"screen",event_type:"fragrance_snipe_resolved",payload:{seat:actor.seat,targetSeat:target.seat}},
     {audience:"player_private",recipient_player_id:actor.id,event_type:"fragrance_snipe_resolved",payload:{targetSeat:target.seat,status:"settled"}},
    ];
-   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,is_alive:false},{player_id:target.id,is_alive:false}],p_events:events});
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:targetRebirth.survives?[{player_id:actor.id,is_alive:false}]:[{player_id:actor.id,is_alive:false},{player_id:target.id,is_alive:false}],p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,settled:true,action,version:v,target:{id:target.id,seat:target.seat},eliminatedPlayerIds:[actor.id,target.id],pendingHunterSeat:e.pendingHunters[0]||null});
   }
