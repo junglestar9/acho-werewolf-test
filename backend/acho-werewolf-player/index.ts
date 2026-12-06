@@ -158,7 +158,9 @@ Deno.serve(async req=>{
      break;
     }
    }
-   return out({ok:true,awakening:{awakeningId:entry.awakeningId,name:entry.name,status:entry.status,branch:entry.branch,used,disabled,disabledReason,detail}});
+   const snipeTargetId=String(ownState.snipeTargetPlayerId||"");
+   const snipeTarget= snipeTargetId?(players||[]).find((p:any)=>String(p.id)===snipeTargetId):null;
+   return out({ok:true,awakening:{awakeningId:entry.awakeningId,name:entry.name,status:entry.status,branch:entry.branch,used,disabled,disabledReason,detail,snipe:{targetSeat:snipeTarget?.seat??null,targetPlayerId:snipeTargetId||null,needsReselection:ownState.snipeNeedsReselection===true,submitted:ownState.snipeSubmitted===true,status:ownState.snipeStatus||null}}});
   }
   if(action==="submit_fragrance_snipe"){
    if(r.status!=="in_game"||!["day","night"].includes(r.phase))return out({error:"snipe_phase_not_available"},409);
