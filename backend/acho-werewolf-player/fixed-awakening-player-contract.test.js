@@ -54,39 +54,32 @@ test("fixed awakening and effect-card panels remain separate from the deprecated
   assert.doesNotMatch(html,/playerCustomAwakenings|playerCustomAwakeningList|request_custom_awakening_use|myAwakeningUseRequests/);
 });
 
-test("Fragrance Ranger target submission is restricted to the active night action stage",()=>{
+test("Fragrance Ranger selects and resolves the active attack only during its own night action",()=>{
   const start=player.indexOf('if(action==="submit_fragrance_snipe"){');
   const end=player.indexOf('if(!alive(actor))',start);
   assert.ok(start>=0&&end>start);
   const branch=player.slice(start,end);
-  assert.ok(branch.includes('snipeSubmittedPhase="night"'));
-  assert.ok(branch.includes('r.phase!=="night"||e.activeRole!=="hunter"'));
-  assert.ok(branch.includes('submitFragranceSnipe'));
-  assert.match(branch,/!alive\(actor\)\|\|actor\.is_alive===false\|\|actorRow\.is_alive===false/);
-  assert.doesNotMatch(branch,/refreshFragranceSnipeTarget|snipeNeedsReselection/);
-  assert.ok(!branch.includes('["day","night"]'));
+  assert.match(branch,/r\.phase!=="night"\|\|e\.activeRole!=="hunter"/);
+  assert.match(branch,/entry\.used=true/);
+  assert.match(branch,/actor\.alive=false/);
+  assert.match(branch,/target\.alive=false/);
+  assert.match(branch,/snipeStatus:"settled"/);
+  assert.match(branch,/resolveHunterSkillSources\(e,target\)/);
+  assert.match(branch,/e\.nightComplete=true/);
+  assert.doesNotMatch(branch,/submitFragranceSnipe|pending_settlement|snipe_target_already_locked/);
+  assert.match(html,/主动攻击已执行，游侠与目标均已出局/);
 });
 
-test("Fragrance Ranger can only lock a target who is alive at selection time",()=>{
+test("Fragrance Ranger target selection excludes self and every eliminated player",()=>{
   const start=player.indexOf('if(action==="submit_fragrance_snipe"){');
   const end=player.indexOf('if(!alive(actor))',start);
   const branch=player.slice(start,end);
-  assert.match(branch,/players\.find\(\(p:any\)=>alive\(p\)&&p\.is_alive!==false&&Number\(p\.seat\)===targetSeat\)/);
-  assert.match(branch,/!alive\(actor\)\|\|actor\.is_alive===false\|\|actorRow\.is_alive===false/);
+  assert.match(branch,/players\.find\(\(p:any\)=>alive\(p\)&&p\.is_alive!==false&&Number\(p\.seat\)===targetSeat&&String\(p\.id\)!==String\(actor\.id\)\)/);
   assert.match(branch,/if\(!target\)return out\(\{error:"snipe_target_not_alive"\},400\)/);
   const uiStart=html.indexOf('const canSnipe=');
   const uiEnd=html.indexOf('snipeBox.classList.remove("hidden")',uiStart);
   const ui=html.slice(uiStart,uiEnd);
   assert.match(ui,/filter\(x=>x\.alive!==false&&x\.is_alive!==false&&String\(x\.id\)!==String\(d\.me\.id\)\)/);
-});
-
-test("Fragrance Ranger UI appears only during the Ranger night action and lists living opponents",()=>{
-  const uiStart=html.indexOf('const canSnipe=');
-  const uiEnd=html.indexOf('snipeBox.classList.remove("hidden")',uiStart);
-  const ui=html.slice(uiStart,uiEnd);
-  assert.match(ui,/p\.phase==="night"/);
-  assert.match(ui,/fixed\.activeRole==="hunter"/);
-  assert.match(ui,/filter\(x=>x\.alive!==false&&String\(x\.id\)!==String\(d\.me\.id\)\)/);
 });
 
 test("night queue includes the Fragrance Ranger only when the assigned holder is alive",()=>{
