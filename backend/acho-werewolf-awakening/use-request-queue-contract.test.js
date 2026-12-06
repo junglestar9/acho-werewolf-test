@@ -17,12 +17,9 @@ test("request submission is idempotent and does not consume a use",()=>{
   assert.doesNotMatch(migration,/update public\.ww_player_awakenings[\s\S]*?remaining_uses\s*=\s*remaining_uses\s*-\s*1/i);
 });
 
-test("player endpoint authenticates token before queue RPC and exposes no effect success",()=>{
-  const auth=player.indexOf("if(!actorRow)return out({error:\"invalid_player_token\"},403);");
-  const request=player.indexOf('if(action==="request_custom_awakening_use")');
-  const rpc=player.indexOf('ww_submit_awakening_use_request_atomic',request);
-  assert.ok(auth>=0&&request>auth&&rpc>request);
-  assert.match(player,/awaitingHost:true,usesConsumed:false,effectApplied:false/);
+test("player endpoint no longer exposes deprecated custom awakening request action",()=>{
+  assert.doesNotMatch(player,/request_custom_awakening_use|ww_submit_awakening_use_request_atomic/);
+  assert.match(player,/get_fixed_awakening/);
 });
 
 test("host endpoint lists pending request queue with private player metadata",()=>{
