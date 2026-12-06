@@ -35,3 +35,7 @@ test("player card displays the server-provided skill-specific progress beside th
   assert.match(html, /entry\.used\?/);
   assert.match(html, /stale_player_session/);
 });
+
+test("player awakening card displays the server-provided invalidation reason", () => {
+  assert.match(html, /失效原因：.*entry\.disabledReason/);
+});
