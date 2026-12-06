@@ -59,7 +59,8 @@ Deno.serve(async req=>{
     if(!player)continue;
     player.alive=false;player.lastWords=null;
     const hasHunterSkill=resolveHunterSkillSources(e,player).hasAnyHunterSkill;
-    if(hasHunterSkill&&true&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
+    const rangerSelfSacrifice=item.reason==="寻香魅影游侠主动攻击，双方出局";
+    if(!rangerSelfSacrifice&&hasHunterSkill&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
    }
    const context=snapshot.continuation.context;
    const wolfTargetId=context.wolfTargetId||null,save=context.witchSaved?{type:"witch_save"}:null,poisonTargetId=context.poisonTargetId||null,wolfTied=!!context.wolfTied;
