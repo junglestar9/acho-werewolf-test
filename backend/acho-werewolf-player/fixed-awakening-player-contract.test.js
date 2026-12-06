@@ -47,9 +47,11 @@ test("opening operation UI offers only server-provided legal choices and submits
   assert.match(html,/get_opening_operations/);
 });
 
-test("fixed awakening and effect-card panels remain separate from the deprecated custom request flow",()=>{
+test("fixed awakening, custom awakening requests and effect-card panels remain separate",()=>{
   assert.match(html,/id="playerAwakeningCard"/);
-  assert.match(html,/id="playerEffectCards"/);
+  assert.match(html,/id="playerCustomAwakening"/);
+  assert.match(html,/id="playerCustomAwakeningList"/);
+  assert.match(html,/submit_awakening_use_request/);
   assert.match(html,/async function refreshMyEffectCards/);
-  assert.doesNotMatch(html,/playerCustomAwakenings|playerCustomAwakeningList|request_custom_awakening_use|myAwakeningUseRequests/);
-});
+  assert.match(html,/id="playerEffectCards"/);
+ });
