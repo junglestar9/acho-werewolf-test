@@ -4049,6 +4049,25 @@ async function refreshEffectCardsHost(force=false){
     const label=ready?"执行最终结算":alreadyTerminal?"确认终止并结算":canDecide?"主持人确认防御结果":"等待处理";
     return '<div class="summary-line" style="margin:6px 0;padding:10px"><strong>神罚链</strong> · '+esc(targetLabel)+'<br><span class="muted">状态：'+esc(chain.status)+' · 当前步骤：'+esc(chain.pendingAction||chain.terminationReason||"等待结算")+'</span><div style="margin-top:8px"><button type="button" data-divine-finalize="'+esc(chain.id)+'" '+(ready||alreadyTerminal||canDecide?'':'disabled')+'>'+label+'</button></div></div>';
    }).join(""):'<p class="muted">暂无待主持人处理的神罚终局</p>';
+   // A newly reached special-event checkpoint must interrupt the host flow.
+   // The host never registers the event manually: the server has already
+   // persisted the chain and this popup asks only for the missing judgement.
+   window.__divineAutoPrompted=window.__divineAutoPrompted||new Set();
+   const autoPending=pendingChains.find(chain=>
+    (chain.pendingAction==="apply_attack" ||
+     (chain.pendingAction==="defense_selected"&&chain.pendingPayload?.defense==="不信") ||
+     chain.pendingAction==="terminal_decision_ready" ||
+     (chain.status==="awaiting_terminal_settlement"&&!chain.pendingAction)) &&
+    !window.__divineAutoPrompted.has(String(chain.id))
+   );
+   if(autoPending&&!window.__divineAutoPromptBusy){
+    window.__divineAutoPromptBusy=true;
+    window.__divineAutoPrompted.add(String(autoPending.id));
+    const promptButton=divinePanel.querySelector('[data-divine-finalize="'+CSS.escape(String(autoPending.id))+'"]');
+    if(promptButton) queueMicrotask(()=>promptButton.click());
+    else window.__divineAutoPrompted.delete(String(autoPending.id));
+    window.__divineAutoPromptBusy=false;
+   }
   }
   status.textContent='本局卡牌 '+names.length+' 张 · 提交记录 '+submissions.length+' 条 · 神罚链 '+activeDivine.length+' 条 · 开局操作'+(openingReady?'已结算':'等待60秒结算');
   $("effectHostCards").innerHTML=names.length?names.map(c=>{
