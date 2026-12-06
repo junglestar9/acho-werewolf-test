@@ -54,15 +54,16 @@ test("fixed awakening and effect-card panels remain separate from the deprecated
   assert.doesNotMatch(html,/playerCustomAwakenings|playerCustomAwakeningList|request_custom_awakening_use|myAwakeningUseRequests/);
 });
 
-test("Fragrance Ranger target submission records its chosen day or night settlement window",()=>{
+test("Fragrance Ranger target submission is restricted to the active night action stage",()=>{
   const start=player.indexOf('if(action==="submit_fragrance_snipe"){');
   const end=player.indexOf('if(!alive(actor))',start);
   assert.ok(start>=0&&end>start);
   const branch=player.slice(start,end);
-  assert.ok(branch.includes('snipeSubmittedPhase=r.phase'));
+  assert.ok(branch.includes('snipeSubmittedPhase="night"'));
+  assert.ok(branch.includes('r.phase!=="night"||e.activeRole!=="hunter"'));
   assert.ok(branch.includes('refreshFragranceSnipeTarget'));
   assert.ok(branch.includes('submitFragranceSnipe'));
-  assert.ok(branch.includes('["day","night"]'));
+  assert.ok(!branch.includes('["day","night"]'));
 });
 
 test("Fragrance Ranger can only lock a target who is alive at selection time",()=>{
@@ -75,4 +76,22 @@ test("Fragrance Ranger can only lock a target who is alive at selection time",()
   const uiEnd=html.indexOf('snipeBox.classList.remove("hidden")',uiStart);
   const ui=html.slice(uiStart,uiEnd);
   assert.match(ui,/filter\(x=>x\.alive!==false&&String\(x\.id\)!==String\(d\.me\.id\)\)/);
+});
+
+test("Fragrance Ranger UI appears only during the Ranger night action and lists living opponents",()=>{
+  const uiStart=html.indexOf('const canSnipe=');
+  const uiEnd=html.indexOf('snipeBox.classList.remove("hidden")',uiStart);
+  const ui=html.slice(uiStart,uiEnd);
+  assert.match(ui,/p\.phase==="night"/);
+  assert.match(ui,/fixed\.activeRole==="hunter"/);
+  assert.match(ui,/filter\(x=>x\.alive!==false&&String\(x\.id\)!==String\(d\.me\.id\)\)/);
+});
+
+test("night queue places the Fragrance Ranger after wolf, witch, and seer only when the assigned Ranger is alive",()=>{
+  const host=readFileSync(new URL("../acho-werewolf-host/index.ts",import.meta.url),"utf8");
+  const queueLine=host.split("\n").find(line=>line.includes('e.nightQueue=["wolf","witch","seer","hunter"]'));
+  assert.ok(queueLine);
+  assert.ok(host.includes('const hasFragranceRanger='));
+  assert.ok(queueLine.includes('role==="hunter"?hasFragranceRanger(p)'));
+  assert.ok(host.includes('if(!["wolf","seer","witch","hunter"].includes(role))'));
 });
