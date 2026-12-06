@@ -47,3 +47,20 @@ test("Night settlement opens the passive hunter action window with preparation a
   assert.match(source, /if\(pendingHunters\.length\)\{phase="hunter";e\.resumePhase="day";e\.hunterIntroDeadline=Date\.now\(\)\+3000;e\.hunterTurnDeadline=Date\.now\(\)\+13000;\}/);
   assert.match(source, /pendingHunterSeat:pendingHunters\[0\]\|\|null/);
 });
+
+test("When the Ranger's active attack eliminates a Hunter target, that target keeps passive retaliation eligibility", () => {
+  const rangerReason = 'reason:"寻香魅影游侠主动攻击，双方出局"';
+  const targetReason = 'reason:"被寻香魅影游侠攻击带走"';
+  const rangerAt = source.indexOf(rangerReason);
+  const targetAt = source.indexOf(targetReason);
+  const settlementAt = source.indexOf("for(const d of deaths)", targetAt);
+  const skillCheckAt = source.indexOf("resolveHunterSkillSources(e,p).hasAnyHunterSkill", settlementAt);
+  const rangerExclusionAt = source.indexOf('const rangerSelfSacrifice=d.reason==="寻香魅影游侠主动攻击，双方出局"', skillCheckAt);
+  const queueAt = source.indexOf("if(!rangerSelfSacrifice&&hasHunterSkill", rangerExclusionAt);
+  assert.ok(rangerAt >= 0 && targetAt > rangerAt);
+  assert.ok(settlementAt > targetAt);
+  assert.ok(skillCheckAt > settlementAt);
+  assert.ok(rangerExclusionAt > skillCheckAt);
+  assert.ok(queueAt > rangerExclusionAt);
+  assert.match(source.slice(targetAt, settlementAt), /被寻香魅影游侠攻击带走/);
+});
