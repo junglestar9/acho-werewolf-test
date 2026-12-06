@@ -136,6 +136,17 @@ Deno.serve(async req=>{
     return invalidateGuardianRelation(relation,reason);
    });
   };
+  const removePlayerAwakeningState=(playerId:string)=>{
+   const id=String(playerId),runtime=e.fixedAwakeningRuntime;
+   if(!runtime||typeof runtime!=="object")return;
+   if(runtime.byPlayer)delete runtime.byPlayer[id];
+   if(runtime.copiedProfessionSkills)delete runtime.copiedProfessionSkills[id];
+   if(runtime.silence){
+    if(String(runtime.silence.lastTargetPlayerId||"")===id)runtime.silence.lastTargetPlayerId=null;
+    if(String(runtime.silence.currentTargetPlayerId||"")===id){runtime.silence.currentTargetPlayerId=null;runtime.silence.currentRound=null;}
+    if(Array.isArray(runtime.silence.history))runtime.silence.history=runtime.silence.history.filter((item:any)=>String(item?.holderId||item?.holderPlayerId||"")!==id&&String(item?.targetId||item?.targetPlayerId||"")!==id);
+   }
+  };
   if(action==="get_opening_confirmation")return out({ok:true,openingConfirmation:hs.openingConfirmation||null,players:players.map(pub)});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
   const privateRoleEvents=(assigned:any[])=>assigned.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"role_assigned",payload:{role:p.role,roleName:NAMES[p.role]}}));
@@ -567,6 +578,7 @@ Deno.serve(async req=>{
    const target=players.find((x:any)=>x.seat===seat);
    if(!target)return out({error:"player_not_found"},404);
    invalidateGuardianRelationsForPlayer(String(target.id),"player_replaced");
+   removePlayerAwakeningState(String(target.id));
    // A replacement inherits the seat, not the previous occupant's fixed awakening.
    e.fixedAwakeningAssignments=(Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[])
     .filter((assignment:any)=>String(assignment.playerId)!==String(target.id));
@@ -765,6 +777,7 @@ Deno.serve(async req=>{
    const seat=Number(b.seat),bot=players.find((p:any)=>p.seat===seat&&p.private_state?.isTestBot);
    if(!bot)return out({error:"test_bot_not_found"},404);
    invalidateGuardianRelationsForPlayer(String(bot.id),"guardian_or_target_removed");
+   removePlayerAwakeningState(String(bot.id));
    const special=Number(e.roleConfig?.wolf||0)+Number(e.roleConfig?.witch||0)+Number(e.roleConfig?.hunter||0)+Number(e.roleConfig?.seer||0);if(special>players.length-1)return out({error:"role_config_exceeds_player_count"},409);
    e.fixedAwakeningAssignments=(Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[]).filter((assignment:any)=>String(assignment.playerId)!==String(bot.id));
    const oldRemaining=players.filter((p:any)=>p.id!==bot.id).sort((a:any,b:any)=>a.seat-b.seat);
@@ -797,6 +810,7 @@ Deno.serve(async req=>{
    if(status!=="waiting")return out({error:"kick_only_before_game"},409);
    const seat=Number(b.seat),p=players.find((x:any)=>x.seat===seat);if(!p)return out({error:"player_not_found"},404);
    invalidateGuardianRelationsForPlayer(String(p.id),"guardian_or_target_removed");
+   removePlayerAwakeningState(String(p.id));
    e.fixedAwakeningAssignments=(Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[]).filter((assignment:any)=>String(assignment.playerId)!==String(p.id));
    const oldRemaining=players.filter((x:any)=>x.id!==p.id).sort((a:any,b:any)=>a.seat-b.seat);
    const remaining=oldRemaining.map((x:any,i:number)=>({...x,seat:i+1}));
