@@ -178,6 +178,9 @@ Deno.serve(async req=>{
    entry.used=true;
    entry.state={...(entry.state||{}),snipeTargetPlayerId:null,snipeSubmitted:false,snipeNeedsReselection:false,snipeStatus:"settled",settledTargetPlayerId:String(target.id),settledAt:new Date().toISOString()};
    actor.alive=false;actor.lastWords=null;
+   // Active elimination does not erase the Ranger's separate passive shot.
+   e.pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
+   if(!e.pendingHunters.includes(actor.seat))e.pendingHunters.push(actor.seat);
    const targetRebirth=e.fixedAwakeningRuntime
     ?resolveFlameRebirthElimination(e.fixedAwakeningRuntime,String(target.id),Number(e.round||1))
     :{runtime:e.fixedAwakeningRuntime,survives:false,outcome:"eliminated"};
