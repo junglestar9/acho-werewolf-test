@@ -574,7 +574,8 @@ Deno.serve(async req=>{
    const recoveryCode=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,"0")).join("");
    const recoveryHash=await hash(recoveryCode),expiresAt=new Date(Date.now()+10*60*1000).toISOString();
    const invalidatedToken=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
-   const {avatar:_oldAvatar,...previousPrivateState}=target.private_state||{};const privateState={...previousPrivateState,avatar:null,recoveryHash,recoveryExpiresAt:expiresAt};
+   // Keep the seat's current faction/identity, but never transfer the former occupant's private gameplay state.
+   const privateState={...(target.private_state?.faction?{faction:target.private_state.faction}:{}),avatar:null,used:{save:false,poison:false},privateResult:null,lastWords:null,recoveryHash,recoveryExpiresAt:expiresAt};
    const updatedPlayers=players.map((x:any)=>x.id===target.id?{...x,display_name:newName,private_state:privateState}:x);
    const updatedEnginePlayers=(e.players||[]).map((x:any)=>x.id===target.id?{...x,name:newName}:x);
    e.players=updatedEnginePlayers;
