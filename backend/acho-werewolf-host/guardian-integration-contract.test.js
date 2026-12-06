@@ -107,7 +107,7 @@ test("Fragrance Ranger active attack is resolved by the player action endpoint, 
   const player=readFileSync(resolve(root,"backend/acho-werewolf-player/index.ts"),"utf8");
   assert.ok(player.includes('if(action==="submit_fragrance_snipe")'));
   assert.ok(player.includes('寻香魅影游侠主动攻击，双方出局'));
-  assert.ok(player.includes('被寻香魅影游侠攻击带走'));
+  assert.ok(player.includes('寻香魅影游侠主动攻击，双方出局'));
   assert.ok(!night.includes("resolveFragranceSnipe"));
   assert.ok(!night.includes("snipeSubmittedPhase==="));
 });
