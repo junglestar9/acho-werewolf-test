@@ -3,12 +3,10 @@ name: Rules runtime tests
 on:
   push:
     branches:
-      - feature/awakening-v1
-      - integration/awakening-main-sync
+      - integration/host-awakening-wiring
   pull_request:
     branches:
-      - feature/awakening-v1
-      - main
+      - integration/host-awakening-wiring
 
 jobs:
   rules-runtime:
