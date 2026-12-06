@@ -134,6 +134,54 @@ test("Fragrance branch follows the holder's current profession identity", () => 
   assert.equal(dormant.byPlayer.scent.status, "dormant");
 });
 
+test("Fragrance Witch branch schedules self-revival for the fourth subsequent round", () => {
+  const initial = createAwakeningRuntime(
+    [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
+    [{ id: "scent", role: "witch", alive: true }],
+    1,
+  );
+  const pending = recordFragranceRebirthElimination(initial, "scent", 2);
+  assert.deepEqual(pending.byPlayer.scent.state.fragranceRebirth, {
+    status: "pending",
+    eliminatedRound: 2,
+    reviveAtRound: 6,
+  });
+  const player = { id: "scent", role: "witch", alive: false, lastWords: "last words" };
+  for (const round of [3, 4, 5]) {
+    const waiting = resolveFragranceRebirthAtRoundStart(pending, [player], round);
+    assert.deepEqual(waiting.revivedPlayerIds, []);
+    assert.equal(waiting.players[0].alive, false);
+  }
+  const revived = resolveFragranceRebirthAtRoundStart(pending, [player], 6);
+  assert.deepEqual(revived.revivedPlayerIds, ["scent"]);
+  assert.equal(revived.players[0].alive, true);
+  assert.equal(revived.players[0].lastWords, null);
+  assert.equal(revived.runtime.byPlayer.scent.state.fragranceRebirth.status, "revived");
+  assert.equal(revived.runtime.byPlayer.scent.used, false);
+  assert.equal(revived.runtime.byPlayer.scent.branch, "掌药者");
+});
+
+test("Fragrance Witch self-revival is recorded once and cancelled if another effect revived the player first", () => {
+  const initial = createAwakeningRuntime(
+    [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
+    [{ id: "scent", role: "witch", alive: true }],
+    1,
+  );
+  const pending = recordFragranceRebirthElimination(initial, "scent", 1);
+  const duplicate = recordFragranceRebirthElimination(pending, "scent", 2);
+  assert.deepEqual(
+    duplicate.byPlayer.scent.state.fragranceRebirth,
+    pending.byPlayer.scent.state.fragranceRebirth,
+  );
+  const alreadyRevived = resolveFragranceRebirthAtRoundStart(
+    pending,
+    [{ id: "scent", role: "witch", alive: true }],
+    5,
+  );
+  assert.deepEqual(alreadyRevived.revivedPlayerIds, []);
+  assert.equal(alreadyRevived.runtime.byPlayer.scent.state.fragranceRebirth.status, "cancelled");
+});
+
 test("Fragrance Seer branch consumes once and resolves two targets", () => {
   const initial = createAwakeningRuntime(
     [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
