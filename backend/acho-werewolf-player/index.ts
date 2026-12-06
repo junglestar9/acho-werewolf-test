@@ -101,12 +101,7 @@ Deno.serve(async req=>{
   if(!alive(actor))return out({error:"player_eliminated"},403);
   if(e.paused)return out({error:"game_paused"},409);
   if(action==="role_intro_timeout"){
-   const introCopiedId=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]?.skill?.skillId;
-   const introCopiedRole=introCopiedId==="seer_check"?"seer":introCopiedId==="witch_potions"?"witch":null;
-   const introStolen=e.effectCardRuntime?.stolenProfessionSkills?.[String(actor.id)];
-   const introStolenId=introStolen?.skill?.skillId;
-   const introStolenRole=introStolen?.status==="active"&&introStolen?.used!==true?(introStolenId==="seer_check"?"seer":introStolenId==="witch_potions"?"witch":null):null;
-   if(actor.role!==e.pendingRole&&introCopiedRole!==e.pendingRole&&introStolenRole!==e.pendingRole)return out({error:"role_intro_not_for_player"},403);
+    if(actor.role!==e.pendingRole)return out({error:"role_intro_not_for_player"},403);
    if(r.status!=="in_game"||r.phase!=="night"||!e.pendingRole||!e.roleIntroDeadline)return out({error:"role_intro_not_active"},409);
    if(Date.now()<Number(e.roleIntroDeadline))return out({error:"role_intro_not_expired"},409);
    const role=e.pendingRole;e.activeRole=role;e.pendingRole=null;e.roleIntroDeadline=null;
@@ -120,12 +115,7 @@ Deno.serve(async req=>{
   }
   if(action==="wolf_turn_timeout"||action==="role_turn_timeout"){
    if(action==="wolf_turn_timeout"&&!actorIsWolf)return out({error:"not_allowed"},403);
-   const timeoutCopiedId=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]?.skill?.skillId;
-   const timeoutCopiedRole=timeoutCopiedId==="seer_check"?"seer":timeoutCopiedId==="witch_potions"?"witch":null;
-   const timeoutStolen=e.effectCardRuntime?.stolenProfessionSkills?.[String(actor.id)];
-   const timeoutStolenId=timeoutStolen?.skill?.skillId;
-   const timeoutStolenRole=timeoutStolen?.status==="active"&&timeoutStolen?.used!==true?(timeoutStolenId==="seer_check"?"seer":timeoutStolenId==="witch_potions"?"witch":null):null;
-   const expectedRole=action==="wolf_turn_timeout"?"wolf":(actor.role===e.activeRole?actor.role:(timeoutCopiedRole===e.activeRole?timeoutCopiedRole:(timeoutStolenRole===e.activeRole?timeoutStolenRole:null)));
+    const expectedRole=action==="wolf_turn_timeout"?"wolf":actor.role;
    const deadline=action==="wolf_turn_timeout"?e.wolfTurnDeadline:e.roleTurnDeadline;
    if(r.status!=="in_game"||r.phase!=="night"||!["wolf","seer","witch","hunter"].includes(expectedRole)||actor.role!==actorRow.role)return out({error:"not_allowed"},403);
    if(e.activeRole!==expectedRole||!deadline)return out({error:"role_turn_not_active"},409);
@@ -174,10 +164,7 @@ Deno.serve(async req=>{
    const used={save:!!(privateState.used||{}).save,poison:!!(privateState.used||{}).poison};
    const events:any[]=[];
   const addPrivate=(type:string,payload:any)=>events.push({audience:"player_private",recipient_player_id:actor.id,event_type:type,payload});
-  if(["seer_check","witch_save","witch_poison"].includes(action)&&isSilencedForNight(e.fixedAwakeningRuntime||{},actor.id,Number(e.round||1)))return out({error:"profession_skill_silenced",message:"你本夜不能使用职业技能，但觉醒技能不受影响。"},403);
-  if(["seer_check","witch_save","witch_poison"].includes(action)&&actor.role===requiredRole&&nativeProfessionSkillDisabled&&!isCopiedAction)return out({error:"native_profession_skill_disabled",message:"你的原职业技能已因阵营变化失效。"},403);
-  if(["seer_check","witch_save","witch_poison"].includes(action)&&actor.role===requiredRole&&nativeProfessionSkillFrozen&&!isCopiedAction)return out({error:"native_profession_skill_frozen",message:"你的原职业技能本轮已被冻结。"},403);
-  if(actor.role!==requiredRole&&!isCopiedAction&&!isStolenAction&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
+   if(actor.role!==requiredRole&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
   const effectiveAction=action==="wolf_vote"&&e.wolfRunoff?"wolf_runoff_vote":action;
@@ -214,7 +201,6 @@ Deno.serve(async req=>{
    privateState.privateResult=result;
    addPrivate("seer_result",{...result,alignmentName:result.alignment==="wolf"?"夜枭":"好人"});
    actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
-   if(isStolenAction){stolenProfession.used=true;stolenProfession.status="consumed";stolenProfession.consumedAt=new Date().toISOString();}
    events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:"native"}});
   }else if(action==="witch_save"){
    if(used.save)return out({error:"witch_save_already_used"},409);
@@ -227,26 +213,19 @@ Deno.serve(async req=>{
    if(!wolfTarget)return out({error:"no_unique_wolf_target"},409);
    if(wolfTarget.id===actor.id&&(e.rules||{}).witchSelfSave!==true)return out({error:"witch_self_save_disabled"},403);
    used.save=true;
-   if(isCopiedWitchAction){
-    independentSkillRuntime.resourceState={...(independentSkillRuntime.resourceState||{}),used:{...used}};
-   }
-   else{privateState.used=used;actor.used={...(actor.used||{}),save:true};}
+    privateState.used=used;actor.used={...(actor.used||{}),save:true};
    actions.push({type:action,playerId:actor.id,targetPlayerId:wolfTarget.id,createdAt:new Date().toISOString()});
    addPrivate("witch_action_ack",{action,used,success:true});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:isStolenAction?"移花接木":isCopiedAction?"万镜":"native"}});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:"native"}});
   }else if(action==="witch_poison"){
    if(used.poison)return out({error:"witch_poison_already_used"},409);
     if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
    if(!target||target.id===actor.id)return out({error:"invalid_target"},400);
    used.poison=true;
-   if(isCopiedWitchAction){
-    independentSkillRuntime.resourceState={...(independentSkillRuntime.resourceState||{}),used:{...used}};
-    if(isStolenAction){stolenProfession.used=true;stolenProfession.status="consumed";stolenProfession.consumedAt=new Date().toISOString();}
-   }else{privateState.used=used;actor.used={...(actor.used||{}),poison:true};}
+    privateState.used=used;actor.used={...(actor.used||{}),poison:true};
    actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
-   if(isStolenAction){stolenProfession.used=true;stolenProfession.status="consumed";stolenProfession.consumedAt=new Date().toISOString();}
    addPrivate("witch_action_ack",{action,used,success:true});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:isStolenAction?"移花接木":isCopiedAction?"万镜":"native"}});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:"native"}});
   }else return out({error:"unsupported_action"},400);
   e.actions=actions;
   const hs={...(r.host_state||{}),activeRole:e.activeRole||null,nightActionCounts:Object.fromEntries((e.nightQueue||[]).map((role:string)=>[role,actions.filter((a:any)=>a.type.startsWith(role==="wolf"?"wolf":role==="seer"?"seer":"witch")).length]))};
