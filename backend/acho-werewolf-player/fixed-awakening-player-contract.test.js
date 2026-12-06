@@ -87,23 +87,24 @@ test("Fragrance Ranger UI appears only during the Ranger night action and lists 
   assert.match(ui,/filter\(x=>x\.alive!==false&&String\(x\.id\)!==String\(d\.me\.id\)\)/);
 });
 
-test("night queue places the Fragrance Ranger after wolf, witch, and seer only when the assigned Ranger is alive",()=>{
+test("night queue includes the Fragrance Ranger only when the assigned holder is alive",()=>{
   const host=readFileSync(new URL("../acho-werewolf-host/index.ts",import.meta.url),"utf8");
-  const queueLine=host.split("\n").find(line=>line.includes('e.nightQueue=["wolf","witch","seer","hunter"]'));
+  const queueLine=host.split("\\n").find(line=>line.includes('e.nightQueue=["wolf","witch","seer","hunter"]'));
   assert.ok(queueLine);
-  assert.ok(queueLine.includes('role==="hunter"?(p?.alive!==false&&p?.role==="hunter"'));
+  assert.ok(queueLine.includes('role==="hunter"?(p?.alive&&p?.role==="hunter"'));
   assert.ok(queueLine.includes('awakeningId==="awakening_01"'));
-  assert.ok(host.includes('if(!["wolf","seer","witch","hunter"].includes(role))'));
+  assert.ok(queueLine.includes('branch==="游侠"'));
 });
 
-test("Fragrance Ranger night turn is skipped when the assigned holder was eliminated before acting",()=>{
+test("an eliminated Fragrance Ranger is excluded from the active night queue and remains eligible for passive retaliation",()=>{
   const host=readFileSync(new URL("../acho-werewolf-host/index.ts",import.meta.url),"utf8");
-  const start=host.indexOf('e.nightStep=Number(e.nightStep??-1)+1;');
-  const end=host.indexOf('}else if(action==="set_night_role")',start);
-  assert.ok(start>=0&&end>start);
-  const advance=host.slice(start,end);
-  assert.match(advance,/e\.nightQueue\[e\.nightStep\]==="hunter"/);
-  assert.match(advance,/p\.alive!==false&&p\.role==="hunter"/);
-  assert.match(advance,/awakeningId==="awakening_01"/);
-  assert.match(advance,/night_role_skipped/);
+  const queueLine=host.split("\\n").find(line=>line.includes('e.nightQueue=["wolf","witch","seer","hunter"]'));
+  assert.ok(queueLine);
+  assert.match(queueLine,/p\?\.alive&&p\?\.role==="hunter"/);
+  const advanceStart=host.indexOf('e.nightStep=Number(e.nightStep??-1)+1;');
+  const advanceEnd=host.indexOf('}else if(action==="set_night_role")',advanceStart);
+  assert.ok(advanceStart>=0&&advanceEnd>advanceStart);
+  const advance=host.slice(advanceStart,advanceEnd);
+  assert.doesNotMatch(advance,/night_role_skipped/);
+  assert.match(host,/if\(hunterSkillSources\.hasAnyHunterSkill\)\{\s*e\.pendingHunters\.push\(p\.seat\)/);
 });
