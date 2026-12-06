@@ -50,7 +50,7 @@ The active test database's existing effect-card settlement functions confirm the
 
 ## Safety boundary
 
-Do not call the RPC, apply migrations, or deploy until the finalizer SQL has been reviewed against the actual database definition of `ww_commit_game_state` and the awakening runtime persistence shape.
+Do not call the RPC, apply migrations, or deploy until the v109 finalizer SQL and its dependent v104-v108 migrations have been reviewed and explicitly approved. The branch implementation has not been applied to the active test database.
 
 
 ## Verified active database contract (read-only inspection)
@@ -76,9 +76,9 @@ The active database schema confirms:
 The finalizer must be a wrapper transaction around `ww_commit_game_state`, not a replacement for it:
 - Pre-lock and validate the room, match, chain, player rows, and relevant awakening rows in the documented deterministic order.
 - Build all three room snapshots from fresh locked state and apply the pure runtime result.
-- Call `ww_commit_game_state` exactly once with the expected room version and player updates.
+- Call `ww_commit_game_state_checked` exactly once with the expected room version and player updates; the checked wrapper validates every player reference and invokes the established `ww_commit_game_state` exactly once.
 - Keep the six fixed-awakening runtime changes inside `engine_state.fixedAwakeningRuntime`; do not write them into the separate grant-based `ww_player_awakenings.effect_state` table.
-- Verify every affected player update matched exactly the expected rows before marking the chain completed.
+- The checked commit wrapper verifies every affected player update matched exactly the expected rows before the chain is marked completed.
 - Insert the finalization idempotency step and mark chain completed only after all prior writes succeed. Any exception rolls the whole transaction back.
 
 ## Remaining implementation data needed
