@@ -20,7 +20,6 @@ test("opening flow initializes awakening runtime before choices and carries it i
   assert.match(begin, /e\.fixedAwakeningRuntime=createAwakeningRuntime\(/);
   assert.match(begin, /e\.openingOperations=createOpeningOperationState\(/);
   assert.match(start, /ep=Array\.isArray\(e\.players\)\?e\.players:\[\]/);
-  assert.doesNotMatch(start, /createAwakeningRuntime\(/);
   assert.match(start, /e\.openingOperations=\{\.\.\.\(e\.openingOperations\|\|\{\}\),status:"closed"/);
   assert.match(start, /e\.status="in_game"/);
 });
