@@ -820,7 +820,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
  #screen.preset-one:not(.hidden) .screen-footer{flex-basis:8%!important}
 }
 
-/* Royal Ballroom backdrop: applies exclusively to preset three */
+/* Royal Ballroom backdrop: applies exclusively to preset one */
 #screen.preset-one:not(.hidden){
  background:
   linear-gradient(180deg,rgba(32,7,18,.22),rgba(26,6,16,.12) 48%,rgba(17,5,12,.48)),
@@ -866,7 +866,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
  text-shadow:0 2px 0 #4a0c20,0 0 22px rgba(255,207,113,.8)!important;
 }
 
-/* THIRD PRESET ONLY — Royal Ballroom / burgundy-gold player cards */
+/* FIRST PRESET ONLY — Royal Ballroom / burgundy-gold player cards */
 #screen.preset-one:not(.hidden){
   position:relative!important;isolation:isolate!important;overflow:hidden!important;
   width:100vw!important;height:100vh!important;min-height:100vh!important;
@@ -1039,7 +1039,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 }
 
 
-/* Royal Ball player-card asset integration — preset three only */
+/* Royal Ball player-card asset integration — preset one only */
 #screen.preset-one:not(.hidden) .screen-player.royal-player-card{
   border:0!important;border-radius:0!important;
   background-image:url("./royal-ballroom-assets/05_card_background_burgundy.png")!important;
@@ -1121,7 +1121,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 
 
  
-/* Royal Ball player-card spacing refinement — preset three only */
+/* Royal Ball player-card spacing refinement — preset one only */
 #screen.preset-one:not(.hidden) .screen-player.royal-player-card{
   display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
   align-items:center!important;gap:clamp(3px,.32vw,5px)!important;
@@ -1157,7 +1157,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 
 
  
-/* Royal Ball 10-column player layout — preset three only */
+/* Royal Ball 10-column player layout — preset one only */
 #screen.preset-one:not(.hidden) #screenPlayers{
   grid-template-columns:repeat(10,minmax(0,1fr))!important;
   grid-template-rows:repeat(2,minmax(0,1fr))!important;
@@ -1192,7 +1192,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 
 
  
-/* Royal Ball card width override — defeat legacy compact sizing; preset three only */
+/* Royal Ball card width override — defeat legacy compact sizing; preset one only */
 #screen.preset-one:not(.hidden) #screenPlayers.roster-compact .screen-player.royal-player-card,
 #screen.preset-one:not(.hidden) #screenPlayers.roster-medium .screen-player.royal-player-card,
 #screen.preset-one:not(.hidden) #screenPlayers.roster-open .screen-player.royal-player-card{
@@ -1220,7 +1220,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 
 
  
-/* Keep Royal Ball status badge inside the ornate card — preset three only */
+/* Keep Royal Ball status badge inside the ornate card — preset one only */
 #screen.preset-one:not(.hidden) .screen-player.royal-player-card{
   padding-bottom:clamp(25px,2.7vw,38px)!important;
 }
@@ -1240,7 +1240,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 
 
  
-/* Royal Ball fixed internal card composition — preset three only */
+/* Royal Ball fixed internal card composition — preset one only */
 #screen.preset-one:not(.hidden) .screen-player.royal-player-card{
   position:relative!important;display:block!important;
   padding:0!important;overflow:visible!important;
@@ -1276,7 +1276,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 
 
  
-/* Fine-tune status badge clearance above bottom crest — preset three only */
+/* Fine-tune status badge clearance above bottom crest — preset one only */
 #screen.preset-one:not(.hidden) .royal-player-card .screen-alive{
   bottom:15%!important;
   height:10%!important;
@@ -1293,7 +1293,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 
 
  
-/* Remove duplicated inset red frame; retain one quilted burgundy card base — preset three only */
+/* Remove duplicated inset red frame; retain one quilted burgundy card base — preset one only */
 #screen.preset-one:not(.hidden) .screen-player.royal-player-card{
   background-color:#650b25!important;
   background-image:
@@ -1307,7 +1307,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 
 
  
-/* Confine burgundy quilt texture to the inner opening of the Royal frame — preset three only */
+/* Confine burgundy quilt texture to the inner opening of the Royal frame — preset one only */
 #screen.preset-one:not(.hidden) .screen-player.royal-player-card{
   background-color:transparent!important;
   background-image:url("./royal-ballroom-assets/05_card_background_burgundy_inner.svg")!important;
@@ -1316,7 +1316,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
   background-repeat:no-repeat!important;
 }
 
-/* THIRD PRESET ONLY: dynamic Royal Ball game-progress plaque */
+/* FIRST PRESET ONLY: dynamic Royal Ball game-progress plaque */
 #screen.preset-one:not(.hidden) .screen-round{
  position:absolute!important;right:1.7%!important;top:1.7%!important;
  display:flex!important;align-items:center!important;justify-content:center!important;
@@ -1330,7 +1330,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
  white-space:normal!important;text-shadow:0 2px 3px #3a0715,0 0 10px rgba(255,194,87,.8)!important;
 }
 @media(max-width:760px){#screen.preset-one:not(.hidden) .screen-round{right:1.5%!important;top:1.5%!important;width:clamp(110px,27vw,190px)!important;max-width:32%!important;min-height:clamp(26px,6vh,44px)!important;padding:3px 5px!important;font-size:clamp(7px,1.8vw,12px)!important}}
-/* MOBILE PORTRAIT PROJECTION — Royal Ballroom preset three only.
+/* MOBILE PORTRAIT PROJECTION — Royal Ballroom preset one only.
    Desktop and landscape projection retain the existing 16:9 layout. */
 @media (max-width:700px) and (orientation:portrait){
  body:has(#screen.preset-one:not(.hidden)){
@@ -1420,7 +1420,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 }
 
 
-/* THIRD PRESET ONLY — restore the approved ornate central title treatment */
+/* FIRST PRESET ONLY — restore the approved ornate central title treatment */
 #screen.preset-one:not(.hidden) .screen-center-panel{
  position:relative!important;z-index:4!important;top:auto!important;
  width:min(68%,900px)!important;min-height:clamp(88px,17vh,156px)!important;
@@ -1481,14 +1481,14 @@ body:has(#screen.preset-one:not(.hidden)) main{
  text-shadow:0 2px 5px #3a0715!important;
 }
 
-/* Third preset only: remove corner labels and manor announcement footer */
+/* First preset only: remove corner labels and manor announcement footer */
 #screen.preset-one:not(.hidden) .screen-header .screen-brand,
 #screen.preset-one:not(.hidden) .screen-header .screen-round,
 #screen.preset-one:not(.hidden) .screen-footer{
  display:none!important;
 }
 
-/* Final grid consistency fix — Royal Ballroom preset three only */
+/* Final grid consistency fix — Royal Ballroom preset one only */
 #screen.preset-one:not(.hidden) #screenPlayers{
  grid-template-columns:repeat(20,minmax(0,1fr))!important;
 }
@@ -1497,14 +1497,14 @@ body:has(#screen.preset-one:not(.hidden)) main{
  box-sizing:border-box!important;
 }
 
-/* Royal Ball 13-player plaque correction: override compact landscape sizing, preset three only */
+/* Royal Ball 13-player plaque correction: override compact landscape sizing, preset one only */
 #screen.preset-one:not(.hidden) #screenPlayers.roster-medium:has(>.screen-player:nth-child(13):last-child) .screen-player.royal-player-card .screen-seat{
   width:clamp(30px,3.1vw,42px)!important;
   height:clamp(25px,2.5vw,34px)!important;
   font-size:clamp(13px,1.3vw,17px)!important;
 }
 
-/* Royal Ball number plaques: consistent full size for 11–14 players, preset three only */
+/* Royal Ball number plaques: consistent full size for 11–14 players, preset one only */
 #screen.preset-one:not(.hidden) #screenPlayers.roster-medium:has(>.screen-player:nth-child(n+11):nth-child(-n+14):last-child) .screen-player.royal-player-card .screen-seat{
  width:clamp(32px,3.1vw,46px)!important;
  height:clamp(26px,2.5vw,37px)!important;
@@ -1537,7 +1537,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
  }
 }
 
-/* Royal Ball number plaques: enlarge for every player count in preset three only */
+/* Royal Ball number plaques: enlarge for every player count in preset one only */
 #screen.preset-one:not(.hidden) .screen-player.royal-player-card .screen-seat{
   width:clamp(44px,4.5vw,60px)!important;
   height:clamp(36px,3.7vw,50px)!important;
