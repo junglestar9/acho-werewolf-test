@@ -81,7 +81,7 @@ The finalizer must be a wrapper transaction around `ww_commit_game_state`, not a
 - The checked commit wrapper verifies every affected player update matched exactly the expected rows before the chain is marked completed.
 - Insert the finalization idempotency step and mark chain completed only after all prior writes succeed. Any exception rolls the whole transaction back.
 
-## Remaining implementation data needed
+## Verified fixed-awakening runtime data
 
 The pure awakening runtime is a match-wide object shaped as `{ version, matchNumber, byPlayer, silence, copiedProfessionSkills }`. Individual player entries contain `awakeningId`, `branch`, `used`, `disabled`, `disabledReason`, `assignedAtMatch`, and mutable `state`.
 The inspected host runtime already serializes this match-wide object directly inside `engine_state`. The finalizer should preserve and update that same snapshot; no row-by-row grant-table mapping is required or justified.
@@ -106,11 +106,9 @@ A read-only sample query of `ww_player_awakenings` in the active test project re
 The active test project's migration history does not contain the divine punishment chain migrations (v104-v107) or the finalization migration. The chain tables and RPCs are therefore branch-source artifacts only in the current test database. The migration history query was read-only. No migration was applied.
 
 
-## Terminal-decision checkpoint still required before finalizer
+## Terminal-decision checkpoint implementation (v108)
 
-The current chain table does not yet durably record the host-confirmed outcomes needed by the pure settlement helper. The existing defense-choice RPC stores only the selected defense; it does not store the 不信 outcome, the active Guardian relation snapshot, or the Guardian roll result.
-
-Before finalization, a host-only atomic checkpoint must persist a validated terminal decision into `pending_payload` and move the chain to `awaiting_terminal_settlement`. It must validate:
+The chain stores host-confirmed outcomes in `pending_payload` through the host-only v108 checkpoint and moves to `awaiting_terminal_settlement`. The defense-choice RPC stores the player's selected defense; v108 stores the host-confirmed 不信 outcome, active Guardian identity/outcome, and the reflected-target marker. The checkpoint validates:
 - `defense_selected` with 不信: store exactly one host-confirmed outcome (`success` or `failed`); if failed, also store whether an active Guardian exists and, if so, its player ID and host-confirmed outcome.
 - `apply_attack`: do not invent a 不信 result, but still check the current target's active Guardian relation; if one exists, persist the host-confirmed Guardian outcome, otherwise proceed to attack.
 - Reflected hit on an already-eliminated previous target: preserve the existing `awaiting_terminal_settlement` checkpoint created by the reflection RPC.
@@ -118,12 +116,12 @@ Before finalization, a host-only atomic checkpoint must persist a validated term
 
 The host endpoint must obtain the Guardian from `engine_state.guardianRelations` using the active, unused relation for the current target. It must not accept a client-supplied guardian ID as authoritative. The finalizer must reload and revalidate that relation under lock.
 
-The existing v106 choice RPC does not consume 不信. The final transaction must either consume it atomically when the host-confirmed outcome is committed or prove it was already consumed by another atomic step. No finalizer RPC or host finalization action should be added until this terminal-decision checkpoint and the defense/card-consumption semantics are implemented together.
+The v106 choice RPC does not consume 不信. The v109 finalizer consumes the exact card pinned by v108 only when 不信 successfully blocks 神罚. Failed 不信 remains available. The v109 host finalization action runs only after the v108 terminal checkpoint is ready.
 
 
 ## Reflected-target identity in the terminal checkpoint
 
-The chain's `used_reflection_card_ids` is append-only and records every physical 反弹 card consumed by this chain. At the terminal-decision checkpoint, v108 derives `isReflectedTarget` from whether that array contains at least one card and persists the boolean in `pending_payload`. The already-eliminated reflected-target promotion stores `isReflectedTarget=true` explicitly. The finalizer must pass this persisted flag to the pure settlement helper; it must not infer reflected status from the current target ID or trust a client-supplied flag.
+The chain's `used_reflection_card_ids` is append-only and records every physical 反弹 card consumed by this chain. At the terminal-decision checkpoint, v108 derives `isReflectedTarget` from whether that array contains at least one card and persists the boolean in `pending_payload`. The already-eliminated reflected-target promotion stores `isReflectedTarget=true` explicitly. The v109 finalizer validates this persisted flag for reflected terminal outcomes; it does not infer reflected status from the current target ID or trust a client-supplied flag. Flame Rebirth priority is enforced earlier by the v106 reflected-defense preemption checkpoint.
 
 ## Original attacker revival checkpoint
 
