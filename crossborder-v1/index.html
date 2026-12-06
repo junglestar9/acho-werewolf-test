@@ -3000,7 +3000,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <div id="awGrantList"><p class="muted">尚未读取觉醒记录。</p></div>
 </section>
 <section class="phase-controls" style="margin-top:14px">
-<h3>📨 玩家自定义觉醒申请</h3>
+<h3>📨 玩家觉醒使用申请</h3>
 <p class="muted">批准仅代表主持确认申请可进入后续结算，不会立即执行效果，也不会扣除次数。效果引擎接入前，请勿将批准理解为技能已生效。</p>
 <div id="awUseRequestList"><p class="muted">正在读取玩家申请…</p></div>
 </section>
@@ -3030,8 +3030,8 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <div id="playerAwakeningName" style="font-size:20px;font-weight:800;margin-top:8px"></div>
 <p id="playerAwakeningStatus" class="muted" style="margin:6px 0 0"></p>
 </section><section id="playerCustomAwakening" class="phase-controls hidden" style="margin:10px 0;border:1px solid #9b80bd;background:linear-gradient(145deg,#292638,#151c2a)">
-<strong style="color:#e6d4ff">✨ 自定义觉醒</strong>
-<p class="muted" style="margin:6px 0">选择你持有的觉醒能力并提交申请。申请需由主持人审核，批准后仍须由主持人确认手动结算。</p>
+<strong style="color:#e6d4ff">✨ 主持人发放的觉醒</strong>
+<p class="muted" style="margin:6px 0">这里仅显示主持人发放给你的觉醒能力。你可以申请使用已获得的能力，由主持人审核并确认结算；玩家不能自行创建或申请新增觉醒能力。</p>
 <div id="playerCustomAwakeningList"></div>
 <div id="playerCustomAwakeningHistory" style="margin-top:10px"></div>
 </section><section id="playerEffectCards" class="phase-controls hidden" style="margin:10px 0;border:1px solid #b58b45;background:linear-gradient(145deg,#292638,#151c2a)">
@@ -3444,10 +3444,10 @@ if(p.status==="in_game"&&s.mode==="player"){
     const pending=requests.some(x=>x.awakening_id===g.id&&x.status==="pending");
     return '<article class="player-awakening-item"><div class="player-awakening-item-head"><strong>'+esc(a.name||"自定义觉醒")+'</strong><span class="player-awakening-uses">'+esc(status+" · "+uses)+'</span></div><p class="player-awakening-latest">'+esc(a.description||"主持人分配的自定义觉醒能力")+'</p><label style="display:block;margin-top:8px">申请说明（可选）<textarea data-custom-awakening-note="'+esc(g.id)+'" rows="2" maxlength="500" placeholder="说明你准备如何使用这项能力" style="width:100%"></textarea></label><button type="button" data-custom-awakening-submit="'+esc(g.id)+'" '+(g.status!=="active"||pending||d.me?.alive===false?"disabled":"")+' style="margin-top:8px">'+(pending?"已有申请等待审核":"提交使用申请")+'</button></article>';
    }).join("");
-   history.innerHTML=requests.length?'<strong>申请记录</strong>'+requests.map(x=>{
+   history.innerHTML=requests.length?'<strong>使用申请记录</strong>'+requests.map(x=>{
     const label={pending:"等待主持人审核",approved:"已批准，等待结算",rejected:"已驳回",applied:"已结算",cancelled:"已取消"}[x.status]||x.status;
     const note=x.host_decision?.note||x.request_payload?.note||"";
-    return '<div class="player-awakening-history-item"><div class="player-awakening-item-head"><strong>'+esc(grants.find(g=>g.id===x.awakening_id)?.ability_snapshot?.name||"觉醒申请")+'</strong><span class="player-awakening-status">'+esc(label)+'</span></div><p>'+esc(note)+'</p></div>';
+    return '<div class="player-awakening-history-item"><div class="player-awakening-item-head"><strong>'+esc(grants.find(g=>g.id===x.awakening_id)?.ability_snapshot?.name||"觉醒使用申请")+'</strong><span class="player-awakening-status">'+esc(label)+'</span></div><p>'+esc(note)+'</p></div>';
    }).join(""):'';
    list.querySelectorAll("[data-custom-awakening-submit]").forEach(button=>button.onclick=async()=>{
     const awakeningId=button.dataset.customAwakeningSubmit,textarea=list.querySelector('[data-custom-awakening-note="'+awakeningId+'"]');
