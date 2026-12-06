@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resolveHunterSkillSources, consumeStolenHunterSkill } from "./hunter-skill-runtime.js";
-import { isSilencedForNight, clearNightSilence, resolveFlameRebirthElimination, completeFlameRebirthRound, expireFlameRebirthAtGameEnd } from "../acho-werewolf-host/runtime.js";
+import { isSilencedForNight, clearNightSilence, resolveFlameRebirthElimination, completeFlameRebirthRound, expireFlameRebirthAtGameEnd, recordFragranceRebirthElimination, resolveFragranceRebirthAtRoundStart } from "../acho-werewolf-host/runtime.js";
 import { prepareGuardianInterception, createDayVoteGuardianContinuation, createGuardianContinuationSnapshot } from "../acho-werewolf-host/runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -24,6 +24,7 @@ function die(e:any,p:any,reason:string){
  if(!p||!alive(p))return false;
  if(e.fixedAwakeningRuntime){const rebirth=resolveFlameRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));e.fixedAwakeningRuntime=rebirth.runtime;if(rebirth.survives){const event={text:"烈焰重生触发，获得额外一整轮",seat:p.seat,name:p.name,playerId:p.id,round:Number(e.round||1),outcome:rebirth.outcome};(e.publicEvents??=[]).push(event);e.eliminationInterceptions=Array.isArray(e.eliminationInterceptions)?e.eliminationInterceptions:[];e.eliminationInterceptions.push(event);return false;}}
  p.alive=false;p.lastWords=null;
+ if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=recordFragranceRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));
  const hunterSkillSources=resolveHunterSkillSources(e,p);
  if(hunterSkillSources.hasAnyHunterSkill){
   const poisoned=reason.includes("中毒");
@@ -88,6 +89,19 @@ function finishAfterDeaths(e:any,players:any[],resume:string){
    if(state?.frozenUntilRoundEnd===true){state.frozenUntilRoundEnd=false;state.frozenReason=null;}
   }
   e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];
+  if(e.fixedAwakeningRuntime){
+   const fragrance=resolveFragranceRebirthAtRoundStart(e.fixedAwakeningRuntime,players,Number(e.round));
+   e.fixedAwakeningRuntime=fragrance.runtime;
+   if(fragrance.revivedPlayerIds.length){
+    e.pendingPlayerUpdates=Array.isArray(e.pendingPlayerUpdates)?e.pendingPlayerUpdates:[];
+    for(const playerId of fragrance.revivedPlayerIds){
+     const player=players.find((p:any)=>String(p.id)===String(playerId));
+     if(!player)continue;
+     e.pendingPlayerUpdates.push({player_id:player.id,is_alive:true});
+     (e.publicEvents??=[]).push({text:"余香生效，玩家复活",seat:player.seat,name:player.name,playerId:player.id,round:Number(e.round),outcome:"fragrance_revival"});
+    }
+   }
+  }
   e.nightQueue=["wolf","seer","witch"].filter(role=>players.some((p:any)=>{
    if(!alive(p))return false;
    const native=e.professionSkillState?.[String(p.id)]||{};
