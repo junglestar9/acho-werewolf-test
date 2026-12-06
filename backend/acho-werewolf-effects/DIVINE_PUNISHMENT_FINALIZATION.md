@@ -37,6 +37,17 @@ The host-only edge action must call one service-role RPC. The RPC must:
 - The existing pure runtime `settleDivinePunishmentTerminalCheckpoint` handles the terminal rules but does not persist database state.
 - No `host_finalize_divine_punishment` edge action or finalizer RPC is implemented yet.
 
+## Exact defense-card identity and consumption
+
+The v108 terminal-decision checkpoint now pins the exact available 不信 card when 不信 was selected:
+- It locks the target player first, then locks the oldest available 不信 card by `grant_sequence`, `granted_at`, and `id`.
+- Its UUID is stored as `pending_payload.unbeliefCardId`.
+- If that selected card is no longer available, the checkpoint fails with `unbelief_card_no_longer_available`; it must not silently substitute another card.
+- The finalizer must lock that exact card after the affected player locks and consume it only when `unbeliefOutcome='success'`, using the established effect-card state convention (`status='used'`, `used_at`, `used_round`) and a matching `ww_effect_card_logs` entry. Failed 不信 remains unconsumed.
+- The 神罚 card is already consumed by the chain-start transaction. 反弹 is already consumed by the reflection transaction. The finalizer must not consume either again.
+
+The active test database's existing effect-card settlement functions confirm the physical-card lifecycle: successful use changes the card to `used` and records `used_at` / `used_round`; effect-card logs record the action. The v108 checkpoint change is a branch migration artifact only and has not been applied to the database.
+
 ## Safety boundary
 
 Do not call the RPC, apply migrations, or deploy until the finalizer SQL has been reviewed against the actual database definition of `ww_commit_game_state` and the awakening runtime persistence shape.
