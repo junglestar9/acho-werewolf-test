@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const endpoint = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../migrations/20261206_divine_punishment_terminal_decision_atomic_v108.sql", import.meta.url), "utf8");
+const finalizerMigration = readFileSync(new URL("../migrations/20261206_divine_punishment_finalization_atomic_v109.sql", import.meta.url), "utf8");
 const reflectionMigration = readFileSync(new URL("../migrations/20261205_divine_punishment_reflection_atomic_v105.sql", import.meta.url), "utf8");
 const dayEndpoint = readFileSync(new URL("../acho-werewolf-day/index.ts", import.meta.url), "utf8");
 const runtime = readFileSync(new URL("./divine-punishment-runtime.js", import.meta.url), "utf8");
@@ -123,4 +124,49 @@ test("终局裁定保留原攻击者已复活的终止原因", () => {
   assert.match(migration, /then 'original_attacker_revived' else 'target_already_eliminated' end/);
   assert.match(runtime, /input\.originalAttackerRevived === true/);
   assert.match(runtime, /terminationReason: "original_attacker_revived"/);
+});
+
+
+test("神罚最终结算按房间、对局、链、玩家、卡牌顺序加锁", () => {
+  const roomLock = finalizerMigration.indexOf("from public.ww_rooms where id=v_hint.room_id for update");
+  const matchLock = finalizerMigration.indexOf("where id=v_hint.match_id and room_id=r.id for update");
+  const chainLock = finalizerMigration.indexOf("where id=p_chain_id and room_id=r.id and match_id=m.id for update");
+  const playerLock = finalizerMigration.indexOf("order by p.id");
+  const cardLock = finalizerMigration.indexOf("from public.ww_effect_cards");
+  assert.ok(roomLock >= 0 && matchLock > roomLock && chainLock > matchLock && playerLock > chainLock && cardLock > playerLock);
+});
+
+test("神罚最终结算只消费成功抵挡的不信卡，并验证固定卡片身份", () => {
+  assert.match(finalizerMigration, /v_payload->>'unbeliefOutcome'='success'/);
+  assert.match(finalizerMigration, /id=v_id and match_id=m.id and room_id=r.id/);
+  assert.match(finalizerMigration, /card_name<>'不信' or v_unbelief_card\.status<>'available'/);
+  assert.match(finalizerMigration, /set status='used',used_at=v_now/);
+});
+
+test("神罚最终结算落实守护关系消费与守护者牺牲", () => {
+  assert.match(finalizerMigration, /guardianRelations/);
+  assert.match(finalizerMigration, /'consumed'/);
+  assert.match(finalizerMigration, /'used','true'/);
+  assert.match(finalizerMigration, /awakening_05/);
+  assert.match(finalizerMigration, /divine_guardian_awakening_mismatch/);
+});
+
+test("神罚最终结算落实烈焰重生与寻香魅影延迟复活记录", () => {
+  assert.match(finalizerMigration, /extraRoundActive/);
+  assert.match(finalizerMigration, /finalRound/);
+  assert.match(finalizerMigration, /'extraRoundActive',true/);
+  assert.match(finalizerMigration, /'reviveAtRound',v_round\+4/);
+  assert.match(finalizerMigration, /'status','pending'/);
+  assert.match(finalizerMigration, /eliminatedDuringExtraRound/);
+});
+
+test("神罚最终结算更新三端快照、玩家数据与事件，并在同一事务完成链", () => {
+  assert.match(finalizerMigration, /jsonb_set\(v_engine,'\{players\}'/);
+  assert.match(finalizerMigration, /jsonb_set\(v_public,'\{players\}'/);
+  assert.match(finalizerMigration, /jsonb_set\(v_host,'\{players\}'/);
+  assert.match(finalizerMigration, /'private_state'/);
+  assert.match(finalizerMigration, /ww_commit_game_state\(/);
+  assert.match(finalizerMigration, /status='completed'[\s\S]*?completed_at=v_now/);
+  assert.match(finalizerMigration, /finalize_terminal_settlement/);
+  assert.match(finalizerMigration, /to service_role/);
 });
