@@ -47,31 +47,6 @@ Deno.serve(async req=>{
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);
   if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);}
   if(!actor)return out({error:"player_state_missing"},409);
-  if(action==="request_custom_awakening_use"){
-   const {data:pendingArbitration,error:arbitrationReadError}=await db.from("ww_host_arbitrations")
-    .select("event_number").eq("room_id",r.id).in("status",["pending","confirmed"])
-    .overlaps("affected_scopes",["awakening","identity_changes","victory_checks"])
-    .order("created_at",{ascending:true}).limit(1).maybeSingle();
-   if(arbitrationReadError)throw arbitrationReadError;
-   if(pendingArbitration)return out({error:"arbitration_pending",message:"当前事件等待主持人裁定",eventNumber:pendingArbitration.event_number},409);
-   if(r.status!=="in_game")return out({error:"game_not_started"},409);
-   if(e.paused)return out({error:"game_paused"},409);
-   const awakeningId=String(b.awakeningId||"").trim(),requestId=String(b.requestId||"").trim();
-   if(!/^[0-9a-f-]{36}$/i.test(requestId)||!/^[0-9a-f-]{36}$/i.test(awakeningId))return out({error:"invalid_awakening_request"},400);
-   const payload=b.payload&&typeof b.payload==="object"&&!Array.isArray(b.payload)?b.payload:{};
-   const {data:queued,error:queueError}=await db.rpc("ww_submit_awakening_use_request_atomic",{
-    p_room_id:r.id,p_player_id:actorRow.id,p_request_id:requestId,p_awakening_id:awakeningId,
-    p_game_phase:String(r.phase||""),p_request_payload:payload,
-   });
-   if(queueError){
-    const code=String(queueError.message||queueError.code||"").toUpperCase();
-    const known=["AWAKENING_NOT_OWNED","AWAKENING_NOT_ACTIVE","AWAKENING_USES_DEPLETED","AWAKENING_ROLE_NOT_ALLOWED","PLAYER_NOT_ACTIVE","AWAKENING_MATCH_NOT_ACTIVE","ROOM_NOT_IN_GAME","AWAKENING_SNAPSHOT_INVALID","AWAKENING_REQUEST_ID_CONFLICT"];
-    const mapped=known.find(x=>code.includes(x));
-    if(mapped)return out({error:mapped.toLowerCase()},409);
-    throw queueError;
-   }
-   return out({ok:true,request:queued?.request||null,duplicateRequest:queued?.duplicateRequest===true,awaitingHost:true,usesConsumed:false,effectApplied:false});
-  }
   const actorIsWolf=isWolfFactionMember(actor);
   const playerActionScope:Record<string,string|string[]>={wolf_vote:"night_actions",seer_check:"night_actions",witch_save:"night_actions",witch_poison:"night_actions",wolf_turn_timeout:"night_actions",role_turn_timeout:"night_actions",role_intro_timeout:"night_actions"};
   const arbitrationScopesRaw=playerActionScope[action];
