@@ -72,7 +72,8 @@ begin
       -- into the common terminal-decision shape without inventing outcomes.
       v_step := ch.step_number+1;
       v_payload := jsonb_build_object(
-        'terminalKind','target_already_eliminated',
+        'terminalKind',case when ch.termination_reason='original_attacker_revived'
+          then 'original_attacker_revived' else 'target_already_eliminated' end,
         'unbeliefOutcome',null,
         'guardianStatus','not_checked',
         'guardianId',null,
