@@ -4268,8 +4268,8 @@ $("effectHostDivineChains")?.addEventListener("click",async ev=>{
    const relation=relations.find(x=>x.status==="active"&&x.used!==true&&String(x.targetId)===String(chain.current_target_player_id||chain.currentTarget?.id));
    if(!special&&chain.pendingAction==="defense_selected"&&chain.pendingPayload?.defense==="不信"){
     const answer=window.prompt("不信是否成功抵挡神罚？输入：成功 / 失败");
-    if(answer===null){button.disabled=false;return;}
-    if(!["成功","失败"].includes(answer.trim())){say("请输入“成功”或“失败”");button.disabled=false;return;}
+    if(answer===null){window.__divineAutoPrompted?.delete(String(chainId));button.disabled=false;return;}
+    if(!["成功","失败"].includes(answer.trim())){say("请输入“成功”或“失败”");window.__divineAutoPrompted?.delete(String(chainId));button.disabled=false;return;}
     unbeliefOutcome=answer.trim()==="成功"?"success":"failed";
    }else if(!special&&chain.pendingAction!=="apply_attack"){
     say("当前神罚链尚未到主持人终局裁定步骤");button.disabled=false;return;
@@ -4293,6 +4293,7 @@ $("effectHostDivineChains")?.addEventListener("click",async ev=>{
   await refreshEffectCardsHost(true);
  }catch(error){
   say("神罚结算未完成："+error.message);
+  window.__divineAutoPrompted?.delete(String(chainId));
   button.disabled=false;
   await refreshEffectCardsHost(true);
  }
