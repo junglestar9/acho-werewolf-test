@@ -520,17 +520,22 @@ test("烈焰重生额外存活轮次之后再次被反弹神罚命中时正常�
   assert.equal(result.eliminations.length, 1);
 });
 
-test("神罚守护牺牲者与守护觉醒记录不一致时拒绝结算", () => {
+test("神罚守护牺牲者与守护觉醒记录不一致时拒绝结算且不修改输入", () => {
   const runtime = fragranceRuntime();
   runtime.byPlayer.guardian.awakeningId = "awakening_04";
+  const players = [
+    { id: "target", alive: true },
+    { id: "guardian", alive: true },
+  ];
+  const runtimeBefore = structuredClone(runtime);
+  const playersBefore = structuredClone(players);
   assert.throws(() => settleDivinePunishmentTerminalCheckpoint({
     state: chain(),
     input: { guardianStatus: "active", guardianOutcome: "failure", guardianId: "guardian" },
     awakeningRuntime: runtime,
-    players: [
-      { id: "target", alive: true },
-      { id: "guardian", alive: true },
-    ],
+    players,
     round: 2,
   }), /divine_guardian_awakening_mismatch/);
+  assert.deepEqual(runtime, runtimeBefore);
+  assert.deepEqual(players, playersBefore);
 });
