@@ -62,6 +62,7 @@ Deno.serve(async (req) => {
       "reclaim_card", "validate_opening_card", "execute_opening_card",
       "host_prepare_divine_defense", "host_resolve_divine_defense_timeout",
       "host_start_divine_punishment", "host_list_divine_chains",
+      "host_confirm_divine_terminal_decision",
     ].includes(action);
 
     let actorPlayerId: string | null = null;
@@ -86,6 +87,35 @@ Deno.serve(async (req) => {
 
     const match = await getActiveMatch(room.id);
     if (!match) return out({ error: "effect_cards_not_enabled_for_active_match" }, 409);
+
+    if (action === "host_confirm_divine_terminal_decision") {
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const chainId = String(b.chainId || "");
+      const requestId = String(b.requestId || "");
+      const unbeliefOutcome = b.unbeliefOutcome == null ? null : String(b.unbeliefOutcome);
+      const guardianOutcome = b.guardianOutcome == null ? null : String(b.guardianOutcome);
+      if (!uuid.test(chainId) || !uuid.test(requestId) ||
+          (unbeliefOutcome !== null && !["success", "failed"].includes(unbeliefOutcome)) ||
+          (guardianOutcome !== null && !["success", "failure"].includes(guardianOutcome))) {
+        return out({ error: "invalid_divine_terminal_decision_input" }, 400);
+      }
+      // Guardian identity is deliberately not accepted from the client.
+      // The RPC derives the active, unused relation from the locked room snapshot.
+      if (Object.prototype.hasOwnProperty.call(b, "guardianId")) {
+        return out({ error: "guardian_id_must_be_derived_from_room_state" }, 400);
+      }
+      const { data, error } = await db.rpc("ww_divine_punishment_terminal_decision_atomic", {
+        p_chain_id: chainId,
+        p_request_id: requestId,
+        p_unbelief_outcome: unbeliefOutcome,
+        p_guardian_outcome: guardianOutcome,
+      });
+      if (error) {
+        const message = String(error.message || "divine_terminal_decision_failed").split("\\n")[0];
+        return out({ error: message }, 409);
+      }
+      return out({ ok: true, terminalDecision: data });
+    }
 
     if (action === "execute_opening_card") {
       const submissionId = String(b.submissionId || "");
