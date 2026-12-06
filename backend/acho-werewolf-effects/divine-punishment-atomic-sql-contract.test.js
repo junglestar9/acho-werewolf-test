@@ -34,6 +34,11 @@ test("divine reflection consumes only the current target's oldest available card
   assert.match(reflectSql, /grant execute on function public\.ww_divine_punishment_reflect_atomic\(uuid,uuid,uuid,uuid\)\s+to service_role/);
 });
 
+test("a persisted player selection of 反弹 is not blocked by the same player's available 不信 card", () => {
+  assert.match(reflectSql, /if ch\.pending_action='defense_selected' then[\s\S]*?pending_payload->>'defense' <> '反弹'[\s\S]*?divine_reflection_not_selected/);
+  assert.match(reflectSql, /else[\s\S]*?d\.card_name='不信' and d\.status='available'[\s\S]*?divine_defense_choice_required/);
+});
+
 test("divine chain SQL leaves unresolved defense decisions pending instead of inventing outcomes", () => {
   assert.match(startSql, /p_target_player_id uuid/);
   assert.doesNotMatch(startSql, /random\(\)|set is_alive=false/i);
