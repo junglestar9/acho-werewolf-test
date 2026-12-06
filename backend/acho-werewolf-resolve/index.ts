@@ -3,8 +3,6 @@ import { clearNightSilence } from "../acho-werewolf-player/awakening-runtime.js"
 import { resolveFlameRebirthElimination, expireFlameRebirthAtGameEnd, prepareGuardianInterception, createGuardianContinuationSnapshot, recordFragranceRebirthElimination } from "../acho-werewolf-host/runtime.js";
 import { resolveHunterSkillSources } from "../acho-werewolf-day/hunter-skill-runtime.js";
 import { resolveFragranceSnipe } from "../acho-werewolf-awakening/runtime.js";
-import { buildFragranceSnipeArbitrationCase } from "../acho-werewolf-awakening/fragrance-snipe-arbitration-runtime.js";
-import { buildArbitrationEventSnapshot } from "../acho-werewolf-effects/arbitration-snapshot.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
@@ -165,56 +163,6 @@ Deno.serve(async req=>{
         deaths.push({id:snipe.targetPlayerId,reason:"被寻香魅影游侠攻击带走"});
       }
     }
-  }
-  // Pause before any partial elimination commit when Fragrance Snipe
-  // collides with an interception on either member of its death pair.
-  if(pendingRanger && Array.isArray(e.guardianRelations) && e.fixedAwakeningRuntime){
-   const holderId=String(pendingRanger[0]);
-   const selectedTargetId=String((pendingRanger[1] as any)?.state?.snipeTargetPlayerId||"");
-   const holder=players.find((player:any)=>String(player.id)===holderId);
-   const target=players.find((player:any)=>String(player.id)===selectedTargetId);
-   if(holder&&target){
-    const snipePairDeaths=[
-     ...deaths.filter((item:any)=>String(item.id)!==holderId&&String(item.id)!==selectedTargetId),
-     {id:holderId,reason:"寻香魅影游侠主动攻击，双方出局"},
-     {id:selectedTargetId,reason:"被寻香魅影游侠攻击带走"},
-    ];
-    const targetDying=snipePairDeaths.some((item:any)=>String(item.id)===selectedTargetId);
-    const snipePlayers=targetDying?players.map((player:any)=>String(player.id)===selectedTargetId?{...player,alive:false}:player):players;
-    const snipe=resolveFragranceSnipe(e.fixedAwakeningRuntime,holderId,snipePlayers);
-    if(snipe.settled){
-     for(const death of snipePairDeaths){
-      const candidate=players.find((player:any)=>String(player.id)===String(death.id));
-      if(!candidate||!alive(candidate))continue;
-      const prepared=prepareGuardianInterception(e.guardianRelations,candidate,death.reason,Number(e.round||1));
-      if(!prepared.required)continue;
-      const arbitrationCase=buildFragranceSnipeArbitrationCase({
-       round:Number(e.round||1),snipeHolder:holder,snipeTarget:target,deaths:snipePairDeaths,
-       interception:{required:true,source:"night_resolve",pending:prepared.pending},players,
-      });
-      if(arbitrationCase.required){
-       const event=arbitrationCase.event;
-       const eventSnapshot=buildArbitrationEventSnapshot({
-        room:r,status:r.status,phase:r.phase,engineState:e,hostState:r.host_state||{},
-        publicState:r.public_state||{},event,
-       });
-       const {data:opened,error:openError}=await db.rpc("ww_open_host_arbitration",{
-        p_room_id:r.id,p_event_key:event.eventKey,p_phase:event.phase,
-        p_trigger_reason:event.triggerReason,p_issue:event.issue,
-        p_affected_scopes:event.affectedScopes,p_involved_player_ids:event.involvedPlayerIds,
-        p_event_snapshot:eventSnapshot,p_candidate_results:[],
-       });
-       if(openError)throw openError;
-       const row=Array.isArray(opened)?opened[0]:opened;
-       if(!row?.arbitration_id)return out({error:"fragrance_snipe_arbitration_create_failed"},500);
-       return out({ok:true,fragranceSnipeArbitrationPending:true,
-        arbitrationId:String(row.arbitration_id),eventNumber:row.event_number,
-        existing:!!row.existing,gameStateUnchanged:true,
-        message:"寻香魅影与拦截效果发生冲突，夜间结算已暂停，等待主持人裁定。"});
-      }
-     }
-    }
-   }
   }
   if(Array.isArray(e.guardianRelations)&&e.fixedAwakeningRuntime){
    let firstGuardianIndex=-1,firstGuardianPending:any=null;
