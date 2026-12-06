@@ -4003,31 +4003,6 @@ async function refreshEffectCardsHost(force=false){
   const divineChains=divineState.chains||[];
   window.__effectDivineChains=divineChains;
   window.__effectGuardianRelations=state.engineState?.guardianRelations||[];
-  // The effects service records the event automatically. Ask the host
-  // arbitration service to check exact reusable rulings; no manual registration.
-  window.__divineArbitrationOpened=window.__divineArbitrationOpened||new Set();
-  for(const chain of divineChains.filter(x=>x.status==="awaiting_host_arbitration")){
-   const chainId=String(chain.id);
-   if(window.__divineArbitrationOpened.has(chainId))continue;
-   window.__divineArbitrationOpened.add(chainId);
-   try{
-    const targetId=String(chain.current_target_player_id||"");
-    const target=players.find(p=>String(p.id)===targetId);
-    await host("open_arbitration",{
-     eventKey:"divine-punishment-runtime:"+chainId,
-     issue:"神罚链运行中遇到系统无法自动判定的特殊情况："+String(chain.pendingAction||"unknown")+"。相关链条已暂停，等待主持人裁定。",
-     phase:String(state.publicState?.phase||"runtime"),
-     triggerReason:"uncovered_combination",
-     affectedScopes:["night_actions","night_resolution","victory_checks"],
-     involvedPlayerIds:[chain.attacker_player_id,chain.previous_target_player_id,chain.current_target_player_id].filter(Boolean).map(String),
-     candidates:[]
-    });
-    await refreshArbitrations();
-   }catch(error){
-    window.__divineArbitrationOpened.delete(chainId);
-    throw error;
-   }
-  }
   for(const chain of divineChains){
    const deadline=new Date(chain.pendingPayload?.deadline||0).getTime();
    if(chain.pendingAction==="awaiting_player_choice"&&deadline>0&&Date.now()>=deadline){
