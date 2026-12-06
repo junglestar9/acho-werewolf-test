@@ -904,8 +904,8 @@ export function settleGuardianInterceptionQueueStep({
     awakeningTriggers.push({
       playerId: String(pending.guardianId),
       round: Number(pending.round),
-      outcome: settled.resolution.guardianProtectionOutcome || "extra_round_granted",
-      text: "烈焰重生触发，守护者获得额外一整轮",
+      outcome: settled.resolution.guardianProtectionOutcome || "guardian_survives",
+      text: "守护发动成功，守护者存活",
     });
   }
   const processCount = next.required ? next.nextIndex : eligibleRemaining.length;
