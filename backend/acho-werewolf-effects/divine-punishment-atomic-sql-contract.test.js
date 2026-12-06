@@ -73,3 +73,16 @@ test("a reflection that reaches an eliminated target waits for final settlement 
   assert.match(reflectSql, /'terminal_settlement_required'/);
   assert.doesNotMatch(reflectSql, /else 'terminated' end/);
 });
+
+
+const terminalStateMigration = await readFile(
+  new URL("../migrations/20261206_divine_punishment_terminal_settlement_state_v107.sql", import.meta.url),
+  "utf8",
+);
+
+test("terminal-state migration repairs legacy reflection rows that were prematurely marked completed", () => {
+  assert.match(terminalStateMigration, /'awaiting_terminal_settlement'/);
+  assert.match(terminalStateMigration, /status='terminated'[\s\S]*?termination_reason='reflected_target_already_eliminated'/);
+  assert.match(terminalStateMigration, /completed_at=null/);
+  assert.match(terminalStateMigration, /drop constraint if exists ww_divine_punishment_chains_status_check/);
+});
