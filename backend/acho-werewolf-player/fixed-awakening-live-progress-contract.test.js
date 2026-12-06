@@ -46,3 +46,8 @@ test("player can still read their own final awakening state after the match ends
   assert.match(html, /p\.status!==\"in_game\"&&p\.status!==\"ended\"/);
   assert.match(branch, /expiredAtGameEnd/);
 });
+
+test("Slash pending grant is displayed in player-facing Chinese, not an internal field token", () => {
+  assert.match(branch, /效果卡发放处理中/);
+  assert.doesNotMatch(branch, /\?"grantPending"/);
+});
