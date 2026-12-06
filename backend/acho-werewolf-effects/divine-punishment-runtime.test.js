@@ -215,8 +215,8 @@ test("同一条神罚链允许双方连续反弹，并在每次反弹时消耗�
 
 const fragranceRuntime = () => ({
   byPlayer: {
-    target: { awakeningId: "AW-001", branch: "掌药者", disabled: false, used: false, state: {} },
-    guardian: { awakeningId: "AW-004", disabled: false, used: false, state: {} },
+    target: { awakeningId: "awakening_01", branch: "掌药者", disabled: false, used: false, state: {} },
+    guardian: { awakeningId: "awakening_04", disabled: false, used: false, state: {} },
   },
 });
 
@@ -268,7 +268,7 @@ test("神罚被反弹时只转移目标，不提前淘汰或记录余香", () =>
 
 test("神罚目标的烈焰重生优先触发，不提前记录余香", () => {
   const runtime = fragranceRuntime();
-  runtime.byPlayer.target.awakeningId = "AW-004";
+  runtime.byPlayer.target.awakeningId = "awakening_04";
   runtime.byPlayer.target.state = {};
   const result = settleDivinePunishmentTerminalCheckpoint({
     state: chain(),
