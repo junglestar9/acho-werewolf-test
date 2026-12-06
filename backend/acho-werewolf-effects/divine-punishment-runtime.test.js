@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chooseDivinePunishmentDefense } from "./divine-punishment-runtime.js";
+import { chooseDivinePunishmentDefense, settleDivinePunishmentTerminalCheckpoint } from "./divine-punishment-runtime.js";
 
 test("神罚目标同时持有不信与反弹时开启十秒选择", () => {
   assert.deepEqual(chooseDivinePunishmentDefense({
@@ -210,4 +210,93 @@ test("同一条神罚链允许双方连续反弹，并在每次反弹时消耗�
   });
   assert.equal(third.nextTargetId, "attacker");
   assert.equal(third.reflectionCardId, "target-next");
+});
+
+
+const fragranceRuntime = () => ({
+  byPlayer: {
+    target: { awakeningId: "AW-001", branch: "掌药者", disabled: false, used: false, state: {} },
+    guardian: { awakeningId: "AW-004", disabled: false, used: false, state: {} },
+  },
+});
+
+test("神罚最终淘汰后才记录余香，第四个后续回合才具备复活资格", () => {
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { guardianStatus: "inactive" },
+    awakeningRuntime: fragranceRuntime(),
+    players: [{ id: "target", alive: true, lastWords: "遗言" }],
+    round: 2,
+  });
+  assert.deepEqual(result.eliminations, [{ playerId: "target", reason: "神罚成功淘汰" }]);
+  assert.equal(result.players[0].alive, false);
+  assert.equal(result.players[0].lastWords, null);
+  assert.deepEqual(result.awakeningRuntime.byPlayer.target.state.fragranceRebirth, {
+    status: "pending", eliminatedRound: 2, reviveAtRound: 6,
+  });
+});
+
+test("神罚被不信成功抵挡时不淘汰目标，也不启动余香计时", () => {
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { defense: "不信", unbeliefOutcome: "success" },
+    awakeningRuntime: fragranceRuntime(),
+    players: [{ id: "target", alive: true }],
+    round: 2,
+  });
+  assert.equal(result.chain.reason, "unbelief_blocked");
+  assert.deepEqual(result.eliminations, []);
+  assert.equal(result.players[0].alive, true);
+  assert.equal(result.awakeningRuntime.byPlayer.target.state.fragranceRebirth, undefined);
+});
+
+test("神罚被反弹时只转移目标，不提前淘汰或记录余香", () => {
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: {
+      defense: "反弹",
+      availableReflectionCards: [{ playerId: "target", cardId: "r1", cardName: "反弹", sequence: 1, status: "available" }],
+    },
+    awakeningRuntime: fragranceRuntime(),
+    players: [{ id: "target", alive: true }],
+    round: 2,
+  });
+  assert.equal(result.chain.status, "redirected");
+  assert.deepEqual(result.eliminations, []);
+  assert.equal(result.awakeningRuntime.byPlayer.target.state.fragranceRebirth, undefined);
+});
+
+test("神罚目标的烈焰重生优先触发，不提前记录余香", () => {
+  const runtime = fragranceRuntime();
+  runtime.byPlayer.target.awakeningId = "AW-004";
+  runtime.byPlayer.target.state = {};
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { guardianStatus: "inactive" },
+    awakeningRuntime: runtime,
+    players: [{ id: "target", alive: true }],
+    round: 2,
+  });
+  assert.equal(result.players[0].alive, true);
+  assert.deepEqual(result.eliminations, []);
+  assert.equal(result.awakeningRuntime.byPlayer.target.state.extraRoundActive, true);
+  assert.equal(result.awakeningRuntime.byPlayer.target.state.fragranceRebirth, undefined);
+});
+
+test("神罚守护失败时只处理守护者牺牲，受保护目标存活", () => {
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { guardianStatus: "active", guardianOutcome: "failure", guardianId: "guardian" },
+    awakeningRuntime: fragranceRuntime(),
+    players: [
+      { id: "target", alive: true },
+      { id: "guardian", alive: true },
+    ],
+    round: 2,
+  });
+  assert.equal(result.protectedTargetSurvives, true);
+  assert.equal(result.players.find((p) => p.id === "target").alive, true);
+  assert.equal(result.players.find((p) => p.id === "guardian").alive, false);
+  assert.equal(result.awakeningRuntime.byPlayer.guardian.state.fragranceRebirth, undefined);
+  assert.deepEqual(result.eliminations, [{ playerId: "guardian", reason: "神罚守护失败，守护者牺牲" }]);
 });
