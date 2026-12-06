@@ -103,11 +103,11 @@ test("guardian hunter continuation appends additional eligible hunters without d
   assert.ok(hunter.indexOf("e.pendingHunters.push(eliminated.seat)") < hunter.indexOf("e.pendingHunters.shift()"));
 });
 
-test("night resolution settles the pending Fragrance Ranger shot after ordinary night deaths",()=>{
-  assert.ok(night.includes('import { resolveFragranceSnipe } from "../acho-werewolf-awakening/runtime.js"'));
-  assert.ok(night.includes('snipeSubmittedPhase==="night"'));
-  assert.ok(night.includes('targetAlreadyDying'));
-  assert.ok(night.includes('resolveFragranceSnipe(e.fixedAwakeningRuntime,holderId,settlementPlayers)'));
-  assert.ok(night.includes('被寻香魅影游侠攻击带走'));
-  assert.match(night,/prepareGuardianInterception\(e\.guardianRelations,candidate,deaths\[i\]\.reason/);
+test("Fragrance Ranger active attack is resolved by the player action endpoint, not Guardian night interception",()=>{
+  const player=readFileSync(resolve(here,"../acho-werewolf-player/index.ts"),"utf8");
+  assert.ok(player.includes('if(action==="submit_fragrance_snipe")'));
+  assert.ok(player.includes('寻香魅影游侠主动攻击，双方出局'));
+  assert.ok(player.includes('被寻香魅影游侠攻击带走'));
+  assert.ok(!night.includes("resolveFragranceSnipe"));
+  assert.ok(!night.includes("snipeSubmittedPhase==="));
 });
