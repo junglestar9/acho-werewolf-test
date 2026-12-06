@@ -5,7 +5,7 @@ import {
   triggerFlameRebirth,
   completeFlameRebirthRound,
   createGuardianRelation,
-  settleGuardianInterception,
+  invalidateGuardianRelation,
 } from "./runtime.js";
 
 const player = (id, awakeningId) => ({ id, seat: Number(id), alive: true, role: "villager" });
@@ -39,9 +39,10 @@ test("Flame Rebirth runtime helper rejects a second activation", () => {
 
 test("Guardian relationship is single-use and can be invalidated without reassignment", () => {
   const relation = createGuardianRelation("guardian", "target");
-  const invalid = settleGuardianInterception;
   assert.equal(relation.status, "active");
   assert.equal(relation.canReassign, false);
-  // The exported invalidation helper is exercised by the existing lifecycle contract.
-  assert.equal(typeof invalid, "function");
+  const invalidated = invalidateGuardianRelation(relation, "guardian_unavailable");
+  assert.equal(invalidated.status, "invalidated");
+  assert.equal(invalidated.invalidReason, "guardian_unavailable");
+  assert.equal(invalidated.canReassign, false);
 });
