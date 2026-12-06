@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { submitOpeningChoice, skipOpeningChoice, publicOpeningOperation } from "./opening-operations-runtime.js";
 import { isSilencedForNight } from "./awakening-runtime.js";
+import { validateCustomAwakeningUseRequest } from "./awakening-use-runtime.js";
 import { isWolfFactionMember, getFactionAlignment } from "../acho-werewolf-effects/faction-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -51,6 +52,44 @@ Deno.serve(async req=>{
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);
   if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);}
   if(!actor)return out({error:"player_state_missing"},409);
+  if(action==="get_custom_awakening_grants"||action==="submit_awakening_use_request"){
+   if(r.status!=="in_game")return out({error:"game_not_active"},409);
+   const {data:match,error:matchError}=await db.from("ww_awakening_matches").select("id,status")
+    .eq("room_id",r.id).eq("status","active").order("started_at",{ascending:false}).limit(1).maybeSingle();
+   if(matchError)throw matchError;
+   if(!match)return out({error:"awakening_match_not_active"},409);
+   if(action==="get_custom_awakening_grants"){
+    const {data:grants,error:grantError}=await db.from("ww_player_awakenings")
+     .select("id,ability_snapshot,remaining_uses,status,visibility,presentation_mode,granted_uses")
+     .eq("room_id",r.id).eq("match_id",match.id).eq("player_id",actor.id).order("granted_at",{ascending:true});
+    if(grantError)throw grantError;
+    const {data:requests,error:requestError}=await db.from("ww_awakening_use_requests")
+     .select("id,awakening_id,request_id,game_phase,status,request_payload,host_decision,created_at,decided_at")
+     .eq("room_id",r.id).eq("match_id",match.id).eq("player_id",actor.id).order("created_at",{ascending:false}).limit(30);
+    if(requestError)throw requestError;
+    return out({ok:true,matchId:match.id,grants:grants||[],requests:requests||[]});
+   }
+   const awakeningId=String(b.awakeningId||""),requestId=String(b.requestId||"");
+   const payload=b.requestPayload&&typeof b.requestPayload==="object"&&!Array.isArray(b.requestPayload)?b.requestPayload:{};
+   if(JSON.stringify(payload).length>3000)return out({error:"awakening_request_payload_too_large"},400);
+   const {data:grant,error:grantError}=await db.from("ww_player_awakenings").select("*")
+    .eq("id",awakeningId).eq("room_id",r.id).eq("match_id",match.id).eq("player_id",actor.id).maybeSingle();
+   if(grantError)throw grantError;
+   if(!grant)return out({error:"awakening_not_owned_by_player"},403);
+   try{
+    validateCustomAwakeningUseRequest({grant,player:{id:actor.id,alive:actor.alive!==false},match,requestId,currentFaction:getFactionAlignment(actor)});
+   }catch(validationError:any){return out({error:validationError?.message||"awakening_use_invalid"},409);}
+   const {data:submitted,error:submitError}=await db.rpc("ww_submit_awakening_use_request_atomic",{
+    p_room_id:r.id,p_player_id:actor.id,p_request_id:requestId,p_awakening_id:awakeningId,
+    p_game_phase:String(r.phase||"unknown"),p_request_payload:payload
+   });
+   if(submitError){
+    const message=String(submitError.message||"");
+    if(["ROOM_NOT_IN_GAME","PLAYER_NOT_ACTIVE","AWAKENING_MATCH_NOT_ACTIVE","AWAKENING_NOT_OWNED","AWAKENING_NOT_ACTIVE","AWAKENING_USES_DEPLETED","AWAKENING_REQUEST_ID_CONFLICT"].some(code=>message.includes(code)))return out({error:message.split(":")[0].trim().toLowerCase()},409);
+    throw submitError;
+   }
+   return out({ok:true,request:submitted?.request||null,duplicateRequest:submitted?.duplicateRequest===true,effectApplied:false,usesConsumed:false});
+  }
   const actorIsWolf=isWolfFactionMember(actor);
   const playerActionScope:Record<string,string|string[]>={wolf_vote:"night_actions",seer_check:"night_actions",witch_save:"night_actions",witch_poison:"night_actions",wolf_turn_timeout:"night_actions",role_turn_timeout:"night_actions",role_intro_timeout:"night_actions"};
   const arbitrationScopesRaw=playerActionScope[action];
