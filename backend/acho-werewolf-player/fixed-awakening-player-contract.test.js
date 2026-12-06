@@ -61,8 +61,9 @@ test("Fragrance Ranger target submission is restricted to the active night actio
   const branch=player.slice(start,end);
   assert.ok(branch.includes('snipeSubmittedPhase="night"'));
   assert.ok(branch.includes('r.phase!=="night"||e.activeRole!=="hunter"'));
-  assert.ok(branch.includes('refreshFragranceSnipeTarget'));
   assert.ok(branch.includes('submitFragranceSnipe'));
+  assert.match(branch,/!alive\(actor\)\|\|actor\.is_alive===false\|\|actorRow\.is_alive===false/);
+  assert.doesNotMatch(branch,/refreshFragranceSnipeTarget|snipeNeedsReselection/);
   assert.ok(!branch.includes('["day","night"]'));
 });
 
@@ -108,4 +109,17 @@ test("an eliminated Fragrance Ranger is excluded from the active night queue and
   assert.doesNotMatch(advance,/night_role_skipped/);
   const day=readFileSync(new URL("../acho-werewolf-day/index.ts",import.meta.url),"utf8");
   assert.match(day,/const hunterSkillSources=resolveHunterSkillSources\(e,p\);\s*if\(hunterSkillSources\.hasAnyHunterSkill\)\{\s*e\.pendingHunters\.push\(p\.seat\)/);
+});
+
+
+test("an eliminated Fragrance Ranger cannot submit another active shot and a locked target is not reopened for reselection",()=>{
+  const start=player.indexOf('if(action==="submit_fragrance_snipe"){');
+  const end=player.indexOf('if(!alive(actor))',start);
+  const branch=player.slice(start,end);
+  assert.match(branch,/!alive\(actor\)\|\|actor\.is_alive===false\|\|actorRow\.is_alive===false/);
+  assert.match(branch,/submitFragranceSnipe\(e\.fixedAwakeningRuntime,actor\.id/);
+  assert.doesNotMatch(branch,/refreshFragranceSnipeTarget/);
+  const runtime=readFileSync(new URL("../acho-werewolf-awakening/runtime.js",import.meta.url),"utf8");
+  assert.match(runtime,/assert\(!entry\.disabled && !entry\.used, "fragrance_already_used"\)/);
+  assert.match(runtime,/assert\(!prior \|\| entry\.state\?\.snipeNeedsReselection === true, "snipe_target_already_locked"\)/);
 });
