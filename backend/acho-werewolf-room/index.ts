@@ -203,7 +203,7 @@ Deno.serve(async req=>{
    const credentialHash=await hash(credential);
    const p=x.players.find((v:any)=>eq(v.token_hash,credentialHash));
    if(!p)return out({error:"invalid_player_token"},403);
-   return out({ok:true,role:"player",room:publicState(x.room,x.players),me:{id:p.id,seat:p.seat,name:p.display_name,alive:p.is_alive},privateState:p.private_state,roleAssigned:p.role!==null,role:p.role,version:x.room.version});
+   return out({ok:true,role:"player",room:publicState(x.room,x.players),me:{id:p.id,seat:p.seat,name:p.display_name,alive:p.is_alive,avatar:p.private_state?.avatar||null},privateState:p.private_state,roleAssigned:p.role!==null,role:p.role,version:x.room.version});
   }
   return out({error:"unsupported_action"},400);
  }catch(e){console.error("acho-werewolf-room error",e);return out({error:"internal_error"},500)}
