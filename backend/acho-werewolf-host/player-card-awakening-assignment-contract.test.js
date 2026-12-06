@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../../crossborder-v1/index.html", import.meta.url), "utf8");
 const awakening = readFileSync(new URL("../acho-werewolf-awakening/index.ts", import.meta.url), "utf8");
+const playerApi = readFileSync(new URL("../acho-werewolf-player/index.ts", import.meta.url), "utf8");
+const roomApi = readFileSync(new URL("../acho-werewolf-room/index.ts", import.meta.url), "utf8");
 
 test("host assigns the six fixed awakening skills from each player's roster card", () => {
   const options = html.slice(html.indexOf("const FIXED_AWAKENING_OPTIONS"), html.indexOf("let __integratedAwakeningData"));
@@ -86,4 +88,38 @@ test("failed awakening reads hide stale UI and become eligible for the next poll
   const block = html.slice(start, end);
   assert.match(block, /catch\(error\)\{\s*if\(!awakeningRequestIsCurrent\(\)\)return;[\s\S]*playerAwakeningCard[\s\S]*window\.__fixedAwakeningLastFetch=0;/);
   assert.match(block, /resetPlayerAwakeningView\(\);\s*window\.__fixedAwakeningLastKey=awakeningSessionKey;/);
+});
+
+
+test("player awakening reads resolve only through the authenticated player's stable database ID", () => {
+  const start = playerApi.indexOf('if(action==="get_fixed_awakening")');
+  const end = playerApi.indexOf('if(action==="', start + 10);
+  assert.ok(start >= 0 && end > start);
+  const branch = playerApi.slice(start, end);
+  assert.match(playerApi, /actorRow=\(dbps\|\|\)\.find\(\(p:any\)=>eq\(p\.token_hash,th\)\)/);
+  assert.match(branch, /byPlayer\?\.\[String\(actor\.id\)\]/);
+  assert.doesNotMatch(branch, /byPlayer\?\.\[String\(actor\.seat\)\]/);
+});
+
+test("resume and recovery retain the same player ID so awakening ownership survives reconnection", () => {
+  const start = roomApi.indexOf('if(action==="join_room")');
+  const end = roomApi.indexOf('if(action==="get_state")', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = roomApi.slice(start, end);
+  assert.match(branch, /ww_recover_player/);
+  assert.match(branch, /p_player_id:p\.id/);
+  assert.match(branch, /const me=\{id:p\.id,seat:p\.seat,name:p\.display_name,alive:p\.is_alive\}/);
+  assert.match(branch, /\.eq\("id",p\.id\).*\.eq\("token_hash",h\)/);
+  assert.match(branch, /const me=\{id:resumedPlayer\.id,seat:resumedPlayer\.seat/);
+});
+
+test("replacing a seat occupant removes the former player's awakening assignment before issuing recovery credentials", () => {
+  const start = roomApi.indexOf('if(action==="replace_player")');
+  const end = roomApi.indexOf('if(action==="issue_recovery_code")', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = roomApi.slice(start, end);
+  assert.match(branch, /removePlayerAwakeningState\(String\(target\.id\)\)/);
+  assert.match(branch, /filter\(\(assignment:any\)=>String\(assignment\.playerId\)!==String\(target\.id\)\)/);
+  assert.match(branch, /ww_replace_player/);
+  assert.match(branch, /p_player_id:target\.id/);
 });
