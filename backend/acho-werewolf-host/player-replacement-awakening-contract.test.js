@@ -50,3 +50,20 @@ test("replacement does not transfer the previous occupant's private gameplay sta
   assert.match(block, /avatar:null,[\s\S]*recoveryHash,recoveryExpiresAt:expiresAt/);
   assert.doesNotMatch(block, /\.\.\.previousPrivateState/);
 });
+
+test("kick, bot removal, and replacement clear the removed occupant's runtime awakening state", () => {
+  assert.match(source, /const removePlayerAwakeningState=\(playerId:string\)=>/);
+  assert.match(source, /delete runtime\.byPlayer\[id\]/);
+  assert.match(source, /delete runtime\.copiedProfessionSkills\[id\]/);
+  assert.match(source, /runtime\.silence\.lastTargetPlayerId=null/);
+  assert.match(source, /runtime\.silence\.currentTargetPlayerId=null/);
+  assert.match(source, /runtime\.silence\.history=runtime\.silence\.history\.filter/);
+  const replacement = actionBlock("replace_player", "issue_recovery_code");
+  const botStart = source.indexOf('}else if(action==="remove_test_bot"){');
+  const botEnd = source.indexOf('}else if(action==="lock_seat"||action==="unlock_seat"){', botStart);
+  const bot = source.slice(botStart, botEnd);
+  const kick = actionBlock("kick_player", "set_flow_modes");
+  assert.match(replacement, /removePlayerAwakeningState\(String\(target\.id\)\)/);
+  assert.match(bot, /removePlayerAwakeningState\(String\(bot\.id\)\)/);
+  assert.match(kick, /removePlayerAwakeningState\(String\(p\.id\)\)/);
+});
