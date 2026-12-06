@@ -27,6 +27,7 @@ test("typed result requires complete continuation data and exact semantic signat
   assert.match(sql, /continuation/);
   assert.match(sql, /FRAGRANCE_SNIPE_SIGNATURE_MISMATCH/);
   assert.match(sql, /OVERLAPPING_FRAGRANCE_SNIPE_PLAYER_SETS/);
+  assert.match(sql, /INCOMPLETE_FRAGRANCE_SNIPE_PLAYER_CLASSIFICATION/);
   assert.match(sql, /FRAGRANCE_SNIPE_PLAYER_OUTSIDE_ARBITRATION/);
 });
 
