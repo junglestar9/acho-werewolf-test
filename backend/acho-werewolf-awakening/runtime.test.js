@@ -21,6 +21,8 @@ import {
   resolveFragranceSeerCheck,
   recordFragranceActionRequest,
   submitFragranceSnipe,
+  refreshFragranceSnipeTarget,
+  resolveFragranceSnipe,
   createGuardianRelation,
   resolveGuardianRelation,
   invalidateGuardianRelation,
@@ -223,14 +225,44 @@ test("Fragrance action request uses only authoritative room factions and is idem
   }), /fragrance_authoritative_room_snapshot_required/);
 });
 
-test("fragrance ranger snipe consumes its once-per-game chance on submission", () => {
+test("Fragrance Ranger shot is active while alive and consumes only at settlement", () => {
   let state = createAwakeningRuntime([{playerId:"p4",awakeningId:AWAKENING_IDS.fragrance}], players, 1);
   state = syncFragranceBranch(state, "p4", "hunter");
   state = submitFragranceSnipe(state, "p4", players[0]);
-  assert.throws(() => submitFragranceSnipe(state, "p4", {alive:true}), /snipe_target_required/);
-  assert.equal(state.byPlayer.p4.used, true);
+  assert.equal(state.byPlayer.p4.used, false);
   assert.equal(state.byPlayer.p4.state.snipeTargetPlayerId, "p1");
-  assert.equal(canUseAwakening(state, "p4"), false);
+  assert.equal(state.byPlayer.p4.state.snipeStatus, "pending_settlement");
+  assert.equal(canUseAwakening(state, "p4"), true);
+  assert.throws(() => submitFragranceSnipe(state, "p4", players[1]), /snipe_target_already_locked/);
+
+  const invalidated = refreshFragranceSnipeTarget(state, "p4", [
+    players[0], players[1], players[2], { ...players[3], alive: false },
+  ]);
+  assert.equal(invalidated.byPlayer.p4.used, false);
+  assert.equal(invalidated.byPlayer.p4.state.snipeNeedsReselection, true);
+  state = submitFragranceSnipe(invalidated, "p4", players[1]);
+  assert.equal(state.byPlayer.p4.state.snipeTargetPlayerId, "p2");
+
+  const settled = resolveFragranceSnipe(state, "p4", players);
+  assert.equal(settled.settled, true);
+  assert.equal(settled.targetPlayerId, "p2");
+  assert.equal(settled.runtime.byPlayer.p4.used, true);
+  assert.equal(settled.runtime.byPlayer.p4.state.snipeStatus, "settled");
+  assert.equal(canUseAwakening(settled.runtime, "p4"), false);
+  assert.throws(() => submitFragranceSnipe(settled.runtime, "p4", players[0]), /fragrance_already_used/);
+});
+
+test("Fragrance Ranger shot does not consume its chance if target is out at settlement", () => {
+  let state = createAwakeningRuntime([{playerId:"p4",awakeningId:AWAKENING_IDS.fragrance}], players, 1);
+  state = syncFragranceBranch(state, "p4", "hunter");
+  state = submitFragranceSnipe(state, "p4", players[0]);
+  const outcome = resolveFragranceSnipe(state, "p4", [
+    { ...players[0], alive: false }, players[1], players[2], players[3],
+  ]);
+  assert.equal(outcome.settled, false);
+  assert.equal(outcome.needsReselection, true);
+  assert.equal(outcome.runtime.byPlayer.p4.used, false);
+  assert.equal(outcome.runtime.byPlayer.p4.state.snipeTargetPlayerId, null);
 });
 
 test("guardian relation is single-use and never transfers", () => {
