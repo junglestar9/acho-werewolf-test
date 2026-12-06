@@ -26,7 +26,8 @@ test("six fixed awakenings expose player-readable progress without returning oth
   }
   assert.match(branch, /targetSeat/);
   assert.doesNotMatch(branch, /history:silence\.history|silence\.history\s*[,}]/);
-  assert.match(branch, /detail\}\}\);/);
+  assert.match(branch, /detail,snipe:/);
+  assert.match(branch, /activeRole:e\.activeRole\|\|null/);
 });
 
 test("player card displays the server-provided skill-specific progress beside the general status", () => {
