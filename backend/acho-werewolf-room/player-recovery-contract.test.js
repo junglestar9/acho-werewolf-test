@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
 const hostSource = readFileSync(new URL("../acho-werewolf-host/index.ts", import.meta.url), "utf8");
+const hostSource = readFileSync(new URL("../acho-werewolf-host/index.ts", import.meta.url), "utf8");
 const migration = readFileSync(
   new URL("../migrations/20261205_recovery_replay_error_priority.sql", import.meta.url),
   "utf8"
