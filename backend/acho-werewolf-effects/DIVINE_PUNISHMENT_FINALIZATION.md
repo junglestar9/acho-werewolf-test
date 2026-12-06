@@ -24,7 +24,7 @@ The host-only edge action must call one service-role RPC. The RPC must:
    - otherwise apply target elimination and clear last words;
    - Guardian sacrifice eliminates the guardian while preserving the protected target;
    - successful Unbelief or Guardian defense does not eliminate the protected target.
-5. Persist durable player rows, awakening `effect_state`, room `engine_state`, `public_state`, `host_state`, and public/host events through `ww_commit_game_state` in the same transaction.
+5. Persist durable player rows, room `engine_state`, `public_state`, `host_state`, and public/host events through `ww_commit_game_state` in the same transaction. The six fixed awakenings are persisted only in `engine_state.fixedAwakeningRuntime`; do not write them to `ww_player_awakenings.effect_state`.
 6. Mark the chain `completed`, set `completed_at`, and insert a unique finalization step/request record in that same transaction.
 7. On retry with the same request ID, return the prior result without reapplying elimination, awakening changes, events, or card consumption. A different request ID after completion must not create a second settlement.
 8. Reject stale room versions and any mismatch between the durable chain and the proposed terminal outcome.
@@ -93,3 +93,18 @@ A read-only sample query of `ww_player_awakenings` in the active test project re
 ## Active test project migration status (read-only check)
 
 The active test project's migration history does not contain the divine punishment chain migrations (v104-v107) or the finalization migration. The chain tables and RPCs are therefore branch-source artifacts only in the current test database. The migration history query was read-only. No migration was applied.
+
+
+## Terminal-decision checkpoint still required before finalizer
+
+The current chain table does not yet durably record the host-confirmed outcomes needed by the pure settlement helper. The existing defense-choice RPC stores only the selected defense; it does not store the 不信 outcome, the active Guardian relation snapshot, or the Guardian roll result.
+
+Before finalization, a host-only atomic checkpoint must persist a validated terminal decision into `pending_payload` and move the chain to `awaiting_terminal_settlement`. It must validate:
+- `defense_selected` with 不信: store exactly one host-confirmed outcome (`success` or `failed`); if failed, also store whether an active Guardian exists and, if so, its player ID and host-confirmed outcome.
+- `apply_attack`: terminal attack without inventing a defense result.
+- Reflected hit on an already-eliminated previous target: preserve the existing `awaiting_terminal_settlement` checkpoint created by the reflection RPC.
+- Reflected hit on a living target: return to ordinary defense selection; do not finalize yet.
+
+The host endpoint must obtain the Guardian from `engine_state.guardianRelations` using the active, unused relation for the current target. It must not accept a client-supplied guardian ID as authoritative. The finalizer must reload and revalidate that relation under lock.
+
+The existing v106 choice RPC does not consume 不信. The final transaction must either consume it atomically when the host-confirmed outcome is committed or prove it was already consumed by another atomic step. No finalizer RPC or host finalization action should be added until this terminal-decision checkpoint and the defense/card-consumption semantics are implemented together.
