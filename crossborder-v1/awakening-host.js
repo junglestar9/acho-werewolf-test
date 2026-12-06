@@ -174,7 +174,6 @@
       renderTemplates();
       renderTemplateAbilityChoices(new Set());
       renderGrantPanel();
-      await refreshUseRequests();
       status("已同步："+abilities.length+" 项能力，"+templates.length+" 套方案 · "+(currentMatch ? "第 "+currentMatch.match_number+" 局" : "当前无进行中对局"));
     } catch (e) { status("读取失败："+e.message,true); }
   }
@@ -193,28 +192,6 @@
     } finally {
       grantRefreshBusy = false;
     }
-  }
-  let useRequests = [], useRequestRefreshBusy = false;
-  const useRequestActionBusy = new Set();
-  function renderUseRequests() {
-    const box=$("awUseRequestList"); if(!box)return;
-    const labels={pending:"待主持裁定",approved:"已批准，等待效果结算",rejected:"已驳回",applied:"已结算",cancelled:"已取消"};
-    box.innerHTML=useRequests.length?useRequests.map(r=>{
-      const p=r.player||{}, snap=r.ability_snapshot||{}, payload=r.request_payload||{};
-      const target=payload.targetName||payload.target||payload.description||payload.choice||"未填写目标/说明";
-      const time=r.created_at?new Date(r.created_at).toLocaleString():"";
-      const pending=r.status==="pending", approved=r.status==="approved";
-      const capability=r.effectCapability||{registered:false,executable:false};
-      const capabilityText=capability.registered?(capability.executable?"已注册自动执行器":"已注册，仅支持主持裁定"):"未注册执行器，禁止自动执行";
-      return '<article class="phase-controls" style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+esc(p.seat??"?")+'号 '+esc(p.display_name||"玩家")+' · '+esc(snap.name||"觉醒能力")+'</strong><span class="muted">'+esc(labels[r.status]||r.status)+'</span></div><p class="muted">阶段：'+esc(r.game_phase||"未知")+' · 申请时间：'+esc(time)+'</p><p>申请内容：'+esc(typeof target==="string"?target:JSON.stringify(target))+'</p><p class="muted">效果执行状态：'+esc(capabilityText)+'</p>'+(pending?'<div class="grid"><button type="button" data-aw-use-approve="'+esc(r.id)+'" '+(useRequestActionBusy.has(r.id)?"disabled":"")+'>批准申请（等待效果结算）</button><button type="button" class="alt" data-aw-use-reject="'+esc(r.id)+'" '+(useRequestActionBusy.has(r.id)?"disabled":"")+'>驳回申请</button></div>':approved?'<button type="button" data-aw-use-settle="'+esc(r.id)+'" '+(useRequestActionBusy.has(r.id)?"disabled":"")+'>确认已处理效果并结算次数</button>':'')+(r.host_decision?.note?'<p class="muted">主持备注：'+esc(r.host_decision.note)+'</p>':'')+(r.decided_at?'<p class="muted">裁定记录：'+esc(r.decided_by||r.host_decision?.hostLabel||"主持人")+' · '+esc(new Date(r.decided_at).toLocaleString())+' · 申请编号 '+esc(String(r.request_id||"").slice(0,8))+'</p>':'<p class="muted">申请编号：'+esc(String(r.request_id||"").slice(0,8))+'</p>')+'</article>';
-    }).join(""):'<p class="muted">目前没有待处理的自定义觉醒申请。</p>';
-  }
-  async function refreshUseRequests() {
-    if(useRequestRefreshBusy||document.hidden||$("hostPageAwakening")?.classList.contains("hidden"))return;
-    useRequestRefreshBusy=true;
-    try{const result=await request("list_use_requests",{statuses:["pending","approved","rejected","applied"]});useRequests=result.requests||[];renderUseRequests();}
-    catch(e){/* retain last confirmed queue */}
-    finally{useRequestRefreshBusy=false;}
   }
   async function saveAbility() {
     let effectConfig;
@@ -273,7 +250,7 @@
     if (tab) {
       const isAwakening = tab.dataset.hostPage === "awakening";
       $("hostPageAwakening")?.classList.toggle("hidden",!isAwakening);
-      if (isAwakening) { refreshAll(); refreshUseRequests(); }
+      if (isAwakening) { refreshAll(); }
     }
     const edit = event.target.closest("[data-aw-edit]");
     if (edit) { const a=abilities.find(x=>x.id===edit.dataset.awEdit); if(a) editAbility(a); }
@@ -330,45 +307,6 @@
         status("觉醒已撤销，历史记录已保留。");
       } catch(e) { status("撤销失败："+e.message,true); }
     }
-    const settleUse=event.target.closest("[data-aw-use-settle]");
-    if(settleUse){
-      const requestId=settleUse.dataset.awUseSettle;
-      if(useRequestActionBusy.has(requestId))return;
-      const selectedRequest=useRequests.find(x=>x.id===requestId);
-      const abilityName=selectedRequest?.ability_snapshot?.name||"觉醒能力";
-      if(!confirm("请确认你已按规则手动处理「"+abilityName+"」的效果。确认后系统会将申请标记为已结算，并扣除一次使用次数。此操作不可重复扣次。"))return;
-      useRequestActionBusy.add(requestId);renderUseRequests();
-      try{
-        const result=await request("settle_use_request",{requestRecordId:requestId,note:"主持人确认手动效果已处理"});
-        await refreshUseRequests();await refreshAll();
-        status(result.duplicateSettlement?"该申请此前已结算，已同步最新状态，未重复扣次。":"觉醒申请已结算，使用次数已更新。");
-      }catch(e){
-        await refreshUseRequests();
-        status("结算结果未确认，已重新读取申请状态："+e.message,true);
-      }finally{useRequestActionBusy.delete(requestId);renderUseRequests();}
-    }
-    const approveUse=event.target.closest("[data-aw-use-approve]");
-    const rejectUse=event.target.closest("[data-aw-use-reject]");
-    if(approveUse||rejectUse){
-      const button=approveUse||rejectUse, decision=approveUse?"approve":"reject";
-      const requestId=button.dataset.awUseApprove||button.dataset.awUseReject;
-      if(useRequestActionBusy.has(requestId))return;
-      const note=decision==="reject"?"主持人驳回申请":"主持人批准申请，等待后续效果结算";
-      const selectedRequest=useRequests.find(x=>x.id===requestId);
-      if(!selectedRequest||selectedRequest.status!=="pending"){await refreshUseRequests();status("申请状态已变化，已重新同步列表。",true);return;}
-      const capability=selectedRequest?.effectCapability||{registered:false};
-      if(decision==="reject"&&!confirm("确定驳回这项自定义觉醒申请？不会扣除使用次数。"))return;
-      if(decision==="approve"&&!capability.registered&&!confirm("该觉醒效果尚未注册执行器。批准只代表主持认可申请进入后续处理，不会执行效果，也不会扣除次数。仍要批准吗？"))return;
-      useRequestActionBusy.add(requestId);renderUseRequests();
-      try{
-        const result=await request("decide_use_request",{requestRecordId:requestId,decision,note});
-        await refreshUseRequests();
-        status(result.duplicateDecision?"该申请此前已完成裁定，已同步最新状态。":(decision==="approve"?"申请已批准，但尚未执行效果或扣除次数。":"申请已驳回，未扣除使用次数。"));
-      }catch(e){
-        await refreshUseRequests();
-        status("裁定结果未确认，已重新读取申请状态："+e.message,true);
-      }finally{useRequestActionBusy.delete(requestId);renderUseRequests();}
-    }
     const del = event.target.closest("[data-aw-template-delete]");
     if (del) {
       if(!confirm("确定删除这套方案？系统会保留历史记录，只将方案停用。"))return;
@@ -414,9 +352,8 @@
   $("awAbilitySave")?.addEventListener("click",saveAbility);
   $("awRefresh")?.addEventListener("click",refreshAll);
   const grantRefreshTimer = setInterval(refreshGrantRecords, 8000);
-  const useRequestRefreshTimer = setInterval(refreshUseRequests, 8000);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && !$("hostPageAwakening")?.classList.contains("hidden")) { refreshGrantRecords(); refreshUseRequests(); }
+    if (!document.hidden && !$("hostPageAwakening")?.classList.contains("hidden")) { refreshGrantRecords(); }
   });
   $("fixedAwakeningRefresh")?.addEventListener("click",async()=>{try{await refreshFixedAwakenings()}catch(e){const el=$("fixedAwakeningStatus");if(el)el.textContent="读取失败："+e.message;}});
   $("fixedAwakeningRows")?.addEventListener("change",event=>{
