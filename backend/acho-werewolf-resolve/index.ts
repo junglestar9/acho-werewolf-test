@@ -154,8 +154,13 @@ Deno.serve(async req=>{
       :players;
     const snipe=resolveFragranceSnipe(e.fixedAwakeningRuntime,holderId,settlementPlayers);
     e.fixedAwakeningRuntime=snipe.runtime;
-    if(snipe.settled&&!deaths.some((item:any)=>String(item.id)===String(snipe.targetPlayerId))){
-      deaths.push({id:snipe.targetPlayerId,reason:"被寻香魅影游侠攻击带走"});
+    if(snipe.settled){
+      if(!deaths.some((item:any)=>String(item.id)===holderId)){
+        deaths.push({id:holderId,reason:"寻香魅影游侠主动攻击，双方出局"});
+      }
+      if(!deaths.some((item:any)=>String(item.id)===String(snipe.targetPlayerId))){
+        deaths.push({id:snipe.targetPlayerId,reason:"被寻香魅影游侠攻击带走"});
+      }
     }
   }
   if(Array.isArray(e.guardianRelations)&&e.fixedAwakeningRuntime){
@@ -179,7 +184,8 @@ Deno.serve(async req=>{
      e.fixedAwakeningRuntime=recordFragranceRebirthElimination(e.fixedAwakeningRuntime,String(player.id),Number(e.round||1));
      priorEliminations.push({id:String(player.id),reason:item.reason});
      const hasHunterSkill=resolveHunterSkillSources(e,player).hasAnyHunterSkill;
-     if(hasHunterSkill&&(item.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true)&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
+     const rangerSelfSacrifice=item.reason==="寻香魅影游侠主动攻击，双方出局";
+     if(!rangerSelfSacrifice&&hasHunterSkill&&(item.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true)&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
     }
     e.pendingHunters=pendingHunters;
     e.publicEvents=[...(e.publicEvents||[]),...priorTriggers.map((x:any)=>x.text),...priorEliminations.map((x:any)=>x.reason)].slice(-30);
@@ -215,7 +221,8 @@ Deno.serve(async req=>{
    const dbp={player_id:p.id,is_alive:false};
    updates.push(dbp);publicEvents.push(d.reason);
    const hasHunterSkill=resolveHunterSkillSources(e,p).hasAnyHunterSkill;
-   if(hasHunterSkill&&(d.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true)&&!pendingHunters.includes(p.seat))pendingHunters.push(p.seat);
+   const rangerSelfSacrifice=d.reason==="寻香魅影游侠主动攻击，双方出局";
+   if(!rangerSelfSacrifice&&hasHunterSkill&&(d.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true)&&!pendingHunters.includes(p.seat))pendingHunters.push(p.seat);
   }
   deaths.splice(0,deaths.length,...settledDeaths);
   if(!deaths.length&&!awakeningTriggers.length)publicEvents.push("昨夜是平安夜");
