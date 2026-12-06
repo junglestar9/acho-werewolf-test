@@ -537,9 +537,8 @@ export function recordFragranceActionRequest(runtime, holderId, request, engineS
 }
 
 /**
- * Fragrance / Ranger active shot submission. Record the active action without
- * consuming the awakening or replacing its state, so the passive counterattack
- * remains available to the elimination-resolution flow.
+ * Fragrance / Ranger active shot submission. Consume the active shot while
+ * retaining the branch and its independent native Hunter retaliation source.
  */
 export function submitFragranceSnipe(runtime, holderId, target) {
   assert(target && target.alive !== false, "snipe_target_not_alive");
@@ -549,8 +548,8 @@ export function submitFragranceSnipe(runtime, holderId, target) {
   const next = clone(runtime);
   const entry = next.byPlayer?.[String(holderId)];
   assert(entry?.awakeningId === AWAKENING_IDS.fragrance && entry.branch === "游侠", "fragrance_ranger_branch_not_active");
-  assert(!entry.disabled, "fragrance_already_used");
-  assert(!entry.state?.rangerActiveShot, "fragrance_ranger_active_shot_already_submitted");
+  assert(!entry.disabled && !entry.used, "fragrance_already_used");
+  entry.used = true;
   entry.state = {
     ...(entry.state || {}),
     rangerActiveShot: { targetPlayerId: targetId, submitted: true },
