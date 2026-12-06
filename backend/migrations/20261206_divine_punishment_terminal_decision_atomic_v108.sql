@@ -76,7 +76,8 @@ begin
         'unbeliefOutcome',null,
         'guardianStatus','not_checked',
         'guardianId',null,
-        'guardianOutcome',null
+        'guardianOutcome',null,
+        'isReflectedTarget',true
       );
       update public.ww_divine_punishment_chains
          set pending_action='terminal_decision_ready',
@@ -202,6 +203,12 @@ begin
   else
     raise exception 'divine_chain_not_at_terminal_decision';
   end if;
+
+  -- A chain that has consumed at least one reflection card is now resolving a reflected strike.
+  -- Persist this explicitly so the finalizer applies Flame Rebirth to the correct target.
+  v_payload := v_payload || jsonb_build_object(
+    'isReflectedTarget', cardinality(ch.used_reflection_card_ids) > 0
+  );
 
   -- Lock affected players in UUID order after room/match/chain.
   perform p.id
