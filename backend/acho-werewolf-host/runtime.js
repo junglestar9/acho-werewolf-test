@@ -894,6 +894,11 @@ export function settleGuardianInterceptionQueueStep({
       id: String(pending.guardianId),
       reason: "守护骰点失败，守护者牺牲",
     });
+    nextRuntime = recordFragranceRebirthElimination(
+      nextRuntime,
+      String(pending.guardianId),
+      Number(pending.round),
+    );
   }
   if (settled.resolution.guardianSurvives) {
     awakeningTriggers.push({
@@ -927,6 +932,11 @@ export function settleGuardianInterceptionQueueStep({
       continue;
     }
     player.alive = false;
+    nextRuntime = recordFragranceRebirthElimination(
+      nextRuntime,
+      String(player.id),
+      Number(pending.round),
+    );
     appliedEliminations.push({ id: String(player.id), reason: item.reason });
   }
   const stillDeferred = next.required ? eligibleRemaining.slice(processCount) : [];
