@@ -255,9 +255,10 @@ export function resolveGuardianRoll(guardianRoll, hostRoll) {
   };
 }
 
-export function validateGuardianPair(guardianId, targetId, existingProtectedIds = []) {
+export function validateGuardianPair(guardianId, targetId, existingProtectedIds = [], existingGuardianIds = []) {
   assert(String(guardianId) !== String(targetId), "guardian_cannot_protect_self");
   assert(!existingProtectedIds.map(String).includes(String(targetId)), "target_already_has_guardian");
+  assert(!existingGuardianIds.map(String).includes(String(guardianId)), "guardian_already_has_target");
   return { guardianId: String(guardianId), targetId: String(targetId) };
 }
 
@@ -433,8 +434,8 @@ export function submitFragranceSnipe(runtime, holderId, target) {
 }
 
 /** Create the pre-game one-guardian-per-target relationship. */
-export function createGuardianRelation(guardianId, targetId, existingProtectedIds = []) {
-  const pair = validateGuardianPair(guardianId, targetId, existingProtectedIds);
+export function createGuardianRelation(guardianId, targetId, existingProtectedIds = [], existingGuardianIds = []) {
+  const pair = validateGuardianPair(guardianId, targetId, existingProtectedIds, existingGuardianIds);
   return {
     ...pair,
     status: "active",
