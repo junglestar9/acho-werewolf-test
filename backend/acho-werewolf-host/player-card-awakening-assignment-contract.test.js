@@ -70,3 +70,20 @@ test("opening operations lock awakening assignment reads and writes until game s
   }
   assert.match(saveBranch, /opening_operations_locked/);
 });
+
+
+test("player awakening view is cleared on session changes and stale responses cannot overwrite the new player", () => {
+  assert.match(html, /window\.__fixedAwakeningRequestSeq=\(Number\(window\.__fixedAwakeningRequestSeq\)\|\|0\)\+1/);
+  assert.match(html, /if\(window\.__fixedAwakeningLastKey!==awakeningSessionKey\)\{\s*resetPlayerAwakeningView\(\);\s*window\.__fixedAwakeningLastKey=awakeningSessionKey;/);
+  assert.match(html, /awakeningRequestIsCurrent=\(\)=>s\.mode==="player"&&s\.code===awakeningRequestCode&&s\.player===awakeningRequestPlayer&&window\.__fixedAwakeningRequestSeq===awakeningRequestSeq/);
+  assert.match(html, /if\(!awakeningRequestIsCurrent\(\)\)return;/);
+});
+
+test("failed awakening reads hide stale UI and become eligible for the next poll retry", () => {
+  const start = html.indexOf('const awakeningSessionKey=String(s.code||"")+":"+String(s.player||"");');
+  const end = html.indexOf('syncAvatarPresetOptions(p.screenPreset)', start);
+  assert.ok(start >= 0 && end > start);
+  const block = html.slice(start, end);
+  assert.match(block, /catch\(error\)\{\s*if\(!awakeningRequestIsCurrent\(\)\)return;[\s\S]*playerAwakeningCard[\s\S]*window\.__fixedAwakeningLastFetch=0;/);
+  assert.match(block, /resetPlayerAwakeningView\(\);\s*window\.__fixedAwakeningLastKey=awakeningSessionKey;/);
+});
