@@ -570,6 +570,16 @@ Deno.serve(async req=>{
    // A replacement inherits the seat, not the previous occupant's fixed awakening.
    e.fixedAwakeningAssignments=(Array.isArray(e.fixedAwakeningAssignments)?e.fixedAwakeningAssignments:[])
     .filter((assignment:any)=>String(assignment.playerId)!==String(target.id));
+   // A roster change invalidates every pending opening operation snapshot and random draw.
+   // Effect cards already issued to this occupant are invalidated atomically by ww_replace_player.
+   if(e.openingOperations){
+    e.openingOperations=null;
+    if(e.randomCardDraw)e.randomCardDraw={...e.randomCardDraw,status:"voided",voidedAt:Date.now(),voidReason:"player_replaced"};
+    e.fixedAwakeningRuntime=null;
+    e.guardianRelations=[];
+    e.guardianContinuation=null;
+    hostEvent("opening_operations_invalidated_player_replaced",{playerId:String(target.id),seat,reason:"player_replaced"});
+   }
    if(players.some((x:any)=>x.id!==target.id&&x.display_name===newName))return out({error:"player_name_taken"},409);
    const recoveryCode=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,"0")).join("");
    const recoveryHash=await hash(recoveryCode),expiresAt=new Date(Date.now()+10*60*1000).toISOString();
