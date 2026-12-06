@@ -166,13 +166,28 @@ export function settleDivinePunishmentTerminalCheckpoint({
   let nextAwakeningRuntime = awakeningRuntime;
   const eliminations = [];
 
-  // A reflected 神罚 reaching a Flame Rebirth holder must trigger that
-  // awakening before another defense can redirect the same strike.
-  if (input.isReflectedTarget === true && nextAwakeningRuntime) {
+  // A reflected strike must stop at an already-eliminated target before
+  // checking awakenings. Otherwise a stale checkpoint could trigger Flame
+  // Rebirth on a player who is no longer alive.
+  if (input.isReflectedTarget === true) {
     const reflectedTarget = nextPlayers.find(
       (player) => String(player.id) === String(state?.currentTargetId),
     );
     if (!reflectedTarget) fail("divine_elimination_player_not_found");
+    if (input.currentTargetAlive === false || reflectedTarget.alive === false) {
+      return {
+        finalized: true,
+        chain: {
+          status: "completed",
+          terminationReason: "target_already_eliminated",
+        },
+        players: nextPlayers,
+        awakeningRuntime: nextAwakeningRuntime,
+        eliminations,
+        targetOutcome: { eliminated: false, reason: "already_eliminated" },
+      };
+    }
+    if (nextAwakeningRuntime) {
     const rebirth = resolveFlameRebirthElimination(
       nextAwakeningRuntime,
       String(reflectedTarget.id),
@@ -209,6 +224,7 @@ export function settleDivinePunishmentTerminalCheckpoint({
       eliminations,
       targetOutcome: { eliminated: true, reason: rebirth.outcome },
     };
+    }
   }
 
   const chainResult = advanceDivinePunishmentChain(state, input);
