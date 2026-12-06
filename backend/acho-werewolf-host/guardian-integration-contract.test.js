@@ -104,7 +104,7 @@ test("guardian hunter continuation appends additional eligible hunters without d
 });
 
 test("Fragrance Ranger active attack is resolved by the player action endpoint, not Guardian night interception",()=>{
-  const player=readFileSync(resolve(here,"../acho-werewolf-player/index.ts"),"utf8");
+  const player=readFileSync(resolve(root,"backend/acho-werewolf-player/index.ts"),"utf8");
   assert.ok(player.includes('if(action==="submit_fragrance_snipe")'));
   assert.ok(player.includes('寻香魅影游侠主动攻击，双方出局'));
   assert.ok(player.includes('被寻香魅影游侠攻击带走'));
