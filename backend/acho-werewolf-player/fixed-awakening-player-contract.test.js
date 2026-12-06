@@ -72,11 +72,12 @@ test("Fragrance Ranger can only lock a target who is alive at selection time",()
   const end=player.indexOf('if(!alive(actor))',start);
   const branch=player.slice(start,end);
   assert.match(branch,/players\.find\(\(p:any\)=>alive\(p\)&&p\.is_alive!==false&&Number\(p\.seat\)===targetSeat\)/);
+  assert.match(branch,/!alive\(actor\)\|\|actor\.is_alive===false\|\|actorRow\.is_alive===false/);
   assert.match(branch,/if\(!target\)return out\(\{error:"snipe_target_not_alive"\},400\)/);
   const uiStart=html.indexOf('const canSnipe=');
   const uiEnd=html.indexOf('snipeBox.classList.remove("hidden")',uiStart);
   const ui=html.slice(uiStart,uiEnd);
-  assert.match(ui,/filter\(x=>x\.alive!==false&&String\(x\.id\)!==String\(d\.me\.id\)\)/);
+  assert.match(ui,/filter\(x=>x\.alive!==false&&x\.is_alive!==false&&String\(x\.id\)!==String\(d\.me\.id\)\)/);
 });
 
 test("Fragrance Ranger UI appears only during the Ranger night action and lists living opponents",()=>{
