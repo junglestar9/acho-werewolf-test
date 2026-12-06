@@ -25,26 +25,11 @@
   async function refreshAll() {
     status("正在读取本局觉醒记录…");
     try {
-      await refreshFixedAwakenings();
       const g = await request("list_grants");
       grants = g.grants || [];
       renderGrantHistory();
       status("本局觉醒记录已同步。");
     } catch (e) { status("读取失败："+e.message,true); }
-  }
-  let grantRefreshBusy = false;
-  async function refreshGrantRecords() {
-    if (grantRefreshBusy || document.hidden || $("hostPageAwakening")?.classList.contains("hidden")) return;
-    grantRefreshBusy = true;
-    try {
-      const g = await request("list_grants");
-      grants = g.grants || [];
-      renderGrantHistory();
-    } catch (e) {
-      // Keep the last confirmed list visible; the manual refresh reports errors.
-    } finally {
-      grantRefreshBusy = false;
-    }
   }
   document.addEventListener("click", async event => {
     const tab = event.target.closest("[data-host-page]");
