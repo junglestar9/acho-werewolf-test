@@ -43,6 +43,14 @@ test("Guardian relationship is single-use and can be invalidated without reassig
   const relation = createGuardianRelation("guardian", "target");
   assert.equal(relation.status, "active");
   assert.equal(relation.canReassign, false);
+  assert.throws(
+    () => createGuardianRelation("guardian", "another-target", [], ["guardian"]),
+    /guardian_already_protecting_one_player_this_game/,
+  );
+  assert.throws(
+    () => createGuardianRelation("another-guardian", "target", ["target"]),
+    /target_already_has_guardian/,
+  );
   const invalidated = invalidateGuardianRelation(relation, "guardian_unavailable");
   assert.equal(invalidated.status, "invalidated");
   assert.equal(invalidated.invalidReason, "guardian_unavailable");
@@ -71,7 +79,7 @@ test("Guardian failure sacrifices the guardian without activating another awaken
 });
 
 
-test("Guardian continuation resolves a single guardian relation without a second guardian group", () => {
+test("Guardian continuation resolves the one opening guardian relation", () => {
   const players = [
     { id: "guardian", seat: 1, alive: true },
     { id: "protected", seat: 2, alive: true },
