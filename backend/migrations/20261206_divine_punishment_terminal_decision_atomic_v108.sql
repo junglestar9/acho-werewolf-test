@@ -62,6 +62,36 @@ begin
     if ch.pending_action='terminal_decision_ready' then
       return jsonb_build_object('ok',true,'existing',true,'status',ch.status,
         'pending_action',ch.pending_action,'pending_payload',ch.pending_payload);
+    elsif ch.pending_action is null
+       and ch.termination_reason='reflected_target_already_eliminated' then
+      -- Reflection already established this terminal checkpoint. Promote it
+      -- into the common terminal-decision shape without inventing outcomes.
+      v_step := ch.step_number+1;
+      v_payload := jsonb_build_object(
+        'terminalKind','target_already_eliminated',
+        'unbeliefOutcome',null,
+        'guardianStatus','not_checked',
+        'guardianId',null,
+        'guardianOutcome',null
+      );
+      update public.ww_divine_punishment_chains
+         set pending_action='terminal_decision_ready',
+             pending_payload=coalesce(ch.pending_payload,'{}'::jsonb) || v_payload,
+             step_number=v_step,updated_at=now()
+       where id=ch.id;
+      v_result := jsonb_build_object(
+        'status','awaiting_terminal_settlement',
+        'terminalKind','target_already_eliminated',
+        'guardianStatus','not_checked'
+      );
+      insert into public.ww_divine_punishment_chain_steps(
+        chain_id,step_number,request_id,actor_player_id,action,target_player_id,
+        input_payload,result_payload
+      ) values (
+        ch.id,v_step,p_request_id,null,'terminal_decision',
+        ch.current_target_player_id,'{}'::jsonb,v_result
+      );
+      return jsonb_build_object('ok',true,'existing',false,'chain_id',ch.id) || v_result;
     end if;
     raise exception 'divine_terminal_decision_already_recorded';
   end if;
