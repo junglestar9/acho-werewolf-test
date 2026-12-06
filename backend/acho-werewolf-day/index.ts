@@ -27,7 +27,8 @@ function die(e:any,p:any,reason:string){
  if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=recordFragranceRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));
  const hunterSkillSources=resolveHunterSkillSources(e,p);
  if(hunterSkillSources.hasAnyHunterSkill){
-  e.pendingHunters.push(p.seat);
+  e.pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
+  if(!e.pendingHunters.includes(p.seat))e.pendingHunters.push(p.seat);
  }
  (e.publicEvents??=[]).push({text:reason,seat:p.seat,name:p.name});
  return true;
