@@ -253,6 +253,18 @@ test("Fragrance Ranger shot is active while alive and consumes only at settlemen
   assert.throws(() => submitFragranceSnipe(settled.runtime, "p4", players[0]), /fragrance_already_used/);
 });
 
+test("using Fragrance Ranger active shot does not alter the separate native Hunter skill", () => {
+  let state = createAwakeningRuntime([{playerId:"p4",awakeningId:AWAKENING_IDS.fragrance}], players, 1);
+  state = syncFragranceBranch(state, "p4", "hunter");
+  state = submitFragranceSnipe(state, "p4", players[0]);
+  const settled = resolveFragranceSnipe(state, "p4", players);
+  assert.equal(settled.settled, true);
+  assert.equal(settled.runtime.byPlayer.p4.used, true);
+  assert.equal(settled.runtime.byPlayer.p4.branch, "游侠");
+  assert.equal(settled.runtime.byPlayer.p4.status, "active");
+  assert.equal(settled.runtime.byPlayer.p4.state.snipeStatus, "settled");
+});
+
 test("Fragrance Ranger shot is consumed when guardian protection blocks the locked attack", () => {
   let state = createAwakeningRuntime([{playerId:"p4",awakeningId:AWAKENING_IDS.fragrance}], players, 1);
   state = syncFragranceBranch(state, "p4", "hunter");
