@@ -22,6 +22,7 @@ declare
   v_guardian_count integer := 0;
   v_guardian public.ww_players%rowtype;
   v_target public.ww_players%rowtype;
+  v_unbelief_card public.ww_effect_cards%rowtype;
   v_step integer;
   v_payload jsonb;
   v_result jsonb;
@@ -212,6 +213,21 @@ begin
   select * into v_target from public.ww_players
    where id=ch.current_target_player_id and room_id=r.id;
   if not found then raise exception 'divine_current_target_not_found'; end if;
+
+  -- Pin the exact 不信 card selected for this terminal checkpoint. The final
+  -- settlement transaction consumes this same row, never a replacement card.
+  if ch.pending_action='defense_selected'
+     and ch.pending_payload->>'defense'='不信' then
+    select * into v_unbelief_card
+      from public.ww_effect_cards
+     where match_id=m.id and room_id=r.id
+       and player_id=ch.current_target_player_id
+       and card_name='不信' and status='available'
+     order by grant_sequence asc,granted_at asc,id asc
+     limit 1 for update;
+    if not found then raise exception 'unbelief_card_no_longer_available'; end if;
+    v_payload := v_payload || jsonb_build_object('unbeliefCardId',v_unbelief_card.id);
+  end if;
 
   if v_guardian_id is not null then
     select * into v_guardian from public.ww_players
