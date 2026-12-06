@@ -107,3 +107,18 @@ test("神罚最终结算入口仅允许主持人调用并使用原子RPC", () =>
   assert.doesNotMatch(block, /guardianId|unbeliefOutcome|guardianOutcome/);
 });
 
+test("玩家选择反弹后自动执行当前持有的最早可用反弹卡", () => {
+  assert.match(playerUi, /action:"divine_defense_choice"/);
+  assert.match(playerUi, /action:"my_cards"/);
+  assert.match(playerUi, /card\.card_name==="反弹"&&card\.status==="available"/);
+  assert.match(playerUi, /action:"reflect_divine_punishment"/);
+  assert.match(playerUi, /reflectionCardId:reflection\.id/);
+});
+
+test("主持人界面提供神罚终局裁定和最终结算入口", () => {
+  assert.match(playerUi, /effectHostDivineChains/);
+  assert.match(playerUi, /host_confirm_divine_terminal_decision/);
+  assert.match(playerUi, /host_finalize_divine_punishment/);
+  assert.match(playerUi, /host_prepare_divine_defense/);
+});
+
