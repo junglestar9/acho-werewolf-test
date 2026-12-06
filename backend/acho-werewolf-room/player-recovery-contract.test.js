@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
-const hostSource = readFileSync(new URL("../acho-werewolf-host/index.ts", import.meta.url), "utf8");
+const recoveryHostSource = readFileSync(new URL("../acho-werewolf-host/index.ts", import.meta.url), "utf8");
 const migration = readFileSync(
   new URL("../migrations/20261205_recovery_replay_error_priority.sql", import.meta.url),
   "utf8"
@@ -13,8 +13,8 @@ test("replacement recovery requires the matching nickname and 10-minute code", (
   assert.match(source, /recoveryCode\)\s*\{/);
   assert.match(source, /display_name===name&&v\.private_state\?\.recoveryHash===recoveryHash/);
   assert.match(source, /recoveryExpiresAt/);
-  assert.match(hostSource, /Date\.now\(\)\+10\*60\*1000/);
-  assert.match(hostSource, /expiresInSeconds:600/);
+  assert.match(recoveryHostSource, /Date\.now\(\)\+10\*60\*1000/);
+  assert.match(recoveryHostSource, /expiresInSeconds:600/);
 });
 
 test("recovery consumes the code atomically and rotates the player token", () => {
