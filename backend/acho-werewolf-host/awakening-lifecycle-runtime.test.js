@@ -71,47 +71,42 @@ test("Guardian failure sacrifices the guardian without activating another awaken
 });
 
 
-test("Guardian continuation processes earlier unprotected eliminations before the next guardian pause", () => {
+test("Guardian continuation settles one guardian and a separate Flame Rebirth player in the same batch", () => {
   const players = [
-    { id: "guardian1", seat: 1, alive: true },
-    { id: "protected1", seat: 2, alive: true },
+    { id: "guardian", seat: 1, alive: true },
+    { id: "protected", seat: 2, alive: true },
     { id: "flame", seat: 3, alive: true },
-    { id: "protected2", seat: 4, alive: true },
-    { id: "guardian2", seat: 5, alive: true },
   ];
   const runtime = createAwakeningRuntime([
-    { playerId: "guardian1", awakeningId: "awakening_05" },
+    { playerId: "guardian", awakeningId: "awakening_05" },
     { playerId: "flame", awakeningId: "awakening_04" },
-    { playerId: "guardian2", awakeningId: "awakening_05" },
   ], players, 1);
-  const firstRelation = createGuardianRelation("guardian1", "protected1");
-  const secondRelation = createGuardianRelation("guardian2", "protected2");
+  const relation = createGuardianRelation("guardian", "protected");
   const pending = {
     status: "awaiting_host_rolls",
-    guardianId: "guardian1",
-    targetId: "protected1",
+    guardianId: "guardian",
+    targetId: "protected",
     reason: "day_vote",
     round: 2,
-    relationSnapshot: firstRelation,
+    relationSnapshot: relation,
   };
   const result = settleGuardianInterceptionQueueStep({
     runtime,
-    relations: [firstRelation, secondRelation],
+    relations: [relation],
     players,
     pending,
     deferredEliminations: [
       { player: players[1], reason: "vote" },
       { player: players[2], reason: "vote" },
-      { player: players[3], reason: "vote" },
     ],
     guardianRoll: 6,
     hostRoll: 2,
   });
-  assert.equal(result.complete, false);
-  assert.equal(result.pending.targetId, "protected2");
-  assert.equal(result.players.find((p) => p.id === "protected1").alive, true);
+  assert.equal(result.complete, true);
+  assert.equal(result.pending, null);
+  assert.equal(result.players.find((p) => p.id === "protected").alive, true);
+  assert.equal(result.players.find((p) => p.id === "guardian").alive, true);
   assert.equal(result.players.find((p) => p.id === "flame").alive, true);
   assert.equal(result.runtime.byPlayer.flame.state.extraRoundActive, true);
-  assert.equal(result.deferredEliminations.length, 1);
-  assert.equal(result.deferredEliminations[0].player.id, "protected2");
+  assert.equal(result.deferredEliminations.length, 0);
 });
