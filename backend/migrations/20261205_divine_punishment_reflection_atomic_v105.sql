@@ -21,6 +21,7 @@ declare
   v_actor public.ww_players%rowtype;
   v_previous public.ww_players%rowtype;
   v_original_attacker_revived boolean := false;
+  v_flame_rebirth_preempts boolean := false;
   c public.ww_effect_cards%rowtype;
   v_oldest_id uuid;
   v_step integer;
@@ -110,6 +111,20 @@ begin
   select * into v_previous from public.ww_players
    where id=ch.previous_target_player_id and room_id=r.id;
   if not found then raise exception 'divine_previous_target_not_found'; end if;
+
+  -- Defense-choice checkpoint normally preempts this path. Keep a second
+  -- authoritative guard here so a stale selected reflection cannot bypass it.
+  v_flame_rebirth_preempts := cardinality(ch.used_reflection_card_ids)>0 and (
+    (
+      r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'awakeningId']='awakening_04'
+      and coalesce((r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'disabled'])::boolean,false)=false
+      and coalesce((r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'used'])::boolean,false)=false
+    )
+    or coalesce((r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'state','extraRoundActive'])::boolean,false)
+  );
+  if v_flame_rebirth_preempts then
+    raise exception 'flame_rebirth_preempts_reflection';
+  end if;
 
   -- When reflection returns to the original attacker, use the durable fixed-
   -- awakening marker. A live player row alone cannot prove whether revival occurred.
