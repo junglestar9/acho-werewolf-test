@@ -4,6 +4,9 @@ import { readFileSync } from "node:fs";
 
 const endpoint = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../migrations/20261206_divine_punishment_terminal_decision_atomic_v108.sql", import.meta.url), "utf8");
+const reflectionMigration = readFileSync(new URL("../migrations/20261205_divine_punishment_reflection_atomic_v105.sql", import.meta.url), "utf8");
+const dayEndpoint = readFileSync(new URL("../acho-werewolf-day/index.ts", import.meta.url), "utf8");
+const runtime = readFileSync(new URL("./divine-punishment-runtime.js", import.meta.url), "utf8");
 
 test("神罚终局裁定入口仅允许主持人调用", () => {
   const hostList = endpoint.indexOf('"host_confirm_divine_terminal_decision"');
@@ -95,4 +98,29 @@ test("终局裁定持久化反弹链标记，供最终结算正确应用烈焰�
   assert.match(migration, /cardinality\(ch\.used_reflection_card_ids\) > 0/);
   assert.match(migration, /'isReflectedTarget',true/);
   assert.match(migration, /'isReflectedTarget', cardinality\(ch\.used_reflection_card_ids\) > 0/);
+});
+
+
+test("寻香魅影在新回合开始复活，并持久化固定觉醒状态", () => {
+  const boundary = dayEndpoint.indexOf("e.round=(e.round||1)+1");
+  const revival = dayEndpoint.indexOf("resolveFragranceRebirthAtRoundStart", boundary);
+  const commit = dayEndpoint.indexOf("ww_commit_game_state", revival);
+  assert.ok(boundary >= 0 && revival > boundary && commit > revival);
+  assert.match(dayEndpoint.slice(revival, commit), /pendingPlayerUpdates\.push\(\{player_id:player\.id,is_alive:true\}\)/);
+  assert.match(dayEndpoint.slice(revival, commit), /e\.fixedAwakeningRuntime=fragrance\.runtime/);
+});
+
+test("反弹返回原攻击者时从锁定房间快照识别寻香魅影复活", () => {
+  assert.match(reflectionMigration, /ch\.previous_target_player_id=ch\.attacker_player_id/);
+  assert.match(reflectionMigration, /fixedAwakeningRuntime','byPlayer'/);
+  assert.match(reflectionMigration, /fragranceRebirth','status'\]\s*=\s*'revived'/);
+  assert.match(reflectionMigration, /'original_attacker_revived'/);
+  assert.match(reflectionMigration, /status=case when not v_previous\.is_alive or v_original_attacker_revived/);
+});
+
+test("终局裁定保留原攻击者已复活的终止原因", () => {
+  assert.match(migration, /ch\.termination_reason in \('reflected_target_already_eliminated','original_attacker_revived'\)/);
+  assert.match(migration, /then 'original_attacker_revived' else 'target_already_eliminated' end/);
+  assert.match(runtime, /input\.originalAttackerRevived === true/);
+  assert.match(runtime, /terminationReason: "original_attacker_revived"/);
 });
