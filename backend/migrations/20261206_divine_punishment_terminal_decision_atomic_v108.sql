@@ -67,7 +67,7 @@ begin
       return jsonb_build_object('ok',true,'existing',true,'status',ch.status,
         'pending_action',ch.pending_action,'pending_payload',ch.pending_payload);
     elsif ch.pending_action is null
-       and ch.termination_reason='reflected_target_already_eliminated' then
+       and ch.termination_reason in ('reflected_target_already_eliminated','original_attacker_revived') then
       -- Reflection already established this terminal checkpoint. Promote it
       -- into the common terminal-decision shape without inventing outcomes.
       v_step := ch.step_number+1;
