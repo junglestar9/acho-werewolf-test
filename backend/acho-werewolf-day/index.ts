@@ -406,7 +406,7 @@ Deno.serve(async req=>{
    if(Date.now()>=Number(e.hunterTurnDeadline||0)&&action==="hunter_shot")return out({error:"hunter_turn_expired"},409);
    let target=null;
    if(action==="hunter_shot"){
-    const seat=Number(b.targetSeat);target=players.find((p:any)=>alive(p)&&p.seat===seat);
+    const seat=Number(b.targetSeat);target=players.find((p:any)=>alive(p)&&p.is_alive!==false&&p.seat===seat);
     if(!target||target.id===actor.id)return out({error:"invalid_hunter_target"},400);
     const prepared=Array.isArray(e.guardianRelations)&&e.fixedAwakeningRuntime?prepareGuardianInterception(e.guardianRelations,target,"被游侠开枪带走",Number(e.round||1)):{required:false};
     if(prepared.required){
