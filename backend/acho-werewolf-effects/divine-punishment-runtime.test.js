@@ -216,7 +216,7 @@ test("同一条神罚链允许双方连续反弹，并在每次反弹时消耗�
 const fragranceRuntime = () => ({
   byPlayer: {
     target: { awakeningId: "awakening_01", branch: "掌药者", disabled: false, used: false, state: {} },
-    guardian: { awakeningId: "awakening_04", disabled: false, used: false, state: {} },
+    guardian: { awakeningId: "awakening_05", disabled: false, used: false, state: {} },
   },
 });
 
