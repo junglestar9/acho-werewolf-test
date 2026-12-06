@@ -3745,6 +3745,8 @@ function renderOpeningOperations(data){
  }
  if(resolved||reviewPending){if($("playerOpeningSwapCard"))$("playerOpeningSwapCard").innerHTML="";}
  else renderOpeningSwapCard(data);
+ // A confirmed Slash grant must be reflected in the player's private card inventory.
+ if(tasks.some(task=>task.kind==="slash_card"&&task.grantConfirmed))refreshMyEffectCards(false);
 }
 $("hostConfirmSlashGrants")?.addEventListener("click",async()=>{
  const button=$("hostConfirmSlashGrants");button.disabled=true;button.textContent="正在确认发放…";
