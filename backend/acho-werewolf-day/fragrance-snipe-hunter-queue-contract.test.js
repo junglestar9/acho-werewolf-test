@@ -12,9 +12,10 @@ test("night resolution queues eligible eliminated hunters and starts their actio
   assert.match(source, /if\(pendingHunters\.length\)\{phase="hunter";e\.resumePhase="day";e\.hunterIntroDeadline=Date\.now\(\)\+3000;e\.hunterTurnDeadline=Date\.now\(\)\+13000;\}/);
 });
 
-test("each completed hunter action advances the queue and gives the next hunter a fresh window", () => {
-  assert.match(source, /e\.pendingHunters\.shift\(\)/);
-  assert.match(source, /if\(e\.pendingHunters\.length\)\{e\.phase="hunter";e\.hunterIntroDeadline=Date\.now\(\)\+3000;e\.hunterTurnDeadline=Date\.now\(\)\+13000;\}/);
+test("the single hunter action is consumed once and does not schedule a second hunter", () => {
+  assert.match(source, /e\\.pendingHunters\\.shift\\(\\)/);
+  assert.match(source, /if\\(e\\.pendingHunters\\.length\\)\\{e\\.phase="hunter";e\\.hunterIntroDeadline=Date\\.now\\(\\)\\+3000;e\\.hunterTurnDeadline=Date\\.now\\(\\)\\+13000;\\}/);
+  assert.match(source, /e\\.pendingHunters\\?\\.\\[0\\]!==actor\\.seat/);
 });
 
 test("the final hunter action clears deadlines and resumes the stored phase", () => {
