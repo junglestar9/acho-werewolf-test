@@ -283,6 +283,10 @@ test("guardian relation is single-use and never transfers", () => {
   const outcome = resolveGuardianRelation(relation, 2, 4);
   assert.equal(outcome.guardianSacrifices, true);
   assert.equal(outcome.protectedPlayerSurvives, true);
+  assert.equal(outcome.blocksThisOccurrence, true);
+  const guardianSurvives = resolveGuardianRelation(createGuardianRelation("p1","p2"), 6, 1);
+  assert.equal(guardianSurvives.guardianSacrifices, false);
+  assert.equal(guardianSurvives.blocksThisOccurrence, true);
   assert.equal(outcome.relation.status, "consumed");
   assert.equal(outcome.relation.canReassign, false);
   assert.throws(() => resolveGuardianRelation(outcome.relation, 6, 1), /guardian_relation_unavailable/);
