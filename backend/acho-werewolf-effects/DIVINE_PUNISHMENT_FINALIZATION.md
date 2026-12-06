@@ -101,7 +101,7 @@ The current chain table does not yet durably record the host-confirmed outcomes 
 
 Before finalization, a host-only atomic checkpoint must persist a validated terminal decision into `pending_payload` and move the chain to `awaiting_terminal_settlement`. It must validate:
 - `defense_selected` with 不信: store exactly one host-confirmed outcome (`success` or `failed`); if failed, also store whether an active Guardian exists and, if so, its player ID and host-confirmed outcome.
-- `apply_attack`: terminal attack without inventing a defense result.
+- `apply_attack`: do not invent a 不信 result, but still check the current target's active Guardian relation; if one exists, persist the host-confirmed Guardian outcome, otherwise proceed to attack.
 - Reflected hit on an already-eliminated previous target: preserve the existing `awaiting_terminal_settlement` checkpoint created by the reflection RPC.
 - Reflected hit on a living target: return to ordinary defense selection; do not finalize yet.
 
