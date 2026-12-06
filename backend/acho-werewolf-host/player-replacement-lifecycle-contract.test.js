@@ -43,3 +43,14 @@ test("replacement clears private gameplay state from the engine snapshot too", a
   assert.match(block, /privateState,used:/);
   assert.match(block, /isBot:false/);
 });
+
+test("replacement clears stale opening operations and voids the old random draw", async () => {
+  const host = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+  const start = host.indexOf('action==="replace_player"');
+  const end = host.indexOf('action==="issue_recovery_code"', start);
+  const block = host.slice(start, end);
+  assert.match(block, /if\(e\.openingOperations\)\{[\s\S]*e\.openingOperations=null/);
+  assert.match(block, /status:"voided"[\s\S]*voidReason:"player_replaced"/);
+  assert.match(block, /e\.fixedAwakeningRuntime=null/);
+  assert.match(block, /opening_operations_invalidated_player_replaced/);
+});
