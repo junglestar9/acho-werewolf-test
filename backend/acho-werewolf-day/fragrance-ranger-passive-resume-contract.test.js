@@ -37,22 +37,22 @@ test("a Hunter who passes does not trigger an extra attack or duplicate queue en
   assert.ok(!passBlock.includes("die(e,"));
 });
 
-test("Ranger attack Hunter retaliation is tracked as a special event",()=>{
+test("Ranger attack queues the eliminated target's passive Hunter retaliation as a normal action",()=>{
   const playerSource=readFileSync(resolve(here,"../acho-werewolf-player/index.ts"),"utf8");
-  assert.ok(playerSource.includes('type:"fragrance_ranger_attack",status:"awaiting_hunter_retaliation"'));
-  assert.ok(playerSource.includes('hunterSeat:Number(target.seat),resumePhase:"day"'));
+  assert.ok(playerSource.includes('if(targetHunterSkill.hasAnyHunterSkill&&!e.pendingHunters.includes(target.seat))e.pendingHunters.push(target.seat)'));
+  assert.ok(!playerSource.includes('type:"fragrance_ranger_attack"'));
 });
 
-test("special event completes only after the final Hunter action, before victory evaluation",()=>{
-  assert.ok(hunterBlock.includes('e.specialEvent.status="completed"'));
-  assert.ok(hunterBlock.includes('win=finishAfterDeaths(e,players,e.specialEvent?.type==="fragrance_ranger_attack"?e.specialEvent.resumePhase:(e.resumePhase||"day"))'));
-  assert.ok(hunterBlock.indexOf('e.specialEvent.status="completed"')<hunterBlock.indexOf("win=finishAfterDeaths"));
-});
-
-test("host and projection screen identify the Ranger special event while Hunter retaliation is pending",()=>{
+test("normal passive Hunter retaliation does not create a Fragrance Snipe special event",()=>{
+  assert.ok(!hunterBlock.includes("e.specialEvent"));
+  assert.ok(!source.includes("寻香魅影特殊事件：等待猎人被动反击"));
   const resolveSource=readFileSync(resolve(here,"../acho-werewolf-resolve/index.ts"),"utf8");
-  assert.ok(resolveSource.includes('phase==="hunter"&&e.specialEvent?.type==="fragrance_ranger_attack"?"寻香魅影特殊事件：等待猎人被动反击"'));
-  assert.ok(source.includes('phase==="hunter"&&e.specialEvent?.type==="fragrance_ranger_attack"?"寻香魅影特殊事件：等待猎人被动反击"'));
+  assert.ok(!resolveSource.includes("寻香魅影特殊事件：等待猎人被动反击"));
+});
+
+test("unresolved special cases remain separate from the ordinary passive Hunter queue",()=>{
+  assert.ok(hunterBlock.includes("e.pendingHunters.shift()"));
+  assert.ok(hunterBlock.includes('win=finishAfterDeaths(e,players,e.resumePhase||"day")'));
 });
 
 test("victory UI remains hidden until the server marks the room ended",()=>{
