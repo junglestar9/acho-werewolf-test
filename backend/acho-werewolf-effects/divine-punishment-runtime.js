@@ -195,7 +195,8 @@ export function settleDivinePunishmentTerminalCheckpoint({
   if (chainResult.status === "apply_attack") {
     const target = eliminate(state.currentTargetId, "神罚成功淘汰");
     return {
-      chain: chainResult,
+      finalized: true,
+      chain: { ...chainResult, status: "completed", terminationReason: target.eliminated ? "attack_applied" : target.reason },
       players: nextPlayers,
       awakeningRuntime: nextAwakeningRuntime,
       eliminations,
@@ -222,7 +223,8 @@ export function settleDivinePunishmentTerminalCheckpoint({
     }
     const guardian = eliminate(input.guardianId, "神罚守护失败，守护者牺牲");
     return {
-      chain: chainResult,
+      finalized: true,
+      chain: { ...chainResult, status: "completed", terminationReason: "guardian_sacrifice" },
       players: nextPlayers,
       awakeningRuntime: nextAwakeningRuntime,
       eliminations,
@@ -231,8 +233,12 @@ export function settleDivinePunishmentTerminalCheckpoint({
     };
   }
 
+  const terminal = chainResult.status === "terminated";
   return {
-    chain: chainResult,
+    finalized: terminal,
+    chain: terminal
+      ? { ...chainResult, status: "completed", terminationReason: chainResult.reason }
+      : chainResult,
     players: nextPlayers,
     awakeningRuntime: nextAwakeningRuntime,
     eliminations,
