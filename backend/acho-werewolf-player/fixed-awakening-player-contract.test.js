@@ -122,6 +122,8 @@ test("Fragrance Ranger active attack is one-time, action-stage-only, and does no
 
 test("Fragrance Ranger action timeout automatically advances the night role queue",()=>{
   assert.match(html,/d\.canSeerCheck\|\|d\.canWitchSave\|\|d\.canWitchPoison\|\|d\.canFragranceSnipe/);
+  assert.doesNotMatch(html,/d\.canFragranceSnipe\|\|d\.canFragranceSnipe/);
+  assert.match(html,/正在自动推进夜间流程/);
   assert.match(html,/action:'role_turn_timeout'/);
   const start=player.indexOf('if(action==="role_turn_timeout"');
   const end=player.indexOf('if(action==="wolf_chat_send")',start);
