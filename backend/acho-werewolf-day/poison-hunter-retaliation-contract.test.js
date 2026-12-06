@@ -13,9 +13,9 @@ const uiSource=readFileSync(resolve(here,"../../crossborder-v1/index.html"),"utf
 test("all players with a hunter skill enter the retaliation queue after poison elimination",()=>{
   assert.ok(daySource.includes("if(hunterSkillSources.hasAnyHunterSkill){"));
   assert.ok(daySource.includes("e.pendingHunters.push(p.seat);"));
-  assert.ok(resolveSource.includes("if(hasHunterSkill&&(true)&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);"));
-  assert.ok(resolveSource.includes("if(!rangerSelfSacrifice&&hasHunterSkill&&(true)&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);"));
-  assert.ok(resolveSource.includes("if(!rangerSelfSacrifice&&hasHunterSkill&&(true)&&!pendingHunters.includes(p.seat))pendingHunters.push(p.seat);"));
+  assert.ok(resolveSource.includes("if(hasHunterSkill&&true&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);"));
+  assert.ok(resolveSource.includes("if(!rangerSelfSacrifice&&hasHunterSkill&&true&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);"));
+  assert.ok(resolveSource.includes("if(!rangerSelfSacrifice&&hasHunterSkill&&true&&!pendingHunters.includes(p.seat))pendingHunters.push(p.seat);"));
 });
 
 test("obsolete poison-shot toggle is removed from host settings and UI",()=>{
