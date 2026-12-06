@@ -8,7 +8,6 @@ const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{.
 const hash=async(s:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 const alive=(p:any)=>p?.alive!==false;
-const isFragranceRanger=(e:any,p:any)=>{const entry=e.fixedAwakeningRuntime?.byPlayer?.[String(p?.id)];return entry?.awakeningId==="awakening_01"&&entry?.branch==="游侠"&&entry?.disabled!==true;};
 const roleName:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"};
 function victory(players:any[],rules:any){
  const live=players.filter(alive),wolves=live.filter(p=>p.role==="wolf").length,good=live.length-wolves;
@@ -28,8 +27,7 @@ function die(e:any,p:any,reason:string){
  if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=recordFragranceRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));
  const hunterSkillSources=resolveHunterSkillSources(e,p);
  if(hunterSkillSources.hasAnyHunterSkill){
-  const poisoned=reason.includes("中毒");
-  if(!poisoned||(e.rules||{}).hunterPoisonShot||isFragranceRanger(e,p))e.pendingHunters.push(p.seat);
+  e.pendingHunters.push(p.seat);
  }
  (e.publicEvents??=[]).push({text:reason,seat:p.seat,name:p.name});
  return true;
@@ -175,7 +173,7 @@ Deno.serve(async req=>{
     if(!eliminated)continue;
     eliminated.alive=false;eliminated.lastWords=null;
     const sources=resolveHunterSkillSources(e,eliminated);
-    if(sources.hasAnyHunterSkill&&(!String(item.reason||"").includes("中毒")||(e.rules||{}).hunterPoisonShot||isFragranceRanger(e,eliminated))&&!e.pendingHunters.includes(eliminated.seat))e.pendingHunters.push(eliminated.seat);
+    if(sources.hasAnyHunterSkill&&!e.pendingHunters.includes(eliminated.seat))e.pendingHunters.push(eliminated.seat);
     updates.push({player_id:eliminated.id,is_alive:false});
     e.publicEvents.push({text:String(item.reason||"出局"),seat:eliminated.seat,name:eliminated.name});
    }
@@ -216,7 +214,7 @@ Deno.serve(async req=>{
     player.alive=false;player.lastWords=null;
     if(!e.pendingHunters.includes(player.seat)){
      const hunterSources=resolveHunterSkillSources(e,player);
-     if(hunterSources.hasAnyHunterSkill&&(!String(item.reason||"").includes("中毒")||(e.rules||{}).hunterPoisonShot||isFragranceRanger(e,player)))e.pendingHunters.push(player.seat);
+     if(hunterSources.hasAnyHunterSkill)e.pendingHunters.push(player.seat);
     }
     updates.push({player_id:player.id,is_alive:false});
     e.publicEvents.push({text:String(item.reason||"出局"),seat:player.seat,name:player.name});
