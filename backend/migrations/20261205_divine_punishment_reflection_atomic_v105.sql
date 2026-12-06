@@ -115,11 +115,7 @@ begin
   -- Defense-choice checkpoint normally preempts this path. Keep a second
   -- authoritative guard here so a stale selected reflection cannot bypass it.
   v_flame_rebirth_preempts := cardinality(ch.used_reflection_card_ids)>0 and (
-    (
-      r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'awakeningId']='awakening_04'
-      and coalesce((r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'disabled'])::boolean,false)=false
-      and coalesce((r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'used'])::boolean,false)=false
-    )
+    (r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'awakeningId']='awakening_04')
     or coalesce((r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'state','extraRoundActive'])::boolean,false)
   );
   if v_flame_rebirth_preempts then
