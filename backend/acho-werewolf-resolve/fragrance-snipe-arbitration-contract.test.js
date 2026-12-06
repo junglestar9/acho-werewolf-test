@@ -64,3 +64,28 @@ test("When the Ranger's active attack eliminates a Hunter target, that target ke
   assert.ok(queueAt > rangerExclusionAt);
   assert.match(source.slice(targetAt, settlementAt), /被寻香魅影游侠攻击带走/);
 });
+
+test("both Ranger and target eliminations are persisted and reflected in public and host player states", () => {
+  const snipeAt = source.indexOf("const snipe=resolveFragranceSnipe");
+  const targetDeathAt = source.indexOf('reason:"被寻香魅影游侠攻击带走"', snipeAt);
+  const settlementAt = source.indexOf("for(const d of deaths)", targetDeathAt);
+  const updatesAt = source.indexOf("updates.push(dbp)", settlementAt);
+  const publicStateAt = source.indexOf("const publicState={...(r.public_state||{})", updatesAt);
+  const hostStateAt = source.indexOf("const hostState={...(r.host_state||{})", publicStateAt);
+  assert.ok(snipeAt >= 0 && targetDeathAt > snipeAt);
+  assert.ok(settlementAt > targetDeathAt && updatesAt > settlementAt);
+  assert.ok(publicStateAt > updatesAt && hostStateAt > publicStateAt);
+  assert.match(source.slice(settlementAt, publicStateAt), /p\.alive=false/);
+  assert.match(source.slice(settlementAt, publicStateAt), /updates\.push\(dbp\)/);
+  assert.match(source.slice(publicStateAt, hostStateAt), /players\.map\(\(p:any\)=>\(\{id:p\.id,seat:p\.seat,name:p\.name,alive:alive\(p\),online:p\.online\}\)\)/);
+  assert.match(source.slice(hostStateAt), /players:hostPlayers/);
+  assert.match(source.slice(hostStateAt), /p_player_updates:updates/);
+});
+
+test("night resolution emits both eliminated players in the host night_resolved event", () => {
+  const eventsAt = source.lastIndexOf("const events=[");
+  const commitAt = source.indexOf("ww_commit_game_state", eventsAt);
+  const eventBody = source.slice(eventsAt, commitAt);
+  assert.match(eventBody, /deaths:deaths\.map\(d=>\(\{playerId:d\.id,reason:d\.reason\}\)\)/);
+  assert.match(eventBody, /pendingHunterSeat:pendingHunters\[0\]\|\|null/);
+});
