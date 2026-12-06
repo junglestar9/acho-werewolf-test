@@ -151,3 +151,45 @@ export function validateReusableFragranceSnipeOutcome(outcome, currentPlayerIds,
   }
   return { valid: true };
 }
+
+/**
+ * Validate the exact host decision before the server derives any room state.
+ * Every participant in this collision must be classified exactly once.
+ */
+export function validateFragranceSnipeHostResolution(outcome, involvedPlayerIds, expectedSignature) {
+  if (outcome?.kind !== "fragrance_snipe_resolution" || !outcome.result) {
+    return { valid: false, reason: "invalid_fragrance_snipe_resolution_kind" };
+  }
+  const result = outcome.result;
+  const requiredArrays = [
+    "eliminatedPlayerIds",
+    "pendingHunterPlayerIds",
+    "survivingPlayerIds",
+    "remainingEliminations",
+    "awakeningTriggers",
+  ];
+  if (requiredArrays.some((key) => !Array.isArray(result[key])) ||
+      !result.continuation || typeof result.continuation !== "object" ||
+      typeof result.signature !== "string" || !result.signature) {
+    return { valid: false, reason: "fragrance_snipe_resolution_incomplete" };
+  }
+  if (result.signature !== expectedSignature) {
+    return { valid: false, reason: "fragrance_snipe_signature_mismatch" };
+  }
+  const classified = [
+    ...result.eliminatedPlayerIds,
+    ...result.pendingHunterPlayerIds,
+    ...result.survivingPlayerIds,
+  ];
+  if (classified.some((id) => typeof id !== "string" || !id) ||
+      new Set(classified).size !== classified.length) {
+    return { valid: false, reason: "fragrance_snipe_resolution_overlap" };
+  }
+  const expected = [...new Set((involvedPlayerIds || []).map(String))].sort();
+  const actual = classified.slice().sort();
+  if (expected.length !== actual.length ||
+      expected.some((id, index) => id !== actual[index])) {
+    return { valid: false, reason: "fragrance_snipe_resolution_classification_incomplete" };
+  }
+  return { valid: true };
+}
