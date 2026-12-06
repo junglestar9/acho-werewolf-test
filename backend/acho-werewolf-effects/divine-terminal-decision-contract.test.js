@@ -39,6 +39,17 @@ test("终局裁定从房间快照读取唯一有效守护关系", () => {
   assert.match(migration, /guardian_relation_invalid/);
 });
 
+test("没有不信卡时仍检查当前目标的有效守护关系", () => {
+  const start = migration.indexOf("if ch.pending_action='apply_attack' then");
+  const end = migration.indexOf("elsif ch.pending_action='defense_selected'", start);
+  const branch = migration.slice(start, end);
+  assert.match(branch, /guardianRelations/);
+  assert.match(branch, /guardian_outcome_required/);
+  assert.match(branch, /guardian_blocked/);
+  assert.match(branch, /guardian_sacrifice/);
+  assert.match(branch, /guardian_outcome_not_applicable/);
+});
+
 test("不信与守护结果必须符合当前防御状态", () => {
   assert.match(migration, /unbelief_outcome_required/);
   assert.match(migration, /guardian_outcome_required/);
