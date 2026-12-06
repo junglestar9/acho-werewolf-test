@@ -422,6 +422,27 @@ test("不信失败且守护者已出局时，神罚按正常攻击结算", () =>
 });
 
 
+test("神罚反弹到已出局玩家时先终止，不触发烈焰重生", () => {
+  const runtime = {
+    byPlayer: {
+      target: {
+        awakeningId: "awakening_04", disabled: false, used: false, state: {},
+      },
+    },
+  };
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { isReflectedTarget: true, currentTargetAlive: false },
+    awakeningRuntime: runtime,
+    players: [{ id: "target", alive: false }],
+    round: 2,
+  });
+  assert.equal(result.finalized, true);
+  assert.equal(result.chain.terminationReason, "target_already_eliminated");
+  assert.equal(result.awakeningRuntime.byPlayer.target.used, false);
+  assert.deepEqual(result.eliminations, []);
+});
+
 test("神罚反弹命中烈焰重生持有者时先触发觉醒，不允许反弹再次转移", () => {
   const runtime = {
     byPlayer: {
