@@ -520,21 +520,74 @@ export function recordFragranceActionRequest(runtime, holderId, request, engineS
 }
 
 /**
- * Fragrance / Ranger shot: validate target first, then consume the chance on
- * submission. Later defense, resistance, or reflection does not refund it.
+ * Select a living target for Fragrance / Ranger. Selection is provisional:
+ * the once-per-match use is not consumed until the action is confirmed.
+ * A selected target may only be replaced when that target has since been
+ * eliminated; this is the only pre-confirmation reselection case.
  */
-export function submitFragranceSnipe(runtime, holderId, target) {
-  assert(target && target.alive !== false, "snipe_target_not_alive");
+export function prepareFragranceSnipe(runtime, holderId, target, players) {
+  assert(target && target.alive !== false && target.is_alive !== false, "snipe_target_not_alive");
   const targetId = String(target.id ?? "").trim();
   assert(targetId.length > 0, "snipe_target_required");
   assert(targetId !== String(holderId), "snipe_cannot_target_self");
+  assert(Array.isArray(players), "snipe_authoritative_player_list_required");
+  const authoritativeTarget = players.find((player) => String(player.id) === targetId);
+  assert(authoritativeTarget && authoritativeTarget.alive !== false && authoritativeTarget.is_alive !== false, "snipe_target_not_alive");
   const next = clone(runtime);
   const entry = next.byPlayer?.[String(holderId)];
   assert(entry?.awakeningId === AWAKENING_IDS.fragrance && entry.branch === "游侠", "fragrance_ranger_branch_not_active");
   assert(!entry.disabled && !entry.used, "fragrance_already_used");
-  entry.used = true;
-  entry.state = { snipeTargetPlayerId: targetId, submitted: true };
+  const existingId = String(entry.state?.pendingSnipeTargetPlayerId ?? "");
+  if (existingId) {
+    const existingTarget = players.find((player) => String(player.id) === existingId);
+    assert(!existingTarget || existingTarget.alive === false || existingTarget.is_alive === false, "snipe_target_reselection_not_allowed");
+  }
+  entry.state = {
+    ...(entry.state || {}),
+    pendingSnipeTargetPlayerId: targetId,
+    snipeSelectionStatus: "awaiting_confirmation",
+  };
   return next;
+}
+
+/**
+ * Confirm the selected Fragrance / Ranger shot. If the target was eliminated
+ * before confirmation, clear the provisional selection without consuming the
+ * awakening so the player can choose another living target.
+ */
+export function confirmFragranceSnipe(runtime, holderId, players) {
+  assert(Array.isArray(players), "snipe_authoritative_player_list_required");
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(holderId)];
+  assert(entry?.awakeningId === AWAKENING_IDS.fragrance && entry.branch === "游侠", "fragrance_ranger_branch_not_active");
+  assert(!entry.disabled && !entry.used, "fragrance_already_used");
+  const targetId = String(entry.state?.pendingSnipeTargetPlayerId ?? "");
+  assert(targetId, "snipe_target_not_selected");
+  const target = players.find((player) => String(player.id) === targetId);
+  if (!target || target.alive === false || target.is_alive === false) {
+    delete entry.state.pendingSnipeTargetPlayerId;
+    entry.state.snipeSelectionStatus = "target_eliminated_reselect";
+    return { runtime: next, confirmed: false, targetUnavailable: true, targetPlayerId: targetId };
+  }
+  entry.used = true;
+  entry.state = {
+    ...entry.state,
+    snipeTargetPlayerId: targetId,
+    pendingSnipeTargetPlayerId: null,
+    snipeSelectionStatus: "confirmed",
+    submitted: true,
+  };
+  return { runtime: next, confirmed: true, target: structuredClone(target), targetPlayerId: targetId };
+}
+
+/**
+ * Backwards-compatible one-step submission for callers that already perform
+ * target selection and confirmation in the same server-authoritative action.
+ */
+export function submitFragranceSnipe(runtime, holderId, target) {
+  const players = [target];
+  const prepared = prepareFragranceSnipe(runtime, holderId, target, players);
+  return confirmFragranceSnipe(prepared, holderId, players).runtime;
 }
 
 /** Create the pre-game one-guardian-per-target relationship. */
