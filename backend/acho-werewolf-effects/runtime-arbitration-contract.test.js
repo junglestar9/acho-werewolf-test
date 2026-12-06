@@ -43,4 +43,6 @@ test("divine special events automatically interrupt the host flow without manual
   assert.match(page, /host_confirm_divine_terminal_decision/);
   assert.match(page, /host_finalize_divine_punishment/);
   assert.match(page, /window\.__divineAutoPrompted\?\.delete\(String\(chainId\)\)/);
+  assert.match(page, /系统会自动保存事件快照并弹窗询问主持人/);
+  assert.match(page, /手动登记（已停用）/);
 });
