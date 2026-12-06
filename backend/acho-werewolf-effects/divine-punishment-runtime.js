@@ -137,3 +137,91 @@ export function selectOldestAvailableReflectionCard(cards = [], ownerPlayerId) {
       String(a.cardId).localeCompare(String(b.cardId)))
     .map((card) => ({ cardId: String(card.cardId), sequence: Number(card.sequence || 0) }))[0] ?? null;
 }
+
+
+/**
+ * Apply only terminal 神罚 outcomes. Reflection/defense checkpoints never
+ * eliminate players; the caller must first finish the complete chain and
+ * supply the final guardian and 不信 outcomes.
+ *
+ * Flame Rebirth is checked before elimination. Only an actual elimination
+ * records Fragrance/余香, so an intercepted strike cannot start its timer.
+ */
+export function settleDivinePunishmentTerminalCheckpoint({
+  state,
+  input = {},
+  awakeningRuntime,
+  players,
+  round,
+}) {
+  if (!Array.isArray(players)) fail("divine_players_must_be_array");
+  if (!Number.isInteger(Number(round)) || Number(round) < 1) fail("invalid_divine_round");
+  const chainResult = advanceDivinePunishmentChain(state, input);
+  const nextPlayers = players.map((player) => ({ ...player }));
+  let nextAwakeningRuntime = awakeningRuntime;
+  const eliminations = [];
+
+  const eliminate = (playerId, reason) => {
+    const player = nextPlayers.find((candidate) => String(candidate.id) === String(playerId));
+    if (!player) fail("divine_elimination_player_not_found");
+    if (player.alive === false) return { eliminated: false, reason: "already_eliminated" };
+    if (nextAwakeningRuntime) {
+      const rebirth = resolveFlameRebirthElimination(nextAwakeningRuntime, String(player.id), Number(round));
+      nextAwakeningRuntime = rebirth.runtime;
+      if (rebirth.survives) {
+        return { eliminated: false, reason: rebirth.outcome };
+      }
+      player.alive = false;
+      player.lastWords = null;
+      nextAwakeningRuntime = recordFragranceRebirthElimination(
+        nextAwakeningRuntime,
+        String(player.id),
+        Number(round),
+      );
+    } else {
+      player.alive = false;
+      player.lastWords = null;
+    }
+    eliminations.push({ playerId: String(player.id), reason });
+    return { eliminated: true, reason: "eliminated" };
+  };
+
+  if (chainResult.status === "apply_attack") {
+    const target = eliminate(state.currentTargetId, "神罚成功淘汰");
+    return {
+      chain: chainResult,
+      players: nextPlayers,
+      awakeningRuntime: nextAwakeningRuntime,
+      eliminations,
+      targetOutcome: target,
+    };
+  }
+
+  if (chainResult.guardianSacrifices === true) {
+    const guardian = eliminate(input.guardianId, "神罚守护失败，守护者牺牲");
+    return {
+      chain: chainResult,
+      players: nextPlayers,
+      awakeningRuntime: nextAwakeningRuntime,
+      eliminations,
+      guardianOutcome: guardian,
+      protectedTargetSurvives: true,
+    };
+  }
+
+  return {
+    chain: chainResult,
+    players: nextPlayers,
+    awakeningRuntime: nextAwakeningRuntime,
+    eliminations,
+  };
+}
+
+/**
+ * Fragrance's delayed self-revival is eligible only after a real elimination.
+ * Its timer is round+4 and is resolved by the ordinary round-start checkpoint.
+ */
+import {
+  recordFragranceRebirthElimination,
+  resolveFlameRebirthElimination,
+} from "../acho-werewolf-host/runtime.js";
