@@ -97,16 +97,46 @@ begin
   end if;
 
   if ch.pending_action='apply_attack' then
-    if p_unbelief_outcome is not null or p_guardian_outcome is not null then
-      raise exception 'unexpected_terminal_decision_fields';
+    if p_unbelief_outcome is not null then
+      raise exception 'unexpected_unbelief_outcome';
     end if;
-    v_payload := jsonb_build_object(
-      'terminalKind','apply_attack',
-      'unbeliefOutcome',null,
-      'guardianStatus','inactive',
-      'guardianId',null,
-      'guardianOutcome',null
-    );
+    -- Guardian is checked even when the target has no 不信/反弹 card.
+    select count(*), (array_agg(rel))[1]
+      into v_guardian_count, v_relation
+      from jsonb_array_elements(coalesce(r.engine_state->'guardianRelations','[]'::jsonb)) as x(rel)
+     where rel->>'status'='active'
+       and coalesce((rel->>'used')::boolean,false)=false
+       and rel->>'targetId'=ch.current_target_player_id::text;
+    if v_guardian_count>1 then
+      raise exception 'duplicate_active_guardian_relations';
+    elsif v_guardian_count=0 then
+      if p_guardian_outcome is not null then
+        raise exception 'guardian_outcome_not_applicable';
+      end if;
+      v_payload := jsonb_build_object(
+        'terminalKind','apply_attack',
+        'unbeliefOutcome',null,
+        'guardianStatus','inactive',
+        'guardianId',null,
+        'guardianOutcome',null
+      );
+    else
+      begin
+        v_guardian_id := (v_relation->>'guardianId')::uuid;
+      exception when others then
+        raise exception 'guardian_relation_invalid';
+      end;
+      if p_guardian_outcome is null then
+        raise exception 'guardian_outcome_required';
+      end if;
+      v_payload := jsonb_build_object(
+        'terminalKind',case when p_guardian_outcome='success' then 'guardian_blocked' else 'guardian_sacrifice' end,
+        'unbeliefOutcome',null,
+        'guardianStatus','active',
+        'guardianId',v_guardian_id,
+        'guardianOutcome',p_guardian_outcome
+      );
+    end if;
   elsif ch.pending_action='defense_selected'
         and ch.pending_payload->>'defense'='不信' then
     if p_unbelief_outcome is null then
