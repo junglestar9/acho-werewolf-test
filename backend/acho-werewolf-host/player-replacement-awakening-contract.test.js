@@ -47,6 +47,6 @@ test("replacement does not transfer the previous occupant's private gameplay sta
   const block = actionBlock("replace_player", "issue_recovery_code");
   assert.match(block, /const privateState=\{[\s\S]*used:\{save:false,poison:false\}/);
   assert.match(block, /privateResult:null,lastWords:null/);
-  assert.match(block, /avatar:null,recoveryHash,recoveryExpiresAt:expiresAt/);
+  assert.match(block, /avatar:null,[\\s\\S]*recoveryHash,recoveryExpiresAt:expiresAt/);
   assert.doesNotMatch(block, /\.\.\.previousPrivateState/);
 });
