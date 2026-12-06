@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { clearNightSilence } from "../acho-werewolf-player/awakening-runtime.js";
-import { resolveFlameRebirthElimination, expireFlameRebirthAtGameEnd, prepareGuardianInterception, createGuardianContinuationSnapshot } from "../acho-werewolf-host/runtime.js";
+import { resolveFlameRebirthElimination, expireFlameRebirthAtGameEnd, prepareGuardianInterception, createGuardianContinuationSnapshot, recordFragranceRebirthElimination } from "../acho-werewolf-host/runtime.js";
 import { resolveHunterSkillSources } from "../acho-werewolf-day/hunter-skill-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -141,6 +141,7 @@ Deno.serve(async req=>{
      e.fixedAwakeningRuntime=rebirth.runtime;
      if(rebirth.survives){priorTriggers.push({playerId:player.id,seat:player.seat,name:player.name,round:Number(e.round||1),outcome:rebirth.outcome,text:"烈焰重生触发，获得额外一整轮"});continue;}
      player.alive=false;player.lastWords=null;
+     e.fixedAwakeningRuntime=recordFragranceRebirthElimination(e.fixedAwakeningRuntime,String(player.id),Number(e.round||1));
      priorEliminations.push({id:String(player.id),reason:item.reason});
      const hasHunterSkill=resolveHunterSkillSources(e,player).hasAnyHunterSkill;
      if(hasHunterSkill&&(item.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true)&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
@@ -175,7 +176,7 @@ Deno.serve(async req=>{
    const p=players.find((x:any)=>x.id===d.id);
    if(!p||!alive(p))continue;
    if(e.fixedAwakeningRuntime){const rebirth=resolveFlameRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));e.fixedAwakeningRuntime=rebirth.runtime;if(rebirth.survives){const event={playerId:p.id,seat:p.seat,name:p.name,round:Number(e.round||1),outcome:rebirth.outcome,text:"烈焰重生触发，获得额外一整轮"};awakeningTriggers.push(event);publicEvents.push(event.text);continue;}}
-   p.alive=false;settledDeaths.push(d);
+   p.alive=false;e.fixedAwakeningRuntime=recordFragranceRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));settledDeaths.push(d);
    const dbp={player_id:p.id,is_alive:false};
    updates.push(dbp);publicEvents.push(d.reason);
    const hasHunterSkill=resolveHunterSkillSources(e,p).hasAnyHunterSkill;
