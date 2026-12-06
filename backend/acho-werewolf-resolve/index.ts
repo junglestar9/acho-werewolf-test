@@ -127,9 +127,22 @@ Deno.serve(async req=>{
   // Resolve only shots explicitly submitted during this night. A target already
   // eliminated by the ordinary night batch is invalidated without consuming
   // the Ranger's once-per-match chance, allowing a later reselection.
-  const pendingRanger=Object.entries(e.fixedAwakeningRuntime?.byPlayer||{}).find(([playerId,entry]:any)=>
-    entry?.awakeningId==="awakening_01"&&entry?.branch==="游侠"&&entry?.state?.snipeSubmitted===true&&entry?.state?.snipeSubmittedPhase==="night"
-  );
+  // A Ranger eliminated before unified settlement cannot carry a pending
+  // shot into a later round. Clear that stale submission without consuming it.
+  for(const [playerId,entry] of Object.entries(e.fixedAwakeningRuntime?.byPlayer||{}) as any){
+    if(entry?.awakeningId!=="awakening_01"||entry?.branch!=="游侠"||entry?.state?.snipeSubmitted!==true||entry?.state?.snipeSubmittedPhase!=="night")continue;
+    const holder=players.find((player:any)=>String(player.id)===String(playerId));
+    if(!holder||!alive(holder)||holder.is_alive===false){
+      e.fixedAwakeningRuntime.byPlayer[String(playerId)]={
+        ...entry,
+        state:{...(entry.state||{}),snipeTargetPlayerId:null,snipeSubmitted:false,snipeNeedsReselection:false,snipeStatus:"holder_eliminated"},
+      };
+    }
+  }
+  const pendingRanger=Object.entries(e.fixedAwakeningRuntime?.byPlayer||{}).find(([playerId,entry]:any)=>{
+    const holder=players.find((player:any)=>String(player.id)===String(playerId));
+    return !!holder&&alive(holder)&&holder.is_alive!==false&&entry?.awakeningId==="awakening_01"&&entry?.branch==="游侠"&&entry?.state?.snipeSubmitted===true&&entry?.state?.snipeSubmittedPhase==="night";
+  });
   if(pendingRanger){
     const holderId=String(pendingRanger[0]);
     const selectedTargetId=String((pendingRanger[1] as any)?.state?.snipeTargetPlayerId||"");
