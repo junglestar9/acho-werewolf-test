@@ -199,7 +199,7 @@ Deno.serve(async req=>{
    e.nightComplete=true;e.activeRole=null;e.pendingRole=null;e.roleTurnDeadline=null;e.nightStep=Math.max(Number(e.nightStep??-1),Number(e.nightQueue?.length||1)-1);
    const hostPlayers=players.map((p:any)=>({...p,roleName:NAMES[p.role]}));
    const hs={...(r.host_state||{}),players:hostPlayers,activeRole:null,nightComplete:true,nightStep:e.nightStep};
-   const publicState={...(r.public_state||{}),players:players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p)&&p.is_alive!==false,online:p.online})),events:[...(r.public_state?.events||[]),"寻香魅影游侠主动攻击，双方出局"].slice(-30)};
+   const publicState={...(r.public_state||{}),players:players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p)&&p.is_alive!==false,online:p.online})),events:[...(r.public_state?.events||[]),targetRebirth.survives?"寻香魅影游侠主动攻击，游侠出局；目标触发烈焰重生，获得额外一整轮":"寻香魅影游侠主动攻击，双方出局"].slice(-30)};
    const events=[
     {audience:"host",event_type:"fragrance_snipe_resolved",payload:{playerId:actor.id,seat:actor.seat,targetPlayerId:target.id,targetSeat:target.seat,eliminatedPlayerIds:targetRebirth.survives?[actor.id]:[actor.id,target.id],targetSurvivedByFlameRebirth:targetRebirth.survives,pendingHunterSeat:e.pendingHunters?.[0]||null}},
     {audience:"screen",event_type:"fragrance_snipe_resolved",payload:{seat:actor.seat,targetSeat:target.seat}},
@@ -207,7 +207,7 @@ Deno.serve(async req=>{
    ];
    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:targetRebirth.survives?[{player_id:actor.id,is_alive:false}]:[{player_id:actor.id,is_alive:false},{player_id:target.id,is_alive:false}],p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
-   return out({ok:true,settled:true,action,version:v,target:{id:target.id,seat:target.seat},eliminatedPlayerIds:[actor.id,target.id],pendingHunterSeat:e.pendingHunters[0]||null});
+   return out({ok:true,settled:true,action,version:v,target:{id:target.id,seat:target.seat,survivedByFlameRebirth:targetRebirth.survives},eliminatedPlayerIds:targetRebirth.survives?[actor.id]:[actor.id,target.id],pendingHunterSeat:e.pendingHunters?.[0]||null});
   }
   if(!alive(actor))return out({error:"player_eliminated"},403);
   if(e.paused)return out({error:"game_paused"},409);
