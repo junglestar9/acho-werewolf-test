@@ -236,7 +236,7 @@ test("Fragrance Ranger shot is active while alive and consumes only at settlemen
   assert.throws(() => submitFragranceSnipe(state, "p4", players[1]), /snipe_target_already_locked/);
 
   const invalidated = refreshFragranceSnipeTarget(state, "p4", [
-    players[0], players[1], players[2], { ...players[3], alive: false },
+    { ...players[0], alive: false }, players[1], players[2], players[3],
   ]);
   assert.equal(invalidated.byPlayer.p4.used, false);
   assert.equal(invalidated.byPlayer.p4.state.snipeNeedsReselection, true);
