@@ -192,7 +192,7 @@ Deno.serve(async req=>{
    delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;
    let win=null;
    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
-   else{if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=clearNightSilence(e.fixedAwakeningRuntime,Number(e.round||1));if(e.specialEvent?.type==="fragrance_ranger_attack"&&e.specialEvent.status==="awaiting_hunter_retaliation"){e.specialEvent.status="completed";e.specialEvent.completedAt=new Date().toISOString();}win=finishAfterDeaths(e,players,e.specialEvent?.type==="fragrance_ranger_attack"?e.specialEvent.resumePhase:(e.resumePhase||"day"));}
+   else{if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=clearNightSilence(e.fixedAwakeningRuntime,Number(e.round||1));win=finishAfterDeaths(e,players,e.resumePhase||"day");}
    snapshot.status="completed";snapshot.completedAt=new Date().toISOString();e.guardianContinuation=snapshot;
    events.push({audience:"host",event_type:"hunter_shot",payload:{hunterSeat:hunter.seat,targetSeat:target.seat,guardianInterceptionResolved:true}});
    events.push({audience:"screen",event_type:"guardian_interception_completed",payload:{round:e.round,protectedSeat:target.seat}});
@@ -449,7 +449,7 @@ Deno.serve(async req=>{
   e.status=e.status||r.status;
   const status=e.status,phase=e.phase;
   const publicPlayers=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online}));
-  const publicState={...(r.public_state||{}),status,phase,round:e.round,dayFlow:e.dayFlow||null,dayReactions:(e.dayReactions||[]).slice(-60),players:publicPlayers,events:(e.publicEvents||[]).slice(-8),screenMessage:phase==="hunter"&&e.specialEvent?.type==="fragrance_ranger_attack"?"寻香魅影特殊事件：等待猎人被动反击":(r.public_state||{}).screenMessage,winner:status==="ended"?e.winner:null,winReason:status==="ended"?e.winReason:null,runoffCandidates:phase==="runoff"?(e.runoffCandidates||[]):[]};
+  const publicState={...(r.public_state||{}),status,phase,round:e.round,dayFlow:e.dayFlow||null,dayReactions:(e.dayReactions||[]).slice(-60),players:publicPlayers,events:(e.publicEvents||[]).slice(-8),screenMessage:(r.public_state||{}).screenMessage,winner:status==="ended"?e.winner:null,winReason:status==="ended"?e.winReason:null,runoffCandidates:phase==="runoff"?(e.runoffCandidates||[]):[]};
   const hostState={...(r.host_state||{}),room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":(r.host_state||{}).screenScene,screenTitle:status==="ended"?"本局胜利":(r.host_state||{}).screenTitle,screenMessage:status==="ended"?(e.winReason||((e.winner||"好人阵营")+"获胜！")):phase==="hunter"&&e.specialEvent?.type==="fragrance_ranger_attack"?"寻香魅影特殊事件：等待猎人被动反击":(r.host_state||{}).screenMessage,players:players.map((p:any)=>({...p,roleName:roleName[p.role]})),actions:e.actions||[],pendingHunterSeat:e.pendingHunters?.[0]||null,guardianInterception:e.guardianContinuation?.status==="awaiting_host_rolls"?{status:e.guardianContinuation.status,source:e.guardianContinuation.source,round:e.guardianContinuation.round,pending:e.guardianContinuation.pending}:null,runoffCandidates:e.runoffCandidates||[],lastVoteResults:e.lastVoteResults||[],winner:e.winner||null,winReason:e.winReason||null};
   if(Array.isArray(e.pendingPlayerUpdates)&&e.pendingPlayerUpdates.length){
    const merged=new Map<string,any>();
