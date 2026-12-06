@@ -35,3 +35,12 @@ test("ordinary passive Hunter retaliation is not routed through runtime special-
   assert.doesNotMatch(day, /divine-punishment-runtime/);
   assert.doesNotMatch(player, /divine-punishment-runtime/);
 });
+
+test("divine special events automatically interrupt the host flow without manual event registration", () => {
+  const page = readFileSync(resolve(here, "../../crossborder-v1/index.html"), "utf8");
+  assert.match(page, /window\.__divineAutoPrompted=window\.__divineAutoPrompted\|\|new Set\(\)/);
+  assert.match(page, /queueMicrotask\(\(\)=>promptButton\.click\(\)\)/);
+  assert.match(page, /host_confirm_divine_terminal_decision/);
+  assert.match(page, /host_finalize_divine_punishment/);
+  assert.match(page, /window\.__divineAutoPrompted\?\.delete\(String\(chainId\)\)/);
+});
