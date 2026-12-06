@@ -3884,6 +3884,7 @@ $("playerCardAssignments")?.addEventListener("click",async event=>{
  const button=event.target.closest("[data-save-player-cards]");if(!button||__integratedAssignmentBusy)return;
  const playerId=button.dataset.savePlayerCards,awakeningSelect=document.querySelector('[data-player-awakening="'+CSS.escape(playerId)+'"]');if(!awakeningSelect)return;
  __integratedAssignmentBusy=true;button.disabled=true;button.textContent="正在保存…";
+ let refreshState=null;
  try{
   const chosen=awakeningSelect.value,assignments=__integratedAwakeningData.assignments.filter(x=>String(x.playerId)!==playerId);if(chosen)assignments.push({awakeningId:chosen,playerId});
   const used=new Set();for(const item of assignments){if(used.has(item.awakeningId))throw Error("同一种觉醒技能不能分配给多名玩家");used.add(item.awakeningId);}
@@ -3891,9 +3892,10 @@ $("playerCardAssignments")?.addEventListener("click",async event=>{
   const selectedCards=[...document.querySelectorAll('[data-player-card="'+CSS.escape(playerId)+'"]:checked:not(:disabled)')].map(x=>x.value);
   if(selectedCards.length){await api("awakening",{roomCode:s.code,hostToken:s.host,action:"prepare_match"});for(const cardName of selectedCards)await api("effects",{roomCode:s.code,hostToken:s.host,action:"grant_card",playerId,cardName,grantRequestId:crypto.randomUUID()});}
   say("玩家觉醒技能与效果卡分配已保存");
-  const state=await api("state",{mode:"host",roomCode:s.code,hostToken:s.host});await refreshIntegratedPlayerAssignments(state.hostState?.players||[],true);await refreshEffectCardsHost(true);
+  refreshState=await api("state",{mode:"host",roomCode:s.code,hostToken:s.host});
  }catch(e){say("保存分配失败："+e.message);button.disabled=false;button.textContent="重试保存";}
  finally{__integratedAssignmentBusy=false;}
+ if(refreshState){try{await refreshIntegratedPlayerAssignments(refreshState.hostState?.players||[],true);await refreshEffectCardsHost(true);}catch(refreshError){say("分配已保存，但界面刷新失败："+refreshError.message);}}
 });
 
 </script><script src="./awakening-host.js"></script></main>
