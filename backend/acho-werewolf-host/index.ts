@@ -577,7 +577,7 @@ Deno.serve(async req=>{
    // Keep the seat's current faction/identity, but never transfer the former occupant's private gameplay state.
    const privateState={...(target.private_state?.faction?{faction:target.private_state.faction}:{}),avatar:null,used:{save:false,poison:false},privateResult:null,lastWords:null,recoveryHash,recoveryExpiresAt:expiresAt};
    const updatedPlayers=players.map((x:any)=>x.id===target.id?{...x,display_name:newName,private_state:privateState}:x);
-   const updatedEnginePlayers=(e.players||[]).map((x:any)=>x.id===target.id?{...x,name:newName}:x);
+   const updatedEnginePlayers=(e.players||[]).map((x:any)=>x.id===target.id?{...x,name:newName,privateState,used:{save:false,poison:false},privateResult:null,lastWords:null,isBot:false}:x);
    e.players=updatedEnginePlayers;
    const publicPlayers=updatedPlayers.map((x:any)=>pub(x));
    const publicState={...(r.public_state||{}),roomCode:code,status,phase,round:e.round||0,maxPlayers:r.max_players,screenPreset:Number(hs.screenPreset)||1,players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null};
