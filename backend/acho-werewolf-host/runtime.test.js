@@ -297,6 +297,79 @@ test("Fragrance action request uses only authoritative room factions and is idem
   }), /fragrance_authoritative_room_snapshot_required/);
 });
 
+test("Fragrance Ranger target selection is provisional and can be replaced only after target elimination", () => {
+  const initial = createAwakeningRuntime(
+    [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
+    [{ id: "scent", role: "hunter", alive: true }],
+    1,
+  );
+  const active = syncFragranceBranch(initial, "scent", "hunter");
+  const players = [
+    { id: "scent", role: "hunter", alive: true },
+    { id: "target-a", role: "villager", alive: true },
+    { id: "target-b", role: "villager", alive: true },
+  ];
+  const selected = prepareFragranceSnipe(active, "scent", players[1], players);
+  assert.equal(selected.byPlayer.scent.used, false);
+  assert.equal(selected.byPlayer.scent.state.pendingSnipeTargetPlayerId, "target-a");
+  assert.throws(
+    () => prepareFragranceSnipe(selected, "scent", players[2], players),
+    /snipe_target_reselection_not_allowed/,
+  );
+
+  const targetEliminated = players.map((player) =>
+    player.id === "target-a" ? { ...player, alive: false } : player
+  );
+  const replacement = prepareFragranceSnipe(selected, "scent", targetEliminated[2], targetEliminated);
+  assert.equal(replacement.byPlayer.scent.used, false);
+  assert.equal(replacement.byPlayer.scent.state.pendingSnipeTargetPlayerId, "target-b");
+});
+
+test("Fragrance Ranger confirmation does not consume the shot if the selected target was eliminated", () => {
+  const initial = createAwakeningRuntime(
+    [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
+    [{ id: "scent", role: "hunter", alive: true }],
+    1,
+  );
+  const active = syncFragranceBranch(initial, "scent", "hunter");
+  const players = [
+    { id: "scent", role: "hunter", alive: true },
+    { id: "target-a", role: "villager", alive: true },
+  ];
+  const selected = prepareFragranceSnipe(active, "scent", players[1], players);
+  const result = confirmFragranceSnipe(selected, "scent", [
+    players[0],
+    { ...players[1], alive: false },
+  ]);
+  assert.equal(result.confirmed, false);
+  assert.equal(result.targetUnavailable, true);
+  assert.equal(result.runtime.byPlayer.scent.used, false);
+  assert.equal(result.runtime.byPlayer.scent.state.snipeSelectionStatus, "target_eliminated_reselect");
+});
+
+test("Fragrance Ranger confirmation locks the target and consumes exactly once", () => {
+  const initial = createAwakeningRuntime(
+    [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
+    [{ id: "scent", role: "hunter", alive: true }],
+    1,
+  );
+  const active = syncFragranceBranch(initial, "scent", "hunter");
+  const players = [
+    { id: "scent", role: "hunter", alive: true },
+    { id: "target-a", role: "villager", alive: true },
+  ];
+  const selected = prepareFragranceSnipe(active, "scent", players[1], players);
+  const confirmed = confirmFragranceSnipe(selected, "scent", players);
+  assert.equal(confirmed.confirmed, true);
+  assert.equal(confirmed.targetPlayerId, "target-a");
+  assert.equal(confirmed.runtime.byPlayer.scent.used, true);
+  assert.equal(confirmed.runtime.byPlayer.scent.state.snipeTargetPlayerId, "target-a");
+  assert.throws(
+    () => prepareFragranceSnipe(confirmed.runtime, "scent", players[1], players),
+    /fragrance_already_used/,
+  );
+});
+
 test("Fragrance Ranger branch validates target and consumes on submission", () => {
   const initial = createAwakeningRuntime(
     [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
