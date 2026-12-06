@@ -429,14 +429,15 @@ test("host opening confirmation and start-game controls remain locked while thei
   assert.match(hostUi, /const btn=\$\('start'\);if\(btn\.disabled\)return;btn\.disabled=true/);
 });
 
-test("player opening-operation retry is limited to an explicit version conflict and does not alter the submitted payload", () => {
-  const start = hostUi.indexOf('let saved=false,lastError=null;');
+test("player opening-operation retry is limited to an explicit version conflict and ignores stale player sessions", () => {
+  const start = hostUi.indexOf('let saved=false;');
   const end = hostUi.indexOf('const latest=await api("player"', start);
   assert.ok(start >= 0 && end > start);
   const branch = hostUi.slice(start, end);
   assert.match(branch, /attempt<2&&!saved/);
   assert.match(branch, /error\.message!=="state_conflict_retry"\|\|attempt===1/);
   assert.match(branch, /await api\("player",payload\)/);
+  assert.match(branch, /requestIsCurrent\(\)/);
   assert.doesNotMatch(branch, /payload\.[A-Za-z_$][\w$]*\s*=/);
 });
 
