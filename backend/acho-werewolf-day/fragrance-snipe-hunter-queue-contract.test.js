@@ -27,3 +27,7 @@ test("completing the hunter action removes its queue entry", () => {
 test("after the hunter action, the flow resumes instead of waiting for another player", () => {
   assert.match(source, /win=finishAfterDeaths\(e,players,e\.resumePhase\|\|"day"\)/);
 });
+
+test("hunter retaliation rejects targets marked eliminated in either alive field", () => {
+  assert.match(source, /players\.find\(\(p:any\)=>alive\(p\)&&p\.is_alive!==false&&p\.seat===seat\)/);
+});
