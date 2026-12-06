@@ -119,22 +119,47 @@ test("fragrance seer branch resolves good, single night owl, and double night ow
   let result = resolveFragranceSeerCheck(state, "p1", [
     {id:"p2",alignment:"good",alive:true},
     {id:"p4",alignment:"good",alive:true},
-  ]);
+  ], undefined, 1);
   assert.equal(result.result, "好人");
   state = createAwakeningRuntime([{playerId:"p1",awakeningId:AWAKENING_IDS.fragrance}], players, 1);
   result = resolveFragranceSeerCheck(state, "p1", [
     {id:"p2",alignment:"wolf",alive:true},
     {id:"p4",alignment:"good",alive:true},
-  ]);
+  ], undefined, 1);
   assert.equal(result.result, "单爪狼");
   state = createAwakeningRuntime([{playerId:"p1",awakeningId:AWAKENING_IDS.fragrance}], players, 1);
   result = resolveFragranceSeerCheck(state, "p1", [
     {id:"p2",alignment:"wolf",alive:true},
     {id:"p4",alignment:"wolf",alive:true},
-  ], "p4");
+  ], "p4", 1);
   assert.deepEqual(result.eliminatedPlayerIds, ["p1","p4"]);
   assert.equal(result.cannotSpeak, true);
   assert.equal(result.settleAtNight, true);
+});
+
+
+test("Fragrance Seer checks once per round and never repeats a previously checked player", () => {
+  let state = createAwakeningRuntime([{playerId:"p1",awakeningId:AWAKENING_IDS.fragrance}], players, 1);
+  const first = resolveFragranceSeerCheck(state, "p1", [
+    {id:"p2",alignment:"good",alive:true},
+    {id:"p4",alignment:"good",alive:true},
+  ], undefined, 1);
+  assert.equal(first.runtime.byPlayer.p1.used, false);
+  assert.equal(first.runtime.byPlayer.p1.state.seerCheckHistory.length, 1);
+  assert.throws(() => resolveFragranceSeerCheck(first.runtime, "p1", [
+    {id:"p3",alignment:"good",alive:true},
+    {id:"p4",alignment:"good",alive:true},
+  ], undefined, 1), /fragrance_seer_already_used_this_round/);
+  assert.throws(() => resolveFragranceSeerCheck(first.runtime, "p1", [
+    {id:"p2",alignment:"good",alive:true},
+    {id:"p3",alignment:"good",alive:true},
+  ], undefined, 2), /fragrance_seer_target_already_checked/);
+  const nextRound = resolveFragranceSeerCheck(first.runtime, "p1", [
+    {id:"p3",alignment:"good",alive:true},
+    {id:"wolf",alignment:"wolf",alive:true},
+  ], undefined, 2);
+  assert.equal(nextRound.runtime.byPlayer.p1.state.lastSeerCheckRound, 2);
+  assert.equal(nextRound.runtime.byPlayer.p1.state.seerCheckHistory.length, 2);
 });
 
 
