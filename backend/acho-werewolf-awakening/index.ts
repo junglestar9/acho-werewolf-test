@@ -228,8 +228,10 @@ Deno.serve(async (req: Request) => {
         .select("id,seat,display_name,role,is_alive,is_online").eq("room_id", roomId).order("seat");
       if (playersError) throw playersError;
       const engine = room.engine_state && typeof room.engine_state === "object" ? room.engine_state : {};
+      const openingStatus = String(engine.openingOperations?.status || "");
+      const openingLocked = ["collecting", "resolved", "awaiting_host_decision"].includes(openingStatus);
       return out({
-        ok: true, editable: room.status === "waiting" && room.host_state?.openingConfirmation?.active !== true,
+        ok: true, editable: room.status === "waiting" && room.host_state?.openingConfirmation?.active !== true && !openingLocked,
         assignments: Array.isArray(engine.fixedAwakeningAssignments) ? engine.fixedAwakeningAssignments : [],
         players: players || [],
         skills: [
@@ -243,6 +245,11 @@ Deno.serve(async (req: Request) => {
     if (action === "save_fixed_awakenings") {
       if (room.status !== "waiting") return out({ error: "game_already_started" }, 409);
       if (room.host_state?.openingConfirmation?.active === true) return out({ error: "opening_confirmation_locked", message: "开局确认窗口打开期间，觉醒分配暂时锁定" }, 409);
+      const currentEngine = room.engine_state && typeof room.engine_state === "object" ? room.engine_state : {};
+      const openingStatus = String(currentEngine.openingOperations?.status || "");
+      if (["collecting", "resolved", "awaiting_host_decision"].includes(openingStatus)) {
+        return out({ error: "opening_operations_locked", message: "开局操作阶段已开始，觉醒分配已锁定" }, 409);
+      }
       const assignments = body.assignments;
       if (!Array.isArray(assignments) || assignments.length > 6) return out({ error: "invalid_fixed_awakening_assignments" }, 400);
       const { data: players, error: playersError } = await db.from("ww_players")
