@@ -176,7 +176,7 @@ Deno.serve(async req=>{
    const p=players.find((x:any)=>x.id===d.id);
    if(!p||!alive(p))continue;
    if(e.fixedAwakeningRuntime){const rebirth=resolveFlameRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));e.fixedAwakeningRuntime=rebirth.runtime;if(rebirth.survives){const event={playerId:p.id,seat:p.seat,name:p.name,round:Number(e.round||1),outcome:rebirth.outcome,text:"烈焰重生触发，获得额外一整轮"};awakeningTriggers.push(event);publicEvents.push(event.text);continue;}}
-   p.alive=false;e.fixedAwakeningRuntime=recordFragranceRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));settledDeaths.push(d);
+   p.alive=false;if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=recordFragranceRebirthElimination(e.fixedAwakeningRuntime,String(p.id),Number(e.round||1));settledDeaths.push(d);
    const dbp={player_id:p.id,is_alive:false};
    updates.push(dbp);publicEvents.push(d.reason);
    const hasHunterSkill=resolveHunterSkillSources(e,p).hasAnyHunterSkill;
