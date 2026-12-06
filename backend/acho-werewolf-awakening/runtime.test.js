@@ -90,6 +90,8 @@ test("guardian roll succeeds on equality and validates one guardian per target",
   assert.equal(resolveGuardianRoll(3,4).outcome, "guardian_sacrifices");
   assert.throws(() => validateGuardianPair("p1","p1"), /guardian_cannot_protect_self/);
   assert.throws(() => validateGuardianPair("p1","p2",["p2"]), /target_already_has_guardian/);
+  assert.throws(() => validateGuardianPair("p1","p3",[],["p1"]), /guardian_already_has_target/);
+  assert.throws(() => createGuardianRelation("p1","p3",[],["p1"]), /guardian_already_has_target/);
 });
 
 test("flame rebirth grants one full extra round; another elimination is immediate", () => {
