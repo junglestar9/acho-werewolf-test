@@ -87,7 +87,8 @@ begin
        where id=ch.id;
       v_result := jsonb_build_object(
         'status','awaiting_terminal_settlement',
-        'terminalKind','target_already_eliminated',
+        'terminalKind',case when ch.termination_reason='original_attacker_revived'
+          then 'original_attacker_revived' else 'target_already_eliminated' end,
         'guardianStatus','not_checked'
       );
       insert into public.ww_divine_punishment_chain_steps(
