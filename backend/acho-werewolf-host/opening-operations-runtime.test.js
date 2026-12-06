@@ -70,3 +70,32 @@ test("timeout cannot run early", () => {
   const state = createOpeningOperationState({ players, awakeningAssignments: assignments, startedAt: 1000 });
   assert.throws(() => resolveOpeningChoices(state, { now: 60000 }), /opening_operations_not_expired/);
 });
+
+test("resolved opening operations expose only safe final result fields", async () => {
+  const { publicOpeningOperation } = await import("./opening-operations-runtime.js");
+  const resolved = publicOpeningOperation({
+    id:"guardian:p1",playerId:"p1",kind:"guardian_target",status:"selected",
+    choice:"p2",legalChoices:["p2","p3"],effectApplied:true,
+    privateInternalSecret:"must_not_leak",
+  },players);
+  assert.equal(resolved.choiceLabel,"2号 · B");
+  assert.equal(resolved.effectApplied,true);
+  assert.equal(resolved.privateInternalSecret,undefined);
+  assert.equal(resolved.grantPending,false);
+});
+
+test("resolved slash result distinguishes pending grant from confirmed grant", async () => {
+  const { publicOpeningOperation } = await import("./opening-operations-runtime.js");
+  const pending = publicOpeningOperation({
+    id:"slash:p2",playerId:"p2",kind:"slash_card",status:"selected",
+    choice:"反弹",legalChoices:["反弹"],grantPending:true,grantConfirmed:false,
+  },players);
+  assert.equal(pending.choiceLabel,"反弹");
+  assert.equal(pending.grantPending,true);
+  const granted = publicOpeningOperation({
+    id:"slash:p2",playerId:"p2",kind:"slash_card",status:"selected",
+    choice:"反弹",legalChoices:["反弹"],grantConfirmed:true,
+  },players);
+  assert.equal(granted.grantConfirmed,true);
+  assert.equal(granted.grantPending,false);
+});
