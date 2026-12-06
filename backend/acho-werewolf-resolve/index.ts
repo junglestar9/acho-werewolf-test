@@ -132,7 +132,8 @@ Deno.serve(async req=>{
   for(const [playerId,entry] of Object.entries(e.fixedAwakeningRuntime?.byPlayer||{}) as any){
     if(entry?.awakeningId!=="awakening_01"||entry?.branch!=="游侠"||entry?.state?.snipeSubmitted!==true||entry?.state?.snipeSubmittedPhase!=="night")continue;
     const holder=players.find((player:any)=>String(player.id)===String(playerId));
-    if(!holder||!alive(holder)||holder.is_alive===false){
+    const holderAlreadyEliminated=deaths.some((item:any)=>String(item.id)===String(playerId));
+    if(!holder||!alive(holder)||holder.is_alive===false||holderAlreadyEliminated){
       e.fixedAwakeningRuntime.byPlayer[String(playerId)]={
         ...entry,
         state:{...(entry.state||{}),snipeTargetPlayerId:null,snipeSubmitted:false,snipeNeedsReselection:false,snipeStatus:"holder_eliminated"},
@@ -141,7 +142,8 @@ Deno.serve(async req=>{
   }
   const pendingRanger=Object.entries(e.fixedAwakeningRuntime?.byPlayer||{}).find(([playerId,entry]:any)=>{
     const holder=players.find((player:any)=>String(player.id)===String(playerId));
-    return !!holder&&alive(holder)&&holder.is_alive!==false&&entry?.awakeningId==="awakening_01"&&entry?.branch==="游侠"&&entry?.state?.snipeSubmitted===true&&entry?.state?.snipeSubmittedPhase==="night";
+    const holderAlreadyEliminated=deaths.some((item:any)=>String(item.id)===String(playerId));
+    return !!holder&&!holderAlreadyEliminated&&alive(holder)&&holder.is_alive!==false&&entry?.awakeningId==="awakening_01"&&entry?.branch==="游侠"&&entry?.state?.snipeSubmitted===true&&entry?.state?.snipeSubmittedPhase==="night";
   });
   if(pendingRanger){
     const holderId=String(pendingRanger[0]);
