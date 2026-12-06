@@ -136,6 +136,18 @@ test("Fragrance branch follows the holder's current profession identity", () => 
   assert.equal(dormant.byPlayer.scent.status, "dormant");
 });
 
+test("Fragrance Night Owl branch is active and has no extra branch action", () => {
+  const initial = createAwakeningRuntime(
+    [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
+    [{ id: "scent", role: "wolf", alive: true }],
+    1,
+  );
+  assert.equal(initial.byPlayer.scent.branch, "夜枭");
+  assert.equal(initial.byPlayer.scent.status, "active");
+  assert.equal(initial.byPlayer.scent.used, false);
+  assert.deepEqual(initial.byPlayer.scent.state, {});
+});
+
 test("Fragrance Witch branch schedules self-revival for the fourth subsequent round", () => {
   const initial = createAwakeningRuntime(
     [{ playerId: "scent", awakeningId: AWAKENING_IDS.fragrance }],
