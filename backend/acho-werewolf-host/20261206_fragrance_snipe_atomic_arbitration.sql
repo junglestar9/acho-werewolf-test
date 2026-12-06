@@ -79,6 +79,16 @@ begin
     raise exception 'OVERLAPPING_FRAGRANCE_SNIPE_PLAYER_SETS';
   end if;
 
+  -- Every participant captured by the arbitration must receive exactly one
+  -- terminal/continuation classification; a partial ruling is never applied.
+  if coalesce(cardinality(v_all_ids),0) <> coalesce(cardinality(a.involved_player_ids),0)
+     or exists (
+       select 1 from unnest(coalesce(a.involved_player_ids,'{}'::uuid[])) participant_id
+       where not (participant_id::text = any(coalesce(v_all_ids,'{}'::text[])))
+     ) then
+    raise exception 'INCOMPLETE_FRAGRANCE_SNIPE_PLAYER_CLASSIFICATION';
+  end if;
+
   if exists (
     select 1 from unnest(coalesce(v_all_ids,'{}'::text[])) x
     where x !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
