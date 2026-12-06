@@ -48,3 +48,15 @@ test("special event completes only after the final Hunter action, before victory
   assert.ok(hunterBlock.includes('win=finishAfterDeaths(e,players,e.specialEvent?.type==="fragrance_ranger_attack"?e.specialEvent.resumePhase:(e.resumePhase||"day"))'));
   assert.ok(hunterBlock.indexOf('e.specialEvent.status="completed"')<hunterBlock.indexOf("win=finishAfterDeaths"));
 });
+
+test("host and projection screen identify the Ranger special event while Hunter retaliation is pending",()=>{
+  const resolveSource=readFileSync(resolve(here,"../acho-werewolf-resolve/index.ts"),"utf8");
+  assert.ok(resolveSource.includes('phase==="hunter"&&e.specialEvent?.type==="fragrance_ranger_attack"?"寻香魅影特殊事件：等待猎人被动反击"'));
+  assert.ok(source.includes('phase==="hunter"&&e.specialEvent?.type==="fragrance_ranger_attack"?"寻香魅影特殊事件：等待猎人被动反击"'));
+});
+
+test("victory UI remains hidden until the server marks the room ended",()=>{
+  const screen=readFileSync(resolve(here,"../../crossborder-v1/index.html"),"utf8");
+  assert.ok(screen.includes("if(p.status!=='ended'){window.__victoryModalShown=false;modal.classList.add('hidden');return}"));
+  assert.ok(screen.includes("p.status==='ended'"));
+});
