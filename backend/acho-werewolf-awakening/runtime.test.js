@@ -231,4 +231,8 @@ test("flame rebirth triggers once, then an extra-round hit eliminates immediatel
   assert.equal(second.outcome, "eliminated_immediately");
   const expired = expireFlameRebirthAtGameEnd(first.runtime, "p1");
   assert.equal(expired.byPlayer.p1.state.extraRoundActive, false);
+  assert.equal(expired.byPlayer.p1.state.expiredAtGameEnd, true);
+  assert.equal(expired.byPlayer.p1.status, "expired");
+  const expiredAgain = expireFlameRebirthAtGameEnd(expired, "p1");
+  assert.equal(expiredAgain.byPlayer.p1.state.expiredAtGameEnd, true);
 });
