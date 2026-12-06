@@ -62,7 +62,8 @@ test("Guardian failure sacrifices the guardian without activating another awaken
   const runtime = runtimeFor("awakening_05", "guardian");
   const relation = createGuardianRelation("guardian", "target");
   const resolved = resolveGuardianElimination(runtime, relation, 2, 5, 2);
-  assert.equal(resolved.blocksThisOccurrence, false);
+  assert.equal(resolved.blocksThisOccurrence, true);
+  assert.equal(resolved.protectedPlayerSurvives, true);
   assert.equal(resolved.guardianSacrifices, true);
   assert.equal(resolved.guardianSurvives, false);
   assert.equal(resolved.guardianProtectionOutcome, "guardian_sacrificed");
