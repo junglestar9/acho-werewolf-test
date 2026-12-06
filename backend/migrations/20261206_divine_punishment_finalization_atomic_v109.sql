@@ -112,6 +112,11 @@ begin
    where id=ch.current_target_player_id and room_id=r.id;
   if not found then raise exception 'divine_current_target_not_found'; end if;
   v_target_alive := v_target.is_alive;
+  if exists (
+    select 1 from jsonb_array_elements(coalesce(r.engine_state->'players','[]'::jsonb)) p(value)
+     where value->>'id'=ch.current_target_player_id::text
+       and coalesce((value->>'alive')::boolean,false)<>v_target_alive
+  ) then raise exception 'divine_target_snapshot_mismatch'; end if;
 
   if v_guardian_id is not null then
     select * into v_guardian from public.ww_players
@@ -119,6 +124,11 @@ begin
     if not found or not v_guardian.is_alive then
       raise exception 'divine_guardian_not_alive';
     end if;
+    if exists (
+      select 1 from jsonb_array_elements(coalesce(r.engine_state->'players','[]'::jsonb)) p(value)
+       where value->>'id'=v_guardian_id::text
+         and coalesce((value->>'alive')::boolean,false)<>v_guardian.is_alive
+    ) then raise exception 'divine_guardian_snapshot_mismatch'; end if;
   end if;
 
   -- Pin and lock the exact 不信 card chosen by the terminal-decision checkpoint.
@@ -282,7 +292,7 @@ begin
   v_public_players := (
     select jsonb_agg(
       case when (value->>'id')::uuid=any(v_eliminated_ids)
-        then jsonb_set(value,'{alive}','false'::jsonb,true) else value end
+        then jsonb_set(jsonb_set(value,'{alive}','false'::jsonb,true),'{lastWords}','null'::jsonb,true) else value end
       order by ordinality
     )
     from jsonb_array_elements(coalesce(v_public->'players','[]'::jsonb))
