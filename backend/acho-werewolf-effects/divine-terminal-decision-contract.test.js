@@ -47,6 +47,13 @@ test("不信与守护结果必须符合当前防御状态", () => {
   assert.match(migration, /p_guardian_outcome not in \('success','failure'\)/);
 });
 
+test("反弹命中已出局目标可转入统一终局裁定，不重复执行防御", () => {
+  assert.match(migration, /termination_reason='reflected_target_already_eliminated'/);
+  assert.match(migration, /terminalKind','target_already_eliminated'/);
+  assert.match(migration, /pending_action is null/);
+  assert.match(migration, /guardianStatus','not_checked'/);
+});
+
 test("终局裁定只建立待最终结算状态，不提前标记 completed", () => {
   assert.match(migration, /status='awaiting_terminal_settlement'/);
   assert.match(migration, /pending_action='terminal_decision_ready'/);
