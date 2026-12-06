@@ -24,8 +24,8 @@ test("终局裁定不接受客户端指定守护者身份", () => {
 
 test("终局裁定RPC按房间、对局、链、玩家顺序加锁", () => {
   const roomLock = migration.indexOf("from public.ww_rooms where id=v_hint.room_id for update");
-  const matchLock = migration.indexOf("from public.ww_awakening_matches");
-  const chainLock = migration.indexOf("from public.ww_divine_punishment_chains");
+  const matchLock = migration.indexOf("where id=v_hint.match_id and room_id=r.id for update");
+  const chainLock = migration.indexOf("where id=p_chain_id and room_id=r.id and match_id=m.id for update");
   const playerLock = migration.indexOf("order by p.id for update of p");
   assert.ok(roomLock >= 0 && matchLock > roomLock && chainLock > matchLock && playerLock > chainLock);
 });
