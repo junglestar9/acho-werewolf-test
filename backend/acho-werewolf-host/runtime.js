@@ -420,40 +420,56 @@ export function confirmSlashCard(runtime, playerId, cardId, grantCard) {
  * Resolve the confirmed Fragrance / Seer branch result. Alignment must be
  * supplied by the caller from the current server-side faction state.
  */
-export function resolveFragranceSeerCheck(runtime, holderId, checkedPlayers, designatedNightOwlId) {
+export function resolveFragranceSeerCheck(runtime, holderId, checkedPlayers, designatedNightOwlId, currentRound = 1) {
   assert(Array.isArray(checkedPlayers) && checkedPlayers.length === 2, "seer_check_requires_two_targets");
   const targetIds = checkedPlayers.map((player) => String(player?.id ?? ""));
   assert(targetIds.every((id) => id && id !== String(holderId)), "seer_check_targets_must_be_other_players");
   assert(new Set(targetIds).size === 2, "seer_check_targets_must_be_distinct");
   assert(checkedPlayers.every((player) => player?.alive !== false), "seer_check_targets_must_be_alive");
   assert(checkedPlayers.every((player) => ["good", "wolf"].includes(String(player?.alignment))), "seer_check_target_alignment_invalid");
+  const round = Number(currentRound);
+  assert(Number.isInteger(round) && round >= 1, "invalid_seer_check_round");
   const next = clone(runtime);
   const entry = next.byPlayer?.[String(holderId)];
   assert(entry?.awakeningId === AWAKENING_IDS.fragrance && entry.branch === "言灵师", "fragrance_seer_branch_not_active");
-  assert(!entry.disabled && !entry.used, "fragrance_already_used");
+  assert(!entry.disabled && entry.status === "active", "fragrance_seer_branch_unavailable");
+  entry.state = entry.state || {};
+  const history = Array.isArray(entry.state.seerCheckHistory) ? entry.state.seerCheckHistory : [];
+  assert(Number(entry.state.seerLastUsedRound || 0) !== round, "fragrance_seer_already_checked_this_round");
+  const previouslyChecked = new Set(history.flatMap((item) => (Array.isArray(item.targetPlayerIds) ? item.targetPlayerIds : []).map(String)));
+  assert(!targetIds.some((id) => previouslyChecked.has(id)), "fragrance_seer_target_already_checked");
   const wolves = checkedPlayers.filter((player) => player.alignment === "wolf");
-  entry.used = true;
 
+  let result;
+  let eliminatedPlayerIds = [];
+  let cannotSpeak = false;
+  let settleAtNight = false;
   if (wolves.length === 0) {
-    entry.state = { result: "好人" };
-    return { runtime: next, result: "好人", eliminatedPlayerIds: [], cannotSpeak: false, settleAtNight: false };
-  }
-  if (wolves.length === 1) {
-    entry.state = { result: "单爪狼" };
-    return { runtime: next, result: "单爪狼", eliminatedPlayerIds: [], cannotSpeak: false, settleAtNight: false };
+    result = "好人";
+  } else if (wolves.length === 1) {
+    result = "单爪狼";
+  } else {
+    const chosen = String(designatedNightOwlId ?? "");
+    const designated = checkedPlayers.find((player) => String(player.id) === chosen && player.alignment === "wolf" && player.alive !== false);
+    assert(designated, "designated_target_must_be_living_night_owl");
+    result = "双夜枭";
+    eliminatedPlayerIds = [String(holderId), chosen];
+    cannotSpeak = true;
+    settleAtNight = true;
   }
 
-  const chosen = String(designatedNightOwlId ?? "");
-  const designated = checkedPlayers.find((player) => String(player.id) === chosen && player.alignment === "wolf" && player.alive !== false);
-  assert(designated, "designated_target_must_be_living_night_owl");
-  entry.state = { result: "双夜枭", designatedNightOwlId: chosen, cannotSpeak: true, settleAtNight: true };
-  return {
-    runtime: next,
-    result: "双夜枭",
-    eliminatedPlayerIds: [String(holderId), chosen],
-    cannotSpeak: true,
-    settleAtNight: true,
-  };
+  entry.state.seerLastUsedRound = round;
+  entry.state.seerCheckHistory = [
+    ...history,
+    { round, targetPlayerIds: targetIds, result },
+  ];
+  entry.state.result = result;
+  if (result === "双夜枭") {
+    entry.state.designatedNightOwlId = String(designatedNightOwlId);
+    entry.state.cannotSpeak = true;
+    entry.state.settleAtNight = true;
+  }
+  return { runtime: next, result, eliminatedPlayerIds, cannotSpeak, settleAtNight };
 }
 
 /**
