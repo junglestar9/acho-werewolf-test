@@ -102,3 +102,12 @@ test("guardian hunter continuation appends additional eligible hunters without d
   assert.match(hunter,/e\.pendingHunters\.shift\(\)/);
   assert.ok(hunter.indexOf("e.pendingHunters.push(eliminated.seat)") < hunter.indexOf("e.pendingHunters.shift()"));
 });
+
+test("night resolution settles the pending Fragrance Ranger shot after ordinary night deaths",()=>{
+  assert.ok(night.includes('import { resolveFragranceSnipe } from "../acho-werewolf-awakening/runtime.js"'));
+  assert.ok(night.includes('snipeSubmittedPhase==="night"'));
+  assert.ok(night.includes('targetAlreadyDying'));
+  assert.ok(night.includes('resolveFragranceSnipe(e.fixedAwakeningRuntime,holderId,settlementPlayers)'));
+  assert.ok(night.includes('被寻香魅影游侠攻击带走'));
+  assert.match(night,/prepareGuardianInterception\(e\.guardianRelations,candidate,deaths\[i\]\.reason/);
+});
