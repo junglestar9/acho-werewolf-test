@@ -209,6 +209,13 @@ export function settleDivinePunishmentTerminalCheckpoint({
     }
     reflectedTarget.alive = false;
     reflectedTarget.lastWords = null;
+    // A reflected strike is still a real elimination. Start Fragrance's
+    // delayed revival timer just as the ordinary attack path does.
+    nextAwakeningRuntime = recordFragranceRebirthElimination(
+      nextAwakeningRuntime,
+      String(reflectedTarget.id),
+      Number(round),
+    );
     eliminations.push({
       playerId: String(reflectedTarget.id),
       reason: rebirth.outcome === "eliminated" ? "神罚反弹成功淘汰" : "神罚反弹命中，烈焰重生额外回合再次受到淘汰",
