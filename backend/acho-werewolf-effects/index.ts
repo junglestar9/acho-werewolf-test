@@ -472,7 +472,7 @@ Deno.serve(async (req) => {
       const { data, error } = await db.from("ww_divine_punishment_chains")
         .select("id,status,pending_action,pending_payload,current_target_player_id,previous_target_player_id,attacker_player_id,step_number,termination_reason,created_at,completed_at")
         .eq("room_id", room.id).eq("match_id", match.id)
-        .in("status", ["active", "awaiting_player_choice", "awaiting_unbelief_resolution", "awaiting_guardian_roll", "awaiting_host_arbitration", "terminated", "completed"])
+        .in("status", ["active", "awaiting_player_choice", "awaiting_unbelief_resolution", "awaiting_guardian_roll", "awaiting_host_arbitration", "awaiting_terminal_settlement", "terminated", "completed"])
         .order("created_at", { ascending: true });
       if (error) throw error;
       const ids = [...new Set((data || []).flatMap((x: any) => [
