@@ -968,6 +968,20 @@ test("A consumed Guardian relation cannot record a second interception for the s
 });
 
 
+test("Guardian dice success still blocks the protected elimination without sacrificing the Guardian",()=>{
+ const assigned=createAwakeningRuntime(
+  [{playerId:"guardian",awakeningId:AWAKENING_IDS.guardian}],
+  [{id:"guardian",role:"villager",alive:true},{id:"target",role:"villager",alive:true}],
+  1,
+ );
+ const relation=createGuardianRelation("guardian","target",[]);
+ const result=resolveGuardianElimination(assigned,relation,1,6,1);
+ assert.equal(result.blocksThisOccurrence,true);
+ assert.equal(result.protectedPlayerSurvives,true);
+ assert.equal(result.guardianSacrifices,false);
+ assert.equal(result.guardianSurvives,true);
+});
+
 test("Guardian dice failure eliminates the Guardian holder while the protected player survives",()=>{
  const assigned=createAwakeningRuntime(
   [{playerId:"guardian",awakeningId:AWAKENING_IDS.guardian}],
