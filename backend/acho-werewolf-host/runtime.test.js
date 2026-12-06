@@ -13,6 +13,8 @@ import {
   resolveFragranceSeerCheck,
   recordFragranceActionRequest,
   submitFragranceSnipe,
+  prepareFragranceSnipe,
+  confirmFragranceSnipe,
   createGuardianRelation,
   resolveGuardianRelation,
   findActiveGuardianRelationForTarget,
