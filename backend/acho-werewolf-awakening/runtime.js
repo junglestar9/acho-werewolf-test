@@ -432,11 +432,12 @@ export function recordFragranceActionRequest(runtime, holderId, request, engineS
 }
 
 /**
- * Fragrance / Ranger shot: validate target first, then consume the chance on
- * submission. Later defense, resistance, or reflection does not refund it.
+ * Fragrance / Ranger active shot. Submission records a pending target but does
+ * not consume the once-per-game chance. A replacement is allowed only after
+ * the previously selected target has become unavailable before settlement.
  */
 export function submitFragranceSnipe(runtime, holderId, target) {
-  assert(target && target.alive !== false, "snipe_target_not_alive");
+  assert(target && target.alive !== false && target.is_alive !== false, "snipe_target_not_alive");
   const targetId = String(target.id ?? "").trim();
   assert(targetId.length > 0, "snipe_target_required");
   assert(targetId !== String(holderId), "snipe_cannot_target_self");
@@ -444,9 +445,66 @@ export function submitFragranceSnipe(runtime, holderId, target) {
   const entry = next.byPlayer?.[String(holderId)];
   assert(entry?.awakeningId === AWAKENING_IDS.fragrance && entry.branch === "游侠", "fragrance_ranger_branch_not_active");
   assert(!entry.disabled && !entry.used, "fragrance_already_used");
-  entry.used = true;
-  entry.state = { snipeTargetPlayerId: targetId, submitted: true };
+  const prior = entry.state?.snipeTargetPlayerId;
+  assert(!prior || entry.state?.snipeNeedsReselection === true, "snipe_target_already_locked");
+  entry.state = {
+    ...(entry.state || {}),
+    snipeTargetPlayerId: targetId,
+    snipeSubmitted: true,
+    snipeNeedsReselection: false,
+    snipeStatus: "pending_settlement",
+  };
   return next;
+}
+
+/** Mark the locked target invalid when they are out before unified settlement. */
+export function refreshFragranceSnipeTarget(runtime, holderId, players) {
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(holderId)];
+  assert(entry?.awakeningId === AWAKENING_IDS.fragrance && entry.branch === "游侠", "fragrance_ranger_branch_not_active");
+  const targetId = String(entry.state?.snipeTargetPlayerId || "");
+  if (!targetId || entry.used) return next;
+  const target = (Array.isArray(players) ? players : []).find((p) => String(p?.id ?? "") === targetId);
+  if (!target || target.alive === false || target.is_alive === false) {
+    entry.state = {
+      ...(entry.state || {}),
+      snipeTargetPlayerId: null,
+      snipeSubmitted: false,
+      snipeNeedsReselection: true,
+      snipeStatus: "target_invalidated",
+    };
+  }
+  return next;
+}
+
+/** Consume the shot only when the locked living target enters settlement. */
+export function resolveFragranceSnipe(runtime, holderId, players) {
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(holderId)];
+  assert(entry?.awakeningId === AWAKENING_IDS.fragrance && entry.branch === "游侠", "fragrance_ranger_branch_not_active");
+  assert(!entry.disabled && !entry.used, "fragrance_already_used");
+  const targetId = String(entry.state?.snipeTargetPlayerId || "");
+  assert(targetId && entry.state?.snipeSubmitted === true, "snipe_target_not_submitted");
+  const target = (Array.isArray(players) ? players : []).find((p) => String(p?.id ?? "") === targetId);
+  if (!target || target.alive === false || target.is_alive === false) {
+    entry.state = {
+      ...(entry.state || {}),
+      snipeTargetPlayerId: null,
+      snipeSubmitted: false,
+      snipeNeedsReselection: true,
+      snipeStatus: "target_invalidated",
+    };
+    return { runtime: next, settled: false, needsReselection: true, targetPlayerId: null };
+  }
+  entry.used = true;
+  entry.state = {
+    ...(entry.state || {}),
+    snipeSubmitted: false,
+    snipeNeedsReselection: false,
+    snipeStatus: "settled",
+    settledTargetPlayerId: targetId,
+  };
+  return { runtime: next, settled: true, needsReselection: false, targetPlayerId: targetId };
 }
 
 /** Create the pre-game one-guardian-per-target relationship. */
