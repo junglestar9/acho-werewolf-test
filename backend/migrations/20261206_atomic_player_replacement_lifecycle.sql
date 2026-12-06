@@ -61,11 +61,21 @@ begin
   perform 1 from public.ww_player_awakenings
    where room_id=p_room_id and player_id=p_player_id order by id for update;
 
-  -- Cancel unfinished submissions but preserve completed/rejected history.
-  update public.ww_effect_card_submissions
-     set status='cancelled', completed_at=now(), error_code='player_replaced'
-   where room_id=p_room_id and player_id=p_player_id
-     and status in ('awaiting_confirmation','processing');
+  -- Cancel unfinished submissions and write an audit log; completed history stays intact.
+  with cancelled as (
+    update public.ww_effect_card_submissions
+       set status='cancelled', completed_at=now(), error_code='player_replaced'
+     where room_id=p_room_id and player_id=p_player_id
+       and status in ('awaiting_confirmation','processing')
+     returning match_id,room_id,card_id,id
+  )
+  insert into public.ww_effect_card_logs(
+    match_id,room_id,card_id,submission_id,actor_type,actor_player_id,action,details
+  )
+  select match_id,room_id,card_id,id,'system',p_player_id,
+         'submission_cancelled_player_replaced',
+         jsonb_build_object('reason','player_replaced')
+    from cancelled;
 
   -- Invalidate usable/in-flight cards. Used and reclaimed cards remain as history.
   for item in
