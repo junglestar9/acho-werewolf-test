@@ -74,3 +74,17 @@ The finalizer must be a wrapper transaction around `ww_commit_game_state`, not a
 
 The pure awakening runtime is a match-wide object shaped as `{ version, matchNumber, byPlayer, silence, copiedProfessionSkills }`. Individual player entries contain `awakeningId`, `branch`, `used`, `disabled`, `disabledReason`, `assignedAtMatch`, and mutable `state`.
 The codebase does not yet establish a single authoritative serialization contract mapping that whole runtime object to the individual `ww_player_awakenings.effect_state` rows. Before implementing writes, the finalizer must explicitly define and test that mapping, or use the authoritative existing serializer if one exists.
+
+
+## Critical distinction: fixed six-awakening runtime vs grant-based awakening records
+
+Further source inspection found two distinct data models that must not be merged by assumption:
+
+1. The six fixed in-match awakening skills are represented by `engine_state.fixedAwakeningRuntime`. The host runtime creates this object from `fixedAwakeningAssignments` at game start, mutates it during play, and commits it inside the room's `engine_state` snapshot through `ww_commit_game_state`.
+2. `ww_player_awakenings` is a separate grant-based awakening capability system. Its rows are created by `ww_grant_player_awakening_atomic`, carry UUID `awakening_id` references and arbitrary `ability_snapshot` data, and are separately displayed/managed by the awakening grant/request endpoints.
+
+The inspected host commit path persists `fixedAwakeningRuntime` as part of `engine_state`; it does not serialize that fixed runtime into `ww_player_awakenings.effect_state`. The player endpoint also reads grant-based `ww_player_awakenings` records separately from the fixed runtime data.
+
+Therefore the finalizer must update the authoritative `engine_state.fixedAwakeningRuntime` snapshot for the six fixed skills. It must **not** write fixed awakening entries into `ww_player_awakenings.effect_state` unless a separately verified, explicit cross-system mapping is introduced. That table is not the persistence location for the six fixed skills.
+
+A read-only sample query of `ww_player_awakenings` in the active test project returned no rows, so no live row payload was available to establish any cross-system mapping. No mapping is inferred.
