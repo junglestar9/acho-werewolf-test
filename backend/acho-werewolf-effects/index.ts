@@ -530,6 +530,80 @@ Deno.serve(async (req) => {
         .select("id,seat,display_name,is_alive").in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
       if (peopleError) throw peopleError;
       const byId = new Map((people || []).map((p: any) => [String(p.id), p]));
+      // A divine-punishment chain explicitly marked by its server-side
+      // state machine as awaiting_host_arbitration is a real runtime rule gap.
+      // Convert it into a durable host arbitration automatically; never ask
+      // the host to manually register the event. Technical/data-recovery
+      // failures do not enter this path.
+      const unresolvedChains = (data || []).filter((x: any) =>
+        x.status === "awaiting_host_arbitration"
+      );
+      if (unresolvedChains.length) {
+        const { data: roomPlayers, error: roomPlayersError } = await db.from("ww_players")
+          .select("id,seat,display_name,is_online,role,is_alive,private_state")
+          .eq("room_id", room.id);
+        if (roomPlayersError) throw roomPlayersError;
+        const snapshotPlayers = (roomPlayers || []).map((p: any) => ({
+          id: String(p.id), seat: Number(p.seat || 0), name: String(p.display_name || ""),
+          role: p.role || null,
+          faction: p.private_state?.faction || (p.role === "wolf" ? "wolf" : p.role ? "good" : null),
+          privateState: p.private_state || {}, alive: p.is_alive !== false, online: p.is_online !== false,
+        }));
+        const playerIdsInRoom = new Set(snapshotPlayers.map((p: any) => String(p.id)));
+        for (const chain of unresolvedChains) {
+          const eventKey = "divine-punishment-runtime:" + String(chain.id);
+          const involvedPlayerIds = [...new Set([
+            chain.attacker_player_id, chain.previous_target_player_id, chain.current_target_player_id,
+          ].filter((id: any) => id && playerIdsInRoom.has(String(id))).map(String))];
+          const { data: existing, error: existingError } = await db.from("ww_host_arbitrations")
+            .select("id,event_number,status")
+            .eq("room_id", room.id).eq("event_key", eventKey)
+            .in("status", ["pending", "confirmed", "applied", "failed"])
+            .order("created_at", { ascending: false }).limit(1).maybeSingle();
+          if (existingError) throw existingError;
+          if (existing) continue;
+          const pendingAction = String(chain.pending_action || "unknown");
+          const issue = ("神罚链运行中遇到系统无法自动判定的特殊情况：" + pendingAction +
+            "。相关链条已暂停，等待主持人裁定。").slice(0, 3000);
+          const engineSnapshot = {
+            ...(room.engine_state || {}),
+            players: snapshotPlayers,
+          };
+          const eventSnapshot = buildArbitrationEventSnapshot({
+            room, status: room.status, phase: room.phase,
+            engineState: engineSnapshot, hostState: room.host_state || {},
+            publicState: room.public_state || {},
+            specialSystems: {
+              match: { id: match.id, matchNumber: match.match_number, status: match.status, gameStarted: match.game_started === true },
+              divinePunishmentChains: [{
+                id: chain.id, status: chain.status, pendingAction: chain.pending_action,
+                pendingPayload: chain.pending_payload || {}, stepNumber: chain.step_number,
+                attackerPlayerId: chain.attacker_player_id || null,
+                previousTargetPlayerId: chain.previous_target_player_id || null,
+                currentTargetPlayerId: chain.current_target_player_id || null,
+                terminationReason: chain.termination_reason || null,
+              }],
+            },
+            event: {
+              eventKey, phase: String(room.phase || "runtime"),
+              triggerReason: "uncovered_combination", issue,
+              affectedScopes: ["night_actions", "night_resolution", "victory_checks"],
+              involvedPlayerIds,
+            },
+          });
+          const { data: opened, error: openError } = await db.rpc("ww_open_host_arbitration", {
+            p_room_id: room.id, p_event_key: eventKey,
+            p_phase: String(room.phase || "runtime"),
+            p_trigger_reason: "uncovered_combination", p_issue: issue,
+            p_affected_scopes: ["night_actions", "night_resolution", "victory_checks"],
+            p_involved_player_ids: involvedPlayerIds,
+            p_event_snapshot: eventSnapshot, p_candidate_results: [],
+          });
+          if (openError) throw openError;
+          const row = Array.isArray(opened) ? opened[0] : opened;
+          if (!row?.arbitration_id) throw new Error("divine_punishment_arbitration_create_failed");
+        }
+      }
       return out({ ok: true, chains: (data || []).map((x: any) => ({
         id: x.id, status: x.status, pendingAction: x.pending_action,
         pendingPayload: x.pending_payload || {}, stepNumber: x.step_number,
