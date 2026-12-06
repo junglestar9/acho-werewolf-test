@@ -8,3 +8,10 @@ test("eliminated Fragrance Ranger UI reports passive retaliation rather than onl
   assert.match(source,/entry\.branch==="游侠"\?"玩家已出局 · 被动反击待结算"/);
   assert.match(source,/engine\.activeRole==='hunter'&&actor\?\.alive===false\?'游侠行动阶段：持有人已出局，被动反击待结算'/);
 });
+
+test("night flow defaults to automatic progression and retains host manual advance as fallback",()=>{
+  assert.match(source,/engine\.nightMode!=='manual'&&p\.phase==='night'/);
+  assert.match(source,/else if\(active==='hunter'\)[\s\S]*?rangerState\.snipeSubmitted===true/);
+  assert.match(source,/<button id="next" type="button">切换下一夜间职业<\/button>/);
+  assert.match(source,/夜晚默认自动推进；主持人也可强制结算/);
+});
