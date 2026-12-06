@@ -308,7 +308,7 @@ Deno.serve(async req=>{
    const row=Array.isArray(created)?created[0]:created;
    if(!row?.arbitration_id)return out({error:"arbitration_create_failed"},500);
    const arbitrationId=String(row.arbitration_id);
-   if(!row.existing&&globalReusePlan.action==="auto_apply_candidate"){
+   if(globalReusePlan.action==="auto_apply_candidate"){
     try{
      const {data:openedArbitration,error:openedArbitrationError}=await db.from("ww_host_arbitrations")
       .select("id,status,event_snapshot,candidate_results").eq("id",arbitrationId).eq("room_id",r.id).maybeSingle();
