@@ -3652,7 +3652,7 @@ if(p.status==="in_game"&&(window.__fixedAwakeningLastKey!==awakeningSessionKey||
     $("playerAwakeningName").textContent=entry.name;
     const branch=entry.branch&&entry.branch!=="default"?" · "+entry.branch+"分支":"";
     const state=d.me?.alive===false?(entry.used?"已发动 · 玩家已出局":"玩家已出局，无法发动"):entry.disabled?"本局已失效":entry.status==="dormant"?"当前身份没有对应分支":entry.used?"本局已发动":"可用";
-    $("playerAwakeningStatus").textContent=state+branch+(entry.detail?" · "+entry.detail:"");
+    $("playerAwakeningStatus").textContent=state+branch+(entry.detail?" · "+entry.detail:"")+(entry.disabledReason?" · 失效原因："+entry.disabledReason:"");
     card.classList.remove("hidden");
    }else card.classList.add("hidden");
   }
