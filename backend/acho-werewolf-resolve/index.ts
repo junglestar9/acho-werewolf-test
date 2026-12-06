@@ -79,7 +79,7 @@ Deno.serve(async req=>{
    e.actions=[];e.activeRole=null;e.nightComplete=false;e.pendingHunters=pendingHunters;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfTurnDeadline=null;e.wolfVoteFinalType=null;
    e.publicEvents=[...(e.publicEvents||[]),...publicEvents].slice(-30);
    let status="in_game",phase="day",winner=null,winReason=null;
-   if(pendingHunters.length){phase="hunter";e.resumePhase="day";}
+   if(pendingHunters.length){phase="hunter";e.resumePhase="day";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
    else{
     if(e.fixedAwakeningRuntime)e.fixedAwakeningRuntime=clearNightSilence(e.fixedAwakeningRuntime,Number(e.round||1));
     const result=victory(players,e.rules);
