@@ -90,3 +90,9 @@ test("终局裁定RPC只授权service_role", () => {
   assert.match(migration, /revoke all on function public\.ww_divine_punishment_terminal_decision_atomic/);
   assert.match(migration, /grant execute on function public\.ww_divine_punishment_terminal_decision_atomic[\s\S]*to service_role/);
 });
+
+test("终局裁定持久化反弹链标记，供最终结算正确应用烈焰重生优先级", () => {
+  assert.match(migration, /cardinality\(ch\.used_reflection_card_ids\) > 0/);
+  assert.match(migration, /'isReflectedTarget',true/);
+  assert.match(migration, /'isReflectedTarget', cardinality\(ch\.used_reflection_card_ids\) > 0/);
+});
