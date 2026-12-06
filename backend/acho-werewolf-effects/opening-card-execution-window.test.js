@@ -36,3 +36,19 @@ test("atomic SQL allows only defined opening-card no-effect consumption exceptio
   assert.match(migration, /c\.card_name not in \('点石成渣','移花接木'\)/);
   assert.match(migration, /unconfirmed_failure_only_allowed_for_defined_no_effect_cards/);
 });
+
+test("host cannot start the game while any submitted opening effect card remains pending", () => {
+  const hostUi = readFileSync("crossborder-v1/index.html", "utf8");
+  const start = hostUi.indexOf("const pendingOpeningCards=(openingSubmissionRows.submissions||[])");
+  const end = hostUi.indexOf("await host('start_game');", start);
+  assert.notEqual(start, -1, "start flow must inspect pending opening-card submissions");
+  assert.notEqual(end, -1, "pending-card guard must run before start_game");
+  const guard = hostUi.slice(start, end);
+  assert.match(guard, /host_list_cards/);
+  assert.match(guard, /host_list_submissions/);
+  assert.match(guard, /awaiting_confirmation/);
+  assert.match(guard, /processing/);
+  for (const name of ["换帅", "点石成渣", "反水", "移花接木"]) assert.ok(guard.includes(name));
+  assert.match(guard, /if\(pendingOpeningCards\.length\)/);
+  assert.match(guard, /return;/);
+});
