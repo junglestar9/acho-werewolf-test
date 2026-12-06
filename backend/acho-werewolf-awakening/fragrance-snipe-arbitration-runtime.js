@@ -42,7 +42,7 @@ export function buildFragranceSnipeArbitrationCase({
   return {
     required: true,
     event: {
-      eventKey: `fragrance_snipe_interception:${Number(round || 1)}:${guardianTargetId}:${guardianId}`,
+      eventKey: `fragrance_snipe_interception:${guardianTargetId === String(snipeHolder.id) ? "holder" : "target"}`,
       phase: "night",
       triggerReason: "uncovered_combination",
       issue: "寻香魅影游侠主动攻击造成双方出局时，其中一方同时触发其他觉醒拦截。需要主持人裁定出局状态与被动反击如何衔接。",
