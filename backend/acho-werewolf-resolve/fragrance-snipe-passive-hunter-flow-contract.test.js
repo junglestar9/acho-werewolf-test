@@ -10,16 +10,15 @@ const playerSource=readFileSync(resolve(here,"../acho-werewolf-player/index.ts")
 const stateSource=readFileSync(resolve(here,"../acho-werewolf-state/index.ts"),"utf8");
 const hostPage=readFileSync(resolve(here,"../../crossborder-v1/index.html"),"utf8");
 
-test("Ranger active attack queues the Ranger passive action and any eligible target retaliation",()=>{
+test("Ranger active attack does not trigger the holder's passive shot, but queues an eligible eliminated target",()=>{
   const start=playerSource.indexOf('if(action==="submit_fragrance_snipe")');
-  const end=playerSource.indexOf('\n  }',start);
+  const end=playerSource.indexOf('\\n  }',start);
   const block=playerSource.slice(start,end);
   assert.ok(block.includes('e.nightComplete=true'));
-  assert.ok(block.includes('if(!e.pendingHunters.includes(actor.seat))e.pendingHunters.push(actor.seat)'));
   assert.ok(block.includes('const targetHunterSkill=resolveHunterSkillSources(e,target)'));
   assert.ok(block.includes('if(targetHunterSkill.hasAnyHunterSkill&&!e.pendingHunters.includes(target.seat))e.pendingHunters.push(target.seat)'));
+  assert.ok(!block.includes('e.pendingHunters.push(actor.seat)'));
 });
-
 test("night resolution preserves the queued Hunter and enters the passive retaliation phase",()=>{
   assert.ok(resolveSource.includes('const pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];'));
   assert.ok(resolveSource.includes('e.pendingHunters=pendingHunters;'));
