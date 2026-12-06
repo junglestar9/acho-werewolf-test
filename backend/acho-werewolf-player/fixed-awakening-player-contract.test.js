@@ -91,8 +91,8 @@ test("night queue places the Fragrance Ranger after wolf, witch, and seer only w
   const host=readFileSync(new URL("../acho-werewolf-host/index.ts",import.meta.url),"utf8");
   const queueLine=host.split("\n").find(line=>line.includes('e.nightQueue=["wolf","witch","seer","hunter"]'));
   assert.ok(queueLine);
-  assert.ok(host.includes('const hasFragranceRanger='));
-  assert.ok(queueLine.includes('role==="hunter"?hasFragranceRanger(p)'));
+  assert.ok(queueLine.includes('role==="hunter"?(p?.alive!==false&&p?.role==="hunter"'));
+  assert.ok(queueLine.includes('awakeningId==="awakening_01"'));
   assert.ok(host.includes('if(!["wolf","seer","witch","hunter"].includes(role))'));
 });
 
