@@ -39,6 +39,6 @@ test("opening settlement applies mirror, guardian and silence to the same runtim
 test("player awakening status is read from the authenticated player's live runtime entry", () => {
   const read = branch(player, 'if(action==="get_fixed_awakening"){', 'if(!alive(actor))');
   assert.match(read, /e\.fixedAwakeningRuntime\?\.byPlayer\?\.\[String\(actor\.id\)\]/);
-  assert.match(read, /used:used,disabled,disabledReason/);
+  assert.match(read, /used,disabled,disabledReason/);
   assert.match(read, /guardianRelation/);
 });
