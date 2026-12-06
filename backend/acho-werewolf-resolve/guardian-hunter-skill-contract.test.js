@@ -28,3 +28,9 @@ test("day endpoint uses the player_id key required by atomic player updates",()=
   assert.ok(!daySource.includes('updates.push({id:target.id,is_alive:false})'));
   assert.ok(!daySource.includes('updates.push({id:actor.id,private_state:'));
 });
+
+test("Fragrance Ranger pending night shot is discarded when its holder is eliminated",()=>{
+  assert.match(source,/snipeStatus:"holder_eliminated"/);
+  assert.match(source,/snipeTargetPlayerId:null,snipeSubmitted:false/);
+  assert.match(source,/return !!holder&&alive\(holder\)&&holder\.is_alive!==false&&entry\?\.awakeningId==="awakening_01"/);
+});
