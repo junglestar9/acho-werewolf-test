@@ -681,7 +681,7 @@ test("recovery rotates only the credential and preserves the original player ide
 });
 
 test("fixed awakening state remains scoped to the recovered player identity",()=>{
-  assert.doesNotMatch(playerRuntime,/request_custom_awakening_use|ww_submit_awakening_use_request_atomic/);
+  assert.match(playerRuntime,/get_fixed_awakening/);
   const stateStart=awakeningState.indexOf('const token=String(b.playerToken||"")');
   const grantQuery=awakeningState.indexOf('from("ww_player_awakenings")',stateStart);
   assert.ok(stateStart>=0&&grantQuery>stateStart);
