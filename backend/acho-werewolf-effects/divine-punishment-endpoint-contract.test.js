@@ -68,3 +68,13 @@ test("host endpoint lists active divine chains and host UI submits expired defau
   assert.match(playerUi, /host_resolve_divine_defense_timeout/);
   assert.match(playerUi, /Date\.now\(\)>=deadline/);
 });
+
+
+test("host list exposes terminal chains awaiting settlement without treating them as completed", () => {
+  const start = endpoint.indexOf('if (action === "host_list_divine_chains")');
+  const end = endpoint.indexOf('if (action === "host_prepare_divine_defense")', start);
+  const block = endpoint.slice(start, end);
+  assert.match(block, /"awaiting_terminal_settlement"/);
+  assert.match(block, /"terminated", "completed"/);
+  assert.match(block, /completedAt: x\.completed_at \|\| null/);
+});
