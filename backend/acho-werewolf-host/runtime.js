@@ -26,8 +26,9 @@ export const AWAKENING_NAMES = Object.freeze({
 
 const VALID_IDS = new Set(Object.values(AWAKENING_IDS));
 const FRAGRANCE_BRANCH_BY_ROLE = Object.freeze({
-  seer: "言灵师",
+  wolf: "夜枭",
   witch: "掌药者",
+  seer: "言灵师",
   hunter: "游侠",
 });
 
