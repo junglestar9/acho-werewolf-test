@@ -143,8 +143,11 @@ export function recordFragranceRebirthElimination(runtime, playerId, eliminatedR
   ) {
     return next;
   }
+  // Fragrance is a one-time revival for this holder in the current match.
+  // Keep the record even when another effect revives the player first, so the
+  // same holder can never schedule a second Fragrance revival.
   const existing = entry.state?.fragranceRebirth;
-  if (existing?.status === "pending" || existing?.status === "revived") {
+  if (existing) {
     return next;
   }
   const round = Number(eliminatedRound);
