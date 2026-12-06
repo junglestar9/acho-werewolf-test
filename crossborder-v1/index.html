@@ -649,40 +649,6 @@ body:has(#screen.preset-two:not(.hidden)) main{
 }
 
 
-/* Third preset readability guard: long host announcements remain readable without leaking into seats */
-#screen.preset-three .screen-center-panel{
- box-sizing:border-box!important;display:flex!important;flex-direction:column!important;justify-content:center!important;
- overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin!important;pointer-events:auto!important;
-}
-#screen.preset-three #sceneTitle{
- max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;text-align:center!important;
-}
-#screen.preset-three #sceneMessage{
- box-sizing:border-box!important;max-height:42%!important;overflow-x:hidden!important;overflow-y:auto!important;
- white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;text-align:center!important;
-}
-#screen.preset-three .screen-side{
- box-sizing:border-box!important;max-height:82%!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
-}
-#screen.preset-three .screen-side h3,
-#screen.preset-three .screen-stat,
-#screen.preset-three .screen-current-phase,
-#screen.preset-three .screen-flow-step{
- max-width:100%!important;overflow-wrap:anywhere!important;word-break:break-word!important;
-}
-#screen.preset-three .screen-brand{max-width:58%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-#screen.preset-three .screen-round{max-width:34%!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important}
-#screen.preset-three .screen-footer span{
- display:block!important;min-width:0!important;max-width:78%!important;max-height:2.8em!important;
- overflow-x:hidden!important;overflow-y:auto!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important;
-}
-@media(max-width:760px){
- #screen.preset-three .screen-center-panel{max-width:62%!important}
- #screen.preset-three .screen-side{max-height:76%!important}
- #screen.preset-three .screen-footer span{max-width:74%!important;max-height:2.5em!important}
-}
-
-
 /* Fix coordinate system: players orbit the whole banquet table, side panels float above */
 #screen.preset-two .screen-layout{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;padding:0!important;margin:0!important;overflow:visible!important}
 #screen.preset-two .screen-table-stage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;overflow:visible!important}
