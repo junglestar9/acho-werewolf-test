@@ -1836,18 +1836,18 @@ body:has(#screen.preset-one:not(.hidden)) main{
 .assign-effect-method>strong{color:#f1d69a}
 .assign-effect-method select{width:100%;margin:0}
 .assign-effect-method button{justify-self:start;margin:0}
-/* 游戏流程控制：仅缩小本页移动端文字，其他主持页面保持原样 */
-@media(max-width:760px){
- #hostPageFlow .phase-controls{font-size:14px;line-height:1.5}
- #hostPageFlow .phase-controls h3{font-size:18px;line-height:1.3;margin-bottom:9px}
- #hostPageFlow .phase-controls p{font-size:14px;line-height:1.5}
- #hostPageFlow #hostCurrentAction{font-size:16px!important;line-height:1.4!important;padding:10px 12px!important}
- #hostPageFlow .summary-content{font-size:14px;line-height:1.45;gap:7px}
- #hostPageFlow .summary-line{font-size:14px;line-height:1.45;padding:8px 9px}
- #hostPageFlow .summary-line>strong{font-size:15px;line-height:1.35}
- #hostPageFlow .summary-line [style*="padding:8px"]{font-size:13px;line-height:1.4}
- #hostPageFlow .summary-line [style*="padding:8px"] strong{font-size:14px}
- #hostPageFlow .phase-controls button{font-size:13px;line-height:1.35;padding:7px 9px}
+/* 游戏流程控制：移动端强制统一本页字号，避免手机文字自动放大 */
+@media(max-width:900px){
+ #hostPageFlow{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:14px!important}
+ #hostPageFlow .phase-controls{font-size:14px!important;line-height:1.45!important}
+ #hostPageFlow .phase-controls h3{font-size:19px!important;line-height:1.25!important;margin:0 0 9px!important}
+ #hostPageFlow .phase-controls p{font-size:14px!important;line-height:1.45!important;margin:8px 0!important}
+ #hostPageFlow #hostCurrentAction{font-size:17px!important;line-height:1.35!important;padding:9px 11px!important}
+ #hostPageFlow .summary-content{font-size:14px!important;line-height:1.4!important;gap:7px!important}
+ #hostPageFlow #nightSummary,#hostPageFlow #nightSummary *{font-size:14px!important;line-height:1.4!important}
+ #hostPageFlow #nightSummary .summary-line>strong{font-size:15px!important}
+ #hostPageFlow #nightSummary [style*="padding:8px"] strong{font-size:14px!important}
+ #hostPageFlow .phase-controls button{font-size:13px!important;line-height:1.3!important;padding:7px 9px!important}
 }
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
