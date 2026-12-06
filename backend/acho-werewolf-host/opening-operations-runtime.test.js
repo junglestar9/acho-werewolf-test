@@ -53,17 +53,24 @@ test("timeout randomly resolves every unfinished task from legal options", () =>
   assert.equal(resolved.tasks[0].choice, "p2");
 });
 
-test("a protected target cannot receive two guardian relations", () => {
-  let state = createOpeningOperationState({
+test("Guardian chooses exactly one other player during the opening window", () => {
+  const state = createOpeningOperationState({
     players,
     awakeningAssignments: [
       { playerId: "p1", awakeningId: "awakening_05" },
-      { playerId: "p2", awakeningId: "awakening_05" },
     ],
     startedAt: 1000,
   });
-  state = submitOpeningChoice(state, "p1", "guardian:p1", "p3", 2000);
-  assert.throws(() => submitOpeningChoice(state, "p2", "guardian:p2", "p3", 3000), /guardian_target_already_assigned/);
+  const task = state.tasks.find((item) => item.kind === "guardian_target");
+  assert.deepEqual(task.legalChoices, ["p2", "p3", "p4"]);
+  assert.equal(state.tasks.filter((item) => item.kind === "guardian_target").length, 1);
+  assert.throws(
+    () => submitOpeningChoice(state, "p1", "guardian:p1", "p1", 2000),
+    /opening_choice_not_legal/,
+  );
+  const selected = submitOpeningChoice(state, "p1", "guardian:p1", "p3", 2000);
+  assert.equal(selected.tasks[0].choice, "p3");
+  assert.equal(selected.tasks[0].status, "selected");
 });
 
 test("timeout cannot run early", () => {
