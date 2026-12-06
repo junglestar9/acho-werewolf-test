@@ -17,10 +17,13 @@ test("request submission is idempotent and does not consume a use",()=>{
   assert.doesNotMatch(migration,/update public\.ww_player_awakenings[\s\S]*?remaining_uses\s*=\s*remaining_uses\s*-\s*1/i);
 });
 
-test("player endpoint no longer exposes deprecated custom awakening request action",()=>{
-  assert.doesNotMatch(player,/request_custom_awakening_use|ww_submit_awakening_use_request_atomic/);
+test("player endpoint exposes authenticated custom awakening request flow without consuming uses",()=>{
+  assert.match(player,/action==="get_custom_awakening_grants"/);
+  assert.match(player,/action==="submit_awakening_use_request"/);
+  assert.match(player,/ww_submit_awakening_use_request_atomic/);
+  assert.match(player,/effectApplied:false,usesConsumed:false/);
   assert.match(player,/get_fixed_awakening/);
-});
+ });
 
 test("host endpoint lists pending request queue with private player metadata",()=>{
   assert.match(host,/action==="list_use_requests"/);
