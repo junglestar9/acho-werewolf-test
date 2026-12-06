@@ -53,3 +53,23 @@ test("the original phase is retained while the Hunter action is pending", () => 
   assert.match(finishBody, /if\(e\.pendingHunters\.length\)\{e\.resumePhase=resume;e\.phase="hunter"/);
   assert.match(finishBody, /e\.phase=resume/);
 });
+
+test("the player page automatically submits Hunter pass when the action countdown reaches zero", () => {
+  const playerPage = readFileSync(join(here, "../../crossborder-v1/index.html"), "utf8");
+  const hunterTimerAt = playerPage.indexOf("window.__hunterTimeoutSent");
+  const autoPassAt = playerPage.indexOf("action:'hunter_pass'", hunterTimerAt);
+  assert.ok(hunterTimerAt >= 0);
+  assert.ok(autoPassAt > hunterTimerAt);
+  assert.match(playerPage.slice(hunterTimerAt, autoPassAt + 80), /left===0/);
+  assert.match(playerPage.slice(hunterTimerAt, autoPassAt + 120), /refresh\(\)/);
+});
+
+test("server accepts automatic Hunter pass after the deadline and continues the flow", () => {
+  const actionStart = source.indexOf('}else if(action==="hunter_shot"||action==="hunter_pass")');
+  const actionEnd = source.indexOf('}else if(action==="submit_last_words")', actionStart);
+  const actionBody = source.slice(actionStart, actionEnd);
+  assert.match(actionBody, /Date\.now\(\)>=Number\(e\.hunterTurnDeadline\|\|0\)&&action==="hunter_shot"/);
+  assert.doesNotMatch(actionBody, /hunter_turn_expired.*hunter_pass/);
+  assert.match(actionBody, /action:"pass"/);
+  assert.match(actionBody, /win=finishAfterDeaths\(e,players,e\.resumePhase\|\|"day"\)/);
+});
