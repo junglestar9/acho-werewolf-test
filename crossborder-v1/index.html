@@ -3702,9 +3702,10 @@ function renderOpeningOperations(data){
  const panel=$("playerOpeningOperations");if(!panel)return;
  if(!data?.active){panel.classList.add("hidden");if($("playerOpeningSwapCard"))$("playerOpeningSwapCard").innerHTML="";if(window.__playerOpeningClock){clearInterval(window.__playerOpeningClock);window.__playerOpeningClock=null;}return;}
  panel.classList.remove("hidden");
+ const resolved=data.resultsOnly===true||data.status==="resolved";
  window.__playerOpeningDeadline=Number(data.deadline||0);
  window.__playerOpeningServerOffset=Number(data.serverNow||Date.now())-Date.now();
- const labels={mirror_target:"万镜 · 选择复制目标",slash_card:"斩击 · 指定一张效果卡",guardian_target:"守护 · 指定保护对象",silence_activation:"沉默 · 确认开局前启用"};
+ const labels={mirror_target:"万镜 · 复制目标",slash_card:"斩击 · 效果卡选择",guardian_target:"守护 · 保护对象",silence_activation:"沉默 · 开局前启用"};
  const tasks=data.tasks||[];
  const reveal=data.randomCardReveal;
  const revealBox=$("playerRandomCardReveal");
@@ -3713,24 +3714,34 @@ function renderOpeningOperations(data){
   $("playerRandomCardName").textContent=reveal.cardName;
   $("playerRandomCardDescription").textContent=EFFECT_CARD_DESCRIPTION[reveal.cardName]||"按本卡专属规则执行";
  }else if(revealBox)revealBox.classList.add("hidden");
+ $("playerOpeningHint").textContent=resolved?"开局操作已结算，以下是你本人的最终结果。":data.status==="awaiting_host_decision"?"部分操作等待主持人裁定，请留意后续结果。":"请在倒计时结束前完成操作。";
  $("playerOpeningTaskList").innerHTML=tasks.map(task=>{
   const title=labels[task.kind]||task.kind;
-  const selected=task.status==="selected"&&task.choice!==null;
+  const selected=task.choice!==null&&task.choice!==undefined;
+  if(resolved){
+   const resultStatus=task.grantPending?"已选择，效果卡等待主持人确认发放":task.grantConfirmed?"效果卡已确认发放":task.effectApplied?"已执行":task.status==="auto_selected"?"系统已按合法选项随机决定":task.status==="selected"?"已采用你的选择":task.status==="skipped"?"未主动选择，系统已处理":"已结算";
+   const choiceLabel=task.choiceLabel||((task.kind==="silence_activation"&&task.choice==="activate")?"已启用":String(task.choice??"未选择"));
+   return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>'+esc(title)+'</strong><div class="muted" style="font-size:12px;margin:4px 0">'+esc(resultStatus)+'</div><div>'+esc(choiceLabel)+'</div></div>';
+  }
   const choices=(task.legalChoices||[]).map(choice=>{
    const value=typeof choice==="string"?choice:String(choice.id);
    const label=typeof choice==="string"?choice:(String(choice.seat)+"号 · "+String(choice.name||"玩家"));
-   return '<button type="button" data-opening-task="'+esc(task.id)+'" data-opening-choice="'+esc(value)+'" class="alt" '+(task.skipped?'disabled':'')+' style="margin:4px 6px 4px 0;'+(selected&&String(task.choice)===value?'border:2px solid #e8c875;background:#5b4726;color:#fff':'')+'">'+esc(label)+'</button>';
+   return '<button type="button" data-opening-task="'+esc(task.id)+'" data-opening-choice="'+esc(value)+'" class="alt" '+(task.skipped?'disabled':'')+' style="margin:4px 6px 4px 0;'+(task.status==="selected"&&String(task.choice)===value?'border:2px solid #e8c875;background:#5b4726;color:#fff':'')+'">'+esc(label)+'</button>';
   }).join("");
-  const status=selected?"已选择，可在倒计时结束前更换":task.skipped?"已选择不主动操作，截止时仍会随机决定":"尚未选择";
+  const status=task.status==="selected"?"已选择，可在倒计时结束前更换":task.skipped?"已选择不主动操作，截止时仍会随机决定":"尚未选择";
   return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>'+esc(title)+'</strong><div class="muted" style="font-size:12px;margin:4px 0">'+status+'</div><div>'+choices+'</div><button type="button" data-opening-skip="'+esc(task.id)+'" class="alt" '+(task.skipped?'disabled':'')+' style="margin-top:5px">不选择</button></div>';
  }).join("")||'<p class="muted">本局没有需要你操作的开局技能。</p>';
- if(window.__playerOpeningClock)clearInterval(window.__playerOpeningClock);
- const tick=()=>{
-  const remain=Math.max(0,Math.ceil((window.__playerOpeningDeadline-(Date.now()+(window.__playerOpeningServerOffset||0)))/1000));
-  $("playerOpeningCountdown").textContent=String(remain).padStart(2,"0");
-  if(remain<=0)$("playerOpeningHint").textContent="操作时间已结束，系统正在按合法选项处理未完成的选择。";
- };
- tick();window.__playerOpeningClock=setInterval(tick,250);renderOpeningSwapCard(data);
+ if(window.__playerOpeningClock){clearInterval(window.__playerOpeningClock);window.__playerOpeningClock=null;}
+ if(!resolved&&data.status==="collecting"){
+  const tick=()=>{
+   const remain=Math.max(0,Math.ceil((window.__playerOpeningDeadline-(Date.now()+(window.__playerOpeningServerOffset||0)))/1000));
+   $("playerOpeningCountdown").textContent=String(remain).padStart(2,"0");
+   if(remain<=0)$("playerOpeningHint").textContent="操作时间已结束，系统正在按合法选项处理未完成的选择。";
+  };
+  tick();window.__playerOpeningClock=setInterval(tick,250);
+ }
+ if(resolved){if($("playerOpeningSwapCard"))$("playerOpeningSwapCard").innerHTML="";}
+ else renderOpeningSwapCard(data);
 }
 $("hostConfirmSlashGrants")?.addEventListener("click",async()=>{
  const button=$("hostConfirmSlashGrants");button.disabled=true;button.textContent="正在确认发放…";
