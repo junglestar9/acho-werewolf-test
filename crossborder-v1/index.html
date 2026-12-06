@@ -4272,12 +4272,12 @@ $("effectHostDivineChains")?.addEventListener("click",async ev=>{
     if(!["成功","失败"].includes(answer.trim())){say("请输入“成功”或“失败”");window.__divineAutoPrompted?.delete(String(chainId));button.disabled=false;return;}
     unbeliefOutcome=answer.trim()==="成功"?"success":"failed";
    }else if(!special&&chain.pendingAction!=="apply_attack"){
-    say("当前神罚链尚未到主持人终局裁定步骤");button.disabled=false;return;
+    say("当前神罚链尚未到主持人终局裁定步骤");window.__divineAutoPrompted?.delete(String(chainId));button.disabled=false;return;
    }
    if(!special&&unbeliefOutcome!=="success"&&relation){
     const answer=window.prompt("守护者："+((window.__effectHostPlayers||[]).find(p=>String(p.id)===String(relation.guardianId))?.name||"已绑定守护者")+"。守护判定结果？输入：成功 / 失败");
-    if(answer===null){button.disabled=false;return;}
-    if(!["成功","失败"].includes(answer.trim())){say("请输入“成功”或“失败”");button.disabled=false;return;}
+    if(answer===null){window.__divineAutoPrompted?.delete(String(chainId));button.disabled=false;return;}
+    if(!["成功","失败"].includes(answer.trim())){say("请输入“成功”或“失败”");window.__divineAutoPrompted?.delete(String(chainId));button.disabled=false;return;}
     guardianOutcome=answer.trim()==="成功"?"success":"failure";
    }
    window.__divineDecisionRequestIds=window.__divineDecisionRequestIds||{};
