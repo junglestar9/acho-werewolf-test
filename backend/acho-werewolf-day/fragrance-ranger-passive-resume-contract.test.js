@@ -36,3 +36,15 @@ test("a Hunter who passes does not trigger an extra attack or duplicate queue en
   assert.ok(passBlock.includes('action:"pass"'));
   assert.ok(!passBlock.includes("die(e,"));
 });
+
+test("Ranger attack Hunter retaliation is tracked as a special event",()=>{
+  const playerSource=readFileSync(resolve(here,"../acho-werewolf-player/index.ts"),"utf8");
+  assert.ok(playerSource.includes('type:"fragrance_ranger_attack",status:"awaiting_hunter_retaliation"'));
+  assert.ok(playerSource.includes('hunterSeat:Number(target.seat),resumePhase:"day"'));
+});
+
+test("special event completes only after the final Hunter action, before victory evaluation",()=>{
+  assert.ok(hunterBlock.includes('e.specialEvent.status="completed"'));
+  assert.ok(hunterBlock.includes('win=finishAfterDeaths(e,players,e.specialEvent?.type==="fragrance_ranger_attack"?e.specialEvent.resumePhase:(e.resumePhase||"day"))'));
+  assert.ok(hunterBlock.indexOf('e.specialEvent.status="completed"')<hunterBlock.indexOf("win=finishAfterDeaths"));
+});
