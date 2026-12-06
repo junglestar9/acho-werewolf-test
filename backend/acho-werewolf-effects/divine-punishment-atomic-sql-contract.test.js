@@ -105,3 +105,25 @@ test("烈焰重生优先时跳过守护判定，不允许守护拦截覆盖觉�
   assert.match(terminalDecisionSql, /preemptedDefense'='flame_rebirth'[\s\S]*?guardian_outcome_not_applicable[\s\S]*?'guardianStatus','not_checked'/);
 });
 
+
+const checkedCommitSql = await readFile(
+  new URL("../migrations/20261206_divine_punishment_checked_commit_v109.sql", import.meta.url),
+  "utf8",
+);
+const finalizationSql = await readFile(
+  new URL("../migrations/20261206_divine_punishment_finalization_atomic_v109.sql", import.meta.url),
+  "utf8",
+);
+
+test("v109 checked commit rejects missing and duplicate player updates before delegating", () => {
+  assert.match(checkedCommitSql, /create or replace function public\\.ww_commit_game_state_checked/);
+  assert.match(checkedCommitSql, /CHECKED_COMMIT_PLAYER_ID_INVALID/);
+  assert.match(checkedCommitSql, /CHECKED_COMMIT_DUPLICATE_PLAYER_UPDATE/);
+  assert.match(checkedCommitSql, /order by p\\.id[\\s\\S]*?for update of p/);
+  assert.match(checkedCommitSql, /v_locked_count <> v_expected_count/);
+  assert.match(checkedCommitSql, /CHECKED_COMMIT_PLAYER_UPDATE_ROW_COUNT_MISMATCH/);
+  assert.match(checkedCommitSql, /public\\.ww_commit_game_state\\(/);
+  assert.match(checkedCommitSql, /grant execute on function public\\.ww_commit_game_state_checked[\\s\\S]*?to service_role/);
+  assert.match(checkedCommitSql, /revoke all on function public\\.ww_commit_game_state_checked[\\s\\S]*?from public,anon,authenticated/);
+  assert.match(finalizationSql, /public\\.ww_commit_game_state_checked\\(/);
+});
