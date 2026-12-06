@@ -165,7 +165,7 @@ test("神罚最终结算更新三端快照、玩家数据与事件，并在同�
   assert.match(finalizerMigration, /jsonb_set\(v_public,'\{players\}'/);
   assert.match(finalizerMigration, /jsonb_set\(v_host,'\{players\}'/);
   assert.match(finalizerMigration, /'private_state'/);
-  assert.match(finalizerMigration, /ww_commit_game_state\(/);
+  assert.match(finalizerMigration, /ww_commit_game_state_checked\(/);
   assert.match(finalizerMigration, /status='completed'[\s\S]*?completed_at=v_now/);
   assert.match(finalizerMigration, /finalize_terminal_settlement/);
   assert.match(finalizerMigration, /to service_role/);
