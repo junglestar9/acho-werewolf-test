@@ -186,7 +186,7 @@ Deno.serve(async req=>{
      priorEliminations.push({id:String(player.id),reason:item.reason});
      const hasHunterSkill=resolveHunterSkillSources(e,player).hasAnyHunterSkill;
      const rangerSelfSacrifice=item.reason==="寻香魅影游侠主动攻击，双方出局";
-     if(!rangerSelfSacrifice&&hasHunterSkill&&(item.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true)&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
+     if(!rangerSelfSacrifice&&hasHunterSkill&&(item.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true||isFragranceRanger(e,player))&&!pendingHunters.includes(player.seat))pendingHunters.push(player.seat);
     }
     e.pendingHunters=pendingHunters;
     e.publicEvents=[...(e.publicEvents||[]),...priorTriggers.map((x:any)=>x.text),...priorEliminations.map((x:any)=>x.reason)].slice(-30);
