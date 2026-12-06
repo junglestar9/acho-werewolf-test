@@ -169,7 +169,7 @@ Deno.serve(async req=>{
     const {data:resumedPlayer,error}=await db.from("ww_players").update({is_online:true,updated_at:new Date().toISOString()}).eq("id",p.id).eq("room_id",x.room.id).eq("token_hash",h).select("id,seat,display_name,is_alive").maybeSingle();
     if(error)throw error;
     if(!resumedPlayer)return out({error:"invalid_player_token"},403);
-    const me={id:resumedPlayer.id,seat:resumedPlayer.seat,name:resumedPlayer.display_name,alive:resumedPlayer.is_alive};return out({ok:true,resumed:true,playerToken:resume,player:me,me,roomCode:code,room:publicState(x.room,x.players)});
+    const me={id:resumedPlayer.id,seat:resumedPlayer.seat,name:resumedPlayer.display_name,alive:resumedPlayer.is_alive};const refreshed=await load(code);if(!refreshed)return out({error:"room_not_found_or_expired"},404);return out({ok:true,resumed:true,playerToken:resume,player:me,me,roomCode:code,room:publicState(refreshed.room,refreshed.players)});
    }
    const serviceSecret=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
    const stableToken=async()=>{const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(serviceSecret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const sig=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode("acho-join:"+x.room.id+":"+requestId));return [...new Uint8Array(sig)].map(v=>v.toString(16).padStart(2,"0")).join("");};
