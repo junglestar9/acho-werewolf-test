@@ -34,3 +34,14 @@ test("player hunter action availability is recalculated from the latest engine s
   assert.ok(source.includes('const e=r.engine_state||{},acts=Array.isArray(e.actions)?e.actions:[];'));
   assert.ok(source.includes('stolenProfession?.status==="active"&&stolenProfession?.used!==true'));
 });
+
+test("eliminated hunter receives the passive retaliation action only when their seat is first in the pending queue",()=>{
+  const actionStart=source.indexOf('const canHunterShot=');
+  const actionEnd=source.indexOf(';',actionStart);
+  const actionLine=source.slice(actionStart,actionEnd+1);
+  assert.ok(actionLine.includes('me.is_alive===false'));
+  assert.ok(actionLine.includes('r.phase==="hunter"'));
+  assert.ok(actionLine.includes('(e.pendingHunters||[])[0]===me.seat'));
+  const page=readFileSync(resolve(here,"../../crossborder-v1/index.html"),"utf8");
+  assert.ok(page.includes("if(p.phase==='hunter'&&d.canHunterShot)"));
+});
