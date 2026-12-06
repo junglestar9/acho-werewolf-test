@@ -169,6 +169,18 @@ export function settleDivinePunishmentTerminalCheckpoint({
   // A reflected strike must stop at an already-eliminated target before
   // checking awakenings. Otherwise a stale checkpoint could trigger Flame
   // Rebirth on a player who is no longer alive.
+  if (input.isReflectedTarget === true && input.originalAttackerRevived === true &&
+      String(state?.currentTargetId) === String(state?.attackerId)) {
+    return {
+      finalized: true,
+      chain: { status: "completed", terminationReason: "original_attacker_revived" },
+      players: nextPlayers,
+      awakeningRuntime: nextAwakeningRuntime,
+      eliminations,
+      targetOutcome: { eliminated: false, reason: "original_attacker_revived" },
+    };
+  }
+
   if (input.isReflectedTarget === true) {
     const reflectedTarget = nextPlayers.find(
       (player) => String(player.id) === String(state?.currentTargetId),
