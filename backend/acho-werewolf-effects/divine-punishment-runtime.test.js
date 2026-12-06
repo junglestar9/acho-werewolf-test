@@ -357,3 +357,66 @@ test("神罚终端检查点只有真正结束时才标记 completed", () => {
   assert.equal(redirected.finalized, false);
   assert.equal(redirected.chain.status, "redirected");
 });
+
+test("反弹链转移到已出局目标时终止，不重复淘汰或启动余香", () => {
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { currentTargetAlive: false },
+    awakeningRuntime: fragranceRuntime(),
+    players: [{ id: "target", alive: false }],
+    round: 6,
+  });
+  assert.equal(result.finalized, true);
+  assert.equal(result.chain.status, "completed");
+  assert.equal(result.chain.terminationReason, "target_already_eliminated");
+  assert.deepEqual(result.eliminations, []);
+  assert.equal(result.awakeningRuntime.byPlayer.target.state.fragranceRebirth, undefined);
+});
+
+test("原攻击者在神罚返回前已经复活时，反弹链终止且不重复处理", () => {
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: { ...chain(), currentTargetId: "attacker", originalTargetId: "target", originalAttackerRevived: true },
+    input: { currentTargetAlive: true },
+    awakeningRuntime: fragranceRuntime(),
+    players: [
+      { id: "attacker", alive: true },
+      { id: "target", alive: true },
+    ],
+    round: 6,
+  });
+  assert.equal(result.finalized, true);
+  assert.equal(result.chain.status, "completed");
+  assert.equal(result.chain.terminationReason, "original_attacker_revived");
+  assert.deepEqual(result.eliminations, []);
+});
+
+test("不信失败后仍必须经过守护判定，守护成功则不启动余香", () => {
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { defense: "不信", unbeliefOutcome: "failed", guardianStatus: "active", guardianOutcome: "success" },
+    awakeningRuntime: fragranceRuntime(),
+    players: [{ id: "target", alive: true }],
+    round: 2,
+  });
+  assert.equal(result.finalized, true);
+  assert.equal(result.chain.terminationReason, "guardian_blocked");
+  assert.equal(result.players[0].alive, true);
+  assert.deepEqual(result.eliminations, []);
+  assert.equal(result.awakeningRuntime.byPlayer.target.state.fragranceRebirth, undefined);
+});
+
+test("不信失败且守护者已出局时，神罚按正常攻击结算", () => {
+  const result = settleDivinePunishmentTerminalCheckpoint({
+    state: chain(),
+    input: { defense: "不信", unbeliefOutcome: "failed", guardianStatus: "inactive" },
+    awakeningRuntime: fragranceRuntime(),
+    players: [{ id: "target", alive: true }],
+    round: 2,
+  });
+  assert.equal(result.finalized, true);
+  assert.equal(result.chain.terminationReason, "attack_applied");
+  assert.equal(result.players[0].alive, false);
+  assert.deepEqual(result.awakeningRuntime.byPlayer.target.state.fragranceRebirth, {
+    status: "pending", eliminatedRound: 2, reviveAtRound: 6,
+  });
+});
