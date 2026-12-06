@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { submitOpeningChoice, skipOpeningChoice, publicOpeningOperation } from "./opening-operations-runtime.js";
 import { isSilencedForNight } from "./awakening-runtime.js";
+import { submitFragranceSnipe, refreshFragranceSnipeTarget } from "../acho-werewolf-awakening/runtime.js";
 import { isWolfFactionMember, getFactionAlignment } from "../acho-werewolf-effects/faction-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -122,7 +123,8 @@ Deno.serve(async req=>{
    switch(String(entry.awakeningId||"")){
     case "awakening_01":{
      const request=ownState.actionRequest;
-     if(ownState.snipeTargetPlayerId)detail="已提交目标，等待结算";
+     if(ownState.snipeNeedsReselection===true)detail="原目标已出局，请重新选择目标";
+      else if(ownState.snipeTargetPlayerId)detail="已锁定目标，等待统一结算";
      else if(request?.status==="pending")detail="行动已提交，等待主持人结算";
      else if(request?.status==="resolved")detail="行动已结算："+String(request.result||"已完成");
      else if(request?.status==="rejected")detail="行动未通过："+String(request.reason||"主持人已处理");
@@ -156,6 +158,27 @@ Deno.serve(async req=>{
     }
    }
    return out({ok:true,awakening:{awakeningId:entry.awakeningId,name:entry.name,status:entry.status,branch:entry.branch,used,disabled,disabledReason,detail}});
+  }
+  if(action==="submit_fragrance_snipe"){
+   if(r.status!=="in_game"||!["day","night"].includes(r.phase))return out({error:"snipe_phase_not_available"},409);
+   if(!alive(actor))return out({error:"player_eliminated"},403);
+   if(e.paused)return out({error:"game_paused"},409);
+   const entry=e.fixedAwakeningRuntime?.byPlayer?.[String(actor.id)];
+   if(entry?.awakeningId!=="awakening_01"||entry.branch!=="游侠"||entry.disabled===true)return out({error:"fragrance_ranger_branch_not_active"},403);
+   const targetSeat=Number(b.targetSeat);
+   const target=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat);
+   if(!target)return out({error:"snipe_target_not_alive"},400);
+   try{
+    e.fixedAwakeningRuntime=submitFragranceSnipe(e.fixedAwakeningRuntime,actor.id,{id:target.id,alive:alive(target)});
+   }catch(error:any){return out({error:error?.message||"snipe_submission_failed"},409);}
+   const events=[
+    {audience:"host",event_type:"fragrance_snipe_submitted",payload:{playerId:actor.id,seat:actor.seat,targetPlayerId:target.id,targetSeat:target.seat,phase:r.phase}},
+    {audience:"player_private",recipient_player_id:actor.id,event_type:"fragrance_snipe_submitted",payload:{targetPlayerId:target.id,targetSeat:target.seat,status:"pending_settlement"}},
+   ];
+   const hs={...(r.host_state||{}),players:(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}))};
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events});
+   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+   return out({ok:true,submitted:true,action,version:v,target:{id:target.id,seat:target.seat},used:false});
   }
   if(!alive(actor))return out({error:"player_eliminated"},403);
   if(e.paused)return out({error:"game_paused"},409);
