@@ -507,6 +507,26 @@ export function resolveFragranceSnipe(runtime, holderId, players) {
   return { runtime: next, settled: true, needsReselection: false, targetPlayerId: targetId };
 }
 
+/** Consume a Ranger's locked shot when guardian protection blocks that attack. */
+export function consumeFragranceSnipeOnGuardianBlock(runtime, holderId, targetId) {
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(holderId)];
+  assert(entry?.awakeningId === AWAKENING_IDS.fragrance && entry.branch === "游侠", "fragrance_ranger_branch_not_active");
+  assert(!entry.disabled && !entry.used, "fragrance_already_used");
+  assert(String(entry.state?.snipeTargetPlayerId || "") === String(targetId), "snipe_guardian_target_mismatch");
+  assert(entry.state?.snipeSubmitted === true, "snipe_target_not_submitted");
+  entry.used = true;
+  entry.state = {
+    ...(entry.state || {}),
+    snipeSubmitted: false,
+    snipeNeedsReselection: false,
+    snipeStatus: "guardian_blocked",
+    settledTargetPlayerId: String(targetId),
+    settlementReason: "guardian_intercepted",
+  };
+  return next;
+}
+
 /** Create the pre-game one-guardian-per-target relationship. */
 export function createGuardianRelation(guardianId, targetId, existingProtectedIds = [], existingGuardianIds = []) {
   const pair = validateGuardianPair(guardianId, targetId, existingProtectedIds, existingGuardianIds);
