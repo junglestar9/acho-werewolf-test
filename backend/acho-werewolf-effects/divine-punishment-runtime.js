@@ -1,4 +1,5 @@
 import {
+  AWAKENING_IDS,
   recordFragranceRebirthElimination,
   resolveFlameRebirthElimination,
 } from "../acho-werewolf-host/runtime.js";
@@ -203,6 +204,22 @@ export function settleDivinePunishmentTerminalCheckpoint({
   }
 
   if (chainResult.guardianSacrifices === true) {
+    const guardianEntry = nextAwakeningRuntime?.byPlayer?.[String(input.guardianId)];
+    if (
+      guardianEntry?.awakeningId === AWAKENING_IDS.flameRebirth &&
+      !guardianEntry.disabled &&
+      (!guardianEntry.used || guardianEntry.state?.extraRoundActive === true)
+    ) {
+      return {
+        chain: chainResult,
+        status: "awaiting_host_arbitration",
+        reason: "divine_guardian_sacrifice_flame_rebirth_interaction",
+        players: nextPlayers,
+        awakeningRuntime: nextAwakeningRuntime,
+        eliminations: [],
+        protectedTargetSurvives: true,
+      };
+    }
     const guardian = eliminate(input.guardianId, "神罚守护失败，守护者牺牲");
     return {
       chain: chainResult,
