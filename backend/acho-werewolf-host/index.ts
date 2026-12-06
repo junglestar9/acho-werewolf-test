@@ -57,7 +57,7 @@ async function persistReusableGlobalArbitrationRule(arbitration:any,resolution:a
 
 const ROLES=["villager","wolf","witch","hunter","seer"];
 const NAMES:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"};
-const DEFAULT_RULES={witchSelfSave:false,hunterPoisonShot:false,victoryMode:"parity",tieMode:"runoff",lastWordsEnabled:true,wolfSelfAttack:true,revealVotes:false};
+const DEFAULT_RULES={witchSelfSave:false,victoryMode:"parity",tieMode:"runoff",lastWordsEnabled:true,wolfSelfAttack:true,revealVotes:false};
 const SCENES=["lobby","night","day","speech","voting","results","elimination","victory","blank","announcement"];
 const TITLES:Record<string,string>={lobby:"月夜大厅",night:"天黑请闭眼",day:"天亮了",speech:"玩家发言",voting:"投票进行中",results:"投票结果",elimination:"玩家出局",victory:"本局胜利",blank:""};
 const alive=(p:any)=>p.is_alive!==false;
@@ -751,7 +751,7 @@ Deno.serve(async req=>{
   }else if(action==="set_rules"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    const x=b.rules||{};
-   e.rules={witchSelfSave:!!x.witchSelfSave,hunterPoisonShot:!!x.hunterPoisonShot,victoryMode:["parity","edge","city"].includes(x.victoryMode)?x.victoryMode:"parity",tieMode:["runoff","no_kill","random"].includes(x.tieMode)?x.tieMode:"runoff",lastWordsEnabled:x.lastWordsEnabled!==false,wolfSelfAttack:x.wolfSelfAttack!==false,revealVotes:!!x.revealVotes};
+   e.rules={witchSelfSave:!!x.witchSelfSave,victoryMode:["parity","edge","city"].includes(x.victoryMode)?x.victoryMode:"parity",tieMode:["runoff","no_kill","random"].includes(x.tieMode)?x.tieMode:"runoff",lastWordsEnabled:x.lastWordsEnabled!==false,wolfSelfAttack:x.wolfSelfAttack!==false,revealVotes:!!x.revealVotes};
    if(e.rules.victoryMode==="edge"&&(!(e.roleConfig.villager>0)||!(e.roleConfig.seer+e.roleConfig.witch+e.roleConfig.hunter>0)))return out({error:"edge_mode_requires_villager_and_god_role"},400);
    hostEvent("rules_updated",{rules:e.rules});
   }else if(action==="set_effect_card_settings"){
