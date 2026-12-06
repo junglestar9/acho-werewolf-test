@@ -53,3 +53,14 @@ test("fixed awakening and effect-card panels remain separate from the deprecated
   assert.match(html,/async function refreshMyEffectCards/);
   assert.doesNotMatch(html,/playerCustomAwakenings|playerCustomAwakeningList|request_custom_awakening_use|myAwakeningUseRequests/);
 });
+
+test("Fragrance Ranger target submission records its chosen day or night settlement window",()=>{
+  const start=player.indexOf('if(action==="submit_fragrance_snipe"){');
+  const end=player.indexOf('if(!alive(actor))',start);
+  assert.ok(start>=0&&end>start);
+  const branch=player.slice(start,end);
+  assert.ok(branch.includes('snipeSubmittedPhase=r.phase'));
+  assert.ok(branch.includes('refreshFragranceSnipeTarget'));
+  assert.ok(branch.includes('submitFragranceSnipe'));
+  assert.ok(branch.includes('["day","night"]'));
+});
