@@ -32,3 +32,16 @@ test("avatar RPC is service-role only", () => {
   assert.match(migration, /revoke all on function public\.ww_update_player_avatar/);
   assert.match(migration, /to service_role/);
 });
+
+test("avatar update returns the committed profile only after credential-guarded readback", () => {
+  const start = player.indexOf('if(action==="update_avatar"){');
+  const end = player.indexOf("const e=structuredClone", start);
+  const branch = player.slice(start, end);
+  const rpc = branch.indexOf("ww_update_player_avatar");
+  const readback = branch.indexOf('from("ww_players").select("id,seat,display_name,is_alive,private_state,token_hash")');
+  const response = branch.indexOf("avatar:currentPlayer.private_state?.avatar||null");
+  assert.ok(rpc >= 0 && readback > rpc && response > readback);
+  assert.match(branch, /eq\("token_hash",actorRow\.token_hash\)/);
+  assert.match(branch, /invalid_player_token/);
+  assert.match(branch, /version:currentRoom\?\.version/);
+});
