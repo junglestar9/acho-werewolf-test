@@ -30,3 +30,16 @@ test("replacement preserves player row and history while rotating credentials", 
   assert.match(sql, /ROOM_VERSION_CONFLICT/);
   assert.match(sql, /grant execute on function public\.ww_replace_player[\s\S]*to service_role/i);
 });
+
+test("replacement clears private gameplay state from the engine snapshot too", async () => {
+  const host = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+  const start = host.indexOf('action==="replace_player"');
+  const end = host.indexOf('action==="issue_recovery_code"', start);
+  assert.ok(start >= 0 && end > start, "replace-player action must exist");
+  const block = host.slice(start, end);
+  assert.match(block, /privateResult:null/);
+  assert.match(block, /lastWords:null/);
+  assert.match(block, /used:\{save:false,poison:false\}/);
+  assert.match(block, /privateState,used:/);
+  assert.match(block, /isBot:false/);
+});
