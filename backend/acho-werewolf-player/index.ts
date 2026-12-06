@@ -29,11 +29,18 @@ Deno.serve(async req=>{
   // Avatar is a profile setting, not a game action: allow it while paused or after elimination.
   if(action==="update_avatar"){
    const avatar=String(b.avatar||"");
-   if(avatar && (!/^data:image\\/(jpeg|png|webp);base64,/.test(avatar)||avatar.length>140000))return out({error:"invalid_avatar"},400);
+   if(avatar && (!/^data:image\/(jpeg|png|webp);base64,/.test(avatar)||avatar.length>140000))return out({error:"invalid_avatar"},400);
    if(avatar.length>140000)return out({error:"invalid_avatar"},400);
-   const {data:updated,error:ue}=await db.rpc("ww_update_player_avatar",{p_room_id:r.id,p_player_id:actorRow.id,p_expected_token_hash:actorRow.token_hash,p_avatar:avatar||null});
-   if(ue){if(ue.code==="40001")return out({error:"player_session_changed_retry"},409);throw ue;}
-   if(!updated)return out({error:"player_not_found"},404);
+   // Keep avatar updates self-contained: this project may not have the optional
+   // ww_update_player_avatar RPC installed. Guard the write with the player's
+   // current credential so a stale browser cannot overwrite a replacement session.
+   const nextPrivateState={...(actorRow.private_state||{}),avatar:avatar||null};
+   const {data:updated,error:ue}=await db.from("ww_players")
+    .update({private_state:nextPrivateState,updated_at:new Date().toISOString()})
+    .eq("id",actorRow.id).eq("room_id",r.id).eq("token_hash",actorRow.token_hash)
+    .select("id").maybeSingle();
+   if(ue)throw ue;
+   if(!updated)return out({error:"player_session_changed_retry"},409);
    // Read back the committed profile after the atomic credential-guarded write.
    const [{data:currentPlayer,error:currentPlayerError},{data:currentRoom,error:currentRoomError}]=await Promise.all([
     db.from("ww_players").select("id,seat,display_name,is_alive,private_state,token_hash").eq("id",actorRow.id).eq("room_id",r.id).eq("token_hash",actorRow.token_hash).maybeSingle(),
