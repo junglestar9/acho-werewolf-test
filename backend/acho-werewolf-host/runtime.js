@@ -126,6 +126,68 @@ export function syncFragranceBranch(runtime, playerId, role) {
   return next;
 }
 
+/**
+ * Record the Witch branch's delayed self-revival once, at the moment the
+ * Fragrance holder is actually eliminated. The fourth subsequent round is
+ * the first eligible round (elimination in round 2 => revival at round 6).
+ */
+export function recordFragranceRebirthElimination(runtime, playerId, eliminatedRound) {
+  const next = clone(runtime);
+  const entry = next.byPlayer?.[String(playerId)];
+  if (
+    !entry ||
+    entry.awakeningId !== AWAKENING_IDS.fragrance ||
+    entry.disabled ||
+    entry.status === "disabled" ||
+    entry.branch !== "掌药者"
+  ) {
+    return next;
+  }
+  const existing = entry.state?.fragranceRebirth;
+  if (existing?.status === "pending" || existing?.status === "revived") {
+    return next;
+  }
+  const round = Number(eliminatedRound);
+  assert(Number.isInteger(round) && round >= 1, "invalid_fragrance_elimination_round");
+  entry.state = entry.state || {};
+  entry.state.fragranceRebirth = {
+    status: "pending",
+    eliminatedRound: round,
+    reviveAtRound: round + 4,
+  };
+  return next;
+}
+
+/**
+ * Execute due Fragrance revivals at the beginning of a round. The awakening
+ * remains assigned and its use counters are deliberately left untouched.
+ */
+export function resolveFragranceRebirthAtRoundStart(runtime, players, currentRound) {
+  assert(Array.isArray(players), "invalid_player_list");
+  const round = Number(currentRound);
+  assert(Number.isInteger(round) && round >= 1, "invalid_fragrance_revival_round");
+  const nextRuntime = clone(runtime);
+  const nextPlayers = clone(players);
+  const revivedPlayerIds = [];
+
+  for (const [playerId, entry] of Object.entries(nextRuntime.byPlayer || {})) {
+    const pending = entry?.state?.fragranceRebirth;
+    if (pending?.status !== "pending" || round < Number(pending.reviveAtRound)) continue;
+    const player = nextPlayers.find((candidate) => String(candidate.id) === String(playerId));
+    if (!player) continue;
+    if (player.alive !== false) {
+      entry.state.fragranceRebirth = { ...pending, status: "cancelled", cancelledAtRound: round };
+      continue;
+    }
+    player.alive = true;
+    player.lastWords = null;
+    entry.state.fragranceRebirth = { ...pending, status: "revived", revivedAtRound: round };
+    revivedPlayerIds.push(String(playerId));
+  }
+
+  return { runtime: nextRuntime, players: nextPlayers, revivedPlayerIds };
+}
+
 export function permanentlyDisableAwakening(runtime, playerId, reason = "point_stone") {
   const next = clone(runtime);
   const entry = next.byPlayer?.[String(playerId)];
