@@ -3704,6 +3704,7 @@ function renderOpeningOperations(data){
  panel.classList.remove("hidden");
  const resolved=data.resultsOnly===true||data.status==="resolved";
  const reviewPending=data.status==="awaiting_host_decision";
+ const hostDecision=data.hostDecisionRequired||null;
  window.__playerOpeningDeadline=Number(data.deadline||0);
  window.__playerOpeningServerOffset=Number(data.serverNow||Date.now())-Date.now();
  const labels={mirror_target:"万镜 · 复制目标",slash_card:"斩击 · 效果卡选择",guardian_target:"守护 · 保护对象",silence_activation:"沉默 · 开局前启用"};
@@ -3720,7 +3721,8 @@ function renderOpeningOperations(data){
   const title=labels[task.kind]||task.kind;
   const selected=task.choice!==null&&task.choice!==undefined;
   if(resolved||reviewPending){
-   const resultStatus=reviewPending?"等待主持人裁定":task.grantPending?"已选择，效果卡等待主持人确认发放":task.grantConfirmed?"效果卡已确认发放":task.effectApplied?"已执行":task.status==="auto_selected"?"系统已按合法选项随机决定":task.status==="selected"?"已记录选择，尚未确认执行":task.status==="skipped"?"未主动选择，等待主持人处理":"尚未完成裁定";
+   const isDecisionTask=reviewPending&&hostDecision&&String(hostDecision.taskId)===String(task.id);
+   const resultStatus=isDecisionTask?"需要主持人裁定（没有可用的合法随机选项）":task.grantPending?"已选择，效果卡等待主持人确认发放":task.grantConfirmed?"效果卡已确认发放":task.effectApplied?"已执行":reviewPending&&task.status==="auto_selected"?"系统已按合法选项选定，等待主持人完成裁定后结算":reviewPending&&task.status==="selected"?"已记录选择，等待主持人完成裁定后结算":reviewPending&&task.status==="skipped"?"未主动选择，等待主持人完成裁定":task.status==="auto_selected"?"系统已按合法选项随机决定":task.status==="selected"?"已记录选择，尚未确认执行":task.status==="skipped"?"未主动选择，等待主持人处理":"尚未完成裁定";
    const choiceLabel=task.choiceLabel||String(task.choice??(task.skipped?"未主动选择":"暂无最终选择"));
    return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>'+esc(title)+'</strong><div class="muted" style="font-size:12px;margin:4px 0">'+esc(resultStatus)+'</div><div>'+esc(choiceLabel)+'</div></div>';
   }
