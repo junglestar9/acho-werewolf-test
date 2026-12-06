@@ -286,7 +286,7 @@ Deno.serve(async req=>{
      globalReusePlan=planGlobalArbitrationReuse(globalRules||[],globalDescriptor);
     }catch(_error){globalReusePlan={action:"host_review",reason:"global_rule_lookup_unavailable"};}
    }
-   if(globalReusePlan.action==="auto_apply_candidate"){
+   if(!row.existing&&globalReusePlan.action==="auto_apply_candidate"){
     const reusableCandidate=globalReusePlan.outcome?.candidate;
     if(reusableCandidate?.id==="swap_roles"&&(playerIds.length!==2||status!=="waiting")){
      globalReusePlan={action:"host_review",reason:"swap_roles_current_room_precondition_failed"};
