@@ -66,14 +66,14 @@ The finalizer must be a wrapper transaction around `ww_commit_game_state`, not a
 - Pre-lock and validate the room, match, chain, player rows, and relevant awakening rows in the documented deterministic order.
 - Build all three room snapshots from fresh locked state and apply the pure runtime result.
 - Call `ww_commit_game_state` exactly once with the expected room version and player updates.
-- Update the corresponding `ww_player_awakenings.effect_state` rows in the same surrounding transaction, because the commit helper does not persist awakening runtime state.
-- Verify every player update and awakening row update matched exactly the expected rows before marking the chain completed.
+- Keep the six fixed-awakening runtime changes inside `engine_state.fixedAwakeningRuntime`; do not write them into the separate grant-based `ww_player_awakenings.effect_state` table.
+- Verify every affected player update matched exactly the expected rows before marking the chain completed.
 - Insert the finalization idempotency step and mark chain completed only after all prior writes succeed. Any exception rolls the whole transaction back.
 
 ## Remaining implementation data needed
 
 The pure awakening runtime is a match-wide object shaped as `{ version, matchNumber, byPlayer, silence, copiedProfessionSkills }`. Individual player entries contain `awakeningId`, `branch`, `used`, `disabled`, `disabledReason`, `assignedAtMatch`, and mutable `state`.
-The codebase does not yet establish a single authoritative serialization contract mapping that whole runtime object to the individual `ww_player_awakenings.effect_state` rows. Before implementing writes, the finalizer must explicitly define and test that mapping, or use the authoritative existing serializer if one exists.
+The inspected host runtime already serializes this match-wide object directly inside `engine_state`. The finalizer should preserve and update that same snapshot; no row-by-row grant-table mapping is required or justified.
 
 
 ## Critical distinction: fixed six-awakening runtime vs grant-based awakening records
@@ -88,3 +88,8 @@ The inspected host commit path persists `fixedAwakeningRuntime` as part of `engi
 Therefore the finalizer must update the authoritative `engine_state.fixedAwakeningRuntime` snapshot for the six fixed skills. It must **not** write fixed awakening entries into `ww_player_awakenings.effect_state` unless a separately verified, explicit cross-system mapping is introduced. That table is not the persistence location for the six fixed skills.
 
 A read-only sample query of `ww_player_awakenings` in the active test project returned no rows, so no live row payload was available to establish any cross-system mapping. No mapping is inferred.
+
+
+## Active test project migration status (read-only check)
+
+The active test project's migration history does not contain the divine punishment chain migrations (v104-v107) or the finalization migration. The chain tables and RPCs are therefore branch-source artifacts only in the current test database. The migration history query was read-only. No migration was applied.
