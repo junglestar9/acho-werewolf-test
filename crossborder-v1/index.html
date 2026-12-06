@@ -3703,6 +3703,7 @@ function renderOpeningOperations(data){
  if(!data?.active){panel.classList.add("hidden");if($("playerOpeningSwapCard"))$("playerOpeningSwapCard").innerHTML="";if(window.__playerOpeningClock){clearInterval(window.__playerOpeningClock);window.__playerOpeningClock=null;}return;}
  panel.classList.remove("hidden");
  const resolved=data.resultsOnly===true||data.status==="resolved";
+ const reviewPending=data.status==="awaiting_host_decision";
  window.__playerOpeningDeadline=Number(data.deadline||0);
  window.__playerOpeningServerOffset=Number(data.serverNow||Date.now())-Date.now();
  const labels={mirror_target:"万镜 · 复制目标",slash_card:"斩击 · 效果卡选择",guardian_target:"守护 · 保护对象",silence_activation:"沉默 · 开局前启用"};
@@ -3714,13 +3715,13 @@ function renderOpeningOperations(data){
   $("playerRandomCardName").textContent=reveal.cardName;
   $("playerRandomCardDescription").textContent=EFFECT_CARD_DESCRIPTION[reveal.cardName]||"按本卡专属规则执行";
  }else if(revealBox)revealBox.classList.add("hidden");
- $("playerOpeningHint").textContent=resolved?"开局操作已结算，以下是你本人的最终结果。":data.status==="awaiting_host_decision"?"部分操作等待主持人裁定，请留意后续结果。":"请在倒计时结束前完成操作。";
+ $("playerOpeningHint").textContent=resolved?"开局操作已结算，以下是你本人的最终结果。":reviewPending?"存在待主持人裁定的操作。当前只显示已记录的选择，不代表效果已经执行。":"请在倒计时结束前完成操作。";
  $("playerOpeningTaskList").innerHTML=tasks.map(task=>{
   const title=labels[task.kind]||task.kind;
   const selected=task.choice!==null&&task.choice!==undefined;
-  if(resolved){
-   const resultStatus=task.grantPending?"已选择，效果卡等待主持人确认发放":task.grantConfirmed?"效果卡已确认发放":task.effectApplied?"已执行":task.status==="auto_selected"?"系统已按合法选项随机决定":task.status==="selected"?"已采用你的选择":task.status==="skipped"?"未主动选择，系统已处理":"已结算";
-   const choiceLabel=task.choiceLabel||((task.kind==="silence_activation"&&task.choice==="activate")?"已启用":String(task.choice??"未选择"));
+  if(resolved||reviewPending){
+   const resultStatus=reviewPending?"等待主持人裁定":task.grantPending?"已选择，效果卡等待主持人确认发放":task.grantConfirmed?"效果卡已确认发放":task.effectApplied?"已执行":task.status==="auto_selected"?"系统已按合法选项随机决定":task.status==="selected"?"已记录选择，尚未确认执行":task.status==="skipped"?"未主动选择，等待主持人处理":"尚未完成裁定";
+   const choiceLabel=task.choiceLabel||String(task.choice??(task.skipped?"未主动选择":"暂无最终选择"));
    return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>'+esc(title)+'</strong><div class="muted" style="font-size:12px;margin:4px 0">'+esc(resultStatus)+'</div><div>'+esc(choiceLabel)+'</div></div>';
   }
   const choices=(task.legalChoices||[]).map(choice=>{
@@ -3740,7 +3741,7 @@ function renderOpeningOperations(data){
   };
   tick();window.__playerOpeningClock=setInterval(tick,250);
  }
- if(resolved){if($("playerOpeningSwapCard"))$("playerOpeningSwapCard").innerHTML="";}
+ if(resolved||reviewPending){if($("playerOpeningSwapCard"))$("playerOpeningSwapCard").innerHTML="";}
  else renderOpeningSwapCard(data);
 }
 $("hostConfirmSlashGrants")?.addEventListener("click",async()=>{
