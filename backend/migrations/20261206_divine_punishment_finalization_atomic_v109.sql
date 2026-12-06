@@ -87,7 +87,7 @@ begin
 
   v_payload := coalesce(ch.pending_payload,'{}'::jsonb);
   v_terminal_kind := v_payload->>'terminalKind';
-  if v_terminal_kind not in ('apply_attack','unbelief_blocked','guardian_blocked',
+  if coalesce(v_terminal_kind,'') not in ('apply_attack','unbelief_blocked','guardian_blocked',
       'guardian_sacrifice','target_already_eliminated','original_attacker_revived') then
     raise exception 'invalid_divine_terminal_kind';
   end if;
@@ -142,6 +142,9 @@ begin
   v_host := coalesce(r.host_state,'{}'::jsonb);
   v_runtime := coalesce(v_engine->'fixedAwakeningRuntime','{}'::jsonb);
   v_by_player := coalesce(v_runtime->'byPlayer','{}'::jsonb);
+  if jsonb_typeof(coalesce(v_engine->'guardianRelations','[]'::jsonb))<>'array' then
+    raise exception 'guardian_relations_invalid';
+  end if;
   v_round := coalesce(nullif(v_engine->>'round','')::integer,1);
   if v_round<1 then raise exception 'invalid_divine_round'; end if;
 
@@ -245,9 +248,11 @@ begin
          and coalesce(v_entry->>'status','')<>'disabled'
          and coalesce(v_entry->>'branch','')='掌药者' then
         v_fragrance_state := coalesce(v_entry->'state'->'fragranceRebirth','{}'::jsonb);
-        if v_fragrance_state->>'status' not in ('pending','revived') then
-          v_entry := jsonb_set(v_entry,'{state,fragranceRebirth}',jsonb_build_object(
-            'status','pending','eliminatedRound',v_round,'reviveAtRound',v_round+4
+        if coalesce(v_fragrance_state->>'status','') not in ('pending','revived') then
+          v_entry := jsonb_set(v_entry,'{state}',jsonb_set(
+            coalesce(v_entry->'state','{}'::jsonb),'{fragranceRebirth}',jsonb_build_object(
+              'status','pending','eliminatedRound',v_round,'reviveAtRound',v_round+4
+            ),true
           ),true);
           v_by_player := jsonb_set(v_by_player,array[v_id::text],v_entry,true);
         end if;
