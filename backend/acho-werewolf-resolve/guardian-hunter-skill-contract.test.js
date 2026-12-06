@@ -36,3 +36,11 @@ test("Fragrance Ranger active shot is cancelled when the holder is already in th
   assert.match(source,/return !!holder&&!holderAlreadyEliminated&&alive\(holder\)/);
   assert.match(source,/resolveHunterSkillSources\(e,p\)\.hasAnyHunterSkill/);
 });
+
+
+test("Fragrance Ranger active attack eliminates both holder and target without a second passive shot",()=>{
+  assert.match(source,/deaths\.push\(\{id:holderId,reason:"寻香魅影游侠主动攻击，双方出局"\}\)/);
+  assert.match(source,/deaths\.push\(\{id:snipe\.targetPlayerId,reason:"被寻香魅影游侠攻击带走"\}\)/);
+  assert.match(source,/rangerSelfSacrifice=item\.reason==="寻香魅影游侠主动攻击，双方出局"/);
+  assert.match(source,/rangerSelfSacrifice=d\.reason==="寻香魅影游侠主动攻击，双方出局"/);
+});
