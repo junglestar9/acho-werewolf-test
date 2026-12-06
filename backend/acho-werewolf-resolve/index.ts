@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { clearNightSilence } from "../acho-werewolf-player/awakening-runtime.js";
 import { resolveFlameRebirthElimination, expireFlameRebirthAtGameEnd, prepareGuardianInterception, createGuardianContinuationSnapshot, recordFragranceRebirthElimination } from "../acho-werewolf-host/runtime.js";
 import { resolveHunterSkillSources } from "../acho-werewolf-day/hunter-skill-runtime.js";
+import { resolveFragranceSnipe } from "../acho-werewolf-awakening/runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
@@ -123,6 +124,25 @@ Deno.serve(async req=>{
   if(wolfTargetId&&!save)deaths.push({id:wolfTargetId,reason:"昨夜出局"});
   if(poison?.targetPlayerId&&!deaths.some(d=>d.id===poison.targetPlayerId)&&players.some((p:any)=>p.id===poison.targetPlayerId&&alive(p)))
     deaths.push({id:poison.targetPlayerId,reason:"昨夜中毒出局"});
+  // Resolve only shots explicitly submitted during this night. A target already
+  // eliminated by the ordinary night batch is invalidated without consuming
+  // the Ranger's once-per-match chance, allowing a later reselection.
+  const pendingRanger=Object.entries(e.fixedAwakeningRuntime?.byPlayer||{}).find(([playerId,entry]:any)=>
+    entry?.awakeningId==="awakening_01"&&entry?.branch==="游侠"&&entry?.state?.snipeSubmitted===true&&entry?.state?.snipeSubmittedPhase==="night"
+  );
+  if(pendingRanger){
+    const holderId=String(pendingRanger[0]);
+    const selectedTargetId=String((pendingRanger[1] as any)?.state?.snipeTargetPlayerId||"");
+    const targetAlreadyDying=deaths.some((item:any)=>String(item.id)===selectedTargetId);
+    const settlementPlayers=targetAlreadyDying
+      ?players.map((player:any)=>String(player.id)===selectedTargetId?{...player,alive:false}:player)
+      :players;
+    const snipe=resolveFragranceSnipe(e.fixedAwakeningRuntime,holderId,settlementPlayers);
+    e.fixedAwakeningRuntime=snipe.runtime;
+    if(snipe.settled&&!deaths.some((item:any)=>String(item.id)===String(snipe.targetPlayerId))){
+      deaths.push({id:snipe.targetPlayerId,reason:"被寻香魅影游侠攻击带走"});
+    }
+  }
   if(Array.isArray(e.guardianRelations)&&e.fixedAwakeningRuntime){
    let firstGuardianIndex=-1,firstGuardianPending:any=null;
    for(let i=0;i<deaths.length;i++){
