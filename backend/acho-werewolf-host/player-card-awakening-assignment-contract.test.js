@@ -6,6 +6,7 @@ const html = readFileSync(new URL("../../crossborder-v1/index.html", import.meta
 const awakening = readFileSync(new URL("../acho-werewolf-awakening/index.ts", import.meta.url), "utf8");
 const playerApi = readFileSync(new URL("../acho-werewolf-player/index.ts", import.meta.url), "utf8");
 const roomApi = readFileSync(new URL("../acho-werewolf-room/index.ts", import.meta.url), "utf8");
+const hostApi = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
 
 test("host assigns the six fixed awakening skills from each player's roster card", () => {
   const options = html.slice(html.indexOf("const FIXED_AWAKENING_OPTIONS"), html.indexOf("let __integratedAwakeningData"));
@@ -114,10 +115,10 @@ test("resume and recovery retain the same player ID so awakening ownership survi
 });
 
 test("replacing a seat occupant removes the former player's awakening assignment before issuing recovery credentials", () => {
-  const start = roomApi.indexOf('if(action==="replace_player")');
-  const end = roomApi.indexOf('if(action==="issue_recovery_code")', start);
+  const start = hostApi.indexOf('}else if(action==="replace_player"){');
+  const end = hostApi.indexOf('}else if(action==="issue_recovery_code"){', start);
   assert.ok(start >= 0 && end > start);
-  const branch = roomApi.slice(start, end);
+  const branch = hostApi.slice(start, end);
   assert.match(branch, /removePlayerAwakeningState\(String\(target\.id\)\)/);
   assert.match(branch, /filter\(\(assignment:any\)=>String\(assignment\.playerId\)!==String\(target\.id\)\)/);
   assert.match(branch, /ww_replace_player/);
