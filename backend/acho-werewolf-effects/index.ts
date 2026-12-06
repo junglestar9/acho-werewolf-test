@@ -470,9 +470,9 @@ Deno.serve(async (req) => {
 
     if (action === "host_list_divine_chains") {
       const { data, error } = await db.from("ww_divine_punishment_chains")
-        .select("id,status,pending_action,pending_payload,current_target_player_id,previous_target_player_id,attacker_player_id,step_number,created_at")
+        .select("id,status,pending_action,pending_payload,current_target_player_id,previous_target_player_id,attacker_player_id,step_number,termination_reason,created_at,completed_at")
         .eq("room_id", room.id).eq("match_id", match.id)
-        .in("status", ["active", "awaiting_player_choice", "awaiting_unbelief_resolution", "awaiting_guardian_roll", "awaiting_host_arbitration"])
+        .in("status", ["active", "awaiting_player_choice", "awaiting_unbelief_resolution", "awaiting_guardian_roll", "awaiting_host_arbitration", "terminated", "completed"])
         .order("created_at", { ascending: true });
       if (error) throw error;
       const ids = [...new Set((data || []).flatMap((x: any) => [
@@ -485,6 +485,8 @@ Deno.serve(async (req) => {
       return out({ ok: true, chains: (data || []).map((x: any) => ({
         id: x.id, status: x.status, pendingAction: x.pending_action,
         pendingPayload: x.pending_payload || {}, stepNumber: x.step_number,
+        terminationReason: x.termination_reason || null,
+        createdAt: x.created_at, completedAt: x.completed_at || null,
         currentTarget: byId.get(String(x.current_target_player_id)) || null,
         previousTarget: byId.get(String(x.previous_target_player_id)) || null,
         attacker: byId.get(String(x.attacker_player_id)) || null,
