@@ -754,7 +754,7 @@ test("Guardian sacrifice never invokes a second awakening on the same player", (
   assert.equal(result.protectedPlayerSurvives, true);
   assert.equal(result.guardianSacrifices, true);
   assert.equal(result.guardianSurvives, false);
-  assert.equal(result.guardianProtectionOutcome, null);
+  assert.equal(result.guardianProtectionOutcome, "guardian_sacrificed");
   assert.equal(result.runtime.byPlayer.guardian.awakeningId, AWAKENING_IDS.guardian);
   assert.equal(result.runtime.byPlayer.guardian.used, false);
   assert.equal(result.relation.status, "consumed");
@@ -769,7 +769,8 @@ test("Guardian success protects the target without changing the Guardian assignm
   const relation = createGuardianRelation("guardian", "target", []);
   const result = resolveGuardianElimination(assigned, relation, 6, 2, 1);
   assert.equal(result.blocksThisOccurrence, true);
-  assert.equal(result.guardianSurvives, false);
+  assert.equal(result.guardianSurvives, true);
+  assert.equal(result.guardianProtectionOutcome, "guardian_survives");
   assert.equal(result.runtime.byPlayer.guardian.awakeningId, AWAKENING_IDS.guardian);
   assert.equal(result.runtime.byPlayer.guardian.used, false);
 });
