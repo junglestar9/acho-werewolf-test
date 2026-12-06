@@ -2971,6 +2971,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <strong style="color:#f4d58e">✨ 我的觉醒技能</strong>
 <div id="playerAwakeningName" style="font-size:20px;font-weight:800;margin-top:8px"></div>
 <p id="playerAwakeningStatus" class="muted" style="margin:6px 0 0"></p>
+<div id="playerFragranceSnipe" class="hidden" style="margin-top:12px;padding:11px;border:1px solid rgba(193,160,100,.4);border-radius:10px;background:rgba(8,12,22,.42)"></div>
 </section><section id="playerEffectCards" class="phase-controls hidden" style="margin:10px 0;border:1px solid #b58b45;background:linear-gradient(145deg,#292638,#151c2a)">
 <strong style="color:#f4d58e">🃏 我的效果卡</strong>
 <div id="playerEffectCardList" style="margin-top:8px"></div>
@@ -3364,6 +3365,17 @@ if((p.status==="in_game"||p.status==="ended")&&(window.__fixedAwakeningLastKey!=
     const branch=entry.branch&&entry.branch!=="default"?" · "+entry.branch+"分支":"";
     const state=d.me?.alive===false?(entry.used?"已发动 · 玩家已出局":"玩家已出局，无法发动"):entry.disabled?"本局已失效":entry.status==="dormant"?"当前身份没有对应分支":entry.used?"本局已发动":"可用";
     $("playerAwakeningStatus").textContent=state+branch+(entry.detail?" · "+entry.detail:"")+(entry.disabledReason?" · 失效原因："+entry.disabledReason:"");
+    const snipeBox=$("playerFragranceSnipe"),snipe=entry.snipe||{};
+    if(snipeBox){
+     const canSnipe=entry.awakeningId==="awakening_01"&&entry.branch==="游侠"&&!entry.disabled&&!entry.used&&d.me?.alive!==false&&p.status==="in_game"&&["day","night"].includes(p.phase);
+     if(canSnipe){
+      const targetLabel=snipe.targetSeat?String(snipe.targetSeat)+"号玩家":"尚未选择";
+      const needsChoice=snipe.needsReselection===true||!snipe.submitted;
+      const options=(window.__achoPlayerPublicPlayers||[]).filter(x=>x.alive!==false&&String(x.id)!==String(d.me.id)).map(x=>'<option value="'+esc(String(x.seat))+'" '+(Number(x.seat)===Number(snipe.targetSeat)?'selected':'')+'>'+esc(String(x.seat))+'号 '+esc(x.name||"玩家")+'</option>').join("");
+      snipeBox.innerHTML=needsChoice?'<strong>🏹 觉醒主动攻击</strong><p class="muted" style="margin:6px 0">选择一名存活玩家。确认后目标锁定；若目标在结算前出局，系统会开放重新选择。</p><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="fragranceSnipeTarget" style="flex:1;min-width:140px">'+options+'</select><button type="button" id="fragranceSnipeSubmit">确认目标</button></div><p id="fragranceSnipeFeedback" class="muted" role="status"></p>':'<strong>🏹 觉醒主动攻击</strong><p class="muted" style="margin:6px 0">已锁定：'+esc(targetLabel)+' · 等待白天投票后或夜晚统一结算，不可自行更改。</p>';
+      snipeBox.classList.remove("hidden");
+     }else snipeBox.classList.add("hidden");
+    }
     card.classList.remove("hidden");
    }else card.classList.add("hidden");
   }
@@ -3514,6 +3526,20 @@ $("playerOpeningSwapCard")?.addEventListener("click",async event=>{
   await refreshMyEffectCards(true);
   await renderOpeningSwapCard({active:true,status:"collecting",deadline:window.__playerOpeningDeadline,serverNow:Date.now()+(window.__playerOpeningServerOffset||0)});
  }catch(error){say(cardName+"提交失败："+error.message);button.disabled=false;}
+});
+$("playerFragranceSnipe")?.addEventListener("click",async event=>{
+ const button=event.target.closest("#fragranceSnipeSubmit");if(!button||button.disabled)return;
+ const select=$("fragranceSnipeTarget"),seat=Number(select?.value);
+ if(!Number.isSafeInteger(seat)||seat<1){$("fragranceSnipeFeedback").textContent="请先选择一名存活玩家";return;}
+ button.disabled=true;button.textContent="正在提交…";
+ try{
+  await api("player",{roomCode:s.code,playerToken:s.player,action:"submit_fragrance_snipe",targetSeat:seat});
+  say("觉醒主动攻击目标已锁定，等待统一结算");
+  await refresh();
+ }catch(error){
+  $("fragranceSnipeFeedback").textContent="提交失败："+error.message;
+  button.disabled=false;button.textContent="确认目标";
+ }
 });
 function playerActions(d){let a=$('actions'),p=d.publicState||{},alive=d.me?.alive!==false,html='',runoffCandidatesRaw=p.runoffCandidates||d.runoffCandidates||[],runoffCandidateSeats=new Set(runoffCandidatesRaw.map(x=>Number(typeof x==='object'?(x.seat??x.playerSeat??x):x)).filter(Number.isFinite)),isRunoffVote=p.phase==='runoff'||p.dayFlow?.runoff===true||p.dayFlow?.isRunoff===true||p.ballot==='runoff',targets=(p.players||[]).filter(x=>x.alive!==false&&(isRunoffVote?runoffCandidateSeats.has(Number(x.seat)):x.id!==d.me.id)),roleDeadline=Number(d.roleTurnDeadline||0),wolfTargets=d.wolfRunoff?(d.wolfRunoffCandidates||[]):(p.players||[]).filter(x=>x.alive&&(x.id===d.me.id||!(d.wolfTeamVotes||[]).some(w=>w.seat===x.seat)))
  if(d.wolfRunoff&&!window.__wolfRunoffSeen){window.__wolfSelectedSeat=0;window.__wolfRunoffSeen=true}else if(!d.wolfRunoff){window.__wolfRunoffSeen=false}
