@@ -119,3 +119,8 @@ Before finalization, a host-only atomic checkpoint must persist a validated term
 The host endpoint must obtain the Guardian from `engine_state.guardianRelations` using the active, unused relation for the current target. It must not accept a client-supplied guardian ID as authoritative. The finalizer must reload and revalidate that relation under lock.
 
 The existing v106 choice RPC does not consume 不信. The final transaction must either consume it atomically when the host-confirmed outcome is committed or prove it was already consumed by another atomic step. No finalizer RPC or host finalization action should be added until this terminal-decision checkpoint and the defense/card-consumption semantics are implemented together.
+
+
+## Reflected-target identity in the terminal checkpoint
+
+The chain's `used_reflection_card_ids` is append-only and records every physical 反弹 card consumed by this chain. At the terminal-decision checkpoint, v108 derives `isReflectedTarget` from whether that array contains at least one card and persists the boolean in `pending_payload`. The already-eliminated reflected-target promotion stores `isReflectedTarget=true` explicitly. The finalizer must pass this persisted flag to the pure settlement helper; it must not infer reflected status from the current target ID or trust a client-supplied flag.
