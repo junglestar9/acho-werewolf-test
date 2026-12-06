@@ -195,8 +195,14 @@ begin
     if v_payload->>'unbeliefOutcome'<>'success' or not v_target_alive then
       raise exception 'unbelief_terminal_state_mismatch';
     end if;
-    update public.ww_effect_cards set status='used',used_at=v_now
+    update public.ww_effect_cards set status='used',used_at=v_now,used_round=v_round
      where id=v_unbelief_card.id;
+    insert into public.ww_effect_card_logs(
+      match_id,room_id,card_id,actor_type,actor_player_id,action,details
+    ) values (
+      m.id,r.id,v_unbelief_card.id,'system',ch.current_target_player_id,
+      'divine_unbelief_blocked',jsonb_build_object('chain_id',ch.id,'request_id',p_request_id)
+    );
     v_final_reason := 'unbelief_blocked';
   elsif v_terminal_kind='guardian_blocked' or v_terminal_kind='guardian_sacrifice' then
     if v_payload->>'guardianStatus'<>'active' or v_guardian_id is null or not v_target_alive
@@ -379,7 +385,7 @@ begin
   );
 
   -- Commit room snapshots, player rows and events exactly once in this transaction.
-  v_new_version := public.ww_commit_game_state(
+  v_new_version := public.ww_commit_game_state_checked(
     r.id,r.version,v_engine,v_public,v_host,r.status,r.phase,
     v_player_updates,v_events
   );
