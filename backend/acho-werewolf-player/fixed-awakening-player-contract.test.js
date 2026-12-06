@@ -95,3 +95,15 @@ test("night queue places the Fragrance Ranger after wolf, witch, and seer only w
   assert.ok(queueLine.includes('role==="hunter"?hasFragranceRanger(p)'));
   assert.ok(host.includes('if(!["wolf","seer","witch","hunter"].includes(role))'));
 });
+
+test("Fragrance Ranger night turn is skipped when the assigned holder was eliminated before acting",()=>{
+  const host=readFileSync(new URL("../acho-werewolf-host/index.ts",import.meta.url),"utf8");
+  const start=host.indexOf('e.nightStep=Number(e.nightStep??-1)+1;');
+  const end=host.indexOf('}else if(action==="set_night_role")',start);
+  assert.ok(start>=0&&end>start);
+  const advance=host.slice(start,end);
+  assert.match(advance,/e\.nightQueue\[e\.nightStep\]==="hunter"/);
+  assert.match(advance,/p\.alive!==false&&p\.role==="hunter"/);
+  assert.match(advance,/awakeningId==="awakening_01"/);
+  assert.match(advance,/night_role_skipped/);
+});
