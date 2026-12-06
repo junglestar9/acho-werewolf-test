@@ -1,0 +1,48 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const html = readFileSync(new URL("../../crossborder-v1/index.html", import.meta.url), "utf8");
+const awakening = readFileSync(new URL("../acho-werewolf-awakening/index.ts", import.meta.url), "utf8");
+
+test("host assigns the six fixed awakening skills from each player's roster card", () => {
+  const options = html.slice(html.indexOf("const FIXED_AWAKENING_OPTIONS"), html.indexOf("let __integratedAwakeningData"));
+  for (const [id, name] of [
+    ["awakening_01", "寻香魅影"],
+    ["awakening_02", "万镜"],
+    ["awakening_03", "斩击"],
+    ["awakening_04", "烈焰重生"],
+    ["awakening_05", "守护"],
+    ["awakening_06", "沉默"],
+  ]) {
+    assert.ok(options.includes(id), `missing ${id}`);
+    assert.ok(options.includes(name), `missing ${name}`);
+  }
+  assert.match(html, /id="playerCardAssignments"/);
+  assert.match(html, /data-player-awakening=/);
+  assert.match(html, /data-save-player-cards=/);
+});
+
+test("host assignment save preserves other players and rejects duplicate skill allocation", () => {
+  assert.match(html, /assignments=__integratedAwakeningData\.assignments\.filter\(x=>String\(x\.playerId\)!==playerId\)/);
+  assert.match(html, /同一种觉醒技能不能分配给多名玩家/);
+  assert.match(html, /save_fixed_awakenings/);
+});
+
+test("server validates one awakening per player, one player per skill, and room membership", () => {
+  const start = awakening.indexOf('if (action === "save_fixed_awakenings")');
+  const end = awakening.indexOf('if (action === "prepare_match")', start);
+  assert.ok(start >= 0 && end > start);
+  const branch = awakening.slice(start, end);
+  assert.match(branch, /room\.status !== "waiting"/);
+  assert.match(branch, /openingConfirmation\?\.active === true/);
+  assert.match(branch, /playerIds\.has\(playerId\)/);
+  assert.match(branch, /playerSet\.has\(playerId\)/);
+  assert.match(branch, /skillSet\.has\(awakeningId\)/);
+  assert.match(branch, /ww_commit_game_state/);
+});
+
+test("host controls are disabled once the match or opening confirmation is locked", () => {
+  assert.match(awakening, /editable: room\.status === "waiting" && room\.host_state\?\.openingConfirmation\?\.active !== true/);
+  assert.match(html, /editable\?'':'disabled'/);
+});
