@@ -53,6 +53,6 @@ test("assignment UI releases the save lock before requesting a forced refresh", 
   assert.ok(start >= 0 && end > start);
   const handler = html.slice(start, end);
   const unlock = handler.indexOf('finally{__integratedAssignmentBusy=false;}');
-  const refresh = handler.indexOf('refreshIntegratedPlayerAssignments(refreshState?.hostState?.players||[],true)');
+  const refresh = handler.indexOf('refreshIntegratedPlayerAssignments(refreshState.hostState?.players||[],true)');
   assert.ok(unlock >= 0 && refresh > unlock, "forced refresh must run after the busy lock is released");
 });
