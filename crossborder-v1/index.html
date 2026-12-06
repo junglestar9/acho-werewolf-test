@@ -575,125 +575,6 @@ body:has(#screen.preset-two:not(.hidden)) main{
 }
 
 
-/* Third projection preset: Wolf Voice Night Feast, one continuous Chinese moonlit town */
-#screen.preset-three:not(.hidden){
- position:relative!important;isolation:isolate!important;overflow:hidden!important;
- background-color:#10172f!important;
- background-image:
-  radial-gradient(ellipse at 50% 19%,rgba(176,184,241,.28),transparent 24%),
-  radial-gradient(ellipse at 50% 64%,rgba(73,111,166,.24),transparent 42%),
-  linear-gradient(180deg,#11152f 0%,#1a2343 44%,#10192e 100%)!important;
-}
-#screen.preset-three:before{
- content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
- background:
-  radial-gradient(ellipse at 50% 22%,rgba(213,218,255,.2),transparent 22%),
-  radial-gradient(ellipse at 10% 55%,rgba(210,130,112,.14),transparent 26%),
-  radial-gradient(ellipse at 90% 55%,rgba(210,130,112,.14),transparent 26%),
-  linear-gradient(180deg,transparent 0 42%,rgba(6,12,29,.12) 68%,rgba(5,10,24,.56) 100%);
-}
-#screen.preset-three:after{
- content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;
- background:radial-gradient(ellipse at 50% 12%,rgba(255,202,139,.46),transparent 48%),linear-gradient(180deg,rgba(255,177,123,.12),transparent 58%);
- transition:opacity 2.5s ease;
-}
-#screen.preset-three.stage-dawn:after{opacity:.78}
-#screen.preset-three.stage-victory:after{opacity:.88;background:radial-gradient(ellipse at 50% 42%,rgba(255,220,153,.48),transparent 56%),linear-gradient(180deg,rgba(255,194,119,.16),rgba(88,55,102,.12))}
-#screen.preset-three .screen-header{position:absolute!important;z-index:6!important;top:2.2%!important;left:2.1%!important;right:2.1%!important;min-height:0!important;padding:0!important;pointer-events:none}
-#screen.preset-three .screen-brand{font-family:serif!important;font-size:clamp(18px,2.2vw,32px)!important;letter-spacing:.12em!important;color:#f7e2b3!important;text-shadow:0 2px 8px #060b1b,0 0 20px #e2bd7c}
-#screen.preset-three .screen-brand:before{content:"☾";display:inline-grid;place-items:center;width:1.55em;aspect-ratio:1;border:1px solid #d7bd8d;border-radius:50%;background:rgba(20,28,57,.68);box-shadow:0 0 18px #d9bb8055;color:#f5dda9}
-#screen.preset-three .screen-round{position:absolute!important;right:0;top:0;min-width:clamp(112px,14vw,190px)!important;padding:7px 13px!important;border:1px solid rgba(220,190,135,.8)!important;border-radius:4px 14px 4px 14px!important;background:rgba(12,20,43,.78)!important;color:#f3dfb8!important;box-shadow:0 8px 24px #03081666!important;backdrop-filter:blur(8px)}
-#screen.preset-three .screen-layout{position:relative!important;z-index:2!important;flex:1 1 0!important;min-height:0!important;padding-top:clamp(34px,5.5vh,62px)!important;grid-template-columns:minmax(104px,14%) minmax(0,1fr) minmax(104px,14%)!important;gap:clamp(7px,1vw,16px)!important;align-items:stretch!important}
-#screen.preset-three .screen-side{align-self:center!important;width:100%!important;padding:clamp(8px,.9vw,14px)!important;border:1px solid rgba(218,190,145,.72)!important;border-radius:5px 18px 5px 18px!important;background:linear-gradient(155deg,rgba(16,25,54,.84),rgba(19,26,48,.76))!important;box-shadow:0 10px 28px #02081777,inset 0 0 24px rgba(202,173,133,.08)!important;backdrop-filter:blur(9px)!important}
-#screen.preset-three .screen-side h3{margin:0 0 10px!important;padding:0 0 8px!important;border-bottom:1px solid rgba(218,190,145,.42)!important;color:#f2d9aa!important;font-family:serif!important;font-size:clamp(12px,1.15vw,17px)!important;letter-spacing:.12em!important}
-#screen.preset-three .screen-stat{padding:clamp(5px,.65vw,9px) 0!important;border-bottom:1px solid rgba(196,181,158,.18)!important;font-size:clamp(9px,.82vw,12px)!important;color:#d9d9e5!important}
-#screen.preset-three .screen-stat strong{color:#f6e6c7!important}
-#screen.preset-three .screen-current-phase{padding:clamp(8px,.9vw,13px)!important;margin:0 0 14px!important;border:1px solid rgba(222,190,130,.68)!important;border-radius:5px 14px 5px 14px!important;background:rgba(37,43,72,.78)!important;color:#ffe7bd!important;font-family:serif!important;font-size:clamp(12px,1.1vw,17px)!important;box-shadow:inset 0 0 20px rgba(227,190,124,.1)!important}
-#screen.preset-three .screen-flow-step{padding:clamp(5px,.6vw,8px) 2px!important;border-bottom:1px solid rgba(196,181,158,.18)!important;color:#d6d8e4!important;font-size:clamp(8px,.78vw,12px)!important;white-space:normal!important}
-#screen.preset-three .screen-table-stage{position:relative!important;align-self:stretch!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;overflow:visible!important;background:transparent!important}
-#screen.preset-three .screen-table-ring{left:50%!important;top:53%!important;width:86%!important;height:76%!important;border:1px solid rgba(218,196,160,.38)!important;border-radius:50%!important;background:radial-gradient(ellipse at 50% 48%,rgba(39,54,91,.14),rgba(11,20,43,.05) 58%,rgba(7,13,29,.22) 100%)!important;box-shadow:0 0 0 8px rgba(208,183,137,.045),0 0 54px rgba(123,150,208,.16),inset 0 0 42px rgba(202,185,151,.09)!important;transition:box-shadow 2.5s ease,border-color 2.5s ease,background 2.5s ease!important}
-#screen.preset-three .screen-table-ring:before{content:"";position:absolute;inset:5%;border:1px solid rgba(220,197,157,.18);border-radius:50%;box-shadow:inset 0 0 28px rgba(160,174,219,.08);pointer-events:none}
-#screen.preset-three #screenPlayers{inset:0!important}
-#screen.preset-three .screen-player{z-index:3!important;width:clamp(64px,6.3vw,96px)!important;min-height:clamp(76px,8.3vw,112px)!important;padding:clamp(10px,1vw,15px) 5px 7px!important;border:1px solid rgba(224,199,155,.9)!important;border-radius:8px 8px 18px 18px!important;background:linear-gradient(155deg,rgba(46,47,76,.96),rgba(14,23,46,.97))!important;box-shadow:0 7px 18px #020817aa,inset 0 0 0 2px rgba(226,204,166,.08),inset 0 0 20px rgba(151,132,173,.14)!important;transition:opacity .65s ease,filter .65s ease,box-shadow .65s ease,border-color .65s ease!important}
-#screen.preset-three .screen-player:before{content:"";position:absolute;inset:4px;border:1px solid rgba(220,196,154,.22);border-radius:5px 5px 14px 14px;pointer-events:none}
-#screen.preset-three .screen-player:after{content:"✦";position:absolute;top:-8px;left:50%;transform:translateX(-50%);color:#e9d3a8;font-size:11px;text-shadow:0 0 9px #e6c99b;pointer-events:none}
-#screen.preset-three .screen-seat{position:relative!important;inset:auto!important;order:-1!important;display:grid!important;place-items:center!important;width:clamp(23px,2vw,31px)!important;height:clamp(23px,2vw,31px)!important;margin:0 0 4px!important;padding:0!important;border:1px solid #f0dcb5!important;border-radius:50%!important;background:linear-gradient(145deg,#e8d4a8,#9c7652)!important;color:#28233b!important;font-size:clamp(10px,.9vw,14px)!important;font-weight:900!important;box-shadow:0 0 0 3px rgba(220,190,135,.14)!important}
-#screen.preset-three .screen-name{font-family:serif!important;font-size:clamp(9px,.86vw,13px)!important;line-height:1.15!important;color:#f3e5ce!important;text-align:center!important;text-shadow:0 2px 6px #030817!important}
-#screen.preset-three .screen-name:before{content:none!important;display:none!important}
-#screen.preset-three .screen-alive{font-size:clamp(8px,.68vw,10px)!important;color:#b6dfcb!important}
-#screen.preset-three .screen-vote-target{max-width:100%!important;margin-top:2px!important;padding:2px 4px!important;border:1px solid rgba(221,190,132,.6)!important;border-radius:6px!important;background:rgba(9,16,34,.88)!important;color:#f4dfb8!important;font-size:clamp(7px,.62vw,9px)!important}
-#screen.preset-three .screen-player.is-speaking{z-index:8!important;border-color:#fff0c7!important;box-shadow:0 0 0 3px rgba(238,208,151,.22),0 0 26px rgba(244,205,129,.58),0 9px 22px #020817bb!important;animation:wolfSpeakingPulse 1.8s ease-in-out infinite!important}
-#screen.preset-three .screen-player.is-vote-target{outline:2px solid rgba(255,223,164,.72)!important;outline-offset:4px!important}
-#screen.preset-three .screen-player.is-dead{opacity:.48!important;filter:grayscale(.85)!important}
-#screen.preset-three .screen-player.is-dead:after{content:"✧"!important;color:#b9c5df!important;text-shadow:0 0 10px #9fb7dc!important}
-#screen.preset-three .screen-center-panel{z-index:4!important;width:42%!important;min-height:30%!important;padding:clamp(10px,1.25vw,18px)!important;border:1px solid rgba(223,199,159,.7)!important;border-radius:7px 20px 7px 20px!important;background:linear-gradient(145deg,rgba(14,22,46,.91),rgba(23,28,51,.86))!important;box-shadow:0 12px 35px #02081777,inset 0 0 28px rgba(205,182,144,.1)!important;backdrop-filter:blur(8px)!important;transition:box-shadow 2.5s ease,border-color 2.5s ease,background 2.5s ease!important}
-#screen.preset-three .screen-moon{font-size:clamp(22px,2.8vw,42px)!important;color:#d9def5!important;text-shadow:0 0 22px rgba(176,193,255,.75)!important}
-#screen.preset-three #sceneTitle{margin:4px 0!important;font-family:serif!important;font-size:clamp(20px,2.7vw,38px)!important;letter-spacing:.08em!important;color:#f4dfb9!important;text-shadow:0 2px 8px #020817,0 0 18px rgba(220,190,135,.28)!important}
-#screen.preset-three #sceneMessage{width:92%!important;margin:7px auto 0!important;padding:7px 4px 0!important;border:0!important;border-top:1px solid rgba(219,194,154,.38)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#e7e0d5!important;font-size:clamp(10px,1vw,15px)!important;line-height:1.4!important}
-#screen.preset-three .screen-footer{position:relative!important;z-index:3!important;flex:0 0 9%!important;min-height:0!important;max-height:none!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:clamp(10px,1.5vw,20px)!important;padding:7px clamp(12px,2vw,24px)!important;border:1px solid rgba(221,194,150,.76)!important;border-radius:5px 18px 5px 18px!important;background:linear-gradient(100deg,rgba(15,23,48,.94),rgba(33,34,61,.94),rgba(15,23,48,.94))!important;box-shadow:0 8px 26px #02081788,inset 0 0 22px rgba(205,180,140,.09)!important;backdrop-filter:blur(9px)!important}
-#screen.preset-three .screen-footer strong{padding:5px 12px!important;border:1px solid rgba(220,190,135,.55)!important;border-radius:3px 12px 3px 12px!important;color:#f2d9aa!important;font-family:serif!important;font-size:clamp(11px,1.1vw,16px)!important}
-#screen.preset-three .screen-footer span{color:#e9e0d1!important;font-size:clamp(10px,.95vw,14px)!important;text-align:center!important}
-#screen.preset-three.stage-night .screen-table-ring{box-shadow:0 0 0 8px rgba(126,157,222,.08),0 0 58px rgba(111,146,224,.25),inset 0 0 46px rgba(120,149,216,.16)!important;border-color:rgba(161,183,232,.55)!important}
-#screen.preset-three.stage-dawn .screen-table-ring{box-shadow:0 0 0 8px rgba(247,202,153,.08),0 0 54px rgba(243,190,137,.24),inset 0 0 42px rgba(241,192,147,.12)!important;border-color:rgba(236,204,166,.58)!important}
-#screen.preset-three.stage-vote .screen-center-panel{border-color:rgba(242,211,155,.95)!important;box-shadow:0 0 0 4px rgba(232,197,135,.12),0 0 38px rgba(229,187,119,.32),inset 0 0 30px rgba(228,191,130,.16)!important}
-#screen.preset-three.stage-victory .screen-center-panel{border-color:#f3d79e!important;box-shadow:0 0 0 5px rgba(245,211,147,.16),0 0 52px rgba(248,207,133,.45),inset 0 0 34px rgba(242,206,145,.18)!important}
-#screen.preset-three.stage-victory .screen-player:not(.is-dead){filter:brightness(1.12)!important}
-#screen.preset-three.scene-transition .screen-table-stage{animation:wolfSceneReveal 2.5s ease both!important}
-#screen.preset-three.scene-transition .screen-center-panel{animation:messageIn 1.1s ease both}
-@media(max-width:760px){
- body:has(#screen.preset-three:not(.hidden)){padding:0!important;overflow:hidden!important;background:#080e20!important}
- body:has(#screen.preset-three:not(.hidden)) main{width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;display:grid!important;place-items:center!important;overflow:hidden!important}
- #screen.preset-three:not(.hidden){position:relative!important;width:min(100vw,177.7778vh)!important;height:min(56.25vw,100vh)!important;min-height:0!important;max-height:100vh!important;aspect-ratio:16/9!important;margin:0!important;padding:1.1%!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;gap:.8%!important}
- #screen.preset-three .screen-header{top:2%!important;left:2%!important;right:2%!important}
- #screen.preset-three .screen-brand{font-size:clamp(9px,2.8vw,20px)!important}
- #screen.preset-three .screen-round{min-width:20%!important;padding:2px 5px!important;font-size:clamp(7px,1.7vw,11px)!important}
- #screen.preset-three .screen-layout{grid-template-columns:14% minmax(0,1fr) 14%!important;grid-template-rows:minmax(0,1fr)!important;gap:1%!important;padding-top:7%!important}
- #screen.preset-three .screen-left,#screen.preset-three .screen-right{display:block!important;padding:3px!important;border-radius:4px 9px 4px 9px!important}
- #screen.preset-three .screen-side h3{font-size:clamp(6px,1.3vw,9px)!important;margin:0 0 3px!important;padding-bottom:2px!important}
- #screen.preset-three .screen-stat{font-size:clamp(5px,1vw,8px)!important;padding:2px 0!important}
- #screen.preset-three .screen-current-phase{font-size:clamp(6px,1.15vw,9px)!important;padding:3px 1px!important;margin-bottom:4px!important}
- #screen.preset-three .screen-flow-step{font-size:clamp(5px,.9vw,7px)!important;padding:2px 0!important}
- #screen.preset-three .screen-table-stage{grid-column:2!important;grid-row:1!important;height:100%!important;min-height:0!important}
- #screen.preset-three .screen-table-ring{width:86%!important;height:72%!important}
- #screen.preset-three .screen-player{width:clamp(25px,6.8vw,46px)!important;min-height:clamp(34px,8.5vw,56px)!important;padding:4px 2px 2px!important;border-radius:5px 5px 9px 9px!important}
- #screen.preset-three .screen-player:before{inset:2px!important}
- #screen.preset-three .screen-player:after{top:-5px!important;font-size:7px!important}
- #screen.preset-three .screen-seat{width:clamp(11px,2.8vw,18px)!important;height:clamp(11px,2.8vw,18px)!important;font-size:clamp(5px,1.1vw,8px)!important;margin-bottom:1px!important}
-  #screen.preset-three .screen-name{font-size:clamp(5px,1.1vw,8px)!important}
- #screen.preset-three .screen-alive{font-size:clamp(4px,.85vw,6px)!important}
- #screen.preset-three .screen-center-panel{width:40%!important;min-height:28%!important;padding:3px!important}
- #screen.preset-three .screen-moon{font-size:clamp(10px,2.6vw,18px)!important}
- #screen.preset-three #sceneTitle{font-size:clamp(10px,2.8vw,20px)!important;margin:1px 0!important}
- #screen.preset-three #sceneMessage{font-size:clamp(6px,1.35vw,10px)!important;margin:2px auto 0!important;padding:2px 0 0!important}
- #screen.preset-three .screen-footer{flex-basis:9%!important;padding:2px 5px!important;gap:5px!important}
- #screen.preset-three .screen-footer strong{font-size:clamp(6px,1.2vw,9px)!important;padding:2px 4px!important}
- #screen.preset-three .screen-footer span{font-size:clamp(5px,1vw,8px)!important}
-}
-@media(prefers-reduced-motion:reduce){
- #screen.preset-three,#screen.preset-three:after,#screen.preset-three .screen-table-ring,#screen.preset-three .screen-player,#screen.preset-three .screen-center-panel{transition:none!important;animation:none!important}
-}
-
-
-/* Third preset roster density: preserve readable seats from 4 to 20 players */
-#screen.preset-three #screenPlayers.roster-open .screen-player{width:clamp(68px,6.3vw,96px)!important;min-height:clamp(76px,7.6vw,104px)!important}
-#screen.preset-three #screenPlayers.roster-medium .screen-player{width:clamp(60px,5.1vw,80px)!important;min-height:clamp(68px,6.5vw,90px)!important;padding:clamp(7px,.7vw,11px) 4px 5px!important}
-#screen.preset-three #screenPlayers.roster-medium .screen-seat{width:clamp(21px,1.8vw,27px)!important;height:clamp(21px,1.8vw,27px)!important;font-size:clamp(9px,.78vw,12px)!important;margin-bottom:2px!important}
-#screen.preset-three #screenPlayers.roster-compact .screen-player{width:clamp(50px,4.3vw,68px)!important;min-height:clamp(58px,5.7vw,78px)!important;padding:6px 3px 4px!important;gap:2px!important;border-radius:6px 6px 12px 12px!important}
-#screen.preset-three #screenPlayers.roster-compact .screen-player:before{inset:3px!important}
-#screen.preset-three #screenPlayers.roster-compact .screen-seat{width:clamp(18px,1.55vw,23px)!important;height:clamp(18px,1.55vw,23px)!important;font-size:clamp(8px,.68vw,10px)!important;margin-bottom:1px!important}
-#screen.preset-three #screenPlayers.roster-compact .screen-name{font-size:clamp(8px,.7vw,10px)!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
-#screen.preset-three #screenPlayers.roster-compact .screen-alive{font-size:clamp(7px,.58vw,9px)!important}
-#screen.preset-three #screenPlayers.roster-compact .screen-vote-target{font-size:clamp(6px,.52vw,8px)!important;padding:1px 2px!important}
-@media(max-width:760px){
- #screen.preset-three #screenPlayers.roster-open .screen-player{width:clamp(30px,7vw,46px)!important;min-height:clamp(38px,8.5vw,56px)!important}
- #screen.preset-three #screenPlayers.roster-medium .screen-player{width:clamp(27px,6vw,40px)!important;min-height:clamp(34px,7.4vw,49px)!important;padding:3px 1px!important}
- #screen.preset-three #screenPlayers.roster-compact .screen-player{width:clamp(23px,5.2vw,35px)!important;min-height:clamp(29px,6.4vw,43px)!important;padding:2px 1px!important;gap:1px!important}
- #screen.preset-three #screenPlayers.roster-compact .screen-seat{width:clamp(10px,2.2vw,15px)!important;height:clamp(10px,2.2vw,15px)!important;font-size:clamp(5px,.9vw,7px)!important}
- #screen.preset-three #screenPlayers.roster-compact .screen-name{font-size:clamp(4px,.9vw,7px)!important}
- #screen.preset-three #screenPlayers.roster-compact .screen-alive{font-size:clamp(4px,.72vw,6px)!important}
-}
-
-
 /* Royal banquet hall: dedicated scene composition for preset two */
 #screen.preset-two:not(.hidden){background:#06122b url("./royal-banquet-hall.svg") center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 #screen.preset-two:before,#screen.preset-two:after{display:none!important}
@@ -745,37 +626,6 @@ body:has(#screen.preset-two:not(.hidden)) main{
 }
 
 
-/* Third preset: stable 16:9 canvas and compact phone-casting behavior */
-#screen.preset-three:not(.hidden){
- box-sizing:border-box!important;width:min(100vw,177.7778vh)!important;height:min(56.25vw,100vh)!important;
- min-height:0!important;max-height:100vh!important;aspect-ratio:16/9!important;margin-inline:auto!important;overflow:hidden!important;
-}
-#screen.preset-three .screen-layout,#screen.preset-three .screen-table-stage,#screen.preset-three #screenPlayers{min-width:0!important;min-height:0!important;box-sizing:border-box!important}
-#screen.preset-three .screen-player{max-width:100%!important;box-sizing:border-box!important}
-#screen.preset-three .screen-name{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
-#screen.preset-three .screen-center-panel{max-width:64%!important;max-height:54%!important;overflow:hidden!important}
-#screen.preset-three .screen-footer{min-width:0!important;overflow:hidden!important}
-#screen.preset-three .screen-footer span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
-@media(max-width:760px){
- #screen.preset-three:not(.hidden){padding:1%!important;gap:.6%!important}
- #screen.preset-three .screen-layout{padding-top:6%!important;grid-template-columns:12% minmax(0,1fr) 12%!important;gap:.6%!important}
- #screen.preset-three .screen-side{min-width:0!important;overflow:hidden!important}
- #screen.preset-three .screen-table-ring{width:92%!important;height:78%!important}
- #screen.preset-three .screen-center-panel{width:38%!important;max-width:58%!important;min-height:25%!important;max-height:44%!important;padding:2px!important}
- #screen.preset-three .screen-footer{flex-basis:8%!important;min-height:0!important}
- #screen.preset-three #screenPlayers.roster-compact .screen-player{width:clamp(20px,4.4vw,31px)!important;min-height:clamp(26px,5.4vw,38px)!important;padding:2px 1px!important}
- #screen.preset-three #screenPlayers.roster-compact .screen-name{font-size:clamp(4px,.78vw,6px)!important}
- #screen.preset-three #screenPlayers.roster-compact .screen-alive{font-size:clamp(3px,.65vw,5px)!important}
-}
-@media(max-height:420px) and (orientation:landscape){
- #screen.preset-three:not(.hidden){height:100vh!important;width:min(177.7778vh,100vw)!important}
- #screen.preset-three .screen-header{top:1.5%!important}
- #screen.preset-three .screen-layout{padding-top:5%!important}
- #screen.preset-three .screen-footer{flex-basis:7%!important}
- #screen.preset-three .screen-player{min-height:clamp(28px,10vh,54px)!important}
-}
-
-
 /* Preset two seat spacing and center-title clearance */
 #screen.preset-two #screenPlayers{z-index:4!important}
 #screen.preset-two .screen-player{width:clamp(50px,5.3vw,78px)!important;min-height:clamp(66px,7.2vw,102px)!important;padding:clamp(8px,.7vw,11px) 3px 5px!important;gap:3px!important;border-width:1.5px!important;border-radius:38% 38% 10px 10px!important}
@@ -793,40 +643,6 @@ body:has(#screen.preset-two:not(.hidden)) main{
  #screen.preset-two .screen-name{font-size:7px!important}
  #screen.preset-two .screen-name:before{font-size:16px!important}
  #screen.preset-two .screen-alive{font-size:6px!important}
-}
-
-
-/* Third preset readability guard: long host announcements remain readable without leaking into seats */
-#screen.preset-three .screen-center-panel{
- box-sizing:border-box!important;display:flex!important;flex-direction:column!important;justify-content:center!important;
- overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin!important;pointer-events:auto!important;
-}
-#screen.preset-three #sceneTitle{
- max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;text-align:center!important;
-}
-#screen.preset-three #sceneMessage{
- box-sizing:border-box!important;max-height:42%!important;overflow-x:hidden!important;overflow-y:auto!important;
- white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;text-align:center!important;
-}
-#screen.preset-three .screen-side{
- box-sizing:border-box!important;max-height:82%!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
-}
-#screen.preset-three .screen-side h3,
-#screen.preset-three .screen-stat,
-#screen.preset-three .screen-current-phase,
-#screen.preset-three .screen-flow-step{
- max-width:100%!important;overflow-wrap:anywhere!important;word-break:break-word!important;
-}
-#screen.preset-three .screen-brand{max-width:58%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-#screen.preset-three .screen-round{max-width:34%!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important}
-#screen.preset-three .screen-footer span{
- display:block!important;min-width:0!important;max-width:78%!important;max-height:2.8em!important;
- overflow-x:hidden!important;overflow-y:auto!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important;
-}
-@media(max-width:760px){
- #screen.preset-three .screen-center-panel{max-width:62%!important}
- #screen.preset-three .screen-side{max-height:76%!important}
- #screen.preset-three .screen-footer span{max-width:74%!important;max-height:2.5em!important}
 }
 
 
@@ -965,59 +781,8 @@ body:has(#screen.preset-two:not(.hidden)) main{
 }
 
 
-/* Fourth projection preset: two vertical wings of player seats around a central stage */
-#screen.preset-four:not(.hidden){position:relative!important;display:flex!important;flex-direction:column!important;aspect-ratio:16/9!important;width:min(100%,177.7778vh)!important;height:auto!important;min-height:0!important;max-height:100vh!important;overflow:hidden!important;padding:1.2%!important;box-sizing:border-box!important;background:radial-gradient(ellipse at 50% 48%,#283b59 0%,#101d35 56%,#080f1e 100%)!important;border:3px double #c7a66b!important}
-#screen.preset-four .screen-header{flex:0 0 9%!important;min-height:0!important;display:flex!important;align-items:center!important}
-#screen.preset-four .screen-brand{font-family:Georgia,"Noto Serif SC",serif!important;color:#f3dfb8!important;font-size:clamp(22px,2.6vw,40px)!important}
-#screen.preset-four .screen-round{color:#f4dfb6!important;border:1px solid #c6a36a!important;border-radius:8px!important;padding:6px 12px!important}
-#screen.preset-four .screen-layout{flex:1 1 0!important;min-height:0!important;display:grid!important;grid-template-columns:13% minmax(0,1fr) 13%!important;grid-template-rows:1fr!important;gap:1%!important;align-items:stretch!important}
-#screen.preset-four .screen-side{align-self:center!important;max-height:88%!important;padding:clamp(8px,.9vw,14px)!important;border:2px double #c9a86c!important;border-radius:12px!important;background:linear-gradient(155deg,#182a43ed,#0b1628ed)!important;color:#f0dfc1!important}
-#screen.preset-four .screen-table-stage{position:relative!important;grid-column:2!important;grid-row:1!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;border:1px solid #bda06c88!important;border-radius:22px!important;background:radial-gradient(ellipse at center,rgba(42,59,82,.72),rgba(11,20,36,.28) 72%,transparent 100%)!important;overflow:visible!important}
-#screen.preset-four .screen-table-ring{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:48%!important;height:66%!important;border:3px double #c8a56a!important;border-radius:50%!important;background:radial-gradient(ellipse,#293d59dd,#101b2ddd 72%)!important;box-shadow:0 0 0 8px #c9a86a18,inset 0 0 35px #d8bc7d22!important}
-#screen.preset-four #screenPlayers{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;max-width:none!important;margin:0!important}
-#screen.preset-four .screen-player{position:absolute!important;left:var(--seat-x)!important;top:var(--seat-y)!important;transform:translate(-50%,-50%)!important;width:clamp(50px,5.2vw,78px)!important;height:clamp(55px,7vh,72px)!important;min-height:0!important;padding:4px 3px!important;gap:2px!important;box-sizing:border-box!important;border:1.5px solid #d4b779!important;border-radius:12px!important;background:linear-gradient(145deg,#344762,#17253a)!important;box-shadow:0 5px 14px #0009,inset 0 0 10px #e2c98b22!important;z-index:3!important}
-#screen.preset-four .screen-seat{width:clamp(19px,1.9vw,28px)!important;height:clamp(19px,1.9vw,28px)!important;margin:0 auto 1px!important;font-size:clamp(9px,.85vw,12px)!important;background:linear-gradient(145deg,#f4dfad,#b88c4e)!important;color:#241b15!important}
-#screen.preset-four .screen-name{font-size:clamp(7px,.72vw,10px)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;color:#f8e9cb!important}
-#screen.preset-four .screen-alive{font-size:clamp(6px,.58vw,8px)!important}
-#screen.preset-four .screen-center-panel{left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:38%!important;min-height:24%!important;z-index:4!important;border:2px solid #c9a76d!important;border-radius:18px!important;background:rgba(8,18,33,.86)!important}
-#screen.preset-four .screen-footer{flex:0 0 7%!important;min-height:0!important;border:1px solid #c9a76d!important;background:#101c30!important;color:#f5e4c4!important}
-@media(max-width:760px){#screen.preset-four:not(.hidden){width:100vw!important;height:56.25vw!important;max-height:100vh!important;padding:1%!important}#screen.preset-four .screen-layout{grid-template-columns:12% minmax(0,1fr) 12%!important;gap:.6%!important}#screen.preset-four .screen-player{width:clamp(27px,5vw,42px)!important;height:clamp(34px,6.2vw,48px)!important;padding:2px 1px!important}#screen.preset-four .screen-seat{width:clamp(12px,2vw,17px)!important;height:clamp(12px,2vw,17px)!important;font-size:6px!important}#screen.preset-four .screen-name{font-size:5px!important}#screen.preset-four .screen-alive{font-size:4px!important}#screen.preset-four .screen-center-panel{width:36%!important;min-height:22%!important}#screen.preset-four .screen-side{padding:2px!important}}
-
-
 /* Hard isolation: host/player views must never render the public projection canvas. */\nbody.host-mode #screen,body.player-mode #screen,body.home-mode #screen{display:none!important}\nbody.screen-mode #home,body.screen-mode #host,body.screen-mode #player{display:none!important}\n#screen.hidden{display:none!important}\n
 
-
-/* Keep the royal ballroom broadcast canvas at 16:9 on every display */
-body:has(#screen.preset-three:not(.hidden)){padding:0!important;overflow:hidden!important;background:#160711!important}
-body:has(#screen.preset-three:not(.hidden)) main{
- width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;
- display:grid!important;place-items:center!important;overflow:hidden!important
-}
-#screen.preset-three:not(.hidden){
- width:min(100vw,177.7778vh)!important;height:min(56.25vw,100vh)!important;
- min-width:0!important;min-height:0!important;max-width:none!important;max-height:100vh!important;
- aspect-ratio:16/9!important;margin:0!important;box-sizing:border-box!important;
-}
-#screen.preset-three:not(.hidden) .screen-header{flex:0 0 8%!important}
-#screen.preset-three:not(.hidden) .screen-layout{flex:1 1 0!important;min-height:0!important;height:auto!important}
-#screen.preset-three:not(.hidden) .screen-footer{
- display:flex!important;flex:0 0 8%!important;min-height:0!important;max-height:9%!important;
- padding:clamp(4px,.7vw,10px) clamp(10px,1.5vw,22px)!important;
- border:2px double #e3bd76!important;border-radius:7px 18px 7px 18px!important;
- background:linear-gradient(90deg,rgba(44,7,20,.96),rgba(112,27,48,.96),rgba(44,7,20,.96))!important;
- box-shadow:0 5px 20px rgba(12,3,8,.55),inset 0 0 18px rgba(240,202,128,.12)!important;
- color:#ffe9bd!important;
-}
-#screen.preset-three:not(.hidden) .screen-footer strong{
- color:#ffdfa0!important;border-color:#d7ad69!important
-}
-#screen.preset-three:not(.hidden) .screen-footer span{color:#fff0d2!important}
-@media(max-width:760px){
- body:has(#screen.preset-three:not(.hidden)) main{display:grid!important;place-items:center!important}
- #screen.preset-three:not(.hidden){width:min(100vw,177.7778vh)!important;height:min(56.25vw,100vh)!important;padding:1%!important}
- #screen.preset-three:not(.hidden) .screen-header{flex-basis:8%!important}
- #screen.preset-three:not(.hidden) .screen-footer{flex-basis:8%!important}
-}
 
 /* Royal Ballroom backdrop: applies exclusively to preset three */
 #screen.preset-three:not(.hidden){
