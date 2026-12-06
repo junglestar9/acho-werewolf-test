@@ -102,9 +102,7 @@ begin
        and status in ('pending','active')
      returning id,match_id,room_code_snapshot,player_name_snapshot,player_seat_snapshot,ability_snapshot
   loop
-    insert into public.ww_awakening_event_logs(
-      match_id,awakening_id,room_id,room_code_snapshot,actor_type,actor_label,event_type,payload
-    ) values (
+    insert into public.ww_awakening_event_logs(match_id,awakening_id,room_id,room_code_snapshot,actor_type,actor_label,event_type,payload) values (
       item.match_id,item.id,p_room_id,item.room_code_snapshot,'host','主持人','awakening_revoked',
       jsonb_build_object(
         'playerId',p_player_id,'seat',item.player_seat_snapshot,
