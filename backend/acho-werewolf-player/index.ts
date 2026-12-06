@@ -193,6 +193,7 @@ Deno.serve(async req=>{
     e.pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
     const targetHunterSkill=resolveHunterSkillSources(e,target);
     if(targetHunterSkill.hasAnyHunterSkill&&!e.pendingHunters.includes(target.seat))e.pendingHunters.push(target.seat);
+    if(targetHunterSkill.hasAnyHunterSkill)e.specialEvent={type:"fragrance_ranger_attack",status:"awaiting_hunter_retaliation",round:Number(e.round||1),rangerPlayerId:String(actor.id),targetPlayerId:String(target.id),hunterSeat:Number(target.seat),resumePhase:"day"};
    }
    // The Ranger is the final night role. Complete this role immediately so
    // the normal night resolver can continue with the ordinary settlement flow.
