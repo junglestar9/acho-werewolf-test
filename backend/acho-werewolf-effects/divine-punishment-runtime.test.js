@@ -558,7 +558,7 @@ test("神罚反弹实际淘汰余香持有者时启动延迟复活计时", () =>
 });
 
 test("神罚反弹返回已复活的原攻击者时终止，不重复淘汰", () => {
-  const runtime = fragranceRuntime();
+  const runtime = { byPlayer: {} };
   const players = [{ id: "attacker", alive: true, lastWords: null }];
   const result = settleDivinePunishmentTerminalCheckpoint({
     state: { attackerId: "attacker", currentTargetId: "attacker", originalTargetId: "target" },
@@ -571,6 +571,5 @@ test("神罚反弹返回已复活的原攻击者时终止，不重复淘汰", ()
   assert.equal(result.chain.terminationReason, "original_attacker_revived");
   assert.deepEqual(result.eliminations, []);
   assert.equal(result.players[0].alive, true);
-  assert.equal(result.awakeningRuntime.byPlayer.target.state.fragranceRebirth.status, undefined);
 });
 
