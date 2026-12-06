@@ -124,3 +124,24 @@ The existing v106 choice RPC does not consume 不信. The final transaction must
 ## Reflected-target identity in the terminal checkpoint
 
 The chain's `used_reflection_card_ids` is append-only and records every physical 反弹 card consumed by this chain. At the terminal-decision checkpoint, v108 derives `isReflectedTarget` from whether that array contains at least one card and persists the boolean in `pending_payload`. The already-eliminated reflected-target promotion stores `isReflectedTarget=true` explicitly. The finalizer must pass this persisted flag to the pure settlement helper; it must not infer reflected status from the current target ID or trust a client-supplied flag.
+
+## Original attacker revival checkpoint
+
+The original attacker can be eliminated and later revived before a reflected chain returns to them. Current alive state alone is insufficient: `is_alive=true` cannot distinguish a player who never died from one who has revived.
+
+The confirmed in-game revival source is the fixed awakening 寻香魅影. Its round-boundary integration is in `backend/acho-werewolf-day/index.ts`:
+- `finishAfterDeaths` increments the round, then calls `resolveFragranceRebirthAtRoundStart`.
+- The runtime changes the fixed-awakening entry's `state.fragranceRebirth.status` from `pending` to `revived` and records `revivedAtRound`.
+- The same day-state commit persists the updated `engine_state.fixedAwakeningRuntime` and the revived player's `is_alive=true`.
+
+The finalizer must determine `originalAttackerRevived` from the locked room snapshot, not from current `ww_players.is_alive` alone. For the currently implemented 寻香魅影 revival, the durable signal is:
+
+```text
+engine_state.fixedAwakeningRuntime.byPlayer[attacker_player_id]
+  .state.fragranceRebirth.status == "revived"
+```
+
+When the chain has returned to its original attacker and this signal is true, the finalizer must terminate with `original_attacker_revived` and must not apply another attack. The check must be performed against the fresh, locked room snapshot in the same finalization transaction. Do not infer revival from a generic alive flag, and do not overwrite the awakening's revived state while settling the chain.
+
+No other in-game effect-card revival path was found in the inspected host, day, resolve, player, effects, and awakening handlers. If another revival source is added later, it must persist an equally durable revival marker and be included in this check before it is considered supported.
+
