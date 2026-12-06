@@ -37,3 +37,14 @@ test("concurrent recovery retries do not consume a code twice", () => {
   assert.match(migration, /ROOM_VERSION_CONFLICT.*40001/s);
   assert.match(migration, /PLAYER_RECOVERY_ALREADY_USED.*40001/s);
 });
+
+test("resume returns a freshly loaded roster after the token-guarded online update", () => {
+  const start = source.indexOf("if(resume){");
+  const end = source.indexOf("const serviceSecret=", start);
+  assert.ok(start >= 0 && end > start, "resume branch must exist");
+  const block = source.slice(start, end);
+  assert.match(block, /\.eq\("token_hash",h\)/);
+  assert.match(block, /const refreshed=await load\(code\)/);
+  assert.match(block, /room:publicState\(refreshed\.room,refreshed\.players\)/);
+  assert.doesNotMatch(block, /room:publicState\(x\.room,x\.players\)/);
+});
