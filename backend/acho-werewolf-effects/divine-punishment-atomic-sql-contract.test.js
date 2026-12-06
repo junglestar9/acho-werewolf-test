@@ -86,3 +86,14 @@ test("terminal-state migration repairs legacy reflection rows that were prematur
   assert.match(terminalStateMigration, /completed_at=null/);
   assert.match(terminalStateMigration, /drop constraint if exists ww_divine_punishment_chains_status_check/);
 });
+
+test("反弹命中烈焰重生持有者时在防御选择前优先触发觉醒", () => {
+  assert.match(defenseChoiceSql, /cardinality\(ch\.used_reflection_card_ids\)>0/);
+  assert.match(defenseChoiceSql, /awakeningId/);
+  assert.match(defenseChoiceSql, /awakening_04/);
+  assert.match(defenseChoiceSql, /extraRoundActive/);
+  assert.match(defenseChoiceSql, /pending_action='apply_attack'/);
+  assert.match(defenseChoiceSql, /flame_rebirth_preempts_reflection/);
+  assert.match(reflectSql, /raise exception 'flame_rebirth_preempts_reflection'/);
+});
+
