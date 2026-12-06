@@ -106,5 +106,5 @@ test("an eliminated Fragrance Ranger is excluded from the active night queue and
   assert.ok(advanceStart>=0&&advanceEnd>advanceStart);
   const advance=host.slice(advanceStart,advanceEnd);
   assert.doesNotMatch(advance,/night_role_skipped/);
-  assert.match(host,/if\(hunterSkillSources\.hasAnyHunterSkill\)\{\s*e\.pendingHunters\.push\(p\.seat\)/);
+  const day=readFileSync(new URL("../acho-werewolf-day/index.ts",import.meta.url),"utf8");\n  assert.match(day,/const hunterSkillSources=resolveHunterSkillSources\(e,p\);\s*if\(hunterSkillSources\.hasAnyHunterSkill\)\{\s*e\.pendingHunters\.push\(p\.seat\)/);
 });
