@@ -75,7 +75,7 @@ test("不信与守护结果必须符合当前防御状态", () => {
 });
 
 test("反弹命中已出局目标可转入统一终局裁定，不重复执行防御", () => {
-  assert.match(migration, /termination_reason='reflected_target_already_eliminated'/);
+  assert.match(reflectionMigration, /termination_reason=case when not v_previous\.is_alive then 'reflected_target_already_eliminated'/);
   assert.match(migration, /'terminalKind',case when ch\.termination_reason='original_attacker_revived'[\s\S]*?then 'original_attacker_revived' else 'target_already_eliminated' end/);
   assert.match(migration, /pending_action is null/);
   assert.match(migration, /guardianStatus','not_checked'/);
