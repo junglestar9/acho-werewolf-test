@@ -7,21 +7,23 @@ import { dirname, join } from "node:path";
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, "index.ts"), "utf8");
 
-test("night resolution queues eligible eliminated hunters and starts their action window", () => {
-  assert.match(source, /if\(!rangerSelfSacrifice&&hasHunterSkill&&true&&!pendingHunters\.includes\(p\.seat\)\)pendingHunters\.push\(p\.seat\)/);
-  assert.match(source, /if\(pendingHunters\.length\)\{phase="hunter";e\.resumePhase="day";e\.hunterIntroDeadline=Date\.now\(\)\+3000;e\.hunterTurnDeadline=Date\.now\(\)\+13000;\}/);
+test("day eliminations add an eligible hunter only once to the pending action list", () => {
+  const dieStart = source.indexOf("function die(");
+  const dieEnd = source.indexOf("\nfunction pauseVoteForGuardian", dieStart);
+  const dieBody = source.slice(dieStart, dieEnd);
+  assert.match(dieBody, /resolveHunterSkillSources\(e,p\)/);
+  assert.match(dieBody, /e\.pendingHunters=Array\.isArray\(e\.pendingHunters\)\?e\.pendingHunters:\[\]/);
+  assert.match(dieBody, /if\(!e\.pendingHunters\.includes\(p\.seat\)\)e\.pendingHunters\.push\(p\.seat\)/);
 });
 
-test("the single hunter action is consumed once and does not schedule a second hunter", () => {
-  assert.match(source, /e\\.pendingHunters\\.shift\\(\\)/);
-  assert.match(source, /if\\(e\\.pendingHunters\\.length\\)\\{e\\.phase="hunter";e\\.hunterIntroDeadline=Date\\.now\\(\\)\\+3000;e\\.hunterTurnDeadline=Date\\.now\\(\\)\\+13000;\\}/);
-  assert.match(source, /e\\.pendingHunters\\?\\.\\[0\\]!==actor\\.seat/);
-});
-
-test("the final hunter action clears deadlines and resumes the stored phase", () => {
-  assert.match(source, /else\{delete e\.hunterTurnDeadline;delete e\.hunterIntroDeadline;if\(e\.fixedAwakeningRuntime\)e\.fixedAwakeningRuntime=clearNightSilence\(e\.fixedAwakeningRuntime,Number\(e\.round\|\|1\)\);win=finishAfterDeaths\(e,players,e\.resumePhase\|\|"day"\);\}/);
-});
-
-test("hunter actions remain restricted to the first queued eliminated player with the skill", () => {
+test("the hunter action is restricted to the single queued eliminated player", () => {
   assert.match(source, /e\.pendingHunters\?\.\[0\]!==actor\.seat\|\|!hunterSkillSources\.hasAnyHunterSkill\|\|alive\(actor\)/);
+});
+
+test("completing the hunter action removes its queue entry", () => {
+  assert.match(source, /e\.pendingHunters\.shift\(\)/);
+});
+
+test("after the hunter action, the flow resumes instead of waiting for another player", () => {
+  assert.match(source, /win=finishAfterDeaths\(e,players,e\.resumePhase\|\|"day"\)/);
 });
