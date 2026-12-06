@@ -109,7 +109,7 @@ Deno.serve(async req=>{
    const copied=e.fixedAwakeningRuntime?.copiedProfessionSkills?.[String(actor.id)]||null;
    const mirrorResult=e.fixedAwakeningRuntime?.mirrorCopyResults?.[String(actor.id)]||null;
    const silence=e.fixedAwakeningRuntime?.silence||{};
-   const silenceTarget=String(silence.currentTargetPlayerId||"")===String(actor.id)?"":String(silence.currentTargetPlayerId||"");
+   const silenceTarget=String(silence.currentTargetPlayerId||"");
    const silenceTargetPlayer=silenceTarget?(players||[]).find((p:any)=>String(p.id)===silenceTarget):null;
    let detail="";
    switch(String(entry.awakeningId||"")){
