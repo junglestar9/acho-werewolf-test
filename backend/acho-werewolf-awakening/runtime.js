@@ -547,7 +547,8 @@ export function resolveGuardianRelation(relation, guardianRoll, hostRoll) {
     ...roll,
     protectedPlayerSurvives: true,
     guardianSacrifices: !roll.success,
-    blocksThisOccurrence: roll.success,
+    // Protection always blocks this occurrence; the roll only decides whether the guardian sacrifices themselves.
+    blocksThisOccurrence: true,
   };
 }
 
