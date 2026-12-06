@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { submitOpeningChoice, skipOpeningChoice, publicOpeningOperation } from "./opening-operations-runtime.js";
 import { isSilencedForNight } from "./awakening-runtime.js";
-import { submitFragranceSnipe, refreshFragranceSnipeTarget } from "../acho-werewolf-awakening/runtime.js";
+import { submitFragranceSnipe } from "../acho-werewolf-awakening/runtime.js";
 import { isWolfFactionMember, getFactionAlignment } from "../acho-werewolf-effects/faction-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -123,7 +123,8 @@ Deno.serve(async req=>{
    switch(String(entry.awakeningId||"")){
     case "awakening_01":{
      const request=ownState.actionRequest;
-     if(ownState.snipeNeedsReselection===true)detail="原目标已出局，请重新选择目标";
+     if(used&&ownState.snipeStatus==="settled")detail="本局主动攻击已结算";
+     else if(ownState.snipeNeedsReselection===true)detail="原目标已出局，请重新选择目标";
       else if(ownState.snipeTargetPlayerId)detail="已锁定目标，等待统一结算";
      else if(request?.status==="pending")detail="行动已提交，等待主持人结算";
      else if(request?.status==="resolved")detail="行动已结算："+String(request.result||"已完成");
@@ -161,12 +162,13 @@ Deno.serve(async req=>{
   }
   if(action==="submit_fragrance_snipe"){
    if(r.status!=="in_game"||!["day","night"].includes(r.phase))return out({error:"snipe_phase_not_available"},409);
-   if(!alive(actor))return out({error:"player_eliminated"},403);
+   if(!alive(actor)||actor.is_alive===false||actorRow.is_alive===false)return out({error:"player_eliminated"},403);
    if(e.paused)return out({error:"game_paused"},409);
    const entry=e.fixedAwakeningRuntime?.byPlayer?.[String(actor.id)];
    if(entry?.awakeningId!=="awakening_01"||entry.branch!=="游侠"||entry.disabled===true)return out({error:"fragrance_ranger_branch_not_active"},403);
    const targetSeat=Number(b.targetSeat);
-   const target=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat);
+   if(!Number.isSafeInteger(targetSeat)||targetSeat<1)return out({error:"invalid_snipe_target"},400);
+   const target=players.find((p:any)=>alive(p)&&p.is_alive!==false&&Number(p.seat)===targetSeat);
    if(!target)return out({error:"snipe_target_not_alive"},400);
    try{
     e.fixedAwakeningRuntime=submitFragranceSnipe(e.fixedAwakeningRuntime,actor.id,{id:target.id,alive:alive(target)});
