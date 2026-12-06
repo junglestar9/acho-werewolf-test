@@ -196,13 +196,13 @@ export function settleDivinePunishmentTerminalCheckpoint({
     reflectedTarget.lastWords = null;
     eliminations.push({
       playerId: String(reflectedTarget.id),
-      reason: "神罚反弹命中，烈焰重生期间再次受到淘汰",
+      reason: rebirth.outcome === "eliminated" ? "神罚反弹成功淘汰" : "神罚反弹命中，烈焰重生额外回合再次受到淘汰",
     });
     return {
       finalized: true,
       chain: {
         status: "completed",
-        terminationReason: "flame_rebirth_extra_round_ended",
+        terminationReason: rebirth.outcome === "eliminated" ? "attack_applied" : "flame_rebirth_extra_round_ended",
       },
       players: nextPlayers,
       awakeningRuntime: nextAwakeningRuntime,
