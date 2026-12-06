@@ -65,3 +65,11 @@ test("divine defense choice persists a server-side ten-second deadline and defau
   assert.ok(!defenseChoiceSql.includes("random("));
   assert.ok(!defenseChoiceSql.includes("set is_alive=false"));
 });
+
+
+test("a reflection that reaches an eliminated target waits for final settlement instead of claiming completion", () => {
+  assert.match(reflectSql, /status=case when v_previous\.is_alive then 'active' else 'awaiting_terminal_settlement' end/);
+  assert.match(reflectSql, /completed_at=null/);
+  assert.match(reflectSql, /'terminal_settlement_required'/);
+  assert.doesNotMatch(reflectSql, /else 'terminated' end/);
+});
