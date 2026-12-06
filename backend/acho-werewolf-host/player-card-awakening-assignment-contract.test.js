@@ -46,3 +46,13 @@ test("host controls are disabled once the match or opening confirmation is locke
   assert.match(awakening, /editable: room\.status === "waiting" && room\.host_state\?\.openingConfirmation\?\.active !== true/);
   assert.match(html, /editable\?'':'disabled'/);
 });
+
+test("assignment UI releases the save lock before requesting a forced refresh", () => {
+  const start = html.indexOf('$("playerCardAssignments")?.addEventListener');
+  const end = html.indexOf('</script><script src="./awakening-host.js"', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = html.slice(start, end);
+  const unlock = handler.indexOf('finally{__integratedAssignmentBusy=false;}');
+  const refresh = handler.indexOf('refreshIntegratedPlayerAssignments(refreshState?.hostState?.players||[],true)');
+  assert.ok(unlock >= 0 && refresh > unlock, "forced refresh must run after the busy lock is released");
+});
