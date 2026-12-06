@@ -2948,75 +2948,14 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <h4>本局卡牌</h4><div id="effectHostCards"></div>
 <h4>待处理提交</h4><div id="effectHostSubmissions"></div>
 </section></div>
-<div id="hostPageAwakening" class="hidden">\n<section class="phase-controls" style="margin-bottom:14px;border:1px solid #b58b45">
+<div id="hostPageAwakening" class="hidden">
+<section class="phase-controls" style="margin-bottom:14px;border:1px solid #b58b45">
 <h3>🌟 六种固定觉醒技能分配</h3>
-<p class="muted">这是游戏固定觉醒技能，与下方自定义觉醒能力库分开管理。仅等待开局时可修改；每名玩家最多一项，每种技能最多分配给一人。保存后由服务器保留，开局时初始化本局状态。</p>
+<p class="muted">只分配六项固定觉醒。每名玩家最多一项，每种觉醒最多分配给一名玩家；游戏开始后自动锁定。</p>
 <div id="fixedAwakeningRows"><p class="muted">正在读取玩家和分配…</p></div>
 <div class="grid"><button type="button" id="fixedAwakeningRefresh" class="alt">刷新分配</button><button type="button" id="fixedAwakeningSave">保存六种技能分配</button></div>
 <p id="fixedAwakeningStatus" class="muted" role="status">尚未读取固定觉醒技能。</p>
 </section>
-
-<section class="phase-controls">
-<h3>✨ 觉醒能力库</h3>
-<p class="muted">管理本房间可用的觉醒能力。停用不会删除历史记录；能力效果由后续游戏规则模块执行。</p>
-<div class="grid"><button type="button" id="awRefresh" class="alt">刷新数据</button><button type="button" id="awNewAbility">＋ 新增能力</button></div>
-<div id="awAbilityEditor" class="phase-controls hidden" style="margin-top:12px">
-<h4 id="awAbilityEditorTitle">新增能力</h4>
-<label>能力名称 <input id="awAbilityName" maxlength="80" placeholder="例如：夜视"></label>
-<label>能力分类 <select id="awAbilityCategory"><option value="information">信息</option><option value="attack">攻击</option><option value="defense">防御</option><option value="support">辅助</option><option value="control">控制</option><option value="special">特殊</option></select></label>
-<label>能力说明 <textarea id="awAbilityDescription" rows="2" maxlength="1000" placeholder="说明能力用途与限制"></textarea></label>
-<div><strong>适用身份</strong><div class="grid">
-<label><input type="checkbox" data-aw-role value="villager">平民</label><label><input type="checkbox" data-aw-role value="wolf">夜枭</label><label><input type="checkbox" data-aw-role value="witch">掌药者</label><label><input type="checkbox" data-aw-role value="hunter">游侠</label><label><input type="checkbox" data-aw-role value="seer">言灵师</label>
-</div><p class="muted">不勾选代表不限身份。</p></div>
-<div class="grid"><label>每次发放可用次数 <input id="awAbilityUses" type="number" min="1" max="99" value="1"></label><label>执行方式 <select id="awAbilityExecution"><option value="player">玩家主动使用</option><option value="automatic">自动触发</option><option value="host">主持人执行</option><option value="passive">被动效果</option></select></label></div>
-<label>效果类型标识 <input id="awAbilityEffectType" maxlength="60" value="custom" placeholder="例如：extra_protection"></label>
-<label>效果配置 JSON <textarea id="awAbilityEffectConfig" rows="4" spellcheck="false">{}</textarea></label>
-<div class="grid"><label><input id="awAbilityDuplicate" type="checkbox" checked>允许重复获得</label><label>重复效果处理 <select id="awAbilityStacking"><option value="host_decides">由主持人决定</option><option value="stack">叠加</option><option value="replace">替换</option><option value="strongest">保留较强效果</option><option value="reject">阻止重复发放</option></select></label></div>
-<label>显示方式 <select id="awAbilityVisibility"><option value="private">私人</option><option value="public_event">公开事件</option></select></label>
-<div class="grid"><button type="button" id="awAbilitySave">保存能力</button><button type="button" id="awAbilityCancel" class="alt">取消</button></div>
-</div>
-<div id="awAbilityList"></div>
-</section>
-<section class="phase-controls" style="margin-top:14px">
-<h3>🎁 本局觉醒发放</h3>
-<p id="awMatchInfo" class="muted">正在读取当前对局…</p>
-<div class="grid">
-<label>指定玩家 <select id="awGrantPlayer"><option value="">请先开始游戏</option></select></label>
-<label>选择能力 <select id="awGrantAbility"><option value="">请选择能力</option></select></label>
-</div>
-<div class="grid">
-<label>发放次数 <input id="awGrantUses" type="number" min="1" max="99" placeholder="跟随能力默认次数"></label>
-<label>叠加决策 <select id="awGrantStacking"><option value="independent">独立保留</option><option value="stack">叠加效果</option><option value="replace">替换旧效果</option><option value="strongest">保留较强效果</option><option value="reject">存在重复时阻止</option></select></label>
-</div>
-<div class="grid">
-<label>可见范围 <select id="awGrantVisibility"><option value="private">私人（仅指定玩家）</option><option value="public_event">公开事件</option></select></label>
-<label>呈现方式 <select id="awGrantPresentation"><option value="hidden">不公开展示</option><option value="animation">仅播放觉醒动画</option><option value="player">显示玩家获得觉醒</option><option value="player_ability">显示玩家与能力名称</option></select></label>
-</div>
-<button type="button" id="awGrantButton">确认发放觉醒</button>
-<p class="muted">重复获得会建立独立能力实例；选择「替换旧效果」时，旧实例会撤销并保留记录。当前阶段完成发放与撤销记录，能力实际效果接入将在下一阶段处理。</p>
-</section>
-<section class="phase-controls" style="margin-top:14px">
-<h3>📜 本局觉醒记录</h3>
-<div id="awGrantList"><p class="muted">尚未读取觉醒记录。</p></div>
-</section>
-<section class="phase-controls" style="margin-top:14px">
-<h3>📨 玩家觉醒使用申请</h3>
-<p class="muted">批准仅代表主持确认申请可进入后续结算，不会立即执行效果，也不会扣除次数。效果引擎接入前，请勿将批准理解为技能已生效。</p>
-<div id="awUseRequestList"><p class="muted">正在读取玩家申请…</p></div>
-</section>
-<section class="phase-controls" style="margin-top:14px">
-<h3>📚 觉醒方案模板</h3>
-<p class="muted">可创建、复制、编辑、导入和导出方案。模板保存或预览都不会自动发放能力。</p>
-<div id="awTemplateEditorTitle"><strong>创建方案模板</strong></div>
-<label>方案名称 <input id="awTemplateName" maxlength="80" placeholder="例如：进阶觉醒方案"></label>
-<label>方案说明 <textarea id="awTemplateDescription" rows="2" maxlength="1000" placeholder="这套方案的玩法说明"></textarea></label>
-<div><strong>选择方案包含的能力</strong><div id="awTemplateAbilities"></div></div>
-<div class="grid"><button type="button" id="awTemplateSave">保存方案</button><button type="button" id="awTemplateReset" class="alt">新建空白方案</button><button type="button" id="awImportButton" class="alt">导入 JSON</button></div>
-<input id="awImportFile" type="file" accept="application/json,.json" class="hidden">
-<div id="awTemplateList"></div>
-<h4>方案预览</h4><pre id="awTemplatePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;padding:10px;border-radius:10px;background:rgba(0,0,0,.25)">选择方案后点击「预览」</pre>
-</section>
-<p id="awStatus" class="muted" role="status">觉醒管理模块尚未读取数据。</p>
 </div>
 <div id="player" class="panel hidden"><h2>玩家面板</h2><button id="playerExit" type="button" class="alt" style="float:right">退出房间</button><p id="playerInfo"></p><section id="playerOpeningOperations" class="phase-controls hidden" style="margin:10px 0;padding:14px;border:1px solid #b58b45;background:linear-gradient(145deg,#292638,#151c2a)">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -3029,11 +2968,6 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <strong style="color:#f4d58e">✨ 我的觉醒技能</strong>
 <div id="playerAwakeningName" style="font-size:20px;font-weight:800;margin-top:8px"></div>
 <p id="playerAwakeningStatus" class="muted" style="margin:6px 0 0"></p>
-</section><section id="playerCustomAwakening" class="phase-controls hidden" style="margin:10px 0;border:1px solid #9b80bd;background:linear-gradient(145deg,#292638,#151c2a)">
-<strong style="color:#e6d4ff">✨ 主持人发放的觉醒</strong>
-<p class="muted" style="margin:6px 0">这里仅显示主持人发放给你的觉醒能力。你可以申请使用已获得的能力，由主持人审核并确认结算；玩家不能自行创建或申请新增觉醒能力。</p>
-<div id="playerCustomAwakeningList"></div>
-<div id="playerCustomAwakeningHistory" style="margin-top:10px"></div>
 </section><section id="playerEffectCards" class="phase-controls hidden" style="margin:10px 0;border:1px solid #b58b45;background:linear-gradient(145deg,#292638,#151c2a)">
 <strong style="color:#f4d58e">🃏 我的效果卡</strong>
 <div id="playerEffectCardList" style="margin-top:8px"></div>
@@ -3429,38 +3363,6 @@ if((p.status==="in_game"||p.status==="ended")&&(window.__fixedAwakeningLastKey!=
  $("playerAwakeningCard")?.classList.add("hidden");
  window.__fixedAwakeningLastFetch=0;window.__fixedAwakeningLastKey=awakeningSessionKey;
 }
-if(p.status==="in_game"&&s.mode==="player"){
- const customCode=s.code,customPlayer=s.player;
- try{
-  const custom=await api("player",{roomCode:customCode,playerToken:customPlayer,action:"get_custom_awakening_grants"});
-  if(s.mode!=="player"||s.code!==customCode||s.player!==customPlayer)throw new Error("stale_player_session");
-  const panel=$("playerCustomAwakening"),list=$("playerCustomAwakeningList"),history=$("playerCustomAwakeningHistory");
-  const grants=custom.grants||[],requests=custom.requests||[];
-  if(panel&&grants.length){
-   panel.classList.remove("hidden");
-   list.innerHTML=grants.map(g=>{
-    const a=g.ability_snapshot||{},status=g.status==="active"?"可用":g.status==="depleted"?"次数已用完":g.status==="revoked"?"已撤销":g.status;
-    const uses=g.remaining_uses===null?"不限次数":("剩余 "+Number(g.remaining_uses||0)+" 次");
-    const pending=requests.some(x=>x.awakening_id===g.id&&x.status==="pending");
-    return '<article class="player-awakening-item"><div class="player-awakening-item-head"><strong>'+esc(a.name||"自定义觉醒")+'</strong><span class="player-awakening-uses">'+esc(status+" · "+uses)+'</span></div><p class="player-awakening-latest">'+esc(a.description||"主持人分配的自定义觉醒能力")+'</p><label style="display:block;margin-top:8px">申请说明（可选）<textarea data-custom-awakening-note="'+esc(g.id)+'" rows="2" maxlength="500" placeholder="说明你准备如何使用这项能力" style="width:100%"></textarea></label><button type="button" data-custom-awakening-submit="'+esc(g.id)+'" '+(g.status!=="active"||pending||d.me?.alive===false?"disabled":"")+' style="margin-top:8px">'+(pending?"已有申请等待审核":"提交使用申请")+'</button></article>';
-   }).join("");
-   history.innerHTML=requests.length?'<strong>使用申请记录</strong>'+requests.map(x=>{
-    const label={pending:"等待主持人审核",approved:"已批准，等待结算",rejected:"已驳回",applied:"已结算",cancelled:"已取消"}[x.status]||x.status;
-    const note=x.host_decision?.note||x.request_payload?.note||"";
-    return '<div class="player-awakening-history-item"><div class="player-awakening-item-head"><strong>'+esc(grants.find(g=>g.id===x.awakening_id)?.ability_snapshot?.name||"觉醒使用申请")+'</strong><span class="player-awakening-status">'+esc(label)+'</span></div><p>'+esc(note)+'</p></div>';
-   }).join(""):'';
-   list.querySelectorAll("[data-custom-awakening-submit]").forEach(button=>button.onclick=async()=>{
-    const awakeningId=button.dataset.customAwakeningSubmit,textarea=list.querySelector('[data-custom-awakening-note="'+awakeningId+'"]');
-    button.disabled=true;
-    try{
-     const result=await api("player",{roomCode:customCode,playerToken:customPlayer,action:"submit_awakening_use_request",awakeningId,requestId:crypto.randomUUID(),requestPayload:{note:String(textarea?.value||"").trim()}});
-     say(result.duplicateRequest?"这项申请已提交过，已同步原申请状态。":"觉醒使用申请已提交，等待主持人审核。");
-     await refresh();
-    }catch(error){say("申请提交失败："+error.message);button.disabled=false;}
-   });
-  }else if(panel){panel.classList.add("hidden");list.innerHTML="";history.innerHTML="";}
- }catch(error){if(error.message!=="stale_player_session")console.warn("custom awakening refresh",error);}
-}else $("playerCustomAwakening")?.classList.add("hidden");
 syncAvatarPresetOptions(p.screenPreset);const goldAvatarSet=await royalGoldAvatarSet();const isGoldPlayerAvatar=goldAvatarSet.has(d.me.avatar||'');if(d.me.avatar&&!(Number(p.screenPreset)!==1&&isGoldPlayerAvatar)){$('playerAvatarPreview').src=d.me.avatar;$('playerAvatarPreview').style.display='block'}else{$('playerAvatarPreview').src=sceneDefaultAvatarAsset(p.screenPreset);$('playerAvatarPreview').style.display='block'}$('playerInfo').textContent='房间 '+s.code+' · '+d.me.seat+' 号 '+d.me.name+' · '+(p.status==='ended'?(p.winner==='狼人阵营'?'🏆 夜枭胜利':'🏆 平民胜利'):(d.paused?'⏸ 已暂停':({waiting:'等待中',day:'白天',night:'夜晚',voting:'白天投票',runoff:'白天加投',hunter:'游侠反击'}[p.phase]||p.phase)));if(p.status==='ended'&&p.winReason)$('playerInfo').textContent+=' · '+p.winReason;$('role').textContent=d.roleName||'等待分配身份';const status=$('playerCurrentStatus'),statusText=d.me?.status||(d.me?.alive===false?'被带走':'存活');status.textContent=statusText;status.classList.toggle('is-out',statusText!=='存活');if(d.role!=='wolf'||d.roleName!=='夜枭'){d.wolfTurnDeadline=null;d.wolfRunoff=false;const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}playerActions(d);
 if(d.role!=='wolf'||d.roleName!=='夜枭'){const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}renderWolfChat('wolfChatPanel','wolfChatMessages','wolfChatInput','wolfChatSend',d.wolfChat,d.canWolfChat,'player')}
  if(s.mode==='host'&&p.status==='in_game'&&!engine.paused){
