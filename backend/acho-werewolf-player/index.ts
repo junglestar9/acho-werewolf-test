@@ -177,6 +177,8 @@ Deno.serve(async req=>{
     // A target eliminated before settlement unlocks the shot for reselection.
     e.fixedAwakeningRuntime=refreshFragranceSnipeTarget(e.fixedAwakeningRuntime,actor.id,players);
     e.fixedAwakeningRuntime=submitFragranceSnipe(e.fixedAwakeningRuntime,actor.id,{id:target.id,alive:alive(target)});
+    const snipeEntry=e.fixedAwakeningRuntime.byPlayer[String(actor.id)];
+    snipeEntry.state.snipeSubmittedPhase=r.phase;
    }catch(error:any){return out({error:error?.message||"snipe_submission_failed"},409);}
    const events=[
     {audience:"host",event_type:"fragrance_snipe_submitted",payload:{playerId:actor.id,seat:actor.seat,targetPlayerId:target.id,targetSeat:target.seat,phase:r.phase}},
