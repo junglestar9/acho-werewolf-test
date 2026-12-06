@@ -33,7 +33,9 @@ test("opening operations are limited to the authenticated player's own tasks",()
   assert.ok(start>=0&&end>start);
   const branch=player.slice(start,end);
   assert.match(branch,/String\(task\.playerId\)===String\(actor\.id\)/);
-  assert.match(branch,/status,startedAt,deadline,serverNow,role,roleName,tasks/);
+  assert.match(branch,/return out\(\{ok:true,active:true,status:opening\.status/);
+  assert.match(branch,/startedAt:opening\.startedAt,deadline:opening\.deadline,serverNow:now/);
+  assert.match(branch,/role:actor\.role,roleName:NAMES\[actor\.role\]/);
 });
 
 test("opening operation UI offers only server-provided legal choices and submits the selected operation",()=>{
