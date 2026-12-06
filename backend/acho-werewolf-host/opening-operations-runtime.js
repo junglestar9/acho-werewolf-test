@@ -143,12 +143,17 @@ export function publicOpeningOperation(task, players = []) {
       const p = byId.get(String(id));
       return p ? { id: String(p.id), seat: Number(p.seat), name: String(p.display_name || p.name || "") } : null;
     }).filter(Boolean);
+  const selectedTarget=task.choice===null||task.choice===undefined?null:byId.get(String(task.choice));
   return {
     id: task.id,
     kind: task.kind,
     status: task.status,
     choice: task.choice,
+    choiceLabel: task.kind==="slash_card"?String(task.choice||""):(task.kind==="silence_activation"&&task.choice==="activate"?"已启用":selectedTarget?String(selectedTarget.seat)+"号 · "+String(selectedTarget.display_name||selectedTarget.name||"玩家"):null),
     skipped: !!task.skipped,
+    effectApplied: task.effectApplied===true,
+    grantPending: task.grantPending===true&&!task.grantConfirmed,
+    grantConfirmed: task.grantConfirmed===true,
     legalChoices,
   };
 }
