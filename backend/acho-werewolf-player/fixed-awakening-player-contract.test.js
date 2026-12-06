@@ -96,24 +96,25 @@ test("an eliminated Fragrance Ranger is excluded from the active night queue and
   const queueLine=host.split("\\n").find(line=>line.includes('e.nightQueue=["wolf","witch","seer","hunter"]'));
   assert.ok(queueLine);
   assert.match(queueLine,/p\?\.alive&&p\?\.role==="hunter"/);
-  const advanceStart=host.indexOf('e.nightStep=Number(e.nightStep??-1)+1;');
-  const advanceEnd=host.indexOf('}else if(action==="set_night_role")',advanceStart);
-  assert.ok(advanceStart>=0&&advanceEnd>advanceStart);
-  const advance=host.slice(advanceStart,advanceEnd);
-  assert.doesNotMatch(advance,/night_role_skipped/);
   const day=readFileSync(new URL("../acho-werewolf-day/index.ts",import.meta.url),"utf8");
-  assert.match(day,/const hunterSkillSources=resolveHunterSkillSources\(e,p\);\s*if\(hunterSkillSources\.hasAnyHunterSkill\)\{\s*e\.pendingHunters\.push\(p\.seat\)/);
+  assert.match(day,/const hunterSkillSources=resolveHunterSkillSources\(e,p\);\s*if\(hunterSkillSources\.hasAnyHunterSkill\)\{/);
+  assert.match(day,/if\(!rangerSelfSacrifice&&hasHunterSkill&&true&&!pendingHunters\.includes\(p\.seat\)\)pendingHunters\.push\(p\.seat\)/);
+  const playerAction=player.slice(player.indexOf('if(action==="submit_fragrance_snipe"){'),player.indexOf('if(!alive(actor))',player.indexOf('if(action==="submit_fragrance_snipe"){')));
+  assert.match(playerAction,/const targetHunterSkill=resolveHunterSkillSources\(e,target\)/);
+  assert.match(playerAction,/if\(targetHunterSkill\.hasAnyHunterSkill&&!e\.pendingHunters\.includes\(target\.seat\)\)e\.pendingHunters\.push\(target\.seat\)/);
+  assert.match(playerAction,/actor\.alive=false/);
+  assert.match(playerAction,/target\.alive=false/);
 });
 
-
-test("an eliminated Fragrance Ranger cannot submit another active shot and a locked target is not reopened for reselection",()=>{
+test("Fragrance Ranger active attack is one-time, action-stage-only, and does not use deferred target locking",()=>{
   const start=player.indexOf('if(action==="submit_fragrance_snipe"){');
   const end=player.indexOf('if(!alive(actor))',start);
   const branch=player.slice(start,end);
+  assert.match(branch,/r\.phase!=="night"\|\|e\.activeRole!=="hunter"/);
+  assert.match(branch,/entry\.used=true/);
+  assert.match(branch,/entry\.state=.*snipeStatus:"settled"/);
   assert.match(branch,/!alive\(actor\)\|\|actor\.is_alive===false\|\|actorRow\.is_alive===false/);
-  assert.match(branch,/submitFragranceSnipe\(e\.fixedAwakeningRuntime,actor\.id/);
-  assert.doesNotMatch(branch,/refreshFragranceSnipeTarget/);
+  assert.doesNotMatch(branch,/submitFragranceSnipe|pending_settlement|snipe_target_already_locked/);
   const runtime=readFileSync(new URL("../acho-werewolf-awakening/runtime.js",import.meta.url),"utf8");
   assert.match(runtime,/assert\(!entry\.disabled && !entry\.used, "fragrance_already_used"\)/);
-  assert.match(runtime,/assert\(!prior \|\| entry\.state\?\.snipeNeedsReselection === true, "snipe_target_already_locked"\)/);
 });
