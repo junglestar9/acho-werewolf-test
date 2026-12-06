@@ -39,3 +39,10 @@ test("player card displays the server-provided skill-specific progress beside th
 test("player awakening card displays the server-provided invalidation reason", () => {
   assert.match(html, /失效原因：.*entry\.disabledReason/);
 });
+
+test("player can still read their own final awakening state after the match ends", () => {
+  assert.match(branch, /r\.status!==\"in_game\"&&r\.status!==\"ended\"/);
+  assert.match(html, /p\.status===\"in_game\"\|\|p\.status===\"ended\"/);
+  assert.match(html, /p\.status!==\"in_game\"&&p\.status!==\"ended\"/);
+  assert.match(branch, /expiredAtGameEnd/);
+});
