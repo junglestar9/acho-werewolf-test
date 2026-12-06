@@ -650,8 +650,7 @@ export function settleGuardianInterception(runtime, relations, pending, guardian
 
 /**
  * Apply the already-resolved guardian outcome to an in-memory player list.
- * The protected target is spared; a sacrificing guardian is eliminated only
- * when their own Flame Rebirth did not preserve them.
+ * The protected target is spared; a failed guardian roll eliminates the guardian.
  */
 /**
  * Resolve one queued guardian interception and identify the next protected
@@ -894,11 +893,6 @@ export function settleGuardianInterceptionQueueStep({
       id: String(pending.guardianId),
       reason: "守护骰点失败，守护者牺牲",
     });
-    nextRuntime = recordFragranceRebirthElimination(
-      nextRuntime,
-      String(pending.guardianId),
-      Number(pending.round),
-    );
   }
   if (settled.resolution.guardianSurvives) {
     awakeningTriggers.push({
@@ -992,15 +986,11 @@ export function resolveGuardianRelation(relation, guardianRoll, hostRoll) {
 }
 
 /**
- * Resolve a protected player's elimination occurrence.
- * The protected player always survives this occurrence. If the guardian loses
- * the roll, their sacrifice is checked against their own awakening protections.
+ * Resolve one protected player's elimination occurrence.
+ * Guardian protection and Flame Rebirth are separate awakening effects.
  */
 export function resolveGuardianElimination(runtime, relation, guardianRoll, hostRoll, currentRound) {
   const guardianResult = resolveGuardianRelation(relation, guardianRoll, hostRoll);
-  // Guardian and Flame Rebirth are mutually exclusive awakening assignments.
-  // A failed Guardian roll therefore sacrifices its holder without attempting
-  // to invoke another awakening on the same player.
   return {
     runtime: clone(runtime),
     relation: guardianResult.relation,
