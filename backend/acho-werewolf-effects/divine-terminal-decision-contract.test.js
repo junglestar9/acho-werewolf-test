@@ -50,6 +50,11 @@ test("没有不信卡时仍检查当前目标的有效守护关系", () => {
   assert.match(branch, /guardian_outcome_not_applicable/);
 });
 
+test("守护关系快照必须是数组，避免损坏状态被当作无守护者", () => {
+  assert.match(migration, /jsonb_typeof\(coalesce\(r\.engine_state->'guardianRelations','\[\]'::jsonb\)\) <> 'array'/);
+  assert.match(migration, /guardian_relations_invalid/);
+});
+
 test("不信与守护结果必须符合当前防御状态", () => {
   assert.match(migration, /unbelief_outcome_required/);
   assert.match(migration, /guardian_outcome_required/);
