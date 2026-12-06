@@ -167,7 +167,7 @@ begin
     if ch.current_target_player_id<>ch.attacker_player_id then
       raise exception 'revived_attacker_target_mismatch';
     end if;
-    if v_by_player #>> array[ch.attacker_player_id::text,'state','fragranceRebirth','status'] <> 'revived' then
+    if coalesce(v_by_player #>> array[ch.attacker_player_id::text,'state','fragranceRebirth','status'],'') <> 'revived' then
       raise exception 'original_attacker_revival_marker_missing';
     end if;
     v_final_reason := 'original_attacker_revived';
