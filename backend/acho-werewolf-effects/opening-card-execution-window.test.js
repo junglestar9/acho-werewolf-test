@@ -39,7 +39,7 @@ test("atomic SQL allows only defined opening-card no-effect consumption exceptio
 
 test("host cannot start the game while any submitted opening effect card remains pending", () => {
   const hostUi = readFileSync("crossborder-v1/index.html", "utf8");
-  const start = hostUi.indexOf("const pendingOpeningCards=(openingSubmissionRows.submissions||[])");
+  const start = hostUi.indexOf("const [openingCardRows,openingSubmissionRows]=await Promise.all([");
   const end = hostUi.indexOf("await host('start_game');", start);
   assert.notEqual(start, -1, "start flow must inspect pending opening-card submissions");
   assert.notEqual(end, -1, "pending-card guard must run before start_game");
