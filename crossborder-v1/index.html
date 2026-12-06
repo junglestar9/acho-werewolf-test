@@ -3288,9 +3288,9 @@ body:has(#screen.preset-one:not(.hidden)) main{
  <div class="player-avatar-tools">
   <div class="player-avatar-presets">
    <button id="avatarSceneDefault" type="button" class="alt">↺ 恢复场景默认</button>
-   <button id="avatarNeutral" type="button" class="alt">◇ 金色中性头像</button>
-   <button id="avatarMale" type="button" class="alt">♂ 金色男性头像</button>
-   <button id="avatarFemale" type="button" class="alt">♀ 金色女性头像</button>
+   <button id="avatarNeutral" type="button" class="alt" hidden>◇ 金色中性头像</button>
+   <button id="avatarMale" type="button" class="alt" hidden>♂ 金色男性头像</button>
+   <button id="avatarFemale" type="button" class="alt" hidden>♀ 金色女性头像</button>
    <label class="player-avatar-upload">🖼️ 自定义头像<input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*"></label>
   </div>
   <span class="muted">恢复场景默认会清除自定义头像，并自动跟随主持人当前场景；金色头像和自定义头像会固定显示，不随场景切换。</span>
@@ -3660,7 +3660,7 @@ if(p.status==="in_game"&&(!window.__fixedAwakeningLastFetch||Date.now()-window._
 }else if(p.status!=="in_game"){
  $("playerAwakeningCard")?.classList.add("hidden");
  window.__fixedAwakeningLastFetch=0;
-}if(d.me.avatar&&!d.me.avatar.startsWith('data:image/svg+xml')){$('playerAvatarPreview').src=d.me.avatar;$('playerAvatarPreview').style.display='block'}else{$('playerAvatarPreview').src=sceneDefaultAvatarAsset(p.screenPreset);$('playerAvatarPreview').style.display='block'}$('playerInfo').textContent='房间 '+s.code+' · '+d.me.seat+' 号 '+d.me.name+' · '+(p.status==='ended'?(p.winner==='狼人阵营'?'🏆 夜枭胜利':'🏆 平民胜利'):(d.paused?'⏸ 已暂停':({waiting:'等待中',day:'白天',night:'夜晚',voting:'白天投票',runoff:'白天加投',hunter:'游侠反击'}[p.phase]||p.phase)));if(p.status==='ended'&&p.winReason)$('playerInfo').textContent+=' · '+p.winReason;$('role').textContent=d.roleName||'等待分配身份';const status=$('playerCurrentStatus'),statusText=d.me?.status||(d.me?.alive===false?'被带走':'存活');status.textContent=statusText;status.classList.toggle('is-out',statusText!=='存活');if(d.role!=='wolf'||d.roleName!=='夜枭'){d.wolfTurnDeadline=null;d.wolfRunoff=false;const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}playerActions(d);
+}syncAvatarPresetOptions(p.screenPreset);if(d.me.avatar&&!d.me.avatar.startsWith('data:image/svg+xml')){$('playerAvatarPreview').src=d.me.avatar;$('playerAvatarPreview').style.display='block'}else{$('playerAvatarPreview').src=sceneDefaultAvatarAsset(p.screenPreset);$('playerAvatarPreview').style.display='block'}$('playerInfo').textContent='房间 '+s.code+' · '+d.me.seat+' 号 '+d.me.name+' · '+(p.status==='ended'?(p.winner==='狼人阵营'?'🏆 夜枭胜利':'🏆 平民胜利'):(d.paused?'⏸ 已暂停':({waiting:'等待中',day:'白天',night:'夜晚',voting:'白天投票',runoff:'白天加投',hunter:'游侠反击'}[p.phase]||p.phase)));if(p.status==='ended'&&p.winReason)$('playerInfo').textContent+=' · '+p.winReason;$('role').textContent=d.roleName||'等待分配身份';const status=$('playerCurrentStatus'),statusText=d.me?.status||(d.me?.alive===false?'被带走':'存活');status.textContent=statusText;status.classList.toggle('is-out',statusText!=='存活');if(d.role!=='wolf'||d.roleName!=='夜枭'){d.wolfTurnDeadline=null;d.wolfRunoff=false;const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}playerActions(d);
 const customBox=$("playerCustomAwakenings"),customList=$("playerCustomAwakeningList");
 if(customBox&&customList){
  const grants=Array.isArray(d.myAwakenings)?d.myAwakenings:[];
@@ -3949,7 +3949,7 @@ function blackDefaultAvatarAsset(){
 }
 function sceneDefaultAvatarAsset(preset){
  const v=String(preset||'1');
- return ['1','3'].includes(v)?royalAvatarAsset('neutral'):blackDefaultAvatarAsset();
+ return v==='1'?royalAvatarAsset('neutral'):blackDefaultAvatarAsset();
 }
 async function royalAvatarData(gender){
  const response=await fetch(royalAvatarAsset(gender),{cache:'no-store'});
@@ -3962,7 +3962,13 @@ async function royalAvatarData(gender){
   reader.readAsDataURL(blob);
  });
 }
+function syncAvatarPresetOptions(preset){
+ const isFirstPreset=String(preset||'1')==='1';
+ ['avatarNeutral','avatarMale','avatarFemale'].forEach(id=>{const button=$(id);if(button)button.hidden=!isFirstPreset;});
+ const box=$('playerAvatarBox');if(box)box.dataset.screenPreset=String(preset||'1');
+}
 async function setRoyalAvatar(gender){
+ if(String($('playerAvatarBox')?.dataset.screenPreset||'1')!=='1'){say('金色头像仅适用于第一预设');return;}
  try{
   const avatar=await royalAvatarData(gender);
   if(avatar.length>140000)throw Error('头像图片过大，请重试');
