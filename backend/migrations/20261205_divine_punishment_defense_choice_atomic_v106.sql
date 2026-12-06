@@ -72,6 +72,33 @@ begin
    where id=ch.current_target_player_id and room_id=r.id;
   if not found or not v_actor.is_alive then raise exception 'divine_current_target_not_alive'; end if;
 
+  -- A reflected strike hitting a Flame Rebirth holder is intercepted before
+  -- defense selection. Do not expose 不信/反弹 choices or consume another card.
+  if cardinality(ch.used_reflection_card_ids)>0 and (
+    (
+      r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'awakeningId']='awakening_04'
+      and coalesce((r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'disabled'])::boolean,false)=false
+      and coalesce((r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'used'])::boolean,false)=false
+    )
+    or coalesce((r.engine_state #>> array['fixedAwakeningRuntime','byPlayer',ch.current_target_player_id::text,'state','extraRoundActive'])::boolean,false)
+  ) then
+    v_step := ch.step_number+1;
+    update public.ww_divine_punishment_chains
+       set status='active',pending_action='apply_attack',step_number=v_step,
+           pending_payload=jsonb_build_object('preemptedDefense','flame_rebirth'),
+           updated_at=now()
+     where id=ch.id;
+    v_result := jsonb_build_object('status','selected','defense',null,
+      'pending_action','apply_attack','awakening_preemption','flame_rebirth');
+    insert into public.ww_divine_punishment_chain_steps(
+      chain_id,step_number,request_id,actor_player_id,action,target_player_id,input_payload,result_payload
+    ) values (
+      ch.id,v_step,p_request_id,v_actor.id,'flame_rebirth_preempts_reflection',
+      ch.current_target_player_id,'{}'::jsonb,v_result
+    );
+    return jsonb_build_object('ok',true,'existing',false,'chain_id',ch.id) || v_result;
+  end if;
+
   select exists(select 1 from public.ww_effect_cards c
     where c.match_id=m.id and c.room_id=r.id and c.player_id=v_actor.id
       and c.card_name='不信' and c.status='available'),
