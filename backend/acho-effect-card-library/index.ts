@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
 
     if (action === "update") {
       const id = cleanText(body.id, 64);
-      if (!/^[0-9a-f-]{36}$/i.test(id)) return reply({ error: "invalid_card_id" }, 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return reply({ error: "invalid_card_id" }, 400);
       const card = validateCard(body.card ?? {}, true);
       if (!Object.keys(card).length) return reply({ error: "no_card_fields_to_update" }, 400);
       const { data, error } = await db.from("acho_effect_cards").update({ ...card, updated_at: new Date().toISOString() })
