@@ -82,8 +82,9 @@ Deno.serve(async req=>{
    if(!card)return out({error:"effect_card_not_owned"},403);
    const used=Number(privateState.effectCardsUsed||0);
    if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
-   const triggerLabel=String(card.usageCondition||"").trim();
-   const triggerKey=triggerLabel?triggerLabel.normalize("NFKC").replace(/\s+/g," ").toLowerCase():"manual_use";
+   // Approval keys identify the actual trigger category, never the card's full rules text.
+   const triggerKey="manual_use";
+   const triggerLabel="玩家主动使用";
    const {data:rule,error:ruleError}=await db.from("acho_effect_card_trigger_rules")
     .select("id,allow_effect,trigger_label").eq("effect_card_id",cardId).eq("trigger_key",triggerKey).maybeSingle();
    if(ruleError)throw ruleError;
@@ -93,9 +94,10 @@ Deno.serve(async req=>{
    const pending=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    const existing=pending.find((x:any)=>x.playerId===actorRow.id&&x.cardId===cardId&&x.triggerKey===triggerKey);
    if(existing)return out({ok:true,authorized:false,requiresHostDecision:true,requestId:existing.requestId,message:"host_decision_pending"});
-   const request={requestId:crypto.randomUUID(),cardId,cardName:String(card.name||card.cardCode||"效果卡"),playerId:actorRow.id,playerSeat:actorRow.seat,playerName:actorRow.display_name,triggerKey,triggerLabel:triggerLabel||"手动使用",createdAt:new Date().toISOString()};
+   const requestId=crypto.randomUUID();
+   const request={requestId,usageId:requestId,usageKind:"active",triggerType:"manual_use",cardId,cardName:String(card.name||card.cardCode||"效果卡"),playerId:actorRow.id,playerSeat:actorRow.seat,playerName:actorRow.display_name,triggerKey,triggerLabel,createdAt:new Date().toISOString()};
    e.pendingEffectCardApprovals=pending.concat(request);
-   const events=[{audience:"host",event_type:"effect_card_approval_requested",payload:{requestId:request.requestId,cardId,cardName:request.cardName,playerSeat:request.playerSeat,playerName:request.playerName,triggerLabel:request.triggerLabel}}];
+   const events=[{audience:"host",event_type:"effect_card_approval_requested",payload:{requestId:request.requestId,usageId:request.usageId,usageKind:request.usageKind,triggerType:request.triggerType,triggerKey,cardId,cardName:request.cardName,playerSeat:request.playerSeat,playerName:request.playerName,triggerLabel}}];
    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:r.host_state||{},p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,authorized:false,requiresHostDecision:true,requestId:request.requestId,message:"host_decision_pending",version:v});
