@@ -188,7 +188,7 @@ Deno.serve(async req=>{
    if(e.paused)return out({error:"game_paused"},409);
    if(Date.now()<Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_not_expired"},409);
    e.phase="night";e.openingOperationsCompleted=true;e.openingOperationsDeadline=null;
-   const copiedRoles=(dbps||[]).filter((p:any)=>p.is_alive!==false).map((p:any)=>String(p.private_state?.copiedRole||p.private_state?.awakeningSkillChoices?.["AW-001"]?.copiedRole||""));
+   const copiedRoles=(dbps||[]).filter((p:any)=>p.is_alive!==false&&p.private_state?.awakeningSkillChoices?.["AW-001"]?.enabled===true).map((p:any)=>String(p.private_state?.copiedRole||""));
    e.nightQueue=["wolf","witch","seer"].filter((role:string)=>(e.players||[]).some((p:any)=>alive(p)&&p.role===role)||copiedRoles.includes(role));
    const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    e.pendingEffectCardApprovals=[];
