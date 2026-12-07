@@ -258,7 +258,7 @@ Deno.serve(async req=>{
     if(missing.length)return out({error:"awakening_skill_missing_or_disabled",skillCodes:missing},409);
    }
    e.awakeningSkillAssignments=next;
-   hostEvent("awakening_skill_assignments_updated",{assignedPlayers:Object.keys(next).length,assignedSkills:allCodes.length});
+   // Assignment configuration is stored in engine_state; it is not a host activity-log event.
   }else if(action==="set_awakening_split_card_assignments"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    const incoming=b.assignments||{},next:Record<string,string>={},validSeats=new Set(players.map((p:any)=>String(p.seat)));
@@ -277,7 +277,7 @@ Deno.serve(async req=>{
     if(missing.length)return out({error:"effect_card_missing_or_disabled",cardIds:missing},409);
    }
    e.awakeningSplitCardAssignments=next;
-   hostEvent("awakening_split_card_assignments_updated",{assignedPlayers:Object.keys(next).length});
+   // Split-card configuration is stored in engine_state; it is not a host activity-log event.
   }else if(action==="set_effect_card_assignments"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    const incoming=b.assignments||{},next:Record<string,string[]>={};
