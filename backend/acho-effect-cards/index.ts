@@ -75,6 +75,42 @@ Deno.serve(async (req) => {
     if (!room || new Date(room.expires_at).getTime() <= Date.now()) return out({ error: "room_not_found_or_expired" }, 404);
     if (!await authenticateHost(room.id, hostToken, String(room.host_token_hash || ""))) return out({ error: "invalid_host_token" }, 403);
 
+    if (action === "get_trigger_rule") {
+      const cardId = String(body.cardId || "");
+      const triggerKey = String(body.triggerKey || "").trim();
+      if (!/^[0-9a-f-]{36}$/i.test(cardId) || !triggerKey || triggerKey.length > 160) {
+        return out({ error: "invalid_trigger_rule_key" }, 400);
+      }
+      const { data, error } = await db.from("acho_effect_card_trigger_rules")
+        .select("id,effect_card_id,trigger_key,trigger_label,allow_effect,decided_at")
+        .eq("effect_card_id", cardId).eq("trigger_key", triggerKey).maybeSingle();
+      if (error) throw error;
+      return out({ ok: true, rule: data || null, requiresHostDecision: !data });
+    }
+    if (action === "create_trigger_rule") {
+      const cardId = String(body.cardId || "");
+      const triggerKey = String(body.triggerKey || "").trim();
+      const triggerLabel = String(body.triggerLabel || "").trim();
+      if (!/^[0-9a-f-]{36}$/i.test(cardId) || !triggerKey || triggerKey.length > 160 || triggerLabel.length > 500 || typeof body.allowEffect !== "boolean") {
+        return out({ error: "invalid_trigger_rule" }, 400);
+      }
+      const { data: card, error: cardError } = await db.from("acho_effect_cards")
+        .select("id").eq("id", cardId).maybeSingle();
+      if (cardError) throw cardError;
+      if (!card) return out({ error: "card_not_found" }, 404);
+      const { data: inserted, error: insertError } = await db.from("acho_effect_card_trigger_rules")
+        .insert({ effect_card_id: cardId, trigger_key: triggerKey, trigger_label: triggerLabel, allow_effect: body.allowEffect })
+        .select("id,effect_card_id,trigger_key,trigger_label,allow_effect,decided_at").single();
+      if (!insertError) return out({ ok: true, rule: inserted, created: true });
+      if (insertError.code === "23505") {
+        const { data: existing, error: existingError } = await db.from("acho_effect_card_trigger_rules")
+          .select("id,effect_card_id,trigger_key,trigger_label,allow_effect,decided_at")
+          .eq("effect_card_id", cardId).eq("trigger_key", triggerKey).single();
+        if (existingError) throw existingError;
+        return out({ ok: true, rule: existing, created: false });
+      }
+      throw insertError;
+    }
     if (action === "list") {
       const { data, error } = await db.from("acho_effect_cards").select("*").order("sort_order").order("created_at");
       if (error) throw error;
