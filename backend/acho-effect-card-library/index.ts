@@ -25,18 +25,23 @@ const CARD_FIELDS = [
   "usage_limit", "allow_duplicate", "enabled", "sort_order",
 ] as const;
 
-async function requireAdmin(sessionToken: unknown) {
-  const token = cleanText(sessionToken, 512);
-  if (!token) return false;
-  const tokenHash = await sha256(token);
+async function requireHost(roomCodeValue: unknown, hostTokenValue: unknown) {
+  const roomCode = cleanText(roomCodeValue, 6);
+  const hostToken = cleanText(hostTokenValue, 512);
+  if (!/^\\d{6}$/.test(roomCode) || !hostToken) return false;
   const { data, error } = await db
-    .from("acho_admin_sessions")
-    .select("token_hash")
-    .eq("token_hash", tokenHash)
-    .gt("expires_at", new Date().toISOString())
+    .from("ww_rooms")
+    .select("host_token_hash,expires_at")
+    .eq("room_code", roomCode)
     .maybeSingle();
   if (error) throw error;
-  return !!data;
+  if (!data || !data.host_token_hash || new Date(data.expires_at).getTime() <= Date.now()) return false;
+  const actual = await sha256(hostToken);
+  const expected = String(data.host_token_hash);
+  if (actual.length !== expected.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < actual.length; i++) mismatch |= actual.charCodeAt(i) ^ expected.charCodeAt(i);
+  return mismatch === 0;
 }
 
 function validateCard(input: Record<string, unknown>, partial = false) {
@@ -92,7 +97,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
   try {
     const body = await req.json();
-    if (!await requireAdmin(body.session)) return reply({ error: "admin_auth_required" }, 401);
+    if (!await requireHost(body.roomCode, body.hostToken)) return reply({ error: "host_auth_required" }, 401);
     const action = cleanText(body.action, 30);
 
     if (action === "list") {
