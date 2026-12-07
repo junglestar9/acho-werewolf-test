@@ -49,6 +49,29 @@ Deno.serve(async req=>{
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);
   if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);actor.factionAlias=actor.factionAlias||actor.privateState?.factionAlias||null;}
   if(!actor)return out({error:"player_state_missing"},409);
+  if(action==="set_effect_card_decision"){
+   if(r.status!=="in_game"||r.phase!=="opening"||e.paused||Date.now()>=Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_closed"},409);
+   if(!actorRow.is_alive)return out({error:"player_eliminated"},403);
+   const cardId=String(b.cardId||"");
+   if(typeof b.use!=="boolean"||!cardId)return out({error:"invalid_effect_card_decision"},400);
+   const privateState=structuredClone(actorRow.private_state||{});
+   const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
+   if(!cards.some((card:any)=>String(card.id)===cardId))return out({error:"effect_card_not_owned"},403);
+   const choices={...(privateState.effectCardChoices||{})};
+   const decision=b.use?"use":"skip",decidedAt=new Date().toISOString();
+   choices[cardId]={cardId,decision,use:b.use,decidedAt};
+   privateState.effectCardChoices=choices;
+   actor.privateState=privateState;
+   const hs=structuredClone(r.host_state||{});
+   hs.players=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
+   const events=[
+    {audience:"host",event_type:"effect_card_decision_changed",payload:{cardId,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,decision}},
+    {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_decision_saved",payload:{cardId,decision}}
+   ];
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events});
+   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+   return out({ok:true,cardId,decision,version:v});
+  }
   if(action==="set_awakening_activation"){
    if(r.status!=="in_game"||r.phase!=="opening"||e.paused||Date.now()>=Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_closed"},409);
    if(!actorRow.is_alive)return out({error:"player_eliminated"},403);
@@ -71,7 +94,7 @@ Deno.serve(async req=>{
     target=eligible[index];
    }
    if(!b.enabled){
-    delete choices[skillCode];
+    choices[skillCode]={enabled:false,skillCode,decidedAt:new Date().toISOString(),targetPlayerId:null,targetSeat:null,targetName:null};
     if(skillCode==="AW-005"&&e.awakeningSilence?.sourcePlayerId===actor.id)delete e.awakeningSilence;
    }else{
     const activatedAt=new Date().toISOString();
