@@ -410,7 +410,9 @@ Deno.serve(async req=>{
     p_player_id:approvalRequest.playerId,p_private_state_base:approvalRequest.privateStateBase,
     p_request_id:approvalRequest.requestId,p_card_id:approvalRequest.cardId,p_card_name:approvalRequest.cardName||"",
     p_trigger_key:approvalRequest.triggerKey,p_trigger_label:approvalRequest.triggerLabel||"",
-    p_requested_allow:approvalRequest.requestedAllow
+    p_requested_allow:approvalRequest.requestedAllow,
+    p_usage_id:approvalRequest.usageId||approvalRequest.requestId,
+    p_usage_kind:approvalRequest.usageKind||"active"
    });
    if(approvalError){if(approvalError.code==="40001")return out({error:"state_conflict_retry"},409);throw approvalError;}
    v=approvalCommit?.version;
