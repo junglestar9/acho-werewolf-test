@@ -236,7 +236,6 @@ Deno.serve(async req=>{
     next[String(p.seat)]=role;cfg[role]++;
    }
    if(Object.keys(assignments).length!==players.length)return out({error:"manual_role_count_mismatch"},400);
-   if(cfg.wolf<1)return out({error:"at_least_one_wolf_required"},400);
    e.manualAssignments=next;e.manualRoleMode=true;e.roleConfig=cfg;
    hostEvent("manual_roles_assigned",{roleConfig:cfg});
   }else if(action==="set_awakening_skill_assignments"){
