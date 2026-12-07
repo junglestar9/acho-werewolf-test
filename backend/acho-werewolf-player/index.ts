@@ -215,6 +215,7 @@ Deno.serve(async req=>{
    return out({ok:true,activated:true,activeRole:role,version:v});
   }
   if(action==="wolf_turn_timeout"||action==="role_turn_timeout"){
+   const expectedRole=action==="wolf_turn_timeout"?"wolf":actor.role;
    if(action==="wolf_turn_timeout"&&!actorIsWolf)return out({error:"not_allowed"},403);
    const deadline=action==="wolf_turn_timeout"?e.wolfTurnDeadline:e.roleTurnDeadline;
    if(r.status!=="in_game"||r.phase!=="night"||!["wolf","seer","witch"].includes(expectedRole)||actor.role!==actorRow.role)return out({error:"not_allowed"},403);
