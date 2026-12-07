@@ -1899,8 +1899,8 @@ document.querySelectorAll('[data-screen-preset]').forEach(b=>{b.addEventListener
 document.querySelectorAll('[data-host-page]').forEach(btn=>btn.addEventListener('click',()=>{const page=btn.dataset.hostPage;$('hostPageMain').classList.toggle('hidden',page!=='main');$('hostPageMainTail').classList.toggle('hidden',page!=='main');$('hostPageFlow').classList.toggle('hidden',page!=='flow');$('hostPageSummary').classList.toggle('hidden',page!=='summary');$('hostPageScreenPreset').classList.toggle('hidden',page!=='screenPreset');$('hostPageEffectCards').classList.toggle('hidden',page!=='effectCards');if(page==='effectCards')loadEffectCards();document.querySelectorAll('[data-host-page]').forEach(x=>x.classList.toggle('active',x===btn));}));
 let __editingEffectCardId=null;
 async function effectCardApi(action,extra={}) {
- if(!credentialSession)throw Error('请先打开房间创建凭证管理并完成管理员登录');
- const response=await fetch(URL+'/functions/v1/acho-effect-card-library',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({session:credentialSession,action,...extra}),cache:'no-store'});
+ if(s.mode!=='host'||!s.code||!s.host)throw Error('请先进入主持端房间');
+ const response=await fetch(URL+'/functions/v1/acho-effect-card-library',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({roomCode:s.code,hostToken:s.host,action,...extra}),cache:'no-store'});
  let data={};try{data=await response.json()}catch(_e){throw Error('效果卡库服务器响应无法解析')}
  if(!response.ok||data.error)throw Error(data.error||('HTTP '+response.status));
  return data;
@@ -1923,8 +1923,8 @@ function renderEffectCards(cards){
  root.innerHTML=cards.map(card=>'<article class="phase-controls" style="margin:10px 0"><div class="grid"><strong>'+escapeHtml(card.card_code)+' · '+escapeHtml(card.name)+'</strong><span class="muted">'+(card.enabled?'已启用':'已停用')+' · 使用次数 '+Number(card.usage_limit||1)+' · '+(card.allow_duplicate?'允许重复获得':'不允许重复获得')+'</span></div>'+(card.image_url?'<img src="'+escapeHtml(card.image_url)+'" alt="" style="max-width:110px;max-height:90px;object-fit:contain">':'')+'<p>'+escapeHtml(card.effect_text||'未填写效果说明')+'</p>'+(card.usage_condition?'<p class="muted">使用条件：'+escapeHtml(card.usage_condition)+'</p>':'')+'<div class="grid"><button type="button" class="alt" data-effect-edit="'+card.id+'">编辑</button><button type="button" class="alt" data-effect-enabled="'+(card.enabled?'true':'false')+'" data-effect-toggle="'+card.id+'">'+(card.enabled?'停用':'启用')+'</button><button type="button" class="alt" data-effect-delete="'+card.id+'">删除</button></div></article>').join('');
 }
 async function loadEffectCards(){
- const status=$('effectCardStatus');if(!credentialSession){status.textContent='请先点击右上角「房间创建凭证管理」并完成管理员登录。';return}
- status.textContent='正在读取全局效果卡库…';
+ const status=$('effectCardStatus');if(s.mode!=='host'||!s.code||!s.host){status.textContent='请先进入主持端房间，再管理全局效果卡库。';return}
+ status.textContent='正在验证主持人权限并读取全局效果卡库…';
  try{const data=await effectCardApi('list');renderEffectCards(data.cards||[]);status.textContent='共 '+(data.cards||[]).length+' 张效果卡，所有房间共用。'}
  catch(error){status.textContent='读取失败：'+error.message}
 }
