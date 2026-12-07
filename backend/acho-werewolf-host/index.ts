@@ -347,7 +347,7 @@ Deno.serve(async req=>{
     if(e.manualAssignments?.[String(oldSeat)])nextAssignments[String(newSeat)]=e.manualAssignments[String(oldSeat)];
     if(Array.isArray(e.effectCardAssignments?.[String(oldSeat)]))nextCardAssignments[String(newSeat)]=e.effectCardAssignments[String(oldSeat)];
    }
-   e.manualAssignments=nextAssignments;e.effectCardAssignments=nextCardAssignments;
+   e.manualAssignments=nextAssignments;e.effectCardAssignments=nextCardAssignments;const nextSplitAssignments:Record<string,string>={};for(let i=0;i<remaining.length;i++){const oldSeat=oldRemaining[i].seat,newSeat=Number(remaining[i].seat);if(e.awakeningSplitCardAssignments?.[String(oldSeat)])nextSplitAssignments[String(newSeat)]=String(e.awakeningSplitCardAssignments[String(oldSeat)]);}e.awakeningSplitCardAssignments=nextSplitAssignments;
    players.splice(0,players.length,...remaining);
    e.players=remaining.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null}));
    e.roleConfig.villager=players.length-special;e.manualRoleMode=false;
