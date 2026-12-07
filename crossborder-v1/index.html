@@ -1983,6 +1983,46 @@ body:has(#screen.preset-one:not(.hidden)) main{
 }
 
 
+
+/* Fix inherited .grid flex rules that made assignment cards collapse into one row */
+#playerAssignModal .assignment-pane>div.grid{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-items:stretch;
+ gap:9px;
+ width:100%;
+ min-width:0;
+}
+#playerAssignModal .assignment-pane>div.grid>label{
+ display:flex!important;
+ flex:initial!important;
+ width:auto!important;
+ min-width:0!important;
+ max-width:100%;
+ box-sizing:border-box;
+ align-items:center;
+ gap:8px;
+ overflow:hidden;
+ white-space:normal;
+}
+#playerAssignModal .assignment-pane>div.grid>label>input[type="checkbox"]{
+ flex:0 0 auto;
+ width:16px;
+ min-width:16px;
+ margin:0;
+}
+#playerAssignModal .assignment-pane>div.grid>label>span{
+ display:block;
+ flex:1 1 auto;
+ min-width:0;
+ overflow-wrap:anywhere;
+ word-break:break-word;
+ line-height:1.45;
+}
+@media(max-width:560px){
+ #playerAssignModal .assignment-pane>div.grid{grid-template-columns:1fr!important}
+}
+
 /* Player assignment modal: fixed left navigation with one active content panel */
 #playerAssignModal .assignment-modal-card{width:min(760px,calc(100vw - 32px));max-width:760px;max-height:min(88vh,820px);display:flex;flex-direction:column;overflow:hidden;padding:20px}
 #playerAssignModal .assignment-layout{display:grid;grid-template-columns:148px minmax(0,1fr);gap:16px;min-height:0;flex:1}
