@@ -92,16 +92,20 @@ Deno.serve(async req=>{
    const skill=assigned.find((x:any)=>String(x.code||x.skill_code||"").toUpperCase()===skillCode);
    if(!skill)return out({error:"awakening_skill_not_assigned"},403);
    const choices={...(privateState.awakeningSkillChoices||{})};
+   const previousChoice=choices[skillCode]||null;
+   if(skillCode==="AW-001"&&b.enabled&&previousChoice?.copyFailed)return out({error:"万镜本局复制已失败，不能重新选择目标"},409);
    let target:any=null;
    let targetPrivateUpdate:any=null;
    let copiedRole:string|null=null;
+   let targetRole:string|null=null;
    let stolenPotionType:string|null=null;
    if(b.enabled&&(skillCode==="AW-001"||skillCode==="AW-004")){
     const targetSeat=Number(b.targetSeat);
     target=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
     if(!target)return out({error:"invalid_awakening_target"},400);
     if(skillCode==="AW-001"){
-     copiedRole=String(target.role||"");
+     targetRole=String(target.role||"");
+     copiedRole=["seer","witch","hunter"].includes(targetRole)?targetRole:null;
      if(copiedRole==="witch"){
       stolenPotionType=String(b.stealPotion||"");
       if(!["save","poison"].includes(stolenPotionType))return out({error:"万镜指定掌药者时必须选择偷取解药或毒药"},400);
@@ -124,29 +128,55 @@ Deno.serve(async req=>{
     target=eligible[index];
    }
    if(!b.enabled){
-    choices[skillCode]={enabled:false,skillCode,decidedAt:new Date().toISOString(),targetPlayerId:null,targetSeat:null,targetName:null};
+    if(skillCode==="AW-001"&&previousChoice?.enabled){
+     targetRole=previousChoice.targetRole||null;
+     copiedRole=previousChoice.copiedRole||null;
+     stolenPotionType=previousChoice.stolenPotionType||null;
+     target=players.find((p:any)=>p.id===previousChoice.targetPlayerId)||null;
+     if(target&&stolenPotionType){
+      const targetPrivate=structuredClone(target.privateState||dbps.find((p:any)=>p.id===target.id)?.private_state||{});
+      const marker=targetPrivate.stolenByAwakening?.[stolenPotionType];
+      if(marker?.byPlayerId===actor.id){
+       const targetUsed={save:false,poison:false,...(targetPrivate.used||{})};
+       targetUsed[stolenPotionType]=false;
+       targetPrivate.used=targetUsed;
+       delete targetPrivate.stolenByAwakening[stolenPotionType];
+       targetPrivateUpdate={player_id:target.id,private_state:targetPrivate};
+       target.privateState=targetPrivate;
+       target.used=targetUsed;
+      }
+     }
+    }
+    if(skillCode==="AW-001"){delete privateState.copiedRole;delete privateState.stolenPotion;privateState.copiedSkillUsed=false;}
+    choices[skillCode]={enabled:false,skillCode,decidedAt:new Date().toISOString(),targetPlayerId:previousChoice?.targetPlayerId||null,targetSeat:previousChoice?.targetSeat||null,targetName:previousChoice?.targetName||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!!previousChoice?.copyFailed,stolenPotionType}:{})};
     if(skillCode==="AW-005"&&e.awakeningSilence?.sourcePlayerId===actor.id)delete e.awakeningSilence;
    }else{
     const activatedAt=new Date().toISOString();
-    choices[skillCode]={enabled:true,skillCode,activatedAt,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{copiedRole,stolenPotionType}:{ } ),...(skillCode==="AW-005"?{duration:"until_game_end"}:{})};
+    choices[skillCode]={enabled:true,skillCode,activatedAt,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!copiedRole,stolenPotionType}:{ } ),...(skillCode==="AW-005"?{duration:"until_game_end"}:{})};
     if(skillCode==="AW-001"){
      privateState.copiedRole=copiedRole;
      privateState.copiedSkillUsed=false;
      if(stolenPotionType)privateState.stolenPotion={type:stolenPotionType,used:false,expiresAt:"first_night_end",sourcePlayerId:target.id};
+     else delete privateState.stolenPotion;
     }
     if(skillCode==="AW-005"&&target)e.awakeningSilence={enabled:true,skillCode,sourcePlayerId:actor.id,sourceSeat:actor.seat,targetPlayerId:target.id,targetSeat:target.seat,startedAt:activatedAt,expiresWhen:"game_ended"};
    }
    privateState.awakeningSkillChoices=choices;
    actor.awakeningSkillChoices=choices;
    actor.privateState=privateState;
+   if(skillCode==="AW-001"){
+    actor.copiedRole=b.enabled?copiedRole:null;
+    actor.stolenPotion=b.enabled&&stolenPotionType?privateState.stolenPotion:null;
+   }
    const hs=structuredClone(r.host_state||{});
    const hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
    hs.players=hostPlayers;
    const events=[
-    {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{copiedRole,stolenPotionType}:{})}},
-    {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{copiedRole,stolenPotionType}:{ }),duration:skillCode==="AW-005"&&b.enabled?"until_game_end":null}},
+    {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!copiedRole,stolenPotionType}:{})}},
+    {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!copiedRole,stolenPotionType}:{ }),duration:skillCode==="AW-005"&&b.enabled?"until_game_end":null}},
     ...(skillCode==="AW-005"&&b.enabled&&target?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_silenced",payload:{duration:"until_game_end",message:"你已被沉默：本局结束前不能使用神职技能，但仍可使用效果卡和其他觉醒技能。"}}]:[]),
-    ...(skillCode==="AW-001"&&b.enabled&&target&&stolenPotionType?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_potion_stolen",payload:{potion:stolenPotionType,message:stolenPotionType==="save"?"你的解药已被万镜偷取。":"你的毒药已被万镜偷取。"}}]:[])
+    ...(skillCode==="AW-001"&&b.enabled&&target&&stolenPotionType?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_potion_stolen",payload:{potion:stolenPotionType,message:stolenPotionType==="save"?"你的解药已被万镜偷取。":"你的毒药已被万镜偷取。"}}]:[]),
+    ...(skillCode==="AW-001"&&!b.enabled&&target&&targetPrivateUpdate?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_potion_returned",payload:{potion:stolenPotionType,message:stolenPotionType==="save"?"万镜已取消启用，你的解药已恢复。":"万镜已取消启用，你的毒药已恢复。"}}]:[])
    ];
    const playerUpdates=[{player_id:actor.id,private_state:privateState},...(targetPrivateUpdate?[targetPrivateUpdate]:[])];
    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:playerUpdates,p_events:events});
@@ -158,6 +188,8 @@ Deno.serve(async req=>{
    if(e.paused)return out({error:"game_paused"},409);
    if(Date.now()<Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_not_expired"},409);
    e.phase="night";e.openingOperationsCompleted=true;e.openingOperationsDeadline=null;
+   const copiedRoles=(dbps||[]).filter((p:any)=>p.is_alive!==false&&p.private_state?.awakeningSkillChoices?.["AW-001"]?.enabled===true).map((p:any)=>String(p.private_state?.copiedRole||""));
+   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>(e.players||[]).some((p:any)=>alive(p)&&p.role===role)||copiedRoles.includes(role));
    const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    e.pendingEffectCardApprovals=[];
    const approvalUpdates:any[]=[],approvalEvents:any[]=[];
@@ -242,7 +274,8 @@ Deno.serve(async req=>{
    return out({ok:true,activated:true,activeRole:role,version:v});
   }
   if(action==="wolf_turn_timeout"||action==="role_turn_timeout"){
-   const expectedRole=action==="wolf_turn_timeout"?"wolf":actor.role;
+   const copiedRole=String(actor.privateState?.copiedRole||"");
+   const expectedRole=action==="wolf_turn_timeout"?"wolf":(e.activeRole===copiedRole?copiedRole:actor.role);
    if(action==="wolf_turn_timeout"&&!actorIsWolf)return out({error:"not_allowed"},403);
    const deadline=action==="wolf_turn_timeout"?e.wolfTurnDeadline:e.roleTurnDeadline;
    if(r.status!=="in_game"||r.phase!=="night"||!["wolf","seer","witch"].includes(expectedRole)||actor.role!==actorRow.role)return out({error:"not_allowed"},403);
@@ -292,8 +325,14 @@ Deno.serve(async req=>{
   const addPrivate=(type:string,payload:any)=>events.push({audience:"player_private",recipient_player_id:actor.id,event_type:type,payload});
   const requiredRole=actionRole(action);
   const actingRole=requiredRole;
+  const copiedRole=String(privateState.copiedRole||"");
+  const stolenPotion=privateState.stolenPotion&&Number(e.round||1)===1&&!privateState.stolenPotion.used?privateState.stolenPotion:null;
+  const nativeRole=actor.role===requiredRole;
+  const copiedRoleAllowed=copiedRole==="seer"&&requiredRole==="seer";
+  const stolenPotionAction=action==="witch_save"?"save":action==="witch_poison"?"poison":null;
+  const usingStolenPotion=copiedRole==="witch"&&!!stolenPotion&&stolenPotion.type===stolenPotionAction;
   if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
-  if(actor.role!==requiredRole&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
+  if(!nativeRole&&!copiedRoleAllowed&&!usingStolenPotion&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
   const effectiveAction=action==="wolf_vote"&&e.wolfRunoff?"wolf_runoff_vote":action;
@@ -332,9 +371,9 @@ Deno.serve(async req=>{
    addPrivate("seer_result",{...result,alignmentName:result.alignment==="wolf"?"夜枭":"好人"});
    actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
    
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:"native"}});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:nativeRole?"native":"万镜复制"}});
   }else if(action==="witch_save"){
-   if(used.save)return out({error:"witch_save_already_used"},409);
+   if(used.save&&!usingStolenPotion)return out({error:"witch_save_already_used"},409);
     if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
    const wolfVoteType=(e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"));
    const wolfVotes=actions.filter((a:any)=>a.type===wolfVoteType&&players.some((p:any)=>p.id===a.playerId&&alive(p)&&isWolfFactionMember(p)));
@@ -343,20 +382,30 @@ Deno.serve(async req=>{
    const wolfTarget=!max||leaders.length!==1?null:players.find((p:any)=>p.id===leaders[0]&&alive(p));
    if(!wolfTarget)return out({error:"no_unique_wolf_target"},409);
    if(wolfTarget.id===actor.id&&(e.rules||{}).witchSelfSave!==true)return out({error:"witch_self_save_disabled"},403);
-   used.save=true;
-   privateState.used=used;actor.used={...(actor.used||{}),save:true};
+   if(usingStolenPotion){
+    privateState.stolenPotion={...stolenPotion,used:true,usedAt:new Date().toISOString()};
+    actor.stolenPotion=privateState.stolenPotion;
+   }else{
+    used.save=true;
+    privateState.used=used;actor.used={...(actor.used||{}),save:true};
+   }
    actions.push({type:action,playerId:actor.id,targetPlayerId:wolfTarget.id,createdAt:new Date().toISOString()});
    addPrivate("witch_action_ack",{action,used,success:true,targetSeat:wolfTarget.seat});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:"native",targetSeat:wolfTarget.seat,targetName:wolfTarget.name}});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:usingStolenPotion?"万镜偷取":nativeRole?"native":"万镜复制",targetSeat:wolfTarget.seat,targetName:wolfTarget.name}});
   }else if(action==="witch_poison"){
-   if(used.poison)return out({error:"witch_poison_already_used"},409);
+   if(used.poison&&!usingStolenPotion)return out({error:"witch_poison_already_used"},409);
    if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
    if(!target||target.id===actor.id)return out({error:"invalid_target"},400);
-   used.poison=true;
-   privateState.used=used;actor.used={...(actor.used||{}),poison:true};
+   if(usingStolenPotion){
+    privateState.stolenPotion={...stolenPotion,used:true,usedAt:new Date().toISOString()};
+    actor.stolenPotion=privateState.stolenPotion;
+   }else{
+    used.poison=true;
+    privateState.used=used;actor.used={...(actor.used||{}),poison:true};
+   }
    actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
    addPrivate("witch_action_ack",{action,used,success:true,targetSeat:target.seat});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:"native",targetSeat:target.seat,targetName:target.name}});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:usingStolenPotion?"万镜偷取":nativeRole?"native":"万镜复制",targetSeat:target.seat,targetName:target.name}});
   }else return out({error:"unsupported_action"},400);
   e.actions=actions;
   const hs={...(r.host_state||{}),activeRole:e.activeRole||null,nightActionCounts:Object.fromEntries((e.nightQueue||[]).map((role:string)=>[role,actions.filter((a:any)=>a.type.startsWith(role==="wolf"?"wolf":role==="seer"?"seer":"witch")).length]))};

@@ -47,7 +47,7 @@ Deno.serve(async req=>{
   const {data:dbps,error:pe}=await db.from("ww_players").select("id,seat,display_name,is_alive,is_online,role,private_state,token_hash").eq("room_id",r.id).order("seat");
   if(pe)throw pe;
   const players=dbps||[], e=structuredClone(r.engine_state||{}), hs=structuredClone(r.host_state||{});
-  e.players=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null,faction:p.private_state?.faction||(p.role==="wolf"?"wolf":p.role?"good":null),factionAlias:p.private_state?.factionAlias||null,effectCards:Array.isArray(p.private_state?.effectCards)?p.private_state.effectCards:[],effectCardsUsed:Number(p.private_state?.effectCardsUsed||0),awakeningSkills:Array.isArray(p.private_state?.awakeningSkills)?p.private_state.awakeningSkills:[],awakeningSplitCardId:p.private_state?.awakeningSplitCardId||null,awakeningSkillChoices:p.private_state?.awakeningSkillChoices||{}}));
+  e.players=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null,faction:p.private_state?.faction||(p.role==="wolf"?"wolf":p.role?"good":null),factionAlias:p.private_state?.factionAlias||null,effectCards:Array.isArray(p.private_state?.effectCards)?p.private_state.effectCards:[],effectCardsUsed:Number(p.private_state?.effectCardsUsed||0),awakeningSkills:Array.isArray(p.private_state?.awakeningSkills)?p.private_state.awakeningSkills:[],awakeningSplitCardId:p.private_state?.awakeningSplitCardId||null,awakeningSkillChoices:p.private_state?.awakeningSkillChoices||{},copiedRole:p.private_state?.copiedRole||null,stolenPotion:p.private_state?.stolenPotion||null}));
   e.rules={...DEFAULT_RULES,...(e.rules||{})};e.roleConfig=e.roleConfig||roleConfigFor(r.max_players);e.lockedSeats=Array.isArray(e.lockedSeats)?e.lockedSeats:[];
   hs.room=hs.room||r.public_state||{};hs.screenScene=hs.screenScene||"lobby";hs.screenTitle=hs.screenTitle??"月夜大厅";hs.screenMessage=hs.screenMessage??"等待玩家入场";hs.screenControlMode=hs.screenControlMode==="manual"?"manual":"auto";hs.screenPreset=[1,2,3,4].includes(Number(hs.screenPreset))?Number(hs.screenPreset):1;
   let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||""),approvalRequest:any=null;
@@ -390,6 +390,7 @@ Deno.serve(async req=>{
    if(e.paused)return out({error:"game_paused"},409);
    if(Date.now()<Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_not_expired"},409);
    phase="night";e.phase="night";e.openingOperationsCompleted=true;e.openingOperationsDeadline=null;
+   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>(e.players||[]).some((p:any)=>alive(p)&&(p.role===role||p.copiedRole===role)));
    const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    e.pendingEffectCardApprovals=[];
    const expiredByPlayer=new Map<string,any>();
@@ -454,7 +455,7 @@ Deno.serve(async req=>{
    if(phase!=="night")return out({error:"not_night_phase"},409);
    const role=String(b.role||"");
    if(!["wolf","seer","witch"].includes(role))return out({error:"invalid_night_role"},400);
-   if(!(e.players||[]).some((p:any)=>p.alive&&p.role===role))return out({error:"role_not_in_game"},409);
+   if(!(e.players||[]).some((p:any)=>p.alive&&(p.role===role||(p.copiedRole===role&&(role!=="witch"||(Number(e.round||1)===1&&p.stolenPotion?.used!==true))))))return out({error:"role_not_in_game"},409);
    const queue=Array.isArray(e.nightQueue)?e.nightQueue:[];
    const index=queue.indexOf(role);
    if(index<0)return out({error:"role_not_in_night_queue"},409);
