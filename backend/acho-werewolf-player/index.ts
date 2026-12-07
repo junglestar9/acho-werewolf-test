@@ -149,69 +149,31 @@ Deno.serve(async req=>{
    if(!card)return out({error:"effect_card_not_owned"},403);
    const used=Number(privateState.effectCardsUsed||0);
    if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
-   // Approval keys identify the actual trigger category, never the card's full rules text.
-   const triggerKey="manual_use";
-   const triggerLabel="玩家主动使用";
-   const {data:rule,error:ruleError}=await db.from("acho_effect_card_trigger_rules")
-    .select("id,allow_effect,trigger_label").eq("effect_card_id",cardId).eq("trigger_key",triggerKey).maybeSingle();
-   if(ruleError)throw ruleError;
-   if(rule){
-    if(!rule.allow_effect)return out({ok:true,authorized:false,executed:false,requiresHostDecision:false,cardId,cardName:card.name,triggerKey,decision:"deny",message:"global_trigger_rule_denied"});
-    const cardCode=String(card.cardCode||"").toUpperCase();
-    if(cardCode!=="FANSHUI")return out({ok:true,authorized:true,executed:false,requiresHostDecision:false,cardId,cardName:card.name,triggerKey,decision:"allow",message:"effect_executor_not_ready"});
-    const approvalHistory=Array.isArray(privateState.effectCardApprovalResults)?privateState.effectCardApprovalResults:[];
-    const usedIds=Array.isArray(privateState.effectCardUsageIds)?privateState.effectCardUsageIds:[];
-    const approvedUse=[...approvalHistory].reverse().find((x:any)=>x.cardId===cardId&&x.triggerKey===triggerKey&&x.allowEffect===true&&x.usageId&&!usedIds.includes(x.usageId));
-    const requestedUsageId=String(b.usageId||"");
-    const usageId=approvedUse?.usageId||requestedUsageId||crypto.randomUUID();
-    const currentFaction=getFactionAlignment(actor);
-    const nextFaction=currentFaction==="wolf"?"good":"wolf";
-    const nextCards=cards.slice();
-    nextCards.splice(cards.indexOf(card),1);
-    privateState.effectCards=nextCards;
-    privateState.faction=nextFaction;
-    privateState.factionAlias=nextFaction==="wolf"?"反水者":null;
-    actor.faction=nextFaction;
-    actor.factionAlias=privateState.factionAlias;
-    actor.privateState=privateState;
-    actor.effectCards=nextCards;
-    const factionVictory=evaluateFactionVictory(players,e.rules||{});
-    const finalStatus=factionVictory?"ended":r.status;
-    const finalPhase=factionVictory?"ended":r.phase;
-    if(factionVictory){e.status="ended";e.phase="ended";e.winner=factionVictory.winner;e.winReason=factionVictory.reason;}
-    const publicState={...(r.public_state||{}),status:finalStatus,phase:finalPhase};
-    if(factionVictory){publicState.screenScene="victory";publicState.screenTitle="本局胜利";publicState.screenMessage=factionVictory.reason;}
-    const hs=structuredClone(r.host_state||{});
-    hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,faction:nextFaction,effectCards:nextCards,roleName:NAMES[p.role]}:{...p,roleName:NAMES[p.role]});
-    hs.room=publicState;
-    if(factionVictory){hs.screenScene="victory";hs.screenTitle="本局胜利";hs.screenMessage=factionVictory.reason;hs.winner=factionVictory.winner;hs.winReason=factionVictory.reason;}
-    const events=[
-     {audience:"host",event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,fromFaction:currentFaction,toFaction:nextFaction}},
-     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,effect:"faction_switched",faction:nextFaction}}
-    ];
-    if(factionVictory)events.push(
-     {audience:"host",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason,trigger:"effect_card_faction_switch"}},
-     {audience:"screen",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason}}
-    );
-    const playerUpdates=[{player_id:actor.id,private_state:privateState}];
-    const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
-     p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,
-     p_status:finalStatus,p_phase:finalPhase,p_player_updates:playerUpdates,p_events:events,
-     p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
-    });
-    if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
-    return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name,usageId,used:settlement?.usageCount??used+1,limit:2,faction:nextFaction,gameEnded:!!factionVictory,winner:factionVictory?.winner||null,winReason:factionVictory?.reason||null,version:settlement?.version,message:"effect_card_executed"});
-   }
-   const pending=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
-   const existing=pending.find((x:any)=>x.playerId===actorRow.id&&x.cardId===cardId&&x.triggerKey===triggerKey);
-   if(existing)return out({ok:true,authorized:false,requiresHostDecision:true,requestId:existing.requestId,message:"host_decision_pending"});
-   const requestId=crypto.randomUUID();
-   const request={requestId,usageId:requestId,usageKind:"active",triggerType:"manual_use",cardId,cardName:String(card.name||card.cardCode||"效果卡"),playerId:actorRow.id,playerSeat:actorRow.seat,playerName:actorRow.display_name,triggerKey,triggerLabel,createdAt:new Date().toISOString()};
-   e.pendingEffectCardApprovals=pending.concat(request);
-   const events=[{audience:"host",event_type:"effect_card_approval_requested",payload:{requestId:request.requestId,usageId:request.usageId,usageKind:request.usageKind,triggerType:request.triggerType,triggerKey,cardId,cardName:request.cardName,playerSeat:request.playerSeat,playerName:request.playerName,triggerLabel}}];
-   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:r.host_state||{},p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events});
-   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
-   return out({ok:true,authorized:false,requiresHostDecision:true,requestId:request.requestId,message:"host_decision_pending",version:v});
+   const cardCode=String(card.cardCode||"").toUpperCase();
+   const usageId=String(b.usageId||crypto.randomUUID());
+   if(cardCode!=="FANSHUI")return out({ok:true,authorized:true,executed:false,requiresHostDecision:false,cardId,cardName:card.name,message:"effect_executor_not_ready"});
+   const currentFaction=getFactionAlignment(actor),nextFaction=currentFaction==="wolf"?"good":"wolf";
+   const nextCards=cards.slice();nextCards.splice(cards.indexOf(card),1);
+   privateState.effectCards=nextCards;privateState.faction=nextFaction;privateState.factionAlias=nextFaction==="wolf"?"反水者":null;
+   actor.privateState=privateState;actor.faction=nextFaction;actor.factionAlias=privateState.factionAlias;actor.effectCards=nextCards;
+   const factionVictory=evaluateFactionVictory(players,e.rules||{}),finalStatus=factionVictory?"ended":r.status,finalPhase=factionVictory?"ended":r.phase;
+   if(factionVictory){e.status="ended";e.phase="ended";e.winner=factionVictory.winner;e.winReason=factionVictory.reason;}
+   const publicState={...(r.public_state||{}),status:finalStatus,phase:finalPhase};
+   if(factionVictory){publicState.screenScene="victory";publicState.screenTitle="本局胜利";publicState.screenMessage=factionVictory.reason;}
+   const hs=structuredClone(r.host_state||{});
+   hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,faction:nextFaction,effectCards:nextCards,roleName:NAMES[p.role]}:{...p,roleName:NAMES[p.role]});hs.room=publicState;
+   if(factionVictory){hs.screenScene="victory";hs.screenTitle="本局胜利";hs.screenMessage=factionVictory.reason;hs.winner=factionVictory.winner;hs.winReason=factionVictory.reason;}
+   const events=[
+    {audience:"host",event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,fromFaction:currentFaction,toFaction:nextFaction}},
+    {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,effect:"faction_switched",faction:nextFaction}}
+   ];
+   if(factionVictory)events.push({audience:"host",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason,trigger:"effect_card_faction_switch"}},{audience:"screen",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason}});
+   const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
+    p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:finalStatus,p_phase:finalPhase,
+    p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+   });
+   if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
+   return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name,usageId,used:settlement?.usageCount??used+1,limit:2,faction:nextFaction,gameEnded:!!factionVictory,winner:factionVictory?.winner||null,winReason:factionVictory?.reason||null,version:settlement?.version,message:"effect_card_executed"});
   }
   const actorIsWolf=isWolfFactionMember(actor);
   if(action==="role_intro_timeout"){
