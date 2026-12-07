@@ -349,7 +349,14 @@ Deno.serve(async req=>{
    if(status!=="in_game"||phase!=="opening")return out({ok:true,alreadyFinished:true,phase});
    if(e.paused)return out({error:"game_paused"},409);
    if(Date.now()<Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_not_expired"},409);
-   phase="night";e.phase="night";e.openingOperationsCompleted=true;e.openingOperationsDeadline=null;e.pendingEffectCardApprovals=[];
+   phase="night";e.phase="night";e.openingOperationsCompleted=true;e.openingOperationsDeadline=null;
+   const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
+   e.pendingEffectCardApprovals=[];
+   for(const request of expiredApprovals){
+    const source=dbps.find((p:any)=>p.id===request.playerId);
+    if(source){const ps=structuredClone(source.private_state||{}),history=Array.isArray(ps.effectCardApprovalResults)?ps.effectCardApprovalResults:[];ps.effectCardApprovalResults=history.concat([{requestId:request.requestId,cardId:request.cardId,triggerKey:request.triggerKey,expired:true,decidedAt:new Date().toISOString()}]).slice(-20);updates.push({player_id:request.playerId,private_state:ps});}
+    events.push({audience:"player_private",recipient_player_id:request.playerId,event_type:"effect_card_approval_expired",payload:{requestId:request.requestId,cardId:request.cardId,cardName:request.cardName}});
+   }
    hs.screenScene="night";hs.screenTitle=TITLES.night;hs.screenMessage="第一夜降临，请所有玩家闭眼，等待主持人引导。";
    hostEvent("opening_operations_ended",{phase:"night",round:e.round||1});screenEvent("opening_operations_ended",{phase:"night"});
    result={...result,openingOperationsEnded:true};
