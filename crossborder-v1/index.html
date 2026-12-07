@@ -2424,14 +2424,13 @@ async function requestEffectCardUse(cardId){
  try{
   await api('player',{roomCode:s.code,playerToken:s.player,action:'set_effect_card_decision',cardId,use:true});
   const d=await api('player',{roomCode:s.code,playerToken:s.player,action:'use_effect_card',cardId,usageId});
-  if(d.requiresHostDecision)say('已提交主持人确认，请等待主持人处理；获批后再次点击该卡执行');
-  else if(d.executed)say('反水已执行，阵营已转换为'+(d.faction==='wolf'?'狼人阵营':'好人阵营')+'。本局效果卡已使用 '+d.used+'/2 次');
-  else if(d.authorized&&d.message==='effect_executor_not_ready')say('该效果卡的执行模块尚未接入，本次未生效也未扣除使用次数');
-  else if(d.authorized)say('该卡牌触发条件已获得全局允许');
-  else say('该卡牌触发条件已被全局规则拒绝');
-  if(d.executed||d.requiresHostDecision||d.authorized===false||d.message==='effect_executor_not_ready')delete window.__effectCardUsageAttempts[attemptKey];
+  if(d.executed)say('效果卡已执行。本局效果卡已使用 '+d.used+'/2 次');
+  else if(d.message==='effect_executor_not_ready')say('已确认使用，但这张效果卡的执行模块尚未接入，暂未生效，也未扣除使用次数');
+  else if(d.authorized)say('已确认使用');
+  else say('效果卡未能使用');
+  if(d.executed||d.authorized===false||d.message==='effect_executor_not_ready')delete window.__effectCardUsageAttempts[attemptKey];
   await refresh();
- }catch(e){say('效果卡使用失败：'+e.message+'；可以再次点击重试，请检查使用条件后重试')}
+ }catch(e){say('效果卡使用失败：'+e.message+'；请检查使用条件后重试')}
  finally{buttons.forEach(b=>b.disabled=false)}
 }
 function syncVictoryModal(p,engine={}){const modal=$('victoryModal');if(!modal)return;if(p.status!=='ended'){window.__victoryModalShown=false;modal.classList.add('hidden');return}if(window.__victoryModalShown)return;const winner=engine.winner||p.winner||'',wolf=winner==='狼人阵营';$('victoryModalTitle').textContent='🏆 本局胜利';$('victoryModalMessage').textContent=wolf?'噬夜者胜利':'平民胜利';$('victoryModalReason').textContent=engine.winReason||p.winReason||'';modal.classList.remove('hidden');window.__victoryModalShown=true}
