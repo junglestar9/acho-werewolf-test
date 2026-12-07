@@ -1931,8 +1931,9 @@ $('effectCardSave').onclick=async()=>{
  const btn=$('effectCardSave');btn.disabled=true;
  try{
   const card={card_code:$('effectCardCode').value,name:$('effectCardName').value,image_url:$('effectCardImage').value,effect_text:$('effectCardText').value,usage_condition:$('effectCardCondition').value,usage_limit:Number($('effectCardUsageLimit').value),allow_duplicate:$('effectCardAllowDuplicate').checked,enabled:$('effectCardEnabled').checked};
-  if(__editingEffectCardId)await effectCardApi('update',{id:__editingEffectCardId,card});else await effectCardApi('create',{card});
-  resetEffectCardForm();await loadEffectCards();say(__editingEffectCardId?'效果卡已更新':'效果卡已新增');
+  const wasEditing=!!__editingEffectCardId;
+  if(wasEditing)await effectCardApi('update',{id:__editingEffectCardId,card});else await effectCardApi('create',{card});
+  resetEffectCardForm();await loadEffectCards();say(wasEditing?'效果卡已更新':'效果卡已新增');
  }catch(error){$('effectCardStatus').textContent='保存失败：'+error.message;say('效果卡保存失败：'+error.message)}
  finally{btn.disabled=false}
 };
