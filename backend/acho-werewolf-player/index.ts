@@ -333,6 +333,7 @@ Deno.serve(async req=>{
   const usingStolenPotion=copiedRole==="witch"&&!!stolenPotion&&stolenPotion.type===stolenPotionAction;
   if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
   if(!nativeRole&&!copiedRoleAllowed&&!usingStolenPotion&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
+  if(!nativeRole&&copiedRoleAllowed&&privateState.copiedSkillUsed===true)return out({error:"万镜复制的言灵师技能已使用，本局不能再次查验"},409);
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
   const effectiveAction=action==="wolf_vote"&&e.wolfRunoff?"wolf_runoff_vote":action;
@@ -368,6 +369,7 @@ Deno.serve(async req=>{
    const result={targetPlayerId:target.id,seat:target.seat,name:target.name,alignment:getFactionAlignment(target),checkedAt:new Date().toISOString()};
    actor.privateResult=result;
    privateState.privateResult=result;
+   if(!nativeRole&&copiedRoleAllowed){privateState.copiedSkillUsed=true;actor.copiedSkillUsed=true;}
    addPrivate("seer_result",{...result,alignmentName:result.alignment==="wolf"?"夜枭":"好人"});
    actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
    
