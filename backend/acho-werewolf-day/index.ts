@@ -227,6 +227,29 @@ Deno.serve(async req=>{
   const hostState={...(r.host_state||{}),room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":(r.host_state||{}).screenScene,screenTitle:status==="ended"?"本局胜利":(r.host_state||{}).screenTitle,screenMessage:status==="ended"?(e.winReason||((e.winner||"好人阵营")+"获胜！")):(r.host_state||{}).screenMessage,players:players.map((p:any)=>({...p,roleName:roleName[p.role]})),actions:e.actions||[],pendingHunterSeat:e.pendingHunters?.[0]||null,runoffCandidates:e.runoffCandidates||[],lastVoteResults:e.lastVoteResults||[],winner:e.winner||null,winReason:e.winReason||null};
   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
-  return out({...result,version:v});
+  let testBotVotes:any[]=[];
+  if(action==="start_voting"&&e.testModeEnabled===true){
+   const {data:botRows,error:botRowsError}=await db.from("ww_players").select("id,seat,private_state").eq("room_id",r.id);
+   if(botRowsError)throw botRowsError;
+   const botUrl=`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-day`;
+   const kind=e.phase==="runoff"?"runoff_vote":"vote";
+   const eligible=players.filter((p:any)=>alive(p));
+   const candidates=eligible.filter((p:any)=>p.id!==null&&(e.phase!=="runoff"||(e.runoffCandidates||[]).includes(Number(p.seat))));
+   for(const bot of eligible.filter((p:any)=>p.isBot)){
+    const row=(botRows||[]).find((x:any)=>x.id===bot.id),botToken=row?.private_state?.testBotToken;
+    if(!botToken)continue;
+    const choices=candidates.filter((p:any)=>p.id!==bot.id);
+    const target=choices.length?choices[crypto.getRandomValues(new Uint32Array(1))[0]%choices.length]:null;
+    const response=await fetch(botUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify({roomCode:code,token:botToken,action:"submit_vote",kind,...(target?{targetSeat:Number(target.seat)}:{abstain:true})})});
+    const payload=await response.json().catch(()=>({error:"invalid_bot_response"}));
+    testBotVotes.push({seat:bot.seat,targetSeat:target?.seat||null,abstain:!target,ok:response.ok,...(!response.ok?{error:payload.error||"bot_vote_failed"}:{})});
+   }
+   if(testBotVotes.length){
+    const {data:latestRoom,error:latestError}=await db.from("ww_rooms").select("version").eq("id",r.id).single();
+    if(latestError)throw latestError;
+    return out({...result,version:latestRoom.version,testBotVotes});
+   }
+  }
+  return out({...result,version:v,...(testBotVotes.length?{testBotVotes}:{})});
  }catch(err){console.error("acho-werewolf-day",err);return out({error:"internal_error"},500);}
 });
