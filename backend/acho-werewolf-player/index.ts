@@ -49,6 +49,46 @@ Deno.serve(async req=>{
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);
   if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);actor.factionAlias=actor.factionAlias||actor.privateState?.factionAlias||null;}
   if(!actor)return out({error:"player_state_missing"},409);
+  if(action==="set_awakening_activation"){
+   if(r.status!=="in_game"||r.phase!=="opening"||e.paused||Date.now()>=Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_closed"},409);
+   if(!actorRow.is_alive)return out({error:"player_eliminated"},403);
+   const skillCode=String(b.skillCode||"").trim().toUpperCase();
+   if(!/^AW-[0-9]{3}$/.test(skillCode)||typeof b.enabled!=="boolean")return out({error:"invalid_awakening_activation"},400);
+   const privateState=structuredClone(actorRow.private_state||{});
+   const assigned=Array.isArray(privateState.awakeningSkills)?privateState.awakeningSkills:[];
+   const skill=assigned.find((x:any)=>String(x.code||x.skill_code||"").toUpperCase()===skillCode);
+   if(!skill)return out({error:"awakening_skill_not_assigned"},403);
+   const choices={...(privateState.awakeningSkillChoices||{})};
+   let target:any=null;
+   if(b.enabled&&(skillCode==="AW-001"||skillCode==="AW-004")){
+    const targetSeat=Number(b.targetSeat);
+    target=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
+    if(!target)return out({error:"invalid_awakening_target"},400);
+   }else if(b.enabled&&skillCode==="AW-005"){
+    const eligible=players.filter((p:any)=>alive(p)&&p.id!==actor.id);
+    if(!eligible.length)return out({error:"no_eligible_silence_target"},409);
+    const index=crypto.getRandomValues(new Uint32Array(1))[0]%eligible.length;
+    target=eligible[index];
+   }
+   if(!b.enabled){
+    delete choices[skillCode];
+   }else{
+    choices[skillCode]={enabled:true,skillCode,activatedAt:new Date().toISOString(),targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null};
+   }
+   privateState.awakeningSkillChoices=choices;
+   actor.awakeningSkillChoices=choices;
+   actor.privateState=privateState;
+   const hs=structuredClone(r.host_state||{});
+   const hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
+   hs.players=hostPlayers;
+   const events=[
+    {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null}},
+    {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,targetName:target?.name||null}}
+   ];
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events});
+   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+   return out({ok:true,skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,version:v});
+  }
   if(action==="finish_opening_operations"){
    if(r.status!=="in_game"||r.phase!=="opening")return out({ok:true,alreadyFinished:true,phase:r.phase});
    if(e.paused)return out({error:"game_paused"},409);
