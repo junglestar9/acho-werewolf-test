@@ -311,6 +311,10 @@ Deno.serve(async req=>{
    e.rules={witchSelfSave:!!x.witchSelfSave,hunterPoisonShot:!!x.hunterPoisonShot,victoryMode:["parity","edge","city"].includes(x.victoryMode)?x.victoryMode:"parity",tieMode:["runoff","no_kill","random"].includes(x.tieMode)?x.tieMode:"runoff",lastWordsEnabled:x.lastWordsEnabled!==false,wolfSelfAttack:x.wolfSelfAttack!==false,revealVotes:!!x.revealVotes};
    if(e.rules.victoryMode==="edge"&&(!(e.roleConfig.villager>0)||!(e.roleConfig.seer+e.roleConfig.witch+e.roleConfig.hunter>0)))return out({error:"edge_mode_requires_villager_and_god_role"},400);
    hostEvent("rules_updated",{rules:e.rules});
+  }else if(action==="set_test_mode"){
+   if(status!=="waiting")return out({error:"test_mode_only_before_game"},409);
+   e.testModeEnabled=b.enabled===true;
+   hostEvent("test_mode_updated",{enabled:e.testModeEnabled});
   }else if(action==="add_test_bot"){
    if(status!=="waiting")return out({error:"bots_only_before_game"},409);
    const name=String(b.name||"").trim();
