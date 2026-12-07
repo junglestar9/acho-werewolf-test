@@ -271,7 +271,56 @@ Deno.serve(async req=>{
    const events=[{audience:"host",event_type:"night_role_activated",payload:{role,roleName:NAMES[role],step:e.nightStep,automatic:true}}];
    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
-   return out({ok:true,activated:true,activeRole:role,version:v});
+   const botResults:any[]=[];
+   if(e.testModeEnabled===true){
+    const bots=(dbps||[]).filter((row:any)=>row.private_state?.isTestBot===true&&!!row.private_state?.testBotToken&&(row.is_alive!==false));
+    const botUrl=`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player`;
+    const submitBot=async(bot:any,botAction:string,targetSeat:number|null=null)=>{
+     const resp=await fetch(botUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify({roomCode:code,playerToken:bot.private_state.testBotToken,action:botAction,...(targetSeat?{targetSeat}:{})})});
+     const payload=await resp.json().catch(()=>({error:"invalid_bot_response"}));
+     botResults.push({seat:bot.seat,action:botAction,ok:resp.ok,...(!resp.ok?{error:payload.error||"bot_action_failed"}:{})});
+    };
+    const live=(e.players||[]).filter((p:any)=>p.alive!==false);
+    if(role==="wolf"){
+     const wolfBots=bots.filter((bot:any)=>bot.role==="wolf"&&bot.private_state?.factionAlias!=="反水者");
+     for(const bot of wolfBots){
+      const botPlayer=live.find((p:any)=>p.id===bot.id);
+      const candidates=live.filter((p:any)=>p.id!==bot.id&&!isWolfFactionMember(p));
+      const selfAllowed=(e.rules||{}).wolfSelfAttack!==false;
+      const pool=candidates.length?candidates:(selfAllowed?[botPlayer].filter(Boolean):[]);
+      if(!pool.length)continue;
+      const target=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length];
+      await submitBot(bot,"wolf_vote",Number(target.seat));
+     }
+    }else if(role==="seer"){
+     const seerBots=bots.filter((bot:any)=>{
+      const row=live.find((p:any)=>p.id===bot.id);
+      return !!row&&(row.role==="seer"||(row.copiedRole==="seer"&&bot.private_state?.copiedSkillUsed!==true));
+     });
+     for(const bot of seerBots){
+      const candidates=live.filter((p:any)=>p.id!==bot.id);
+      if(!candidates.length)continue;
+      const target=candidates[crypto.getRandomValues(new Uint32Array(1))[0]%candidates.length];
+      await submitBot(bot,"seer_check",Number(target.seat));
+     }
+    }else if(role==="witch"){
+     const witchBots=bots.filter((bot:any)=>{
+      const row=live.find((p:any)=>p.id===bot.id);
+      return !!row&&(row.role==="witch"||(row.copiedRole==="witch"&&Number(e.round||1)===1&&bot.private_state?.stolenPotion?.used!==true&&bot.private_state?.stolenPotion?.type==="save"));
+     });
+     const voteType=e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote");
+     const wolfVotes=(e.actions||[]).filter((a:any)=>a.type===voteType&&live.some((p:any)=>p.id===a.playerId&&isWolfFactionMember(p)));
+     const counts:Record<string,number>={};for(const vote of wolfVotes)if(live.some((p:any)=>p.id===vote.targetPlayerId))counts[vote.targetPlayerId]=(counts[vote.targetPlayerId]||0)+1;
+     const vals=Object.values(counts),max=vals.length?Math.max(...vals):0,leaders=Object.keys(counts).filter(id=>counts[id]===max);
+     if(max>0&&leaders.length===1){
+      const victim=live.find((p:any)=>p.id===leaders[0]);
+      for(const bot of witchBots){
+       if(victim&&((victim.id!==bot.id)||(e.rules||{}).witchSelfSave===true))await submitBot(bot,"witch_save");
+      }
+     }
+    }
+   }
+   return out({ok:true,activated:true,activeRole:role,version:v,testBotActions:botResults});
   }
   if(action==="wolf_turn_timeout"||action==="role_turn_timeout"){
    const copiedRole=String(actor.privateState?.copiedRole||"");
