@@ -103,7 +103,7 @@ Deno.serve(async req=>{
   const myVoteAction=acts.filter((a:any)=>a.playerId===me.id&&a.kind===myVoteKind).slice(-1)[0]||null;
   const myVote=!!myVoteAction;
   const myVoteTargetSeat=myVoteAction&&!myVoteAction.abstain?Number(myVoteAction.target):null;
-  const activeTurn=!e.paused&&r.status==="in_game"&&r.phase==="night"&&(e.activeRole===role||(meIsWolf&&e.activeRole==="wolf"))&&me.is_alive!==false;
+  const activeTurn=!e.paused&&r.status==="in_game"&&r.phase==="night"&&((e.activeRole===role&&(role!=="wolf"||meIsWolf))||(meIsWolf&&e.activeRole==="wolf"))&&me.is_alive!==false;
   const canWolfVote=activeTurn&&meIsWolf&&e.activeRole==="wolf"&&factionPlayer.factionAlias!=="反水者";
   const wolfTeamVotes=meIsWolf&&me.is_alive!==false&&r.status==="in_game"&&r.phase==="night"?(e.players||[]).filter((p:any)=>isWolfFactionMember(p)).map((w:any)=>{const own=acts.filter((a:any)=>a.playerId===w.id&&["wolf_vote","wolf_runoff_vote"].includes(a.type));const first=own.filter((a:any)=>a.type==="wolf_vote").slice(-1)[0],second=own.filter((a:any)=>a.type==="wolf_runoff_vote").slice(-1)[0],latest=second||first,target=latest?(e.players||[]).find((p:any)=>p.id===latest.targetPlayerId):null,firstTarget=first?(e.players||[]).find((p:any)=>p.id===first.targetPlayerId):null,secondTarget=second?(e.players||[]).find((p:any)=>p.id===second.targetPlayerId):null;return {seat:w.factionAlias==="反水者"?0:w.seat,name:w.factionAlias||w.name,targetSeat:target?.seat||null,targetName:target?.name||null,firstTargetSeat:firstTarget?.seat||null,firstTargetName:firstTarget?.name||null,secondTargetSeat:secondTarget?.seat||null,secondTargetName:secondTarget?.name||null};}):[];
   const canSeerCheck=activeTurn&&(role==="seer")&&e.activeRole==="seer"&&!myNightActions.includes("seer_check");
