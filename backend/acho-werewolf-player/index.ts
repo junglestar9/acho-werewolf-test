@@ -106,7 +106,7 @@ Deno.serve(async req=>{
     actor.privateState=privateState;
     actor.effectCards=nextCards;
     const hs=structuredClone(r.host_state||{});
-    hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,faction:nextFaction,effectCards:nextCards}:p);
+    hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,faction:nextFaction,effectCards:nextCards,roleName:NAMES[p.role]}:{...p,roleName:NAMES[p.role]});
     const publicState=r.public_state||{};
     const events=[
      {audience:"host",event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,fromFaction:currentFaction,toFaction:nextFaction}},
