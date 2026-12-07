@@ -1849,6 +1849,23 @@ body:has(#screen.preset-one:not(.hidden)) main{
 .effect-card-dialog input:not([type=checkbox]),.effect-card-dialog textarea{width:100%;box-sizing:border-box;font-size:14px}
 .effect-card-dialog .grid{gap:8px}
 @media(max-width:600px){.effect-card-dialog{padding:13px}.effect-card-dialog .grid{grid-template-columns:1fr 1fr}.effect-card-dialog textarea{min-height:76px}}
+/* 方案B：图片优先的双列效果卡 */
+#effectCardList.effect-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+#effectCardList .effect-card-tile{margin:0!important;min-width:0;padding:10px;border:1px solid #465574;border-radius:12px;background:linear-gradient(155deg,#202c43,#151f32);display:flex;flex-direction:column;gap:8px}
+#effectCardList .effect-card-art{width:100%;aspect-ratio:16/10;border-radius:9px;overflow:hidden;background:#10192a;display:flex;align-items:center;justify-content:center}
+#effectCardList .effect-card-art img{width:100%;height:100%;object-fit:cover}
+#effectCardList .effect-card-art span{font-size:30px}
+#effectCardList .effect-card-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+#effectCardList .effect-card-title strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+#effectCardList .effect-card-title .muted{font-size:11px}
+#effectCardList .effect-card-meta{display:flex;flex-wrap:wrap;gap:5px 8px;font-size:11px;line-height:1.35;color:#b8c3d6}
+#effectCardList .effect-card-on,#effectCardList .effect-card-off{padding:2px 7px;border-radius:20px;background:#174c39;color:#a6f0c8}
+#effectCardList .effect-card-off{background:#553b2a;color:#ffd2a0}
+#effectCardList .effect-card-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:auto}
+#effectCardList .effect-card-actions button{min-width:0;padding:7px 2px;font-size:11px;white-space:nowrap}
+#effectCardList .effect-card-actions button.danger{background:#633747;border-color:#96566b}
+@media(max-width:430px){#effectCardList.effect-card-grid{gap:8px}#effectCardList .effect-card-tile{padding:7px;gap:6px}#effectCardList .effect-card-actions{gap:3px}#effectCardList .effect-card-actions button{font-size:10px;padding:7px 0}}
+@media(max-width:330px){#effectCardList.effect-card-grid{grid-template-columns:1fr}}
 /* 全局效果卡列表：限制移动端文字自动放大，保持卡片阅读字号 */
 #effectCardList{-webkit-text-size-adjust:none!important;text-size-adjust:none!important;font-size:14px!important;line-height:1.5!important}
 #effectCardList .phase-controls{font-size:14px!important;line-height:1.5!important;padding:10px 12px!important}
@@ -1940,7 +1957,8 @@ function fillEffectCardForm(card){
 }
 function renderEffectCards(cards){
  const root=$('effectCardList');if(!cards.length){root.innerHTML='<p class="muted">卡库目前为空，可以新增第一张效果卡。</p>';return}
- root.innerHTML=cards.map(card=>'<article class="phase-controls" style="margin:10px 0"><div class="grid"><strong>'+escapeHtml(card.card_code)+' · '+escapeHtml(card.name)+'</strong><span class="muted">'+(card.enabled?'已启用':'已停用')+' · 使用次数 '+Number(card.usage_limit||1)+' · '+(card.allow_duplicate?'允许重复获得':'不允许重复获得')+'</span></div>'+(card.image_url?'<img src="'+escapeHtml(card.image_url)+'" alt="" style="max-width:110px;max-height:90px;object-fit:contain">':'')+'<div class="grid"><button type="button" class="alt" data-effect-edit="'+card.id+'">编辑</button><button type="button" class="alt" data-effect-enabled="'+(card.enabled?'true':'false')+'" data-effect-toggle="'+card.id+'">'+(card.enabled?'停用':'启用')+'</button><button type="button" class="alt" data-effect-delete="'+card.id+'">删除</button></div></article>').join('');
+ root.classList.add('effect-card-grid');
+ root.innerHTML=cards.map(card=>'<article class="phase-controls effect-card-tile"><div class="effect-card-art">'+(card.image_url?'<img src="'+escapeHtml(card.image_url)+'" alt="">':'<span>🃏</span>')+'</div><div class="effect-card-title"><strong>'+escapeHtml(card.name)+'</strong><span class="muted">'+escapeHtml(card.card_code)+'</span></div><div class="effect-card-meta"><span class="'+(card.enabled?'effect-card-on':'effect-card-off')+'">'+(card.enabled?'已启用':'已停用')+'</span><span>使用次数：'+Number(card.usage_limit||1)+'</span><span>'+(card.allow_duplicate?'允许重复获得':'不可重复获得')+'</span></div><div class="effect-card-actions"><button type="button" class="alt" data-effect-edit="'+card.id+'">编辑</button><button type="button" class="alt" data-effect-enabled="'+(card.enabled?'true':'false')+'" data-effect-toggle="'+card.id+'">'+(card.enabled?'停用':'启用')+'</button><button type="button" class="alt danger" data-effect-delete="'+card.id+'">删除</button></div></article>').join('');
 }
 async function loadEffectCards(){
  const status=$('effectCardStatus');if(s.mode!=='host'||!s.code||!s.host){status.textContent='请先进入主持端房间，再管理全局效果卡库。';return}
