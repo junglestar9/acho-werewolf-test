@@ -37,7 +37,34 @@ Deno.serve(async req=>{
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
   const privateRoleEvents=(assigned:any[])=>assigned.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"role_assigned",payload:{role:p.role,roleName:NAMES[p.role]}}));
-  if(action==="set_screen_presentation"){
+  if(action==="resolve_effect_card_approval"){
+   const requestId=String(b.requestId||"");
+   if(typeof b.allowEffect!=="boolean"||!requestId)return out({error:"invalid_effect_card_decision"},400);
+   const pending=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
+   const request=pending.find((x:any)=>x.requestId===requestId);
+   if(!request)return out({error:"effect_card_request_not_found"},404);
+   const {data:inserted,error:insertError}=await db.from("acho_effect_card_trigger_rules").insert({
+    effect_card_id:request.cardId,trigger_key:request.triggerKey,trigger_label:request.triggerLabel,allow_effect:b.allowEffect
+   }).select("id,allow_effect").single();
+   let finalAllow=!!b.allowEffect,created=true;
+   if(insertError?.code==="23505"){
+    const {data:existing,error:existingError}=await db.from("acho_effect_card_trigger_rules")
+     .select("id,allow_effect").eq("effect_card_id",request.cardId).eq("trigger_key",request.triggerKey).single();
+    if(existingError)throw existingError;
+    finalAllow=!!existing.allow_effect;created=false;
+   }else if(insertError)throw insertError;
+   e.pendingEffectCardApprovals=pending.filter((x:any)=>x.requestId!==requestId);
+   const source=dbps.find((p:any)=>p.id===request.playerId);
+   if(source){
+    const ps=structuredClone(source.private_state||{});
+    const history=Array.isArray(ps.effectCardApprovalResults)?ps.effectCardApprovalResults:[];
+    ps.effectCardApprovalResults=history.concat([{requestId,cardId:request.cardId,triggerKey:request.triggerKey,allowEffect:finalAllow,decidedAt:new Date().toISOString()}]).slice(-20);
+    updates.push({player_id:request.playerId,private_state:ps});
+    events.push({audience:"player_private",recipient_player_id:request.playerId,event_type:"effect_card_approval_resolved",payload:{requestId,cardId:request.cardId,cardName:request.cardName,allowEffect:finalAllow}});
+   }
+   hostEvent("effect_card_approval_resolved",{requestId,cardId:request.cardId,allowEffect:finalAllow,created});
+   result={...result,approvalResolved:true,allowEffect:finalAllow,created};
+  }else if(action==="set_screen_presentation"){
    if(b.preset!==undefined){const preset=Number(b.preset);if(![1,2,3,4].includes(preset))return out({error:"invalid_screen_preset"},400);hs.screenPreset=preset;}
    if(b.mode!==undefined){
     const mode=String(b.mode);if(!["auto","manual"].includes(mode))return out({error:"invalid_screen_control_mode"},400);
