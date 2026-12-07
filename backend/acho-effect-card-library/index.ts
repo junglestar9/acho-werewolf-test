@@ -29,18 +29,46 @@ async function requireHost(roomCodeValue: unknown, hostTokenValue: unknown) {
   const roomCode = cleanText(roomCodeValue, 6);
   const hostToken = cleanText(hostTokenValue, 512);
   if (!/^\\d{6}$/.test(roomCode) || !hostToken) return false;
-  const { data, error } = await db
+  const { data: room, error: roomError } = await db
     .from("ww_rooms")
-    .select("host_token_hash,expires_at")
+    .select("id,host_token_hash,expires_at")
     .eq("room_code", roomCode)
+    .is("deleted_at", null)
     .maybeSingle();
-  if (error) throw error;
-  if (!data || !data.host_token_hash || new Date(data.expires_at).getTime() <= Date.now()) return false;
-  const actual = await sha256(hostToken);
-  const expected = String(data.host_token_hash);
-  if (actual.length !== expected.length) return false;
+  if (roomError) throw roomError;
+  if (!room || new Date(room.expires_at).getTime() <= Date.now()) return false;
+
+  const tokenHash = await sha256(hostToken);
+  const { data: session, error: sessionError } = await db
+    .from("ww_host_sessions")
+    .select("id,slot,last_seen_at")
+    .eq("room_id", room.id)
+    .eq("session_token_hash", tokenHash)
+    .is("released_at", null)
+    .maybeSingle();
+  if (sessionError) throw sessionError;
+  if (session) {
+    const lastSeen = session.last_seen_at ? new Date(session.last_seen_at).getTime() : 0;
+    if (!lastSeen || Date.now() - lastSeen >= 10000) {
+      const { error: touchError } = await db.from("ww_host_sessions")
+        .update({ last_seen_at: new Date().toISOString() })
+        .eq("id", session.id)
+        .is("released_at", null);
+      if (touchError) throw touchError;
+    }
+    return true;
+  }
+
+  const { count, error: countError } = await db.from("ww_host_sessions")
+    .select("id", { count: "exact", head: true })
+    .eq("room_id", room.id);
+  if (countError) throw countError;
+  if ((count || 0) > 0) return false;
+
+  const expected = String(room.host_token_hash || "");
+  if (tokenHash.length !== expected.length) return false;
   let mismatch = 0;
-  for (let i = 0; i < actual.length; i++) mismatch |= actual.charCodeAt(i) ^ expected.charCodeAt(i);
+  for (let i = 0; i < tokenHash.length; i++) mismatch |= tokenHash.charCodeAt(i) ^ expected.charCodeAt(i);
   return mismatch === 0;
 }
 
