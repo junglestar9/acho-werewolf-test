@@ -58,6 +58,7 @@ Deno.serve(async req=>{
    const assigned=Array.isArray(privateState.awakeningSkills)?privateState.awakeningSkills:[];
    const skill=assigned.find((x:any)=>String(x.code||x.skill_code||"").toUpperCase()===skillCode);
    if(!skill)return out({error:"awakening_skill_not_assigned"},403);
+   if(skillCode==="AW-005"&&b.enabled===true)return out({error:"awakening_skill_rule_unconfirmed"},409);
    const choices={...(privateState.awakeningSkillChoices||{})};
    let target:any=null;
    if(b.enabled&&(skillCode==="AW-001"||skillCode==="AW-004")){
