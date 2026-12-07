@@ -96,7 +96,7 @@ Deno.serve(async req=>{
     const usedIds=Array.isArray(privateState.effectCardUsageIds)?privateState.effectCardUsageIds:[];
     const approvedUse=[...approvalHistory].reverse().find((x:any)=>x.cardId===cardId&&x.triggerKey===triggerKey&&x.allowEffect===true&&x.usageId&&!usedIds.includes(x.usageId));
     const requestedUsageId=String(b.usageId||"");
-    const usageId=approvedUse?.usageId||requestedUsageId||crypto.randomUUID();\n    if(!usageId)return out({error:"effect_card_usage_id_required"},400);
+    const usageId=approvedUse?.usageId||requestedUsageId||crypto.randomUUID();
     const currentFaction=getFactionAlignment(actor);
     const nextFaction=currentFaction==="wolf"?"good":"wolf";
     const nextCards=cards.slice();
