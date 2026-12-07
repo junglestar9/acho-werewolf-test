@@ -51,6 +51,7 @@ Deno.serve(async req=>{
   if(!actor)return out({error:"player_state_missing"},409);
   if(action==="finish_opening_operations"){
    if(r.status!=="in_game"||r.phase!=="opening")return out({ok:true,alreadyFinished:true,phase:r.phase});
+   if(e.paused)return out({error:"game_paused"},409);
    if(Date.now()<Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_not_expired"},409);
    e.phase="night";e.openingOperationsCompleted=true;e.openingOperationsDeadline=null;e.pendingEffectCardApprovals=[];
    const publicState={...(r.public_state||{}),phase:"night",openingOperationsDeadline:null,screenScene:"night",screenTitle:"天黑请闭眼",screenMessage:"第一夜降临，请所有玩家闭眼，等待主持人引导。"};
