@@ -89,7 +89,37 @@ Deno.serve(async req=>{
     .select("id,allow_effect,trigger_label").eq("effect_card_id",cardId).eq("trigger_key",triggerKey).maybeSingle();
    if(ruleError)throw ruleError;
    if(rule){
-    return out({ok:true,authorized:rule.allow_effect,requiresHostDecision:false,cardId,cardName:card.name,triggerKey,decision:rule.allow_effect?"allow":"deny",message:rule.allow_effect?"global_trigger_rule_allowed":"global_trigger_rule_denied"});
+    if(!rule.allow_effect)return out({ok:true,authorized:false,executed:false,requiresHostDecision:false,cardId,cardName:card.name,triggerKey,decision:"deny",message:"global_trigger_rule_denied"});
+    const cardCode=String(card.cardCode||"").toUpperCase();
+    if(cardCode!=="FANSHUI")return out({ok:true,authorized:true,executed:false,requiresHostDecision:false,cardId,cardName:card.name,triggerKey,decision:"allow",message:"effect_executor_not_ready"});
+    const approvalHistory=Array.isArray(privateState.effectCardApprovalResults)?privateState.effectCardApprovalResults:[];
+    const usedIds=Array.isArray(privateState.effectCardUsageIds)?privateState.effectCardUsageIds:[];
+    const approvedUse=[...approvalHistory].reverse().find((x:any)=>x.cardId===cardId&&x.triggerKey===triggerKey&&x.allowEffect===true&&x.usageId&&!usedIds.includes(x.usageId));
+    const usageId=approvedUse?.usageId||crypto.randomUUID();
+    const currentFaction=getFactionAlignment(actor);
+    const nextFaction=currentFaction==="wolf"?"good":"wolf";
+    const nextCards=cards.slice();
+    nextCards.splice(cards.indexOf(card),1);
+    privateState.effectCards=nextCards;
+    privateState.faction=nextFaction;
+    actor.faction=nextFaction;
+    actor.privateState=privateState;
+    actor.effectCards=nextCards;
+    const hs=structuredClone(r.host_state||{});
+    hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,faction:nextFaction,effectCards:nextCards}:p);
+    const publicState=r.public_state||{};
+    const events=[
+     {audience:"host",event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,fromFaction:currentFaction,toFaction:nextFaction}},
+     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,effect:"faction_switched",faction:nextFaction}}
+    ];
+    const playerUpdates=[{player_id:actor.id,private_state:privateState}];
+    const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
+     p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,
+     p_status:r.status,p_phase:r.phase,p_player_updates:playerUpdates,p_events:events,
+     p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+    });
+    if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
+    return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name,usageId,used:settlement?.usageCount??used+1,limit:2,faction:nextFaction,version:settlement?.version,message:"effect_card_executed"});
    }
    const pending=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    const existing=pending.find((x:any)=>x.playerId===actorRow.id&&x.cardId===cardId&&x.triggerKey===triggerKey);
