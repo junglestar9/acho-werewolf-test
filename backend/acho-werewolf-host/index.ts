@@ -4,6 +4,23 @@ const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVI
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 const hash=async(s:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
+async function authenticateHostSession(roomId:string,credential:string,legacyHash:string){
+ const suppliedHash=await hash(credential);
+ const {data:session,error}=await db.from("ww_host_sessions").select("id,slot,last_seen_at").eq("room_id",roomId).eq("session_token_hash",suppliedHash).is("released_at",null).maybeSingle();
+ if(error)throw error;
+ if(session){
+  const lastSeenMs=session.last_seen_at?new Date(session.last_seen_at).getTime():0;
+  if(lastSeenMs&&Date.now()-lastSeenMs<10000)return {sessionId:session.id,slot:Number(session.slot),legacy:false};
+  const {data:touched,error:touchError}=await db.from("ww_host_sessions").update({last_seen_at:new Date().toISOString()}).eq("id",session.id).is("released_at",null).select("id").maybeSingle();
+  if(touchError)throw touchError;
+  if(touched)return {sessionId:session.id,slot:Number(session.slot),legacy:false};
+ }
+ const {count,error:countError}=await db.from("ww_host_sessions").select("id",{count:"exact",head:true}).eq("room_id",roomId);
+ if(countError)throw countError;
+ if((count||0)>0)return null;
+ if(eq(suppliedHash,legacyHash))return {sessionId:null,slot:1,legacy:true};
+ return null;
+}
 const ROLES=["villager","wolf","witch","hunter","seer"];
 const NAMES:Record<string,string>={villager:"平民",wolf:"狼人",witch:"女巫",hunter:"猎人",seer:"预言家"};
 const DEFAULT_RULES={witchSelfSave:false,hunterPoisonShot:false,victoryMode:"parity",tieMode:"runoff",lastWordsEnabled:true,wolfSelfAttack:true,revealVotes:false};
@@ -20,7 +37,7 @@ Deno.serve(async req=>{
   if(!/^\d{6}$/.test(code)||!token)return out({error:"missing_credentials"},400);
   const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code).maybeSingle();
   if(re)throw re;if(!r||new Date(r.expires_at).getTime()<=Date.now())return out({error:"room_not_found_or_expired"},404);
-  if(!eq(await hash(token),r.host_token_hash))return out({error:"invalid_host_token"},403);
+  const hostAuth=await authenticateHostSession(r.id,token,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
   if(String(b.action||"")==="wolf_chat_send"){
    if(r.status!=="in_game")return out({error:"wolf_chat_closed"},409);
    const message=String(b.message||"").trim();if(!message||[...message].length>300)return out({error:"invalid_message"},400);
