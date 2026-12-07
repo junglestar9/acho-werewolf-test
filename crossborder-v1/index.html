@@ -2187,7 +2187,7 @@ $('awakeningSkillSave').onclick=async()=>{
  const btn=$('awakeningSkillSave');btn.disabled=true;
  try{
   let rules;try{rules=JSON.parse($('awakeningSkillRules').value||'{}')}catch(_e){throw Error('完整规则资料不是有效的 JSON 格式')}
-  const skill={skill_code:$('awakeningSkillCode').value,name:$('awakeningSkillName').value,description:$('awakeningSkillText').value,image_url:$('awakeningSkillImage').value,rules_json:rules,enabled:$('awakeningSkillEnabled').checked,sort_order:Number(($('awakeningSkillCode').value.match(/(\\d{3})$/)||[])[1]||0)};
+  const skill={skill_code:$('awakeningSkillCode').value,name:$('awakeningSkillName').value,description:$('awakeningSkillText').value,image_url:$('awakeningSkillImage').value,rules_json:rules,enabled:$('awakeningSkillEnabled').checked,sort_order:Number(($('awakeningSkillCode').value.match(/(\d{3})$/)||[])[1]||0)};
   const wasEditing=!!__editingAwakeningSkillId;
   if(wasEditing)await awakeningSkillApi('update',{id:__editingAwakeningSkillId,skill});else await awakeningSkillApi('create',{skill});
   resetAwakeningSkillForm();$('awakeningSkillDialog').close();await loadAwakeningSkills();say(wasEditing?'觉醒技能已更新':'觉醒技能已新增');
