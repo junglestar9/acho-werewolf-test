@@ -2329,6 +2329,8 @@ async function openPlayerAssignment(seat){
   window.__effectCardCatalog=cardData.cards||[];window.__effectCardCatalogReady=true;
   window.__awakeningSkillCatalog=awakeningData.skills||[];window.__awakeningSkillCatalogReady=true;
   renderAssignmentEffectCards((window.__lastEffectCardAssignments||{})[String(seat)]||[]);
+  renderAssignmentSplitCards(window.__draftAwakeningSplitCardId);
+  syncAssignmentSplitCardPanel();
   renderAssignmentAwakeningSkills((window.__lastAwakeningSkillAssignments||{})[String(seat)]||[]);
  }catch(error){$('assignPlayerAwakeningSkills').innerHTML='<span class="muted">读取觉醒技能库失败：'+escapeHtml(error.message)+'。请关闭后重试。</span>';if(!window.__effectCardCatalogReady)$('assignPlayerEffectCards').innerHTML='<span class="muted">读取效果卡失败：'+escapeHtml(error.message)+'</span>'}
  finally{$('assignPlayerSave').disabled=false}
