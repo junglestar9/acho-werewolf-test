@@ -502,7 +502,7 @@ Deno.serve(async req=>{
   let testBotOpeningActions:any[]=[];
   if(action==="start_game"&&e.testModeEnabled===true){
    const botUrl=`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player`;
-   const living=ep.filter((p:any)=>p.alive!==false);
+   const living=(e.players||[]).filter((p:any)=>p.alive!==false);
    const submitOpening=async(bot:any,skillCode:string,enabled:boolean,target:any=null,stealPotion:string|null=null)=>{
     const row=players.find((x:any)=>x.id===bot.id);
     const token=row?.private_state?.testBotToken;
