@@ -2034,17 +2034,21 @@ function syncEffectCardApprovalModal(engine={}){
 }
 $('effectCardApprovalAllow').onclick=async()=>{if(!__effectApprovalRequestId)return;const id=__effectApprovalRequestId;$('effectCardApprovalAllow').disabled=true;$('effectCardApprovalDeny').disabled=true;try{const d=await host('resolve_effect_card_approval',{requestId:id,allowEffect:true});say(d.created===false?'该触发条件已由其他房间先行确认，已沿用全局决定。请玩家再次点击卡牌执行':'已允许该效果卡触发，并保存为全局规则。请玩家再次点击卡牌执行');await refresh()}catch(e){say('保存主持人决定失败：'+e.message)}finally{$('effectCardApprovalAllow').disabled=false;$('effectCardApprovalDeny').disabled=false}};
 $('effectCardApprovalDeny').onclick=async()=>{if(!__effectApprovalRequestId)return;const id=__effectApprovalRequestId;$('effectCardApprovalAllow').disabled=true;$('effectCardApprovalDeny').disabled=true;try{const d=await host('resolve_effect_card_approval',{requestId:id,allowEffect:false});say(d.created===false?'该触发条件已由其他房间先行确认，已沿用全局决定':'已拒绝该效果卡触发，并保存为全局规则');await refresh()}catch(e){say('保存主持人决定失败：'+e.message)}finally{$('effectCardApprovalAllow').disabled=false;$('effectCardApprovalDeny').disabled=false}};
+window.__effectCardUsageAttempts=window.__effectCardUsageAttempts||{};
 async function requestEffectCardUse(cardId){
  const buttons=[...document.querySelectorAll('[data-use-effect-card]')];buttons.forEach(b=>b.disabled=true);
+ const attemptKey=String(s.code||'')+':'+String(s.player||'')+':'+String(cardId);
+ const usageId=window.__effectCardUsageAttempts[attemptKey]||(window.__effectCardUsageAttempts[attemptKey]=crypto.randomUUID());
  try{
-  const d=await api('player',{roomCode:s.code,playerToken:s.player,action:'use_effect_card',cardId});
+  const d=await api('player',{roomCode:s.code,playerToken:s.player,action:'use_effect_card',cardId,usageId});
   if(d.requiresHostDecision)say('已提交主持人确认，请等待主持人处理；获批后再次点击该卡执行');
   else if(d.executed)say('反水已执行，阵营已转换为'+(d.faction==='wolf'?'狼人阵营':'好人阵营')+'。本局效果卡已使用 '+d.used+'/2 次');
   else if(d.authorized&&d.message==='effect_executor_not_ready')say('该卡已获全局批准，但执行模块尚未接入，本次未扣除使用次数');
   else if(d.authorized)say('该卡牌触发条件已获得全局允许');
   else say('该卡牌触发条件已被全局规则拒绝');
+  if(d.executed||d.requiresHostDecision||d.authorized===false||d.message==='effect_executor_not_ready')delete window.__effectCardUsageAttempts[attemptKey];
   await refresh();
- }catch(e){say('效果卡申请失败：'+e.message)}
+ }catch(e){say('效果卡申请失败：'+e.message+'；可以再次点击重试，本次请求编号会保持不变')}
  finally{buttons.forEach(b=>b.disabled=false)}
 }
 function syncVictoryModal(p,engine={}){const modal=$('victoryModal');if(!modal)return;if(p.status!=='ended'){window.__victoryModalShown=false;modal.classList.add('hidden');return}if(window.__victoryModalShown)return;const winner=engine.winner||p.winner||'',wolf=winner==='狼人阵营';$('victoryModalTitle').textContent='🏆 本局胜利';$('victoryModalMessage').textContent=wolf?'噬夜者胜利':'平民胜利';$('victoryModalReason').textContent=engine.winReason||p.winReason||'';modal.classList.remove('hidden');window.__victoryModalShown=true}
