@@ -116,10 +116,10 @@ Deno.serve(async req=>{
   const activeTurn=!e.paused&&r.status==="in_game"&&r.phase==="night"&&((e.activeRole===role&&(role!=="wolf"||meIsWolf))||(copiedRole&&e.activeRole===copiedRole)||(meIsWolf&&e.activeRole==="wolf"))&&me.is_alive!==false;
   const canWolfVote=activeTurn&&meIsWolf&&e.activeRole==="wolf"&&factionPlayer.factionAlias!=="反水者";
   const wolfTeamVotes=meIsWolf&&me.is_alive!==false&&r.status==="in_game"&&r.phase==="night"?(e.players||[]).filter((p:any)=>isWolfFactionMember(p)).map((w:any)=>{const own=acts.filter((a:any)=>a.playerId===w.id&&["wolf_vote","wolf_runoff_vote"].includes(a.type));const first=own.filter((a:any)=>a.type==="wolf_vote").slice(-1)[0],second=own.filter((a:any)=>a.type==="wolf_runoff_vote").slice(-1)[0],latest=second||first,target=latest?(e.players||[]).find((p:any)=>p.id===latest.targetPlayerId):null,firstTarget=first?(e.players||[]).find((p:any)=>p.id===first.targetPlayerId):null,secondTarget=second?(e.players||[]).find((p:any)=>p.id===second.targetPlayerId):null;return {seat:w.factionAlias==="反水者"?0:w.seat,name:w.factionAlias||w.name,targetSeat:target?.seat||null,targetName:target?.name||null,firstTargetSeat:firstTarget?.seat||null,firstTargetName:firstTarget?.name||null,secondTargetSeat:secondTarget?.seat||null,secondTargetName:secondTarget?.name||null};}):[];
-  const canSeerCheck=activeTurn&&(role==="seer"||copiedRole==="seer")&&e.activeRole==="seer"&&!myNightActions.includes("seer_check");
+  const canSeerCheck=activeTurn&&!nativeProfessionSkillDisabled&&(role==="seer"||copiedRole==="seer")&&e.activeRole==="seer"&&!myNightActions.includes("seer_check");
   const witchActedThisNight=myNightActions.some((t:string)=>t==="witch_save"||t==="witch_poison");
-  const canWitchSave=activeTurn&&e.activeRole==="witch"&&!witchActedThisNight&&((role==="witch"&&!nativeProfessionSkillDisabled&&!used.save)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="save"));
-  const canWitchPoison=activeTurn&&e.activeRole==="witch"&&!witchActedThisNight&&((role==="witch"&&!nativeProfessionSkillDisabled&&!used.poison)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="poison"));
+  const canWitchSave=activeTurn&&!nativeProfessionSkillDisabled&&e.activeRole==="witch"&&!witchActedThisNight&&((role==="witch"&&!used.save)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="save"));
+  const canWitchPoison=activeTurn&&!nativeProfessionSkillDisabled&&e.activeRole==="witch"&&!witchActedThisNight&&((role==="witch"&&!used.poison)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="poison"));
   let witchVictim:any=null;
   if((role==="witch"||copiedRole==="witch")&&r.status==="in_game"&&r.phase==="night"){
    const wolves=(e.players||[]).filter((p:any)=>p.alive&&isWolfFactionMember(p));
@@ -128,7 +128,7 @@ Deno.serve(async req=>{
    const vals=Object.values(counts),max=vals.length?Math.max(...vals):0,leaders=Object.keys(counts).filter(k=>counts[k]===max);
    if(max>0&&leaders.length===1){const victim=(e.players||[]).find((p:any)=>p.id===leaders[0]&&p.alive);if(victim)witchVictim={seat:victim.seat,name:victim.name};}
   }
-  const canHunterShot=(role==="hunter"||copiedRole==="hunter")&&me.is_alive===false&&r.phase==="hunter"&&(e.pendingHunters||[])[0]===me.seat;
+  const canHunterShot=(role==="hunter"||copiedRole==="hunter")&&!nativeProfessionSkillDisabled&&me.is_alive===false&&r.phase==="hunter"&&(e.pendingHunters||[])[0]===me.seat;
   const canLastWords=false;
   let wolfChat:any[]=[];const canWolfChat=r.status==="in_game"&&meIsWolf&&me.is_alive!==false;
   if(canWolfChat){const {data:chat,error:chatError}=await db.from("ww_wolf_chat").select("id,player_id,seat,sender_name,sender_type,message,created_at").eq("room_id",r.id).order("created_at",{ascending:true}).limit(100);if(chatError)throw chatError;wolfChat=(chat||[]).map((m:any)=>{const sender=(e.players||[]).find((p:any)=>String(p.id)===String(m.player_id));const rebelled=sender?.rebelled===true||sender?.privateState?.rebelled===true||sender?.factionAlias==="反水者"||sender?.privateState?.factionAlias==="反水者"||m.sender_type==="wolf_rebel";return rebelled?{...m,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"}:m;});}
