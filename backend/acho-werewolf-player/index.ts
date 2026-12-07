@@ -47,7 +47,7 @@ Deno.serve(async req=>{
    return out({ok:true,avatarUpdated:true,version:currentRoom?.version??null,me:{id:currentPlayer.id,seat:currentPlayer.seat,name:currentPlayer.display_name,alive:currentPlayer.is_alive,avatar:currentPlayer.private_state?.avatar||null}});
   }
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);
-  if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);}
+  if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);actor.factionAlias=actor.factionAlias||actor.privateState?.factionAlias||null;}
   if(!actor)return out({error:"player_state_missing"},409);
   if(action==="finish_opening_operations"){
    if(r.status!=="in_game"||r.phase!=="opening")return out({ok:true,alreadyFinished:true,phase:r.phase});
@@ -102,7 +102,9 @@ Deno.serve(async req=>{
     nextCards.splice(cards.indexOf(card),1);
     privateState.effectCards=nextCards;
     privateState.faction=nextFaction;
+    privateState.factionAlias=nextFaction==="wolf"?"反水者":null;
     actor.faction=nextFaction;
+    actor.factionAlias=privateState.factionAlias;
     actor.privateState=privateState;
     actor.effectCards=nextCards;
     const factionVictory=evaluateFactionVictory(players,e.rules||{});
@@ -194,7 +196,7 @@ Deno.serve(async req=>{
    if(r.status!=="in_game")return out({error:"wolf_chat_closed"},409);
    if(!actorIsWolf||actorRow.role!==actor.role)return out({error:"role_not_allowed"},403);
    const message=String(b.message||"").trim();if(!message||[...message].length>300)return out({error:"invalid_message"},400);
-   const {data:inserted,error:insertError}=await db.from("ww_wolf_chat").insert({room_id:r.id,player_id:actor.id,seat:actor.seat,sender_name:actorRow.display_name,sender_type:"wolf",message}).select("id,seat,sender_name,sender_type,message,created_at").single();
+   const {data:inserted,error:insertError}=await db.from("ww_wolf_chat").insert({room_id:r.id,player_id:actor.id,seat:actor.factionAlias?0:actor.seat,sender_name:actor.factionAlias||actorRow.display_name,sender_type:actor.factionAlias?"wolf_rebel":"wolf",message}).select("id,seat,sender_name,sender_type,message,created_at").single();
    if(insertError)throw insertError;return out({ok:true,message:inserted});
   }
   if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_night_phase"},409);
@@ -212,6 +214,7 @@ Deno.serve(async req=>{
   const priorAction=actions.find((a:any)=>a.playerId===actor.id&&a.type===effectiveAction);
   if(priorAction&&action!=="wolf_vote")return out({error:"action_already_submitted"},409);
   if(action==="wolf_vote"){
+   if(actor.factionAlias==="反水者")return out({error:"faction_member_cannot_attack",message:"反水者可以参与狼人密聊，但不能执行狼人袭击。"},403);
    const deadline=e.wolfRunoff?e.wolfRunoffDeadline:e.wolfTurnDeadline;
    if(!deadline||Date.now()>Number(deadline))return out({error:"wolf_turn_expired"},409);
    if(!target)return out({error:"invalid_target"},400);
