@@ -463,7 +463,7 @@ Deno.serve(async req=>{
    const response=await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player`,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify({roomCode:code,playerToken:bot.private_state.testBotToken,action:"role_intro_timeout"})});
    const payload=await response.json().catch(()=>({error:"invalid_player_response"}));
    if(!response.ok)return out({error:payload.error||"test_bot_role_activation_failed"},response.status);
-   result={...result,activated:true,activeRole:payload.activeRole||e.pendingRole,botActions:payload.testBotActions||[],version:payload.version};
+   return out({ok:true,activated:true,activeRole:payload.activeRole||e.pendingRole,botActions:payload.testBotActions||[],version:payload.version});
   }else if(action==="next_night_role"){
    if(phase!=="night")return out({error:"not_night_phase"},409);
    if(e.nightComplete)return out({error:"night_actions_complete"},409);
