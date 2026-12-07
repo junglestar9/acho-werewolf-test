@@ -25,7 +25,7 @@ function finishAfterDeaths(e:any,players:any[],resume:string){
  const win=victory(players,e.rules);
  if(win){e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;return win;}
  e.phase=resume;
- if(resume==="night"){e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];e.nightQueue=["wolf","witch","seer"].filter(role=>players.some((p:any)=>alive(p)&&(p.role===role||(p.copiedRole===role&&(role!=="witch"||(Number(e.round||1)===1&&p.stolenPotion?.used!==true))))));}
+ if(resume==="night"){e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];e.nightQueue=["wolf","witch","seer"].filter(role=>players.some((p:any)=>alive(p)&&(p.role===role||(p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||(Number(e.round||1)===1&&p.stolenPotion?.used!==true))))));}
  return null;
 }
 Deno.serve(async req=>{
