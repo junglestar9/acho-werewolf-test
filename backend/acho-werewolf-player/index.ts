@@ -96,6 +96,7 @@ Deno.serve(async req=>{
    const skill=assigned.find((x:any)=>String(x.code||x.skill_code||"").toUpperCase()===skillCode);
    if(!skill)return out({error:"awakening_skill_not_assigned"},403);
    const choices={...(privateState.awakeningSkillChoices||{})};
+   const previousChoice=choices[skillCode]||null;
    let target:any=null;
    let targetPrivateUpdate:any=null;
    let copiedRole:string|null=null;
@@ -130,7 +131,27 @@ Deno.serve(async req=>{
     target=eligible[index];
    }
    if(!b.enabled){
-    choices[skillCode]={enabled:false,skillCode,decidedAt:new Date().toISOString(),targetPlayerId:null,targetSeat:null,targetName:null};
+    if(skillCode==="AW-001"&&previousChoice?.enabled){
+     targetRole=previousChoice.targetRole||null;
+     copiedRole=previousChoice.copiedRole||null;
+     stolenPotionType=previousChoice.stolenPotionType||null;
+     target=players.find((p:any)=>p.id===previousChoice.targetPlayerId)||null;
+     if(target&&stolenPotionType){
+      const targetPrivate=structuredClone(target.privateState||dbps.find((p:any)=>p.id===target.id)?.private_state||{});
+      const marker=targetPrivate.stolenByAwakening?.[stolenPotionType];
+      if(marker?.byPlayerId===actor.id){
+       const targetUsed={save:false,poison:false,...(targetPrivate.used||{})};
+       targetUsed[stolenPotionType]=false;
+       targetPrivate.used=targetUsed;
+       delete targetPrivate.stolenByAwakening[stolenPotionType];
+       targetPrivateUpdate={player_id:target.id,private_state:targetPrivate};
+       target.privateState=targetPrivate;
+       target.used=targetUsed;
+      }
+     }
+    }
+    if(skillCode==="AW-001"){delete privateState.copiedRole;delete privateState.stolenPotion;privateState.copiedSkillUsed=false;}
+    choices[skillCode]={enabled:false,skillCode,decidedAt:new Date().toISOString(),targetPlayerId:previousChoice?.targetPlayerId||null,targetSeat:previousChoice?.targetSeat||null,targetName:previousChoice?.targetName||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!!previousChoice?.copyFailed,stolenPotionType}:{})};
     if(skillCode==="AW-005"&&e.awakeningSilence?.sourcePlayerId===actor.id)delete e.awakeningSilence;
    }else{
     const activatedAt=new Date().toISOString();
@@ -153,7 +174,8 @@ Deno.serve(async req=>{
     {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!copiedRole,stolenPotionType}:{})}},
     {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!copiedRole,stolenPotionType}:{ }),duration:skillCode==="AW-005"&&b.enabled?"until_game_end":null}},
     ...(skillCode==="AW-005"&&b.enabled&&target?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_silenced",payload:{duration:"until_game_end",message:"你已被沉默：本局结束前不能使用神职技能，但仍可使用效果卡和其他觉醒技能。"}}]:[]),
-    ...(skillCode==="AW-001"&&b.enabled&&target&&stolenPotionType?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_potion_stolen",payload:{potion:stolenPotionType,message:stolenPotionType==="save"?"你的解药已被万镜偷取。":"你的毒药已被万镜偷取。"}}]:[])
+    ...(skillCode==="AW-001"&&b.enabled&&target&&stolenPotionType?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_potion_stolen",payload:{potion:stolenPotionType,message:stolenPotionType==="save"?"你的解药已被万镜偷取。":"你的毒药已被万镜偷取。"}}]:[]),
+    ...(skillCode==="AW-001"&&!b.enabled&&target&&targetPrivateUpdate?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_potion_returned",payload:{potion:stolenPotionType,message:stolenPotionType==="save"?"万镜已取消启用，你的解药已恢复。":"万镜已取消启用，你的毒药已恢复。"}}]:[])
    ];
    const playerUpdates=[{player_id:actor.id,private_state:privateState},...(targetPrivateUpdate?[targetPrivateUpdate]:[])];
    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:playerUpdates,p_events:events});
