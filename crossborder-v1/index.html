@@ -2316,14 +2316,16 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
   e.preventDefault();e.stopImmediatePropagation();
   var status=document.getElementById('status');
   var code=(document.getElementById('hostRestoreCode')||{}).value||'';
-  var recoveryToken=(document.getElementById('hostRestoreToken')||{}).value||'';
-  code=code.trim();recoveryToken=recoveryToken.trim();
-  status.textContent='正在验证主持人恢复凭证…';
-  if(!/^\\d{6}$/.test(code)||!recoveryToken){status.textContent='请填写正确的6位房间号和主持人恢复凭证';return;}
+  code=code.trim();
+  var previousHostSession=null;
+  try{previousHostSession=JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||'null')}catch(storageReadError){}
+  var recoveryToken=((document.getElementById('hostRestoreToken')||{}).value||'').trim();
+  if(!recoveryToken&&previousHostSession&&previousHostSession.code===code)recoveryToken=String(previousHostSession.hostRecovery||'').trim();
+  if(!recoveryToken){try{var currentSession=JSON.parse(sessionStorage.getItem('acho_ww_session_v1')||'null');if(currentSession&&currentSession.code===code)recoveryToken=String(currentSession.hostRecovery||'').trim()}catch(storageReadError){}}
+  status.textContent='正在检查本机保存的主持人凭证…';
+  if(!/^\\d{6}$/.test(code)||!recoveryToken){status.textContent='本机没有找到可用的主持人恢复凭证。请勿清除浏览器数据，暂时保留此页面。';return;}
   btn.disabled=true;
   try{
-   var previousHostSession=null;
-   try{previousHostSession=JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||'null')}catch(storageReadError){}
    var deviceId=previousHostSession&&previousHostSession.code===code&&/^[a-f0-9]{32}$/i.test(previousHostSession.deviceId||'')?previousHostSession.deviceId:'';
    if(!deviceId){var randomBytes=new Uint8Array(16);crypto.getRandomValues(randomBytes);deviceId=Array.from(randomBytes).map(function(v){return v.toString(16).padStart(2,'0')}).join('');}
    var apiBase='https://qhvjirspzbuqwkeiijzg.supabase.co/functions/v1/';
