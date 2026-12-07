@@ -326,7 +326,7 @@ Deno.serve(async req=>{
    if(!seat)return out({error:"no_available_seat"},409);
    e.roleConfig=e.roleConfig||roleConfigFor(players.length);const special=Number(e.roleConfig.wolf||0)+Number(e.roleConfig.witch||0)+Number(e.roleConfig.hunter||0)+Number(e.roleConfig.seer||0);
    const hiddenToken=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
-   const privateState={isTestBot:true,used:{save:false,poison:false},privateResult:null,lastWords:null};
+   const privateState={isTestBot:true,testBotToken:hiddenToken,used:{save:false,poison:false},privateResult:null,lastWords:null};
    const {data:bot,error:insertError}=await db.from("ww_players").insert({room_id:r.id,seat,display_name:name,token_hash:await hash(hiddenToken),role:null,is_alive:true,is_online:false,private_state:privateState}).select("id,seat,display_name,is_alive,is_online,role,private_state,token_hash").single();
    if(insertError)throw insertError;
    players.push(bot);players.sort((a:any,b:any)=>a.seat-b.seat);
@@ -445,7 +445,7 @@ Deno.serve(async req=>{
    e.players=ep;e.dayFlow=null;delete e.awakeningSilence;e.status="in_game";e.phase="opening";e.openingOperationsDeadline=Date.now()+60000;e.openingOperationsCompleted=false;e.pendingEffectCardApprovals=[];e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="lobby";hs.screenTitle="开局操作";hs.screenMessage="60 秒开局操作时间：请玩家使用已分配的效果卡，并决定是否启用觉醒技能。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.nightHistory=[];e.dayVoteHistory=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
    e.nightQueue=["wolf","witch","seer"].filter(role=>ep.some((p:any)=>p.alive&&p.role===role));e.nightStep=-1;e.activeRole=null;e.wolfTurnDeadline=null;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfVoteFinalType=null;e.nightComplete=e.nightQueue.length===0;
    status="in_game";phase="opening";
-   updates=ep.map((p:any)=>({player_id:p.id,role:p.role,is_alive:true,private_state:{isTestBot:!!p.isBot,avatar:players.find((x:any)=>x.id===p.id)?.private_state?.avatar||null,used:p.used,privateResult:null,lastWords:null,faction:p.faction,factionAlias:null,effectCards:p.effectCards,effectCardsUsed:0,effectCardUsageIds:[],awakeningSkills:p.awakeningSkills,awakeningSplitCardId:p.awakeningSplitCardId||null,awakeningSkillChoices:{},effectCardChoices:{}}}));
+   updates=ep.map((p:any)=>({player_id:p.id,role:p.role,is_alive:true,private_state:{isTestBot:!!p.isBot,testBotToken:players.find((x:any)=>x.id===p.id)?.private_state?.testBotToken||null,avatar:players.find((x:any)=>x.id===p.id)?.private_state?.avatar||null,used:p.used,privateResult:null,lastWords:null,faction:p.faction,factionAlias:null,effectCards:p.effectCards,effectCardsUsed:0,effectCardUsageIds:[],awakeningSkills:p.awakeningSkills,awakeningSplitCardId:p.awakeningSplitCardId||null,awakeningSkillChoices:{},effectCardChoices:{}}}));
    events.push(...privateRoleEvents(ep));events.push(...ep.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"effect_cards_assigned",payload:{effectCards:p.effectCards,effectCardsUsed:0}})));hostEvent("game_started",{phase,round:1,playerCount:players.length});
    // Screen is deliberately not switched here. Only an explicit host action changes the projection.
    result={...result,started:true,playerCount:players.length};
