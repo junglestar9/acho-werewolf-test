@@ -2038,9 +2038,11 @@ async function requestEffectCardUse(cardId){
  const buttons=[...document.querySelectorAll('[data-use-effect-card]')];buttons.forEach(b=>b.disabled=true);
  try{
   const d=await api('player',{roomCode:s.code,playerToken:s.player,action:'use_effect_card',cardId});
-  if(d.requiresHostDecision)say('已提交主持人确认，请等待主持人处理');
-  else if(d.authorized)say('该卡牌触发条件已获得全局允许。卡牌实际效果结算尚未接入。');
-  else say('该卡牌触发条件已被全局规则拒绝。');
+  if(d.requiresHostDecision)say('已提交主持人确认，请等待主持人处理；获批后再次点击该卡执行');
+  else if(d.executed)say('反水已执行，阵营已转换为'+(d.faction==='wolf'?'狼人阵营':'好人阵营')+'。本局效果卡已使用 '+d.used+'/2 次');
+  else if(d.authorized&&d.message==='effect_executor_not_ready')say('该卡已获全局批准，但执行模块尚未接入，本次未扣除使用次数');
+  else if(d.authorized)say('该卡牌触发条件已获得全局允许');
+  else say('该卡牌触发条件已被全局规则拒绝');
   await refresh();
  }catch(e){say('效果卡申请失败：'+e.message)}
  finally{buttons.forEach(b=>b.disabled=false)}
