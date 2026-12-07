@@ -261,9 +261,9 @@ Deno.serve(async req=>{
   const privateState=structuredClone(actorRow.private_state||{});
   const events:any[]=[];
   const addPrivate=(type:string,payload:any)=>events.push({audience:"player_private",recipient_player_id:actor.id,event_type:type,payload});
+  const requiredRole=actionRole(action);
+  const actingRole=requiredRole;
   if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
-  if(["seer_check","witch_save","witch_poison"].includes(action)&&actor.role===requiredRole&&nativeProfessionSkillDisabled)return out({error:"native_profession_skill_disabled",message:"你的原职业技能已因阵营变化失效。"},403);
-  if(["seer_check","witch_save","witch_poison"].includes(action)&&actor.role===requiredRole&&nativeProfessionSkillFrozen)return out({error:"native_profession_skill_frozen",message:"你的原职业技能本轮已被冻结。"},403);
   if(actor.role!==requiredRole&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
