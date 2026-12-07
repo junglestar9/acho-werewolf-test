@@ -305,7 +305,7 @@ Deno.serve(async req=>{
   const copiedRole=String(privateState.copiedRole||"");
   const stolenPotion=privateState.stolenPotion&&Number(e.round||1)===1&&!privateState.stolenPotion.used?privateState.stolenPotion:null;
   const nativeRole=actor.role===requiredRole;
-  const copiedRoleAllowed=copiedRole===requiredRole&&(requiredRole==="seer"||requiredRole==="witch");
+  const copiedRoleAllowed=copiedRole==="seer"&&requiredRole==="seer";
   const stolenPotionAction=action==="witch_save"?"save":action==="witch_poison"?"poison":null;
   const usingStolenPotion=!nativeRole&&copiedRole==="witch"&&!!stolenPotion&&stolenPotion.type===stolenPotionAction;
   if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
