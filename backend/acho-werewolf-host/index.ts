@@ -298,7 +298,7 @@ Deno.serve(async req=>{
     if(missing.length)return out({error:"effect_card_missing_or_disabled",cardIds:missing},409);
    }
    e.effectCardAssignments=next;
-   hostEvent("effect_card_assignments_updated",{assignedPlayers:Object.keys(next).length,assignedCards:allIds.length});
+   // Effect-card assignment configuration is stored in engine_state; it is not a host activity-log event.
   }else if(action==="set_roles"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    const cfg:any={};for(const role of ROLES){const n=Number(b.roles?.[role]??0);if(!Number.isInteger(n)||n<0||n>20)return out({error:"invalid_role_config"},400);cfg[role]=n;}
