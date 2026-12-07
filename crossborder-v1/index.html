@@ -2431,7 +2431,7 @@ async function requestEffectCardUse(cardId){
   else say('该卡牌触发条件已被全局规则拒绝');
   if(d.executed||d.requiresHostDecision||d.authorized===false||d.message==='effect_executor_not_ready')delete window.__effectCardUsageAttempts[attemptKey];
   await refresh();
- }catch(e){say('效果卡使用失败：'+e.message+'；可以再次点击重试，本次请求编号会保持不变')}
+ }catch(e){say('效果卡使用失败：'+e.message+'；可以再次点击重试，请检查使用条件后重试')}
  finally{buttons.forEach(b=>b.disabled=false)}
 }
 function syncVictoryModal(p,engine={}){const modal=$('victoryModal');if(!modal)return;if(p.status!=='ended'){window.__victoryModalShown=false;modal.classList.add('hidden');return}if(window.__victoryModalShown)return;const winner=engine.winner||p.winner||'',wolf=winner==='狼人阵营';$('victoryModalTitle').textContent='🏆 本局胜利';$('victoryModalMessage').textContent=wolf?'噬夜者胜利':'平民胜利';$('victoryModalReason').textContent=engine.winReason||p.winReason||'';modal.classList.remove('hidden');window.__victoryModalShown=true}
