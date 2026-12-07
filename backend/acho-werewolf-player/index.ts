@@ -56,7 +56,8 @@ Deno.serve(async req=>{
    if(typeof b.use!=="boolean"||!cardId)return out({error:"invalid_effect_card_decision"},400);
    const privateState=structuredClone(actorRow.private_state||{});
    const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
-   if(!cards.some((card:any)=>String(card.id)===cardId))return out({error:"effect_card_not_owned"},403);
+   const ownedCard=cards.find((card:any)=>String(card.id)===cardId);
+   if(!ownedCard)return out({error:"effect_card_not_owned"},403);
    const choices={...(privateState.effectCardChoices||{})};
    const decision=b.use?"use":"skip";
    if(Object.prototype.hasOwnProperty.call(choices,cardId)){
@@ -66,7 +67,7 @@ Deno.serve(async req=>{
    const decidedAt=new Date().toISOString();
    choices[cardId]={cardId,decision,use:b.use,decidedAt};
    const armed={...(privateState.effectCardArmed||{})};
-   if(b.use)armed[cardId]={cardId,armedAt:decidedAt,status:"armed"};
+   if(b.use&&String(ownedCard.cardCode||"").toUpperCase()!=="FANSHUI")armed[cardId]={cardId,armedAt:decidedAt,status:"armed"};
    else delete armed[cardId];
    privateState.effectCardArmed=armed;
    privateState.effectCardChoices=choices;
@@ -159,7 +160,6 @@ Deno.serve(async req=>{
    const choice=privateState.effectCardChoices?.[cardId];
    if(choice?.decision!=="use")return out({error:"effect_card_not_enabled"},409);
    const used=Number(privateState.effectCardsUsed||0);
-   if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
    const cardCode=String(card.cardCode||"").toUpperCase();
    const usageId=String(b.usageId||crypto.randomUUID());
    if(cardCode!=="FANSHUI"){
@@ -177,6 +177,7 @@ Deno.serve(async req=>{
     if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
     return out({ok:true,authorized:true,armed:true,executed:false,cardId,cardName:card.name,version:v,message:"effect_card_armed_waiting_for_trigger"});
    }
+   if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
    const currentFaction=getFactionAlignment(actor),nextFaction=currentFaction==="wolf"?"good":"wolf";
    const nextCards=cards.slice();nextCards.splice(cards.indexOf(card),1);
    privateState.effectCards=nextCards;privateState.faction=nextFaction;privateState.factionAlias=nextFaction==="wolf"?"反水者":null;
