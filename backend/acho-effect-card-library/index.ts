@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
 
     if (action === "upload_image") {
       const dataUrl = cleanText(body.dataUrl, 8_000_000);
-      const match = dataUrl.match(/^data:(image\\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      const match = dataUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
       if (!match) return reply({ error: "invalid_image_file" }, 400);
       const mime = match[1];
       const binary = atob(match[2]);
