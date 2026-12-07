@@ -95,7 +95,8 @@ Deno.serve(async req=>{
     const approvalHistory=Array.isArray(privateState.effectCardApprovalResults)?privateState.effectCardApprovalResults:[];
     const usedIds=Array.isArray(privateState.effectCardUsageIds)?privateState.effectCardUsageIds:[];
     const approvedUse=[...approvalHistory].reverse().find((x:any)=>x.cardId===cardId&&x.triggerKey===triggerKey&&x.allowEffect===true&&x.usageId&&!usedIds.includes(x.usageId));
-    const requestedUsageId=String(b.usageId||"");\n    const usageId=approvedUse?.usageId||requestedUsageId;\n    if(!usageId)return out({error:"effect_card_usage_id_required"},400);
+    const requestedUsageId=String(b.usageId||"");
+    const usageId=approvedUse?.usageId||requestedUsageId;\n    if(!usageId)return out({error:"effect_card_usage_id_required"},400);
     const currentFaction=getFactionAlignment(actor);
     const nextFaction=currentFaction==="wolf"?"good":"wolf";
     const nextCards=cards.slice();
@@ -166,7 +167,7 @@ Deno.serve(async req=>{
    if(e.nightMode==="manual")return out({error:"manual_night_mode"},409);
    if(Date.now()<Number(deadline))return out({error:"role_turn_not_expired"},409);
    if(action==="wolf_turn_timeout"&&!e.wolfRunoff){
-    const wolves=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));
+    const wolves=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p)&&p.factionAlias!=="反水者");
     const votes=(e.actions||[]).filter((a:any)=>a.type==="wolf_vote"&&wolves.some((p:any)=>p.id===a.playerId)&&players.some((p:any)=>p.id===a.targetPlayerId&&alive(p)));
     const counts:Record<string,number>={};for(const v of votes)counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
     const values=Object.values(counts),max=values.length?Math.max(...values):0,leaders=Object.keys(counts).filter(k=>counts[k]===max);
@@ -228,7 +229,7 @@ Deno.serve(async req=>{
    const historyRow={round:Number(e.round||1),playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,targetSeat:target.seat,targetName:target.name,ballot,updatedAt:new Date().toISOString()};
    e.wolfSelectionHistory=e.wolfSelectionHistory.filter((x:any)=>!(Number(x.round)===historyRow.round&&x.playerId===actor.id&&x.ballot===ballot));
    e.wolfSelectionHistory.push(historyRow);
-   const wolves=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));
+   const wolves=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p)&&p.factionAlias!=="反水者");
    const voteType=(e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"));
    const votes=actions.filter((a:any)=>a.type===voteType&&wolves.some((p:any)=>p.id===a.playerId));
    const counts:Record<string,number>={};for(const v of votes)counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
