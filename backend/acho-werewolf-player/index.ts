@@ -58,8 +58,13 @@ Deno.serve(async req=>{
    const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
    if(!cards.some((card:any)=>String(card.id)===cardId))return out({error:"effect_card_not_owned"},403);
    const choices={...(privateState.effectCardChoices||{})};
+   if(Object.prototype.hasOwnProperty.call(choices,cardId))return out({error:"effect_card_decision_already_set",decision:choices[cardId]?.decision||null},409);
    const decision=b.use?"use":"skip",decidedAt=new Date().toISOString();
    choices[cardId]={cardId,decision,use:b.use,decidedAt};
+   const armed={...(privateState.effectCardArmed||{})};
+   if(b.use)armed[cardId]={cardId,armedAt:decidedAt,status:"armed"};
+   else delete armed[cardId];
+   privateState.effectCardArmed=armed;
    privateState.effectCardChoices=choices;
    actor.privateState=privateState;
    const hs=structuredClone(r.host_state||{});
@@ -147,11 +152,27 @@ Deno.serve(async req=>{
    const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
    const card=cards.find((c:any)=>String(c.id)===cardId);
    if(!card)return out({error:"effect_card_not_owned"},403);
+   const choice=privateState.effectCardChoices?.[cardId];
+   if(choice?.decision!=="use")return out({error:"effect_card_not_enabled"},409);
    const used=Number(privateState.effectCardsUsed||0);
    if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
    const cardCode=String(card.cardCode||"").toUpperCase();
    const usageId=String(b.usageId||crypto.randomUUID());
-   if(cardCode!=="FANSHUI")return out({ok:true,authorized:true,executed:false,requiresHostDecision:false,cardId,cardName:card.name,message:"effect_executor_not_ready"});
+   if(cardCode!=="FANSHUI"){
+    const armed=structuredClone(privateState.effectCardArmed||{});
+    if(armed[cardId]?.status==="armed")return out({ok:true,authorized:true,armed:true,executed:false,cardId,cardName:card.name,message:"effect_card_armed_waiting_for_trigger"});
+    armed[cardId]={cardId,armedAt:choice.decidedAt||new Date().toISOString(),status:"armed"};
+    privateState.effectCardArmed=armed;actor.privateState=privateState;
+    const hs=structuredClone(r.host_state||{});
+    const hostPlayers=(players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));hs.players=hostPlayers;
+    const events=[
+     {audience:"host",event_type:"effect_card_armed",payload:{cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name}},
+     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_armed",payload:{cardId,cardName:card.name}}
+    ];
+    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events});
+    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+    return out({ok:true,authorized:true,armed:true,executed:false,cardId,cardName:card.name,version:v,message:"effect_card_armed_waiting_for_trigger"});
+   }
    const currentFaction=getFactionAlignment(actor),nextFaction=currentFaction==="wolf"?"good":"wolf";
    const nextCards=cards.slice();nextCards.splice(cards.indexOf(card),1);
    privateState.effectCards=nextCards;privateState.faction=nextFaction;privateState.factionAlias=nextFaction==="wolf"?"反水者":null;
