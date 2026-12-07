@@ -1852,9 +1852,9 @@ body:has(#screen.preset-one:not(.hidden)) main{
 /* 方案B：图片优先的双列效果卡 */
 #effectCardList.effect-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
 #effectCardList .effect-card-tile{margin:0!important;min-width:0;padding:10px;border:1px solid #465574;border-radius:12px;background:linear-gradient(155deg,#202c43,#151f32);display:flex;flex-direction:column;gap:8px}
-#effectCardList .effect-card-art{width:100%;aspect-ratio:16/10;border-radius:9px;overflow:hidden;background:#10192a;display:flex;align-items:center;justify-content:center}
-#effectCardList .effect-card-art img{width:100%;height:100%;object-fit:cover}
-#effectCardList .effect-card-art span{font-size:30px}
+#effectCardList .effect-card-art{width:100%;height:68px;aspect-ratio:auto;border-radius:7px;overflow:hidden;background:#10192a;display:flex;align-items:center;justify-content:center}
+#effectCardList .effect-card-art img{width:100%;height:100%;object-fit:contain}
+#effectCardList .effect-card-art span{font-size:22px}
 #effectCardList .effect-card-title{display:flex;flex-direction:column;gap:2px;min-width:0}
 #effectCardList .effect-card-title strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 #effectCardList .effect-card-title .muted{font-size:11px}
