@@ -1879,7 +1879,7 @@ function ensureRoomRealtime(){
  realtimeClient=window.supabase.createClient(URL,KEY,{realtime:{params:{eventsPerSecond:5}}});
  realtimeRoomCode=s.code;
  realtimeChannel=realtimeClient.channel('acho-room-'+s.code,{config:{broadcast:{self:false}}})
-  .on('broadcast',{event:'room_wakeup'},msg=>{if(msg?.payload?.reason==='game_started')refresh()})
+  .on('broadcast',{event:'room_wakeup'},msg=>{if((msg?.payload?.reason||msg?.reason)==='game_started')refresh()})
   .subscribe(status=>{realtimeReady=status==='SUBSCRIBED'});
 }
 function notifyRoomWakeup(reason){
