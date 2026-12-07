@@ -218,7 +218,7 @@ Deno.serve(async req=>{
     if(!validSeats.has(String(seat)))return out({error:"invalid_player_seat",seat},400);
     if(!Array.isArray(rawIds))return out({error:"effect_card_ids_must_be_array",seat},400);
     const ids=rawIds.map((x:any)=>String(x));
-    if(ids.some((x:string)=>!x)||ids.length>200)return out({error:"invalid_effect_card_ids",seat},400);
+    if(ids.some((x:string)=>!x))return out({error:"invalid_effect_card_ids",seat},400);
     next[String(seat)]=ids;
    }
    const allIds=[...new Set(Object.values(next).flat())];
