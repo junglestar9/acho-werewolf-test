@@ -129,16 +129,21 @@ Deno.serve(async req=>{
   }else if(action==="start_day_flow"){
    if(phase!=="day")return out({error:"not_day_phase"},409);
    if(e.dayFlow&&["speech","discussion","voting"].includes(e.dayFlow.stage))return out({error:"day_flow_already_started"},409);
-   const speakerSeats=players.filter((p:any)=>alive(p)).sort((a:any,b:any)=>a.seat-b.seat).map((p:any)=>p.seat);
-   if(!speakerSeats.length)return out({error:"no_alive_players"},409);
-   const now=Date.now();e.dayFlow={stage:"speech",speakerSeats,index:0,currentSeat:speakerSeats[0],deadline:now+20000,startedAt:now,speakerDuration:20000};
-   hs.daySpeakerMessage="天亮了，按号码顺序依次发言";
-   screenEvent("day_flow_started",{stage:"speech",seat:speakerSeats[0],deadline:e.dayFlow.deadline,round:e.round||0});
-   hostEvent("day_flow_started",{stage:"speech",speakerSeats});
+   const allAlive=players.filter((p:any)=>alive(p)).sort((a:any,b:any)=>a.seat-b.seat);
+   if(!allAlive.length)return out({error:"no_alive_players"},409);
+   const skippedBots=e.testModeEnabled===true?allAlive.filter((p:any)=>p.isBot):[];
+   const speakerSeats=allAlive.filter((p:any)=>!skippedBots.some((bot:any)=>bot.id===p.id)).map((p:any)=>p.seat);
+   const now=Date.now();
+   e.dayFlow={stage:speakerSeats.length?"speech":"speech_complete",speakerSeats,index:0,currentSeat:speakerSeats[0]??null,deadline:speakerSeats.length?now+20000:0,startedAt:now,speakerDuration:20000};
+   hs.daySpeakerMessage=speakerSeats.length?"天亮了，按号码顺序依次发言":"测试人机已自动略过发言，等待主持人开始讨论";
+   if(speakerSeats.length)screenEvent("day_flow_started",{stage:"speech",seat:speakerSeats[0],deadline:e.dayFlow.deadline,round:e.round||0});
+   else screenEvent("day_speech_complete",{stage:"speech_complete",round:e.round||0});
+   if(skippedBots.length)hostEvent("test_bot_speech_skipped",{seats:skippedBots.map((p:any)=>p.seat)});
+   hostEvent("day_flow_started",{stage:e.dayFlow.stage,speakerSeats,skippedBotSeats:skippedBots.map((p:any)=>p.seat)});
   }else if(action==="next_day_speaker"){
    const flow=e.dayFlow;
    if(phase!=="day"||!flow||flow.stage!=="speech")return out({error:"speech_not_active"},409);
-   const seats=(flow.speakerSeats||[]).filter((seat:number)=>players.some((p:any)=>p.seat===seat&&alive(p)));
+   const seats=(flow.speakerSeats||[]).filter((seat:number)=>players.some((p:any)=>p.seat===seat&&alive(p)&&!(e.testModeEnabled===true&&players.find((x:any)=>x.seat===seat)?.isBot)));
    let index=Number(flow.index||0)+1;
    while(index<seats.length&&!players.some((p:any)=>p.seat===seats[index]&&alive(p)))index++;
    flow.speakerSeats=seats;flow.index=index;
