@@ -494,6 +494,48 @@ Deno.serve(async req=>{
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    v=committedVersion;
   }
+  let testBotOpeningActions:any[]=[];
+  if(action==="start_game"&&e.testModeEnabled===true){
+   const botUrl=`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player`;
+   const living=ep.filter((p:any)=>p.alive!==false);
+   const submitOpening=async(bot:any,skillCode:string,enabled:boolean,target:any=null,stealPotion:string|null=null)=>{
+    const row=players.find((x:any)=>x.id===bot.id);
+    const token=row?.private_state?.testBotToken;
+    if(!token)return;
+    const body:any={roomCode:code,playerToken:token,action:"set_awakening_activation",skillCode,enabled};
+    if(target)body.targetSeat=Number(target.seat);
+    if(stealPotion)body.stealPotion=stealPotion;
+    const response=await fetch(botUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify(body)});
+    const payload=await response.json().catch(()=>({error:"invalid_bot_response"}));
+    testBotOpeningActions.push({seat:bot.seat,skillCode,enabled,targetSeat:target?.seat||null,ok:response.ok,...(!response.ok?{error:payload.error||"bot_action_failed"}:{})});
+   };
+   for(const bot of living.filter((p:any)=>p.isBot&&Array.isArray(p.awakeningSkills)&&p.awakeningSkills.some((s:any)=>String(s.code||"").toUpperCase()==="AW-001"))){
+    const targets=living.filter((p:any)=>p.id!==bot.id&&["seer","witch","hunter"].includes(String(p.role||"")));
+    let target:any=null,stealPotion:string|null=null;
+    const seers=targets.filter((p:any)=>p.role==="seer");
+    const hunters=targets.filter((p:any)=>p.role==="hunter");
+    const witches=targets.filter((p:any)=>p.role==="witch");
+    const choose=(arr:any[])=>arr.length?arr[crypto.getRandomValues(new Uint32Array(1))[0]%arr.length]:null;
+    target=choose(seers)||choose(hunters);
+    if(!target){
+     const eligibleWitches=witches.filter((w:any)=>{
+      const row=players.find((x:any)=>x.id===w.id),used={save:false,poison:false,...(row?.private_state?.used||{})};
+      return !used.save||!used.poison;
+     });
+     target=choose(eligibleWitches);
+     if(target){
+      const row=players.find((x:any)=>x.id===target.id),used={save:false,poison:false,...(row?.private_state?.used||{})};
+      stealPotion=!used.save?"save":"poison";
+     }
+    }
+    await submitOpening(bot,"AW-001",!!target,target,stealPotion);
+   }
+   if(testBotOpeningActions.length){
+    const {data:latestRoom,error:latestError}=await db.from("ww_rooms").select("version").eq("id",r.id).single();
+    if(latestError)throw latestError;
+    v=latestRoom.version;
+   }
+  }
   let chatCleared=false,chatDeletedCount=0;
   if(action==="end_game"||action==="start_game"){
    const {data:deletedChats,error:chatClearError}=await db.from("ww_wolf_chat").delete().eq("room_id",r.id).select("id");
@@ -504,6 +546,6 @@ Deno.serve(async req=>{
    if((remainingChats||0)>0)throw new Error("wolf_chat_clear_verification_failed");
    chatCleared=true;
   }
-  return out({...result,version:v,phase,screenScene:hs.screenScene,chatCleared,chatDeletedCount});
+  return out({...result,version:v,phase,screenScene:hs.screenScene,chatCleared,chatDeletedCount,...(testBotOpeningActions.length?{testBotOpeningActions}:{})});
  }catch(err){console.error("acho-werewolf-host",err);return out({error:"internal_error"},500);}
 });
