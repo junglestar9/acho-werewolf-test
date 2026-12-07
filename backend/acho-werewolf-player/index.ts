@@ -58,7 +58,6 @@ Deno.serve(async req=>{
    const assigned=Array.isArray(privateState.awakeningSkills)?privateState.awakeningSkills:[];
    const skill=assigned.find((x:any)=>String(x.code||x.skill_code||"").toUpperCase()===skillCode);
    if(!skill)return out({error:"awakening_skill_not_assigned"},403);
-   if(skillCode==="AW-005"&&b.enabled===true)return out({error:"awakening_skill_rule_unconfirmed"},409);
    const choices={...(privateState.awakeningSkillChoices||{})};
    let target:any=null;
    if(b.enabled&&(skillCode==="AW-001"||skillCode==="AW-004")){
@@ -73,8 +72,11 @@ Deno.serve(async req=>{
    }
    if(!b.enabled){
     delete choices[skillCode];
+    if(skillCode==="AW-005"&&e.awakeningSilence?.sourcePlayerId===actor.id)delete e.awakeningSilence;
    }else{
-    choices[skillCode]={enabled:true,skillCode,activatedAt:new Date().toISOString(),targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null};
+    const activatedAt=new Date().toISOString();
+    choices[skillCode]={enabled:true,skillCode,activatedAt,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-005"?{duration:"until_game_end"}:{})};
+    if(skillCode==="AW-005"&&target)e.awakeningSilence={enabled:true,skillCode,sourcePlayerId:actor.id,sourceSeat:actor.seat,targetPlayerId:target.id,targetSeat:target.seat,startedAt:activatedAt,expiresWhen:"game_ended"};
    }
    privateState.awakeningSkillChoices=choices;
    actor.awakeningSkillChoices=choices;
@@ -84,7 +86,8 @@ Deno.serve(async req=>{
    hs.players=hostPlayers;
    const events=[
     {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null}},
-    {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,targetName:target?.name||null}}
+    {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,targetName:target?.name||null,duration:skillCode==="AW-005"&&b.enabled?"until_game_end":null}},
+    ...(skillCode==="AW-005"&&b.enabled&&target?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_silenced",payload:{duration:"until_game_end",message:"你已被沉默：本局结束前不能使用神职技能，但仍可使用效果卡和其他觉醒技能。"}}]:[])
    ];
    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
@@ -247,6 +250,7 @@ Deno.serve(async req=>{
   const privateState=structuredClone(actorRow.private_state||{});
   const events:any[]=[];
   const addPrivate=(type:string,payload:any)=>events.push({audience:"player_private",recipient_player_id:actor.id,event_type:type,payload});
+  if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
   if(["seer_check","witch_save","witch_poison"].includes(action)&&actor.role===requiredRole&&nativeProfessionSkillDisabled)return out({error:"native_profession_skill_disabled",message:"你的原职业技能已因阵营变化失效。"},403);
   if(["seer_check","witch_save","witch_poison"].includes(action)&&actor.role===requiredRole&&nativeProfessionSkillFrozen)return out({error:"native_profession_skill_frozen",message:"你的原职业技能本轮已被冻结。"},403);
   if(actor.role!==requiredRole&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
