@@ -187,6 +187,7 @@ Deno.serve(async req=>{
   }else if(action==="hunter_shot"||action==="hunter_pass"){
    if(host||!actor)return out({error:"players_only"},403);
    if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||actor.role!=="hunter"||alive(actor))return out({error:"not_your_hunter_turn"},409);
+   if(e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
    if(Date.now()<Number(e.hunterIntroDeadline||0))return out({error:"hunter_intro_not_expired"},409);
    if(Date.now()>=Number(e.hunterTurnDeadline||0)&&action==="hunter_shot")return out({error:"hunter_turn_expired"},409);
    let target=null;
