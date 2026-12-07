@@ -1960,7 +1960,7 @@ $('effectCardSave').onclick=async()=>{
 $('effectCardReload').onclick=loadEffectCards;
 $('effectCardList').onclick=async event=>{
  const edit=event.target.closest('[data-effect-edit]'),toggle=event.target.closest('[data-effect-toggle]'),remove=event.target.closest('[data-effect-delete]');
- if(edit){try{const data=await effectCardApi('list');const card=(data.cards||[]).find(x=>x.id===edit.dataset.effectEdit);if(card)fillEffectCardForm(card)}catch(error){say('读取卡牌失败：'+error.message)}return}
+ if(edit){try{const data=await effectCardApi('list');const card=(data.cards||[]).find(x=>x.id===edit.dataset.effectEdit);if(card){fillEffectCardForm(card);$('effectCardDialog').showModal()}}catch(error){say('读取卡牌失败：'+error.message)}return}
  if(toggle){try{await effectCardApi('set_enabled',{id:toggle.dataset.effectToggle,enabled:toggle.dataset.effectEnabled!=='true'});await loadEffectCards();say(toggle.dataset.effectEnabled==='true'?'效果卡已停用':'效果卡已启用')}catch(error){say('修改状态失败：'+error.message)}return}
  if(remove){if(!confirm('确定删除这张效果卡吗？关联触发规则也会一起删除。'))return;try{await effectCardApi('delete',{id:remove.dataset.effectDelete});await loadEffectCards();say('效果卡已删除')}catch(error){say('删除失败：'+error.message)}}
 };
