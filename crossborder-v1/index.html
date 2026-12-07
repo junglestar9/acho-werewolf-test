@@ -2425,7 +2425,8 @@ async function requestEffectCardUse(cardId){
   await api('player',{roomCode:s.code,playerToken:s.player,action:'set_effect_card_decision',cardId,use:true});
   const d=await api('player',{roomCode:s.code,playerToken:s.player,action:'use_effect_card',cardId,usageId});
   if(d.executed)say('效果卡已执行。本局效果卡已使用 '+d.used+'/2 次');
-  else if(d.message==='effect_executor_not_ready')say('已确认使用，但这张效果卡的执行模块尚未接入，暂未生效，也未扣除使用次数');
+  else if(d.armed)say('已启用「'+(d.cardName||'效果卡')+'」，等待对应触发条件；尚未执行，不扣除使用次数');
+  else if(d.message==='effect_executor_not_ready')say('这张效果卡的执行模块尚未接入');
   else if(d.authorized)say('已确认使用');
   else say('效果卡未能使用');
   if(d.executed||d.authorized===false||d.message==='effect_executor_not_ready')delete window.__effectCardUsageAttempts[attemptKey];
