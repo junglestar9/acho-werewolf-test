@@ -260,6 +260,7 @@ Deno.serve(async req=>{
   const targetSeat=Number(b.targetSeat),target=players.find((p:any)=>alive(p)&&p.seat===targetSeat);
   const actions=Array.isArray(e.actions)?e.actions:[];
   const privateState=structuredClone(actorRow.private_state||{});
+  const used={save:false,poison:false,...(privateState.used||{})};
   const events:any[]=[];
   const addPrivate=(type:string,payload:any)=>events.push({audience:"player_private",recipient_player_id:actor.id,event_type:type,payload});
   const requiredRole=actionRole(action);
@@ -316,11 +317,19 @@ Deno.serve(async req=>{
    if(!wolfTarget)return out({error:"no_unique_wolf_target"},409);
    if(wolfTarget.id===actor.id&&(e.rules||{}).witchSelfSave!==true)return out({error:"witch_self_save_disabled"},403);
    used.save=true;
+   privateState.used=used;actor.used={...(actor.used||{}),save:true};
+   actions.push({type:action,playerId:actor.id,targetPlayerId:wolfTarget.id,createdAt:new Date().toISOString()});
+   addPrivate("witch_action_ack",{action,used,success:true,targetSeat:wolfTarget.seat});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:"native",targetSeat:wolfTarget.seat,targetName:wolfTarget.name}});
+  }else if(action==="witch_poison"){
+   if(used.poison)return out({error:"witch_poison_already_used"},409);
+   if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
+   if(!target||target.id===actor.id)return out({error:"invalid_target"},400);
+   used.poison=true;
    privateState.used=used;actor.used={...(actor.used||{}),poison:true};
    actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
-   
-   addPrivate("witch_action_ack",{action,used,success:true});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:"native"}});
+   addPrivate("witch_action_ack",{action,used,success:true,targetSeat:target.seat});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:"native",targetSeat:target.seat,targetName:target.name}});
   }else return out({error:"unsupported_action"},400);
   e.actions=actions;
   const hs={...(r.host_state||{}),activeRole:e.activeRole||null,nightActionCounts:Object.fromEntries((e.nightQueue||[]).map((role:string)=>[role,actions.filter((a:any)=>a.type.startsWith(role==="wolf"?"wolf":role==="seer"?"seer":"witch")).length]))};
