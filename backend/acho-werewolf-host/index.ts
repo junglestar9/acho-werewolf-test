@@ -33,7 +33,7 @@ Deno.serve(async req=>{
   e.players=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null}));
   e.rules={...DEFAULT_RULES,...(e.rules||{})};e.roleConfig=e.roleConfig||roleConfigFor(r.max_players);e.lockedSeats=Array.isArray(e.lockedSeats)?e.lockedSeats:[];
   hs.room=hs.room||r.public_state||{};hs.screenScene=hs.screenScene||"lobby";hs.screenTitle=hs.screenTitle??"月夜大厅";hs.screenMessage=hs.screenMessage??"等待玩家入场";hs.screenControlMode=hs.screenControlMode==="manual"?"manual":"auto";hs.screenPreset=[1,2,3,4].includes(Number(hs.screenPreset))?Number(hs.screenPreset):1;
-  let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||"");
+  let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||""),approvalRequest:any=null;
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
   const privateRoleEvents=(assigned:any[])=>assigned.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"role_assigned",payload:{role:p.role,roleName:NAMES[p.role]}}));
@@ -44,27 +44,11 @@ Deno.serve(async req=>{
    const pending=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    const request=pending.find((x:any)=>x.requestId===requestId);
    if(!request)return out({error:"effect_card_request_not_found"},404);
-   const {data:inserted,error:insertError}=await db.from("acho_effect_card_trigger_rules").insert({
-    effect_card_id:request.cardId,trigger_key:request.triggerKey,trigger_label:request.triggerLabel,allow_effect:b.allowEffect
-   }).select("id,allow_effect").single();
-   let finalAllow=!!b.allowEffect,created=true;
-   if(insertError?.code==="23505"){
-    const {data:existing,error:existingError}=await db.from("acho_effect_card_trigger_rules")
-     .select("id,allow_effect").eq("effect_card_id",request.cardId).eq("trigger_key",request.triggerKey).single();
-    if(existingError)throw existingError;
-    finalAllow=!!existing.allow_effect;created=false;
-   }else if(insertError)throw insertError;
-   e.pendingEffectCardApprovals=pending.filter((x:any)=>x.requestId!==requestId);
    const source=dbps.find((p:any)=>p.id===request.playerId);
-   if(source){
-    const ps=structuredClone(source.private_state||{});
-    const history=Array.isArray(ps.effectCardApprovalResults)?ps.effectCardApprovalResults:[];
-    ps.effectCardApprovalResults=history.concat([{requestId,cardId:request.cardId,triggerKey:request.triggerKey,allowEffect:finalAllow,decidedAt:new Date().toISOString()}]).slice(-20);
-    updates.push({player_id:request.playerId,private_state:ps});
-    events.push({audience:"player_private",recipient_player_id:request.playerId,event_type:"effect_card_approval_resolved",payload:{requestId,cardId:request.cardId,cardName:request.cardName,allowEffect:finalAllow}});
-   }
-   hostEvent("effect_card_approval_resolved",{requestId,cardId:request.cardId,allowEffect:finalAllow,created});
-   result={...result,approvalResolved:true,allowEffect:finalAllow,created};
+   if(!source)return out({error:"effect_card_player_not_found"},404);
+   e.pendingEffectCardApprovals=pending.filter((x:any)=>x.requestId!==requestId);
+   approvalRequest={...request,requestId,requestedAllow:!!b.allowEffect,privateStateBase:structuredClone(source.private_state||{})};
+   result={...result,approvalResolved:true};
   }else if(action==="set_screen_presentation"){
    if(b.preset!==undefined){const preset=Number(b.preset);if(![1,2,3,4].includes(preset))return out({error:"invalid_screen_preset"},400);hs.screenPreset=preset;}
    if(b.mode!==undefined){
@@ -419,8 +403,23 @@ Deno.serve(async req=>{
   const publicPlayers=status==="waiting"&&Array.isArray(e.players)&&e.players.length?e.players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:true,online:p.online})):players.filter((p:any)=>p.id!==b.removedPlayerId).map((p:any)=>pub(p));
   const publicState={...(r.public_state||{}),roomCode:code,status,phase,round:e.round||0,maxPlayers:r.max_players,players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null,openingOperationsDeadline:phase==="opening"?(e.openingOperationsDeadline||null):null};
   hs.room=publicState;hs.players=hostPlayers;hs.roleConfig=e.roleConfig;hs.manualRoleMode=!!e.manualRoleMode;hs.manualAssignments=e.manualAssignments||{};hs.effectCardAssignments=e.effectCardAssignments||{};hs.rules=e.rules;hs.activeRole=e.activeRole||null;hs.nightStep=e.nightStep??-1;hs.nightQueue=e.nightQueue||[];hs.nightComplete=!!e.nightComplete;hs.lockedSeats=e.lockedSeats;
-  const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
-  if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+  let v:any;
+  if(action==="resolve_effect_card_approval"&&approvalRequest){
+   const {data:approvalCommit,error:approvalError}=await db.rpc("ww_resolve_effect_card_approval_atomic",{
+    p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,
+    p_player_id:approvalRequest.playerId,p_private_state_base:approvalRequest.privateStateBase,
+    p_request_id:approvalRequest.requestId,p_card_id:approvalRequest.cardId,p_card_name:approvalRequest.cardName||"",
+    p_trigger_key:approvalRequest.triggerKey,p_trigger_label:approvalRequest.triggerLabel||"",
+    p_requested_allow:approvalRequest.requestedAllow
+   });
+   if(approvalError){if(approvalError.code==="40001")return out({error:"state_conflict_retry"},409);throw approvalError;}
+   v=approvalCommit?.version;
+   result={...result,approvalResolved:true,allowEffect:!!approvalCommit?.allowEffect,created:!!approvalCommit?.created};
+  }else{
+   const {data:committedVersion,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
+   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+   v=committedVersion;
+  }
   let chatCleared=false,chatDeletedCount=0;
   if(action==="end_game"||action==="start_game"){
    const {data:deletedChats,error:chatClearError}=await db.from("ww_wolf_chat").delete().eq("room_id",r.id).select("id");
