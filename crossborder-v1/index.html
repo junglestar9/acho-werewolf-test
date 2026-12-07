@@ -2316,31 +2316,40 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
   e.preventDefault();e.stopImmediatePropagation();
   var status=document.getElementById('status');
   var code=(document.getElementById('hostRestoreCode')||{}).value||'';
-  var token=(document.getElementById('hostRestoreToken')||{}).value||'';
-  code=code.trim();token=token.trim();
-  status.textContent='已触发恢复操作，正在验证房间凭证…';
-  if(!/^\d{6}$/.test(code)||!token){status.textContent='请填写正确的6位房间号和主持人恢复凭证';return;}
+  var recoveryToken=(document.getElementById('hostRestoreToken')||{}).value||'';
+  code=code.trim();recoveryToken=recoveryToken.trim();
+  status.textContent='正在验证主持人恢复凭证…';
+  if(!/^\\d{6}$/.test(code)||!recoveryToken){status.textContent='请填写正确的6位房间号和主持人恢复凭证';return;}
   btn.disabled=true;
   try{
-   var controller=new AbortController(),response,data,restoreTimeout;
-   try{
-    var request=fetch('https://qhvjirspzbuqwkeiijzg.supabase.co/functions/v1/acho-werewolf-state',{method:'POST',headers:{'Content-Type':'application/json','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFodmppcnNwemJ1cXdrZWlpanpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjYxMjUsImV4cCI6MjExMTQ0MjEyNX0.nWV8hg23eLuwzyp_1b9UKIfkM4NszAo05O3REhjPSKI'},body:JSON.stringify({mode:'host',roomCode:code,hostToken:token}),cache:'no-store',signal:controller.signal}).then(async function(res){var body;try{body=await res.json()}catch(parseError){throw new Error('服务器响应内容无法读取（HTTP '+res.status+'）')}return {response:res,data:body}});
-    var timeout=new Promise(function(_,reject){restoreTimeout=setTimeout(function(){controller.abort();reject(new Error('验证请求超时：15秒内未收到完整服务器响应。请检查网络或 Supabase 服务'))},15000)});
-    var result=await Promise.race([request,timeout]);response=result.response;data=result.data;
-   }catch(fetchError){if(fetchError.name==='AbortError')throw new Error('验证请求超时：15秒内未收到完整服务器响应。请检查网络或 Supabase 服务');throw fetchError}finally{clearTimeout(restoreTimeout)}
-   if(!response.ok||data.error)throw new Error(data.error||('HTTP '+response.status));
-   var previousHostSession=null;try{previousHostSession=JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||'null')}catch(storageReadError){}var session={mode:'host',code:code,host:token,hostRecovery:previousHostSession&&previousHostSession.code===code?(previousHostSession.hostRecovery||''):'',deviceId:previousHostSession&&previousHostSession.code===code?(previousHostSession.deviceId||''):'',hostSlot:previousHostSession&&previousHostSession.code===code?Number(previousHostSession.hostSlot||1):1,screen:data.screenTopic||''};
-   sessionStorage.setItem('acho_ww_session_v1',JSON.stringify(session));
-   localStorage.setItem('acho_ww_host_session_v1',JSON.stringify(session));
-   try{localStorage.setItem('acho_ww_host_session_v1',JSON.stringify(session));}catch(storageError){throw new Error('主持会话验证成功，但浏览器拒绝保存登录状态，请检查隐私/存储权限');}
-   window.__achoInitialHostState=data;window.dispatchEvent(new CustomEvent('acho-host-restored',{detail:session}));
-   var home=document.getElementById('home'),hostPanel=document.getElementById('host'),credentialButton=document.getElementById('openCredentialManager'),roomDisplay=document.getElementById('roomCodeDisplay'),hostInfo=document.getElementById('hostInfo');
+   var previousHostSession=null;
+   try{previousHostSession=JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||'null')}catch(storageReadError){}
+   var deviceId=previousHostSession&&previousHostSession.code===code&&/^[a-f0-9]{32}$/i.test(previousHostSession.deviceId||'')?previousHostSession.deviceId:'';
+   if(!deviceId){var randomBytes=new Uint8Array(16);crypto.getRandomValues(randomBytes);deviceId=Array.from(randomBytes).map(function(v){return v.toString(16).padStart(2,'0')}).join('');}
+   var apiBase='https://qhvjirspzbuqwkeiijzg.supabase.co/functions/v1/';
+   async function postJson(endpoint,payload){
+    var controller=new AbortController(),timeoutId;
+    try{
+     var request=fetch(apiBase+endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFodmppcnNwemJ1cXdrZWlpanpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjYxMjUsImV4cCI6MjExMTQ0MjEyNX0.nWV8hg23eLuwzyp_1b9UKIfkM4NszAo05O3REhjPSKI'},body:JSON.stringify(payload),cache:'no-store',signal:controller.signal}).then(async function(res){var data;try{data=await res.json()}catch(parseError){throw new Error('服务器响应无法解析（HTTP '+res.status+'）')}if(!res.ok||data.error)throw new Error(data.error||('HTTP '+res.status));return data});
+     var timeout=new Promise(function(_,reject){timeoutId=setTimeout(function(){controller.abort();reject(new Error('请求超时，请检查网络后重试'))},15000)});
+     return await Promise.race([request,timeout]);
+    }catch(err){if(err&&err.name==='AbortError')throw new Error('请求超时，请检查网络后重试');throw err}
+    finally{clearTimeout(timeoutId)}
+   }
+   status.textContent='正在建立主持人会话…';
+   var claimed=await postJson('acho-werewolf-room',{action:'claim_host',roomCode:code,recoveryToken:recoveryToken,deviceId:deviceId});
+   if(!claimed.hostSessionToken)throw new Error('主持人会话建立失败，服务器未返回会话凭证');
+   status.textContent='会话已建立，正在读取房间资料…';
+   var state=await postJson('acho-werewolf-state',{mode:'host',roomCode:code,hostToken:claimed.hostSessionToken});
+   var session={mode:'host',code:code,host:claimed.hostSessionToken,hostRecovery:recoveryToken,deviceId:claimed.deviceId||deviceId,hostSlot:Number(claimed.hostSlot||1),screen:claimed.screenTopic||state.screenTopic||''};
+   try{sessionStorage.setItem('acho_ww_session_v1',JSON.stringify(session));localStorage.setItem('acho_ww_host_session_v1',JSON.stringify(session));localStorage.removeItem('acho_ww_player_session_v1')}catch(storageError){throw new Error('主持会话已验证，但浏览器拒绝保存登录状态，请检查存储权限')}
+   window.__achoInitialHostState=state;
+   window.dispatchEvent(new CustomEvent('acho-host-restored',{detail:session}));
+   var home=document.getElementById('home'),hostPanel=document.getElementById('host'),credentialButton=document.getElementById('openCredentialManager'),roomDisplay=document.getElementById('roomCodeDisplay');
    if(home)home.classList.add('hidden');if(hostPanel)hostPanel.classList.remove('hidden');if(credentialButton)credentialButton.classList.add('hidden');if(roomDisplay)roomDisplay.textContent=code;
-   if(home&&hostPanel){home.classList.add('hidden');hostPanel.classList.remove('hidden');}
-   if(credentialButton)credentialButton.classList.add('hidden');
-   if(roomDisplay)roomDisplay.textContent=code;
-   btn.disabled=false;
-  }catch(err){status.textContent='恢复失败：'+(err&&err.message?err.message:String(err));btn.disabled=false;}
+   status.textContent='主持端恢复成功，房间 '+code+' 已重新连接';
+  }catch(err){status.textContent='恢复失败：'+(err&&err.message?err.message:String(err));}
+  finally{btn.disabled=false;}
  },true);
 })();
 </script>
