@@ -128,6 +128,24 @@ Deno.serve(async (req) => {
     if (!await requireHost(body.roomCode, body.hostToken)) return reply({ error: "host_auth_required" }, 401);
     const action = cleanText(body.action, 30);
 
+    if (action === "upload_image") {
+      const dataUrl = cleanText(body.dataUrl, 8_000_000);
+      const match = dataUrl.match(/^data:(image\\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if (!match) return reply({ error: "invalid_image_file" }, 400);
+      const mime = match[1];
+      const binary = atob(match[2]);
+      if (binary.length > 5 * 1024 * 1024) return reply({ error: "image_too_large" }, 400);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const ext = mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : "webp";
+      const path = `${crypto.randomUUID()}.${ext}`;
+      const { error: uploadError } = await db.storage.from("acho-effect-card-images")
+        .upload(path, new Blob([bytes], { type: mime }), { contentType: mime, upsert: false });
+      if (uploadError) throw uploadError;
+      const { data: publicData } = db.storage.from("acho-effect-card-images").getPublicUrl(path);
+      return reply({ ok: true, image_url: publicData.publicUrl });
+    }
+
     if (action === "list") {
       const { data, error } = await db.from("acho_effect_cards")
         .select("id,card_code,name,image_url,effect_text,usage_condition,usage_limit,allow_duplicate,enabled,sort_order,created_at,updated_at")
