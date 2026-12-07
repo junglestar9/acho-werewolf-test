@@ -40,6 +40,7 @@ Deno.serve(async req=>{
   if(action==="resolve_effect_card_approval"){
    const requestId=String(b.requestId||"");
    if(typeof b.allowEffect!=="boolean"||!requestId)return out({error:"invalid_effect_card_decision"},400);
+   if(status!=="in_game"||phase!=="opening"||e.paused||Date.now()>=Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_closed"},409);
    const pending=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    const request=pending.find((x:any)=>x.requestId===requestId);
    if(!request)return out({error:"effect_card_request_not_found"},404);
@@ -86,10 +87,10 @@ Deno.serve(async req=>{
    hostEvent("screen_presentation_updated",{mode:hs.screenControlMode,scene:hs.manualScreenScene||hs.screenScene,preset:hs.screenPreset});
   }else if(action==="pause_game"){
    if(status!=="in_game"||e.paused)return out({error:"game_not_running"},409);
-   const now=Date.now();e.pauseState={pausedAt:now,remaining:{wolfTurnDeadline:e.wolfTurnDeadline?Math.max(0,Number(e.wolfTurnDeadline)-now):null,roleTurnDeadline:e.roleTurnDeadline?Math.max(0,Number(e.roleTurnDeadline)-now):null,wolfRunoffDeadline:e.wolfRunoffDeadline?Math.max(0,Number(e.wolfRunoffDeadline)-now):null,roleIntroDeadline:e.roleIntroDeadline?Math.max(0,Number(e.roleIntroDeadline)-now):null}};e.paused=true;hostEvent("game_paused",{pausedAt:now});
+   const now=Date.now();e.pauseState={pausedAt:now,remaining:{openingOperationsDeadline:e.openingOperationsDeadline?Math.max(0,Number(e.openingOperationsDeadline)-now):null,wolfTurnDeadline:e.wolfTurnDeadline?Math.max(0,Number(e.wolfTurnDeadline)-now):null,roleTurnDeadline:e.roleTurnDeadline?Math.max(0,Number(e.roleTurnDeadline)-now):null,wolfRunoffDeadline:e.wolfRunoffDeadline?Math.max(0,Number(e.wolfRunoffDeadline)-now):null,roleIntroDeadline:e.roleIntroDeadline?Math.max(0,Number(e.roleIntroDeadline)-now):null}};e.paused=true;hostEvent("game_paused",{pausedAt:now});
   }else if(action==="resume_game"){
    if(!e.paused||!e.pauseState)return out({error:"game_not_paused"},409);
-   const now=Date.now(),rem=e.pauseState.remaining||{};for(const [key,val] of Object.entries({wolfTurnDeadline:rem.wolfTurnDeadline,roleTurnDeadline:rem.roleTurnDeadline,wolfRunoffDeadline:rem.wolfRunoffDeadline,roleIntroDeadline:rem.roleIntroDeadline}))e[key]=val===null||val===undefined?null:now+Number(val);e.paused=false;e.pauseState=null;hostEvent("game_resumed",{resumedAt:now});
+   const now=Date.now(),rem=e.pauseState.remaining||{};for(const [key,val] of Object.entries({openingOperationsDeadline:rem.openingOperationsDeadline,wolfTurnDeadline:rem.wolfTurnDeadline,roleTurnDeadline:rem.roleTurnDeadline,wolfRunoffDeadline:rem.wolfRunoffDeadline,roleIntroDeadline:rem.roleIntroDeadline}))e[key]=val===null||val===undefined?null:now+Number(val);e.paused=false;e.pauseState=null;hostEvent("game_resumed",{resumedAt:now});
   }else if(action==="end_game"){
    if(status==="waiting"){const {error:chatClearError}=await db.from("ww_wolf_chat").delete().eq("room_id",r.id);if(chatClearError)throw chatClearError;}
    status="waiting";phase="waiting";e.status=status;e.phase=phase;e.paused=false;e.pauseState=null;e.players=(e.players||[]).map((p:any)=>({...p,role:null,alive:true,used:{save:false,poison:false},privateResult:null,lastWords:null}));e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.lastNight=null;e.nightHistory=[];e.dayVoteHistory=[];e.nightActionCounts={seer:0,wolf:0,witch:0};e.publicEvents=["本局已结束，等待下一局"];e.pendingHunters=[];e.nightQueue=[];e.nightStep=-1;e.activeRole=null;e.pendingRole=null;e.roleIntroDeadline=null;e.roleTurnDeadline=null;e.wolfTurnDeadline=null;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfVoteFinalType=null;e.nightComplete=false;e.winner=null;e.winReason=null;e.round=0;e.runoffCandidates=[];e.lastVoteResults=[];updates=players.map((p:any)=>({player_id:p.id,role:null,is_alive:true,private_state:{isTestBot:!!p.private_state?.isTestBot,avatar:p.private_state?.avatar||null,used:{save:false,poison:false},privateResult:null,lastWords:null}}));hostEvent("game_ended_to_lobby",{});
@@ -110,7 +111,7 @@ Deno.serve(async req=>{
    const updatedEnginePlayers=(e.players||[]).map((x:any)=>x.id===target.id?{...x,name:newName}:x);
    e.players=updatedEnginePlayers;
    const publicPlayers=updatedPlayers.map((x:any)=>pub(x));
-   const publicState={...(r.public_state||{}),roomCode:code,status,phase,round:e.round||0,maxPlayers:r.max_players,players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null};
+   const publicState={...(r.public_state||{}),roomCode:code,status,phase,round:e.round||0,maxPlayers:r.max_players,players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null,openingOperationsDeadline:phase==="opening"?(e.openingOperationsDeadline||null):null};
    const hostPlayers=(e.players||[]).map((x:any)=>({...x,roleName:NAMES[x.role]}));
    publicState.dayFlow=e.dayFlow||null;hs.dayFlow=e.dayFlow||null;hs.room=publicState;hs.players=hostPlayers;
    const {data:v,error:replaceError}=await db.rpc("ww_replace_player",{p_room_id:r.id,p_expected_version:r.version,p_player_id:target.id,p_display_name:newName,p_token_hash:await hash(invalidatedToken),p_private_state:privateState,p_engine_state:e,p_public_state:publicState,p_host_state:hs});
@@ -344,6 +345,14 @@ Deno.serve(async req=>{
    const nightMode=String(b.nightMode||"auto"),dayMode=String(b.dayMode||"auto");
    if(!["auto","manual"].includes(nightMode)||!["auto","manual"].includes(dayMode))return out({error:"invalid_flow_mode"},400);
    e.nightMode=nightMode;e.dayMode=dayMode;hostEvent("flow_modes_updated",{nightMode,dayMode});
+  }else if(action==="finish_opening_operations"){
+   if(status!=="in_game"||phase!=="opening")return out({ok:true,alreadyFinished:true,phase});
+   if(e.paused)return out({error:"game_paused"},409);
+   if(Date.now()<Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_not_expired"},409);
+   phase="night";e.phase="night";e.openingOperationsCompleted=true;e.openingOperationsDeadline=null;e.pendingEffectCardApprovals=[];
+   hs.screenScene="night";hs.screenTitle=TITLES.night;hs.screenMessage="第一夜降临，请所有玩家闭眼，等待主持人引导。";
+   hostEvent("opening_operations_ended",{phase:"night",round:e.round||1});screenEvent("opening_operations_ended",{phase:"night"});
+   result={...result,openingOperationsEnded:true};
   }else if(action==="start_game"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    if(players.length<4||players.length>r.max_players)return out({error:"invalid_player_count"},409);
@@ -368,9 +377,9 @@ Deno.serve(async req=>{
     return {id:p.id,seat:p.seat,name:p.display_name,role:e.manualRoleMode?e.manualAssignments[String(p.seat)]:bag[i],alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null,effectCards,effectCardsUsed:0};
    });
    e.nightMode=e.nightMode||"auto";e.dayMode=e.dayMode||"auto";
-   e.players=ep;e.dayFlow=null;e.status="in_game";e.phase="night";e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="night";hs.screenTitle=TITLES.night;hs.screenMessage="第一夜降临，请所有玩家闭眼，等待主持人引导。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.nightHistory=[];e.dayVoteHistory=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
+   e.players=ep;e.dayFlow=null;e.status="in_game";e.phase="opening";e.openingOperationsDeadline=Date.now()+60000;e.openingOperationsCompleted=false;e.pendingEffectCardApprovals=[];e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="lobby";hs.screenTitle="开局操作";hs.screenMessage="60 秒开局操作时间，请玩家使用已分配的效果卡。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.nightHistory=[];e.dayVoteHistory=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
    e.nightQueue=["wolf","witch","seer"].filter(role=>ep.some((p:any)=>p.alive&&p.role===role));e.nightStep=-1;e.activeRole=null;e.wolfTurnDeadline=null;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfVoteFinalType=null;e.nightComplete=e.nightQueue.length===0;
-   status="in_game";phase="night";
+   status="in_game";phase="opening";
    updates=ep.map((p:any)=>({player_id:p.id,role:p.role,is_alive:true,private_state:{isTestBot:!!p.isBot,avatar:players.find((x:any)=>x.id===p.id)?.private_state?.avatar||null,used:p.used,privateResult:null,lastWords:null,effectCards:p.effectCards,effectCardsUsed:0}}));
    events.push(...privateRoleEvents(ep));events.push(...ep.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"effect_cards_assigned",payload:{effectCards:p.effectCards,effectCardsUsed:0}})));hostEvent("game_started",{phase,round:1,playerCount:players.length});
    // Screen is deliberately not switched here. Only an explicit host action changes the projection.
@@ -399,7 +408,7 @@ Deno.serve(async req=>{
   }else return out({error:"unsupported_action"},400);
   const hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
   const publicPlayers=status==="waiting"&&Array.isArray(e.players)&&e.players.length?e.players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:true,online:p.online})):players.filter((p:any)=>p.id!==b.removedPlayerId).map((p:any)=>pub(p));
-  const publicState={...(r.public_state||{}),roomCode:code,status,phase,round:e.round||0,maxPlayers:r.max_players,players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null};
+  const publicState={...(r.public_state||{}),roomCode:code,status,phase,round:e.round||0,maxPlayers:r.max_players,players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null,openingOperationsDeadline:phase==="opening"?(e.openingOperationsDeadline||null):null};
   hs.room=publicState;hs.players=hostPlayers;hs.roleConfig=e.roleConfig;hs.manualRoleMode=!!e.manualRoleMode;hs.manualAssignments=e.manualAssignments||{};hs.effectCardAssignments=e.effectCardAssignments||{};hs.rules=e.rules;hs.activeRole=e.activeRole||null;hs.nightStep=e.nightStep??-1;hs.nightQueue=e.nightQueue||[];hs.nightComplete=!!e.nightComplete;hs.lockedSeats=e.lockedSeats;
   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
