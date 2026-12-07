@@ -13,7 +13,7 @@ function victory(players:any[],rules:any){
 function die(e:any,p:any,reason:string){
  if(!p||!alive(p))return false;
  p.alive=false;p.lastWords=null;
- if(p.role==="hunter"){
+ if(p.role==="hunter"||p.copiedRole==="hunter"){
   const poisoned=reason.includes("中毒");
   if(!poisoned||(e.rules||{}).hunterPoisonShot)e.pendingHunters.push(p.seat);
  }
@@ -25,7 +25,7 @@ function finishAfterDeaths(e:any,players:any[],resume:string){
  const win=victory(players,e.rules);
  if(win){e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;return win;}
  e.phase=resume;
- if(resume==="night"){e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];e.nightQueue=["wolf","seer","witch"].filter(role=>players.some((p:any)=>alive(p)&&p.role===role));}
+ if(resume==="night"){e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];e.nightQueue=["wolf","witch","seer"].filter(role=>players.some((p:any)=>alive(p)&&(p.role===role||p.copiedRole===role)));}
  return null;
 }
 Deno.serve(async req=>{
@@ -186,7 +186,7 @@ Deno.serve(async req=>{
    result={...result,phase:e.phase,skippedHunterSeats:skipped,winner:win?.winner||null};
   }else if(action==="hunter_shot"||action==="hunter_pass"){
    if(host||!actor)return out({error:"players_only"},403);
-   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||actor.role!=="hunter"||alive(actor))return out({error:"not_your_hunter_turn"},409);
+   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||(actor.role!=="hunter"&&actor.copiedRole!=="hunter")||alive(actor))return out({error:"not_your_hunter_turn"},409);
    if(e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
    if(Date.now()<Number(e.hunterIntroDeadline||0))return out({error:"hunter_intro_not_expired"},409);
    if(Date.now()>=Number(e.hunterTurnDeadline||0)&&action==="hunter_shot")return out({error:"hunter_turn_expired"},409);
