@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { evaluateFactionVictory } from "../acho-werewolf-player/acho-werewolf-effects/faction-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
@@ -7,15 +8,7 @@ const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.c
 const alive=(p:any)=>p?.alive!==false;
 const roleName:Record<string,string>={villager:"平民",wolf:"狼人",witch:"女巫",hunter:"猎人",seer:"预言家"};
 function victory(players:any[],rules:any){
- const live=players.filter(alive),wolves=live.filter(p=>p.role==="wolf").length,good=live.length-wolves;
- const villagers=live.filter(p=>p.role==="villager").length,gods=live.filter(p=>["seer","witch","hunter"].includes(p.role)).length;
- const mode=rules?.victoryMode||"parity";
- if(!wolves)return {winner:"好人阵营",reason:"所有狼人已出局，好人阵营获胜！"};
- if(mode==="parity"&&wolves>=good)return {winner:"狼人阵营",reason:"狼人数量达到或超过好人，狼人阵营获胜！"};
- if(mode==="city"&&good===0)return {winner:"狼人阵营",reason:"所有好人均已出局，狼人阵营获胜！"};
- if(mode==="edge"&&villagers===0)return {winner:"狼人阵营",reason:"所有平民均已出局，狼人屠边获胜！"};
- if(mode==="edge"&&gods===0)return {winner:"狼人阵营",reason:"所有神职均已出局，狼人屠边获胜！"};
- return null;
+ return evaluateFactionVictory(players,rules);
 }
 function die(e:any,p:any,reason:string){
  if(!p||!alive(p))return false;
