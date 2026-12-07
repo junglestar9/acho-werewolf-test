@@ -455,7 +455,7 @@ Deno.serve(async req=>{
    if(phase!=="night")return out({error:"not_night_phase"},409);
    const role=String(b.role||"");
    if(!["wolf","seer","witch"].includes(role))return out({error:"invalid_night_role"},400);
-   if(!(e.players||[]).some((p:any)=>p.alive&&p.role===role))return out({error:"role_not_in_game"},409);
+   if(!(e.players||[]).some((p:any)=>p.alive&&(p.role===role||(p.copiedRole===role&&(role!=="witch"||(Number(e.round||1)===1&&p.stolenPotion?.used!==true))))))return out({error:"role_not_in_game"},409);
    const queue=Array.isArray(e.nightQueue)?e.nightQueue:[];
    const index=queue.indexOf(role);
    if(index<0)return out({error:"role_not_in_night_queue"},409);
