@@ -330,7 +330,7 @@ Deno.serve(async req=>{
   const nativeRole=actor.role===requiredRole;
   const copiedRoleAllowed=copiedRole==="seer"&&requiredRole==="seer";
   const stolenPotionAction=action==="witch_save"?"save":action==="witch_poison"?"poison":null;
-  const usingStolenPotion=!nativeRole&&copiedRole==="witch"&&!!stolenPotion&&stolenPotion.type===stolenPotionAction;
+  const usingStolenPotion=copiedRole==="witch"&&!!stolenPotion&&stolenPotion.type===stolenPotionAction;
   if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
   if(!nativeRole&&!copiedRoleAllowed&&!usingStolenPotion&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
