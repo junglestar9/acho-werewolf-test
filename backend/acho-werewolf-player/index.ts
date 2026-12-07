@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { isWolfFactionMember, getFactionAlignment } from "./acho-werewolf-effects/faction-runtime.js";
+import { isWolfFactionMember, getFactionAlignment, evaluateFactionVictory } from "./acho-werewolf-effects/faction-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -105,21 +105,32 @@ Deno.serve(async req=>{
     actor.faction=nextFaction;
     actor.privateState=privateState;
     actor.effectCards=nextCards;
+    const factionVictory=evaluateFactionVictory(players,e.rules||{});
+    const finalStatus=factionVictory?"ended":r.status;
+    const finalPhase=factionVictory?"ended":r.phase;
+    if(factionVictory){e.status="ended";e.phase="ended";e.winner=factionVictory.winner;e.winReason=factionVictory.reason;}
+    const publicState={...(r.public_state||{}),status:finalStatus,phase:finalPhase};
+    if(factionVictory){publicState.screenScene="victory";publicState.screenTitle="本局胜利";publicState.screenMessage=factionVictory.reason;}
     const hs=structuredClone(r.host_state||{});
     hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,faction:nextFaction,effectCards:nextCards,roleName:NAMES[p.role]}:{...p,roleName:NAMES[p.role]});
-    const publicState=r.public_state||{};
+    hs.room=publicState;
+    if(factionVictory){hs.screenScene="victory";hs.screenTitle="本局胜利";hs.screenMessage=factionVictory.reason;hs.winner=factionVictory.winner;hs.winReason=factionVictory.reason;}
     const events=[
      {audience:"host",event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,fromFaction:currentFaction,toFaction:nextFaction}},
      {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,effect:"faction_switched",faction:nextFaction}}
     ];
+    if(factionVictory)events.push(
+     {audience:"host",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason,trigger:"effect_card_faction_switch"}},
+     {audience:"screen",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason}}
+    );
     const playerUpdates=[{player_id:actor.id,private_state:privateState}];
     const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
      p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,
-     p_status:r.status,p_phase:r.phase,p_player_updates:playerUpdates,p_events:events,
+     p_status:finalStatus,p_phase:finalPhase,p_player_updates:playerUpdates,p_events:events,
      p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
     });
     if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
-    return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name,usageId,used:settlement?.usageCount??used+1,limit:2,faction:nextFaction,version:settlement?.version,message:"effect_card_executed"});
+    return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name,usageId,used:settlement?.usageCount??used+1,limit:2,faction:nextFaction,gameEnded:!!factionVictory,winner:factionVictory?.winner||null,winReason:factionVictory?.reason||null,version:settlement?.version,message:"effect_card_executed"});
    }
    const pending=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    const existing=pending.find((x:any)=>x.playerId===actorRow.id&&x.cardId===cardId&&x.triggerKey===triggerKey);
