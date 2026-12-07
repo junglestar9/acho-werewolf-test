@@ -2277,13 +2277,13 @@ function renderAssignmentEffectCards(selected=[]){
  const root=$('assignPlayerEffectCards'),enabled=(window.__effectCardCatalog||[]).filter(c=>c.enabled!==false);
  if(!enabled.length){root.innerHTML='<span class="muted">目前没有已启用的效果卡。</span>';return}
  const chosen=new Set((selected||[]).map(String));
- root.innerHTML=enabled.map(c=>'<label style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #725d3b;border-radius:9px"><input type="checkbox" data-assign-effect-card="'+escapeHtml(c.id)+'" '+(chosen.has(String(c.id))?'checked':'')+'><span>'+escapeHtml(c.card_code)+' · '+escapeHtml(c.name)+'</span></label>').join('');
+ root.innerHTML=enabled.map(c=>'<label style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #725d3b;border-radius:9px"><input type="checkbox" data-assign-effect-card="'+escapeHtml(c.id)+'" '+(chosen.has(String(c.id))?'checked':'')+'><span>'+escapeHtml(c.name)+'</span></label>').join('');
 }
 function renderAssignmentAwakeningSkills(selected=[]){
  const root=$('assignPlayerAwakeningSkills'),enabled=(window.__awakeningSkillCatalog||[]).filter(x=>x.enabled!==false);
  if(!enabled.length){root.innerHTML='<span class="muted">目前没有已启用的觉醒技能。</span>';return}
  const chosen=new Set((selected||[]).map(String));
- root.innerHTML=enabled.map(x=>'<label style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #725d3b;border-radius:9px"><input type="checkbox" data-assign-awakening-skill="'+escapeHtml(x.skill_code)+'" '+(chosen.has(String(x.skill_code))?'checked':'')+'><span>'+escapeHtml(x.skill_code)+' · '+escapeHtml(x.name)+'</span></label>').join('');
+ root.innerHTML=enabled.map(x=>'<label style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #725d3b;border-radius:9px"><input type="radio" name="assignPlayerAwakeningSkill" data-assign-awakening-skill="'+escapeHtml(x.skill_code)+'" '+(chosen.has(String(x.skill_code))?'checked':'')+'><span>'+escapeHtml(x.name)+'</span></label>').join('');
 }
 function setPlayerAssignmentTab(tab){document.querySelectorAll('#playerAssignModal [data-assignment-tab]').forEach(btn=>{const active=btn.dataset.assignmentTab===tab;btn.classList.toggle('active',active);btn.setAttribute('aria-selected',active?'true':'false')});document.querySelectorAll('#playerAssignModal [data-assignment-pane]').forEach(pane=>pane.classList.toggle('active',pane.dataset.assignmentPane===tab));}
 document.querySelectorAll('#playerAssignModal [data-assignment-tab]').forEach(btn=>btn.addEventListener('click',()=>setPlayerAssignmentTab(btn.dataset.assignmentTab)));
