@@ -1946,7 +1946,7 @@ $('effectCardList').onclick=async event=>{
 };
 let __serverClockOffset=0,__serverClockReady=false,__serverClockLast=0;function serverNow(){const n=Date.now()+__serverClockOffset;__serverClockLast=Math.max(__serverClockLast,n);return __serverClockLast}
 let __assigningPlayer=null;
-window.__effectCardCatalog=[];
+window.__effectCardCatalog=[];window.__effectCardCatalogReady=false;
 function renderAssignmentEffectCards(selected=[]){
  const root=$('assignPlayerEffectCards'),enabled=(window.__effectCardCatalog||[]).filter(c=>c.enabled!==false);
  if(!enabled.length){root.innerHTML='<span class="muted">目前没有已启用的效果卡。</span>';return}
@@ -1962,11 +1962,14 @@ async function openPlayerAssignment(seat){
  $('assignPlayerRole').value=(window.__lastManualAssignments||{})[String(seat)]||player.role||'villager';
  renderAssignmentEffectCards((window.__lastEffectCardAssignments||{})[String(seat)]||[]);
  $('playerAssignModal').classList.remove('hidden');
- try{const data=await effectCardApi('list');window.__effectCardCatalog=data.cards||[];renderAssignmentEffectCards((window.__lastEffectCardAssignments||{})[String(seat)]||[])}
+ window.__effectCardCatalogReady=false;$('assignPlayerSave').disabled=true;
+ try{const data=await effectCardApi('list');window.__effectCardCatalog=data.cards||[];window.__effectCardCatalogReady=true;renderAssignmentEffectCards((window.__lastEffectCardAssignments||{})[String(seat)]||[])}
  catch(error){$('assignPlayerEffectCards').innerHTML='<span class="muted">读取效果卡失败：'+escapeHtml(error.message)+'。请关闭后重试。</span>'}
+ finally{$('assignPlayerSave').disabled=false}
 }
 async function savePlayerAssignment(){
  if(!__assigningPlayer)return;
+ if(!window.__effectCardCatalogReady){say('效果卡库尚未成功读取，请关闭后重新打开分配窗口');return}
  const player=__assigningPlayer,btn=$('assignPlayerSave');
  btn.disabled=true;
  try{
