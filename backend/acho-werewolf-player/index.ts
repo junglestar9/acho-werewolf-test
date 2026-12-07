@@ -58,8 +58,12 @@ Deno.serve(async req=>{
    const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
    if(!cards.some((card:any)=>String(card.id)===cardId))return out({error:"effect_card_not_owned"},403);
    const choices={...(privateState.effectCardChoices||{})};
-   if(Object.prototype.hasOwnProperty.call(choices,cardId))return out({error:"effect_card_decision_already_set",decision:choices[cardId]?.decision||null},409);
-   const decision=b.use?"use":"skip",decidedAt=new Date().toISOString();
+   const decision=b.use?"use":"skip";
+   if(Object.prototype.hasOwnProperty.call(choices,cardId)){
+    if(choices[cardId]?.decision===decision)return out({ok:true,cardId,decision,alreadySet:true,version:r.version});
+    return out({error:"effect_card_decision_already_set",decision:choices[cardId]?.decision||null},409);
+   }
+   const decidedAt=new Date().toISOString();
    choices[cardId]={cardId,decision,use:b.use,decidedAt};
    const armed={...(privateState.effectCardArmed||{})};
    if(b.use)armed[cardId]={cardId,armedAt:decidedAt,status:"armed"};
