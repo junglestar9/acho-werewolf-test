@@ -352,11 +352,13 @@ Deno.serve(async req=>{
    phase="night";e.phase="night";e.openingOperationsCompleted=true;e.openingOperationsDeadline=null;
    const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    e.pendingEffectCardApprovals=[];
+   const expiredByPlayer=new Map<string,any>();
    for(const request of expiredApprovals){
     const source=dbps.find((p:any)=>p.id===request.playerId);
-    if(source){const ps=structuredClone(source.private_state||{}),history=Array.isArray(ps.effectCardApprovalResults)?ps.effectCardApprovalResults:[];ps.effectCardApprovalResults=history.concat([{requestId:request.requestId,cardId:request.cardId,triggerKey:request.triggerKey,expired:true,decidedAt:new Date().toISOString()}]).slice(-20);updates.push({player_id:request.playerId,private_state:ps});}
+    if(source){const ps=expiredByPlayer.get(request.playerId)||structuredClone(source.private_state||{}),history=Array.isArray(ps.effectCardApprovalResults)?ps.effectCardApprovalResults:[];ps.effectCardApprovalResults=history.concat([{requestId:request.requestId,cardId:request.cardId,triggerKey:request.triggerKey,expired:true,decidedAt:new Date().toISOString()}]).slice(-20);expiredByPlayer.set(request.playerId,ps);}
     events.push({audience:"player_private",recipient_player_id:request.playerId,event_type:"effect_card_approval_expired",payload:{requestId:request.requestId,cardId:request.cardId,cardName:request.cardName}});
    }
+   for(const [playerId,privateState] of expiredByPlayer)updates.push({player_id:playerId,private_state:privateState});
    hs.screenScene="night";hs.screenTitle=TITLES.night;hs.screenMessage="第一夜降临，请所有玩家闭眼，等待主持人引导。";
    hostEvent("opening_operations_ended",{phase:"night",round:e.round||1});screenEvent("opening_operations_ended",{phase:"night"});
    result={...result,openingOperationsEnded:true};
