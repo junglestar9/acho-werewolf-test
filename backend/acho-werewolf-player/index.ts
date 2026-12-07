@@ -298,7 +298,7 @@ Deno.serve(async req=>{
    for(const p of wolves)events.push({audience:"player_private",recipient_player_id:p.id,event_type:"wolf_vote_progress",payload:summary});
    events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action}});
   }else if(action==="seer_check"){
-   if(!target||target.id===actor.id)return out({error:"invalid_target"},400);
+   if(!target)return out({error:"invalid_target"},400);
    const result={targetPlayerId:target.id,seat:target.seat,name:target.name,alignment:getFactionAlignment(target),checkedAt:new Date().toISOString()};
    actor.privateResult=result;
    privateState.privateResult=result;
