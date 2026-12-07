@@ -55,7 +55,26 @@ Deno.serve(async req=>{
   }
   const updates:any[]=[],events:any[]=[];
   let result:any={ok:true};
-  if(action==="speech_timeout"){
+  if(action==="activate_test_bot_hunter"){
+   if(!host)return out({error:"host_only"},403);
+   if(e.testModeEnabled!==true)return out({error:"test_mode_disabled"},409);
+   if(e.phase!=="hunter"||!Array.isArray(e.pendingHunters)||!e.pendingHunters.length)return out({error:"no_pending_hunter_action"},409);
+   if(Date.now()<Number(e.hunterIntroDeadline||0))return out({error:"hunter_intro_not_expired"},409);
+   const hunterSeat=Number(e.pendingHunters[0]);
+   const bot=players.find((p:any)=>Number(p.seat)===hunterSeat&&p.isBot===true&&(p.role==="hunter"||p.copiedRole==="hunter"));
+   if(!bot)return out({error:"pending_hunter_is_not_test_bot"},409);
+   const {data:botRow,error:botError}=await db.from("ww_players").select("private_state").eq("id",bot.id).eq("room_id",r.id).maybeSingle();
+   if(botError)throw botError;
+   const botToken=String(botRow?.private_state?.testBotToken||"");
+   if(!botToken)return out({error:"test_bot_token_missing"},409);
+   const choices=players.filter((p:any)=>alive(p)&&p.id!==bot.id);
+   if(!choices.length)return out({error:"no_legal_hunter_target"},409);
+   const target=choices[crypto.getRandomValues(new Uint32Array(1))[0]%choices.length];
+   const response=await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-day`,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify({roomCode:code,token:botToken,action:"hunter_shot",targetSeat:Number(target.seat)})});
+   const payload=await response.json().catch(()=>({error:"invalid_bot_response"}));
+   if(!response.ok)return out({error:payload.error||"test_bot_hunter_shot_failed",hunterSeat,targetSeat:target.seat},response.status);
+   return out({ok:true,activated:true,hunterSeat,targetSeat:target.seat,action:"hunter_shot",version:payload.version});
+  }else if(action==="speech_timeout"){
    if(host||!actor)return out({error:"players_only"},403);
    const flow=e.dayFlow;
    if(e.phase!=="day"||!flow||flow.stage!=="speech")return out({error:"speech_not_active"},409);
