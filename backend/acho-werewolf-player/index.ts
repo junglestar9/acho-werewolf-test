@@ -60,7 +60,7 @@ Deno.serve(async req=>{
    const used=Number(privateState.effectCardsUsed||0);
    if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
    const triggerLabel=String(card.usageCondition||"").trim();
-   const triggerKey=triggerLabel?triggerLabel.normalize("NFKC").replace(/\\s+/g," ").toLowerCase():"manual_use";
+   const triggerKey=triggerLabel?triggerLabel.normalize("NFKC").replace(/\s+/g," ").toLowerCase():"manual_use";
    const {data:rule,error:ruleError}=await db.from("acho_effect_card_trigger_rules")
     .select("id,allow_effect,trigger_label").eq("effect_card_id",cardId).eq("trigger_key",triggerKey).maybeSingle();
    if(ruleError)throw ruleError;
