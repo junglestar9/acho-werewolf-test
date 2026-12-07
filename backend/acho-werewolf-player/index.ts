@@ -214,7 +214,7 @@ Deno.serve(async req=>{
   const priorAction=actions.find((a:any)=>a.playerId===actor.id&&a.type===effectiveAction);
   if(priorAction&&action!=="wolf_vote")return out({error:"action_already_submitted"},409);
   if(action==="wolf_vote"){
-   if(actor.factionAlias==="反水者")return out({error:"faction_member_cannot_attack",message:"反水者可以参与狼人密聊，但不能执行狼人袭击。"},403);
+   if(!actorIsWolf||actor.factionAlias==="反水者")return out({error:"faction_member_cannot_attack",message:"当前阵营身份不能执行狼人袭击。"},403);
    const deadline=e.wolfRunoff?e.wolfRunoffDeadline:e.wolfTurnDeadline;
    if(!deadline||Date.now()>Number(deadline))return out({error:"wolf_turn_expired"},409);
    if(!target)return out({error:"invalid_target"},400);
