@@ -72,10 +72,6 @@ Deno.serve(async req=>{
    privateState.effectCardArmed=armed;
    privateState.effectCardChoices=choices;
    actor.privateState=privateState;
-   if(skillCode==="AW-001"){
-    actor.copiedRole=b.enabled?copiedRole:null;
-    actor.stolenPotion=b.enabled&&stolenPotionType?privateState.stolenPotion:null;
-   }
    const hs=structuredClone(r.host_state||{});
    hs.players=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
    const events=[
@@ -168,6 +164,10 @@ Deno.serve(async req=>{
    privateState.awakeningSkillChoices=choices;
    actor.awakeningSkillChoices=choices;
    actor.privateState=privateState;
+   if(skillCode==="AW-001"){
+    actor.copiedRole=b.enabled?copiedRole:null;
+    actor.stolenPotion=b.enabled&&stolenPotionType?privateState.stolenPotion:null;
+   }
    const hs=structuredClone(r.host_state||{});
    const hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
    hs.players=hostPlayers;
