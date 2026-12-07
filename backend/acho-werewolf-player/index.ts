@@ -93,10 +93,30 @@ Deno.serve(async req=>{
    if(!skill)return out({error:"awakening_skill_not_assigned"},403);
    const choices={...(privateState.awakeningSkillChoices||{})};
    let target:any=null;
+   let targetPrivateUpdate:any=null;
+   let copiedRole:string|null=null;
+   let stolenPotionType:string|null=null;
    if(b.enabled&&(skillCode==="AW-001"||skillCode==="AW-004")){
     const targetSeat=Number(b.targetSeat);
     target=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
     if(!target)return out({error:"invalid_awakening_target"},400);
+    if(skillCode==="AW-001"){
+     copiedRole=String(target.role||"");
+     if(copiedRole==="witch"){
+      stolenPotionType=String(b.stealPotion||"");
+      if(!["save","poison"].includes(stolenPotionType))return out({error:"万镜指定掌药者时必须选择偷取解药或毒药"},400);
+      const targetPrivate=structuredClone(target.privateState||dbps.find((p:any)=>p.id===target.id)?.private_state||{});
+      const targetUsed={save:false,poison:false,...(targetPrivate.used||{})};
+      if(targetUsed[stolenPotionType])return out({error:"target_potion_unavailable",potion:stolenPotionType},409);
+      targetUsed[stolenPotionType]=true;
+      targetPrivate.used=targetUsed;
+      targetPrivate.stolenByAwakening=targetPrivate.stolenByAwakening||{};
+      targetPrivate.stolenByAwakening[stolenPotionType]={byPlayerId:actor.id,at:new Date().toISOString()};
+      targetPrivateUpdate={player_id:target.id,private_state:targetPrivate};
+      target.privateState=targetPrivate;
+      target.used=targetUsed;
+     }
+    }
    }else if(b.enabled&&skillCode==="AW-005"){
     const eligible=players.filter((p:any)=>alive(p)&&p.id!==actor.id);
     if(!eligible.length)return out({error:"no_eligible_silence_target"},409);
@@ -108,7 +128,12 @@ Deno.serve(async req=>{
     if(skillCode==="AW-005"&&e.awakeningSilence?.sourcePlayerId===actor.id)delete e.awakeningSilence;
    }else{
     const activatedAt=new Date().toISOString();
-    choices[skillCode]={enabled:true,skillCode,activatedAt,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-005"?{duration:"until_game_end"}:{})};
+    choices[skillCode]={enabled:true,skillCode,activatedAt,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{copiedRole,stolenPotionType}:{ } ),...(skillCode==="AW-005"?{duration:"until_game_end"}:{})};
+    if(skillCode==="AW-001"){
+     privateState.copiedRole=copiedRole;
+     privateState.copiedSkillUsed=false;
+     if(stolenPotionType)privateState.stolenPotion={type:stolenPotionType,used:false,expiresAt:"first_night_end",sourcePlayerId:target.id};
+    }
     if(skillCode==="AW-005"&&target)e.awakeningSilence={enabled:true,skillCode,sourcePlayerId:actor.id,sourceSeat:actor.seat,targetPlayerId:target.id,targetSeat:target.seat,startedAt:activatedAt,expiresWhen:"game_ended"};
    }
    privateState.awakeningSkillChoices=choices;
@@ -118,11 +143,13 @@ Deno.serve(async req=>{
    const hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
    hs.players=hostPlayers;
    const events=[
-    {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null}},
-    {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,targetName:target?.name||null,duration:skillCode==="AW-005"&&b.enabled?"until_game_end":null}},
-    ...(skillCode==="AW-005"&&b.enabled&&target?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_silenced",payload:{duration:"until_game_end",message:"你已被沉默：本局结束前不能使用神职技能，但仍可使用效果卡和其他觉醒技能。"}}]:[])
+    {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{copiedRole,stolenPotionType}:{})}},
+    {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{copiedRole,stolenPotionType}:{ }),duration:skillCode==="AW-005"&&b.enabled?"until_game_end":null}},
+    ...(skillCode==="AW-005"&&b.enabled&&target?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_silenced",payload:{duration:"until_game_end",message:"你已被沉默：本局结束前不能使用神职技能，但仍可使用效果卡和其他觉醒技能。"}}]:[]),
+    ...(skillCode==="AW-001"&&b.enabled&&target&&stolenPotionType?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_potion_stolen",payload:{potion:stolenPotionType,message:stolenPotionType==="save"?"你的解药已被万镜偷取。":"你的毒药已被万镜偷取。"}}]:[])
    ];
-   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events});
+   const playerUpdates=[{player_id:actor.id,private_state:privateState},...(targetPrivateUpdate?[targetPrivateUpdate]:[])];
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:playerUpdates,p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,version:v});
   }
