@@ -28,7 +28,7 @@ const CARD_FIELDS = [
 async function requireHost(roomCodeValue: unknown, hostTokenValue: unknown) {
   const roomCode = cleanText(roomCodeValue, 6);
   const hostToken = cleanText(hostTokenValue, 512);
-  if (!/^\\d{6}$/.test(roomCode) || !hostToken) return false;
+  if (!/^\d{6}$/.test(roomCode) || !hostToken) return false;
   const { data: room, error: roomError } = await db
     .from("ww_rooms")
     .select("id,host_token_hash,expires_at")
