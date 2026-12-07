@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-acho-admin-token",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const db = createClient(
@@ -25,8 +25,8 @@ const CARD_FIELDS = [
   "usage_limit", "allow_duplicate", "enabled", "sort_order",
 ] as const;
 
-async function requireAdmin(req: Request) {
-  const token = cleanText(req.headers.get("x-acho-admin-token"), 512);
+async function requireAdmin(sessionToken: unknown) {
+  const token = cleanText(sessionToken, 512);
   if (!token) return false;
   const tokenHash = await sha256(token);
   const { data, error } = await db
@@ -91,8 +91,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
   try {
-    if (!await requireAdmin(req)) return reply({ error: "admin_auth_required" }, 401);
     const body = await req.json();
+    if (!await requireAdmin(body.session)) return reply({ error: "admin_auth_required" }, 401);
     const action = cleanText(body.action, 30);
 
     if (action === "list") {
