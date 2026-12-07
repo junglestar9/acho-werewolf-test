@@ -97,6 +97,7 @@ Deno.serve(async req=>{
    if(!skill)return out({error:"awakening_skill_not_assigned"},403);
    const choices={...(privateState.awakeningSkillChoices||{})};
    const previousChoice=choices[skillCode]||null;
+   if(skillCode==="AW-001"&&b.enabled&&previousChoice?.copyFailed)return out({error:"万镜本局复制已失败，不能重新选择目标"},409);
    let target:any=null;
    let targetPrivateUpdate:any=null;
    let copiedRole:string|null=null;
