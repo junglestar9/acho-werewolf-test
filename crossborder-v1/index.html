@@ -2125,7 +2125,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .awakening-rule-row textarea{min-height:66px;resize:vertical}
 .awakening-rule-row button{white-space:nowrap}
 @media(max-width:600px){.awakening-rule-row{grid-template-columns:1fr}.awakening-rule-row button{justify-self:start}.awakening-skill-dialog{max-width:calc(100vw - 20px)!important}}
-</style><main>
+.awakening-rule-label{display:block;font-size:13px;color:#f2d28b;padding:3px 0 7px}.awakening-rule-row[data-rule-key] .awakening-rule-label{grid-column:1/-1;margin-bottom:-5px}.awakening-rule-row[data-rule-key]{grid-template-columns:minmax(0,1fr) auto}.awakening-rule-row[data-rule-key] label{grid-column:1}.awakening-rule-row[data-rule-key] button{grid-column:2;grid-row:2}</style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
 <h2>主持人创建房间</h2><p class="muted">无需管理员登录或房间创建凭证，直接创建房间。</p><button id="create">直接创建房间</button><div id="credentialManager" class="phase-controls hidden"><h3>管理员验证</h3><p id="credentialManagerHint" class="muted">正在检查管理员设置…</p><input id="credentialSetupKey" class="hidden" placeholder="首次设置密钥" autocomplete="off"><input id="credentialAdminPassword" type="password" placeholder="管理员密码" autocomplete="new-password"><button id="credentialAdminLogin" type="button">验证 / 初始化</button><div id="credentialAdminPanel" class="hidden"><h3>创建房间凭证</h3><button id="createCreationCode" type="button">生成创建凭证</button><p id="newCreationCodeResult" class="muted"></p><div id="creationCodeList"></div></div></div><div class="phase-controls"><h3>主持端</h3><input id="hostRestoreCode" placeholder="6 位房间号" maxlength="6"><input id="hostRestoreToken" placeholder="主持人恢复凭证" autocomplete="off"><button id="restoreHost" class="alt" type="button">进入控制台</button></div><hr><h2>玩家加入房间</h2><input id="code" placeholder="6 位房间号" maxlength="6"><input id="name" placeholder="玩家昵称" maxlength="16"><input id="recoveryCode" placeholder="主持人提供的16位恢复码（选填）" maxlength="16"><button id="join">加入房间 / 恢复座位</button></div>
@@ -2275,15 +2275,16 @@ async function awakeningSkillApi(action,extra={}){
  if(!response.ok||data.error)throw Error(data.error||('HTTP '+response.status));
  return data;
 }
+const AWAKENING_RULE_LABELS={activation:"启用条件",copy:"复制规则",seer:"言灵师效果",witch:"秘药师效果",wolf:"噬夜者效果",hunter:"夜行者效果",villager:"平民效果",privacy:"信息公开与保密",invalidTargets:"无效目标处理",usage:"使用次数",split:"分裂规则",expiry:"失效时间",limits:"使用限制",failedUse:"发动失败处理",distribution:"效果卡分配",hostSelection:"主持人预选",success:"成功结算",failure:"失败结算",trigger:"触发条件",duration:"持续时间",target:"目标选择",assignment:"分配要求",limit:"次数限制",record:"记录要求",preserve:"保留内容",adjudication:"主持人裁定"};
 function renderAwakeningRuleFields(rules){
  const root=$('awakeningSkillRulesFields');if(!root)return;
  const entries=Object.entries(rules&&typeof rules==='object'&&!Array.isArray(rules)?rules:{});
- root.innerHTML=entries.map(([key,value])=>'<div class="awakening-rule-row"><label>规则项目<input class="awakening-rule-key" value="'+escapeHtml(key)+'" maxlength="64" placeholder="规则名称"></label><label>规则内容<textarea class="awakening-rule-value" rows="3" maxlength="5000" placeholder="用中文填写具体规则">'+escapeHtml(typeof value==='string'?value:JSON.stringify(value))+'</textarea></label><button type="button" class="alt danger awakening-rule-remove">移除</button></div>').join('');
+ root.innerHTML=entries.map(([key,value])=>'<div class="awakening-rule-row" data-rule-key="'+escapeHtml(key)+'"><strong class="awakening-rule-label">'+escapeHtml(AWAKENING_RULE_LABELS[key]||key)+'</strong><label>规则内容<textarea class="awakening-rule-value" rows="3" maxlength="5000" placeholder="用中文填写具体规则">'+escapeHtml(typeof value==='string'?value:JSON.stringify(value))+'</textarea></label><button type="button" class="alt danger awakening-rule-remove">移除</button></div>').join('');
 }
 function collectAwakeningRuleFields(){
  const root=$('awakeningSkillRulesFields'),result={};
  for(const row of root.querySelectorAll('.awakening-rule-row')){
-  const key=row.querySelector('.awakening-rule-key').value.trim(),value=row.querySelector('.awakening-rule-value').value.trim();
+  const key=row.dataset.ruleKey||row.querySelector('.awakening-rule-key')?.value.trim()||'',value=row.querySelector('.awakening-rule-value').value.trim();
   if(!key&&!value)continue;if(!key)throw Error('有规则内容尚未填写规则项目名称');
   if(Object.prototype.hasOwnProperty.call(result,key))throw Error('规则项目名称重复：'+key);
   result[key]=value;
@@ -2293,7 +2294,7 @@ function collectAwakeningRuleFields(){
 }
 $('awakeningSkillRuleAdd').onclick=()=>{
  const root=$('awakeningSkillRulesFields'),row=document.createElement('div');row.className='awakening-rule-row';
- row.innerHTML='<label>规则项目<input class="awakening-rule-key" maxlength="64" placeholder="例如：特殊情况"></label><label>规则内容<textarea class="awakening-rule-value" rows="3" maxlength="5000" placeholder="用中文填写具体规则"></textarea></label><button type="button" class="alt danger awakening-rule-remove">移除</button>';
+ row.innerHTML='<label>规则项目名称<input class="awakening-rule-key" maxlength="64" placeholder="例如：特殊情况"></label><label>规则内容<textarea class="awakening-rule-value" rows="3" maxlength="5000" placeholder="用中文填写具体规则"></textarea></label><button type="button" class="alt danger awakening-rule-remove">移除</button>';
  root.appendChild(row);row.querySelector('.awakening-rule-key').focus();
 };
 $('awakeningSkillRulesFields').onclick=event=>{const btn=event.target.closest('.awakening-rule-remove');if(btn)btn.closest('.awakening-rule-row').remove()};
