@@ -120,10 +120,10 @@ Deno.serve(async req=>{
   const canSeerCheck=activeTurn&&!nativeProfessionSkillDisabled&&(role==="seer"||(copiedRole==="seer"&&storedPrivateState.copiedSkillUsed!==true))&&e.activeRole==="seer"&&!myNightActions.includes("seer_check");
   const witchActedThisNight=myNightActions.some((t:string)=>t==="witch_save"||t==="witch_poison"||t==="witch_steal_potion");
   const sourcePotionState=(dbps||[]).find((p:any)=>p.id===mirrorChoice.targetPlayerId)?.private_state||{};
-  const sourceUsed={save:false,poison:false,...(sourcePotionState.used||{})},sourceStolen=sourcePotionState.stolenPotionByMirror||{};
+  const sourceUsed={save:false,poison:false,...(sourcePotionState.used||{})},sourceStolen=sourcePotionState.stolenPotionByMirror||{},stolenByMirror=storedPrivateState.stolenPotionByMirror||{};
   const canWitchSteal=activeTurn&&!nativeProfessionSkillDisabled&&copiedRole==="witch"&&!stolenPotion&&Number(e.round||1)===1&&!witchActedThisNight&&["save","poison"].some((t:string)=>!sourceUsed[t]&&!sourceStolen[t]);
-  const canWitchSave=activeTurn&&!nativeProfessionSkillDisabled&&e.activeRole==="witch"&&!witchActedThisNight&&((role==="witch"&&!used.save&&!sourceStolen.save)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="save"));
-  const canWitchPoison=activeTurn&&!nativeProfessionSkillDisabled&&e.activeRole==="witch"&&!witchActedThisNight&&((role==="witch"&&!used.poison&&!sourceStolen.poison)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="poison"));
+  const canWitchSave=activeTurn&&!nativeProfessionSkillDisabled&&e.activeRole==="witch"&&!witchActedThisNight&&((role==="witch"&&!used.save&&!stolenByMirror.save)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="save"));
+  const canWitchPoison=activeTurn&&!nativeProfessionSkillDisabled&&e.activeRole==="witch"&&!witchActedThisNight&&((role==="witch"&&!used.poison&&!stolenByMirror.poison)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="poison"));
   let witchVictim:any=null;
   if((role==="witch"||copiedRole==="witch")&&r.status==="in_game"&&r.phase==="night"){
    const wolves=(e.players||[]).filter((p:any)=>p.alive&&isWolfFactionMember(p));
