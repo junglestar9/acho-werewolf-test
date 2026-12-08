@@ -2820,11 +2820,22 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
     }catch(err){if(err&&err.name==='AbortError')throw new Error('请求超时，请检查网络后重试');throw err}
     finally{clearTimeout(timeoutId)}
    }
-   status.textContent='正在建立主持人会话…';
-   var claimed=await postJson('acho-werewolf-room',{action:'claim_host',roomCode:code,recoveryToken:recoveryToken,deviceId:deviceId});
-   if(!claimed.hostSessionToken)throw new Error('主持人会话建立失败，服务器未返回会话凭证');
-   status.textContent='会话已建立，正在通过房间同步流程读取资料…';
-   var session={mode:'host',code:code,host:claimed.hostSessionToken,hostRecovery:recoveryToken,deviceId:claimed.deviceId||deviceId,hostSlot:Number(claimed.hostSlot||1),screen:claimed.screenTopic||''};
+   var hostSessionToken=previousHostSession&&previousHostSession.code===code?String(previousHostSession.host||'').trim():'';
+   var state=null,claimed=null;
+   if(hostSessionToken){
+    status.textContent='正在验证已保存的主持人会话…';
+    try{state=await postJson('acho-werewolf-state',{mode:'host',roomCode:code,hostToken:hostSessionToken})}
+    catch(existingSessionError){if(existingSessionError.message!=='invalid_host_token')throw existingSessionError;hostSessionToken='';}
+   }
+   if(!hostSessionToken){
+    status.textContent='正在使用恢复凭证重新建立主持人会话…';
+    claimed=await postJson('acho-werewolf-room',{action:'claim_host',roomCode:code,recoveryToken:recoveryToken,deviceId:deviceId});
+    if(!claimed.hostSessionToken)throw new Error('主持人会话建立失败，服务器未返回会话凭证');
+    hostSessionToken=claimed.hostSessionToken;
+    status.textContent='会话已建立，正在读取房间资料…';
+    state=await postJson('acho-werewolf-state',{mode:'host',roomCode:code,hostToken:hostSessionToken});
+   }
+   var session={mode:'host',code:code,host:hostSessionToken,hostRecovery:recoveryToken,deviceId:(claimed&&claimed.deviceId)||deviceId,hostSlot:Number((claimed&&claimed.hostSlot)||(previousHostSession&&previousHostSession.hostSlot)||1),screen:(claimed&&claimed.screenTopic)||state.screenTopic||(previousHostSession&&previousHostSession.screen)||''};
    try{sessionStorage.setItem('acho_ww_session_v1',JSON.stringify(session));localStorage.setItem('acho_ww_host_session_v1',JSON.stringify(session));localStorage.removeItem('acho_ww_player_session_v1')}catch(storageError){throw new Error('主持会话已验证，但浏览器拒绝保存登录状态，请检查存储权限')}
    window.__achoInitialHostState=null;
    window.dispatchEvent(new CustomEvent('acho-host-restored',{detail:session}));
