@@ -105,7 +105,7 @@ Deno.serve(async req=>{
      delete privateState.copiedRole;delete privateState.stolenPotion;privateState.copiedSkillUsed=false;
     }else{
      
-     if(b.cancelSkip===true&&previousChoice?.decision==="skip"){delete choices[skillCode];}else{choices[skillCode]={enabled:false,decision:"skip",skillCode,decidedAt:new Date().toISOString(),targetPlayerId:null,targetSeat:null,targetName:null};}
+     choices[skillCode]={enabled:false,decision:"skip",skillCode,decidedAt:new Date().toISOString(),targetPlayerId:null,targetSeat:null,targetName:null};
      delete privateState.copiedRole;delete privateState.stolenPotion;privateState.copiedSkillUsed=false;
     }
     privateState.awakeningSkillChoices=choices;actor.awakeningSkillChoices=choices;actor.privateState=privateState;
