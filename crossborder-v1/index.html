@@ -2441,23 +2441,19 @@ async function savePlayerAssignment(){
   const assignments={...(window.__lastManualAssignments||{})};
   (window.__lastHostPlayers||[]).forEach(p=>{if(!assignments[String(p.seat)])assignments[String(p.seat)]='villager'});
   assignments[String(player.seat)]=$('assignPlayerRole').value;
-  await host('set_manual_roles',{assignments});
-  window.__lastManualAssignments=assignments;
   const selectedCards=[...document.querySelectorAll('[data-assign-effect-card]:checked')].map(x=>x.dataset.assignEffectCard);
   const cardAssignments={...(window.__lastEffectCardAssignments||{}),[String(player.seat)]:selectedCards};
-  await host('set_effect_card_assignments',{assignments:cardAssignments});
-  window.__lastEffectCardAssignments=cardAssignments;
   const selectedSkills=[...document.querySelectorAll('[data-assign-awakening-skill]:checked')].map(x=>x.dataset.assignAwakeningSkill);
   const awakeningAssignments={...(window.__lastAwakeningSkillAssignments||{}),[String(player.seat)]:selectedSkills};
-  await host('set_awakening_skill_assignments',{assignments:awakeningAssignments});
-  window.__lastAwakeningSkillAssignments=awakeningAssignments;
   const splitAssignments={...(window.__lastAwakeningSplitCardAssignments||{})};
   const selectedSplitCard=document.querySelector("[data-assign-split-card]:checked")?.dataset.assignSplitCard||"";
   if(awakeningAssignments[String(player.seat)]?.includes("AW-003")&&selectedSplitCard)splitAssignments[String(player.seat)]=selectedSplitCard;
   else delete splitAssignments[String(player.seat)];
-  await host("set_awakening_split_card_assignments",{assignments:splitAssignments});
+  await host('set_player_assignment_bundle',{roleAssignments:assignments,effectCardAssignments:cardAssignments,awakeningSkillAssignments:awakeningAssignments,awakeningSplitCardAssignments:splitAssignments});
+  window.__lastManualAssignments=assignments;
+  window.__lastEffectCardAssignments=cardAssignments;
+  window.__lastAwakeningSkillAssignments=awakeningAssignments;
   window.__lastAwakeningSplitCardAssignments=splitAssignments;
-  await refresh();
   say(player.seat+'号玩家的职业、效果卡与觉醒技能分配已保存');
   $('playerAssignModal').classList.add('hidden');
  }catch(e){say('玩家职业分配保存失败：'+e.message)}
