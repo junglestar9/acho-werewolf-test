@@ -78,7 +78,7 @@ Deno.serve(async req=>{
     {audience:"host",event_type:"effect_card_decision_changed",payload:{cardId,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,decision}},
     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_decision_saved",payload:{cardId,decision}}
    ];
-   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState},...(mirrorPotionUpdate?[mirrorPotionUpdate]:[])],p_events:events});
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,cardId,decision,version:v});
   }
@@ -424,10 +424,11 @@ Deno.serve(async req=>{
   const mirrorSourcePrivate=structuredClone(mirrorSourceRow?.private_state||{});
   const mirrorSourceUsed={save:false,poison:false,...(mirrorSourcePrivate.used||{})};
   const mirrorSourceStolen=mirrorSourcePrivate.stolenPotionByMirror||{};
+  const stolenFromActor=privateState.stolenPotionByMirror||{};
   const mirroredByAnother=(dbps||[]).some((p:any)=>p.id!==actor.id&&p.private_state?.awakeningSkillChoices?.["AW-001"]?.enabled===true&&p.private_state?.awakeningSkillChoices?.["AW-001"]?.targetPlayerId===actor.id&&p.private_state?.copiedRole==="witch");
   const nativeWitchBlocked=actor.role==="witch"&&mirroredByAnother&&Number(e.round||1)===1;
   if(nativeWitchBlocked&&["witch_save","witch_poison"].includes(action))return out({error:"第一夜你的掌药者职业技能已被万镜复制，不能使用"},403);
-  if(actor.role==="witch"&&stolenPotionAction&&mirrorSourceStolen[stolenPotionAction])return out({error:stolenPotionAction==="save"?"解药已被万镜偷取":"毒药已被万镜偷取"},403);
+  if(actor.role==="witch"&&stolenPotionAction&&stolenFromActor[stolenPotionAction])return out({error:stolenPotionAction==="save"?"解药已被万镜偷取":"毒药已被万镜偷取"},403);
   if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
   if(!nativeRole&&!copiedRoleAllowed&&!usingStolenPotion&&!(mirrorStealAction&&copiedRole==="witch")&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(!nativeRole&&copiedRoleAllowed&&privateState.copiedSkillUsed===true)return out({error:"万镜复制的言灵师技能已使用，本局不能再次查验"},409);
