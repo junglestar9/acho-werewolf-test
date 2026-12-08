@@ -156,7 +156,7 @@ Deno.serve(async req=>{
     if(skillCode==="AW-001"){
      privateState.copiedRole=copiedRole;
      privateState.copiedSkillUsed=false;
-     if(stolenPotionType)privateState.stolenPotion={type:stolenPotionType,used:false,expiresAt:"first_night_end",sourcePlayerId:target.id};
+     if(stolenPotionType)privateState.stolenPotion={type:stolenPotionType,used:false,expiresAt:"game_end",sourcePlayerId:target.id};
      else delete privateState.stolenPotion;
     }
     if(skillCode==="AW-005"&&target)e.awakeningSilence={enabled:true,skillCode,sourcePlayerId:actor.id,sourceSeat:actor.seat,targetPlayerId:target.id,targetSeat:target.seat,startedAt:activatedAt,expiresWhen:"game_ended"};
@@ -306,7 +306,7 @@ Deno.serve(async req=>{
     }else if(role==="witch"){
      const witchBots=bots.filter((bot:any)=>{
       const row=live.find((p:any)=>p.id===bot.id),stolen=bot.private_state?.stolenPotion;
-      return !!row&&(row.role==="witch"||(row.copiedRole==="witch"&&Number(e.round||1)===1&&stolen?.used!==true&&["save","poison"].includes(stolen?.type)));
+      return !!row&&(row.role==="witch"||(row.copiedRole==="witch"&&stolen?.used!==true&&["save","poison"].includes(stolen?.type)));
      });
      const voteType=e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote");
      const wolfVotes=(e.actions||[]).filter((a:any)=>a.type===voteType&&live.some((p:any)=>p.id===a.playerId&&isWolfFactionMember(p)));
@@ -387,7 +387,7 @@ Deno.serve(async req=>{
   const requiredRole=actionRole(action);
   const actingRole=requiredRole;
   const copiedRole=String(privateState.copiedRole||"");
-  const stolenPotion=privateState.stolenPotion&&Number(e.round||1)===1&&!privateState.stolenPotion.used?privateState.stolenPotion:null;
+  const stolenPotion=privateState.stolenPotion&&!privateState.stolenPotion.used?privateState.stolenPotion:null;
   const nativeRole=actor.role===requiredRole;
   const copiedRoleAllowed=copiedRole==="seer"&&requiredRole==="seer";
   const stolenPotionAction=action==="witch_save"?"save":action==="witch_poison"?"poison":null;
