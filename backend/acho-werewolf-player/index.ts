@@ -93,6 +93,29 @@ Deno.serve(async req=>{
    if(!skill)return out({error:"awakening_skill_not_assigned"},403);
    const choices={...(privateState.awakeningSkillChoices||{})};
    const previousChoice=choices[skillCode]||null;
+   if(skillCode==="AW-001"){
+    if(b.enabled){
+     const targetSeat=Number(b.targetSeat);
+     const target=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
+     if(!target)return out({error:"invalid_awakening_target"},400);
+     if(previousChoice?.decision==="skip"||previousChoice?.copyFailed)return out({error:"万镜本局选择已锁定，不能重新选择"},409);
+     choices[skillCode]={enabled:true,decision:"pending",skillCode,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,selectedAt:new Date().toISOString()};
+     delete privateState.copiedRole;delete privateState.stolenPotion;privateState.copiedSkillUsed=false;
+    }else{
+     if(previousChoice?.decision==="pending"||previousChoice?.enabled===true)return out({error:"已选择目标，不能改为不使用"},409);
+     choices[skillCode]={enabled:false,decision:"skip",skillCode,decidedAt:new Date().toISOString(),targetPlayerId:null,targetSeat:null,targetName:null};
+     delete privateState.copiedRole;delete privateState.stolenPotion;privateState.copiedSkillUsed=false;
+    }
+    privateState.awakeningSkillChoices=choices;actor.awakeningSkillChoices=choices;actor.privateState=privateState;
+    const hs=structuredClone(r.host_state||{});hs.players=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
+    const events=[
+     {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,decision:b.enabled?"pending":"skip",targetSeat:choices[skillCode].targetSeat||null,targetName:choices[skillCode].targetName||null}},
+     {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,decision:b.enabled?"pending":"skip",targetSeat:choices[skillCode].targetSeat||null,targetName:choices[skillCode].targetName||null}}
+    ];
+    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events});
+    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+    return out({ok:true,skillCode,enabled:!!b.enabled,decision:b.enabled?"pending":"skip",targetSeat:choices[skillCode].targetSeat||null,version:v});
+   }
    if(skillCode==="AW-001"&&b.enabled&&previousChoice?.copyFailed)return out({error:"万镜本局复制已失败，不能重新选择目标"},409);
    let target:any=null;
    let targetPrivateUpdate:any=null;
@@ -188,7 +211,34 @@ Deno.serve(async req=>{
    if(e.paused)return out({error:"game_paused"},409);
    if(Date.now()<Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_not_expired"},409);
    e.phase="night";e.openingOperationsCompleted=true;e.openingOperationsDeadline=null;
-   const copiedRoles=(dbps||[]).filter((p:any)=>p.is_alive!==false&&p.private_state?.awakeningSkillChoices?.["AW-001"]?.enabled===true).map((p:any)=>String(p.private_state?.copiedRole||""));
+   const openingPlayerUpdates:any[]=[];
+   const copiedRoles:string[]=[];
+   const revealEvents:any[]=[];
+   for(const row of (dbps||[])){
+    if(row.is_alive===false)continue;
+    const ps=structuredClone(row.private_state||{});
+    const choices={...(ps.awakeningSkillChoices||{})};
+    const assigned=Array.isArray(ps.awakeningSkills)?ps.awakeningSkills:[];
+    const hasMirror=assigned.some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-001");
+    if(!hasMirror)continue;
+    const choice=choices["AW-001"]||null;
+    if(!choice){
+     choices["AW-001"]={enabled:false,decision:"skip",skillCode:"AW-001",decidedAt:new Date().toISOString(),autoSkipped:true,targetPlayerId:null,targetSeat:null,targetName:null};
+     ps.awakeningSkillChoices=choices;openingPlayerUpdates.push({player_id:row.id,private_state:ps});
+    }else if(choice.enabled===true&&choice.decision==="pending"){
+     const target=(e.players||[]).find((p:any)=>p.id===choice.targetPlayerId&&alive(p));
+     const targetRole=String(target?.role||"");
+     const copiedRole=["seer","witch","hunter"].includes(targetRole)?targetRole:null;
+     choices["AW-001"]={...choice,decision:"revealed",targetRole,copiedRole,copyFailed:!copiedRole,revealedAt:new Date().toISOString()};
+     ps.awakeningSkillChoices=choices;
+     if(copiedRole)ps.copiedRole=copiedRole;else delete ps.copiedRole;
+     ps.copiedSkillUsed=false;openingPlayerUpdates.push({player_id:row.id,private_state:ps});
+     copiedRoles.push(copiedRole||"");
+     e.players=(e.players||[]).map((p:any)=>p.id===row.id?{...p,privateState:ps}:p);
+     revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"mirror_role_revealed",payload:{targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole,copiedRole,copyFailed:!copiedRole}});
+     revealEvents.push({audience:"host",event_type:"mirror_role_revealed",payload:{playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole,copiedRole,copyFailed:!copiedRole}});
+    }else if(choice.enabled===true&&choice.copiedRole){copiedRoles.push(String(choice.copiedRole));}
+   }
    e.nightQueue=["wolf","witch","seer"].filter((role:string)=>(e.players||[]).some((p:any)=>alive(p)&&p.role===role)||copiedRoles.includes(role));
    const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    e.pendingEffectCardApprovals=[];
