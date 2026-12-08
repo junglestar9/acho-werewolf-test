@@ -109,7 +109,8 @@ Deno.serve(async req=>{
   const awakeningChoices=storedPrivateState.awakeningSkillChoices||enginePrivateState.awakeningSkillChoices||{};
   const mirrorChoice=awakeningChoices["AW-001"]||{};
   const copiedRole=mirrorChoice.enabled===true?String(storedPrivateState.copiedRole||mirrorChoice.copiedRole||enginePrivateState.copiedRole||enginePlayer.copiedRole||""):"";
-  const stolenPotion=storedPrivateState.stolenPotion||null;
+  const stolenAction=acts.find((a:any)=>a.type==="witch_steal_potion"&&a.playerId===me.id)||null;
+  const stolenPotion=storedPrivateState.stolenPotion||enginePrivateState.stolenPotion||enginePlayer.stolenPotion||(stolenAction?{type:stolenAction.potionType,used:acts.some((a:any)=>a.playerId===me.id&&(a.type==="witch_save"||a.type==="witch_poison")&&new Date(a.createdAt||0).getTime()>=new Date(stolenAction.createdAt||0).getTime()),stolenAt:stolenAction.createdAt||null}:null);
   const stolenActive=!!stolenPotion&&stolenPotion.used!==true;
   const stolenRole=stolenActive?"witch":null;
   const used={save:false,poison:false,...(storedPrivateState.used||{})};
@@ -125,7 +126,7 @@ Deno.serve(async req=>{
   const allSeerActions=[...(Array.isArray(e.seerHistory)?e.seerHistory:[]),...acts.filter((a:any)=>a.type==="seer_check")];
   const seerHistory=(role==="seer"||copiedRole==="seer")?allSeerActions.filter((a:any)=>a.playerId===me.id).map((a:any)=>{const target=(e.players||[]).find((p:any)=>p.id===a.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===a.targetPlayerId);return target?{targetPlayerId:target.id,seat:target.seat,name:target.name||target.display_name||"玩家",alignment:getFactionAlignment(target),checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
   const seerResult=seerHistory.length?seerHistory[seerHistory.length-1]:((role==="seer"||copiedRole==="seer")?storedPrivateState.privateResult||null:null);
-  const mergedPrivateState={...enginePrivateState,...storedPrivateState,stolenPotion:storedPrivateState.stolenPotion||enginePrivateState.stolenPotion||enginePlayer.stolenPotion||null};
+  const mergedPrivateState={...enginePrivateState,...storedPrivateState,stolenPotion};
   const privateState=(role==="seer"||copiedRole==="seer")&&seerResult?{...mergedPrivateState,privateResult:seerResult}:mergedPrivateState;
   const allWitchActions=[...(Array.isArray(e.witchHistory)?e.witchHistory:[]),...acts.filter((a:any)=>a.type==="witch_save"||a.type==="witch_poison")];
   const witchHistory=(role==="witch"||copiedRole==="witch")?allWitchActions.filter((a:any)=>a.playerId===me.id).map((a:any)=>{const target=(e.players||[]).find((p:any)=>p.id===a.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===a.targetPlayerId);return target?{action:a.type,seat:target.seat,name:target.name||target.display_name||"玩家",checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
