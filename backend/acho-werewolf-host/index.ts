@@ -551,6 +551,27 @@ Deno.serve(async req=>{
     v=latestRoom.version;
    }
   }
+  let testBotVotes:any[]=[];
+  if(action==="start_day_voting"&&e.testModeEnabled===true){
+   const botUrl=`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-day`;
+   const living=(e.players||[]).filter((p:any)=>p.alive!==false);
+   const candidates=living.filter((p:any)=>!!p.id);
+   for(const bot of living.filter((p:any)=>p.isBot===true)){
+    const row=players.find((p:any)=>p.id===bot.id),botToken=String(row?.private_state?.testBotToken||"");
+    if(!botToken){testBotVotes.push({seat:bot.seat,ok:false,error:"test_bot_token_missing"});continue;}
+    const choices=candidates.filter((p:any)=>p.id!==bot.id);
+    if(!choices.length){testBotVotes.push({seat:bot.seat,ok:false,abstain:true,error:"no_legal_vote_target"});continue;}
+    const target=choices[crypto.getRandomValues(new Uint32Array(1))[0]%choices.length];
+    const response=await fetch(botUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify({roomCode:code,token:botToken,action:"submit_vote",kind:"vote",targetSeat:Number(target.seat)})});
+    const payload=await response.json().catch(()=>({error:"invalid_bot_response"}));
+    testBotVotes.push({seat:bot.seat,targetSeat:Number(target.seat),ok:response.ok,...(!response.ok?{error:payload.error||"bot_vote_failed"}:{})});
+   }
+   if(testBotVotes.length){
+    const {data:latestRoom,error:latestError}=await db.from("ww_rooms").select("version").eq("id",r.id).single();
+    if(latestError)throw latestError;
+    v=latestRoom.version;
+   }
+  }
   let chatCleared=false,chatDeletedCount=0;
   if(action==="end_game"||action==="start_game"){
    const {data:deletedChats,error:chatClearError}=await db.from("ww_wolf_chat").delete().eq("room_id",r.id).select("id");
@@ -561,6 +582,6 @@ Deno.serve(async req=>{
    if((remainingChats||0)>0)throw new Error("wolf_chat_clear_verification_failed");
    chatCleared=true;
   }
-  return out({...result,version:v,phase,screenScene:hs.screenScene,chatCleared,chatDeletedCount,...(testBotOpeningActions.length?{testBotOpeningActions}:{})});
+  return out({...result,version:v,phase,screenScene:hs.screenScene,chatCleared,chatDeletedCount,...(testBotOpeningActions.length?{testBotOpeningActions}:{}),...(testBotVotes.length?{testBotVotes}:{})});
  }catch(err){console.error("acho-werewolf-host",err);return out({error:"internal_error"},500);}
 });
