@@ -429,7 +429,7 @@ Deno.serve(async req=>{
   if(nativeWitchBlocked&&["witch_save","witch_poison"].includes(action))return out({error:"第一夜你的掌药者职业技能已被万镜复制，不能使用"},403);
   if(actor.role==="witch"&&stolenPotionAction&&mirrorSourceStolen[stolenPotionAction])return out({error:stolenPotionAction==="save"?"解药已被万镜偷取":"毒药已被万镜偷取"},403);
   if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
-  if(!nativeRole&&!copiedRoleAllowed&&!usingStolenPotion&&!(mirrorStealAction&&copiedRole==="witch")&&!(action==="wolf_vote"&&actorIsWolf)return out({error:"role_not_allowed"},403);
+  if(!nativeRole&&!copiedRoleAllowed&&!usingStolenPotion&&!(mirrorStealAction&&copiedRole==="witch")&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(!nativeRole&&copiedRoleAllowed&&privateState.copiedSkillUsed===true)return out({error:"万镜复制的言灵师技能已使用，本局不能再次查验"},409);
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
