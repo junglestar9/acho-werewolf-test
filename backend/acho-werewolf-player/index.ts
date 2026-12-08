@@ -502,7 +502,7 @@ Deno.serve(async req=>{
    
    events.push({audience:"host",event_type:"player_action_submitted",payload:{playerId:actor.id,playerName:actor.name,seat:actor.seat,role:actor.role,action,skillSource:nativeRole?"native":"万镜复制",targetSeat:target.seat,targetName:target.name}});
   }else if(action==="witch_steal_potion"){
-   if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison"||a.type==="witch_steal_potion"||a.type==="witch_steal_potion")))return out({error:"witch_action_already_used_this_night"},409);
+   if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison"||a.type==="witch_steal_potion")))return out({error:"witch_action_already_used_this_night"},409);
    if(!mirrorPotionUpdate)return out({error:"药剂偷取失败"},409);
    actions.push({type:action,playerId:actor.id,targetPlayerId:mirrorSourcePlayerId,potionType:String(b.potionType),createdAt:new Date().toISOString()});
    actor.stolenPotion=privateState.stolenPotion;
@@ -510,7 +510,7 @@ Deno.serve(async req=>{
    events.push({audience:"host",event_type:"player_action_submitted",payload:{playerId:actor.id,playerName:actor.name,seat:actor.seat,role:actor.role,action,skillSource:"万镜偷取",potionType:String(b.potionType),targetSeat:mirrorChoice.targetSeat,targetName:mirrorChoice.targetName}});
   }else if(action==="witch_save"){
    if(used.save&&!usingStolenPotion)return out({error:"witch_save_already_used"},409);
-    if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison"||a.type==="witch_steal_potion")))return out({error:"witch_action_already_used_this_night"},409);
+    if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
    const wolfVoteType=(e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"));
    const wolfVotes=actions.filter((a:any)=>a.type===wolfVoteType&&players.some((p:any)=>p.id===a.playerId&&alive(p)&&isWolfFactionMember(p)));
    const counts:Record<string,number>={};for(const v of wolfVotes)if(players.some((p:any)=>p.id===v.targetPlayerId&&alive(p)))counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
@@ -530,7 +530,7 @@ Deno.serve(async req=>{
    events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:usingStolenPotion?"万镜偷取":nativeRole?"native":"万镜复制",targetSeat:wolfTarget.seat,targetName:wolfTarget.name}});
   }else if(action==="witch_poison"){
    if(used.poison&&!usingStolenPotion)return out({error:"witch_poison_already_used"},409);
-   if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison"||a.type==="witch_steal_potion")))return out({error:"witch_action_already_used_this_night"},409);
+   if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
    if(!target||target.id===actor.id)return out({error:"invalid_target"},400);
    if(usingStolenPotion){
     privateState.stolenPotion={...stolenPotion,used:true,usedAt:new Date().toISOString()};
