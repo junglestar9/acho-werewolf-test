@@ -100,12 +100,12 @@ Deno.serve(async req=>{
      const targetSeat=Number(b.targetSeat);
      const target=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
      if(!target)return out({error:"invalid_awakening_target"},400);
-     if(previousChoice?.decision==="skip"||previousChoice?.copyFailed)return out({error:"万镜本局选择已锁定，不能重新选择"},409);
+     if(previousChoice?.copyFailed)return out({error:"万镜本局复制已失败，不能重新选择目标"},409);
      choices[skillCode]={enabled:true,decision:"pending",skillCode,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,selectedAt:new Date().toISOString()};
      delete privateState.copiedRole;delete privateState.stolenPotion;privateState.copiedSkillUsed=false;
     }else{
-     if(previousChoice?.decision==="pending"||previousChoice?.enabled===true)return out({error:"已选择目标，不能改为不使用"},409);
-     choices[skillCode]={enabled:false,decision:"skip",skillCode,decidedAt:new Date().toISOString(),targetPlayerId:null,targetSeat:null,targetName:null};
+     
+     if(b.cancelSkip===true&&previousChoice?.decision==="skip"){delete choices[skillCode];}else{choices[skillCode]={enabled:false,decision:"skip",skillCode,decidedAt:new Date().toISOString(),targetPlayerId:null,targetSeat:null,targetName:null};}
      delete privateState.copiedRole;delete privateState.stolenPotion;privateState.copiedSkillUsed=false;
     }
     privateState.awakeningSkillChoices=choices;actor.awakeningSkillChoices=choices;actor.privateState=privateState;
