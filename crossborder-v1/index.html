@@ -2113,13 +2113,25 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  #hostPageSummary .night-record-row>b,
  #hostPageSummary .night-record-row>span{font-size:12px!important;line-height:1.4!important}
 }
+
+.awakening-rules-editor{border:1px solid #465574;border-radius:10px;padding:10px;margin:10px 0;background:#151f32}
+.awakening-rules-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:9px}
+.awakening-rules-head strong{font-size:14px}
+.awakening-rules-head .muted{font-size:11px}
+.awakening-rules-fields{display:grid;gap:9px}
+.awakening-rule-row{display:grid;grid-template-columns:minmax(110px,.65fr) minmax(0,2fr) auto;gap:8px;align-items:end;padding:9px;border:1px solid #394966;border-radius:8px;background:#1b2940}
+.awakening-rule-row label{display:block;min-width:0;font-size:12px;color:#cbd5e1}
+.awakening-rule-row input,.awakening-rule-row textarea{width:100%;box-sizing:border-box;margin-top:5px;font-size:13px;line-height:1.5}
+.awakening-rule-row textarea{min-height:66px;resize:vertical}
+.awakening-rule-row button{white-space:nowrap}
+@media(max-width:600px){.awakening-rule-row{grid-template-columns:1fr}.awakening-rule-row button{justify-self:start}.awakening-skill-dialog{max-width:calc(100vw - 20px)!important}}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
 <h2>主持人创建房间</h2><p class="muted">无需管理员登录或房间创建凭证，直接创建房间。</p><button id="create">直接创建房间</button><div id="credentialManager" class="phase-controls hidden"><h3>管理员验证</h3><p id="credentialManagerHint" class="muted">正在检查管理员设置…</p><input id="credentialSetupKey" class="hidden" placeholder="首次设置密钥" autocomplete="off"><input id="credentialAdminPassword" type="password" placeholder="管理员密码" autocomplete="new-password"><button id="credentialAdminLogin" type="button">验证 / 初始化</button><div id="credentialAdminPanel" class="hidden"><h3>创建房间凭证</h3><button id="createCreationCode" type="button">生成创建凭证</button><p id="newCreationCodeResult" class="muted"></p><div id="creationCodeList"></div></div></div><div class="phase-controls"><h3>主持端</h3><input id="hostRestoreCode" placeholder="6 位房间号" maxlength="6"><input id="hostRestoreToken" placeholder="主持人恢复凭证" autocomplete="off"><button id="restoreHost" class="alt" type="button">进入控制台</button></div><hr><h2>玩家加入房间</h2><input id="code" placeholder="6 位房间号" maxlength="6"><input id="name" placeholder="玩家昵称" maxlength="16"><input id="recoveryCode" placeholder="主持人提供的16位恢复码（选填）" maxlength="16"><button id="join">加入房间 / 恢复座位</button></div>
 <div id="host" class="panel hidden"><h2>主持控制台</h2><div class="host-room-toolbar"><div id="roomBanner" class="room-banner"><span>房间号</span><strong id="roomCodeDisplay">------</strong></div><div class="host-room-actions"><button id="hostExit" type="button" class="alt">退出房间</button><button id="openScreen" class="alt host-screen-button" type="button">投屏</button><button id="copyRoomCode" class="alt room-copy" type="button">复制号码</button></div></div><p id="hostInfo"></p><div id="gameSessionControls" class="phase-controls"><h3>🎮 本局管理</h3><p id="gameSessionStatus" class="muted">等待开局</p><div class="grid"><button id="start" type="button">开始游戏</button><button id="endGame" class="alt" type="button">结束本局</button><button id="restartGame" type="button">重新开始</button></div><p class="muted">结束本局会保留房间和玩家座位；重新开始会重新分配身份并清空上一局记录。</p></div><nav class="host-tabs"><button type="button" class="host-tab active" data-host-page="main">主持管理</button><button type="button" class="host-tab" data-host-page="flow">🎮 游戏流程控制</button><button type="button" class="host-tab" data-host-page="summary">📊 投票总结</button><button type="button" class="host-tab" data-host-page="screenPreset">🖥️ 投屏布置</button><button type="button" class="host-tab" data-host-page="effectCards">🃏 效果卡库</button><button type="button" class="host-tab" data-host-page="awakeningSkills">✨ 觉醒技能库</button><button type="button" class="host-tab" data-host-page="usageRecords">📜 使用记录</button></nav><div id="hostPageAwakeningSkills" class="hidden"><section class="phase-controls">
 <h3>✨ 觉醒技能库</h3>
-<p class="muted">六项觉醒技能已建立独立资料库。主持人可维护技能说明与规则资料；游戏中的启用、分配和结算将在后续运行逻辑中接入。</p>
+<p class="muted">管理觉醒技能资料、状态与分配选项。技能详细说明和规则仅在编辑时查看。</p>
 <div class="role-action-buttons effect-card-toolbar">
 <button id="awakeningSkillNew" type="button">＋ 新增觉醒技能</button>
 <button id="awakeningSkillReload" type="button" class="alt">刷新技能库</button>
@@ -2132,7 +2144,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="effect-card-image-upload"><label>技能图片<input id="awakeningSkillImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label><input id="awakeningSkillImage" type="hidden"><img id="awakeningSkillImagePreview" class="hidden" alt="技能图片预览"><button id="awakeningSkillImageRemove" type="button" class="alt hidden">移除图片</button><p id="awakeningSkillImageStatus" class="muted">上传 JPG、PNG 或 WebP 图片，最大 5 MB</p></div>
 </div>
 <label>技能说明<textarea id="awakeningSkillText" rows="3" maxlength="2000" placeholder="填写技能说明"></textarea></label>
-<label>完整规则资料（JSON）<textarea id="awakeningSkillRules" rows="8" maxlength="30000" placeholder='{"activation":"..."}'></textarea></label>
+<section class="awakening-rules-editor"><div class="awakening-rules-head"><strong>完整规则资料</strong><span class="muted">逐项填写规则内容，保存时自动整理</span></div><div id="awakeningSkillRulesFields" class="awakening-rules-fields"></div><button id="awakeningSkillRuleAdd" type="button" class="alt">＋ 添加规则项</button></section>
 <label><input id="awakeningSkillEnabled" type="checkbox" checked> 在技能库中启用</label>
 <div class="role-action-buttons"><button id="awakeningSkillSave" type="button">保存</button><button id="awakeningSkillCancel" type="button" class="alt">取消</button></div>
 </dialog>
@@ -2263,10 +2275,32 @@ async function awakeningSkillApi(action,extra={}){
  if(!response.ok||data.error)throw Error(data.error||('HTTP '+response.status));
  return data;
 }
+function renderAwakeningRuleFields(rules){
+ const root=$('awakeningSkillRulesFields');if(!root)return;
+ const entries=Object.entries(rules&&typeof rules==='object'&&!Array.isArray(rules)?rules:{});
+ root.innerHTML=entries.map(([key,value])=>'<div class="awakening-rule-row"><label>规则项目<input class="awakening-rule-key" value="'+escapeHtml(key)+'" maxlength="64" placeholder="规则名称"></label><label>规则内容<textarea class="awakening-rule-value" rows="3" maxlength="5000" placeholder="用中文填写具体规则">'+escapeHtml(typeof value==='string'?value:JSON.stringify(value))+'</textarea></label><button type="button" class="alt danger awakening-rule-remove">移除</button></div>').join('');
+}
+function collectAwakeningRuleFields(){
+ const root=$('awakeningSkillRulesFields'),result={};
+ for(const row of root.querySelectorAll('.awakening-rule-row')){
+  const key=row.querySelector('.awakening-rule-key').value.trim(),value=row.querySelector('.awakening-rule-value').value.trim();
+  if(!key&&!value)continue;if(!key)throw Error('有规则内容尚未填写规则项目名称');
+  if(Object.prototype.hasOwnProperty.call(result,key))throw Error('规则项目名称重复：'+key);
+  result[key]=value;
+ }
+ if(JSON.stringify(result).length>30000)throw Error('完整规则资料过长，请精简后再保存');
+ return result;
+}
+$('awakeningSkillRuleAdd').onclick=()=>{
+ const root=$('awakeningSkillRulesFields'),row=document.createElement('div');row.className='awakening-rule-row';
+ row.innerHTML='<label>规则项目<input class="awakening-rule-key" maxlength="64" placeholder="例如：特殊情况"></label><label>规则内容<textarea class="awakening-rule-value" rows="3" maxlength="5000" placeholder="用中文填写具体规则"></textarea></label><button type="button" class="alt danger awakening-rule-remove">移除</button>';
+ root.appendChild(row);row.querySelector('.awakening-rule-key').focus();
+};
+$('awakeningSkillRulesFields').onclick=event=>{const btn=event.target.closest('.awakening-rule-remove');if(btn)btn.closest('.awakening-rule-row').remove()};
 function resetAwakeningSkillForm(){
  __editingAwakeningSkillId=null;
  ['awakeningSkillCode','awakeningSkillName','awakeningSkillImage','awakeningSkillText'].forEach(id=>$(id).value='');
- $('awakeningSkillRules').value='{}';$('awakeningSkillEnabled').checked=true;
+ renderAwakeningRuleFields({});$('awakeningSkillEnabled').checked=true;
  $('awakeningSkillImageFile').value='';$('awakeningSkillImagePreview').src='';$('awakeningSkillImagePreview').classList.add('hidden');
  $('awakeningSkillImageRemove').classList.add('hidden');$('awakeningSkillImageStatus').textContent='上传 JPG、PNG 或 WebP 图片，最大 5 MB';
  $('awakeningSkillSave').textContent='保存新增';$('awakeningSkillDialogTitle').textContent='新增觉醒技能';
@@ -2279,7 +2313,7 @@ function fillAwakeningSkillForm(skill){
  $('awakeningSkillImageRemove').classList.toggle('hidden',!skill.image_url);
  $('awakeningSkillImageStatus').textContent=skill.image_url?'已载入当前技能图片':'尚未上传图片';
  $('awakeningSkillText').value=skill.description||'';
- $('awakeningSkillRules').value=JSON.stringify(skill.rules_json||{},null,2);
+ renderAwakeningRuleFields(skill.rules_json||{});
  $('awakeningSkillEnabled').checked=skill.enabled!==false;
  $('awakeningSkillSave').textContent='保存修改';$('awakeningSkillDialogTitle').textContent='编辑觉醒技能';
 }
@@ -2287,7 +2321,7 @@ function renderAwakeningSkills(skills){
  const root=$('awakeningSkillList');
  if(!skills.length){root.innerHTML='<p class="muted">技能库目前为空，可以新增第一项觉醒技能。</p>';return}
  root.classList.add('effect-card-grid');root.style.display='grid';root.style.gap='12px';root.style.alignItems='stretch';
- root.innerHTML=skills.map(skill=>'<article class="phase-controls effect-card-tile" style="display:flex;flex-direction:column;min-width:0;margin:0;padding:10px"><div class="effect-card-heading" style="display:flex;align-items:center;gap:8px;min-width:0"><div class="effect-card-art" style="width:48px;min-width:48px;height:48px;min-height:48px;max-height:48px;aspect-ratio:1;overflow:hidden;display:flex;align-items:center;justify-content:center">'+(skill.image_url?'<img src="'+escapeHtml(skill.image_url)+'" alt="" style="max-width:100%;max-height:48px;width:auto;height:auto;object-fit:contain">':'<span>✨</span>')+'</div><div class="effect-card-title" style="display:flex;flex-direction:column;min-width:0"><strong>'+escapeHtml(skill.name)+'</strong><span class="muted">'+escapeHtml(skill.skill_code)+'</span></div></div><div class="effect-card-meta"><span class="'+(skill.enabled?'effect-card-on':'effect-card-off')+'">'+(skill.enabled?'已启用':'已停用')+'</span></div><p style="font-size:12px;line-height:1.5;overflow-wrap:anywhere">'+escapeHtml(skill.description||'暂无说明')+'</p><details><summary>查看完整规则</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;max-height:260px;overflow:auto">'+escapeHtml(JSON.stringify(skill.rules_json||{},null,2))+'</pre></details><div class="effect-card-actions"><button type="button" class="alt" data-awakening-edit="'+skill.id+'">编辑</button><button type="button" class="alt" data-awakening-toggle="'+skill.id+'" data-enabled="'+(skill.enabled?'true':'false')+'">'+(skill.enabled?'停用':'启用')+'</button><button type="button" class="alt danger" data-awakening-delete="'+skill.id+'">删除</button></div></article>').join('');
+ root.innerHTML=skills.map(skill=>'<article class="phase-controls effect-card-tile" style="display:flex;flex-direction:column;min-width:0;margin:0;padding:10px"><div class="effect-card-heading" style="display:flex;align-items:center;gap:8px;min-width:0"><div class="effect-card-art" style="width:48px;min-width:48px;height:48px;min-height:48px;max-height:48px;aspect-ratio:1;overflow:hidden;display:flex;align-items:center;justify-content:center">'+(skill.image_url?'<img src="'+escapeHtml(skill.image_url)+'" alt="" style="max-width:100%;max-height:48px;width:auto;height:auto;object-fit:contain">':'<span>✨</span>')+'</div><div class="effect-card-title" style="display:flex;flex-direction:column;min-width:0"><strong>'+escapeHtml(skill.name)+'</strong><span class="muted">'+escapeHtml(skill.skill_code)+'</span></div></div><div class="effect-card-meta"><span class="'+(skill.enabled?'effect-card-on':'effect-card-off')+'">'+(skill.enabled?'已启用':'已停用')+'</span></div><div class="effect-card-actions"><button type="button" class="alt" data-awakening-edit="'+skill.id+'">编辑</button><button type="button" class="alt" data-awakening-toggle="'+skill.id+'" data-enabled="'+(skill.enabled?'true':'false')+'">'+(skill.enabled?'停用':'启用')+'</button><button type="button" class="alt danger" data-awakening-delete="'+skill.id+'">删除</button></div></article>').join('');
 }
 async function loadAwakeningSkills(){
  const status=$('awakeningSkillStatus');
@@ -2318,7 +2352,7 @@ $('awakeningSkillImageRemove').onclick=()=>{$('awakeningSkillImage').value='';$(
 $('awakeningSkillSave').onclick=async()=>{
  const btn=$('awakeningSkillSave');btn.disabled=true;
  try{
-  let rules;try{rules=JSON.parse($('awakeningSkillRules').value||'{}')}catch(_e){throw Error('完整规则资料不是有效的 JSON 格式')}
+  const rules=collectAwakeningRuleFields();
   const skill={skill_code:$('awakeningSkillCode').value,name:$('awakeningSkillName').value,description:$('awakeningSkillText').value,image_url:$('awakeningSkillImage').value,rules_json:rules,enabled:$('awakeningSkillEnabled').checked,sort_order:Number(($('awakeningSkillCode').value.match(/(\d{3})$/)||[])[1]||0)};
   const wasEditing=!!__editingAwakeningSkillId;
   if(wasEditing)await awakeningSkillApi('update',{id:__editingAwakeningSkillId,skill});else await awakeningSkillApi('create',{skill});
