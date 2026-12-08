@@ -136,12 +136,13 @@ Deno.serve(async req=>{
   const canWolfVote=activeTurn&&meIsWolf&&e.activeRole==="wolf"&&factionPlayer.factionAlias!=="反水者";
   const wolfTeamVotes=meIsWolf&&me.is_alive!==false&&r.status==="in_game"&&r.phase==="night"?(e.players||[]).filter((p:any)=>isWolfFactionMember(p)).map((w:any)=>{const own=acts.filter((a:any)=>a.playerId===w.id&&["wolf_vote","wolf_runoff_vote"].includes(a.type));const first=own.filter((a:any)=>a.type==="wolf_vote").slice(-1)[0],second=own.filter((a:any)=>a.type==="wolf_runoff_vote").slice(-1)[0],latest=second||first,target=latest?(e.players||[]).find((p:any)=>p.id===latest.targetPlayerId):null,firstTarget=first?(e.players||[]).find((p:any)=>p.id===first.targetPlayerId):null,secondTarget=second?(e.players||[]).find((p:any)=>p.id===second.targetPlayerId):null;return {seat:w.factionAlias==="反水者"?0:w.seat,name:w.factionAlias||w.name,targetSeat:target?.seat||null,targetName:target?.name||null,firstTargetSeat:firstTarget?.seat||null,firstTargetName:firstTarget?.name||null,secondTargetSeat:secondTarget?.seat||null,secondTargetName:secondTarget?.name||null};}):[];
   const canSeerCheck=activeTurn&&!nativeProfessionSkillDisabled&&(role==="seer"||(copiedRole==="seer"&&storedPrivateState.copiedSkillUsed!==true))&&e.activeRole==="seer"&&!myNightActions.includes("seer_check");
-  const witchActedThisNight=myNightActions.some((t:string)=>t==="witch_save"||t==="witch_poison"||t==="witch_steal_potion");
+  const witchPotionUsedThisNight=myNightActions.some((t:string)=>t==="witch_save"||t==="witch_poison");
+  const witchStealUsedThisNight=myNightActions.includes("witch_steal_potion");
   const sourcePotionState=(dbps||[]).find((p:any)=>p.id===mirrorChoice.targetPlayerId)?.private_state||{};
   const sourceUsed={save:false,poison:false,...(sourcePotionState.used||{})},sourceStolen=sourcePotionState.stolenPotionByMirror||{},stolenByMirror=storedPrivateState.stolenPotionByMirror||{};
-  const canWitchSteal=activeTurn&&!nativeProfessionSkillDisabled&&copiedRole==="witch"&&!stolenPotion&&Number(e.round||1)===1&&!witchActedThisNight&&["save","poison"].some((t:string)=>!sourceUsed[t]&&!sourceStolen[t]);
-  const canWitchSave=activeTurn&&!nativeProfessionSkillDisabled&&e.activeRole==="witch"&&!witchActedThisNight&&((role==="witch"&&!used.save&&!stolenByMirror.save)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="save"));
-  const canWitchPoison=activeTurn&&!nativeProfessionSkillDisabled&&e.activeRole==="witch"&&!witchActedThisNight&&((role==="witch"&&!used.poison&&!stolenByMirror.poison)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="poison"));
+  const canWitchSteal=activeTurn&&!nativeProfessionSkillDisabled&&copiedRole==="witch"&&!stolenPotion&&Number(e.round||1)===1&&!witchStealUsedThisNight&&!witchPotionUsedThisNight&&["save","poison"].some((t:string)=>!sourceUsed[t]&&!sourceStolen[t]);
+  const canWitchSave=activeTurn&&!nativeProfessionSkillDisabled&&e.activeRole==="witch"&&!witchPotionUsedThisNight&&((role==="witch"&&!used.save&&!stolenByMirror.save)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="save"));
+  const canWitchPoison=activeTurn&&!nativeProfessionSkillDisabled&&e.activeRole==="witch"&&!witchPotionUsedThisNight&&((role==="witch"&&!used.poison&&!stolenByMirror.poison)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="poison"));
   let witchVictim:any=null;
   if((role==="witch"||copiedRole==="witch")&&r.status==="in_game"&&r.phase==="night"){
    const wolves=(e.players||[]).filter((p:any)=>p.alive&&isWolfFactionMember(p));
