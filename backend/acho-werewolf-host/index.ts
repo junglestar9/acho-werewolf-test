@@ -38,6 +38,15 @@ Deno.serve(async req=>{
   const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code).maybeSingle();
   if(re)throw re;if(!r||new Date(r.expires_at).getTime()<=Date.now())return out({error:"room_not_found_or_expired"},404);
   const hostAuth=await authenticateHostSession(r.id,token,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
+  if(String(b.action||"")==="clear_usage_records"){
+   const {data:deletedUsage,error:deleteUsageError}=await db.from("ww_events").delete().eq("room_id",r.id).eq("audience","host").or("event_type.like.awakening_%,event_type.like.effect_card_%,event_type.eq.player_action_submitted").not("event_type","in","(awakening_skill_assignments_updated,awakening_split_card_assignments_updated,effect_card_assignments_updated)").select("id");
+   if(deleteUsageError)throw deleteUsageError;
+   const deletedCount=(deletedUsage||[]).length;
+   const {count:remainingUsage,error:verifyUsageError}=await db.from("ww_events").select("id",{count:"exact",head:true}).eq("room_id",r.id).eq("audience","host").or("event_type.like.awakening_%,event_type.like.effect_card_%,event_type.eq.player_action_submitted").not("event_type","in","(awakening_skill_assignments_updated,awakening_split_card_assignments_updated,effect_card_assignments_updated)");
+   if(verifyUsageError)throw verifyUsageError;
+   if((remainingUsage||0)>0)throw new Error("usage_records_clear_verification_failed");
+   return out({ok:true,usageRecordsCleared:true,deletedCount});
+  }
   if(String(b.action||"")==="wolf_chat_send"){
    if(r.status!=="in_game")return out({error:"wolf_chat_closed"},409);
    const message=String(b.message||"").trim();if(!message||[...message].length>300)return out({error:"invalid_message"},400);
