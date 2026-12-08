@@ -300,8 +300,8 @@ Deno.serve(async req=>{
    if(e.testModeEnabled===true){
     const bots=(dbps||[]).filter((row:any)=>row.private_state?.isTestBot===true&&!!row.private_state?.testBotToken&&(row.is_alive!==false));
     const botUrl=`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player`;
-    const submitBot=async(bot:any,botAction:string,targetSeat:number|null=null)=>{
-     const resp=await fetch(botUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify({roomCode:code,playerToken:bot.private_state.testBotToken,action:botAction,...(targetSeat?{targetSeat}:{})})});
+    const submitBot=async(bot:any,botAction:string,targetSeat:number|null=null,extra:any={})=>{
+     const resp=await fetch(botUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify({roomCode:code,playerToken:bot.private_state.testBotToken,action:botAction,...(targetSeat?{targetSeat}:{}),...extra})});
      const payload=await resp.json().catch(()=>({error:"invalid_bot_response"}));
      botResults.push({seat:bot.seat,action:botAction,ok:resp.ok,...(!resp.ok?{error:payload.error||"bot_action_failed"}:{})});
     };
@@ -331,7 +331,7 @@ Deno.serve(async req=>{
     }else if(role==="witch"){
      const witchBots=bots.filter((bot:any)=>{
       const row=live.find((p:any)=>p.id===bot.id),stolen=bot.private_state?.stolenPotion;
-      return !!row&&(row.role==="witch"||(row.copiedRole==="witch"&&stolen?.used!==true&&["save","poison"].includes(stolen?.type)));
+      return !!row&&(row.role==="witch"||(row.copiedRole==="witch"&&(Number(e.round||1)===1||stolen?.used!==true&&["save","poison"].includes(stolen?.type))));
      });
      const voteType=e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote");
      const wolfVotes=(e.actions||[]).filter((a:any)=>a.type===voteType&&live.some((p:any)=>p.id===a.playerId&&isWolfFactionMember(p)));
@@ -340,6 +340,16 @@ Deno.serve(async req=>{
      const victim=max>0&&leaders.length===1?live.find((p:any)=>p.id===leaders[0]):null;
      for(const bot of witchBots){
       const stolen=bot.private_state?.stolenPotion,used=bot.private_state?.used||{};
+      const botMirrorChoice=bot.private_state?.awakeningSkillChoices?.["AW-001"]||{};
+      const mirrorSource=(dbps||[]).find((row:any)=>row.id===botMirrorChoice.targetPlayerId);
+      const mirrorSourcePrivate=mirrorSource?.private_state||{};
+      const mirrorSourceUsed={save:false,poison:false,...(mirrorSourcePrivate.used||{})},mirrorSourceStolen=mirrorSourcePrivate.stolenPotionByMirror||{};
+      const mirrorAlreadyBlocks=bot.role==="witch"&&(dbps||[]).some((row:any)=>row.id!==bot.id&&row.private_state?.awakeningSkillChoices?.["AW-001"]?.enabled===true&&row.private_state?.awakeningSkillChoices?.["AW-001"]?.targetPlayerId===bot.id&&row.private_state?.copiedRole==="witch")&&Number(e.round||1)===1;
+      if(mirrorAlreadyBlocks)continue;
+      if(bot.private_state?.copiedRole==="witch"&&!stolen&&Number(e.round||1)===1&&mirrorSource){
+       const potionType=!mirrorSourceUsed.save&&!mirrorSourceStolen.save?"save":!mirrorSourceUsed.poison&&!mirrorSourceStolen.poison?"poison":null;
+       if(potionType){await submitBot(bot,"witch_steal_potion",null,{potionType});continue;}
+      }
       const canSave=stolen?stolen.type==="save"&&stolen.used!==true:used.save!==true;
       const canPoison=stolen?stolen.type==="poison"&&stolen.used!==true:used.poison!==true;
       let acted=false;
