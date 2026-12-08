@@ -315,7 +315,7 @@ Deno.serve(async req=>{
      const victim=max>0&&leaders.length===1?live.find((p:any)=>p.id===leaders[0]):null;
      for(const bot of witchBots){
       const stolen=bot.private_state?.stolenPotion,used=bot.private_state?.used||{};
-      const canSave=stolen?stolen.type==="save"&&stolen.used!==true:Number(e.round||1)===1&&used.save!==true;
+      const canSave=stolen?stolen.type==="save"&&stolen.used!==true:used.save!==true;
       const canPoison=stolen?stolen.type==="poison"&&stolen.used!==true:used.poison!==true;
       let acted=false;
       if(victim&&canSave&&((victim.id!==bot.id)||(e.rules||{}).witchSelfSave===true)){
