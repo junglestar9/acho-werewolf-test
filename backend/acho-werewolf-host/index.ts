@@ -493,6 +493,26 @@ Deno.serve(async req=>{
    const payload=await response.json().catch(()=>({error:"invalid_player_response"}));
    if(!response.ok)return out({error:payload.error||"test_bot_role_activation_failed"},response.status);
    return out({ok:true,activated:true,activeRole:payload.activeRole||e.pendingRole,botActions:payload.testBotActions||[],version:payload.version});
+  }else if(action==="advance_test_bot_role_timeout"){
+   if(r.status!=="in_game"||phase!=="night"||!e.activeRole)return out({error:"test_bot_role_not_active"},409);
+   if(e.testModeEnabled!==true)return out({error:"test_mode_disabled"},403);
+   const role=String(e.activeRole),deadline=role==="wolf"?e.wolfTurnDeadline:e.roleTurnDeadline;
+   if(!["wolf","seer","witch"].includes(role)||!deadline)return out({error:"test_bot_role_not_active"},409);
+   if(Date.now()<Number(deadline))return out({error:"role_turn_not_expired"},409);
+   const bot=(dbps||[]).find((row:any)=>{
+    if(row.private_state?.isTestBot!==true||!row.private_state?.testBotToken||row.is_alive===false)return false;
+    const copied=String(row.private_state?.copiedRole||"");
+    if(role==="wolf")return row.role==="wolf";
+    if(role==="seer")return row.role==="seer"||(copied==="seer"&&row.private_state?.copiedSkillUsed!==true);
+    if(role==="witch")return row.role==="witch"||(copied==="witch"&&Number(e.round||1)>1&&row.private_state?.stolenPotion?.used!==true);
+    return false;
+   });
+   if(!bot)return out({error:"test_bot_role_not_active"},409);
+   const botAction=role==="wolf"?"wolf_turn_timeout":"role_turn_timeout";
+   const response=await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player`,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify({roomCode:code,playerToken:bot.private_state.testBotToken,action:botAction})});
+   const payload=await response.json().catch(()=>({error:"invalid_player_response"}));
+   if(!response.ok)return out({error:payload.error||"test_bot_role_timeout_failed"},response.status);
+   return out({ok:true,advanced:true,activeRole:role,version:payload.version});
   }else if(action==="next_night_role"){
    if(phase!=="night")return out({error:"not_night_phase"},409);
    if(e.nightComplete)return out({error:"night_actions_complete"},409);
