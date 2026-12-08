@@ -253,7 +253,7 @@ Deno.serve(async req=>{
    const publicState={...(r.public_state||{}),phase:"night",openingOperationsDeadline:null,screenScene:"night",screenTitle:"天黑请闭眼",screenMessage:"第一夜降临，请所有玩家闭眼，等待主持人引导。"};
    const hs=structuredClone(r.host_state||{});hs.room=publicState;hs.screenScene="night";hs.screenTitle="天黑请闭眼";hs.screenMessage=publicState.screenMessage;
    const events=[{audience:"host",event_type:"opening_operations_ended",payload:{phase:"night",round:e.round||1}},{audience:"screen",event_type:"opening_operations_ended",payload:{phase:"night"}}];
-   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:r.status,p_phase:"night",p_player_updates:approvalUpdates,p_events:events.concat(approvalEvents)});
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:r.status,p_phase:"night",p_player_updates:openingPlayerUpdates.concat(approvalUpdates),p_events:events.concat(revealEvents,approvalEvents)});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,openingOperationsEnded:true,phase:"night",version:v});
   }
