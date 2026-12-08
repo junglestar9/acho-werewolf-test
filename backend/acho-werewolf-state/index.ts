@@ -94,6 +94,8 @@ Deno.serve(async req=>{
   const th=await hash(token);const {data:me,error:pe}=await db.from("ww_players").select("id,seat,display_name,role,is_alive,is_online,private_state,updated_at").eq("room_id",r.id).eq("token_hash",th).maybeSingle();
   if(pe)throw pe;
   if(!me)return out({error:"invalid_player_token"},403);
+  const {data:dbps,error:playersError}=await db.from("ww_players").select("id,role,private_state,is_alive").eq("room_id",r.id);
+  if(playersError)throw playersError;
   // Player state polling doubles as a heartbeat. Refresh at most once every 60 seconds.
   if(!me.updated_at||Date.now()-new Date(me.updated_at).getTime()>60000||me.is_online!==true){
    const {data:heartbeatPlayer,error:heartbeatError}=await db.from("ww_players").update({is_online:true,updated_at:new Date().toISOString()}).eq("id",me.id).eq("room_id",r.id).eq("token_hash",th).select("id").maybeSingle();
