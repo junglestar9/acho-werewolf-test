@@ -265,8 +265,8 @@ Deno.serve(async req=>{
    if(r.status!=="in_game"||r.phase!=="night"||!e.pendingRole||!e.roleIntroDeadline)return out({error:"role_intro_not_active"},409);
    if(Date.now()<Number(e.roleIntroDeadline))return out({error:"role_intro_not_expired"},409);
    const role=e.pendingRole;e.activeRole=role;e.pendingRole=null;e.roleIntroDeadline=null;
-   e.wolfTurnDeadline=role==="wolf"?Date.now()+20000:null;
-   e.roleTurnDeadline=(role==="seer"||role==="witch")?Date.now()+20000:null;
+   e.wolfTurnDeadline=role==="wolf"?Date.now()+60000:null;
+   e.roleTurnDeadline=(role==="seer"||role==="witch")?Date.now()+60000:null;
    const hs=structuredClone(r.host_state||{}),hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));hs.players=hostPlayers;hs.activeRole=role;hs.nightStep=e.nightStep;hs.nightComplete=false;
    const events=[{audience:"host",event_type:"night_role_activated",payload:{role,roleName:NAMES[role],step:e.nightStep,automatic:true}}];
    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events});
@@ -362,7 +362,7 @@ Deno.serve(async req=>{
    e.nightStep=Number(e.nightStep??-1)+1;
    if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.nightComplete=true;}else{e.activeRole=e.nightQueue[e.nightStep];}
    e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;
-   e.wolfTurnDeadline=e.activeRole==="wolf"?Date.now()+20000:null;e.roleTurnDeadline=(e.activeRole==="seer"||e.activeRole==="witch")?Date.now()+20000:null;
+   e.wolfTurnDeadline=e.activeRole==="wolf"?Date.now()+60000:null;e.roleTurnDeadline=(e.activeRole==="seer"||e.activeRole==="witch")?Date.now()+60000:null;
    const hs=structuredClone(r.host_state||{}),hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
    hs.players=hostPlayers;hs.activeRole=e.activeRole;hs.nightStep=e.nightStep;hs.nightComplete=e.nightComplete;
    const events=[{audience:"host",event_type:e.nightComplete?"night_roles_complete":"night_role_activated",payload:{role:e.activeRole,roleName:NAMES[e.activeRole]||null,step:e.nightStep,automatic:true}}];
