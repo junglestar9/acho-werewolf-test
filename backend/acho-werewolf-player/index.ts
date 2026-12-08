@@ -109,14 +109,16 @@ Deno.serve(async req=>{
      delete privateState.copiedRole;delete privateState.stolenPotion;privateState.copiedSkillUsed=false;
     }
     privateState.awakeningSkillChoices=choices;actor.awakeningSkillChoices=choices;actor.privateState=privateState;
+    const savedChoice=choices[skillCode]||null;
+    const savedDecision=savedChoice?.decision||"undecided";
     const hs=structuredClone(r.host_state||{});hs.players=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
     const events=[
-     {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,decision:b.enabled?"pending":"skip",targetSeat:choices[skillCode].targetSeat||null,targetName:choices[skillCode].targetName||null}},
-     {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,decision:b.enabled?"pending":"skip",targetSeat:choices[skillCode].targetSeat||null,targetName:choices[skillCode].targetName||null}}
+     {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!savedChoice?.enabled,decision:savedDecision,targetSeat:savedChoice?.targetSeat||null,targetName:savedChoice?.targetName||null}},
+     {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!savedChoice?.enabled,decision:savedDecision,targetSeat:savedChoice?.targetSeat||null,targetName:savedChoice?.targetName||null}}
     ];
     const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events});
     if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
-    return out({ok:true,skillCode,enabled:!!b.enabled,decision:b.enabled?"pending":"skip",targetSeat:choices[skillCode].targetSeat||null,version:v});
+    return out({ok:true,skillCode,enabled:!!savedChoice?.enabled,decision:savedDecision,targetSeat:savedChoice?.targetSeat||null,version:v});
    }
    if(skillCode==="AW-001"&&b.enabled&&previousChoice?.copyFailed)return out({error:"万镜本局复制已失败，不能重新选择目标"},409);
    let target:any=null;
