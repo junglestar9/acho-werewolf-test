@@ -2069,6 +2069,8 @@ body:has(#screen.preset-one:not(.hidden)) main{
  box-sizing:border-box;transition:background .15s,border-color .15s,box-shadow .15s;
 }
 #playerAssignModal .assignment-choice-button>input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#playerAssignModal .assignment-split-card .assignment-choice-button{display:flex!important;flex:initial!important;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:9px 10px!important}
+#playerAssignModal .assignment-split-card .assignment-choice-button>span{display:block;min-width:0;overflow-wrap:anywhere;word-break:break-word}
 #playerAssignModal .assignment-choice-button:has(input:checked){
  border:2px solid #e8c879!important;background:linear-gradient(145deg,#80602b,#4c3924)!important;
  color:#ffe7a7;box-shadow:0 0 0 2px rgba(232,200,121,.12),inset 0 0 16px rgba(232,200,121,.08)
@@ -2316,7 +2318,7 @@ function renderAssignmentAwakeningSkills(selected=[]){
 function renderAssignmentSplitCards(selectedId=""){
  const root=$("assignPlayerSplitCards"),enabled=(window.__effectCardCatalog||[]).filter(c=>c.enabled!==false);
  if(!enabled.length){root.innerHTML='<span class="muted">目前没有可分裂的已启用效果卡。</span>';return}
- root.innerHTML=enabled.map(c=>'<label style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #725d3b;border-radius:9px"><input type="radio" name="assignPlayerSplitCard" data-assign-split-card="'+escapeHtml(c.id)+'" '+(String(selectedId)===String(c.id)?'checked':'')+'><span>'+escapeHtml(c.name)+'</span></label>').join('');
+ root.innerHTML=enabled.map(c=>'<label class="assignment-choice-button"><input type="radio" name="assignPlayerSplitCard" data-assign-split-card="'+escapeHtml(c.id)+'" '+(String(selectedId)===String(c.id)?'checked':'')+'><span>'+escapeHtml(c.name)+'</span></label>').join('');
 }
 function syncAssignmentSplitCardPanel(){
  const section=$("assignPlayerSplitCardSection"),hasSlash=!!document.querySelector('[data-assign-awakening-skill="AW-003"]:checked');
