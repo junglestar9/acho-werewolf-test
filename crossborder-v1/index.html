@@ -2310,8 +2310,8 @@ function renderAssignmentAwakeningSkills(selected=[]){
  const root=$('assignPlayerAwakeningSkills'),enabled=(window.__awakeningSkillCatalog||[]).filter(x=>x.enabled!==false);
  if(!enabled.length){root.innerHTML='<span class="muted">目前没有已启用的觉醒技能。</span>';return}
  const seat=String(__assigningPlayer?.seat||''),chosen=new Set((selected||[]).slice(0,1).map(String)),assignments=window.__lastAwakeningSkillAssignments||{};
- const owners={};Object.entries(assignments).forEach(([owner,codes])=>{if(String(owner)!==seat)(codes||[]).forEach(code=>{owners[String(code)]=String(owner)})});
- root.innerHTML=enabled.map(x=>{const code=String(x.skill_code),owner=owners[code],locked=!!owner&&!chosen.has(code);return '<label class="assignment-choice-button '+(locked?'is-locked':'')+'"><input type="checkbox" name="assignPlayerAwakeningSkill" data-assign-awakening-skill="'+escapeHtml(code)+'" '+(chosen.has(code)?'checked':'')+' '+(locked?'disabled':'')+'><span>'+escapeHtml(x.name)+(owner?' · 已分配给 '+escapeHtml(owner)+' 号玩家':'')+'</span></label>'}).join('');
+ const owners={};Object.entries(assignments).forEach(([owner,codes])=>{(codes||[]).forEach(code=>{owners[String(code)]=String(owner)})});
+ root.innerHTML=enabled.map(x=>{const code=String(x.skill_code),owner=owners[code],locked=!!owner&&owner!==seat;return '<label class="assignment-choice-button '+(locked?'is-locked':'')+'"><input type="checkbox" name="assignPlayerAwakeningSkill" data-assign-awakening-skill="'+escapeHtml(code)+'" '+(chosen.has(code)?'checked':'')+' '+(locked?'disabled':'')+'><span>'+escapeHtml(x.name)+(owner?' · 已分配给 '+escapeHtml(owner)+' 号玩家':'')+'</span></label>'}).join('');
 }
 function renderAssignmentSplitCards(selectedId=""){
  const root=$("assignPlayerSplitCards"),enabled=(window.__effectCardCatalog||[]).filter(c=>c.enabled!==false);
