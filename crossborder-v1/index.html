@@ -2794,10 +2794,7 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
 </script></main>
 <script>
 (function(){
- document.addEventListener('click',async function(e){
-  var btn=e.target&&e.target.closest?e.target.closest('#restoreHost'):null;
-  if(!btn)return;
-  e.preventDefault();e.stopImmediatePropagation();
+ async function restoreHostSession(){
   var status=document.getElementById('status');
   var code=(document.getElementById('hostRestoreCode')||{}).value||'';
   code=code.trim();
@@ -2835,14 +2832,16 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
    if(home)home.classList.add('hidden');if(hostPanel)hostPanel.classList.remove('hidden');if(credentialButton)credentialButton.classList.add('hidden');if(roomDisplay)roomDisplay.textContent=code;
    status.textContent='主持端恢复成功，房间 '+code+' 已重新连接';
   }catch(err){status.textContent='恢复失败：'+(err&&err.message?err.message:String(err));}
-  finally{btn.disabled=false;}
- },true);
+  finally{var restoreButton=document.getElementById('restoreHost');if(restoreButton)restoreButton.disabled=false;}
+ }
+ document.addEventListener('click',function(e){var btn=e.target&&e.target.closest?e.target.closest('#restoreHost'):null;if(!btn)return;e.preventDefault();e.stopImmediatePropagation();restoreHostSession()},true);
  if(window.__achoAutoHostRestoreRequest){
   var pending=window.__achoAutoHostRestoreRequest;
   var codeInput=document.getElementById('hostRestoreCode');
   var restoreButton=document.getElementById('restoreHost');
   if(codeInput)codeInput.value=String(pending.code||'');
-  if(restoreButton){window.__achoAutoHostRestoreRequest=null;setTimeout(function(){restoreButton.click()},0)}
+  window.__achoAutoHostRestoreRequest=null;
+  if(restoreButton){restoreHostSession()}
  }
 })();
 </script>
