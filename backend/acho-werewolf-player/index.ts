@@ -11,6 +11,7 @@ Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return out({error:"method_not_allowed"},405);
  try{
+  let dbps:any[]=[];
   const b=await req.json(),code=String(b.roomCode||"").trim(),token=String(b.playerToken||"");
   if(!/^\d{6}$/.test(code)||!token)return out({error:"invalid_input"},400);
   const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code).maybeSingle();
@@ -19,8 +20,9 @@ Deno.serve(async req=>{
    const {error:touchError}=await db.from("ww_rooms").update({expires_at:new Date(Date.now()+24*60*60*1000).toISOString(),updated_at:new Date().toISOString()}).eq("id",r.id);
    if(touchError)throw touchError;
   }
-  const {data:dbps,error:pe}=await db.from("ww_players").select("id,seat,display_name,role,is_alive,is_online,private_state,token_hash").eq("room_id",r.id);
+  const {data:loadedPlayers,error:pe}=await db.from("ww_players").select("id,seat,display_name,role,is_alive,is_online,private_state,token_hash").eq("room_id",r.id);
   if(pe)throw pe;
+  dbps=loadedPlayers||[];
   const th=await hash(token),actorRow=(dbps||[]).find((p:any)=>eq(p.token_hash,th));
   if(!actorRow)return out({error:"invalid_player_token"},403);
   const action=String(b.action||"");
