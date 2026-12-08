@@ -125,7 +125,8 @@ Deno.serve(async req=>{
   const allSeerActions=[...(Array.isArray(e.seerHistory)?e.seerHistory:[]),...acts.filter((a:any)=>a.type==="seer_check")];
   const seerHistory=(role==="seer"||copiedRole==="seer")?allSeerActions.filter((a:any)=>a.playerId===me.id).map((a:any)=>{const target=(e.players||[]).find((p:any)=>p.id===a.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===a.targetPlayerId);return target?{targetPlayerId:target.id,seat:target.seat,name:target.name||target.display_name||"玩家",alignment:getFactionAlignment(target),checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
   const seerResult=seerHistory.length?seerHistory[seerHistory.length-1]:((role==="seer"||copiedRole==="seer")?storedPrivateState.privateResult||null:null);
-  const privateState=(role==="seer"||copiedRole==="seer")&&seerResult?{...storedPrivateState,privateResult:seerResult}:storedPrivateState;
+  const mergedPrivateState={...enginePrivateState,...storedPrivateState,stolenPotion:storedPrivateState.stolenPotion||enginePrivateState.stolenPotion||enginePlayer.stolenPotion||null};
+  const privateState=(role==="seer"||copiedRole==="seer")&&seerResult?{...mergedPrivateState,privateResult:seerResult}:mergedPrivateState;
   const allWitchActions=[...(Array.isArray(e.witchHistory)?e.witchHistory:[]),...acts.filter((a:any)=>a.type==="witch_save"||a.type==="witch_poison")];
   const witchHistory=(role==="witch"||copiedRole==="witch")?allWitchActions.filter((a:any)=>a.playerId===me.id).map((a:any)=>{const target=(e.players||[]).find((p:any)=>p.id===a.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===a.targetPlayerId);return target?{action:a.type,seat:target.seat,name:target.name||target.display_name||"玩家",checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
   const myVoteKind=r.phase==="runoff"?"runoff_vote":"vote";
