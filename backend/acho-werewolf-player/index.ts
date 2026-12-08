@@ -239,6 +239,7 @@ Deno.serve(async req=>{
      revealEvents.push({audience:"host",event_type:"mirror_role_revealed",payload:{playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole,copiedRole,copyFailed:!copiedRole}});
     }else if(choice.enabled===true&&choice.copiedRole){copiedRoles.push(String(choice.copiedRole));}
    }
+   e.players=(e.players||[]).map((p:any)=>{const row=(dbps||[]).find((x:any)=>x.id===p.id);const ps=structuredClone(row?.private_state||p.privateState||{});return {...p,privateState:ps,copiedRole:ps.copiedRole||p.copiedRole||null};});
    e.nightQueue=["wolf","witch","seer"].filter((role:string)=>(e.players||[]).some((p:any)=>alive(p)&&p.role===role)||copiedRoles.includes(role));
    const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    e.pendingEffectCardApprovals=[];
