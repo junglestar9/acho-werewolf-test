@@ -540,18 +540,20 @@ Deno.serve(async req=>{
     const hunters=targets.filter((p:any)=>p.role==="hunter");
     const witches=targets.filter((p:any)=>p.role==="witch");
     const choose=(arr:any[])=>arr.length?arr[crypto.getRandomValues(new Uint32Array(1))[0]%arr.length]:null;
-    target=choose(seers)||choose(hunters);
-    if(!target){
-     const eligibleWitches=witches.filter((w:any)=>{
-      const row=players.find((x:any)=>x.id===w.id),used={save:false,poison:false,...(row?.private_state?.used||{})};
-      return !used.save||!used.poison;
-     });
-     target=choose(eligibleWitches);
-     if(target){
-      const row=players.find((x:any)=>x.id===target.id),used={save:false,poison:false,...(row?.private_state?.used||{})};
-      stealPotion=!used.save?"save":"poison";
-     }
-    }
+    const eligibleWitches=witches.map((w:any)=>{
+     const row=players.find((x:any)=>x.id===w.id),used={save:false,poison:false,...(row?.private_state?.used||{})};
+     if(!used.save)return {target:w,stealPotion:"save"};
+     if(!used.poison)return {target:w,stealPotion:"poison"};
+     return null;
+    }).filter(Boolean);
+    const candidates:any[]=[
+     ...seers.map((p:any)=>({target:p,stealPotion:null})),
+     ...hunters.map((p:any)=>({target:p,stealPotion:null})),
+     ...eligibleWitches
+    ];
+    const selected=choose(candidates);
+    target=selected?.target||null;
+    stealPotion=selected?.stealPotion||null;
     await submitOpening(bot,"AW-001",!!target,target,stealPotion);
    }
    if(testBotOpeningActions.length){
