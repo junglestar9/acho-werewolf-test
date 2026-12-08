@@ -305,17 +305,29 @@ Deno.serve(async req=>{
      }
     }else if(role==="witch"){
      const witchBots=bots.filter((bot:any)=>{
-      const row=live.find((p:any)=>p.id===bot.id);
-      return !!row&&(row.role==="witch"||(row.copiedRole==="witch"&&Number(e.round||1)===1&&bot.private_state?.stolenPotion?.used!==true&&bot.private_state?.stolenPotion?.type==="save"));
+      const row=live.find((p:any)=>p.id===bot.id),stolen=bot.private_state?.stolenPotion;
+      return !!row&&(row.role==="witch"||(row.copiedRole==="witch"&&Number(e.round||1)===1&&stolen?.used!==true&&["save","poison"].includes(stolen?.type)));
      });
      const voteType=e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote");
      const wolfVotes=(e.actions||[]).filter((a:any)=>a.type===voteType&&live.some((p:any)=>p.id===a.playerId&&isWolfFactionMember(p)));
      const counts:Record<string,number>={};for(const vote of wolfVotes)if(live.some((p:any)=>p.id===vote.targetPlayerId))counts[vote.targetPlayerId]=(counts[vote.targetPlayerId]||0)+1;
      const vals=Object.values(counts),max=vals.length?Math.max(...vals):0,leaders=Object.keys(counts).filter(id=>counts[id]===max);
-     if(max>0&&leaders.length===1){
-      const victim=live.find((p:any)=>p.id===leaders[0]);
-      for(const bot of witchBots){
-       if(victim&&((victim.id!==bot.id)||(e.rules||{}).witchSelfSave===true))await submitBot(bot,"witch_save");
+     const victim=max>0&&leaders.length===1?live.find((p:any)=>p.id===leaders[0]):null;
+     for(const bot of witchBots){
+      const stolen=bot.private_state?.stolenPotion,used=bot.private_state?.used||{};
+      const canSave=stolen?stolen.type==="save"&&stolen.used!==true:Number(e.round||1)===1&&used.save!==true;
+      const canPoison=stolen?stolen.type==="poison"&&stolen.used!==true:used.poison!==true;
+      let acted=false;
+      if(victim&&canSave&&((victim.id!==bot.id)||(e.rules||{}).witchSelfSave===true)){
+       await submitBot(bot,"witch_save");acted=true;
+      }
+      if(!acted&&canPoison){
+       const choices=live.filter((p:any)=>p.id!==bot.id&&!isWolfFactionMember(p));
+       const pool=choices.length?choices:live.filter((p:any)=>p.id!==bot.id);
+       if(pool.length){
+        const target=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length];
+        await submitBot(bot,"witch_poison",Number(target.seat));
+       }
       }
      }
     }
