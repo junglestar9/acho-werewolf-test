@@ -464,6 +464,7 @@ Deno.serve(async req=>{
    const cardAssignments=e.effectCardAssignments||{};
    const awakeningAssignments=e.awakeningSkillAssignments||{};
    const splitCardAssignments=e.awakeningSplitCardAssignments||{};
+   if(Object.values(splitCardAssignments).filter((id:any)=>String(id||"").trim()).length>1)return out({error:"awakening_split_once_per_game",limit:1},409);
    const assignedSkillCodes=[...new Set(Object.values(awakeningAssignments).flat().map((x:any)=>String(x)))];
    let awakeningByCode:Record<string,any>={};
    if(assignedSkillCodes.length){
