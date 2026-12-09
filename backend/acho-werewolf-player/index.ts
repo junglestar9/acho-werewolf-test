@@ -100,12 +100,9 @@ Deno.serve(async req=>{
      const targetSeat=Number(b.targetSeat);
      const target=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
      if(!target)return out({error:"invalid_awakening_target"},400);
-     if(previousChoice?.copyFailed)return out({error:"万镜本局复制已失败，不能重新选择目标"},409);
-     const targetRole=String(target.role||"");
-     const copiedRole=["seer","witch","hunter"].includes(targetRole)?targetRole:null;
-     choices[skillCode]={enabled:true,decision:"pending",skillCode,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,targetRole,copiedRole,copyFailed:!copiedRole,selectedAt:new Date().toISOString()};
-     if(copiedRole)privateState.copiedRole=copiedRole;else delete privateState.copiedRole;
-     delete privateState.stolenPotion;privateState.copiedSkillUsed=false;
+     // 第一夜开始前只记录目标，不判断目标职业，也不锁定失败状态；允许玩家在准备阶段更换目标。
+     choices[skillCode]={enabled:true,decision:"pending",skillCode,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,selectedAt:new Date().toISOString()};
+     delete privateState.copiedRole;delete privateState.stolenPotion;privateState.copiedSkillUsed=false;
     }else{
      
      choices[skillCode]={enabled:false,decision:"skip",skillCode,decidedAt:new Date().toISOString(),targetPlayerId:null,targetSeat:null,targetName:null};
@@ -123,7 +120,6 @@ Deno.serve(async req=>{
     if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
     return out({ok:true,skillCode,enabled:!!savedChoice?.enabled,decision:savedDecision,targetSeat:savedChoice?.targetSeat||null,version:v});
    }
-   if(skillCode==="AW-001"&&b.enabled&&previousChoice?.copyFailed)return out({error:"万镜本局复制已失败，不能重新选择目标"},409);
    let target:any=null;
    let targetPrivateUpdate:any=null;
    let copiedRole:string|null=null;
@@ -176,8 +172,8 @@ Deno.serve(async req=>{
    const hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
    hs.players=hostPlayers;
    const events=[
-    {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!copiedRole}:{})}},
-    {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!copiedRole,stolenPotionType}:{ }),duration:skillCode==="AW-005"&&b.enabled?"until_game_end":null}},
+    {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null}},
+    {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,targetName:target?.name||null,duration:skillCode==="AW-005"&&b.enabled?"until_game_end":null}},
     ...(skillCode==="AW-005"&&b.enabled&&target?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_silenced",payload:{duration:"until_game_end",message:"你已被沉默：本局结束前不能使用神职技能，但仍可使用效果卡和其他觉醒技能。"}}]:[]),
  
  
