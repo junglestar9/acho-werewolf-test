@@ -422,6 +422,14 @@ Deno.serve(async req=>{
   if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_night_phase"},409);
   const targetSeat=Number(b.targetSeat),target=players.find((p:any)=>alive(p)&&p.seat===targetSeat);
   const actions=Array.isArray(e.actions)?e.actions:[];
+  // 本夜狼人唯一袭击目标在掌药师行动时已确定：该玩家不能再被毒药选中。
+  const wolfVoteType=(e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"));
+  const currentWolfVotes=actions.filter((a:any)=>a.type===wolfVoteType&&players.some((p:any)=>p.id===a.playerId&&alive(p)&&isWolfFactionMember(p)));
+  const currentWolfCounts:Record<string,number>={};
+  for(const vote of currentWolfVotes)if(players.some((p:any)=>p.id===vote.targetPlayerId&&alive(p)))currentWolfCounts[vote.targetPlayerId]=(currentWolfCounts[vote.targetPlayerId]||0)+1;
+  const currentWolfValues=Object.values(currentWolfCounts),currentWolfMax=currentWolfValues.length?Math.max(...currentWolfValues):0;
+  const currentWolfLeaders=Object.keys(currentWolfCounts).filter(id=>currentWolfCounts[id]===currentWolfMax);
+  const currentWolfTargetId=currentWolfMax>0&&currentWolfLeaders.length===1?currentWolfLeaders[0]:null;
   const privateState=structuredClone(actorRow.private_state||{});
   const used={save:false,poison:false,...(privateState.used||{})};
   const events:any[]=[];
@@ -523,6 +531,7 @@ Deno.serve(async req=>{
    if(used.poison&&!usingStolenPotion)return out({error:"witch_poison_already_used"},409);
    if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
    if(!target||target.id===actor.id)return out({error:"invalid_target"},400);
+   if(currentWolfTargetId&&target.id===currentWolfTargetId)return out({error:"target_already_attacked_by_wolves",message:"该玩家今晚已被狼人袭击，不能再选择为毒药目标。"},409);
    if(usingStolenPotion){
     privateState.stolenPotion={...stolenPotion,used:true,usedAt:new Date().toISOString()};
     actor.stolenPotion=privateState.stolenPotion;
