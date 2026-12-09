@@ -264,6 +264,7 @@ Deno.serve(async req=>{
    if(allCodes.length){const {data:skills,error:skillsError}=await db.from("acho_awakening_skills").select("skill_code,enabled").in("skill_code",allCodes);if(skillsError)throw skillsError;const found=new Set((skills||[]).filter((x:any)=>x.enabled===true).map((x:any)=>String(x.skill_code)));const missing=allCodes.filter((x:string)=>!found.has(x));if(missing.length)return out({error:"awakening_skill_missing_or_disabled",skillCodes:missing},409);}
    const splitIncoming=b.awakeningSplitCardAssignments||{},splitNext:Record<string,string>={};
    for(const [seat,rawId] of Object.entries(splitIncoming)){if(!validSeats.has(String(seat)))return out({error:"invalid_player_seat",seat},400);const id=String(rawId||"").trim();if(!id)continue;if(!(skillNext[String(seat)]||[]).includes("AW-003"))return out({error:"斩击未分配，不能指定分裂卡",seat},409);splitNext[String(seat)]=id;}
+   if(Object.keys(splitNext).length>1)return out({error:"awakening_split_once_per_game",limit:1},409);
    const splitIds=[...new Set(Object.values(splitNext))];
    if(splitIds.length){const {data:cards,error:cardsError}=await db.from("acho_effect_cards").select("id,enabled").in("id",splitIds);if(cardsError)throw cardsError;const found=new Set((cards||[]).filter((c:any)=>c.enabled===true).map((c:any)=>String(c.id)));const missing=splitIds.filter((id:string)=>!found.has(id));if(missing.length)return out({error:"effect_card_missing_or_disabled",cardIds:missing},409);}
    e.manualAssignments=roleNext;e.manualRoleMode=true;e.roleConfig=cfg;e.effectCardAssignments=effectNext;e.awakeningSkillAssignments=skillNext;e.awakeningSplitCardAssignments=splitNext;
@@ -309,6 +310,7 @@ Deno.serve(async req=>{
     if(!(e.awakeningSkillAssignments?.[String(seat)]||[]).includes("AW-003"))return out({error:"斩击未分配，不能指定分裂卡",seat},409);
     next[String(seat)]=id;
    }
+   if(Object.keys(next).length>1)return out({error:"awakening_split_once_per_game",limit:1},409);
    const ids=[...new Set(Object.values(next))];
    if(ids.length){
     const {data:cards,error:cardsError}=await db.from("acho_effect_cards").select("id,enabled").in("id",ids);
