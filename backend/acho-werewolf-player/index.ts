@@ -349,11 +349,9 @@ Deno.serve(async req=>{
       const botMirrorChoice=bot.private_state?.awakeningSkillChoices?.["AW-001"]||{};
       const mirrorSource=(dbps||[]).find((row:any)=>row.id===botMirrorChoice.targetPlayerId);
       const mirrorSourcePrivate=mirrorSource?.private_state||{};
-      const mirrorSourceUsed={save:false,poison:false,...(mirrorSourcePrivate.used||{})},mirrorSourceStolen=mirrorSourcePrivate.stolenPotionByMirror||{};
-      const mirrorAlreadyBlocks=bot.role==="witch"&&(dbps||[]).some((row:any)=>row.id!==bot.id&&row.private_state?.awakeningSkillChoices?.["AW-001"]?.enabled===true&&row.private_state?.awakeningSkillChoices?.["AW-001"]?.targetPlayerId===bot.id&&row.private_state?.copiedRole==="witch")&&Number(e.round||1)===1;
-      if(mirrorAlreadyBlocks)continue;
-      if(bot.private_state?.copiedRole==="witch"&&!stolen&&Number(e.round||1)===1&&mirrorSource){
-       const potionType=!mirrorSourceUsed.save&&!mirrorSourceStolen.save?"save":!mirrorSourceUsed.poison&&!mirrorSourceStolen.poison?"poison":null;
+      const mirrorSourceUsed={save:false,poison:false,...(mirrorSourcePrivate.used||{})};
+      if(bot.private_state?.copiedRole==="witch"&&!stolen&&mirrorSource){
+       const potionType=!mirrorSourceUsed.save?"save":!mirrorSourceUsed.poison?"poison":null;
        if(potionType){await submitBot(bot,"witch_steal_potion",null,{potionType});continue;}
       }
       const canSave=stolen?stolen.type==="save"&&stolen.used!==true:used.save!==true;
@@ -496,7 +494,7 @@ Deno.serve(async req=>{
    if(!mirrorPotionUpdate)return out({error:"药剂偷取失败"},409);
    actions.push({type:action,playerId:actor.id,targetPlayerId:mirrorSourcePlayerId,potionType:String(b.potionType),createdAt:new Date().toISOString()});
    actor.stolenPotion=privateState.stolenPotion;
-   addPrivate("witch_potion_stolen",{potionType:String(b.potionType),message:String(b.potionType)==="save"?"已复制解药，保留独立使用权":"已复制毒药，保留独立使用权"});
+   addPrivate("witch_potion_copied",{potionType:String(b.potionType),message:String(b.potionType)==="save"?"已复制解药，保留独立使用权":"已复制毒药，保留独立使用权"});
    events.push({audience:"host",event_type:"player_action_submitted",payload:{playerId:actor.id,playerName:actor.name,seat:actor.seat,role:actor.role,action,skillSource:"万镜复制",potionType:String(b.potionType),targetSeat:mirrorChoice.targetSeat,targetName:mirrorChoice.targetName}});
   }else if(action==="witch_save"){
    if(used.save&&!usingStolenPotion)return out({error:"witch_save_already_used"},409);
