@@ -2141,7 +2141,23 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .awakening-rule-row textarea{min-height:66px;resize:vertical}
 .awakening-rule-row button{white-space:nowrap}
 @media(max-width:600px){.awakening-rule-row{grid-template-columns:1fr}.awakening-rule-row button{justify-self:start}.awakening-skill-dialog{max-width:calc(100vw - 20px)!important}}
-.awakening-rule-label{display:block;font-size:13px;color:#f2d28b;padding:3px 0 7px}.awakening-rule-row[data-rule-key] .awakening-rule-label{grid-column:1/-1;margin-bottom:-5px}.awakening-rule-row[data-rule-key]{grid-template-columns:minmax(0,1fr) auto}.awakening-rule-row[data-rule-key] label{grid-column:1}.awakening-rule-row[data-rule-key] button{grid-column:2;grid-row:2}</style><main>
+.awakening-rule-label{display:block;font-size:13px;color:#f2d28b;padding:3px 0 7px}.awakening-rule-row[data-rule-key] .awakening-rule-label{grid-column:1/-1;margin-bottom:-5px}.awakening-rule-row[data-rule-key]{grid-template-columns:minmax(0,1fr) auto}.awakening-rule-row[data-rule-key] label{grid-column:1}.awakening-rule-row[data-rule-key] button{grid-column:2;grid-row:2}
+/* Awakening skill editor: align with the refreshed effect-card editor */
+.awakening-skill-dialog{width:min(780px,calc(100% - 28px));max-width:780px;max-height:90vh;overflow:auto;padding:22px}
+.awakening-skill-dialog .effect-card-basic-grid{margin-bottom:16px}
+.awakening-skill-dialog .effect-card-image-upload{margin-bottom:18px}
+.awakening-skill-dialog>label{margin:0 0 16px}
+.awakening-skill-dialog #awakeningSkillText{display:block;min-height:112px;resize:vertical;line-height:1.6;padding:10px 12px}
+.awakening-skill-dialog .awakening-rules-editor{margin:0 0 16px;padding:15px;border:1px solid #465574;border-radius:12px;background:#182438}
+.awakening-skill-dialog .awakening-rules-head{margin-bottom:12px}
+.awakening-skill-dialog .awakening-rules-head strong{font-size:14px;color:#f0d18c}
+.awakening-skill-dialog .awakening-rules-head .muted{font-size:12px}
+.awakening-skill-dialog .awakening-rules-fields{gap:10px}
+.awakening-skill-dialog .awakening-rule-row{padding:12px;border-radius:10px}
+.awakening-skill-dialog .awakening-rule-row textarea{min-height:78px;line-height:1.6}
+.awakening-skill-dialog .awakening-skill-options{margin:0 0 18px}
+@media(max-width:600px){.awakening-skill-dialog{width:calc(100% - 20px);max-height:92vh;padding:15px}.awakening-skill-dialog .effect-card-basic-grid{grid-template-columns:1fr;gap:12px}.awakening-skill-dialog .effect-card-image-upload{grid-template-columns:1fr;gap:12px;padding:12px}.awakening-skill-dialog .effect-card-image-preview-wrap{min-height:110px}.awakening-skill-dialog #awakeningSkillImagePreview{max-height:120px}.awakening-skill-dialog #awakeningSkillText{min-height:100px}.awakening-skill-dialog .awakening-rules-editor{padding:11px}.awakening-skill-dialog .awakening-rule-row{grid-template-columns:1fr}.awakening-skill-dialog .awakening-rule-row button{justify-self:start}}
+</style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
 <h2>主持人创建房间</h2><p class="muted">无需管理员登录或房间创建凭证，直接创建房间。</p><button id="create">直接创建房间</button><div id="credentialManager" class="phase-controls hidden"><h3>管理员验证</h3><p id="credentialManagerHint" class="muted">正在检查管理员设置…</p><input id="credentialSetupKey" class="hidden" placeholder="首次设置密钥" autocomplete="off"><input id="credentialAdminPassword" type="password" placeholder="管理员密码" autocomplete="new-password"><button id="credentialAdminLogin" type="button">验证 / 初始化</button><div id="credentialAdminPanel" class="hidden"><h3>创建房间凭证</h3><button id="createCreationCode" type="button">生成创建凭证</button><p id="newCreationCodeResult" class="muted"></p><div id="creationCodeList"></div></div></div><div class="phase-controls"><h3>主持端</h3><input id="hostRestoreCode" placeholder="6 位房间号" maxlength="6"><input id="hostRestoreToken" placeholder="主持人恢复凭证" autocomplete="off"><button id="restoreHost" class="alt" type="button">进入控制台</button></div><hr><h2>玩家加入房间</h2><input id="code" placeholder="6 位房间号" maxlength="6"><input id="name" placeholder="玩家昵称" maxlength="16"><input id="recoveryCode" placeholder="主持人提供的16位恢复码（选填）" maxlength="16"><button id="join">加入房间 / 恢复座位</button></div>
@@ -2154,15 +2170,12 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </div>
 <dialog id="awakeningSkillDialog" class="effect-card-dialog awakening-skill-dialog">
 <div class="effect-card-dialog-head"><h3 id="awakeningSkillDialogTitle">新增觉醒技能</h3><button id="awakeningSkillDialogClose" type="button" class="alt">关闭</button></div>
-<div class="grid">
-<label>技能编号<input id="awakeningSkillCode" maxlength="24" placeholder="例如 AW-007"></label>
-<label>技能名称<input id="awakeningSkillName" maxlength="80" placeholder="输入技能名称"></label>
-<div class="effect-card-image-upload"><label>技能图片<input id="awakeningSkillImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label><input id="awakeningSkillImage" type="hidden"><img id="awakeningSkillImagePreview" class="hidden" alt="技能图片预览"><button id="awakeningSkillImageRemove" type="button" class="alt hidden">移除图片</button><p id="awakeningSkillImageStatus" class="muted">上传 JPG、PNG 或 WebP 图片，最大 5 MB</p></div>
-</div>
-<label>技能说明<textarea id="awakeningSkillText" rows="3" maxlength="2000" placeholder="填写技能说明"></textarea></label>
+<div class="effect-card-basic-grid"><label>技能编号<input id="awakeningSkillCode" maxlength="24" placeholder="例如 AW-007"></label><label>技能名称<input id="awakeningSkillName" maxlength="80" placeholder="输入技能名称"></label></div>
+<div class="effect-card-image-upload"><div class="effect-card-image-main"><label for="awakeningSkillImageFile">技能图片</label><input id="awakeningSkillImageFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="awakeningSkillImage" type="hidden"><p id="awakeningSkillImageStatus" class="muted">上传 JPG、PNG 或 WebP 图片，最大 5 MB</p></div><div class="effect-card-image-preview-wrap"><img id="awakeningSkillImagePreview" class="hidden" alt="技能图片预览"><button id="awakeningSkillImageRemove" type="button" class="alt hidden">移除图片</button></div></div>
+<label>技能说明<textarea id="awakeningSkillText" rows="4" maxlength="2000" placeholder="填写技能说明"></textarea></label>
 <section class="awakening-rules-editor"><div class="awakening-rules-head"><strong>完整规则资料</strong><span class="muted">逐项填写规则内容，保存时自动整理</span></div><div id="awakeningSkillRulesFields" class="awakening-rules-fields"></div><button id="awakeningSkillRuleAdd" type="button" class="alt">＋ 添加规则项</button></section>
-<label><input id="awakeningSkillEnabled" type="checkbox" checked> 在技能库中启用</label>
-<div class="role-action-buttons"><button id="awakeningSkillSave" type="button">保存</button><button id="awakeningSkillCancel" type="button" class="alt">取消</button></div>
+<div class="effect-card-options awakening-skill-options"><label><input id="awakeningSkillEnabled" type="checkbox" checked> 在技能库中启用</label></div>
+<div class="role-action-buttons effect-card-dialog-actions"><button id="awakeningSkillSave" type="button">保存</button><button id="awakeningSkillCancel" type="button" class="alt">取消</button></div>
 </dialog>
 <p id="awakeningSkillStatus" class="muted">正在连接觉醒技能库…</p>
 <div id="awakeningSkillList" class="phase-controls"><p class="muted">尚未载入觉醒技能。</p></div>
