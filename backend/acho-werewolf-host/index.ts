@@ -57,7 +57,14 @@ Deno.serve(async req=>{
   if(pe)throw pe;
   const players=dbps||[], e=structuredClone(r.engine_state||{}), hs=structuredClone(r.host_state||{});
   e.players=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null,faction:p.private_state?.faction||(p.role==="wolf"?"wolf":p.role?"good":null),factionAlias:p.private_state?.factionAlias||null,effectCards:Array.isArray(p.private_state?.effectCards)?p.private_state.effectCards:[],effectCardsUsed:Number(p.private_state?.effectCardsUsed||0),awakeningSkills:Array.isArray(p.private_state?.awakeningSkills)?p.private_state.awakeningSkills:[],awakeningSplitCardId:p.private_state?.awakeningSplitCardId||null,awakeningSkillChoices:p.private_state?.awakeningSkillChoices||{},copiedRole:p.private_state?.copiedRole||null,copiedSkillUsed:p.private_state?.copiedSkillUsed===true,stolenPotion:p.private_state?.stolenPotion||null}));
-  e.rules={...DEFAULT_RULES,...(e.rules||{})};e.roleConfig=e.roleConfig||roleConfigFor(r.max_players);e.lockedSeats=Array.isArray(e.lockedSeats)?e.lockedSeats:[];
+  e.rules={...DEFAULT_RULES,...(e.rules||{})};e.roleConfig=e.roleConfig||roleConfigFor(r.max_players);
+  // 等候室人数变化时，自动用平民人数补足/扣减，其他职业配置保持不变。
+  if(r.status==="waiting"){
+   const specialRoles=Number(e.roleConfig.wolf||0)+Number(e.roleConfig.seer||0)+Number(e.roleConfig.witch||0)+Number(e.roleConfig.hunter||0);
+   e.roleConfig.villager=Math.max(0,players.length-specialRoles);
+   e.roleConfigMismatch=specialRoles>players.length?{players:players.length,specialRoles,excess:specialRoles-players.length}:null;
+  }
+  e.lockedSeats=Array.isArray(e.lockedSeats)?e.lockedSeats:[];
   hs.room=hs.room||r.public_state||{};hs.screenScene=hs.screenScene||"lobby";hs.screenTitle=hs.screenTitle??"月夜大厅";hs.screenMessage=hs.screenMessage??"等待玩家入场";hs.screenControlMode=hs.screenControlMode==="manual"?"manual":"auto";hs.screenPreset=[1,2,3,4].includes(Number(hs.screenPreset))?Number(hs.screenPreset):1;
   let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||""),approvalRequest:any=null;
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
@@ -540,7 +547,7 @@ Deno.serve(async req=>{
   const hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
   const publicPlayers=status==="waiting"&&Array.isArray(e.players)&&e.players.length?e.players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:true,online:p.online})):players.filter((p:any)=>p.id!==b.removedPlayerId).map((p:any)=>pub(p));
   const publicState={...(r.public_state||{}),roomCode:code,status,phase,round:e.round||0,maxPlayers:r.max_players,players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null,openingOperationsDeadline:phase==="opening"?(e.openingOperationsDeadline||null):null};
-  hs.room=publicState;hs.players=hostPlayers;hs.roleConfig=e.roleConfig;hs.manualRoleMode=!!e.manualRoleMode;hs.manualAssignments=e.manualAssignments||{};hs.effectCardAssignments=e.effectCardAssignments||{};hs.awakeningSplitCardAssignments=e.awakeningSplitCardAssignments||{};hs.rules=e.rules;hs.activeRole=e.activeRole||null;hs.nightStep=e.nightStep??-1;hs.nightQueue=e.nightQueue||[];hs.nightComplete=!!e.nightComplete;hs.lockedSeats=e.lockedSeats;
+  hs.room=publicState;hs.players=hostPlayers;hs.roleConfig=e.roleConfig;hs.roleConfigMismatch=e.roleConfigMismatch||null;hs.manualRoleMode=!!e.manualRoleMode;hs.manualAssignments=e.manualAssignments||{};hs.effectCardAssignments=e.effectCardAssignments||{};hs.awakeningSplitCardAssignments=e.awakeningSplitCardAssignments||{};hs.rules=e.rules;hs.activeRole=e.activeRole||null;hs.nightStep=e.nightStep??-1;hs.nightQueue=e.nightQueue||[];hs.nightComplete=!!e.nightComplete;hs.lockedSeats=e.lockedSeats;
   let v:any;
   if(action==="resolve_effect_card_approval"&&approvalRequest){
    const {data:approvalCommit,error:approvalError}=await db.rpc("ww_resolve_effect_card_approval_atomic",{
