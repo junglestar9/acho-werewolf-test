@@ -191,6 +191,11 @@ Deno.serve(async req=>{
    const openingPlayerUpdates:any[]=[];
    const copiedRoles:string[]=[];
    const revealEvents:any[]=[];
+   const saveOpeningPrivateState=(playerId:string,privateState:any)=>{
+    const existing=openingPlayerUpdates.findIndex((x:any)=>x.player_id===playerId);
+    if(existing>=0)openingPlayerUpdates[existing].private_state=privateState;
+    else openingPlayerUpdates.push({player_id:playerId,private_state:privateState});
+   };
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
     const ps=structuredClone(row.private_state||{});
@@ -201,7 +206,7 @@ Deno.serve(async req=>{
     const choice=choices["AW-001"]||null;
     if(!choice){
      choices["AW-001"]={enabled:false,decision:"skip",skillCode:"AW-001",decidedAt:new Date().toISOString(),autoSkipped:true,targetPlayerId:null,targetSeat:null,targetName:null};
-     ps.awakeningSkillChoices=choices;openingPlayerUpdates.push({player_id:row.id,private_state:ps});
+     ps.awakeningSkillChoices=choices;saveOpeningPrivateState(row.id,ps);
     }else if(choice.enabled===true&&choice.decision==="pending"){
      const target=(e.players||[]).find((p:any)=>p.id===choice.targetPlayerId&&alive(p));
      const targetRole=String(target?.role||"");
@@ -215,6 +220,47 @@ Deno.serve(async req=>{
      revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"mirror_role_revealed",payload:{targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole,copiedRole,copyFailed:!copiedRole}});
      revealEvents.push({audience:"host",event_type:"mirror_role_revealed",payload:{playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole,copiedRole,copyFailed:!copiedRole}});
     }else if(choice.enabled===true&&choice.copiedRole){copiedRoles.push(String(choice.copiedRole));}
+   }
+   // AW-003：仅在持有者于开局60秒内启用后，将主持人预先指定的效果卡拆成原卡与「转瞬」副本。
+   for(const row of (dbps||[])){
+    if(row.is_alive===false)continue;
+    const ps=structuredClone(row.private_state||{});
+    const assigned=Array.isArray(ps.awakeningSkills)?ps.awakeningSkills:[];
+    if(!assigned.some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-003"))continue;
+    const choices={...(ps.awakeningSkillChoices||{})};
+    const choice=choices["AW-003"]||null;
+    if(!choice){
+     choices["AW-003"]={enabled:false,decision:"skip",skillCode:"AW-003",decidedAt:new Date().toISOString(),autoSkipped:true,splitApplied:false};
+     ps.awakeningSkillChoices=choices;
+     saveOpeningPrivateState(row.id,ps);
+     continue;
+    }
+    if(choice.enabled!==true||choice.decision==="skip"||choice.splitProcessed===true)continue;
+    const splitCardId=String(ps.awakeningSplitCardId||"");
+    if(!splitCardId){
+     choices["AW-003"]={...choice,decision:"activated",splitProcessed:true,splitApplied:false,splitReason:"no_host_selected_card",resolvedAt:new Date().toISOString()};
+     ps.awakeningSkillChoices=choices;saveOpeningPrivateState(row.id,ps);
+     continue;
+    }
+    const cards=Array.isArray(ps.effectCards)?ps.effectCards:[];
+    const original=cards.find((c:any)=>String(c.id)===splitCardId);
+    if(!original){
+     choices["AW-003"]={...choice,decision:"activated",splitProcessed:true,splitApplied:false,splitReason:"selected_card_not_owned",resolvedAt:new Date().toISOString()};
+     ps.awakeningSkillChoices=choices;saveOpeningPrivateState(row.id,ps);
+     revealEvents.push({audience:"host",event_type:"awakening_split_card_unavailable",payload:{playerId:row.id,playerSeat:row.seat,playerName:row.display_name,cardId:splitCardId,reason:"selected_card_not_owned"}});
+     continue;
+    }
+    const copyId=splitCardId+"::AW-003::"+row.id;
+    const alreadyCopied=cards.some((c:any)=>String(c.id)===copyId);
+    const groupId="AW-003:"+row.id+":"+splitCardId;
+    const nextCards=cards.map((c:any)=>String(c.id)===splitCardId?{...c,splitSkillCode:"AW-003",splitGroupId:groupId,splitVariant:"original"}:c);
+    if(!alreadyCopied)nextCards.push({...original,id:copyId,sourceCardId:splitCardId,name:String(original.name||"效果卡")+"（转瞬）",splitSkillCode:"AW-003",splitGroupId:groupId,splitVariant:"transient",transientUntilGameEnd:true});
+    ps.effectCards=nextCards;
+    choices["AW-003"]={...choice,decision:"activated",splitProcessed:true,splitApplied:true,splitCardId,splitCopyId:copyId,splitCardName:original.name||"效果卡",splitCopyName:String(original.name||"效果卡")+"（转瞬）",resolvedAt:new Date().toISOString()};
+    ps.awakeningSkillChoices=choices;
+    saveOpeningPrivateState(row.id,ps);
+    revealEvents.push({audience:"host",event_type:"awakening_split_card_created",payload:{playerId:row.id,playerSeat:row.seat,playerName:row.display_name,cardId:splitCardId,cardName:original.name||"效果卡",copyName:String(original.name||"效果卡")+"（转瞬）"}});
+    revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"awakening_split_card_created",payload:{cardId:splitCardId,cardName:original.name||"效果卡",copyName:String(original.name||"效果卡")+"（转瞬）"}});
    }
    const openingPrivateStateByPlayer=new Map(openingPlayerUpdates.map((x:any)=>[x.player_id,x.private_state]));
    e.players=(e.players||[]).map((p:any)=>{const row=(dbps||[]).find((x:any)=>x.id===p.id);const ps=structuredClone(openingPrivateStateByPlayer.get(p.id)||row?.private_state||p.privateState||{});return {...p,privateState:ps,copiedRole:ps.copiedRole||p.copiedRole||null};});
