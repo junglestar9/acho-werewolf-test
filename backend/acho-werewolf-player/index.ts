@@ -439,29 +439,19 @@ Deno.serve(async req=>{
   const mirrorSourceRow=(dbps||[]).find((p:any)=>p.id===mirrorSourcePlayerId);
   const mirrorSourcePrivate=structuredClone(mirrorSourceRow?.private_state||{});
   const mirrorSourceUsed={save:false,poison:false,...(mirrorSourcePrivate.used||{})};
-  const mirrorSourceStolen=mirrorSourcePrivate.stolenPotionByMirror||{};
-  const stolenFromActor=privateState.stolenPotionByMirror||{};
-  const mirroredByAnother=(dbps||[]).some((p:any)=>p.id!==actor.id&&p.private_state?.awakeningSkillChoices?.["AW-001"]?.enabled===true&&p.private_state?.awakeningSkillChoices?.["AW-001"]?.targetPlayerId===actor.id&&p.private_state?.copiedRole==="witch");
-  const nativeWitchBlocked=actor.role==="witch"&&mirroredByAnother&&Number(e.round||1)===1;
-  if(nativeWitchBlocked&&["witch_save","witch_poison"].includes(action))return out({error:"第一夜掌药师不能使用职业技能"},403);
-  if(actor.role==="witch"&&stolenPotionAction&&stolenFromActor[stolenPotionAction])return out({error:stolenPotionAction==="save"?"解药已被万镜偷取":"毒药已被万镜偷取"},403);
   if(copiedRole==="witch"&&!nativeRole&&stolenPotionAction&&!usingStolenPotion)return out({error:"万镜尚未偷取该药剂，或该药剂已使用"},403);
   if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
   if(!nativeRole&&!copiedRoleAllowed&&!usingStolenPotion&&!(mirrorStealAction&&copiedRole==="witch")&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(!nativeRole&&copiedRoleAllowed&&privateState.copiedSkillUsed===true)return out({error:"万镜复制的言灵师技能已使用，本局不能再次查验"},409);
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
-  let mirrorPotionUpdate:any=null;
   if(mirrorStealAction){
    if(copiedRole!=="witch"||!mirrorSourcePlayerId||!mirrorSourceRow||mirrorSourceRow.role!=="witch")return out({error:"万镜未复制有效掌药师"},403);
-   if(Number(e.round||1)!==1)return out({error:"万镜只能在第一夜偷取药剂"},409);
-   if(stolenPotion)return out({error:"已经偷取过药剂，本局不能再次偷取"},409);
+   if(stolenPotion||privateState.stolenPotion?.type)return out({error:"万镜本局已经复制过药剂"},409);
    const potionType=String(b.potionType||"");
-   if(!["save","poison"].includes(potionType))return out({error:"请选择偷取解药或毒药"},400);
-   if(mirrorSourceUsed[potionType]||mirrorSourceStolen[potionType])return out({error:potionType==="save"?"解药已使用或已被偷取":"毒药已使用或已被偷取"},409);
-   mirrorSourcePrivate.stolenPotionByMirror={...mirrorSourceStolen,[potionType]:{playerId:actor.id,seat:actor.seat,round:Number(e.round||1),stolenAt:new Date().toISOString()}};
-   mirrorPotionUpdate={player_id:mirrorSourcePlayerId,private_state:mirrorSourcePrivate};
-   privateState.stolenPotion={type:potionType,used:false,stolenFromPlayerId:mirrorSourceRow.id,stolenFromSeat:mirrorSourceRow.seat,stolenAt:new Date().toISOString(),expiresAt:"game_end"};
+   if(!["save","poison"].includes(potionType))return out({error:"请选择复制解药或毒药"},400);
+   if(mirrorSourceUsed[potionType])return out({error:potionType==="save"?"掌药师的解药已经使用，无法复制":"掌药师的毒药已经使用，无法复制"},409);
+   privateState.stolenPotion={type:potionType,used:false,copiedFromPlayerId:mirrorSourceRow.id,copiedFromSeat:mirrorSourceRow.seat,copiedAt:new Date().toISOString(),expiresAt:"game_end"};
   }
   const effectiveAction=action==="wolf_vote"&&e.wolfRunoff?"wolf_runoff_vote":action;
   const priorAction=actions.find((a:any)=>a.playerId===actor.id&&a.type===effectiveAction);
@@ -546,8 +536,7 @@ Deno.serve(async req=>{
   e.actions=actions;
   const hs={...(r.host_state||{}),activeRole:e.activeRole||null,nightActionCounts:Object.fromEntries((e.nightQueue||[]).map((role:string)=>[role,actions.filter((a:any)=>a.type.startsWith(role==="wolf"?"wolf":role==="seer"?"seer":"witch")).length]))};
   const publicState=r.public_state||{};
-  if(mirrorPotionUpdate){const source=e.players.find((p:any)=>p.id===mirrorSourcePlayerId);if(source){source.privateState=structuredClone(mirrorPotionUpdate.private_state);source.stolenPotionByMirror=structuredClone(mirrorPotionUpdate.private_state.stolenPotionByMirror||{});}}
-  const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState},...(mirrorPotionUpdate?[mirrorPotionUpdate]:[])],p_events:events});
+  const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events});
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
   return out({ok:true,submitted:true,action,version:v});
  }catch(err){console.error("acho-werewolf-player",err);return out({error:"internal_error"},500);}
