@@ -5,9 +5,10 @@
 export const FACTIONS = Object.freeze({ GOOD: "good", WOLF: "wolf" });
 
 export function initialFactionForRole(role) {
-  if (role === "wolf") return FACTIONS.WOLF;
-  if (["villager", "seer", "witch", "hunter"].includes(String(role))) return FACTIONS.GOOD;
-  return null;
+  if (!role) return null;
+  if (String(role) === "wolf") return FACTIONS.WOLF;
+  // Every other profession belongs to the light faction by game rule.
+  return FACTIONS.GOOD;
 }
 
 export function getPlayerFaction(player) {
