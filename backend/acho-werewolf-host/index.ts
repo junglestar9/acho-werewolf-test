@@ -504,7 +504,7 @@ Deno.serve(async req=>{
     const copied=String(row.private_state?.copiedRole||"");
     if(role==="wolf")return row.role==="wolf";
     if(role==="seer")return row.role==="seer"||(copied==="seer"&&row.private_state?.copiedSkillUsed!==true);
-    if(role==="witch")return row.role==="witch"||(copied==="witch"&&Number(e.round||1)>1&&row.private_state?.stolenPotion?.used!==true);
+    if(role==="witch")return row.role==="witch"||(copied==="witch"&&row.private_state?.stolenPotion?.used!==true);
     return false;
    });
    if(!bot)return out({error:"test_bot_role_not_active"},409);
@@ -523,7 +523,7 @@ Deno.serve(async req=>{
    if(phase!=="night")return out({error:"not_night_phase"},409);
    const role=String(b.role||"");
    if(!["wolf","seer","witch"].includes(role))return out({error:"invalid_night_role"},400);
-   if(!(e.players||[]).some((p:any)=>p.alive&&(p.role===role||(p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||(Number(e.round||1)===1&&p.stolenPotion?.used!==true))))))return out({error:"role_not_in_game"},409);
+   if(!(e.players||[]).some((p:any)=>p.alive&&(p.role===role||(p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true)))))return out({error:"role_not_in_game"},409);
    const queue=Array.isArray(e.nightQueue)?e.nightQueue:[];
    const index=queue.indexOf(role);
    if(index<0)return out({error:"role_not_in_night_queue"},409);
