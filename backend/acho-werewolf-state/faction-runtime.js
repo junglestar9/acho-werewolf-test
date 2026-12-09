@@ -45,13 +45,13 @@ export function evaluateFactionVictory(players, rules = {}) {
   const gods = living.filter((p) => ["seer", "witch", "hunter"].includes(String(p.role))).length;
   const mode = rules?.victoryMode || "parity";
   if (counts.wolves === 0) {
-    return { winner: "光明阵营", reason: "所有夜枭阵营玩家均已离开夜枭阵营，好人阵营获胜！" };
+    return { winner: "光明阵营", reason: "所有黑暗阵营玩家均已离开黑暗阵营，光明阵营获胜！" };
   }
   if (mode === "parity" && counts.wolves >= counts.good) {
-    return { winner: "黑暗阵营", reason: "夜枭阵营人数达到或超过好人阵营，夜枭阵营获胜！" };
+    return { winner: "黑暗阵营", reason: "黑暗阵营人数达到或超过光明阵营，黑暗阵营获胜！" };
   }
   if (mode === "city" && counts.good === 0) {
-    return { winner: "黑暗阵营", reason: "所有好人阵营玩家均已离开好人阵营，夜枭阵营获胜！" };
+    return { winner: "黑暗阵营", reason: "所有光明阵营玩家均已离开光明阵营，黑暗阵营获胜！" };
   }
   if (mode === "edge" && villagers === 0) {
     return { winner: "黑暗阵营", reason: "所有平民均已出局，夜枭屠边获胜！" };
