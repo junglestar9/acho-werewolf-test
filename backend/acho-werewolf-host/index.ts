@@ -435,23 +435,12 @@ Deno.serve(async req=>{
    if(!["auto","manual"].includes(nightMode)||!["auto","manual"].includes(dayMode))return out({error:"invalid_flow_mode"},400);
    e.nightMode=nightMode;e.dayMode=dayMode;hostEvent("flow_modes_updated",{nightMode,dayMode});
   }else if(action==="finish_opening_operations"){
+   // 开局结束只允许玩家端权威流程提交：该流程同时处理 AW-001 / AW-003。
+   // 主持端仅轮询状态，不得抢先切换 phase，否则会跳过玩家端的觉醒结算。
    if(status!=="in_game"||phase!=="opening")return out({ok:true,alreadyFinished:true,phase});
    if(e.paused)return out({error:"game_paused"},409);
    if(Date.now()<Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_not_expired"},409);
-   phase="night";e.phase="night";e.openingOperationsCompleted=true;e.openingOperationsDeadline=null;
-   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>(e.players||[]).some((p:any)=>alive(p)&&(p.role===role||(p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)))));
-   const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
-   e.pendingEffectCardApprovals=[];
-   const expiredByPlayer=new Map<string,any>();
-   for(const request of expiredApprovals){
-    const source=dbps.find((p:any)=>p.id===request.playerId);
-    if(source){const ps=expiredByPlayer.get(request.playerId)||structuredClone(source.private_state||{}),history=Array.isArray(ps.effectCardApprovalResults)?ps.effectCardApprovalResults:[];ps.effectCardApprovalResults=history.concat([{requestId:request.requestId,cardId:request.cardId,triggerKey:request.triggerKey,expired:true,decidedAt:new Date().toISOString()}]).slice(-20);expiredByPlayer.set(request.playerId,ps);}
-    events.push({audience:"player_private",recipient_player_id:request.playerId,event_type:"effect_card_approval_expired",payload:{requestId:request.requestId,cardId:request.cardId,cardName:request.cardName}});
-   }
-   for(const [playerId,privateState] of expiredByPlayer)updates.push({player_id:playerId,private_state:privateState});
-   hs.screenScene="night";hs.screenTitle=TITLES.night;hs.screenMessage="第一夜降临，请所有玩家闭眼，等待主持人引导。";
-   hostEvent("opening_operations_ended",{phase:"night",round:e.round||1});screenEvent("opening_operations_ended",{phase:"night"});
-   result={...result,openingOperationsEnded:true};
+   return out({ok:true,waitingForPlayerSettlement:true,phase:"opening",message:"opening_settlement_owned_by_player_endpoint"});
   }else if(action==="start_game"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    if(players.length<4||players.length>r.max_players)return out({error:"invalid_player_count"},409);
