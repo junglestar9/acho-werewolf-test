@@ -120,6 +120,42 @@ Deno.serve(async req=>{
     if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
     return out({ok:true,skillCode,enabled:!!savedChoice?.enabled,decision:savedDecision,targetSeat:savedChoice?.targetSeat||null,version:v});
    }
+   if(skillCode==="AW-003"){
+    const splitCardId=String(privateState.awakeningSplitCardId||"");
+    const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
+    const previousSplit=previousChoice||{};
+    if(b.enabled){
+     if(!splitCardId)return out({error:"斩击尚未由主持人指定分裂卡"},409);
+     const original=cards.find((c:any)=>String(c.id)===splitCardId);
+     if(!original)return out({error:"斩击指定卡不存在或已不在持有者手中"},409);
+     const copyId=splitCardId+"::AW-003::"+actor.id;
+     const groupId="AW-003:"+actor.id+":"+splitCardId;
+     const nextCards=cards.map((c:any)=>String(c.id)===splitCardId?{...c,splitSkillCode:"AW-003",splitGroupId:groupId,splitVariant:"original"}:c);
+     const existingCopy=nextCards.find((c:any)=>String(c.id)===copyId);
+     if(!existingCopy)nextCards.push({...original,id:copyId,sourceCardId:splitCardId,name:String(original.name||"效果卡")+"（转瞬）",splitSkillCode:"AW-003",splitGroupId:groupId,splitVariant:"transient",transientUntilGameEnd:true});
+     privateState.effectCards=nextCards;
+     choices[skillCode]={enabled:true,decision:"activated",skillCode,activatedAt:new Date().toISOString(),splitProcessed:true,splitApplied:true,splitCardId,splitCopyId:copyId,splitCardName:original.name||"效果卡",splitCopyName:String(original.name||"效果卡")+"（转瞬）"};
+    }else{
+     if(previousSplit.splitApplied===true){
+      const original=cards.find((c:any)=>String(c.id)===splitCardId);
+      if(!original)return out({error:"指定卡已被使用，不能撤销斩击启用"},409);
+      const copyId=String(previousSplit.splitCopyId||splitCardId+"::AW-003::"+actor.id);
+      privateState.effectCards=cards.filter((c:any)=>String(c.id)!==copyId).map((c:any)=>{if(String(c.id)!==splitCardId)return c;const restored={...c};delete restored.splitSkillCode;delete restored.splitGroupId;delete restored.splitVariant;return restored;});
+     }
+     choices[skillCode]={enabled:false,decision:"skip",skillCode,decidedAt:new Date().toISOString(),splitProcessed:false,splitApplied:false};
+    }
+    privateState.awakeningSkillChoices=choices;actor.awakeningSkillChoices=choices;actor.privateState=privateState;
+    const savedChoice=choices[skillCode]||{};
+    const hs=structuredClone(r.host_state||{});hs.players=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
+    const splitCard=privateState.effectCards?.find((c:any)=>String(c.id)===splitCardId)||null;
+    const events=[
+     {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,decision:savedChoice.decision,cardId:b.enabled?splitCardId:null,cardName:b.enabled?(splitCard?.name||null):null,copyName:b.enabled?(String(splitCard?.name||"效果卡")+"（转瞬）"):null}},
+     {audience:"player_private",recipient_player_id:actor.id,event_type:b.enabled?"awakening_split_card_created":"awakening_split_card_removed",payload:{skillCode,enabled:!!b.enabled,cardId:b.enabled?splitCardId:null,cardName:b.enabled?(splitCard?.name||null):null,copyName:b.enabled?(String(splitCard?.name||"效果卡")+"（转瞬）"):null}}
+    ];
+    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events});
+    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+    return out({ok:true,skillCode,enabled:!!b.enabled,splitApplied:!!savedChoice.splitApplied,cardId:savedChoice.splitCardId||null,copyId:savedChoice.splitCopyId||null,version:v});
+   }
    let target:any=null;
    let targetPrivateUpdate:any=null;
    let copiedRole:string|null=null;
