@@ -6,7 +6,7 @@ const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{.
 const hash=async(s:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 const alive=(p:any)=>p?.alive!==false;
-const NAMES:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"};
+const NAMES:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药师",hunter:"游侠",seer:"言灵师"};
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return out({error:"method_not_allowed"},405);
@@ -133,7 +133,7 @@ Deno.serve(async req=>{
     if(skillCode==="AW-001"){
      targetRole=String(target.role||"");
      copiedRole=["seer","witch","hunter"].includes(targetRole)?targetRole:null;
-     // 万镜复制掌药者只取得行动资格，不在开局选择药剂或提前占用原掌药者药剂。
+     // 万镜复制掌药师只取得行动资格，不在开局选择药剂或提前占用原掌药师药剂。
     }
    }else if(b.enabled&&skillCode==="AW-005"){
     const eligible=players.filter((p:any)=>alive(p)&&p.id!==actor.id);
@@ -443,7 +443,7 @@ Deno.serve(async req=>{
   const stolenFromActor=privateState.stolenPotionByMirror||{};
   const mirroredByAnother=(dbps||[]).some((p:any)=>p.id!==actor.id&&p.private_state?.awakeningSkillChoices?.["AW-001"]?.enabled===true&&p.private_state?.awakeningSkillChoices?.["AW-001"]?.targetPlayerId===actor.id&&p.private_state?.copiedRole==="witch");
   const nativeWitchBlocked=actor.role==="witch"&&mirroredByAnother&&Number(e.round||1)===1;
-  if(nativeWitchBlocked&&["witch_save","witch_poison"].includes(action))return out({error:"第一夜掌药者不能使用职业技能"},403);
+  if(nativeWitchBlocked&&["witch_save","witch_poison"].includes(action))return out({error:"第一夜掌药师不能使用职业技能"},403);
   if(actor.role==="witch"&&stolenPotionAction&&stolenFromActor[stolenPotionAction])return out({error:stolenPotionAction==="save"?"解药已被万镜偷取":"毒药已被万镜偷取"},403);
   if(copiedRole==="witch"&&!nativeRole&&stolenPotionAction&&!usingStolenPotion)return out({error:"万镜尚未偷取该药剂，或该药剂已使用"},403);
   if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
@@ -453,7 +453,7 @@ Deno.serve(async req=>{
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
   let mirrorPotionUpdate:any=null;
   if(mirrorStealAction){
-   if(copiedRole!=="witch"||!mirrorSourcePlayerId||!mirrorSourceRow||mirrorSourceRow.role!=="witch")return out({error:"万镜未复制有效掌药者"},403);
+   if(copiedRole!=="witch"||!mirrorSourcePlayerId||!mirrorSourceRow||mirrorSourceRow.role!=="witch")return out({error:"万镜未复制有效掌药师"},403);
    if(Number(e.round||1)!==1)return out({error:"万镜只能在第一夜偷取药剂"},409);
    if(stolenPotion)return out({error:"已经偷取过药剂，本局不能再次偷取"},409);
    const potionType=String(b.potionType||"");
