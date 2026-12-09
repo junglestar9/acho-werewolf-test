@@ -6,7 +6,7 @@ const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{.
 const hash=async(s:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 const alive=(p:any)=>p?.alive!==false;
-const roleName:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"女巫",hunter:"猎人",seer:"预言家"};
+const roleName:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"秘药师",hunter:"夜行者",seer:"言灵师"};
 function victory(players:any[],rules:any){
  return evaluateFactionVictory(players,rules);
 }
@@ -213,7 +213,7 @@ Deno.serve(async req=>{
    if(action==="hunter_shot"){
     const seat=Number(b.targetSeat);target=players.find((p:any)=>alive(p)&&p.seat===seat);
     if(!target||target.id===actor.id)return out({error:"invalid_hunter_target"},400);
-    if(die(e,target,"被猎人开枪带走"))updates.push({id:target.id,is_alive:false});
+    if(die(e,target,"被夜行者开枪带走"))updates.push({id:target.id,is_alive:false});
     e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:target.seat,action:"shot"});
     events.push({audience:"host",event_type:"hunter_shot",payload:{hunterSeat:actor.seat,targetSeat:target.seat}});
    }else{
