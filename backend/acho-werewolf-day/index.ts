@@ -17,9 +17,8 @@ function die(e:any,p:any,reason:string){
   // 万镜复制的游侠反击不受普通游侠毒杀限制影响：刀杀、毒杀、投票出局均可反击。
   e.pendingHunters.push(p.seat);
  }else if(p.role==="hunter"){
-  // 原生游侠仍按房间规则决定是否能在中毒后反击。
-  const poisoned=reason.includes("中毒");
-  if(!poisoned||(e.rules||{}).hunterPoisonShot)e.pendingHunters.push(p.seat);
+  // 原生游侠中毒后也能反击，与万镜复制的游侠规则一致。
+  e.pendingHunters.push(p.seat);
  }
  (e.publicEvents??=[]).push({text:reason,seat:p.seat,name:p.name});
  return true;
