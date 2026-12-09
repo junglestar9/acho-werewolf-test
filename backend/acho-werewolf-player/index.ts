@@ -144,7 +144,7 @@ Deno.serve(async req=>{
      }
      choices[skillCode]={enabled:false,decision:"skip",skillCode,decidedAt:new Date().toISOString(),splitProcessed:false,splitApplied:false};
     }
-    privateState.awakeningSkillChoices=choices;actor.awakeningSkillChoices=choices;actor.privateState=privateState;
+    privateState.awakeningSkillChoices=choices;actor.awakeningSkillChoices=choices;actor.privateState=privateState;actor.effectCards=privateState.effectCards||[];
     const savedChoice=choices[skillCode]||{};
     const hs=structuredClone(r.host_state||{});hs.players=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
     const splitCard=privateState.effectCards?.find((c:any)=>String(c.id)===splitCardId)||null;
