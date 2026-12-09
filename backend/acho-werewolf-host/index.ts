@@ -365,7 +365,9 @@ Deno.serve(async req=>{
    if(insertError)throw insertError;
    players.push(bot);players.sort((a:any,b:any)=>a.seat-b.seat);
    e.players=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null}));
-   e.roleConfig.villager=Math.max(0,players.length-special);e.manualRoleMode=false;e.manualAssignments={};
+   e.roleConfig.villager=Math.max(0,players.length-special);
+   // 新增人机不重置真人玩家的手动职业分配；手动模式下人机默认平民。
+   if(e.manualRoleMode===true){e.manualAssignments=e.manualAssignments||{};e.manualAssignments[String(seat)]="villager";}
    hostEvent("test_bot_added",{seat,name});
   }else if(action==="remove_test_bot"){
    if(status!=="waiting")return out({error:"bots_only_before_game"},409);
