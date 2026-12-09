@@ -54,10 +54,10 @@ export function evaluateFactionVictory(players, rules = {}) {
     return { winner: "黑暗阵营", reason: "所有光明阵营玩家均已离开光明阵营，黑暗阵营获胜！" };
   }
   if (mode === "edge" && villagers === 0) {
-    return { winner: "黑暗阵营", reason: "所有平民均已出局，夜枭屠边获胜！" };
+    return { winner: "黑暗阵营", reason: "所有平民均已出局，黑暗阵营屠边获胜！" };
   }
   if (mode === "edge" && gods === 0) {
-    return { winner: "黑暗阵营", reason: "所有神职均已出局，夜枭屠边获胜！" };
+    return { winner: "黑暗阵营", reason: "所有神职均已出局，黑暗阵营屠边获胜！" };
   }
   return null;
 }
