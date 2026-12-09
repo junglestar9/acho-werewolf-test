@@ -340,7 +340,7 @@ Deno.serve(async req=>{
     }else if(role==="witch"){
      const witchBots=bots.filter((bot:any)=>{
       const row=live.find((p:any)=>p.id===bot.id),stolen=bot.private_state?.stolenPotion;
-      return !!row&&(row.role==="witch"||(row.copiedRole==="witch"&&(Number(e.round||1)===1||stolen?.used!==true&&["save","poison"].includes(stolen?.type))));
+      return !!row&&(row.role==="witch"||(row.copiedRole==="witch"&&(!stolen?.type||(stolen.used!==true&&["save","poison"].includes(stolen.type)))));
      });
      const voteType=e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote");
      const wolfVotes=(e.actions||[]).filter((a:any)=>a.type===voteType&&live.some((p:any)=>p.id===a.playerId&&isWolfFactionMember(p)));
