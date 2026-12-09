@@ -101,8 +101,11 @@ Deno.serve(async req=>{
      const target=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
      if(!target)return out({error:"invalid_awakening_target"},400);
      if(previousChoice?.copyFailed)return out({error:"万镜本局复制已失败，不能重新选择目标"},409);
-     choices[skillCode]={enabled:true,decision:"pending",skillCode,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,selectedAt:new Date().toISOString()};
-     delete privateState.copiedRole;delete privateState.stolenPotion;privateState.copiedSkillUsed=false;
+     const targetRole=String(target.role||"");
+     const copiedRole=["seer","witch","hunter"].includes(targetRole)?targetRole:null;
+     choices[skillCode]={enabled:true,decision:"pending",skillCode,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,targetRole,copiedRole,copyFailed:!copiedRole,selectedAt:new Date().toISOString()};
+     if(copiedRole)privateState.copiedRole=copiedRole;else delete privateState.copiedRole;
+     delete privateState.stolenPotion;privateState.copiedSkillUsed=false;
     }else{
      
      choices[skillCode]={enabled:false,decision:"skip",skillCode,decidedAt:new Date().toISOString(),targetPlayerId:null,targetSeat:null,targetName:null};
