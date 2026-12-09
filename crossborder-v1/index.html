@@ -2467,14 +2467,16 @@ async function savePlayerAssignment(){
  const player=__assigningPlayer,btn=$('assignPlayerSave');
  btn.disabled=true;
  try{
-  const assignments={...(window.__lastManualAssignments||{})};
+  const validSeatKeys=new Set((window.__lastHostPlayers||[]).map(p=>String(p.seat)));
+  const keepCurrentSeats=source=>Object.fromEntries(Object.entries(source||{}).filter(([seat])=>validSeatKeys.has(String(seat))));
+  const assignments=keepCurrentSeats(window.__lastManualAssignments);
   (window.__lastHostPlayers||[]).forEach(p=>{if(!assignments[String(p.seat)])assignments[String(p.seat)]='villager'});
   assignments[String(player.seat)]=$('assignPlayerRole').value;
   const selectedCards=[...document.querySelectorAll('[data-assign-effect-card]:checked')].map(x=>x.dataset.assignEffectCard);
-  const cardAssignments={...(window.__lastEffectCardAssignments||{}),[String(player.seat)]:selectedCards};
+  const cardAssignments={...keepCurrentSeats(window.__lastEffectCardAssignments),[String(player.seat)]:selectedCards};
   const selectedSkills=[...document.querySelectorAll('[data-assign-awakening-skill]:checked')].map(x=>x.dataset.assignAwakeningSkill);
-  const awakeningAssignments={...(window.__lastAwakeningSkillAssignments||{}),[String(player.seat)]:selectedSkills};
-  const splitAssignments={...(window.__lastAwakeningSplitCardAssignments||{})};
+  const awakeningAssignments={...keepCurrentSeats(window.__lastAwakeningSkillAssignments),[String(player.seat)]:selectedSkills};
+  const splitAssignments=keepCurrentSeats(window.__lastAwakeningSplitCardAssignments);
   const selectedSplitCard=document.querySelector("[data-assign-split-card]:checked")?.dataset.assignSplitCard||"";
   if(awakeningAssignments[String(player.seat)]?.includes("AW-003")&&selectedSplitCard)splitAssignments[String(player.seat)]=selectedSplitCard;
   else delete splitAssignments[String(player.seat)];
