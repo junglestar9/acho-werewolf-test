@@ -2973,10 +2973,11 @@ function renderPlayerInventory(d){
   if(!cardId)return;
   try{
    await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use});
+   let effectResult=null;
    if(use&&String(card.cardCode||"").toUpperCase()==="FANSHUI"){
-    await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId});
+    effectResult=await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId});
    }
-   say(use?"效果卡已启用":"已选择不使用该效果卡");
+   say(!use?"已选择不使用该效果卡":effectResult?.executed?(effectResult.faction==="wolf"?"反水成功，已立即转换为黑暗阵营":"反水成功，已立即转换为平民阵营"):"效果卡已启用");
    await refresh();
   }catch(e){say("效果卡操作失败："+e.message);await refresh().catch(()=>{})}
  };
