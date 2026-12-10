@@ -82,7 +82,7 @@ Deno.serve(async req=>{
    if(usageRecordsResult.error)throw usageRecordsResult.error;
    if(assignedCardsResult.error)throw assignedCardsResult.error;
    if(hostVersionResult.error)throw hostVersionResult.error;
-   wolfChat=(chatResult.data||[]).map((m:any)=>{const sender=(r.engine_state?.players||[]).find((p:any)=>String(p.id)===String(m.player_id));const rebelled=sender?.rebelled===true||sender?.privateState?.rebelled===true||sender?.factionAlias==="反水者"||sender?.privateState?.factionAlias==="反水者";if(rebelled)return {...m,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"};return m;});
+   wolfChat=(chatResult.data||[]).map((m:any)=>{const sender=(r.engine_state?.players||[]).find((p:any)=>String(p.id)===String(m.player_id));const rebelled=sender?.rebelled===true||sender?.privateState?.rebelled===true||sender?.private_state?.rebelled===true||sender?.factionAlias==="反水者"||sender?.privateState?.factionAlias==="反水者"||sender?.private_state?.factionAlias==="反水者"||m.sender_type==="wolf_rebel";if(rebelled)return {...m,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"};return m;});
    const hostSessions=hostSessionsResult.data||[];
    hostState.usageRecords=usageRecordsResult.data||[];
    hostState.effectCardAssignmentDetails={};for(const card of assignedCardsResult.data||[])hostState.effectCardAssignmentDetails[String(card.id)]={name:card.name,cardCode:card.card_code};
