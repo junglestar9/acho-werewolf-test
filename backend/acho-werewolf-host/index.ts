@@ -600,7 +600,6 @@ Deno.serve(async req=>{
    }
    // Test-mode bots automatically queue assigned FANSHUI cards during the 60-second opening window.
    // The player endpoint only records the decision here; faction changes remain deferred to opening settlement.
-   const botUrl=`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player`;
    const botRows=players.filter((row:any)=>row.private_state?.isTestBot===true&&!!row.private_state?.testBotToken&&row.is_alive!==false);
    for(const bot of living.filter((p:any)=>p.isBot===true)){
     const row=botRows.find((x:any)=>x.id===bot.id);
