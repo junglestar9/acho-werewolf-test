@@ -105,6 +105,7 @@ Deno.serve(async req=>{
     e.pendingAwakeningGuard=pending;
     e.pendingDeathQueue=deaths.slice(i+1).map((x:any)=>({playerId:x.id,seat:players.find((p:any)=>p.id===x.id)?.seat,name:players.find((p:any)=>p.id===x.id)?.name,reason:x.reason,source:x.source,queuedAt:new Date().toISOString()}));
     e.pendingResumePhase="night_resolve";
+    e.pendingHunters=pendingHunters;
     e.pendingNightResolution={wolfTargetId,witchSave:!!save,poisonTargetId:poison?.targetPlayerId||null,wolfTied,history:nightHistoryBase,resolvedDeaths:[...resolvedDeaths],publicEvents:[...publicEvents]};
     e.nightComplete=true;e.activeRole=null;e.pendingRole=null;
     const hostState={...(r.host_state||{}),pendingAwakeningGuard:pending,activeRole:null,nightComplete:true};
