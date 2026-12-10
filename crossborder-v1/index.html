@@ -2560,7 +2560,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 let refreshQueued=false;function renderHostUsageRecords(records,assigned={}){
  const rows=Array.isArray(records)?records:[],players=Array.isArray(assigned.players)?assigned.players:[];
  const awakening=rows.filter(x=>String(x.event_type||"").startsWith("awakening_"));
- const effects=rows.filter(x=>String(x.event_type||"").startsWith("effect_card_"));
+ const effects=rows.filter(x=>x.audience==="host"&&String(x.event_type||"").startsWith("effect_card_"));
  const time=x=>{const d=new Date(x.created_at||0);return Number.isNaN(d.getTime())?"时间未知":d.toLocaleString("zh-CN",{hour12:false})};
  const skillNames={"AW-001":"万镜","AW-002":"寻香魅影","AW-003":"斩击","AW-004":"守护","AW-005":"沉默","AW-006":"烈焰重生"};
  const choiceFor=(p,code)=>p.awakeningSkillChoices?.[code]||null;
