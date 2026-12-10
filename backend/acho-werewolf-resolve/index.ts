@@ -68,14 +68,15 @@ Deno.serve(async req=>{
   if(wolfTargetId&&!save)deaths.push({id:wolfTargetId,reason:"昨夜出局",source:"wolf_attack"});
   if(poison?.targetPlayerId&&!deaths.some(d=>d.id===poison.targetPlayerId)&&players.some((p:any)=>p.id===poison.targetPlayerId&&alive(p)))
    deaths.push({id:poison.targetPlayerId,reason:"昨夜中毒出局",source:"witch_poison"});
-  const scentDecision=actions.find((a:any)=>a.type==="hunter_scent_shot"||a.type==="hunter_scent_pass");
-  const scentHunter=scentDecision?players.find((p:any)=>p.id===scentDecision.playerId&&alive(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((s:any)=>String(s.code||s.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true):null;
-  const scentTarget=scentDecision?.type==="hunter_scent_shot"?players.find((p:any)=>p.id===scentDecision.targetPlayerId&&alive(p)):null;
-  if(scentHunter&&scentTarget){
-   if(!deaths.some(d=>d.id===scentTarget.id))deaths.push({id:scentTarget.id,reason:"被寻香魅影主动狙击",source:"AW-002-target"});
-   const existingHunterDeath=deaths.find(d=>d.id===scentHunter.id);
+  const scentDecisions=actions.filter((a:any)=>a.type==="hunter_scent_shot"||a.type==="hunter_scent_pass");
+  const scentRows=scentDecisions.map((decision:any)=>({decision,hunter:players.find((p:any)=>p.id===decision.playerId&&alive(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((s:any)=>String(s.code||s.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true),target:decision.type==="hunter_scent_shot"?players.find((p:any)=>p.id===decision.targetPlayerId&&alive(p)):null})).filter((x:any)=>!!x.hunter);
+  const scentHunter=scentRows[0]?.hunter||null,scentTarget=scentRows[0]?.target||null;
+  for(const scent of scentRows){
+   if(scent.decision.type!=="hunter_scent_shot"||!scent.target)continue;
+   if(!deaths.some(d=>d.id===scent.target.id))deaths.push({id:scent.target.id,reason:"被寻香魅影主动狙击",source:"AW-002-target"});
+   const existingHunterDeath=deaths.find(d=>d.id===scent.hunter.id);
    if(existingHunterDeath){existingHunterDeath.reason="发动寻香魅影主动狙击，游侠牺牲";existingHunterDeath.source="AW-002-hunter-sacrifice";}
-   else deaths.push({id:scentHunter.id,reason:"发动寻香魅影主动狙击，游侠牺牲",source:"AW-002-hunter-sacrifice"});
+   else deaths.push({id:scent.hunter.id,reason:"发动寻香魅影主动狙击，游侠牺牲",source:"AW-002-hunter-sacrifice"});
   }
   const pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
   const updates:any[]=[];
@@ -86,7 +87,7 @@ Deno.serve(async req=>{
   const wolfVoteRows=actions.filter((a:any)=>["wolf_vote","wolf_runoff_vote"].includes(a.type)&&wolves.some((p:any)=>p.id===a.playerId)).map((a:any)=>({roundType:a.type==="wolf_runoff_vote"?"第二轮":"第一轮",voter:playerLabel(a.playerId),target:playerLabel(a.targetPlayerId)}));
   const countRows=Object.entries(counts).map(([id,count])=>({target:playerLabel(id),votes:count}));
   const witchActions=actions.filter((a:any)=>["witch_save","witch_poison"].includes(a.type)).map((a:any)=>({action:a.type==="witch_save"?"解药":"毒药",target:playerLabel(a.targetPlayerId)}));
-  const nightHistoryBase={round:e.round||1,at:Date.now(),wolfVotes:wolfVoteRows,wolfCounts:countRows,wolfTied,wolfTieTargets:leaders.map(playerLabel).filter(Boolean),wolfFinalTarget:playerLabel(wolfTargetId),witchActions,seerChecks,hunterScent:scentHunter?{hunter:playerLabel(scentHunter.id),target:scentTarget?playerLabel(scentTarget.id):null,action:scentDecision?.type==="hunter_scent_shot"?"shot":"pass"}:null};
+  const nightHistoryBase={round:e.round||1,at:Date.now(),wolfVotes:wolfVoteRows,wolfCounts:countRows,wolfTied,wolfTieTargets:leaders.map(playerLabel).filter(Boolean),wolfFinalTarget:playerLabel(wolfTargetId),witchActions,seerChecks,hunterScent:scentHunter?{hunter:playerLabel(scentHunter.id),target:scentTarget?playerLabel(scentTarget.id):null,action:scentRows[0]?.decision?.type==="hunter_scent_shot"?"shot":"pass"}:null,hunterScentActions:scentRows.map((x:any)=>({hunter:playerLabel(x.hunter.id),target:x.target?playerLabel(x.target.id):null,action:x.decision.type==="hunter_scent_shot"?"shot":"pass"}))};
   const applyDeath=(p:any,reason:string,source:string)=>{
    if(!p||!alive(p))return;
    p.alive=false;p.lastWords=null;
@@ -132,7 +133,7 @@ Deno.serve(async req=>{
   const hostPlayers=players.map((p:any)=>({...p,roleName:({villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"} as any)[p.role]}));
   const hostState={...(r.host_state||{}),pendingAwakeningGuard:null,screenControlMode:"auto",screenScene:phase==="hunter"?"elimination":"day",screenTitle:phase==="hunter"?"玩家出局":"天亮了",screenMessage:phase==="hunter"?"夜晚结算完成，等待游侠反击":"天亮了，请存活玩家开始发言",room:{...(r.host_state?.room||{}),status,phase,round:e.round},players:hostPlayers,actions:[],activeRole:null,nightComplete:false,pendingHunterSeat:pendingHunters[0]||null,lastNight:e.lastNight,winner,winReason};
   const publicState={...(r.public_state||{}),status,phase,round:e.round,players:players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online})),events:[...(r.public_state?.events||[]),"夜间结算完成"].slice(-30),winner,winReason};
-  const events=[{audience:"host",event_type:"night_resolved",payload:{phase,status,deaths:resolvedDeaths.map(d=>({playerId:d.id,reason:d.reason})),wolfTargetId,witchSaved:!!save,poisonTargetId:poison?.targetPlayerId||null,hunterScent:scentHunter&&scentTarget?{hunterSeat:scentHunter.seat,targetSeat:scentTarget.seat}:null,pendingHunterSeat:pendingHunters[0]||null,winner,winReason}}];
+  const events=[{audience:"host",event_type:"night_resolved",payload:{phase,status,deaths:resolvedDeaths.map(d=>({playerId:d.id,reason:d.reason})),wolfTargetId,witchSaved:!!save,poisonTargetId:poison?.targetPlayerId||null,hunterScentActions:scentRows.map((x:any)=>({hunterSeat:x.hunter.seat,targetSeat:x.target?.seat||null,action:x.decision.type==="hunter_scent_shot"?"shot":"pass"})),pendingHunterSeat:pendingHunters[0]||null,winner,winReason}}];
   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
   return out({ok:true,version:v,status,phase,deathCount:resolvedDeaths.length,pendingHunterSeat:pendingHunters[0]||null,winner,winReason});
