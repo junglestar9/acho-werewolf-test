@@ -264,14 +264,16 @@ Deno.serve(async req=>{
    guardChoice.enabled=false;guardChoice.consumed=true;guardChoice.decision=pending.decision;guardChoice.resolvedAt=new Date().toISOString();choices["AW-004"]=guardChoice;guardian.awakeningSkillChoices=choices;
    const guardianRow=(dbps||[]).find((x:any)=>x.id===guardian.id),guardianPrivate={...(guardianRow?.private_state||{}),awakeningSkillChoices:choices};
    const guardianUpdate:any={player_id:guardian.id,private_state:guardianPrivate};
-   const applyDeath=(player:any,reason:string,persist=true)=>{
+   const applyDeath=(player:any,reason:string,source="day",persist=true)=>{
     if(!player||!alive(player))return;
     player.alive=false;player.lastWords=null;
-    if(player.role==="hunter"||player.copiedRole==="hunter")e.pendingHunters.push(Number(player.seat));
+    const hunterSkill=player.role==="hunter"||player.copiedRole==="hunter",poisonDeath=source==="witch_poison"||reason.includes("中毒");
+    if(hunterSkill&&source!=="AW-002-hunter-sacrifice"&&(!poisonDeath||(e.rules||{}).hunterPoisonShot===true))e.pendingHunters.push(Number(player.seat));
     if(persist)updates.push({player_id:player.id,is_alive:false});
     (e.publicEvents??=[]).push({text:reason,seat:player.seat,name:player.name});
+    if(e.pendingNightResolution){e.pendingNightResolution.resolvedDeaths=Array.isArray(e.pendingNightResolution.resolvedDeaths)?e.pendingNightResolution.resolvedDeaths:[];e.pendingNightResolution.resolvedDeaths.push({id:player.id,reason});}
    };
-   if(pending.decision==="failure"){applyDeath(target,pending.reason||"守护失败，目标出局");applyDeath(guardian,"守护失败，守护者替目标死亡",false);guardianUpdate.is_alive=false;}
+   if(pending.decision==="failure"){applyDeath(target,pending.reason||"守护失败，目标出局",pending.source||"day");applyDeath(guardian,"守护失败，守护者替目标死亡","guard_substitute",false);guardianUpdate.is_alive=false;}
    else (e.publicEvents??=[]).push({text:"守护成功，目标免于本次死亡",seat:target.seat,name:target.name});
    updates.push(guardianUpdate);
    events.push({audience:"player_private",recipient_player_id:guardian.id,event_type:"awakening_guard_resolved",payload:{decision:pending.decision,targetSeat:target.seat,targetName:target.name,guardianDied:pending.decision==="failure"}});
@@ -282,13 +284,23 @@ Deno.serve(async req=>{
    const queue=Array.isArray(e.pendingDeathQueue)?e.pendingDeathQueue:[];e.pendingDeathQueue=[];
    while(queue.length&&!e.pendingAwakeningGuard){
     const item=queue.shift(),queuedTarget=players.find((p:any)=>p.id===item.playerId&&alive(p));if(!queuedTarget)continue;
-    const nextGuardian=guardianFor(e,queuedTarget);
+    const nextGuardian=item.source==="AW-002-hunter-sacrifice"?null:guardianFor(e,queuedTarget);
     if(nextGuardian){e.pendingAwakeningGuard={requestId:crypto.randomUUID(),source:item.source||"day",guardianPlayerId:nextGuardian.id,guardianSeat:nextGuardian.seat,guardianName:nextGuardian.name,targetPlayerId:queuedTarget.id,targetSeat:queuedTarget.seat,targetName:queuedTarget.name,reason:item.reason,queuedAt:item.queuedAt};e.pendingDeathQueue=queue;break;}
-    applyDeath(queuedTarget,item.reason||"死亡结算");
+    applyDeath(queuedTarget,item.reason||"死亡结算",item.source||"day");
    }
    if(!e.pendingAwakeningGuard){
     const resume=e.pendingResumePhase||e.resumePhase||"day";delete e.pendingResumePhase;
-    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
+    if(e.pendingNightResolution){
+     const nr=e.pendingNightResolution,nightDeaths=Array.isArray(nr.resolvedDeaths)?nr.resolvedDeaths:[];
+     e.lastNight={wolfTargetId:nr.wolfTargetId,witchSave:!!nr.witchSave,poisonTargetId:nr.poisonTargetId||null,wolfTied:!!nr.wolfTied,deaths:nightDeaths.map((x:any)=>({playerId:x.id,reason:x.reason}))};
+     e.nightHistory=Array.isArray(e.nightHistory)?e.nightHistory:[];
+     e.nightHistory.push({...nr.history,deathResults:nightDeaths.map((x:any)=>{const p=players.find((z:any)=>z.id===x.id);return{target:p?{playerId:p.id,seat:p.seat,name:p.name}:null,reason:x.reason};})});
+     e.actions=[];e.activeRole=null;e.pendingRole=null;e.nightComplete=false;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfTurnDeadline=null;e.wolfVoteFinalType=null;
+     e.publicEvents=[...(e.publicEvents||[]),...(nr.publicEvents||[]),"夜间结算完成"].slice(-30);
+     delete e.pendingNightResolution;
+     if(e.pendingHunters.length){e.phase="hunter";e.resumePhase="day";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
+     else{const win=evaluateFactionVictory(players,e.rules||{});if(win){e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;}else e.phase="day";}
+    }else if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
     else{
      const win=evaluateFactionVictory(players,e.rules||{});
      if(win){e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;}
@@ -315,7 +327,7 @@ Deno.serve(async req=>{
   const status=e.status,phase=e.phase;
   const publicPlayers=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online}));
   const publicState={...(r.public_state||{}),status,phase,round:e.round,dayFlow:e.dayFlow||null,dayReactions:(e.dayReactions||[]).slice(-60),players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null,winReason:status==="ended"?e.winReason:null,runoffCandidates:phase==="runoff"?(e.runoffCandidates||[]):[]};
-  const hostState={...(r.host_state||{}),room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":(r.host_state||{}).screenScene,screenTitle:status==="ended"?"本局胜利":(r.host_state||{}).screenTitle,screenMessage:status==="ended"?(e.winReason||((e.winner||"光明阵营")+"获胜！")):(r.host_state||{}).screenMessage,players:players.map((p:any)=>({...p,roleName:roleName[p.role]})),actions:e.actions||[],pendingHunterSeat:e.pendingHunters?.[0]||null,runoffCandidates:e.runoffCandidates||[],lastVoteResults:e.lastVoteResults||[],winner:e.winner||null,winReason:e.winReason||null};
+  const hostState={...(r.host_state||{}),pendingAwakeningGuard:e.pendingAwakeningGuard||null,room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":(r.host_state||{}).screenScene,screenTitle:status==="ended"?"本局胜利":(r.host_state||{}).screenTitle,screenMessage:status==="ended"?(e.winReason||((e.winner||"光明阵营")+"获胜！")):(r.host_state||{}).screenMessage,players:players.map((p:any)=>({...p,roleName:roleName[p.role]})),actions:e.actions||[],pendingHunterSeat:e.pendingHunters?.[0]||null,runoffCandidates:e.runoffCandidates||[],lastVoteResults:e.lastVoteResults||[],winner:e.winner||null,winReason:e.winReason||null};
   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
   let testBotVotes:any[]=[];
