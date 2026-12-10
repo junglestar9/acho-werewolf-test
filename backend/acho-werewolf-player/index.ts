@@ -391,7 +391,8 @@ Deno.serve(async req=>{
    if(!card)return out({error:"effect_card_not_owned"},403);
    const cardCode=String(card.cardCode||"").toUpperCase();
    // FANSHUI is explicitly usable immediately at any point during the game.
-   if(cardCode!=="FANSHUI"&&(r.phase!=="opening"||e.paused||Date.now()>=Number(e.openingOperationsDeadline||0)))return out({error:"opening_operations_closed"},409);
+   if(e.paused)return out({error:"game_paused"},409);
+   if(cardCode!=="FANSHUI"&&(r.phase!=="opening"||Date.now()>=Number(e.openingOperationsDeadline||0)))return out({error:"opening_operations_closed"},409);
    const choice=privateState.effectCardChoices?.[cardId];
    if(cardCode!=="FANSHUI"&&choice?.decision!=="use")return out({error:"effect_card_not_enabled"},409);
    const used=Number(privateState.effectCardsUsed||0);
