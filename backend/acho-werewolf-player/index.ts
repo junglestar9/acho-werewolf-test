@@ -223,7 +223,55 @@ Deno.serve(async req=>{
    if(r.status!=="in_game"||r.phase!=="opening")return out({ok:true,alreadyFinished:true,phase:r.phase});
    if(e.paused)return out({error:"game_paused"},409);
    if(Date.now()<Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_not_expired"},409);
-   e.phase="night";e.openingOperationsCompleted=true;e.openingOperationsDeadline=null;
+   // Resolve queued FANSHUI only after the 60-second opening window closes.
+   let openingExpectedVersion=Number(r.version||0);
+   const openingFactionEvents:any[]=[];
+   const openingHostState=structuredClone(r.host_state||{});
+   for(const row of (dbps||[])){
+    if(row.is_alive===false)continue;
+    const sourceState=structuredClone(row.private_state||{});
+    const pending={...(sourceState.pendingOpeningEffectCards||{})};
+    for(const [pendingCardId,pendingItem] of Object.entries(pending)){
+     const item:any=pendingItem;if(item?.status!=="pending")continue;
+     const cardList=Array.isArray(sourceState.effectCards)?sourceState.effectCards:[];
+     const owned=cardList.find((c:any)=>String(c.id)===String(pendingCardId)&&String(c.cardCode||"").toUpperCase()==="FANSHUI");
+     if(!owned){pending[pendingCardId]={...item,status:"failed",reason:"card_not_owned",resolvedAt:new Date().toISOString()};sourceState.pendingOpeningEffectCards=pending;continue;}
+     const currentUsed=Number(sourceState.effectCardsUsed||0);
+     if(currentUsed>=2){pending[pendingCardId]={...item,status:"failed",reason:"effect_card_game_limit_reached",resolvedAt:new Date().toISOString()};sourceState.pendingOpeningEffectCards=pending;continue;}
+     const enginePlayer=(e.players||[]).find((p:any)=>p.id===row.id);if(!enginePlayer)continue;
+     const fromFaction=getFactionAlignment(enginePlayer),toFaction=fromFaction==="wolf"?"good":"wolf";
+     sourceState.effectCards=cardList.filter((c:any)=>String(c.id)!==String(pendingCardId));
+     sourceState.faction=toFaction;sourceState.factionAlias=toFaction==="wolf"?"反水者":null;
+     pending[pendingCardId]={...item,status:"executed",fromFaction,toFaction,resolvedAt:new Date().toISOString()};
+     sourceState.pendingOpeningEffectCards=pending;
+     enginePlayer.privateState=sourceState;enginePlayer.faction=toFaction;enginePlayer.factionAlias=sourceState.factionAlias;enginePlayer.effectCards=sourceState.effectCards;
+     const usageId=String(item.usageId||("FANSHUI:"+row.id+":"+pendingCardId));
+     openingHostState.players=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
+     const settleEvents=[
+      {audience:"host",event_type:"effect_card_executed",payload:{usageId,cardId:String(pendingCardId),cardName:item.cardName||owned.name,playerId:row.id,playerSeat:row.seat,playerName:row.display_name,fromFaction,toFaction,trigger:"opening_operations_ended"}},
+      {audience:"player_private",recipient_player_id:row.id,event_type:"effect_card_executed",payload:{usageId,cardId:String(pendingCardId),cardName:item.cardName||owned.name,effect:"faction_switched",faction:toFaction}}
+     ];
+     const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
+      p_room_id:r.id,p_expected_version:openingExpectedVersion,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:openingHostState,p_status:r.status,p_phase:"opening",
+      p_player_updates:[{player_id:row.id,private_state:sourceState}],p_events:settleEvents,p_usage_player_id:row.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+     });
+     if(settlementError){
+      if(settlementError.code==="40001")return out({error:"state_conflict_retry",stage:"opening_faction_settlement"},409);
+      if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED")){pending[pendingCardId]={...item,status:"failed",reason:"effect_card_game_limit_reached",resolvedAt:new Date().toISOString()};sourceState.pendingOpeningEffectCards=pending;continue;}
+      throw settlementError;
+     }
+     openingExpectedVersion=Number(settlement?.version||openingExpectedVersion+1);
+     sourceState.effectCardsUsed=Number(settlement?.usageCount??currentUsed+1);
+     openingFactionEvents.push(...settleEvents);
+    }
+    Object.assign(row,{private_state:sourceState});
+   }
+   const {data:latestRoom,error:latestRoomError}=await db.from("ww_rooms").select("version").eq("id",r.id).maybeSingle();
+   if(latestRoomError)throw latestRoomError;
+   openingExpectedVersion=Number(latestRoom?.version||openingExpectedVersion);
+   const factionVictory=evaluateFactionVictory(e.players||[],e.rules||{});
+   if(factionVictory){e.status="ended";e.phase="ended";e.winner=factionVictory.winner;e.winReason=factionVictory.reason;}else{e.phase="night";}
+   e.openingOperationsCompleted=true;e.openingOperationsDeadline=null;
    const openingPlayerUpdates:any[]=[];
    const copiedRoles:string[]=[];
    const revealEvents:any[]=[];
@@ -311,12 +359,15 @@ Deno.serve(async req=>{
     approvalEvents.push({audience:"player_private",recipient_player_id:request.playerId,event_type:"effect_card_approval_expired",payload:{requestId:request.requestId,cardId:request.cardId,cardName:request.cardName}});
    }
    for(const [playerId,privateState] of expiredByPlayer)approvalUpdates.push({player_id:playerId,private_state:privateState});
-   const publicState={...(r.public_state||{}),phase:"night",openingOperationsDeadline:null,screenScene:"night",screenTitle:"天黑请闭眼",screenMessage:"第一夜降临，请所有玩家闭眼，等待主持人引导。"};
-   const hs=structuredClone(r.host_state||{});hs.room=publicState;hs.screenScene="night";hs.screenTitle="天黑请闭眼";hs.screenMessage=publicState.screenMessage;
-   const events=[{audience:"host",event_type:"opening_operations_ended",payload:{phase:"night",round:e.round||1}},{audience:"screen",event_type:"opening_operations_ended",payload:{phase:"night"}}];
-   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:r.status,p_phase:"night",p_player_updates:openingPlayerUpdates.concat(approvalUpdates),p_events:events.concat(revealEvents,approvalEvents)});
+   const finalPhase=factionVictory?"ended":"night";
+   const publicState={...(r.public_state||{}),status:factionVictory?"ended":r.status,phase:finalPhase,openingOperationsDeadline:null,screenScene:factionVictory?"victory":"night",screenTitle:factionVictory?"本局胜利":"天黑请闭眼",screenMessage:factionVictory?factionVictory.reason:"第一夜降临，请所有玩家闭眼，等待主持人引导。"};
+   const hs=structuredClone(openingHostState);hs.room=publicState;hs.screenScene=publicState.screenScene;hs.screenTitle=publicState.screenTitle;hs.screenMessage=publicState.screenMessage;
+   if(factionVictory){hs.winner=factionVictory.winner;hs.winReason=factionVictory.reason;}
+   const events=[{audience:"host",event_type:"opening_operations_ended",payload:{phase:finalPhase,round:e.round||1}},{audience:"screen",event_type:"opening_operations_ended",payload:{phase:finalPhase}}];
+   if(factionVictory)events.push({audience:"host",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason,trigger:"opening_faction_switch"}},{audience:"screen",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason}});
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:openingExpectedVersion,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:factionVictory?"ended":r.status,p_phase:finalPhase,p_player_updates:openingPlayerUpdates.concat(approvalUpdates),p_events:events.concat(revealEvents,approvalEvents)});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
-   return out({ok:true,openingOperationsEnded:true,phase:"night",version:v});
+   return out({ok:true,openingOperationsEnded:true,phase:finalPhase,version:v,factionSwitches:openingFactionEvents.length/2,gameEnded:!!factionVictory});
   }
   if(action==="use_effect_card"){
    if(r.status!=="in_game")return out({error:"game_not_running"},409);
@@ -332,6 +383,21 @@ Deno.serve(async req=>{
    const used=Number(privateState.effectCardsUsed||0);
    const cardCode=String(card.cardCode||"").toUpperCase();
    const usageId=String(b.usageId||crypto.randomUUID());
+   if(cardCode==="FANSHUI"){
+    if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
+    const pending={...(privateState.pendingOpeningEffectCards||{})};
+    if(pending[cardId]?.status==="pending")return out({ok:true,authorized:true,pending:true,executed:false,cardId,cardName:card.name,usageId:pending[cardId].usageId,message:"faction_switch_waiting_for_opening_end"});
+    pending[cardId]={cardId,cardCode,cardName:card.name,usageId,status:"pending",queuedAt:new Date().toISOString()};
+    privateState.pendingOpeningEffectCards=pending;actor.privateState=privateState;
+    const hs=structuredClone(r.host_state||{});hs.players=(players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
+    const events=[
+     {audience:"host",event_type:"effect_card_queued",payload:{cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,executeAt:"opening_end"}},
+     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_queued",payload:{cardId,cardName:card.name,executeAt:"opening_end"}}
+    ];
+    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events});
+    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+    return out({ok:true,authorized:true,pending:true,executed:false,cardId,cardName:card.name,usageId,version:v,message:"faction_switch_waiting_for_opening_end"});
+   }
    if(cardCode!=="FANSHUI"){
     const armed=structuredClone(privateState.effectCardArmed||{});
     if(armed[cardId]?.status==="armed")return out({ok:true,authorized:true,armed:true,executed:false,cardId,cardName:card.name,message:"effect_card_armed_waiting_for_trigger"});
