@@ -285,7 +285,7 @@ Deno.serve(async req=>{
    while(queue.length&&!e.pendingAwakeningGuard){
     const item=queue.shift(),queuedTarget=players.find((p:any)=>p.id===item.playerId&&alive(p));if(!queuedTarget)continue;
     const nextGuardian=item.source==="AW-002-hunter-sacrifice"?null:guardianFor(e,queuedTarget);
-    if(nextGuardian){e.pendingAwakeningGuard={requestId:crypto.randomUUID(),source:item.source||"day",guardianPlayerId:nextGuardian.id,guardianSeat:nextGuardian.seat,guardianName:nextGuardian.name,targetPlayerId:queuedTarget.id,targetSeat:queuedTarget.seat,targetName:queuedTarget.name,reason:item.reason,queuedAt:item.queuedAt};e.pendingDeathQueue=queue;break;}
+    if(nextGuardian){e.pendingAwakeningGuard={requestId:crypto.randomUUID(),source:item.source||"day",guardianPlayerId:nextGuardian.id,guardianSeat:nextGuardian.seat,guardianName:nextGuardian.name,targetPlayerId:queuedTarget.id,targetSeat:queuedTarget.seat,targetName:queuedTarget.name,reason:item.reason,queuedAt:item.queuedAt};e.pendingDeathQueue=queue;e.pendingResumePhase=resume;break;}
     applyDeath(queuedTarget,item.reason||"死亡结算",item.source||"day");
    }
    if(!e.pendingAwakeningGuard){
