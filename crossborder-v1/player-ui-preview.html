@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17251f">
+<title>狼声夜宴｜玩家端布局预览</title>
+<style>
+:root{color-scheme:dark;--bg:#111a16;--panel:#202d27;--panel2:#293630;--line:#46564a;--gold:#d9c58a;--text:#f0e8d5;--muted:#b9c2b8;--green:#8ed5a9;--purple:#c4bfea;--brown:#dfbd9b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#35483a 0,#111a16 62%);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:22px}
+.app{max-width:1120px;margin:0 auto;border:1px solid #405044;border-radius:20px;overflow:hidden;background:#1b2620;box-shadow:0 24px 70px #0006}
+header{padding:20px 24px;background:linear-gradient(110deg,#17251f,#22332a);border-bottom:1px solid #405044}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand h1{font-size:22px;margin:0;letter-spacing:.08em}.status{font-size:12px;color:#a7edbd;border:1px solid #397451;background:#193b2b;padding:5px 11px;border-radius:30px;white-space:nowrap}
+.meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:13px}
+main{padding:22px;display:grid;gap:18px}.section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.section-title{font-size:17px;font-weight:800;margin:0 0 14px;color:var(--text)}
+.identity{display:flex;align-items:center;gap:18px}.identity-card{width:126px;min-height:158px;flex:none;border:1px solid #a18d5e;border-radius:13px;background:linear-gradient(145deg,#354a3b,#26372d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:14px}.identity-card .sigil{font-size:34px;color:var(--gold)}.identity-card strong{font-size:16px}.identity-copy{color:var(--muted);font-size:13px}.identity-copy strong{display:block;color:var(--text);font-size:18px;margin-bottom:5px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.text-card{width:100%;min-height:132px;text-align:left;border-radius:14px;padding:15px 16px;cursor:pointer;color:var(--text);transition:transform .15s,border-color .15s}.text-card:hover{transform:translateY(-2px)}.text-card.awakening{background:linear-gradient(145deg,#303047,#24263a);border:1px solid #77759d}.text-card.effect{background:linear-gradient(145deg,#42342d,#302820);border:1px solid #9c795e}.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:750}.card-icon{font-size:19px}.card-name{font-size:21px;font-weight:850;margin:12px 0 8px}.card-state{font-size:12px;color:var(--muted)}.pill{display:inline-block;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:750;margin-left:6px}.pill.assigned{background:#264a3a;color:#a6e7bc}.pill.unused{background:#51402e;color:#f1d0a3}
+.action{background:linear-gradient(145deg,#293730,#222e28);border:1px solid #596b5d;border-radius:16px;padding:20px}.action-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.action h2{font-size:19px;margin:0}.phase{font-size:12px;color:var(--gold);border:1px solid #776744;border-radius:20px;padding:5px 10px}.action-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0;padding:15px 17px;background:#35443b;border-radius:12px}.action-summary strong{font-size:18px}.timer{font-size:27px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}.action-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{background:#1b2720;border:1px solid #526255;border-radius:11px;padding:13px;color:#dce4d9;min-height:48px}.confirm{margin-top:14px;width:100%;border:0;border-radius:11px;background:#927d53;color:#fff8e8;padding:14px;font-size:15px;font-weight:850;cursor:pointer}.confirm:disabled{opacity:.45;cursor:not-allowed}
+.note{color:#98a79a;font-size:12px;text-align:center;padding:0 20px 18px}.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.dialog{max-width:440px;width:100%;background:#202d27;border:1px solid #697c6b;border-radius:16px;padding:22px;box-shadow:0 20px 70px #0009}.dialog h3{margin:0 0 12px}.dialog p{color:var(--muted);line-height:1.7}.close{float:right;border:1px solid #617164;background:#2d3b32;color:var(--text);border-radius:9px;padding:6px 11px;cursor:pointer}
+@media(min-width:850px){main{grid-template-columns:minmax(0,1fr);}.top-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.identity-section{min-height:0}.cards-section{min-height:0}}
+@media(max-width:600px){body{padding:0}.app{border-radius:0;border-left:0;border-right:0}header{padding:17px}.meta{gap:8px 14px}main{padding:13px;gap:13px}.section,.action{padding:15px}.identity-card{width:104px;min-height:138px}.cards{gap:8px}.text-card{padding:12px;min-height:126px}.card-name{font-size:18px}.action-body{grid-template-columns:1fr}.action-summary{align-items:flex-start}.timer{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><h1>🌙 狼声夜宴</h1><span class="status">● 玩家端布局预览</span></div>
+  <div class="meta"><span>房间：373849（示意）</span><span>第一夜（示意）</span><span>游戏阶段由实时状态决定</span></div>
+</header>
+<main>
+  <section class="section identity-section">
+    <h2 class="section-title">您的身份</h2>
+    <div class="identity">
+      <div class="identity-card"><div class="sigil">✧</div><strong>身份卡</strong><span class="identity-copy">身份名称位置</span></div>
+      <div class="identity-copy"><strong>个人身份信息</strong>此处仅显示当前玩家本人已获准查看的身份信息。实际身份内容由游戏数据提供。</div>
+    </div>
+  </section>
+  <section class="section cards-section">
+    <h2 class="section-title">我的卡牌</h2>
+    <div class="cards">
+      <button class="text-card awakening" type="button" data-title="觉醒技能 · 示例" data-detail="这里显示该玩家已分配觉醒技能的名称与正式规则。尚未分配时，整个卡牌项目不显示。">
+        <div class="card-top"><span><span class="card-icon">✧</span> 觉醒技能</span><span>查看规则 ↗</span></div>
+        <div class="card-name">技能名称</div>
+        <div class="card-state">文字展示 · 已分配</div>
+      </button>
+      <button class="text-card effect" type="button" data-title="效果卡 · 示例" data-detail="这里显示该玩家已获得效果卡的名称与正式规则。没有获得时，整个卡牌项目不显示。使用后状态由游戏数据更新。">
+        <div class="card-top"><span><span class="card-icon">◇</span> 效果卡</span><span>查看规则 ↗</span></div>
+        <div class="card-name">卡牌名称</div>
+        <div class="card-state">文字展示 · 未使用</div>
+      </button>
+    </div>
+  </section>
+  <section class="action">
+    <div class="action-head"><h2>操作区</h2><span class="phase">当前阶段 · 示例</span></div>
+    <div class="action-summary"><strong>当前行动内容由游戏阶段动态显示</strong><span class="timer">--:--</span></div>
+    <div class="action-body"><div class="field">行动选项 / 目标选择区域</div><div class="field">技能选择 / 相关操作区域</div></div>
+    <button class="confirm" type="button" disabled>确认行动（预览不可提交）</button>
+  </section>
+</main>
+<div class="note">独立预览页面 · 示例名称与倒数不代表真实游戏状态 · 不连接游戏房间、不提交任何行动</div>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dialog"><button class="close" id="close" type="button">关闭</button><h3 id="modalTitle"></h3><p id="modalText"></p></div></div>
+<script>
+const modal=document.getElementById('modal');
+document.querySelectorAll('.text-card').forEach(card=>card.addEventListener('click',()=>{document.getElementById('modalTitle').textContent=card.dataset.title;document.getElementById('modalText').textContent=card.dataset.detail;modal.classList.add('show')}));
+document.getElementById('close').addEventListener('click',()=>modal.classList.remove('show'));
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});
+</script>
+</body>
+</html>
