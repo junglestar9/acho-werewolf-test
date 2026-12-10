@@ -1,0 +1,43 @@
+name: Deploy player UI preview
+
+on:
+  push:
+    branches:
+      - player-ui-preview
+    paths:
+      - "crossborder-v1/player-ui-preview.html"
+      - ".github/workflows/deploy-player-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: player-ui-preview-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@v4
+
+      - name: Prepare isolated preview site
+        run: |
+          mkdir -p _site
+          cp crossborder-v1/player-ui-preview.html _site/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy preview site
+        id: deployment
+        uses: actions/deploy-pages@v4
