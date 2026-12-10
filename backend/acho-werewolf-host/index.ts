@@ -518,7 +518,7 @@ Deno.serve(async req=>{
    if(r.status!=="in_game"||phase!=="night"||!e.activeRole)return out({error:"test_bot_role_not_active"},409);
    if(e.testModeEnabled!==true)return out({error:"test_mode_disabled"},403);
    const role=String(e.activeRole),deadline=role==="wolf"?e.wolfTurnDeadline:e.roleTurnDeadline;
-   if(!["wolf","seer","witch"].includes(role)||!deadline)return out({error:"test_bot_role_not_active"},409);
+   if(!["wolf","seer","witch","hunter_scent"].includes(role)||!deadline)return out({error:"test_bot_role_not_active"},409);
    if(Date.now()<Number(deadline))return out({error:"role_turn_not_expired"},409);
    const bot=(dbps||[]).find((row:any)=>{
     if(row.private_state?.isTestBot!==true||!row.private_state?.testBotToken||row.is_alive===false)return false;
@@ -526,10 +526,11 @@ Deno.serve(async req=>{
     if(role==="wolf")return row.role==="wolf";
     if(role==="seer")return row.role==="seer"||(copied==="seer"&&row.private_state?.copiedSkillUsed!==true);
     if(role==="witch")return row.role==="witch"||(copied==="witch"&&row.private_state?.stolenPotion?.used!==true);
+    if(role==="hunter_scent")return row.role==="hunter"&&(row.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&row.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
     return false;
    });
    if(!bot)return out({error:"test_bot_role_not_active"},409);
-   const botAction=role==="wolf"?"wolf_turn_timeout":"role_turn_timeout";
+   const botAction=role==="wolf"?"wolf_turn_timeout":role==="hunter_scent"?"hunter_scent_pass":"role_turn_timeout";
    const response=await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player`,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify({roomCode:code,playerToken:bot.private_state.testBotToken,action:botAction})});
    const payload=await response.json().catch(()=>({error:"invalid_player_response"}));
    if(!response.ok)return out({error:payload.error||"test_bot_role_timeout_failed"},response.status);
@@ -539,12 +540,13 @@ Deno.serve(async req=>{
    if(e.nightComplete)return out({error:"night_actions_complete"},409);
    e.nightStep=Number(e.nightStep??-1)+1;
    if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.pendingRole=null;e.roleIntroDeadline=null;e.nightComplete=true;hostEvent("night_roles_complete",{round:e.round});}
-   else{e.pendingRole=e.nightQueue[e.nightStep];e.activeRole=null;e.roleIntroDeadline=Date.now()+3000;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfTurnDeadline=null;e.roleTurnDeadline=null;hostEvent("night_role_countdown",{role:e.pendingRole,roleName:NAMES[e.pendingRole],step:e.nightStep,seconds:3});}
+   else{e.pendingRole=e.nightQueue[e.nightStep];e.activeRole=null;e.roleIntroDeadline=Date.now()+3000;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfTurnDeadline=null;e.roleTurnDeadline=null;hostEvent("night_role_countdown",{role:e.pendingRole,roleName:e.pendingRole==="hunter_scent"?"寻香魅影狙击":NAMES[e.pendingRole],step:e.nightStep,seconds:3});}
   }else if(action==="set_night_role"){
    if(phase!=="night")return out({error:"not_night_phase"},409);
    const role=String(b.role||"");
-   if(!["wolf","seer","witch"].includes(role))return out({error:"invalid_night_role"},400);
-   if(!(e.players||[]).some((p:any)=>p.alive&&(p.role===role||(p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true)))))return out({error:"role_not_in_game"},409);
+   if(!["wolf","seer","witch","hunter_scent"].includes(role))return out({error:"invalid_night_role"},400);
+   if(role==="hunter_scent"){if(!(e.players||[]).some((p:any)=>p.alive&&p.role==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))return out({error:"role_not_in_game"},409);}
+   else if(!(e.players||[]).some((p:any)=>p.alive&&(p.role===role||(p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true)))))return out({error:"role_not_in_game"},409);
    const queue=Array.isArray(e.nightQueue)?e.nightQueue:[];
    const index=queue.indexOf(role);
    if(index<0)return out({error:"role_not_in_night_queue"},409);
@@ -552,7 +554,7 @@ Deno.serve(async req=>{
    hostEvent("night_role_countdown",{role,roleName:NAMES[role],step:index,manual:true,seconds:3});
   }else if(action==="reset_night"){
    if(phase!=="night")return out({error:"not_night_phase"},409);
-   e.actions=(e.actions||[]).filter((a:any)=>!["wolf_vote","seer_check","witch_save","witch_poison"].includes(a.type));
+   e.actions=(e.actions||[]).filter((a:any)=>!["wolf_vote","seer_check","witch_save","witch_poison","hunter_scent_shot","hunter_scent_pass"].includes(a.type));
    e.nightStep=-1;e.activeRole=null;e.wolfTurnDeadline=null;e.roleTurnDeadline=null;e.nightComplete=e.nightQueue.length===0;
    hostEvent("night_reset",{round:e.round});
   }else return out({error:"unsupported_action"},400);

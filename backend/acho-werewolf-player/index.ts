@@ -357,7 +357,9 @@ Deno.serve(async req=>{
    }
    const openingPrivateStateByPlayer=new Map(openingPlayerUpdates.map((x:any)=>[x.player_id,x.private_state]));
    e.players=(e.players||[]).map((p:any)=>{const row=(dbps||[]).find((x:any)=>x.id===p.id);const ps=structuredClone(openingPrivateStateByPlayer.get(p.id)||row?.private_state||p.privateState||{});return {...p,privateState:ps,copiedRole:ps.copiedRole||p.copiedRole||null};});
+   const scentHunter=(e.players||[]).some((p:any)=>alive(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
    e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?(e.players||[]).some((p:any)=>alive(p)&&isWolfFactionMember(p)&&p.factionAlias!=="反水者"):(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role===role)||copiedRoles.includes(role));
+   if(scentHunter)e.nightQueue.push("hunter_scent");
    const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    e.pendingEffectCardApprovals=[];
    const approvalUpdates:any[]=[],approvalEvents:any[]=[];
@@ -447,13 +449,13 @@ Deno.serve(async req=>{
    return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name,usageId,used:settlement?.usageCount??used+1,limit:2,faction:nextFaction,gameEnded:!!factionVictory,winner:factionVictory?.winner||null,winReason:factionVictory?.reason||null,version:settlement?.version,message:"effect_card_executed"});
   }
   const actorIsWolf=isWolfFactionMember(actor);
-  const nightRoleDurationMs=(role:string)=>role==="wolf"?20000:(role==="seer"||role==="witch")?10000:0;
+  const nightRoleDurationMs=(role:string)=>role==="wolf"?20000:(role==="seer"||role==="witch"||role==="hunter_scent")?10000:0;
   if(action==="role_intro_timeout"){
    if(r.status!=="in_game"||r.phase!=="night"||!e.pendingRole||!e.roleIntroDeadline)return out({error:"role_intro_not_active"},409);
    if(Date.now()<Number(e.roleIntroDeadline))return out({error:"role_intro_not_expired"},409);
    const role=e.pendingRole;e.activeRole=role;e.pendingRole=null;e.roleIntroDeadline=null;
    e.wolfTurnDeadline=role==="wolf"?Date.now()+nightRoleDurationMs(role):null;
-   e.roleTurnDeadline=(role==="seer"||role==="witch")?Date.now()+nightRoleDurationMs(role):null;
+   e.roleTurnDeadline=(role==="seer"||role==="witch"||role==="hunter_scent")?Date.now()+nightRoleDurationMs(role):null;
    const hs=structuredClone(r.host_state||{}),hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));hs.players=hostPlayers;hs.activeRole=role;hs.nightStep=e.nightStep;hs.nightComplete=false;
    const events=[{audience:"host",event_type:"night_role_activated",payload:{role,roleName:NAMES[role],step:e.nightStep,automatic:true}}];
    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events});
@@ -525,6 +527,9 @@ Deno.serve(async req=>{
        }
       }
      }
+    }else if(role==="hunter_scent"){
+     const scentBots=bots.filter((bot:any)=>bot.role==="hunter"&&(bot.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&bot.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true&&live.some((p:any)=>p.id===bot.id));
+     for(const bot of scentBots)await submitBot(bot,"hunter_scent_pass");
     }
    }
    return out({ok:true,activated:true,activeRole:role,version:v,testBotActions:botResults});
@@ -564,6 +569,26 @@ Deno.serve(async req=>{
    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,automatic:true,activeRole:e.activeRole,nightComplete:e.nightComplete,version:v});
+  }
+  if(action==="hunter_scent_shot"||action==="hunter_scent_pass"){
+   if(r.status!=="in_game"||r.phase!=="night"||e.activeRole!=="hunter_scent")return out({error:"not_hunter_scent_turn"},409);
+   if(actor.role!=="hunter"||!alive(actor))return out({error:"not_allowed"},403);
+   const assigned=(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002");
+   const choice=actorRow.private_state?.awakeningSkillChoices?.["AW-002"]||{};
+   if(!assigned||choice.enabled!==true)return out({error:"awakening_scent_not_enabled"},403);
+   if(e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced"},403);
+   const deadline=Number(e.roleTurnDeadline||0);if(!deadline)return out({error:"hunter_scent_deadline_missing"},409);
+   if(Date.now()>=deadline&&action==="hunter_scent_shot")return out({error:"hunter_scent_expired"},409);
+   if(actions.some((a:any)=>a.playerId===actor.id&&["hunter_scent_shot","hunter_scent_pass"].includes(a.type)))return out({error:"hunter_scent_already_submitted"},409);
+   let selectedTarget:any=null;
+   if(action==="hunter_scent_shot"){selectedTarget=players.find((p:any)=>alive(p)&&Number(p.seat)===Number(b.targetSeat));if(!selectedTarget)return out({error:"invalid_hunter_scent_target"},400);}
+   actions.push({type:action,playerId:actor.id,targetPlayerId:selectedTarget?.id||null,createdAt:new Date().toISOString()});e.actions=actions;
+   events.push({audience:"host",event_type:"awakening_scent_hunter_action",payload:{playerId:actor.id,hunterSeat:actor.seat,action,targetSeat:selectedTarget?.seat||null,targetName:selectedTarget?.name||null}});
+   addPrivate("awakening_scent_hunter_action_saved",{action,targetSeat:selectedTarget?.seat||null,targetName:selectedTarget?.name||null});
+   const hs={...(r.host_state||{}),activeRole:e.activeRole||null,nightActionCounts:{...(r.host_state?.nightActionCounts||{}),hunter_scent:actions.filter((a:any)=>a.type==="hunter_scent_shot"||a.type==="hunter_scent_pass").length}};
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events});
+   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+   return out({ok:true,submitted:true,action,targetSeat:selectedTarget?.seat||null,version:v});
   }
   if(action==="wolf_chat_send"){
    if(r.status!=="in_game")return out({error:"wolf_chat_closed"},409);
