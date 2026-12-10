@@ -66,9 +66,9 @@ Deno.serve(async req=>{
   if(wolfTargetId&&!save)deaths.push({id:wolfTargetId,reason:"昨夜出局",source:"wolf_attack"});
   if(poison?.targetPlayerId&&!deaths.some(d=>d.id===poison.targetPlayerId)&&players.some((p:any)=>p.id===poison.targetPlayerId&&alive(p)))
    deaths.push({id:poison.targetPlayerId,reason:"昨夜中毒出局",source:"witch_poison"});
-  const scentShot=actions.find((a:any)=>a.type==="hunter_scent_shot");
-  const scentHunter=scentShot?players.find((p:any)=>p.id===scentShot.playerId&&alive(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((s:any)=>String(s.code||s.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true):null;
-  const scentTarget=scentShot?players.find((p:any)=>p.id===scentShot.targetPlayerId&&alive(p)):null;
+  const scentDecision=actions.find((a:any)=>a.type==="hunter_scent_shot"||a.type==="hunter_scent_pass");
+  const scentHunter=scentDecision?players.find((p:any)=>p.id===scentDecision.playerId&&alive(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((s:any)=>String(s.code||s.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true):null;
+  const scentTarget=scentDecision?.type==="hunter_scent_shot"?players.find((p:any)=>p.id===scentDecision.targetPlayerId&&alive(p)):null;
   if(scentHunter&&scentTarget){
    if(!deaths.some(d=>d.id===scentTarget.id))deaths.push({id:scentTarget.id,reason:"被寻香魅影主动狙击",source:"AW-002-target"});
    if(!deaths.some(d=>d.id===scentHunter.id))deaths.push({id:scentHunter.id,reason:"发动寻香魅影主动狙击，游侠牺牲",source:"AW-002-hunter-sacrifice"});
@@ -82,7 +82,7 @@ Deno.serve(async req=>{
   const wolfVoteRows=actions.filter((a:any)=>["wolf_vote","wolf_runoff_vote"].includes(a.type)&&wolves.some((p:any)=>p.id===a.playerId)).map((a:any)=>({roundType:a.type==="wolf_runoff_vote"?"第二轮":"第一轮",voter:playerLabel(a.playerId),target:playerLabel(a.targetPlayerId)}));
   const countRows=Object.entries(counts).map(([id,count])=>({target:playerLabel(id),votes:count}));
   const witchActions=actions.filter((a:any)=>["witch_save","witch_poison"].includes(a.type)).map((a:any)=>({action:a.type==="witch_save"?"解药":"毒药",target:playerLabel(a.targetPlayerId)}));
-  const nightHistoryBase={round:e.round||1,at:Date.now(),wolfVotes:wolfVoteRows,wolfCounts:countRows,wolfTied,wolfTieTargets:leaders.map(playerLabel).filter(Boolean),wolfFinalTarget:playerLabel(wolfTargetId),witchActions,seerChecks,hunterScent:scentHunter&&scentTarget?{hunter:playerLabel(scentHunter.id),target:playerLabel(scentTarget.id),action:"shot"}:null};
+  const nightHistoryBase={round:e.round||1,at:Date.now(),wolfVotes:wolfVoteRows,wolfCounts:countRows,wolfTied,wolfTieTargets:leaders.map(playerLabel).filter(Boolean),wolfFinalTarget:playerLabel(wolfTargetId),witchActions,seerChecks,hunterScent:scentHunter?{hunter:playerLabel(scentHunter.id),target:scentTarget?playerLabel(scentTarget.id):null,action:scentDecision?.type==="hunter_scent_shot"?"shot":"pass"}:null};
   const applyDeath=(p:any,reason:string,source:string)=>{
    if(!p||!alive(p))return;
    p.alive=false;p.lastWords=null;
