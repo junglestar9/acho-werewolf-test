@@ -396,7 +396,6 @@ Deno.serve(async req=>{
    const choice=privateState.effectCardChoices?.[cardId];
    if(cardCode!=="FANSHUI"&&choice?.decision!=="use")return out({error:"effect_card_not_enabled"},409);
    const used=Number(privateState.effectCardsUsed||0);
-   const cardCode=String(card.cardCode||"").toUpperCase();
    const usageId=String(b.usageId||crypto.randomUUID());
    if(cardCode!=="FANSHUI"){
     const armed=structuredClone(privateState.effectCardArmed||{});
