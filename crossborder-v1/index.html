@@ -2171,12 +2171,12 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #player #playerAvatarBox{margin:0!important;min-width:0}
 #player .player-avatar-picker{display:flex;flex-direction:column;gap:8px;min-width:0}
 #player .player-avatar-picker-title{color:#f4d58d;font-size:14px}
-#player .player-avatar-options{display:flex;align-items:flex-start;gap:9px;flex-wrap:wrap}
-#player .player-avatar-option{width:82px;min-width:82px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 4px;border:1px solid #776447;border-radius:10px;background:linear-gradient(145deg,#302435,#17131d);color:#f4dfb5;cursor:pointer;font-size:12px;transition:border-color .18s,background .18s,transform .18s}
+#player .player-avatar-options{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#player .player-avatar-option{box-sizing:border-box;width:82px;min-width:82px;max-width:82px;height:82px;min-height:82px;max-height:82px;aspect-ratio:1/1;display:flex;flex:0 0 82px;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:7px;border:1px solid #776447;border-radius:10px;background:linear-gradient(145deg,#302435,#17131d);color:#f4dfb5;cursor:pointer;font-size:12px;transition:border-color .18s,background .18s,transform .18s}
 #player .player-avatar-option:hover{border-color:#f1cf82;background:linear-gradient(145deg,#463343,#211923);transform:translateY(-2px)}
 #player .player-avatar-option:focus-visible{outline:2px solid #f4d58d;outline-offset:2px}
 #player .player-avatar-option img{width:64px;height:64px;object-fit:contain;border-radius:8px}
-#player .player-avatar-upload{box-sizing:border-box;min-height:94px;justify-content:center}
+#player .player-avatar-upload{box-sizing:border-box;width:82px;min-width:82px;max-width:82px;height:82px;min-height:82px;max-height:82px;justify-content:center}
 #player .player-avatar-upload-icon{width:64px;height:64px;display:grid;place-items:center;border:1px dashed #b18b55;border-radius:8px;color:#f4d58d;font-size:30px;font-weight:300}
 #player .player-avatar-picker-hint{font-size:11px}
 #playerInventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
