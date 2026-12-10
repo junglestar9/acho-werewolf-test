@@ -275,6 +275,15 @@ Deno.serve(async req=>{
    const openingPlayerUpdates:any[]=[];
    const copiedRoles:string[]=[];
    const revealEvents:any[]=[];
+   // Persist failed opening-card outcomes as well as successful atomic settlements.
+   for(const row of (dbps||[])){
+    const ps=row.private_state||{};
+    const pending=ps.pendingOpeningEffectCards||{};
+    if(!Object.values(pending).some((item:any)=>item?.status==="failed"))continue;
+    const existing=openingPlayerUpdates.findIndex((x:any)=>x.player_id===row.id);
+    if(existing>=0)openingPlayerUpdates[existing].private_state={...openingPlayerUpdates[existing].private_state,pendingOpeningEffectCards:pending};
+    else openingPlayerUpdates.push({player_id:row.id,private_state:ps});
+   }
    const saveOpeningPrivateState=(playerId:string,privateState:any)=>{
     const existing=openingPlayerUpdates.findIndex((x:any)=>x.player_id===playerId);
     if(existing>=0)openingPlayerUpdates[existing].private_state=privateState;
