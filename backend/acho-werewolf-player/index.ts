@@ -383,33 +383,20 @@ Deno.serve(async req=>{
   }
   if(action==="use_effect_card"){
    if(r.status!=="in_game")return out({error:"game_not_running"},409);
-   if(r.phase!=="opening"||e.paused||Date.now()>=Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_closed"},409);
    if(!actorRow.is_alive)return out({error:"player_eliminated"},403);
    const cardId=String(b.cardId||"");
    const privateState=structuredClone(actorRow.private_state||{});
    const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
    const card=cards.find((c:any)=>String(c.id)===cardId);
    if(!card)return out({error:"effect_card_not_owned"},403);
+   const cardCode=String(card.cardCode||"").toUpperCase();
+   // FANSHUI is explicitly usable immediately at any point during the game.
+   if(cardCode!=="FANSHUI"&&(r.phase!=="opening"||e.paused||Date.now()>=Number(e.openingOperationsDeadline||0)))return out({error:"opening_operations_closed"},409);
    const choice=privateState.effectCardChoices?.[cardId];
-   if(choice?.decision!=="use")return out({error:"effect_card_not_enabled"},409);
+   if(cardCode!=="FANSHUI"&&choice?.decision!=="use")return out({error:"effect_card_not_enabled"},409);
    const used=Number(privateState.effectCardsUsed||0);
    const cardCode=String(card.cardCode||"").toUpperCase();
    const usageId=String(b.usageId||crypto.randomUUID());
-   if(cardCode==="FANSHUI"){
-    if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
-    const pending={...(privateState.pendingOpeningEffectCards||{})};
-    if(pending[cardId]?.status==="pending")return out({ok:true,authorized:true,pending:true,executed:false,cardId,cardName:card.name,usageId:pending[cardId].usageId,message:"faction_switch_waiting_for_opening_end"});
-    pending[cardId]={cardId,cardCode,cardName:card.name,usageId,status:"pending",queuedAt:new Date().toISOString()};
-    privateState.pendingOpeningEffectCards=pending;actor.privateState=privateState;
-    const hs=structuredClone(r.host_state||{});hs.players=(players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
-    const events=[
-     {audience:"host",event_type:"effect_card_queued",payload:{cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,executeAt:"opening_end"}},
-     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_queued",payload:{cardId,cardName:card.name,executeAt:"opening_end"}}
-    ];
-    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events});
-    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
-    return out({ok:true,authorized:true,pending:true,executed:false,cardId,cardName:card.name,usageId,version:v,message:"faction_switch_waiting_for_opening_end"});
-   }
    if(cardCode!=="FANSHUI"){
     const armed=structuredClone(privateState.effectCardArmed||{});
     if(armed[cardId]?.status==="armed")return out({ok:true,authorized:true,armed:true,executed:false,cardId,cardName:card.name,message:"effect_card_armed_waiting_for_trigger"});
