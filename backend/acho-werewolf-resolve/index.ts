@@ -44,7 +44,8 @@ Deno.serve(async req=>{
   if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_in_night_phase"},409);
   const e=structuredClone(r.engine_state||{});
   if(e.pendingAwakeningGuard)return out({error:"awakening_guard_pending"},409);
-  // 主持人可强制结算：保留已写入 actions 的行动，跳过尚未提交行动的当前职业及后续职业。\n  e.nightComplete=true;e.activeRole=null;
+  // 主持人可强制结算：保留已写入 actions 的行动，跳过尚未提交行动的当前职业及后续职业。
+  e.nightComplete=true;e.activeRole=null;
   const players=Array.isArray(e.players)?e.players:[];
   const actions=Array.isArray(e.actions)?e.actions:[];
   e.seerHistory=Array.isArray(e.seerHistory)?e.seerHistory:[];
@@ -72,7 +73,9 @@ Deno.serve(async req=>{
   const scentTarget=scentDecision?.type==="hunter_scent_shot"?players.find((p:any)=>p.id===scentDecision.targetPlayerId&&alive(p)):null;
   if(scentHunter&&scentTarget){
    if(!deaths.some(d=>d.id===scentTarget.id))deaths.push({id:scentTarget.id,reason:"被寻香魅影主动狙击",source:"AW-002-target"});
-   if(!deaths.some(d=>d.id===scentHunter.id))deaths.push({id:scentHunter.id,reason:"发动寻香魅影主动狙击，游侠牺牲",source:"AW-002-hunter-sacrifice"});
+   const existingHunterDeath=deaths.find(d=>d.id===scentHunter.id);
+   if(existingHunterDeath){existingHunterDeath.reason="发动寻香魅影主动狙击，游侠牺牲";existingHunterDeath.source="AW-002-hunter-sacrifice";}
+   else deaths.push({id:scentHunter.id,reason:"发动寻香魅影主动狙击，游侠牺牲",source:"AW-002-hunter-sacrifice"});
   }
   const pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
   const updates:any[]=[];
