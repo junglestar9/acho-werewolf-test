@@ -357,7 +357,7 @@ Deno.serve(async req=>{
    }
    const openingPrivateStateByPlayer=new Map(openingPlayerUpdates.map((x:any)=>[x.player_id,x.private_state]));
    e.players=(e.players||[]).map((p:any)=>{const row=(dbps||[]).find((x:any)=>x.id===p.id);const ps=structuredClone(openingPrivateStateByPlayer.get(p.id)||row?.private_state||p.privateState||{});return {...p,privateState:ps,copiedRole:ps.copiedRole||p.copiedRole||null};});
-   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>(e.players||[]).some((p:any)=>alive(p)&&p.role===role)||copiedRoles.includes(role));
+   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?(e.players||[]).some((p:any)=>alive(p)&&isWolfFactionMember(p)&&p.factionAlias!=="反水者"):(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role===role)||copiedRoles.includes(role));
    const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    e.pendingEffectCardApprovals=[];
    const approvalUpdates:any[]=[],approvalEvents:any[]=[];
@@ -482,7 +482,7 @@ Deno.serve(async req=>{
     }else if(role==="seer"){
      const seerBots=bots.filter((bot:any)=>{
       const row=live.find((p:any)=>p.id===bot.id);
-      return !!row&&(row.role==="seer"||(row.copiedRole==="seer"&&bot.private_state?.copiedSkillUsed!==true));
+      return !!row&&!isWolfFactionMember(row)&&(row.role==="seer"||(row.copiedRole==="seer"&&bot.private_state?.copiedSkillUsed!==true));
      });
      for(const bot of seerBots){
       const candidates=live.filter((p:any)=>p.id!==bot.id);
@@ -493,7 +493,7 @@ Deno.serve(async req=>{
     }else if(role==="witch"){
      const witchBots=bots.filter((bot:any)=>{
       const row=live.find((p:any)=>p.id===bot.id),stolen=bot.private_state?.stolenPotion;
-      return !!row&&(row.role==="witch"||(row.copiedRole==="witch"&&(!stolen?.type||(stolen.used!==true&&["save","poison"].includes(stolen.type)))));
+      return !!row&&!isWolfFactionMember(row)&&(row.role==="witch"||(row.copiedRole==="witch"&&(!stolen?.type||(stolen.used!==true&&["save","poison"].includes(stolen.type)))));
      });
      const voteType=e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote");
      const wolfVotes=(e.actions||[]).filter((a:any)=>a.type===voteType&&live.some((p:any)=>p.id===a.playerId&&isWolfFactionMember(p)));
@@ -603,7 +603,8 @@ Deno.serve(async req=>{
   const mirrorSourceUsed={save:false,poison:false,...(mirrorSourcePrivate.used||{})};
   if(copiedRole==="witch"&&!nativeRole&&stolenPotionAction&&!usingStolenPotion)return out({error:"万镜尚未偷取该药剂，或该药剂已使用"},403);
   if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
-  if(!nativeRole&&!copiedRoleAllowed&&!usingStolenPotion&&!(mirrorStealAction&&copiedRole==="witch")&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
+  if(actorIsWolf&&["seer_check","witch_save","witch_poison","witch_steal_potion"].includes(action))return out({error:"faction_skill_not_allowed",message:"当前属于狼人阵营，不能执行好人神职技能。"},403);
+   if(!nativeRole&&!copiedRoleAllowed&&!usingStolenPotion&&!(mirrorStealAction&&copiedRole==="witch")&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(!nativeRole&&copiedRoleAllowed&&privateState.copiedSkillUsed===true)return out({error:"万镜复制的言灵师技能已使用，本局不能再次查验"},409);
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
