@@ -2573,9 +2573,37 @@ let refreshQueued=false;function renderHostUsageRecords(records,assigned={}){
  const skillEvents=awakening.map(x=>{const p=x.payload||{},name=skillNames[p.skillCode]||p.skillName||p.skillCode||"觉醒技能",actor=(p.playerSeat?String(p.playerSeat)+"号 ":"")+(p.playerName||"玩家"),target=p.targetName?(" · 对象："+(p.targetSeat?String(p.targetSeat)+"号 ":"")+esc(p.targetName)):"",action=x.event_type==="awakening_skill_activation_changed"?(p.enabled?"启用":"取消启用"):x.event_type.replace(/^awakening_/,"");if(x.event_type==="awakening_skill_activation_changed")return "";return '<article class="summary-line" style="padding:12px;margin:8px 0;border:1px solid #53617a;border-radius:10px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong style="color:#f2d28c">'+esc(name)+'</strong><span class="muted">'+esc(time(x))+'</span></div><div style="margin-top:6px">'+esc(actor)+' · '+esc(action)+target+'</div></article>'}).filter(Boolean);
  $('hostAwakeningUsageRecords').innerHTML=skillCards.concat(skillEvents).join('')||'<p class="muted">暂无已分配技能或使用记录。</p>';
  const effectAssignments=assigned.effectAssignments||{},details=assigned.effectDetails||{},effectCards=[];
-  for(const [seat,ids] of Object.entries(effectAssignments)){const player=players.find(p=>Number(p.seat)===Number(seat));for(const id of (Array.isArray(ids)?ids:[])){const card=details[String(id)]||{},name=card.name||card.cardName||card.card_name;if(!name)continue;const choice=player?.effectCardChoices?.[String(id)]||{},decision=choice.decision||"",status=decision==="use"?"已选择使用":decision==="skip"?"已选择不使用":"尚未选择";effectCards.push('<article class="summary-line" style="padding:12px;margin:8px 0;border:1px solid #53617a;border-radius:10px"><strong style="color:#f2d28c">'+esc(name)+'</strong><div style="margin-top:6px">'+esc(String(seat)+'号 '+(player?.name||"玩家"))+'（'+status+'）</div></article>')}}
- const effectEvents=effects.map(x=>{const p=x.payload||{},name=p.cardName||p.card_name||"效果卡",actor=(p.playerSeat?String(p.playerSeat)+"号 ":"")+(p.playerName||"玩家"),target=p.targetName?(" · 对象："+(p.targetSeat?String(p.targetSeat)+"号 ":"")+esc(p.targetName)):"",result=p.effect||p.result||p.decision||"";return '<article class="summary-line" style="padding:12px;margin:8px 0;border:1px solid #53617a;border-radius:10px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong style="color:#f2d28c">'+esc(name)+'</strong><span class="muted">'+esc(time(x))+'</span></div><div style="margin-top:6px">'+esc(actor)+target+'</div>'+(result?'<div class="muted" style="margin-top:4px">结果：'+esc(String(result))+'</div>':'')+'</article>'});
- $('hostEffectUsageRecords').innerHTML=effectCards.concat(effectEvents).join('')||'<p class="muted">暂无已分配效果卡或使用记录。</p>';
+ const effectEventByCard=new Map();
+ for(const x of effects.slice().reverse()){
+  const p=x.payload||{},key=String(p.playerSeat||"")+"::"+String(p.cardId||"");
+  if(!p.cardId)continue;
+  const item=effectEventByCard.get(key)||{decision:"",status:"尚未选择",target:"",result:""};
+  if(x.event_type==="effect_card_decision_changed"){item.decision=p.decision||"";item.status=p.decision==="use"?"已选择使用":p.decision==="skip"?"已选择不使用":"尚未选择"}
+  else if(x.event_type==="effect_card_queued"){item.status="等待开局结束后执行"}
+  else if(x.event_type==="effect_card_armed"){item.status="已启用，等待触发"}
+  else if(x.event_type==="effect_card_executed"){
+   item.status="已执行";
+   if(p.targetSeat||p.targetName)item.target="对象："+(p.targetSeat?String(p.targetSeat)+"号 ":"")+(p.targetName||"");
+   if(p.fromFaction&&p.toFaction)item.result=(p.fromFaction==="wolf"?"狼人阵营":"好人阵营")+" → "+(p.toFaction==="wolf"?"狼人阵营":"好人阵营");
+   else if(p.effect||p.result)item.result=String(p.effect||p.result);
+  }else if(x.event_type==="effect_card_failed"){item.status="执行失败";item.result=String(p.reason||p.message||"未提供原因")}
+  effectEventByCard.set(key,item);
+ }
+ for(const [seat,ids] of Object.entries(effectAssignments)){
+  const player=players.find(p=>Number(p.seat)===Number(seat));
+  for(const id of (Array.isArray(ids)?ids:[])){
+   const card=details[String(id)]||{},name=card.name||card.cardName||card.card_name;
+   if(!name)continue;
+   const choice=player?.effectCardChoices?.[String(id)]||{},decision=choice.decision||"";
+   const eventState=effectEventByCard.get(String(seat)+"::"+String(id))||{};
+   let status=eventState.status|| (decision==="use"?"已选择使用":decision==="skip"?"已选择不使用":"尚未选择");
+   if(eventState.decision==="use"||eventState.decision==="skip")status=eventState.status;
+   const target=eventState.target?'<div class="muted" style="margin-top:4px">'+esc(eventState.target)+'</div>':"";
+   const result=eventState.result?'<div class="muted" style="margin-top:4px">结果：'+esc(eventState.result)+'</div>':"";
+   effectCards.push('<article class="summary-line" style="padding:12px;margin:8px 0;border:1px solid #53617a;border-radius:10px"><strong style="color:#f2d28c">'+esc(name)+'</strong><div style="margin-top:6px">'+esc(String(seat)+'号 '+(player?.name||"玩家"))+'（'+esc(status)+'）</div>'+target+result+'</article>');
+  }
+ }
+ $('hostEffectUsageRecords').innerHTML=effectCards.join('')||'<p class="muted">暂无已分配效果卡或使用记录。</p>';
 }
 async function refresh(){if(!s.mode||window.__achoPollingStopped)return;if(busy)returnbusy=true;refreshQueued=false;let p={},engine={};try{
  if(s.mode==='host'){const roomDisplay=$('roomCodeDisplay'),restoreInfo=$('hostInfo');if(roomDisplay)roomDisplay.textContent=s.code||'------';if(restoreInfo&&!hostHydrated&&!restoreInfo.textContent.includes('同步失败'))restoreInfo.textContent='房间 '+(s.code||'')+' · 正在读取房间资料…';const initialHostState=window.__achoInitialHostState||null;window.__achoInitialHostState=null;let d=initialHostState;if(!d){let networkError=null;for(let attempt=0;attempt<3;attempt++){try{d=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host});networkError=null;break}catch(err){networkError=err;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)))}}if(networkError)throw networkError}let h=d.hostState||{};if(restoreInfo)restoreInfo.textContent='房间 '+(s.code||'')+' · 资料已接收，正在整理玩家列表…';p=d.publicState||{};if($('screenControlStatus'))$('screenControlStatus').textContent='当前：'+(h.screenControlMode==='manual'?'手动控制场景':'自动跟随游戏')+' · '+(h.screenPreset===2?'第二预设':'第一预设');if(typeof setScreenControlMode==='function')setScreenControlMode(h.screenControlMode==='manual'?'manual':'auto');engine=d.engineState||{};renderHostUsageRecords(h.usageRecords||[],{players:h.players||[],awakeningAssignments:engine.awakeningSkillAssignments||{},effectAssignments:h.effectCardAssignments||{},effectDetails:h.effectCardAssignmentDetails||{}});if(s.mode==='host')syncTieDecisionModal(engine);if(s.mode==='host')syncEffectCardApprovalModal(engine);
