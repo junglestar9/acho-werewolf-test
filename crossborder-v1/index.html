@@ -2969,13 +2969,15 @@ function renderPlayerInventory(d){
  skillBox?.querySelectorAll("[data-skill-enable]").forEach(button=>button.addEventListener("click",()=>runSkill(Number(button.dataset.skillEnable),true)));
  skillBox?.querySelectorAll("[data-skill-skip]").forEach(button=>button.addEventListener("click",()=>runSkill(Number(button.dataset.skillSkip),false)));
  const runEffect=async(index,use)=>{
-  const card=cards[index]||{},cardId=String(card.id||"");
+  const card=cards[index]||{},cardId=String(card.id||""),isFANSHUI=String(card.cardCode||"").toUpperCase()==="FANSHUI";
   if(!cardId)return;
   try{
-   await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use});
    let effectResult=null;
-   if(use&&String(card.cardCode||"").toUpperCase()==="FANSHUI"){
+   if(use&&isFANSHUI){
+    if(opening)await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use:true});
     effectResult=await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId});
+   }else{
+    await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use});
    }
    say(!use?"已选择不使用该效果卡":effectResult?.executed?(effectResult.faction==="wolf"?"反水成功，已立即转换为黑暗阵营":"反水成功，已立即转换为平民阵营"):"效果卡已启用");
    await refresh();
