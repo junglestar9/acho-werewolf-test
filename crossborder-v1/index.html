@@ -2169,6 +2169,16 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #player .player-role-card span{font-size:13px;color:#d8c4a3}
 #player .player-role-card strong{font-size:24px;color:#ffe2a0;overflow-wrap:anywhere}
 #player #playerAvatarBox{margin:0!important;min-width:0}
+#player .player-avatar-picker{display:flex;flex-direction:column;gap:8px;min-width:0}
+#player .player-avatar-picker-title{color:#f4d58d;font-size:14px}
+#player .player-avatar-options{display:flex;align-items:flex-start;gap:9px;flex-wrap:wrap}
+#player .player-avatar-option{width:66px;min-width:66px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 4px;border:1px solid #776447;border-radius:10px;background:linear-gradient(145deg,#302435,#17131d);color:#f4dfb5;cursor:pointer;font-size:12px;transition:border-color .18s,background .18s,transform .18s}
+#player .player-avatar-option:hover{border-color:#f1cf82;background:linear-gradient(145deg,#463343,#211923);transform:translateY(-2px)}
+#player .player-avatar-option:focus-visible{outline:2px solid #f4d58d;outline-offset:2px}
+#player .player-avatar-option img{width:48px;height:48px;object-fit:contain;border-radius:8px}
+#player .player-avatar-upload{box-sizing:border-box;min-height:78px;justify-content:center}
+#player .player-avatar-upload-icon{width:48px;height:48px;display:grid;place-items:center;border:1px dashed #b18b55;border-radius:8px;color:#f4d58d;font-size:30px;font-weight:300}
+#player .player-avatar-picker-hint{font-size:11px}
 #playerInventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 #playerInventory:empty{display:none}
 #player .player-inventory-section[hidden]{display:none!important}
@@ -2237,7 +2247,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div class="player-section-heading"><h3>您的身份</h3><span id="playerCurrentStatus" class="player-status-chip">存活</span></div>
   <div class="player-identity-layout">
     <div class="player-role-card"><span>当前身份</span><strong id="role">等待分配身份</strong></div>
-    <div id="playerAvatarBox" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 16px;padding:12px;border:1px solid #8d6b3c;border-radius:14px;background:linear-gradient(145deg,#28131d,#120b13)"><img id="playerAvatarPreview" alt="玩家头像" style="width:68px;height:68px;border-radius:12px;object-fit:contain;border:1px solid #d6ad61;background:#4b1023"><div style="display:flex;flex-direction:column;gap:7px;min-width:0"><strong style="color:#f4d58d">选择玩家头像</strong><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="avatarNeutral" type="button" class="alt" style="padding:7px 10px">◇ 中性默认</button><button id="avatarMale" type="button" class="alt" style="padding:7px 10px">♂ 男性剪影</button><button id="avatarFemale" type="button" class="alt" style="padding:7px 10px">♀ 女性剪影</button><label style="display:inline-block;padding:7px 10px;border:1px solid #596782;border-radius:9px;cursor:pointer;color:#fff">🖼️ 自定义头像<input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" style="display:none"></label></div><span class="muted" style="font-size:12px">选择后同步显示于第一预设「皇家舞会风」投屏玩家卡片</span></div></div>
+    <div id="playerAvatarBox" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 16px;padding:12px;border:1px solid #8d6b3c;border-radius:14px;background:linear-gradient(145deg,#28131d,#120b13)"><img id="playerAvatarPreview" alt="玩家头像" style="width:68px;height:68px;border-radius:12px;object-fit:contain;border:1px solid #d6ad61;background:#4b1023"><div class="player-avatar-picker"><strong class="player-avatar-picker-title">选择玩家头像</strong><div class="player-avatar-options"><button id="avatarNeutral" type="button" class="player-avatar-option" aria-label="中性默认头像"><img src="./royal-ball-avatars/avatar-neutral-goldglow.webp" alt=""><span>中性</span></button><button id="avatarMale" type="button" class="player-avatar-option" aria-label="男性头像"><img src="./royal-ball-avatars/avatar-male-goldglow.webp" alt=""><span>男性</span></button><button id="avatarFemale" type="button" class="player-avatar-option" aria-label="女性头像"><img src="./royal-ball-avatars/avatar-female-goldglow.webp" alt=""><span>女性</span></button><label class="player-avatar-option player-avatar-upload" aria-label="上传自定义头像"><span class="player-avatar-upload-icon">＋</span><span>自定义</span><input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" style="display:none"></label></div><span class="muted player-avatar-picker-hint">选择后同步显示于第一预设「皇家舞会风」投屏玩家卡片</span></div></div>
   </div>
 </section>
 <div id="playerInventory" class="player-inventory-grid">
