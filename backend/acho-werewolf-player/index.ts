@@ -415,7 +415,9 @@ Deno.serve(async req=>{
    if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
    const currentFaction=getFactionAlignment(actor),nextFaction=currentFaction==="wolf"?"good":"wolf";
    const nextCards=cards.slice();nextCards.splice(cards.indexOf(card),1);
-   privateState.effectCards=nextCards;privateState.faction=nextFaction;privateState.factionAlias=nextFaction==="wolf"?"反水者":null;
+   const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards.slice():[];
+   usedCards.push({...card,usedCount:1,usedAt:new Date().toISOString(),usedUsageId:usageId});
+   privateState.effectCards=nextCards;privateState.usedEffectCards=usedCards;privateState.faction=nextFaction;privateState.factionAlias=nextFaction==="wolf"?"反水者":null;
    actor.privateState=privateState;actor.faction=nextFaction;actor.factionAlias=privateState.factionAlias;actor.effectCards=nextCards;
    const factionVictory=evaluateFactionVictory(players,e.rules||{}),finalStatus=factionVictory?"ended":r.status,finalPhase=factionVictory?"ended":r.phase;
    if(factionVictory){e.status="ended";e.phase="ended";e.winner=factionVictory.winner;e.winReason=factionVictory.reason;}
