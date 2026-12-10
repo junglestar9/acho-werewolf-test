@@ -2172,7 +2172,9 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #playerInventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 #playerInventory:empty{display:none}
 #player .player-inventory-section[hidden]{display:none!important}
-#player .player-inventory-list{display:grid;gap:9px}
+#player .player-inventory-empty{min-height:52px;display:flex;align-items:center;justify-content:center;padding:12px;border:1px dashed #806a4b;border-radius:10px;background:rgba(255,255,255,.025);color:#aeb8ca;font-size:13px}
+ .player-empty-card-slot{min-height:64px;border-color:#8d6b3c;background:linear-gradient(90deg,rgba(141,107,60,.06),rgba(141,107,60,.02))}
+ .player-inventory-list{display:grid;gap:9px}
 #player .player-inventory-card{display:block;width:100%;min-width:0;padding:13px 14px;border-radius:12px;text-align:left;color:#f5ead7;cursor:pointer}
 #player .awakening-inventory .player-inventory-card{border:1px solid #8176ad;background:linear-gradient(145deg,#302c43,#211f30)}
 #player .effect-inventory .player-inventory-card{border:1px solid #a27b5c;background:linear-gradient(145deg,#403027,#29201e)}
@@ -2863,13 +2865,13 @@ function renderPlayerInventory(d){
  }
  const awakeningSection=$("playerAwakeningSection"),effectSection=$("playerEffectSection"),inventory=$("playerInventory");
  if(!awakeningSection||!effectSection||!inventory)return;
- awakeningSection.hidden=skills.length===0;
- effectSection.hidden=cards.length===0;
- inventory.style.display=skills.length||cards.length?"grid":"none";
+ awakeningSection.hidden=false;
+ effectSection.hidden=false;
+ inventory.style.display="grid";
  const skillBox=$("playerAwakeningCards"),effectBox=$("playerEffectCards");
  const escapeText=value=>esc(String(value??""));
  const targetSkills=new Set(["AW-001","AW-004"]);
- if(skillBox)skillBox.innerHTML=skills.map((skill,index)=>{
+ if(skillBox)skillBox.innerHTML=skills.length?skills.map((skill,index)=>{
   const code=String(skill.code||skill.skill_code||"").toUpperCase();
   const choice=awakeningChoices[code]||{};
   const enabled=choice.enabled===true;
@@ -2885,8 +2887,8 @@ function renderPlayerInventory(d){
    }
   }
   return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+escapeText(skill.name||"觉醒技能")+'</button></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small>'+controls+'</div>';
- }).join("");
- if(effectBox)effectBox.innerHTML=cards.map((card,index)=>{
+ }).join(""):'<div class="player-inventory-empty">尚未分配觉醒技能</div>';
+ if(effectBox)effectBox.innerHTML=cards.length?cards.map((card,index)=>{
   const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
   const isArmed=armed[id]?.status==="armed",isPending=pendingCards[id]?.status==="pending";
   const status=decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
@@ -2895,7 +2897,7 @@ function renderPlayerInventory(d){
   const skipDisabled=!opening||locked;
   const cardCode=String(card.cardCode||"").toUpperCase();
   return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+(opening?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'');
- }).join("");
+ }).join(""):'<div class="player-inventory-empty player-empty-card-slot">暂无效果卡</div>';
  const usage=$("playerEffectUsage");
  if(usage)usage.textContent="本局已使用 "+Number(me.effectCardsUsed||0)+"/2";
  const phaseLabel={waiting:"等待开始",opening:"开局选择",night:"夜晚行动",day:"白天",voting:"投票",runoff:"二次投票",hunter:"游侠行动",ended:"本局结束"};
