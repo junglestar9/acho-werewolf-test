@@ -560,6 +560,7 @@ Deno.serve(async req=>{
    v=committedVersion;
   }
   let testBotOpeningActions:any[]=[];
+  let testBotEffectCardActions:any[]=[];
   if(action==="start_game"&&e.testModeEnabled===true){
    const botUrl=`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player`;
    const living=(e.players||[]).filter((p:any)=>p.alive!==false);
@@ -597,7 +598,28 @@ Deno.serve(async req=>{
     stealPotion=selected?.stealPotion||null;
     await submitOpening(bot,"AW-001",!!target,target,stealPotion);
    }
-   if(testBotOpeningActions.length){
+   // Test-mode bots automatically queue assigned FANSHUI cards during the 60-second opening window.
+   // The player endpoint only records the decision here; faction changes remain deferred to opening settlement.
+   const botUrl=`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player`;
+   const botRows=players.filter((row:any)=>row.private_state?.isTestBot===true&&!!row.private_state?.testBotToken&&row.is_alive!==false);
+   for(const bot of living.filter((p:any)=>p.isBot===true)){
+    const row=botRows.find((x:any)=>x.id===bot.id);
+    if(!row)continue;
+    const cards=Array.isArray(bot.effectCards)?bot.effectCards:[];
+    const fanshui=cards.find((card:any)=>String(card.cardCode||"").toUpperCase()==="FANSHUI");
+    if(!fanshui)continue;
+    const callBot=async(body:any)=>{
+     const response=await fetch(botUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify({roomCode:code,playerToken:row.private_state.testBotToken,...body})});
+     const payload=await response.json().catch(()=>({error:"invalid_bot_response"}));
+     return {ok:response.ok,payload};
+    };
+    const decision=await callBot({action:"set_effect_card_decision",cardId:String(fanshui.id),use:true});
+    if(!decision.ok){testBotEffectCardActions.push({seat:bot.seat,cardCode:"FANSHUI",step:"decision",ok:false,error:decision.payload.error||"bot_action_failed"});continue;}
+    const usageId="TESTBOT-FANSHUI:"+r.id+":"+bot.id+":"+String(fanshui.id);
+    const queued=await callBot({action:"use_effect_card",cardId:String(fanshui.id),usageId});
+    testBotEffectCardActions.push({seat:bot.seat,cardCode:"FANSHUI",step:"queue",ok:queued.ok,pending:queued.payload.pending===true,...(!queued.ok?{error:queued.payload.error||"bot_action_failed"}:{})});
+   }
+   if(testBotOpeningActions.length||testBotEffectCardActions.length){
     const {data:latestRoom,error:latestError}=await db.from("ww_rooms").select("version").eq("id",r.id).single();
     if(latestError)throw latestError;
     v=latestRoom.version;
@@ -634,6 +656,6 @@ Deno.serve(async req=>{
    if((remainingChats||0)>0)throw new Error("wolf_chat_clear_verification_failed");
    chatCleared=true;
   }
-  return out({...result,version:v,phase,screenScene:hs.screenScene,chatCleared,chatDeletedCount,...(testBotOpeningActions.length?{testBotOpeningActions}:{}),...(testBotVotes.length?{testBotVotes}:{})});
+  return out({...result,version:v,phase,screenScene:hs.screenScene,chatCleared,chatDeletedCount,...(testBotOpeningActions.length?{testBotOpeningActions}:{}),...(testBotEffectCardActions.length?{testBotEffectCardActions}:{}),...(testBotVotes.length?{testBotVotes}:{})});
  }catch(err){console.error("acho-werewolf-host",err);return out({error:"internal_error"},500);}
 });
