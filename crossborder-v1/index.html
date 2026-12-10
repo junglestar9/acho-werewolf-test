@@ -2904,7 +2904,11 @@ function renderPlayerInventory(d){
   const code=String(skill.code||skill.skill_code||"").toUpperCase();
   const choice=awakeningChoices[code]||{};
   const enabled=choice.enabled===true;
-  const status=enabled?(choice.decision==="pending"?"已选择目标":"已启用"):(choice.decision==="skip"?"未启用":phase==="opening"?"待决定":"未启用");
+  const usage=me.awakeningSkillUsage||{},usageEntry=usage[code]||{};
+  const used=usageEntry===true||usageEntry.used===true||usageEntry.triggered===true||usageEntry.consumed===true||
+   (code==="AW-001"&&(me.copiedSkillUsed===true||me.stolenPotion?.used===true||choice.copyFailed===true))||
+   (code==="AW-004"&&me.awakeningGuardUsed===true);
+  const status=used?"已使用":enabled?(code==="AW-002"||code==="AW-005"?"已启用 · 持续生效":choice.decision==="pending"?"已选择目标":code==="AW-004"&&choice.decision==="locked"?"守护中":"已启用"):(choice.decision==="skip"?"未启用":phase==="opening"?"待决定":"未启用");
   const targetOptions=roster.filter(p=>p.alive!==false&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'" '+(Number(choice.targetSeat)===Number(p.seat)?'selected':'')+'>'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join("");
   let controls="";
   if(opening){
