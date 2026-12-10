@@ -547,6 +547,7 @@ Deno.serve(async req=>{
     skipped.push({seat:hunter.seat,playerId:hunter.id});
     events.push({audience:"player_private",recipient_player_id:hunter.id,event_type:"awakening_scent_hunter_action_saved",payload:{action:"hunter_scent_pass",autoSkipped:true}});
    }
+   if(!skipped.length)return out({ok:true,alreadySkipped:true,phase:e.phase});
    e.actions=actions;hostEvent("awakening_scent_hunter_timeout",{skipped});result={...result,skipped,phase:e.phase};
   }else if(action==="next_night_role"){
    if(phase!=="night")return out({error:"not_night_phase"},409);
