@@ -440,6 +440,18 @@ Deno.serve(async req=>{
    if(status!=="in_game"||phase!=="opening")return out({ok:true,alreadyFinished:true,phase});
    if(e.paused)return out({error:"game_paused"},409);
    if(Date.now()<Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_not_expired"},409);
+   // Test rooms may contain only offline bots, so no player page is available to trigger settlement.
+   // Delegate to one authenticated test-bot session; the player endpoint remains the sole settlement authority.
+   if(e.testModeEnabled===true){
+    const botRow=(players||[]).find((p:any)=>p.is_alive!==false&&p.private_state?.isTestBot===true&&!!p.private_state?.testBotToken);
+    if(botRow){
+     const playerUrl=`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player`;
+     const response=await fetch(playerUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify({roomCode:code,playerToken:botRow.private_state.testBotToken,action:"finish_opening_operations"})});
+     const payload=await response.json().catch(()=>({error:"invalid_player_response"}));
+     if(!response.ok)return out({error:payload.error||"opening_settlement_failed",delegatedToTestBot:true},response.status);
+     return out({ok:true,delegatedToTestBot:true,settlement:payload,phase:payload.phase||"opening",version:payload.version||null});
+    }
+   }
    return out({ok:true,waitingForPlayerSettlement:true,phase:"opening",message:"opening_settlement_owned_by_player_endpoint"});
   }else if(action==="start_game"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
