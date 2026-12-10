@@ -267,6 +267,7 @@ Deno.serve(async req=>{
    const applyDeath=(player:any,reason:string,source="day",persist=true)=>{
     if(!player||!alive(player))return;
     player.alive=false;player.lastWords=null;
+    if(player.role==="witch"&&player.awakeningSkillChoices?.["AW-002"]?.enabled===true)player.awakeningScentDeathRound=Number(e.round||1);
     const hunterSkill=player.role==="hunter"||player.copiedRole==="hunter",poisonDeath=source==="witch_poison"||reason.includes("中毒");
     if(hunterSkill&&source!=="AW-002-hunter-sacrifice"&&(!poisonDeath||(e.rules||{}).hunterPoisonShot===true))e.pendingHunters.push(Number(player.seat));
     if(persist)updates.push({player_id:player.id,is_alive:false});
