@@ -22,7 +22,7 @@ async function authenticateHostSession(roomId:string,credential:string,legacyHas
  return null;
 }
 const ROLES=["villager","wolf","witch","hunter","seer"];
-const NAMES:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药师",hunter:"游侠",seer:"言灵师"};
+const NAMES:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药师",hunter:"游侠",seer:"言灵师",hunter_scent:"寻香魅影狙击"};
 const DEFAULT_RULES={witchSelfSave:false,hunterPoisonShot:false,victoryMode:"parity",tieMode:"runoff",lastWordsEnabled:true,wolfSelfAttack:true,revealVotes:false};
 const SCENES=["lobby","night","day","speech","voting","results","elimination","victory","blank","announcement"];
 const TITLES:Record<string,string>={lobby:"月夜大厅",night:"天黑请闭眼",day:"天亮了",speech:"玩家发言",voting:"投票进行中",results:"投票结果",elimination:"玩家出局",victory:"本局胜利",blank:""};
