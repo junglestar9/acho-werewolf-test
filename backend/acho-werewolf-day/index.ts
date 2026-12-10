@@ -263,16 +263,19 @@ Deno.serve(async req=>{
    const choices={...(guardian.awakeningSkillChoices||{})},guardChoice={...(choices["AW-004"]||{})};
    guardChoice.enabled=false;guardChoice.consumed=true;guardChoice.decision=pending.decision;guardChoice.resolvedAt=new Date().toISOString();choices["AW-004"]=guardChoice;guardian.awakeningSkillChoices=choices;
    const guardianRow=(dbps||[]).find((x:any)=>x.id===guardian.id),guardianPrivate={...(guardianRow?.private_state||{}),awakeningSkillChoices:choices};
-   updates.push({player_id:guardian.id,private_state:guardianPrivate});
-   const applyDeath=(player:any,reason:string)=>{
+   const guardianUpdate:any={player_id:guardian.id,private_state:guardianPrivate};
+   const applyDeath=(player:any,reason:string,persist=true)=>{
     if(!player||!alive(player))return;
     player.alive=false;player.lastWords=null;
     if(player.role==="hunter"||player.copiedRole==="hunter")e.pendingHunters.push(Number(player.seat));
-    updates.push({player_id:player.id,is_alive:false});
+    if(persist)updates.push({player_id:player.id,is_alive:false});
     (e.publicEvents??=[]).push({text:reason,seat:player.seat,name:player.name});
    };
-   if(pending.decision==="failure"){applyDeath(target,pending.reason||"守护失败，目标出局");applyDeath(guardian,"守护失败，守护者替目标死亡");}
+   if(pending.decision==="failure"){applyDeath(target,pending.reason||"守护失败，目标出局");applyDeath(guardian,"守护失败，守护者替目标死亡",false);guardianUpdate.is_alive=false;}
    else (e.publicEvents??=[]).push({text:"守护成功，目标免于本次死亡",seat:target.seat,name:target.name});
+   updates.push(guardianUpdate);
+   events.push({audience:"player_private",recipient_player_id:guardian.id,event_type:"awakening_guard_resolved",payload:{decision:pending.decision,targetSeat:target.seat,targetName:target.name,guardianDied:pending.decision==="failure"}});
+   events.push({audience:"player_private",recipient_player_id:target.id,event_type:"awakening_guard_result",payload:{decision:pending.decision,guardianSeat:guardian.seat,guardianName:guardian.name,targetAlive:pending.decision==="success"}});
    e.awakeningGuardHistory=Array.isArray(e.awakeningGuardHistory)?e.awakeningGuardHistory:[];
    e.awakeningGuardHistory.push({requestId:pending.requestId,round:e.round,guardianSeat:guardian.seat,targetSeat:target.seat,decision:pending.decision,source:pending.source,reason:pending.reason,decidedAt:new Date().toISOString()});
    e.pendingAwakeningGuard=null;
