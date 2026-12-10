@@ -535,6 +535,19 @@ Deno.serve(async req=>{
    const payload=await response.json().catch(()=>({error:"invalid_player_response"}));
    if(!response.ok)return out({error:payload.error||"test_bot_role_timeout_failed"},response.status);
    return out({ok:true,advanced:true,activeRole:role,version:payload.version});
+  }else if(action==="skip_hunter_scent_timeout"){
+   if(status!=="in_game"||phase!=="night"||e.activeRole!=="hunter_scent"||!e.roleTurnDeadline)return out({error:"hunter_scent_not_active"},409);
+   if(Date.now()<Number(e.roleTurnDeadline))return out({error:"hunter_scent_not_expired"},409);
+   const hunters=(e.players||[]).filter((p:any)=>p.alive!==false&&p.role==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
+   const actions=Array.isArray(e.actions)?e.actions:[];
+   const skipped:any[]=[];
+   for(const hunter of hunters){
+    if(actions.some((a:any)=>a.playerId===hunter.id&&(a.type==="hunter_scent_shot"||a.type==="hunter_scent_pass")))continue;
+    actions.push({type:"hunter_scent_pass",playerId:hunter.id,targetPlayerId:null,createdAt:new Date().toISOString(),autoSkipped:true});
+    skipped.push({seat:hunter.seat,playerId:hunter.id});
+    events.push({audience:"player_private",recipient_player_id:hunter.id,event_type:"awakening_scent_hunter_action_saved",payload:{action:"hunter_scent_pass",autoSkipped:true}});
+   }
+   e.actions=actions;hostEvent("awakening_scent_hunter_timeout",{skipped});result={...result,skipped,phase:e.phase};
   }else if(action==="next_night_role"){
    if(phase!=="night")return out({error:"not_night_phase"},409);
    if(e.nightComplete)return out({error:"night_actions_complete"},409);
@@ -551,7 +564,7 @@ Deno.serve(async req=>{
    const index=queue.indexOf(role);
    if(index<0)return out({error:"role_not_in_night_queue"},409);
    e.nightStep=index;e.activeRole=null;e.pendingRole=role;e.roleIntroDeadline=Date.now()+3000;e.nightComplete=false;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfTurnDeadline=null;e.roleTurnDeadline=null;
-   hostEvent("night_role_countdown",{role,roleName:NAMES[role],step:index,manual:true,seconds:3});
+   hostEvent("night_role_countdown",{role,roleName:role==="hunter_scent"?"寻香魅影狙击":NAMES[role],step:index,manual:true,seconds:3});
   }else if(action==="reset_night"){
    if(phase!=="night")return out({error:"not_night_phase"},409);
    e.actions=(e.actions||[]).filter((a:any)=>!["wolf_vote","seer_check","witch_save","witch_poison","hunter_scent_shot","hunter_scent_pass"].includes(a.type));

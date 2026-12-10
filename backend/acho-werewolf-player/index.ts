@@ -95,6 +95,7 @@ Deno.serve(async req=>{
    if(!skill)return out({error:"awakening_skill_not_assigned"},403);
    const choices={...(privateState.awakeningSkillChoices||{})};
    const previousChoice=choices[skillCode]||null;
+   if(skillCode==="AW-002"&&previousChoice?.enabled===true&&!b.enabled)return out({error:"awakening_skill_already_activated"},409);
    if(skillCode==="AW-001"){
     if(b.enabled){
      const targetSeat=Number(b.targetSeat);
