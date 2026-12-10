@@ -2613,7 +2613,7 @@ async function decideAwakeningGuard(decision){
  if(!__awakeningGuardRequestId)return;
  const id=__awakeningGuardRequestId,source=__awakeningGuardSource;
  $('awakeningGuardSuccess').disabled=true;$('awakeningGuardFailure').disabled=true;
- try{await host('resolve_awakening_guard',{requestId:id,decision});if(source==="day")await day('resume_awakening_guard');await refresh();say(decision==='success'?'守护成功，目标免于本次死亡':'守护失败，守护者替目标死亡');}
+ try{await host('resolve_awakening_guard',{requestId:id,decision});await day('resume_awakening_guard');await refresh();say(decision==='success'?'守护成功，目标免于本次死亡':'守护失败，守护者替目标死亡');}
  catch(e){say('守护裁定失败：'+e.message)}
  finally{$('awakeningGuardSuccess').disabled=false;$('awakeningGuardFailure').disabled=false}
 }

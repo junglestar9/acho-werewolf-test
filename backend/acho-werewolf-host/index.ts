@@ -1,3 +1,4 @@
+import { evaluateFactionVictory } from "../acho-werewolf-day/faction-runtime.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -82,6 +83,14 @@ Deno.serve(async req=>{
    e.pendingEffectCardApprovals=pending.filter((x:any)=>x.requestId!==requestId);
    approvalRequest={...request,requestId,requestedAllow:!!b.allowEffect,privateStateBase:structuredClone(source.private_state||{})};
    result={...result,approvalResolved:true};
+  }else if(action==="resolve_awakening_guard"){
+   if(status!=="in_game"||!e.pendingAwakeningGuard)return out({error:"awakening_guard_not_pending"},409);
+   const requestId=String(b.requestId||""),decision=String(b.decision||"");
+   if(!requestId||requestId!==e.pendingAwakeningGuard.requestId)return out({error:"awakening_guard_request_mismatch"},409);
+   if(!["success","failure"].includes(decision))return out({error:"invalid_awakening_guard_decision"},400);
+   e.pendingAwakeningGuard={...e.pendingAwakeningGuard,decision,decidedAt:new Date().toISOString()};
+   hostEvent("awakening_guard_decision_saved",{requestId,decision,guardianSeat:e.pendingAwakeningGuard.guardianSeat,targetSeat:e.pendingAwakeningGuard.targetSeat});
+   result={...result,decisionSaved:true,requestId,decision};
   }else if(action==="set_screen_presentation"){
    if(b.preset!==undefined){const preset=Number(b.preset);if(![1,2,3,4].includes(preset))return out({error:"invalid_screen_preset"},400);hs.screenPreset=preset;}
    if(b.mode!==undefined){
