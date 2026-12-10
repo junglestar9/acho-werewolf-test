@@ -575,7 +575,7 @@ Deno.serve(async req=>{
    if(r.status!=="in_game")return out({error:"wolf_chat_closed"},409);
    if(!actorIsWolf||actorRow.role!==actor.role)return out({error:"role_not_allowed"},403);
    const message=String(b.message||"").trim();if(!message||[...message].length>300)return out({error:"invalid_message"},400);
-   const {data:inserted,error:insertError}=await db.from("ww_wolf_chat").insert({room_id:r.id,player_id:actor.id,seat:actor.factionAlias?0:actor.seat,sender_name:actor.factionAlias||actorRow.display_name,sender_type:actor.factionAlias?"wolf_rebel":"wolf",message}).select("id,seat,sender_name,sender_type,message,created_at").single();
+   const rebelTag=actor.factionAlias==="反水者"||actor.privateState?.factionAlias==="反水者"||actor.private_state?.factionAlias==="反水者"||actor.rebelled===true||actor.privateState?.rebelled===true||actor.private_state?.rebelled===true;const {data:inserted,error:insertError}=await db.from("ww_wolf_chat").insert({room_id:r.id,player_id:actor.id,seat:rebelTag?0:actor.seat,sender_name:rebelTag?"反水者":actorRow.display_name,sender_type:rebelTag?"wolf_rebel":"wolf",message}).select("id,seat,sender_name,sender_type,message,created_at").single();
    if(insertError)throw insertError;return out({ok:true,message:inserted});
   }
   if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_night_phase"},409);
