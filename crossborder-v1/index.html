@@ -1870,6 +1870,16 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #player .effect-inventory .player-inventory-card{border:1px solid #a27b5c;background:linear-gradient(145deg,#403027,#29201e)}
 #player .player-inventory-card:focus-visible{outline:2px solid #f4d58d;outline-offset:2px}
 #player .player-inventory-card strong{display:block;font-size:17px;overflow-wrap:anywhere}
+#player .player-inventory-card{cursor:default}
+#player .player-card-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#player .player-card-title button{flex:1;min-width:0;text-align:left;padding:0;border:0;background:transparent;color:#f5ead7;font-weight:800;font-size:17px}
+#player .player-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#player .player-card-actions button{flex:1;min-width:100px;padding:9px 10px;font-size:13px}
+#player .player-card-actions button[disabled],#player .player-target-select[disabled]{opacity:.45;cursor:not-allowed}
+#player .player-target-select{width:100%;margin-top:10px;padding:10px;border:1px solid #847454;border-radius:9px;background:#171722;color:#f5ead7}
+#player .player-opening-timer{margin:8px 0 12px;padding:11px 13px;border:1px solid #a8894d;border-radius:10px;background:#302719;color:#ffe2a0;font-weight:800;text-align:center}
+#player .player-card-choice{font-size:12px;color:#d8c18e}
+
 #player .player-inventory-card small{display:block;margin-top:5px;color:#c9c2b7;font-size:12px}
 #player .player-inventory-meta{color:#d8c18e;font-size:12px}
 #player .player-action-section{width:100%;margin-top:14px}
@@ -1911,7 +1921,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
   </section>
 </div>
 <section class="player-action-section">
-  <div class="player-section-heading"><h3>操作区</h3><span id="playerActionPhase" class="player-inventory-meta">根据当前游戏阶段显示</span></div>
+  <div class="player-section-heading"><h3>操作区</h3><span id="playerActionPhase" class="player-inventory-meta">根据当前游戏阶段显示</span></div><div id="playerOpeningTimer" class="player-opening-timer" hidden></div>
   <div id="actions"></div>
 </section>
 <section id="wolfChatPanel" class="hidden"><h3>🐺 噬夜者密聊</h3><p class="muted">本局全程开放，只有存活的噬夜者可以查看和发送。</p><div id="wolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="wolfChatInput" maxlength="300" placeholder="输入密聊内容（最多300字）"><button id="wolfChatSend">发送</button></div></section>
@@ -2103,23 +2113,55 @@ function renderPlayerInventory(d){
  const skills=Array.isArray(me.awakeningSkills)?me.awakeningSkills:[];
  const cards=Array.isArray(me.effectCards)?me.effectCards:[];
  const awakeningChoices=me.awakeningSkillChoices||{};
- const effectChoices=d.privateState?.effectCardChoices||{};
+ const privateState=d.privateState||{};
+ const effectChoices=privateState.effectCardChoices||{};
+ const armed=privateState.effectCardArmed||{};
+ const pendingCards=privateState.pendingOpeningEffectCards||{};
+ const roster=Array.isArray(d.publicState?.players)?d.publicState.players:[];
+ const opening=phase==="opening"&&!d.paused&&Number(d.openingOperationsDeadline||0)>serverNow();
+ const timer=$("playerOpeningTimer");
+ if(timer){
+  timer.hidden=phase!=="opening";
+  if(phase==="opening"){
+   const left=Math.max(0,Math.ceil((Number(d.openingOperationsDeadline||0)-serverNow())/1000));
+   timer.textContent=d.paused?"⏸ 开局选择已暂停":"开局选择剩余："+left+" 秒";
+   timer.style.opacity=d.paused?".6":"1";
+  }else timer.textContent="";
+ }
  const awakeningSection=$("playerAwakeningSection"),effectSection=$("playerEffectSection"),inventory=$("playerInventory");
  if(!awakeningSection||!effectSection||!inventory)return;
  awakeningSection.hidden=skills.length===0;
  effectSection.hidden=cards.length===0;
  inventory.style.display=skills.length||cards.length?"grid":"none";
  const skillBox=$("playerAwakeningCards"),effectBox=$("playerEffectCards");
+ const escapeText=value=>esc(String(value??""));
+ const targetSkills=new Set(["AW-001","AW-004"]);
  if(skillBox)skillBox.innerHTML=skills.map((skill,index)=>{
-  const code=String(skill.code||skill.skill_code||"");
+  const code=String(skill.code||skill.skill_code||"").toUpperCase();
   const choice=awakeningChoices[code]||{};
-  const status=choice.enabled===true?(choice.decision==="pending"?"已选择目标":"已启用"):(choice.decision==="skip"?"未启用":phase==="opening"?"待决定":"未启用");
-  return '<button type="button" class="player-inventory-card" data-player-skill-index="'+index+'"><strong>'+esc(skill.name||"觉醒技能")+'</strong><small>'+esc(status)+' · 点击查看规则</small></button>';
+  const enabled=choice.enabled===true;
+  const status=enabled?(choice.decision==="pending"?"已选择目标":"已启用"):(choice.decision==="skip"?"未启用":phase==="opening"?"待决定":"未启用");
+  const targetOptions=roster.filter(p=>p.alive!==false&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'" '+(Number(choice.targetSeat)===Number(p.seat)?'selected':'')+'>'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join("");
+  let controls="";
+  if(opening){
+   if(targetSkills.has(code)){
+    controls='<select class="player-target-select" data-skill-target="'+index+'"><option value="">选择目标玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"更换目标 / 确认":"启用技能")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">不启用</button></div>';
+   }else{
+    const note=code==="AW-005"?"启用后由系统随机选择一名存活玩家。":code==="AW-003"?"启用后会按主持人指定的卡牌执行分裂。":"";
+    controls=(note?'<small>'+escapeText(note)+'</small>':'')+'<div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"已启用":"启用")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">'+(enabled?"取消启用":"不启用")+'</button></div>';
+   }
+  }
+  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+escapeText(skill.name||"觉醒技能")+'</button></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small>'+controls+'</div>';
  }).join("");
  if(effectBox)effectBox.innerHTML=cards.map((card,index)=>{
-  const choice=effectChoices[String(card.id)]||{};
-  const status=choice.decision==="use"?"已启用":choice.decision==="skip"?"未启用":phase==="opening"?"待决定":"持有中";
-  return '<button type="button" class="player-inventory-card" data-player-effect-index="'+index+'"><strong>'+esc(card.name||"效果卡")+'</strong><small>'+esc(status)+' · 点击查看规则</small></button>';
+  const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
+  const isArmed=armed[id]?.status==="armed",isPending=pendingCards[id]?.status==="pending";
+  const status=decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
+  const locked=!!decision;
+  const useDisabled=!opening||locked||(Number(me.effectCardsUsed||0)>=2);
+  const skipDisabled=!opening||locked;
+  const cardCode=String(card.cardCode||"").toUpperCase();
+  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+(opening?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'');
  }).join("");
  const usage=$("playerEffectUsage");
  if(usage)usage.textContent="本局已使用 "+Number(me.effectCardsUsed||0)+"/2";
@@ -2130,18 +2172,58 @@ function renderPlayerInventory(d){
  const openRule=(name,paragraphs)=>{
   if(!modal||!title||!body)return;
   title.textContent=name;
-  body.innerHTML=paragraphs.filter(Boolean).map(line=>"<p>"+esc(line)+"</p>").join("");
+  body.innerHTML=paragraphs.filter(Boolean).map(line=>"<p>"+escapeText(line)+"</p>").join("");
   modal.classList.remove("hidden");
  };
- skillBox?.querySelectorAll("[data-player-skill-index]").forEach(button=>button.addEventListener("click",()=>{
-  const skill=skills[Number(button.dataset.playerSkillIndex)]||{};
-  const rules=skill.rules||{};
-  openRule(skill.name||"觉醒技能",[skill.description,rules.summary,rules.description,rules.effect,rules.text].filter((v)=>typeof v==="string").join("\n\n")||"暂无规则说明");
+ skillBox?.querySelectorAll("[data-player-skill-rule]").forEach(button=>button.addEventListener("click",()=>{
+  const skill=skills[Number(button.dataset.playerSkillRule)]||{},rules=skill.rules||{};
+  openRule(skill.name||"觉醒技能",[skill.description,rules.summary,rules.description,rules.effect,rules.text].filter(v=>typeof v==="string").join("\n\n")||"暂无规则说明");
  }));
- effectBox?.querySelectorAll("[data-player-effect-index]").forEach(button=>button.addEventListener("click",()=>{
-  const card=cards[Number(button.dataset.playerEffectIndex)]||{};
+ effectBox?.querySelectorAll("[data-player-effect-rule]").forEach(button=>button.addEventListener("click",()=>{
+  const card=cards[Number(button.dataset.playerEffectRule)]||{};
   openRule(card.name||"效果卡",[card.effectText,card.usageCondition,card.usageLimit?("使用次数上限："+card.usageLimit):""].filter(Boolean).join("\n\n")||"暂无规则说明");
  }));
+ const runSkill=async(index,enabled)=>{
+  const skill=skills[index]||{},code=String(skill.code||skill.skill_code||"").toUpperCase();
+  let targetSeat=null;
+  if(enabled&&targetSkills.has(code)){
+   const select=skillBox.querySelector('[data-skill-target="'+index+'"]');
+   targetSeat=Number(select?.value||0);
+   if(!targetSeat){say("请先选择目标玩家");return}
+  }
+  try{
+   await api("player",{roomCode:s.code,playerToken:s.player,action:"set_awakening_activation",skillCode:code,enabled,targetSeat});
+   say(enabled?"觉醒技能选择已保存":"已选择不启用该觉醒技能");
+   await refresh();
+  }catch(e){say("觉醒技能操作失败："+e.message);await refresh().catch(()=>{})}
+ };
+ skillBox?.querySelectorAll("[data-skill-enable]").forEach(button=>button.addEventListener("click",()=>runSkill(Number(button.dataset.skillEnable),true)));
+ skillBox?.querySelectorAll("[data-skill-skip]").forEach(button=>button.addEventListener("click",()=>runSkill(Number(button.dataset.skillSkip),false)));
+ const runEffect=async(index,use)=>{
+  const card=cards[index]||{},cardId=String(card.id||"");
+  if(!cardId)return;
+  try{
+   await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use});
+   if(use&&String(card.cardCode||"").toUpperCase()==="FANSHUI"){
+    await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId});
+   }
+   say(use?"效果卡已启用":"已选择不使用该效果卡");
+   await refresh();
+  }catch(e){say("效果卡操作失败："+e.message);await refresh().catch(()=>{})}
+ };
+ effectBox?.querySelectorAll("[data-effect-use]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectUse),true)));
+ effectBox?.querySelectorAll("[data-effect-skip]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectSkip),false)));
+ if(window.__playerOpeningTimer)clearInterval(window.__playerOpeningTimer);
+ if(phase==="opening"&&Number(d.openingOperationsDeadline||0)>0){
+  const deadline=Number(d.openingOperationsDeadline);
+  window.__playerOpeningTimer=setInterval(()=>{
+   const el=$("playerOpeningTimer");
+   if(!el||!document.getElementById("player")||document.getElementById("player").classList.contains("hidden")){clearInterval(window.__playerOpeningTimer);return}
+   const left=Math.max(0,Math.ceil((deadline-serverNow())/1000));
+   el.textContent=d.paused?"⏸ 开局选择已暂停":"开局选择剩余："+left+" 秒";
+   if(left===0)el.textContent="开局选择时间已结束，等待进入第一夜";
+  },250);
+ }else if(window.__playerOpeningTimer){clearInterval(window.__playerOpeningTimer);window.__playerOpeningTimer=null}
 }
 
 function royalSilhouetteData(gender){
