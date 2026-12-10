@@ -312,8 +312,7 @@ Deno.serve(async req=>{
     else{
      const win=evaluateFactionVictory(players,e.rules||{});
      if(win){e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;}
-     else{e.phase=resume;if(resume==="night"){e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];e.nightQueue=["wolf","witch","seer"].filter((role:string)=>players.some((p:any)=>alive(p)&&(p.role===role||(p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true)))));
- e.nightQueue=buildNightQueue(e,players);}}
+     else{e.phase=resume;if(resume==="night"){e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];e.nightQueue=buildNightQueue(e,players);}}
     }
    }
    events.push({audience:"host",event_type:"awakening_guard_resolved",payload:{guardianSeat:guardian.seat,targetSeat:target.seat,decision:pending.decision,phase:e.phase,pendingGuard:!!e.pendingAwakeningGuard,pendingHunters:e.pendingHunters||[]}});
