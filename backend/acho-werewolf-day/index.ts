@@ -44,13 +44,19 @@ function queueDeath(e:any,p:any,reason:string,source:string){
  }
  return die(e,p,reason);
 }
+function buildNightQueue(e:any,players:any[]){
+ const queue=["wolf","witch","seer"].filter(role=>players.some((p:any)=>alive(p)&&(p.role===role||(p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true)))));
+ const scentHunter=players.some((p:any)=>alive(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((s:any)=>String(s.code||s.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
+ if(scentHunter)queue.push("hunter_scent");
+ return queue;
+}
 function finishAfterDeaths(e:any,players:any[],resume:string){
  if(e.pendingAwakeningGuard||e.pendingDeathQueue?.length){e.pendingResumePhase=resume;return null;}
  if(e.pendingHunters.length){e.resumePhase=resume;e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;return null;}
  const win=victory(players,e.rules);
  if(win){e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;return win;}
  e.phase=resume;
- if(resume==="night"){e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];e.nightQueue=["wolf","witch","seer"].filter(role=>players.some((p:any)=>alive(p)&&(p.role===role||(p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true)))));}
+ if(resume==="night"){e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];e.nightQueue=buildNightQueue(e,players);}
  return null;
 }
 Deno.serve(async req=>{
@@ -282,11 +288,12 @@ Deno.serve(async req=>{
    e.awakeningGuardHistory=Array.isArray(e.awakeningGuardHistory)?e.awakeningGuardHistory:[];
    e.awakeningGuardHistory.push({requestId:pending.requestId,round:e.round,guardianSeat:guardian.seat,targetSeat:target.seat,decision:pending.decision,source:pending.source,reason:pending.reason,decidedAt:new Date().toISOString()});
    e.pendingAwakeningGuard=null;
+   const resumeAfterGuard=e.pendingResumePhase||e.resumePhase||"day";
    const queue=Array.isArray(e.pendingDeathQueue)?e.pendingDeathQueue:[];e.pendingDeathQueue=[];
    while(queue.length&&!e.pendingAwakeningGuard){
     const item=queue.shift(),queuedTarget=players.find((p:any)=>p.id===item.playerId&&alive(p));if(!queuedTarget)continue;
     const nextGuardian=item.source==="AW-002-hunter-sacrifice"?null:guardianFor(e,queuedTarget);
-    if(nextGuardian){e.pendingAwakeningGuard={requestId:crypto.randomUUID(),source:item.source||"day",guardianPlayerId:nextGuardian.id,guardianSeat:nextGuardian.seat,guardianName:nextGuardian.name,targetPlayerId:queuedTarget.id,targetSeat:queuedTarget.seat,targetName:queuedTarget.name,reason:item.reason,queuedAt:item.queuedAt};e.pendingDeathQueue=queue;e.pendingResumePhase=resume;break;}
+    if(nextGuardian){e.pendingAwakeningGuard={requestId:crypto.randomUUID(),source:item.source||"day",guardianPlayerId:nextGuardian.id,guardianSeat:nextGuardian.seat,guardianName:nextGuardian.name,targetPlayerId:queuedTarget.id,targetSeat:queuedTarget.seat,targetName:queuedTarget.name,reason:item.reason,queuedAt:item.queuedAt};e.pendingDeathQueue=queue;e.pendingResumePhase=resumeAfterGuard;break;}
     applyDeath(queuedTarget,item.reason||"死亡结算",item.source||"day");
    }
    if(!e.pendingAwakeningGuard){
@@ -306,10 +313,7 @@ Deno.serve(async req=>{
      const win=evaluateFactionVictory(players,e.rules||{});
      if(win){e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;}
      else{e.phase=resume;if(resume==="night"){e.round=(e.round||1)+1;e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];e.nightQueue=["wolf","witch","seer"].filter((role:string)=>players.some((p:any)=>alive(p)&&(p.role===role||(p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true)))));
- const scentHunter=players.some((p:any)=>alive(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((s:any)=>String(s.code||s.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
- if(scentHunter)e.nightQueue.push("hunter_scent");
- const scentHunter=players.some((p:any)=>alive(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((s:any)=>String(s.code||s.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
- if(scentHunter)e.nightQueue.push("hunter_scent");}}
+ e.nightQueue=buildNightQueue(e,players);}}
     }
    }
    events.push({audience:"host",event_type:"awakening_guard_resolved",payload:{guardianSeat:guardian.seat,targetSeat:target.seat,decision:pending.decision,phase:e.phase,pendingGuard:!!e.pendingAwakeningGuard,pendingHunters:e.pendingHunters||[]}});
