@@ -2924,11 +2924,13 @@ function renderPlayerInventory(d){
  if(effectBox)effectBox.innerHTML=cards.length?cards.map((card,index)=>{
   const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
   const isArmed=armed[id]?.status==="armed",isPending=pendingCards[id]?.status==="pending";
-  const status=card.__used?("已使用"+(Number(card.usedCount||1)>1?" ×"+Number(card.usedCount):"")):decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
-  const useDisabled=!opening||(Number(me.effectCardsUsed||0)>=2);
+  const cardCode=String(card.cardCode||"").toUpperCase(),isFANSHUI=cardCode==="FANSHUI";
+  const canUseNow=opening||(isFANSHUI&&phase!=="waiting"&&phase!=="ended"&&!d.paused);
+  const status=card.__used?("已使用"+(Number(card.usedCount||1)>1?" ×"+Number(card.usedCount):"")):decision==="use"?(isPending?"等待结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":opening?"待决定":"持有中";
+  const useDisabled=!canUseNow||(Number(me.effectCardsUsed||0)>=2);
   const skipDisabled=!opening||decision==="skip";
-  const cardCode=String(card.cardCode||"").toUpperCase();
-  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+(opening&&!card.__used?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'');
+  const controlsVisible=!card.__used&&(opening||(isFANSHUI&&canUseNow));
+  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+(controlsVisible?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+' >'+(opening?'启用':'立即使用')+'</button>'+(opening?'<button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button>':'')+'</div>':'');
  }).join(""):'<div class="player-inventory-empty player-empty-card-slot">暂无效果卡</div>';
  const usage=$("playerEffectUsage");
  if(usage)usage.textContent="本局已使用 "+Number(me.effectCardsUsed||0)+"/2";
