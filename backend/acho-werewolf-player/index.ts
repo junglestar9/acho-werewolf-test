@@ -60,10 +60,11 @@ Deno.serve(async req=>{
    const tasks:any[]=[];
    for(const item of skills){
     const code=String(item.code||item.skill_code||"").toUpperCase();
-    if(!["AW-001","AW-003","AW-004","AW-005"].includes(code))continue;
+    if(!["AW-001","AW-002","AW-003","AW-004","AW-005"].includes(code))continue;
     const saved=choices[code]||{},enabled=saved.enabled===true;
     const common={id:code,choice:code==="AW-001"||code==="AW-004"?(saved.targetSeat==null?null:String(saved.targetSeat)):null,status:enabled?"selected":"undecided",skipped:saved.enabled===false};
     if(code==="AW-001")tasks.push({...common,kind:"mirror_target",legalChoices:legalTargets});
+     if(code==="AW-002")tasks.push({...common,kind:"scent_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",seat:"启用",name:"寻香魅影"}]});
     if(code==="AW-004")tasks.push({...common,kind:"guardian_target",legalChoices:legalTargets});
     if(code==="AW-003"){
      const splitId=String(actorRow.private_state?.awakeningSplitCardId||"");
@@ -78,7 +79,7 @@ Deno.serve(async req=>{
    if(r.status!=="in_game"||r.phase!=="opening"||e.paused||Date.now()>=Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_expired"},409);
    if(!actorRow.is_alive)return out({error:"player_eliminated"},403);
    const skillCode=String(b.operationId||"").trim().toUpperCase(),enabled=action==="submit_opening_operation",choice=String(b.choice||"");
-   if(!["AW-001","AW-003","AW-004","AW-005"].includes(skillCode))return out({error:"invalid_opening_operation"},400);
+   if(!["AW-001","AW-002","AW-003","AW-004","AW-005"].includes(skillCode))return out({error:"invalid_opening_operation"},400);
    if(enabled&&(skillCode==="AW-001"||skillCode==="AW-004"))b.targetSeat=Number(choice);
    if(enabled&&skillCode==="AW-003"&&choice!==String(actorRow.private_state?.awakeningSplitCardId||""))return out({error:"opening_split_card_mismatch"},409);
    if(enabled&&skillCode==="AW-005"&&choice!=="启用")return out({error:"invalid_opening_choice"},400);
@@ -125,7 +126,7 @@ Deno.serve(async req=>{
    if(!skill)return out({error:"awakening_skill_not_assigned"},403);
    const choices={...(privateState.awakeningSkillChoices||{})};
    const previousChoice=choices[skillCode]||null;
-   if(skillCode==="AW-002"&&previousChoice?.enabled===true&&!b.enabled)return out({error:"awakening_skill_already_activated"},409);
+   
    if(skillCode==="AW-001"){
     if(b.enabled){
      const targetSeat=Number(b.targetSeat);
