@@ -2161,9 +2161,9 @@ function renderPlayerInventory(d){
   const canRetryHuan=cardCode==="HUANSHUAI"&&decision==="use";
   const useDisabled=!opening||(locked&&!canRetryHuan)||(Number(me.effectCardsUsed||0)>=2);
   const skipDisabled=!opening||locked;
-  const targetOptions=cardCode==="HUANSHUAI"?roster.filter(p=>p.alive!==false&&p.id!==me.id&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'">'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join(""):"";
+  const targetOptions=cardCode==="HUANSHUAI"?roster.filter(p=>p.alive!==false&&p.id!==me.id&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'" '+(Number(choice.targetSeat)===Number(p.seat)?'selected':'')+'>'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join(""):"";
   const targetControl=cardCode==="HUANSHUAI"&&opening?'<select class="player-target-select" data-effect-target="'+index+'"><option value="">选择交换身份的玩家</option>'+targetOptions+'</select>':"";
-  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+(opening?targetControl+'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'');
+  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+(opening?targetControl+'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>'+(canRetryHuan?'继续执行':'启用')+'</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'');
  }).join("");
  const usage=$("playerEffectUsage");
  if(usage)usage.textContent="本局已使用 "+Number(me.effectCardsUsed||0)+"/2";
