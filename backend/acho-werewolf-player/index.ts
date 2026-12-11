@@ -390,7 +390,7 @@ Deno.serve(async req=>{
    const openingPrivateStateByPlayer=new Map(openingPlayerUpdates.map((x:any)=>[x.player_id,x.private_state]));
    e.players=(e.players||[]).map((p:any)=>{const row=(dbps||[]).find((x:any)=>x.id===p.id);const ps=structuredClone(openingPrivateStateByPlayer.get(p.id)||row?.private_state||p.privateState||{});return {...p,privateState:ps,copiedRole:ps.copiedRole||p.copiedRole||null};});
    const scentHunter=(e.players||[]).some((p:any)=>alive(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
-   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?(e.players||[]).some((p:any)=>alive(p)&&isWolfFactionMember(p)&&p.factionAlias!=="反水者"):(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role===role)||copiedRoles.includes(role));
+   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?(e.players||[]).some((p:any)=>alive(p)&&p.factionAlias!=="反水者"&&(p.role==="wolf"||isWolfFactionMember(p))):(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role===role)||copiedRoles.includes(role));
    if(scentHunter)e.nightQueue.push("hunter_scent");
    const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    e.pendingEffectCardApprovals=[];
