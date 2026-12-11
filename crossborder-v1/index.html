@@ -2609,6 +2609,29 @@ function renderOpeningOperations(data){
  if(!data?.active){
   panel.hidden=true;
   if(window.__playerOpeningClock){clearInterval(window.__playerOpeningClock);window.__playerOpeningClock=null;}
+  const expiredDeadline=Number(data?.deadline||0);
+  const serverOffset=Number(data?.serverNow||Date.now())-Date.now();
+  if(!data?.paused&&expiredDeadline>0&&Date.now()+serverOffset>=expiredDeadline&&!window.__openingFinishPromise){
+   window.__openingFinishPromise=(async()=>{
+    for(let attempt=0;attempt<5;attempt++){
+     try{
+      const result=await api("player",{roomCode:s.code,playerToken:s.player,action:"finish_opening_operations"});
+      await refresh();
+      return result;
+     }catch(error){
+      if(error.message==="game_paused")return;
+      if(error.message==="state_conflict_retry"||error.message==="opening_operations_not_expired"){
+       await new Promise(resolve=>setTimeout(resolve,[300,700,1200,1800,2500][attempt]));
+       continue;
+      }
+      if(error.message==="opening_operations_closed"){await refresh();return;}
+      say("第一夜自动结算失败："+error.message);
+      return;
+     }
+    }
+    say("第一夜正在结算，请稍后刷新房间状态。");
+   })().finally(()=>{window.__openingFinishPromise=null;});
+  }
   return;
  }
  panel.hidden=false;
