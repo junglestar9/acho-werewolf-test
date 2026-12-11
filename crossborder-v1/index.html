@@ -1897,15 +1897,26 @@ body:has(#screen.preset-one:not(.hidden)) main{
  #player .player-identity-section,#player .player-inventory-section,#player .player-action-section{padding:13px}
 }
 
-/* Awakening library: compact multi-column skill tiles */
-#awakeningSkillList.effect-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
-#awakeningSkillList .effect-card-tile{min-height:0}
-#awakeningSkillList .effect-card-heading{align-items:center}
+/* Awakening and effect libraries: three-column card grids */
+#awakeningSkillList.effect-card-grid,
+#effectCardList.effect-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px!important;align-items:stretch}
+#awakeningSkillList .effect-card-tile,
+#effectCardList .effect-card-tile{min-height:0}
+#awakeningSkillList .effect-card-heading,
+#effectCardList .effect-card-heading{align-items:center}
 #awakeningSkillList .effect-card-art{flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;max-height:42px!important}
-#awakeningSkillList .effect-card-meta{margin:6px 0;font-size:12px}
-#awakeningSkillList .effect-card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
-#awakeningSkillList .effect-card-actions button{padding:6px 10px;min-height:32px}
-@media(max-width:620px){#awakeningSkillList.effect-card-grid{grid-template-columns:1fr}}
+#awakeningSkillList .effect-card-meta,
+#effectCardList .effect-card-meta{margin:6px 0;font-size:12px}
+#awakeningSkillList .effect-card-actions,
+#effectCardList .effect-card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+#awakeningSkillList .effect-card-actions button,
+#effectCardList .effect-card-actions button{padding:6px 10px;min-height:32px}
+@media(max-width:760px){
+ #awakeningSkillList.effect-card-grid,#effectCardList.effect-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ #awakeningSkillList.effect-card-grid,#effectCardList.effect-card-grid{grid-template-columns:1fr}
+}
 /* Player assignment modal: compact split layout matching the reference */
 #playerAssignModal .assignment-modal-card{width:min(570px,calc(100vw - 28px));max-width:570px;max-height:min(88vh,820px);display:flex;flex-direction:column;overflow:hidden;padding:16px}
 #playerAssignModal #playerAssignTitle{margin:0 0 10px;color:#f3d79b;font-size:20px}
