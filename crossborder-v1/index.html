@@ -2792,9 +2792,8 @@ function renderPlayerInventory(d){
   const isArmed=armed[id]?.status==="armed",isPending=pendingCards[id]?.status==="pending";
   const result=card.openingResult||pendingCards[id]?.status||"";
   const status=result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
-  const locked=!!decision;
-  const useDisabled=!opening||locked||(Number(me.effectCardsUsed||0)>=2);
-  const skipDisabled=!opening||locked;
+  const useDisabled=!opening||(!decision||decision==="skip")&&Number(me.effectCardsUsed||0)>=2;
+  const skipDisabled=!opening;
   const cardCode=String(card.cardCode||"").toUpperCase();
   return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+(opening?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'');
  }).join("");
@@ -2839,9 +2838,6 @@ function renderPlayerInventory(d){
   if(!cardId)return;
   try{
    await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use});
-   if(use&&String(card.cardCode||"").toUpperCase()==="FANSHUI"){
-    await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId});
-   }
    say(use?"效果卡已启用":"已选择不使用该效果卡");
    await refresh();
   }catch(e){say("效果卡操作失败："+e.message);await refresh().catch(()=>{})}
