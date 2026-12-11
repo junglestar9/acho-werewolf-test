@@ -467,7 +467,7 @@ Deno.serve(async req=>{
    if(factionVictory)events.push({audience:"host",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason,trigger:"effect_card_faction_switch"}},{audience:"screen",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason}});
    const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
     p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:finalStatus,p_phase:finalPhase,
-    p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+    p_player_updates:[{player_id:actor.id,role:nextRole,private_state:privateState}],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
    });
    if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
    return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name,usageId,used:settlement?.usageCount??used+1,limit:2,faction:nextFaction,gameEnded:!!factionVictory,winner:factionVictory?.winner||null,winReason:factionVictory?.reason||null,version:settlement?.version,message:"effect_card_executed"});
