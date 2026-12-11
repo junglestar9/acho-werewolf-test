@@ -2793,10 +2793,13 @@ function renderPlayerInventory(d){
   const isArmed=armed[id]?.status==="armed",isPending=pendingCards[id]?.status==="pending";
   const result=card.openingResult||pendingCards[id]?.status||"";
   const status=result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
-  const useDisabled=!opening||(!decision||decision==="skip")&&Number(me.effectCardsUsed||0)>=2;
-  const skipDisabled=!opening;
   const cardCode=String(card.cardCode||"").toUpperCase();
-  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+(opening?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'');
+  const isFanshui=cardCode==="FANSHUI";
+  const fanshuiAvailable=isFanshui&&phase!=="waiting"&&phase!=="ended"&&!d.paused;
+  const useDisabled=isFanshui?(!fanshuiAvailable||Number(me.effectCardsUsed||0)>=2):(!opening||(!decision||decision==="skip")&&Number(me.effectCardsUsed||0)>=2);
+  const skipDisabled=!opening||isFanshui;
+  const controls=isFanshui?(fanshuiAvailable?'<div class="player-card-actions"><button type="button" data-effect-now="'+index+'" '+(useDisabled?'disabled':'')+'>立即反水</button></div>':''):(opening?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'');
+  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+controls;
  }).join("");
  const usage=$("playerEffectUsage");
  if(usage)usage.textContent="本局已使用 "+Number(me.effectCardsUsed||0)+"/2";
@@ -2838,11 +2841,19 @@ function renderPlayerInventory(d){
   const card=cards[index]||{},cardId=String(card.id||"");
   if(!cardId)return;
   try{
-   await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use});
-   say(use?"效果卡已启用":"已选择不使用该效果卡");
+   const cardCode=String(card.cardCode||"").toUpperCase();
+   if(cardCode==="FANSHUI"){
+    if(!use)return;
+    await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId,usageId:crypto.randomUUID()});
+    say("反水成功，阵营已立即转换");
+   }else{
+    await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use});
+    say(use?"效果卡已启用":"已选择不使用该效果卡");
+   }
    await refresh();
   }catch(e){say("效果卡操作失败："+e.message);await refresh().catch(()=>{})}
  };
+ effectBox?.querySelectorAll("[data-effect-now]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectNow),true)));
  effectBox?.querySelectorAll("[data-effect-use]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectUse),true)));
  effectBox?.querySelectorAll("[data-effect-skip]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectSkip),false)));
  // 开局倒数由 renderOpeningOperations 独立管理，背包渲染不得覆盖倒数面板。
