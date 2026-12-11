@@ -552,6 +552,8 @@ Deno.serve(async req=>{
   }else if(action==="next_night_role"){
    if(phase!=="night")return out({error:"not_night_phase"},409);
    if(e.nightComplete)return out({error:"night_actions_complete"},409);
+   const expectedStep=Number(b.expectedStep);
+   if(!Number.isInteger(expectedStep)||expectedStep!==Number(e.nightStep??-1))return out({error:"night_step_conflict",currentStep:Number(e.nightStep??-1)},409);
    e.nightStep=Number(e.nightStep??-1)+1;
    if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.pendingRole=null;e.roleIntroDeadline=null;e.nightComplete=true;hostEvent("night_roles_complete",{round:e.round});}
    else{e.pendingRole=e.nightQueue[e.nightStep];e.activeRole=null;e.roleIntroDeadline=Date.now()+3000;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfTurnDeadline=null;e.roleTurnDeadline=null;hostEvent("night_role_countdown",{role:e.pendingRole,roleName:e.pendingRole==="hunter_scent"?"寻香魅影狙击":NAMES[e.pendingRole],step:e.nightStep,seconds:3});}
