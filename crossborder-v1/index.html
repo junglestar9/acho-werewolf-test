@@ -2651,10 +2651,10 @@ function renderOpeningOperations(data){
   const choices=(task.legalChoices||[]).map(choice=>{
    const value=typeof choice==="string"?choice:String(choice.id);
    const label=typeof choice==="string"?choice:(String(choice.seat)+"号 · "+String(choice.name||"玩家"));
-   return '<button type="button" data-opening-task="'+esc(task.id)+'" data-opening-choice="'+esc(value)+'" class="alt" '++' style="margin:4px 6px 4px 0;'+(selected&&String(task.choice)===value?'border:2px solid #e8c875;background:#5b4726;color:#fff':'')+'">'+esc(label)+'</button>';
+   return '<button type="button" data-opening-task="'+esc(task.id)+'" data-opening-choice="'+esc(value)+'" class="alt" ' + ' style="margin:4px 6px 4px 0;'+(selected&&String(task.choice)===value?'border:2px solid #e8c875;background:#5b4726;color:#fff':'')+'">'+esc(label)+'</button>';
   }).join("");
   const status=selected?"已选择，可在倒计时结束前更换":task.skipped?"已选择不主动操作，截止时仍会随机决定":"尚未选择";
-  return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>'+esc(title)+'</strong><div class="muted" style="font-size:12px;margin:4px 0">'+status+'</div><div>'+choices+'</div><button type="button" data-opening-skip="'+esc(task.id)+'" class="alt" '++' style="margin-top:5px">不选择</button></div>';
+  return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>'+esc(title)+'</strong><div class="muted" style="font-size:12px;margin:4px 0">'+status+'</div><div>'+choices+'</div><button type="button" data-opening-skip="'+esc(task.id)+'" class="alt" ' + ' style="margin-top:5px">不选择</button></div>';
  }).join("")||'';
  if(window.__playerOpeningClock)clearInterval(window.__playerOpeningClock);
  const tick=()=>{
