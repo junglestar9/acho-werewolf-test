@@ -2810,11 +2810,10 @@ function showRoleConfirmation(counts,total,mode,extraAssignments={}){
  const effectCatalog=window.__effectCardCatalog||[],skillCatalog=window.__awakeningSkillCatalog||[];
  const findName=(catalog,id)=>{const item=catalog.find(x=>String(x.id||x.cardCode||x.code||x.skillCode||x.skill_code)===String(id));return item?.name||item?.title||String(id)};
  const sections=[];
- const effectRows=players.map(player=>{const seat=String(player.seat),ids=Array.isArray(effectMap[seat])?effectMap[seat]:[];return '<div><b>'+seat+'号 '+esc(player.name||'玩家')+'：</b>'+(ids.length?ids.map(id=>esc(extraAssignments.effectDetails?.[id]?.name||findName(effectCatalog,id))).join('、'):'未分配')+'</div>'});
- const skillRows=players.map(player=>{const seat=String(player.seat),ids=Array.isArray(skillMap[seat])?skillMap[seat]:[];return '<div><b>'+seat+'号 '+esc(player.name||'玩家')+'：</b>'+(ids.length?ids.map(id=>esc(findName(skillCatalog,id))).join('、'):'未分配')+'</div>'});
- const noPlayers='<div>未分配</div>';
- sections.push('<section><strong>🃏 效果卡分配</strong>'+(effectRows.length?effectRows.join(''):noPlayers)+'</section>');
- sections.push('<section><strong>✨ 觉醒技能分配</strong>'+(skillRows.length?skillRows.join(''):noPlayers)+'</section>');
+ const effectRows=players.map(player=>{const seat=String(player.seat),ids=Array.isArray(effectMap[seat])?effectMap[seat]:[];return ids.length?'<div><b>'+seat+'号 '+esc(player.name||'玩家')+'：</b>'+ids.map(id=>esc(extraAssignments.effectDetails?.[id]?.name||findName(effectCatalog,id))).join('、')+'</div>':''}).filter(Boolean);
+ const skillRows=players.map(player=>{const seat=String(player.seat),ids=Array.isArray(skillMap[seat])?skillMap[seat]:[];return ids.length?'<div><b>'+seat+'号 '+esc(player.name||'玩家')+'：</b>'+ids.map(id=>esc(findName(skillCatalog,id))).join('、')+'</div>':''}).filter(Boolean);
+ sections.push('<section><strong>🃏 效果卡分配</strong>'+(effectRows.length?effectRows.join(''):'<div>未分配</div>')+'</section>');
+ sections.push('<section><strong>✨ 觉醒技能分配</strong>'+(skillRows.length?skillRows.join(''):'<div>未分配</div>')+'</section>');
  const extra=$('roleConfirmExtras');extra.innerHTML=sections.join('');extra.classList.remove('hidden');
  $('roleConfirmModal').classList.remove('hidden');
 }
