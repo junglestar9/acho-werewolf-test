@@ -25,7 +25,7 @@ Deno.serve(async req=>{
   dbps=loadedPlayers||[];
   const th=await hash(token),actorRow=(dbps||[]).find((p:any)=>eq(p.token_hash,th));
   if(!actorRow)return out({error:"invalid_player_token"},403);
-  const action=String(b.action||"");
+  let action=String(b.action||"");
   // Avatar is a profile setting, not a game action: allow it while paused or after elimination.
   if(action==="update_avatar"){
    const avatar=String(b.avatar||"");
@@ -51,6 +51,39 @@ Deno.serve(async req=>{
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);
   if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);actor.factionAlias=actor.factionAlias||actor.privateState?.factionAlias||null;}
   if(!actor)return out({error:"player_state_missing"},409);
+  if(action==="get_opening_operations"){
+   const deadline=Number(e.openingOperationsDeadline||0),serverNow=Date.now();
+   const active=r.status==="in_game"&&r.phase==="opening"&&deadline>0&&serverNow<deadline;
+   const skills=Array.isArray(actorRow.private_state?.awakeningSkills)?actorRow.private_state.awakeningSkills:[];
+   const choices=actorRow.private_state?.awakeningSkillChoices||{};
+   const legalTargets=players.filter((p:any)=>alive(p)&&p.id!==actor.id).map((p:any)=>({id:String(p.seat),seat:p.seat,name:p.name}));
+   const tasks:any[]=[];
+   for(const item of skills){
+    const code=String(item.code||item.skill_code||"").toUpperCase();
+    if(!["AW-001","AW-003","AW-004","AW-005"].includes(code))continue;
+    const saved=choices[code]||{},enabled=saved.enabled===true;
+    const common={id:code,choice:code==="AW-001"||code==="AW-004"?(saved.targetSeat==null?null:String(saved.targetSeat)):null,status:enabled?"selected":"undecided",skipped:saved.enabled===false};
+    if(code==="AW-001")tasks.push({...common,kind:"mirror_target",legalChoices:legalTargets});
+    if(code==="AW-004")tasks.push({...common,kind:"guardian_target",legalChoices:legalTargets});
+    if(code==="AW-003"){
+     const splitId=String(actorRow.private_state?.awakeningSplitCardId||"");
+     const card=(actorRow.private_state?.effectCards||[]).find((x:any)=>String(x.id)===splitId);
+     tasks.push({...common,kind:"slash_card",choice:enabled?splitId:null,legalChoices:card?[{id:splitId,seat:"指定卡",name:card.name||"效果卡"}]:[]});
+    }
+    if(code==="AW-005")tasks.push({...common,kind:"silence_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",seat:"启用",name:"沉默技能"}]});
+   }
+   return out({ok:true,active,paused:!!e.paused,deadline,serverNow,tasks});
+  }
+  if(action==="submit_opening_operation"||action==="skip_opening_operation"){
+   if(r.status!=="in_game"||r.phase!=="opening"||e.paused||Date.now()>=Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_expired"},409);
+   if(!actorRow.is_alive)return out({error:"player_eliminated"},403);
+   const skillCode=String(b.operationId||"").trim().toUpperCase(),enabled=action==="submit_opening_operation",choice=String(b.choice||"");
+   if(!["AW-001","AW-003","AW-004","AW-005"].includes(skillCode))return out({error:"invalid_opening_operation"},400);
+   if(enabled&&(skillCode==="AW-001"||skillCode==="AW-004"))b.targetSeat=Number(choice);
+   if(enabled&&skillCode==="AW-003"&&choice!==String(actorRow.private_state?.awakeningSplitCardId||""))return out({error:"opening_split_card_mismatch"},409);
+   if(enabled&&skillCode==="AW-005"&&choice!=="启用")return out({error:"invalid_opening_choice"},400);
+   b.skillCode=skillCode;b.enabled=enabled;action="set_awakening_activation";
+  }
   if(action==="set_effect_card_decision"){
    if(r.status!=="in_game"||r.phase!=="opening"||e.paused||Date.now()>=Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_closed"},409);
    if(!actorRow.is_alive)return out({error:"player_eliminated"},403);
@@ -62,10 +95,7 @@ Deno.serve(async req=>{
    if(!ownedCard)return out({error:"effect_card_not_owned"},403);
    const choices={...(privateState.effectCardChoices||{})};
    const decision=b.use?"use":"skip";
-   if(Object.prototype.hasOwnProperty.call(choices,cardId)){
-    if(choices[cardId]?.decision===decision)return out({ok:true,cardId,decision,alreadySet:true,version:r.version});
-    return out({error:"effect_card_decision_already_set",decision:choices[cardId]?.decision||null},409);
-   }
+   if(Object.prototype.hasOwnProperty.call(choices,cardId)&&choices[cardId]?.decision===decision)return out({ok:true,cardId,decision,alreadySet:true,version:r.version});
    const decidedAt=new Date().toISOString();
    choices[cardId]={cardId,decision,use:b.use,decidedAt};
    const armed={...(privateState.effectCardArmed||{})};
