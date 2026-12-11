@@ -1896,6 +1896,118 @@ body:has(#screen.preset-one:not(.hidden)) main{
  #playerInventory{grid-template-columns:1fr}
  #player .player-identity-section,#player .player-inventory-section,#player .player-action-section{padding:13px}
 }
+/* Player assignment modal: fixed left navigation with one active content panel */
+#playerAssignModal .assignment-modal-card{width:min(760px,calc(100vw - 32px));max-width:760px;max-height:min(88vh,820px);display:flex;flex-direction:column;overflow:hidden;padding:20px}
+#playerAssignModal .assignment-layout{display:grid;grid-template-columns:148px minmax(0,1fr);gap:16px;min-height:0;flex:1}
+#playerAssignModal .assignment-sidebar{display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid rgba(181,139,69,.28);border-radius:14px;background:rgba(9,15,27,.38)}
+#playerAssignModal .assignment-tab{width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:13px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#d8dfeb;font-weight:800;cursor:pointer}
+#playerAssignModal .assignment-tab::before{content:"";width:7px;height:7px;border-radius:50%;background:#718096;flex:none}
+#playerAssignModal .assignment-tab.active{background:linear-gradient(135deg,rgba(181,139,69,.3),rgba(181,139,69,.12));border-color:#a98448;color:#f5d995}
+#playerAssignModal .assignment-tab.active::before{background:#e8c875;box-shadow:0 0 10px rgba(232,200,117,.55)}
+#playerAssignModal .assignment-content{min-width:0;min-height:300px;max-height:58vh;overflow:auto;padding:4px 5px 8px}
+#playerAssignModal .assignment-pane{display:none}
+#playerAssignModal .assignment-pane.active{display:block}
+#playerAssignModal .assignment-pane>h3{margin:2px 0 8px;color:#f2d28c}
+#playerAssignModal .assignment-pane>.muted{margin:0 0 16px}
+#playerAssignModal .assignment-pane .phase-controls{margin:0!important;padding:0;border:0;background:transparent}
+#playerAssignModal .assignment-pane .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#playerAssignModal .assignment-pane label{min-width:0}
+#playerAssignModal .assignment-footer{display:flex;gap:10px;padding-top:14px;margin-top:12px;border-top:1px solid rgba(160,174,192,.2)}
+#playerAssignModal .assignment-footer button{flex:1;min-height:44px}
+@media(max-width:560px){
+ #playerAssignModal .assignment-modal-card{width:calc(100vw - 20px);max-height:92vh;padding:14px}
+ #playerAssignModal .assignment-layout{grid-template-columns:88px minmax(0,1fr);gap:9px}
+ #playerAssignModal .assignment-sidebar{padding:5px;gap:6px}
+ #playerAssignModal .assignment-tab{padding:12px 8px;font-size:13px;gap:6px}
+ #playerAssignModal .assignment-content{padding:2px;max-height:65vh;min-height:260px}
+ #playerAssignModal .assignment-pane .grid{grid-template-columns:1fr}
+ #playerAssignModal .assignment-footer{padding-top:10px}
+}
+
+.assignment-role-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.assignment-role-option{min-height:48px;border:1px solid #725d3b;border-radius:10px;background:#252638;color:#e8e5dd;font-weight:800;padding:10px 14px;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s}.assignment-role-option.active{background:linear-gradient(145deg,#80602b,#4c3924);border:2px solid #e8c879;color:#ffe7a7;box-shadow:0 0 0 2px rgba(232,200,121,.13)}.assignment-role-option:focus-visible{outline:2px solid #e8c879;outline-offset:2px}@media(max-width:420px){.assignment-role-options{grid-template-columns:1fr}}
+/* Unified selectable button cards for effect cards and awakening skills */
+#playerAssignModal .assignment-choice-button{
+ position:relative;display:flex!important;align-items:center;justify-content:center;
+ min-height:44px;padding:9px 10px!important;text-align:center;
+ border:1px solid #52617a!important;border-radius:10px!important;
+ background:linear-gradient(145deg,#202d42,#182337)!important;
+ color:#e7edf7;font-weight:750;line-height:1.35;cursor:pointer;
+ box-sizing:border-box;transition:background .15s,border-color .15s,box-shadow .15s;
+}
+#playerAssignModal .assignment-choice-button>input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#playerAssignModal .assignment-split-card .assignment-choice-button{display:flex!important;flex:initial!important;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:9px 10px!important}
+#playerAssignModal .assignment-split-card .assignment-choice-button>span{display:block;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+#playerAssignModal .assignment-choice-button:has(input:checked){
+ border:2px solid #e8c879!important;background:linear-gradient(145deg,#80602b,#4c3924)!important;
+ color:#ffe7a7;box-shadow:0 0 0 2px rgba(232,200,121,.12),inset 0 0 16px rgba(232,200,121,.08)
+}
+#playerAssignModal .assignment-choice-button:has(input:disabled){opacity:.42;cursor:not-allowed;border-style:dashed!important}
+#playerAssignModal .assignment-choice-button>span{display:block;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+#playerAssignModal #assignPlayerEffectCards,#playerAssignModal #assignPlayerAwakeningSkills{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+@media(max-width:560px){#playerAssignModal #assignPlayerEffectCards,#playerAssignModal #assignPlayerAwakeningSkills{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+#roleConfirmAssignments{margin:12px 0;padding:10px;border:1px solid rgba(181,139,69,.3);border-radius:10px;background:rgba(9,15,27,.25);max-height:26vh;overflow:auto}
+#roleConfirmAssignments h3{margin:0 0 8px;color:#f2d28c;font-size:14px}
+#roleConfirmAssignments .role-confirm-assignment-row{display:flex;flex-direction:column;gap:3px;padding:7px 2px;border-bottom:1px solid rgba(160,174,192,.13);font-size:13px}
+#roleConfirmAssignments .role-confirm-assignment-row:last-child{border-bottom:0}
+#roleConfirmAssignments .role-confirm-assignment-row strong{color:#e8c879}
+#roleConfirmAssignments .role-confirm-assignment-row span{line-height:1.5;overflow-wrap:anywhere}
+
+/* Merge current action into the session status line */
+#hostPageFlow>section:first-child:has(#hostCurrentAction){display:none!important}
+#gameSessionStatus #hostCurrentActionInline{line-height:1.45}
+
+/* Mobile: compact host vote summary, prevent browser text inflation */
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:600px){
+ #hostPageSummary .phase-controls{padding:10px!important;margin:10px 0!important}
+ #hostPageSummary .phase-controls>h3{font-size:16px!important;line-height:1.3!important;margin:0 0 8px!important}
+ #hostPageSummary .summary-content{font-size:13px!important;line-height:1.4!important;gap:6px!important}
+ #hostPageSummary .day-vote-card{padding:9px!important;margin:7px 0!important;border-radius:9px!important}
+ #hostPageSummary .day-vote-title{font-size:14px!important;line-height:1.35!important;padding-bottom:6px!important;margin-bottom:6px!important}
+ #hostPageSummary .day-vote-section{grid-template-columns:48px minmax(0,1fr)!important;gap:6px!important;padding:5px 0!important}
+ #hostPageSummary .day-vote-label{font-size:12px!important;line-height:1.35!important}
+ #hostPageSummary .day-vote-values,
+ #hostPageSummary .day-vote-item,
+ #hostPageSummary .day-vote-count{font-size:12px!important;line-height:1.4!important}
+ #hostPageSummary .day-vote-ballot{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+ #hostPageSummary .day-vote-item{min-width:0;padding:4px 5px;border-radius:6px;background:#151c2a;overflow-wrap:anywhere}
+ #hostPageSummary .day-vote-count{white-space:normal!important;padding:3px 5px!important}
+ #hostPageSummary .night-record-card{padding:9px!important}
+ #hostPageSummary .night-record-title{font-size:13px!important}
+ #hostPageSummary .night-record-row{grid-template-columns:66px minmax(0,1fr)!important;gap:6px!important;font-size:12px!important;line-height:1.4!important}
+ #hostPageSummary .night-record-row>b,
+ #hostPageSummary .night-record-row>span{font-size:12px!important;line-height:1.4!important}
+}
+
+.awakening-rules-editor{border:1px solid #465574;border-radius:10px;padding:10px;margin:10px 0;background:#151f32}
+.awakening-rules-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:9px}
+.awakening-rules-head strong{font-size:14px}
+.awakening-rules-head .muted{font-size:11px}
+.awakening-rules-fields{display:grid;gap:9px}
+.awakening-rule-row{display:grid;grid-template-columns:minmax(110px,.65fr) minmax(0,2fr) auto;gap:8px;align-items:end;padding:9px;border:1px solid #394966;border-radius:8px;background:#1b2940}
+.awakening-rule-row label{display:block;min-width:0;font-size:12px;color:#cbd5e1}
+.awakening-rule-row input,.awakening-rule-row textarea{width:100%;box-sizing:border-box;margin-top:5px;font-size:13px;line-height:1.5}
+.awakening-rule-row textarea{min-height:66px;resize:vertical}
+.awakening-rule-row button{white-space:nowrap}
+@media(max-width:600px){.awakening-rule-row{grid-template-columns:1fr}.awakening-rule-row button{justify-self:start}.awakening-skill-dialog{max-width:calc(100vw - 20px)!important}}
+.awakening-rule-label{display:block;font-size:13px;color:#f2d28b;padding:3px 0 7px}.awakening-rule-row[data-rule-key] .awakening-rule-label{grid-column:1/-1;margin-bottom:-5px}.awakening-rule-row[data-rule-key]{grid-template-columns:minmax(0,1fr) auto}.awakening-rule-row[data-rule-key] label{grid-column:1}.awakening-rule-row[data-rule-key] button{grid-column:2;grid-row:2}
+/* Awakening skill editor: align with the refreshed effect-card editor */
+.awakening-skill-dialog{width:min(780px,calc(100% - 28px));max-width:780px;max-height:90vh;overflow:auto;padding:22px}
+.awakening-skill-dialog .effect-card-basic-grid{margin-bottom:16px}
+.awakening-skill-dialog .effect-card-image-upload{margin-bottom:18px}
+.awakening-skill-dialog>label{margin:0 0 16px}
+.awakening-skill-dialog #awakeningSkillText{display:block;min-height:112px;resize:vertical;line-height:1.6;padding:10px 12px}
+.awakening-skill-dialog .awakening-rules-editor{margin:0 0 16px;padding:15px;border:1px solid #465574;border-radius:12px;background:#182438}
+.awakening-skill-dialog .awakening-rules-head{margin-bottom:12px}
+.awakening-skill-dialog .awakening-rules-head strong{font-size:14px;color:#f0d18c}
+.awakening-skill-dialog .awakening-rules-head .muted{font-size:12px}
+.awakening-skill-dialog .awakening-rules-fields{gap:10px}
+.awakening-skill-dialog .awakening-rule-row{padding:12px;border-radius:10px}
+.awakening-skill-dialog .awakening-rule-row textarea{min-height:78px;line-height:1.6}
+.awakening-skill-dialog .awakening-skill-options{margin:0 0 18px}
+@media(max-width:600px){.awakening-skill-dialog{width:calc(100% - 20px);max-height:92vh;padding:15px}.awakening-skill-dialog .effect-card-basic-grid{grid-template-columns:1fr;gap:12px}.awakening-skill-dialog .effect-card-image-upload{grid-template-columns:1fr;gap:12px;padding:12px}.awakening-skill-dialog .effect-card-image-preview-wrap{min-height:110px}.awakening-skill-dialog #awakeningSkillImagePreview{max-height:120px}.awakening-skill-dialog #awakeningSkillText{min-height:100px}.awakening-skill-dialog .awakening-rules-editor{padding:11px}.awakening-skill-dialog .awakening-rule-row{grid-template-columns:1fr}.awakening-skill-dialog .awakening-rule-row button{justify-self:start}}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
@@ -1984,7 +2096,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <div id="playerActionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-card"><h2 id="playerActionTitle">玩家操作</h2><p id="playerActionDescription" class="muted"></p><label id="playerActionNameWrap" class="hidden">新玩家昵称<input id="playerActionName" maxlength="16" placeholder="请输入新玩家昵称"></label><label id="playerActionSeatWrap" class="hidden">目标号码<input id="playerActionSeat" type="number" min="1" max="20" step="1"></label><div class="modal-actions"><button id="playerActionConfirm" type="button">确认</button><button id="playerActionCancel" class="alt" type="button">取消</button></div></div></div>
 <div id="victoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victoryModalTitle"><div class="modal-card" style="text-align:center"><div style="font-size:42px;margin-bottom:8px">🏆</div><h2 id="victoryModalTitle">本局胜利</h2><p id="victoryModalMessage" style="font-size:20px;font-weight:900;color:#e8c875"></p><p id="victoryModalReason" class="muted"></p><div class="modal-actions"><button id="victoryModalClose" type="button">确定</button></div></div></div>
 <div id="endGameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="endGameTitle"><div class="modal-card"><h2 id="endGameTitle">结束当前对局？</h2><p>房间和玩家座位会保留，所有身份与本局行动、历史记录将清空。</p><p class="muted">结束后可重新配置身份，再开始下一局。</p><div class="modal-actions"><button id="endGameConfirm" type="button">确认结束本局</button><button id="endGameCancel" class="alt" type="button">取消</button></div></div></div>
-<div id="playerAssignModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="playerAssignTitle"><div class="modal-card"><h2 id="playerAssignTitle">玩家职业分配</h2><p id="playerAssignSubtitle" class="muted"></p><label>职业身份<select id="assignPlayerRole"><option value="villager">平民</option><option value="wolf">夜枭</option><option value="seer">言灵师</option><option value="witch">掌药者</option><option value="hunter">游侠</option></select></label><div class="modal-actions"><button id="assignPlayerSave" type="button">保存分配</button><button id="assignPlayerClose" type="button" class="alt">关闭</button></div></div></div><div id="roleConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="roleConfirmTitle"><div class="modal-card"><h2 id="roleConfirmTitle">确认本局职业分配</h2><p id="roleConfirmSummary" class="muted"></p><div id="roleConfirmCounts" class="role-confirm-counts"></div><p class="muted">请核对职业人数。确认后将立即开始游戏，并向玩家发放身份。</p><div class="modal-actions"><button id="roleConfirmStart" type="button">确认分配并开始</button><button id="roleConfirmCancel" class="alt" type="button">返回检查</button></div></div></div>
+<div id="playerAssignModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="playerAssignTitle"><div class="modal-card assignment-modal-card"><h2 id="playerAssignTitle">玩家配置</h2><p id="playerAssignSubtitle" class="muted"></p><div class="assignment-layout"><nav class="assignment-sidebar" aria-label="玩家配置分类"><button type="button" class="assignment-tab active" data-assignment-tab="role" aria-selected="true">职业</button><button type="button" class="assignment-tab" data-assignment-tab="awakening" aria-selected="false">觉醒</button><button type="button" class="assignment-tab" data-assignment-tab="effects" aria-selected="false">效果</button></nav><div class="assignment-content"><section class="assignment-pane active" data-assignment-pane="role"><h3>职业身份</h3><p class="muted">选择该玩家本局的职业身份。</p><input id="assignPlayerRole" type="hidden" value="villager"><div class="assignment-role-options" role="group" aria-label="选择职业身份"><button type="button" class="assignment-role-option" data-assign-role="villager">平民</button><button type="button" class="assignment-role-option" data-assign-role="wolf">夜枭</button><button type="button" class="assignment-role-option" data-assign-role="seer">言灵师</button><button type="button" class="assignment-role-option" data-assign-role="witch">掌药师</button><button type="button" class="assignment-role-option" data-assign-role="hunter">游侠</button></div></section><section class="assignment-pane" data-assignment-pane="effects"><h3>主持人发放效果卡</h3><p class="muted">只有主持人能分配。可多选，数量不限；玩家只能看到自己的卡牌。</p><div id="assignPlayerEffectCards" class="grid"><span class="muted">正在读取效果卡库…</span></div><section id="assignPlayerSplitCardSection" class="assignment-split-card hidden"><h3>斩击分裂指定</h3><p class="muted">已分配斩击时，可预先指定一张效果卡作为分裂对象，仅能选择一张。</p><div id="assignPlayerSplitCards" class="grid"></div></section></section><section class="assignment-pane" data-assignment-pane="awakening"><h3>主持人分配觉醒技能</h3><p class="muted">玩家开局前选择是否启用。</p><div id="assignPlayerAwakeningSkills" class="grid"><span class="muted">正在读取觉醒技能库…</span></div></section></div></div><div class="assignment-footer"><button id="assignPlayerSave" type="button">保存分配</button><button id="assignPlayerClose" type="button" class="alt">关闭</button></div></div></div><div id="roleConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="roleConfirmTitle"><div class="modal-card"><h2 id="roleConfirmTitle">确认本局职业分配</h2><p id="roleConfirmSummary" class="muted"></p><div id="roleConfirmCounts" class="role-confirm-counts"></div><p class="muted">请核对职业人数。确认后将立即开始游戏，并向玩家发放身份。</p><div class="modal-actions"><button id="roleConfirmStart" type="button">确认分配并开始</button><button id="roleConfirmCancel" class="alt" type="button">返回检查</button></div></div></div>
 <div id="restartModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="restartTitle"><div class="modal-card"><h2 id="restartTitle">重新开始本局？</h2><p>将保留当前房间和玩家座位，重新分配身份，并清空上一局的行动与历史记录。</p><p class="muted">此操作无法恢复上一局记录。</p><div class="modal-actions"><button id="restartConfirm" type="button">确认重新开始</button><button id="restartCancel" class="alt" type="button">取消</button></div></div></div>
 
 <p id="status" class="muted">准备就绪</p></main>
@@ -2370,27 +2482,91 @@ $('awakeningSkillList').onclick=async event=>{
 
 let __serverClockOffset=0,__serverClockReady=false,__serverClockLast=0;function serverNow(){const n=Date.now()+__serverClockOffset;__serverClockLast=Math.max(__serverClockLast,n);return __serverClockLast}
 let __assigningPlayer=null;
+window.__effectCardCatalog=[];window.__effectCardCatalogReady=false;
+function renderAssignmentEffectCards(selected=[]){
+ const root=$('assignPlayerEffectCards'),enabled=(window.__effectCardCatalog||[]).filter(c=>c.enabled!==false);
+ if(!enabled.length){root.innerHTML='<span class="muted">目前没有已启用的效果卡。</span>';return}
+ const chosen=new Set((selected||[]).map(String));
+ root.innerHTML=enabled.map(c=>'<label class="assignment-choice-button"><input type="checkbox" data-assign-effect-card="'+escapeHtml(c.id)+'" '+(chosen.has(String(c.id))?'checked':'')+'><span>'+escapeHtml(c.name)+'</span></label>').join('');
+}
+function renderAssignmentAwakeningSkills(selected=[]){
+ const root=$('assignPlayerAwakeningSkills'),enabled=(window.__awakeningSkillCatalog||[]).filter(x=>x.enabled!==false);
+ if(!enabled.length){root.innerHTML='<span class="muted">目前没有已启用的觉醒技能。</span>';return}
+ const seat=String(__assigningPlayer?.seat||''),chosen=new Set((selected||[]).slice(0,1).map(String)),assignments=window.__lastAwakeningSkillAssignments||{};
+ const owners={};Object.entries(assignments).forEach(([owner,codes])=>{(codes||[]).forEach(code=>{owners[String(code)]=String(owner)})});
+ root.innerHTML=enabled.map(x=>{const code=String(x.skill_code),owner=owners[code],locked=!!owner&&owner!==seat;return '<label class="assignment-choice-button '+(locked?'is-locked':'')+'"><input type="checkbox" name="assignPlayerAwakeningSkill" data-assign-awakening-skill="'+escapeHtml(code)+'" '+(chosen.has(code)?'checked':'')+' '+(locked?'disabled':'')+'><span>'+escapeHtml(x.name)+(owner?' · 已分配给 '+escapeHtml(owner)+' 号玩家':'')+'</span></label>'}).join('');
+}
+function renderAssignmentSplitCards(selectedId=""){
+ const root=$("assignPlayerSplitCards"),enabled=(window.__effectCardCatalog||[]).filter(c=>c.enabled!==false);
+ if(!enabled.length){root.innerHTML='<span class="muted">目前没有可分裂的已启用效果卡。</span>';return}
+ root.innerHTML=enabled.map(c=>'<label class="assignment-choice-button"><input type="radio" name="assignPlayerSplitCard" data-assign-split-card="'+escapeHtml(c.id)+'" '+(String(selectedId)===String(c.id)?'checked':'')+'><span>'+escapeHtml(c.name)+'</span></label>').join('');
+}
+function syncAssignmentSplitCardPanel(){
+ const section=$("assignPlayerSplitCardSection"),hasSlash=!!document.querySelector('[data-assign-awakening-skill="AW-003"]:checked');
+ section.classList.toggle("hidden",!hasSlash);
+ if(!hasSlash)$("assignPlayerSplitCards").querySelectorAll('[data-assign-split-card]').forEach(x=>x.checked=false);
+}
+$("assignPlayerAwakeningSkills").addEventListener("change",event=>{
+ const input=event.target.closest('[data-assign-awakening-skill]');
+ if(input?.checked)$("assignPlayerAwakeningSkills").querySelectorAll('[data-assign-awakening-skill]').forEach(other=>{if(other!==input)other.checked=false});
+ syncAssignmentSplitCardPanel();
+});
+function setPlayerAssignmentTab(tab){document.querySelectorAll('#playerAssignModal [data-assignment-tab]').forEach(btn=>{const active=btn.dataset.assignmentTab===tab;btn.classList.toggle('active',active);btn.setAttribute('aria-selected',active?'true':'false')});document.querySelectorAll('#playerAssignModal [data-assignment-pane]').forEach(pane=>pane.classList.toggle('active',pane.dataset.assignmentPane===tab));}
+document.querySelectorAll('#playerAssignModal [data-assignment-tab]').forEach(btn=>btn.addEventListener('click',()=>setPlayerAssignmentTab(btn.dataset.assignmentTab)));
+function renderAssignmentRoleButtons(role){
+ const value=String(role||"villager"),input=$("assignPlayerRole");if(input)input.value=value;
+ document.querySelectorAll("[data-assign-role]").forEach(btn=>{const active=btn.dataset.assignRole===value;btn.classList.toggle("active",active);btn.setAttribute("aria-pressed",active?"true":"false");});
+}
+document.querySelectorAll("[data-assign-role]").forEach(btn=>btn.addEventListener("click",()=>renderAssignmentRoleButtons(btn.dataset.assignRole)));
 async function openPlayerAssignment(seat){
  const player=(window.__lastHostPlayers||[]).find(x=>Number(x.seat)===Number(seat));
  if(!player)return;
  __assigningPlayer=player;
  $('playerAssignTitle').textContent='玩家职业分配';
  $('playerAssignSubtitle').textContent=player.seat+'号 '+player.name+' · 设置该玩家的职业身份';
- $('assignPlayerRole').value=(window.__lastManualAssignments||{})[String(seat)]||player.role||'villager';
+ $('assignPlayerRole').value=(window.__lastManualAssignments||{})[String(seat)]||player.role||'villager';renderAssignmentRoleButtons($('assignPlayerRole').value);
+ renderAssignmentEffectCards((window.__lastEffectCardAssignments||{})[String(seat)]||[]);renderAssignmentSplitCards(window.__draftAwakeningSplitCardId);
+ renderAssignmentAwakeningSkills((window.__lastAwakeningSkillAssignments||{})[String(seat)]||[]);
+ window.__draftAwakeningSplitCardId=String((window.__lastAwakeningSplitCardAssignments||{})[String(seat)]||"");
+ renderAssignmentSplitCards(window.__draftAwakeningSplitCardId);
+ syncAssignmentSplitCardPanel();
+ setPlayerAssignmentTab('role');
  $('playerAssignModal').classList.remove('hidden');
+ window.__effectCardCatalogReady=false;window.__awakeningSkillCatalogReady=false;$('assignPlayerSave').disabled=true;
+ try{
+  const [cardData,awakeningData]=await Promise.all([effectCardApi('list'),awakeningSkillApi('list')]);
+  window.__effectCardCatalog=cardData.cards||[];window.__effectCardCatalogReady=true;
+  window.__awakeningSkillCatalog=awakeningData.skills||[];window.__awakeningSkillCatalogReady=true;
+  renderAssignmentEffectCards((window.__lastEffectCardAssignments||{})[String(seat)]||[]);
+  renderAssignmentSplitCards(window.__draftAwakeningSplitCardId);
+  syncAssignmentSplitCardPanel();
+  renderAssignmentAwakeningSkills((window.__lastAwakeningSkillAssignments||{})[String(seat)]||[]);
+ }catch(error){$('assignPlayerAwakeningSkills').innerHTML='<span class="muted">读取觉醒技能库失败：'+escapeHtml(error.message)+'。请关闭后重试。</span>';if(!window.__effectCardCatalogReady)$('assignPlayerEffectCards').innerHTML='<span class="muted">读取效果卡失败：'+escapeHtml(error.message)+'</span>'}
+ finally{$('assignPlayerSave').disabled=false}
 }
 async function savePlayerAssignment(){
  if(!__assigningPlayer)return;
+ if(!window.__effectCardCatalogReady||!window.__awakeningSkillCatalogReady){say('效果卡库或觉醒技能库尚未成功读取，请关闭后重新打开分配窗口');return}
  const player=__assigningPlayer,btn=$('assignPlayerSave');
  btn.disabled=true;
  try{
   const assignments={...(window.__lastManualAssignments||{})};
   (window.__lastHostPlayers||[]).forEach(p=>{if(!assignments[String(p.seat)])assignments[String(p.seat)]='villager'});
   assignments[String(player.seat)]=$('assignPlayerRole').value;
-  await host('set_manual_roles',{assignments});
+  const selectedCards=[...document.querySelectorAll('[data-assign-effect-card]:checked')].map(x=>x.dataset.assignEffectCard);
+  const cardAssignments={...(window.__lastEffectCardAssignments||{}),[String(player.seat)]:selectedCards};
+  const selectedSkills=[...document.querySelectorAll('[data-assign-awakening-skill]:checked')].map(x=>x.dataset.assignAwakeningSkill);
+  const awakeningAssignments={...(window.__lastAwakeningSkillAssignments||{}),[String(player.seat)]:selectedSkills};
+  const splitAssignments={...(window.__lastAwakeningSplitCardAssignments||{})};
+  const selectedSplitCard=document.querySelector("[data-assign-split-card]:checked")?.dataset.assignSplitCard||"";
+  if(awakeningAssignments[String(player.seat)]?.includes("AW-003")&&selectedSplitCard)splitAssignments[String(player.seat)]=selectedSplitCard;
+  else delete splitAssignments[String(player.seat)];
+  await host('set_player_assignment_bundle',{roleAssignments:assignments,effectCardAssignments:cardAssignments,awakeningSkillAssignments:awakeningAssignments,awakeningSplitCardAssignments:splitAssignments});
   window.__lastManualAssignments=assignments;
-  await refresh();
-  say(player.seat+'号玩家的职业分配已保存');
+  window.__lastEffectCardAssignments=cardAssignments;
+  window.__lastAwakeningSkillAssignments=awakeningAssignments;
+  window.__lastAwakeningSplitCardAssignments=splitAssignments;
+  say(player.seat+'号玩家的职业、效果卡与觉醒技能分配已保存');
   $('playerAssignModal').classList.add('hidden');
  }catch(e){say('玩家职业分配保存失败：'+e.message)}
  finally{btn.disabled=false}
