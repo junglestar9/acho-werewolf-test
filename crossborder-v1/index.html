@@ -2090,6 +2090,13 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 /* Make host navigation wrap into balanced rows on compact layouts. */
 nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;box-sizing:border-box}nav.host-tabs:not(.card-management-tabs) .host-tab{width:100%;min-width:0;margin:0;white-space:nowrap;box-sizing:border-box}
+
+/* Player inventory: always show both side-by-side sections, even when empty. */
+#player #playerInventory.player-inventory-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;margin:14px 0}
+#player #playerInventory .player-inventory-section{display:block!important;min-width:0;margin:0;padding:13px;border:1px solid #66523f;border-radius:14px;background:linear-gradient(145deg,#211b25,#171722)}
+#player #playerInventory .player-inventory-list{display:flex;flex-direction:column;gap:8px;min-width:0}
+#player #playerInventory .player-inventory-empty{display:flex;align-items:center;justify-content:center;min-height:54px;padding:10px;border:1px dashed #8d7657;border-radius:10px;color:#c9bda8;font-size:13px;text-align:center}
+@media(max-width:560px){#player #playerInventory.player-inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#player #playerInventory .player-inventory-section{padding:10px}#player #playerInventory .player-section-heading h3{font-size:15px}}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
@@ -2633,10 +2640,12 @@ function renderPlayerInventory(d){
  }
  const awakeningSection=$("playerAwakeningSection"),effectSection=$("playerEffectSection"),inventory=$("playerInventory");
  if(!awakeningSection||!effectSection||!inventory)return;
- awakeningSection.hidden=skills.length===0;
- effectSection.hidden=cards.length===0;
- inventory.style.display=skills.length||cards.length?"grid":"none";
+ awakeningSection.hidden=false;
+ effectSection.hidden=false;
+ inventory.style.display="grid";
  const skillBox=$("playerAwakeningCards"),effectBox=$("playerEffectCards");
+ if(skillBox&&!skills.length)skillBox.innerHTML='<div class="player-inventory-empty">未分配觉醒技能</div>';
+ if(effectBox&&!cards.length)effectBox.innerHTML='<div class="player-inventory-empty">未分配效果卡</div>';
  const escapeText=value=>esc(String(value??""));
  const targetSkills=new Set(["AW-001","AW-004"]);
  if(skillBox)skillBox.innerHTML=skills.map((skill,index)=>{
