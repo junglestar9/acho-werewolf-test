@@ -2581,11 +2581,12 @@ document.querySelectorAll('[data-assign-player-seat]').forEach(btn=>btn.onclick=
  if(s.mode==='host'){const hostInfoEl=$('hostInfo');if(hostInfoEl){const phaseLabel=p.status==='waiting'?'等待开局':p.status==='in_game'?'游戏进行中':p.status==='ended'?'本局已结束':'房间已同步';hostInfoEl.textContent='房间 '+(s.code||'')+' · '+phaseLabel+' · 已同步 '+hostPlayerCount+' 名玩家';}}
  if(s.mode==='player'){let d=await api('state',{mode:'player',roomCode:s.code,playerToken:s.player}),p=d.publicState||{};
 try{
- const opening=(p.status==="waiting"||p.status==="in_game")?await api("player",{roomCode:s.code,playerToken:s.player,action:"get_opening_operations"}):null;
+ const opening=p.status==="in_game"?await api("player",{roomCode:s.code,playerToken:s.player,action:"get_opening_operations"}):null;
  renderOpeningOperations(opening);
 }catch(error){
  if(error.message==="state_conflict_retry"){
-  const hint=$("playerOpeningHint");if(hint)hint.textContent="房间正在同步，系统会自动重试读取开局操作。";
+  if(p.status!=="in_game")renderOpeningOperations(null);
+  const hint=$("playerOpeningHint");if(hint&&p.status==="in_game")hint.textContent="房间正在同步，系统会自动重试读取开局操作。";
  }else{
   console.warn("读取开局操作阶段失败",error);
   const hint=$("playerOpeningHint");if(hint)hint.textContent="暂时无法同步开局操作，请保持页面开启。";
