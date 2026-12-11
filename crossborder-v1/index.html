@@ -2155,11 +2155,12 @@ function renderPlayerInventory(d){
  if(effectBox)effectBox.innerHTML=cards.map((card,index)=>{
   const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
   const isArmed=armed[id]?.status==="armed",isPending=pendingCards[id]?.status==="pending";
+  const cardCode=String(card.cardCode||"").toUpperCase();
   const status=decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
   const locked=!!decision;
-  const useDisabled=!opening||locked||(Number(me.effectCardsUsed||0)>=2);
+  const canRetryHuan=cardCode==="HUANSHUAI"&&decision==="use";
+  const useDisabled=!opening||(locked&&!canRetryHuan)||(Number(me.effectCardsUsed||0)>=2);
   const skipDisabled=!opening||locked;
-  const cardCode=String(card.cardCode||"").toUpperCase();
   const targetOptions=cardCode==="HUANSHUAI"?roster.filter(p=>p.alive!==false&&p.id!==me.id&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'">'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join(""):"";
   const targetControl=cardCode==="HUANSHUAI"&&opening?'<select class="player-target-select" data-effect-target="'+index+'"><option value="">选择交换身份的玩家</option>'+targetOptions+'</select>':"";
   return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+(opening?targetControl+'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'');
@@ -2210,7 +2211,7 @@ function renderPlayerInventory(d){
    if(!targetSeat){say("请先选择要交换身份的玩家");return}
   }
   try{
-   await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use});
+   await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use,targetSeat});
    if(use&&(cardCode==="FANSHUI"||cardCode==="HUANSHUAI")){
     await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId,targetSeat});
    }
