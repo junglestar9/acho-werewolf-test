@@ -557,6 +557,16 @@ Deno.serve(async req=>{
    e.wolfTurnDeadline=role==="wolf"?Date.now()+20000:null;
    e.roleTurnDeadline=(role==="seer"||role==="witch"||role==="hunter_scent")?Date.now()+10000:null;
    hostEvent("night_role_activated",{role,roleName:role==="hunter_scent"?"寻香魅影狙击":NAMES[role],step:e.nightStep,automatic:true,source:"host_fallback"});
+  }else if(action==="role_turn_timeout_fallback"){
+   const role=String(b.expectedRole||""),step=Number(b.expectedStep);
+   if(phase!=="night"||!["seer","witch"].includes(role)||e.activeRole!==role||step!==Number(e.nightStep??-1))return out({error:"role_turn_not_active"},409);
+   if(e.nightMode==="manual")return out({error:"manual_night_mode"},409);
+   const deadline=Number(e.roleTurnDeadline||0);
+   if(!deadline)return out({error:"role_turn_not_active"},409);
+   if(Date.now()<deadline)return out({error:"role_turn_not_expired"},409);
+   e.nightStep=Number(e.nightStep??-1)+1;
+   if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.pendingRole=null;e.roleIntroDeadline=null;e.nightComplete=true;hostEvent("night_roles_complete",{round:e.round,automatic:true,source:"host_timeout_fallback"});}
+   else{e.pendingRole=e.nightQueue[e.nightStep];e.activeRole=null;e.roleIntroDeadline=Date.now()+3000;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfTurnDeadline=null;e.roleTurnDeadline=null;hostEvent("night_role_countdown",{role:e.pendingRole,roleName:e.pendingRole==="hunter_scent"?"寻香魅影狙击":NAMES[e.pendingRole],step:e.nightStep,seconds:3,source:"host_timeout_fallback"});}
   }else if(action==="next_night_role"){
    if(phase!=="night")return out({error:"not_night_phase"},409);
    if(e.nightComplete)return out({error:"night_actions_complete"},409);
