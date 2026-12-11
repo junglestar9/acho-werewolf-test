@@ -2755,6 +2755,8 @@ function renderPlayerInventory(d){
  const pendingCards=privateState.pendingOpeningEffectCards||{};
  // 已启用并在开局结算时消耗的卡牌，也保留在本局玩家端卡区显示。
  const cards=ownedCards.slice();
+ const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards:[];
+ usedCards.forEach(card=>{if(!cards.some(item=>String(item.id)===String(card.id)))cards.push({...card,displayUsed:true})});
  Object.entries(pendingCards).forEach(([id,item])=>{
   if(!item||!["pending","executed","failed"].includes(item.status)||cards.some(card=>String(card.id)===String(id)))return;
   cards.push({id,name:item.cardName||"效果卡",cardCode:"FANSHUI",openingResult:item.status});
@@ -2792,7 +2794,7 @@ function renderPlayerInventory(d){
   const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
   const isArmed=armed[id]?.status==="armed",isPending=pendingCards[id]?.status==="pending";
   const result=card.openingResult||pendingCards[id]?.status||"";
-  const status=result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
+  const status=card.displayUsed?"已使用 · 本局记录":result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
   const cardCode=String(card.cardCode||"").toUpperCase();
   const isFanshui=cardCode==="FANSHUI";
   const fanshuiAvailable=isFanshui&&phase!=="waiting"&&phase!=="ended"&&!d.paused;
