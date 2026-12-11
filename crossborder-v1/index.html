@@ -2067,7 +2067,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:600px){.awakening-skill-dialog{width:calc(100% - 20px);max-height:92vh;padding:15px}.awakening-skill-dialog .effect-card-basic-grid{grid-template-columns:1fr;gap:12px}.awakening-skill-dialog .effect-card-image-upload{grid-template-columns:1fr;gap:12px;padding:12px}.awakening-skill-dialog .effect-card-image-preview-wrap{min-height:110px}.awakening-skill-dialog #awakeningSkillImagePreview{max-height:120px}.awakening-skill-dialog #awakeningSkillText{min-height:100px}.awakening-skill-dialog .awakening-rules-editor{padding:11px}.awakening-skill-dialog .awakening-rule-row{grid-template-columns:1fr}.awakening-skill-dialog .awakening-rule-row button{justify-self:start}}
 
 /* Make host navigation wrap into balanced rows on compact layouts. */
-@media(max-width:900px){nav.host-tabs:not(.card-management-tabs){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}nav.host-tabs:not(.card-management-tabs) .host-tab{width:100%;min-width:0;margin:0;white-space:nowrap}}
+nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;box-sizing:border-box}nav.host-tabs:not(.card-management-tabs) .host-tab{width:100%;min-width:0;margin:0;white-space:nowrap;box-sizing:border-box}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
