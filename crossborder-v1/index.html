@@ -2654,7 +2654,7 @@ function renderOpeningOperations(data){
   }).join("");
   const status=selected?"已选择，可在倒计时结束前更换":task.skipped?"已选择不主动操作，截止时仍会随机决定":"尚未选择";
   return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>'+esc(title)+'</strong><div class="muted" style="font-size:12px;margin:4px 0">'+status+'</div><div>'+choices+'</div><button type="button" data-opening-skip="'+esc(task.id)+'" class="alt" '+(task.skipped?'disabled':'')+' style="margin-top:5px">不选择</button></div>';
- }).join("")||'<p class="muted">本局没有需要你操作的开局技能。</p>';
+ }).join("")||'';
  if(window.__playerOpeningClock)clearInterval(window.__playerOpeningClock);
  const tick=()=>{
   const remain=Math.max(0,Math.ceil((window.__playerOpeningDeadline-(Date.now()+(window.__playerOpeningServerOffset||0)))/1000));
