@@ -2053,27 +2053,8 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <p id="awakeningSkillStatus" class="muted">正在连接觉醒技能库…</p>
 <div id="awakeningSkillList" class="phase-controls"><p class="muted">尚未载入觉醒技能。</p></div>
 </section></div><div id="hostPageMain"><h3>身份配置</h3><div id="autoRoleTools" class="role-tools"><label>房间人数上限 <input id="totalPlayers" type="number" value="8" min="4" max="20" step="1"></label><button type="button" id="autoModeBtn" class="alt">恢复自动分配</button></div><div id="autoRoleGrid" class="grid role-grid"><label>🐺 噬夜者 <input id="wolf" type="number" value="1" min="0"></label><label>🔮 言灵师 <input id="seer" type="number" value="1" min="0"></label><label>🧪 秘药师 <input id="witch" type="number" value="1" min="0"></label><label>🏹 夜行者 <input id="hunter" type="number" value="0" min="0"></label><label>👤 平民 <input id="villager" type="number" value="5" min="0"></label></div><div class="role-action-buttons"><button id="saveRoleConfig">保存身份配置</button><button id="autoRoles" class="alt">一键分配</button></div><p id="roleModeHelp" class="muted">身份人数合计必须等于当前已加入玩家数；房间人数上限不代表当前玩家数。至少 4 名玩家才能开始游戏。</p><section id="hostPlayerList" class="phase-controls"><h3>玩家列表 <span id="playerCount" class="player-count">0 / 20 人</span></h3><div class="grid"><button id="addTestBot" class="alt" type="button">＋ 添加测试人机</button><span class="muted">仅等待状态可添加；人机不登录、不自动行动。</span></div><div id="players"></div><div id="playerCardAssignments" style="margin-top:12px"></div></section></div><div id="hostPageFlow" class="hidden"><div class="phase-controls night-controls"><h3>🌙 夜间控制</h3><div class="night-role-jump-buttons"><button id="jumpWolf" type="button" class="night-role-jump">夜枭袭击中</button><button id="jumpWitch" type="button" class="night-role-jump">掌药师行动中</button><button id="jumpSeer" type="button" class="night-role-jump">言灵师查验中</button><button id="jumpHunter" type="button" class="night-role-jump">游侠反击中</button><button id="resolveNightUnified" type="button" class="night-role-jump night-role-force">强制结算</button></div></div><div class="phase-controls day-controls"><h3>☀️ 白天控制</h3><button id="startDaySpeech" type="button">开始发言</button><button id="nextDaySpeaker" type="button">下一位发言玩家</button><button id="startDayDiscussion" type="button">结束发言，进入公讨</button><button id="vote">结束公讨，开始投票</button><button id="resolveUnified" type="button">结算投票并进入下一阶段</button></div><div class="phase-controls night-summary"><h3>🌙 今晚行动总结</h3><div id="nightSummary" class="summary-content">等待夜间行动...</div></div><section id="hostWolfChat" class="phase-controls night-controls hidden"><h3>🐺 夜枭密聊</h3><div id="hostWolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="hostWolfChatInput" maxlength="300" placeholder="以主持人身份发送消息"><button id="hostWolfChatSend">发送给夜枭</button></div></section></div><div id="hostPageSummary" class="hidden"><div class="phase-controls day-controls"><h3>☀️ 白天投票总结</h3><div id="dayVoteSummary" class="summary-content">等待白天投票...</div></div><div class="phase-controls night-history-panel"><h3>🌙 夜晚行动总结</h3><div id="nightHistorySummary" class="summary-content">等待第一夜记录...</div></div></div><div id="hostPageScreenPreset" class="hidden"><section class="phase-controls"><h3>🖥️ 投屏布置</h3><div class="grid preset-grid"><article class="screen-preset-card"><strong>第一预设 · Royal Ball V1.0.0</strong><p>皇室舞会 · 酒红卡片与金色雕花 · 5–20人布局</p><button type="button" class="alt" data-screen-preset="1">使用第一预设</button></article><article class="screen-preset-card preset-card-two"><strong>第二预设 <span>NEW</span></strong><p>哥特城堡大厅 · 红绒王座圆桌</p><button type="button" data-screen-preset="2">使用第二预设</button></article></div><div class="phase-controls" style="margin-top:14px"><h3>🎬 场景控制</h3><p class="muted">自动模式跟随游戏阶段；手动模式由主持人指定投屏场景，不改变实际游戏流程。</p><div class="grid"><button type="button" id="screenAutoMode" class="screen-control-mode-button alt">自动跟随游戏</button><button type="button" id="screenManualMode" class="screen-control-mode-button">手动控制场景</button></div><label>手动投屏场景<select id="screenManualScene"><option value="lobby">月夜大厅</option><option value="night">天黑请闭眼</option><option value="day">天亮了</option><option value="speech">玩家发言</option><option value="voting">投票进行中</option><option value="results">投票结果</option><option value="elimination">玩家出局</option><option value="blank">清空场景</option><option value="announcement">主持人公告</option><option value="victory">本局胜利</option></select></label><button type="button" id="applyScreenScene" class="alt">应用场景 / 重播动画</button><p id="screenControlStatus" class="muted">当前：自动跟随游戏</p></div><p id="screenPresetStatus" class="muted">预设与场景控制由服务器同步至投屏端；游戏数据、玩家状态及主持端流程保持不变。</p></section></div><div id="hostPageMainTail"><h3>规则设置</h3><div class="grid"><label>胜利方式 <select id="victoryMode"><option value="parity">屠城平衡</option><option value="edge">屠边</option><option value="city">屠城</option></select></label></div><button id="saveRules">保存规则</button></div><div id="hostPageEffectCards" class="hidden"><section class="phase-controls"><h3>🃏 全局效果卡库</h3><p class="muted">所有房间共用这套卡牌资料。这里负责管理卡牌，玩家分配在玩家列表中进行。</p><div class="role-action-buttons effect-card-toolbar"><button id="effectCardNew" type="button">＋ 新增效果卡</button><button id="effectCardReload" type="button" class="alt">刷新卡库</button></div><dialog id="effectCardDialog" class="effect-card-dialog"><div class="effect-card-dialog-head"><h3 id="effectCardDialogTitle">新增效果卡</h3><button id="effectCardDialogClose" type="button" class="alt">关闭</button></div><div class="effect-card-basic-grid"><label>卡牌编号<input id="effectCardCode" maxlength="24" placeholder="例如 EC001"></label><label>卡牌名称<input id="effectCardName" maxlength="40" placeholder="输入卡牌名称"></label></div><div class="effect-card-image-upload"><div class="effect-card-image-main"><label for="effectCardImageFile">卡牌图片</label><input id="effectCardImageFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="effectCardImage" type="hidden"><p id="effectCardImageStatus" class="muted">上传 JPG、PNG 或 WebP 图片，最大 5 MB</p></div><div class="effect-card-image-preview-wrap"><img id="effectCardImagePreview" class="hidden" alt="卡牌图片预览"><button id="effectCardImageRemove" type="button" class="alt hidden">移除图片</button></div></div><label>效果说明<textarea id="effectCardText" rows="4" maxlength="2000" placeholder="填写这张卡牌的效果说明"></textarea></label><label>使用条件<textarea id="effectCardCondition" rows="3" maxlength="500" placeholder="填写使用条件，没有可留空"></textarea></label><div class="effect-card-options"><label><input id="effectCardAllowDuplicate" type="checkbox"> 允许重复获得</label><label><input id="effectCardEnabled" type="checkbox" checked> 启用此卡</label></div><div class="role-action-buttons effect-card-dialog-actions"><button id="effectCardSave" type="button">保存新增</button><button id="effectCardCancel" type="button" class="alt">取消</button></div></dialog><p id="effectCardStatus" class="muted">读取效果卡库后显示卡牌列表。</p><div id="effectCardList" class="phase-controls"><p class="muted">尚未载入卡牌。</p></div></section><section id="hostEffectCardPanel" class="phase-controls" style="margin-top:14px;border:1px solid #b58b45">
-<h3>🃏 独立效果卡管理</h3>
-<p class="muted">此处管理本局卡牌发放与提交审核。换帅、点石成渣、反水及已配置职业名单的移花接木可由服务端原子结算；其他卡牌仍保持待接入状态。</p>
-<p class="muted">觉醒技能与独立效果卡统一在上方「玩家列表」中逐人分配。</p>
-<div class="phase-controls" style="margin:10px 0;border:1px solid #8e7041">
-<h4>反水主持控制</h4>
-<p class="muted">仅开局前使用。指定一名持有反水卡的存活玩家，并由主持人明确选择其转换后的阵营。开启后该玩家的反水提交才可执行。</p>
-<div class="grid"><label>指定玩家<select id="rebellionTargetPlayer" style="width:100%"></select></label><label>转换后阵营<select id="rebellionTargetFaction" style="width:100%"><option value="wolf">夜枭阵营</option><option value="good">好人阵营</option></select></label></div>
-<button id="rebellionOpenButton" type="button">开启该玩家反水</button><button id="rebellionCloseButton" type="button" class="alt">关闭反水</button>
-<div id="rebellionControlStatus" class="muted" role="status">反水尚未开启</div>
-</div>
-<div class="phase-controls" style="margin:10px 0;border:1px solid #8e7041">
-<h4>移花接木：可被偷取的职业技能</h4>
-<p class="muted">主持人必须明确设置每个职业。未配置的职业不会自动视为可偷；当前可配置言灵师、掌药者、游侠。设置仅对本房间生效。</p>
-<div class="grid">
-<label><input id="stealSkillSeer" type="checkbox">允许偷取言灵师技能</label>
-<label><input id="stealSkillWitch" type="checkbox">允许偷取掌药者技能</label>
-<label><input id="stealSkillHunter" type="checkbox">允许偷取游侠技能</label>
-</div>
-<button id="saveStealableProfessions" type="button">保存可偷取职业设置</button>
-<div id="stealableProfessionsStatus" class="muted" role="status">正在读取职业偷取设置…</div>
-</div>
+<h3>🃏 本局效果卡</h3>
+<p class="muted">效果卡由「玩家列表 → 分配 → 效果」发放。反水根据玩家原本分配的职业身份自动处理；移花接木可偷取所有职业技能，无需主持人额外设置白名单。</p>
 <button id="effectPrepareMatchButton" type="button" class="alt">准备本局卡牌（开局前）</button>
 <div id="effectHostStatus" class="muted" style="margin:8px 0">正在读取主持设置…</div>
 </section></div><div id="hostPageUsageRecords" class="hidden"><section class="phase-controls"><h3>📜 本局使用记录</h3><p class="muted">仅主持人可查看。记录按服务器时间排列。</p><div class="host-tabs usage-record-tabs"><button type="button" class="host-tab active" data-usage-record-tab="awakening">✨ 技能使用记录</button><button type="button" class="host-tab" data-usage-record-tab="effects">🃏 效果卡使用记录</button></div><div id="hostAwakeningUsageRecords"><p class="muted">暂无技能使用记录。</p></div><div id="hostEffectUsageRecords" class="hidden"><p class="muted">暂无效果卡使用记录。</p></div></section><div id="hostPageAwakeningLegacy" class="hidden"><section class="phase-controls" style="margin-top:14px">
@@ -2170,22 +2151,7 @@ const EFFECT_CARD_DESCRIPTION={
 };
 async function refreshEffectCardsHost(force=false){
  if(s.mode!=="host")return;
- const status=$("effectHostStatus");if(!status)return;
- try{
-  const state=await api("state",{mode:"host",roomCode:s.code,hostToken:s.host});
-  const players=state.hostState?.players||[];
-  const options=players.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.seat+'号 '+p.name)+'</option>').join("");
-  const rebellionSelect=$("rebellionTargetPlayer"),oldRebellion=rebellionSelect?.value;
-  if(rebellionSelect){rebellionSelect.innerHTML=options;if(players.some(p=>p.id===oldRebellion))rebellionSelect.value=oldRebellion;}
-  const rebellion=state.hostState?.rebellionControl,rebellionStatus=$("rebellionControlStatus");
-  if(rebellionStatus)rebellionStatus.textContent=rebellion?.opened?"已开启："+(players.find(p=>p.id===rebellion.targetPlayerId)?.name||"指定玩家")+" → "+(rebellion.targetFaction==="wolf"?"夜枭阵营":"好人阵营"):"反水尚未开启";
-  const stealSettings=state.engineState?.effectCardSettings?.stealableProfessions||{};
-  $("stealSkillSeer").checked=stealSettings.seer===true;
-  $("stealSkillWitch").checked=stealSettings.witch===true;
-  $("stealSkillHunter").checked=stealSettings.hunter===true;
-  $("stealableProfessionsStatus").textContent=Object.keys(stealSettings).length===3?"已载入主持人设置。未勾选的职业不可偷取。":"尚未完成设置。移花接木遇到职业目标时将暂停，不会自动猜测。";
-  status.textContent="本局卡牌请在「玩家列表 → 分配 → 效果」中发放；此处管理反水与移花接木设置。";
- }catch(e){status.textContent="读取主持设置失败："+e.message;}
+ const status=$("effectHostStatus");if(status)status.textContent="效果卡请在「玩家列表 → 分配 → 效果」中发放；反水与移花接木规则由玩家职业及游戏逻辑自动判断。";
 }
 async function refreshMyEffectCards(force=false){
  if(s.mode!=="player")return;
@@ -2204,44 +2170,6 @@ async function refreshMyEffectCards(force=false){
   $("playerEffectCardList").textContent="暂时无法读取效果卡："+e.message;
  }
 }
-$("rebellionOpenButton")?.addEventListener("click",async()=>{
- const playerId=$("rebellionTargetPlayer")?.value,targetFaction=$("rebellionTargetFaction")?.value;
- if(!playerId){say("请先选择反水玩家");return;}
- try{
-  const d=await api("host",{roomCode:s.code,hostToken:s.host,action:"set_rebellion_control",opened:true,playerId,targetFaction});
-  $("rebellionControlStatus").textContent="已开启：指定玩家可转换为"+(targetFaction==="wolf"?"夜枭阵营":"好人阵营");
-  say("反水已开启");
- }catch(e){say("开启失败："+e.message);}
-});
-$("rebellionCloseButton")?.addEventListener("click",async()=>{
- try{
-  await api("host",{roomCode:s.code,hostToken:s.host,action:"set_rebellion_control",opened:false});
-  $("rebellionControlStatus").textContent="反水已关闭";
-  say("反水已关闭");
- }catch(e){say("关闭失败："+e.message);}
-});
-$("effectPrepareMatchButton")?.addEventListener("click",async()=>{
- try{
-  const d=await api("awakening",{roomCode:s.code,hostToken:s.host,action:"prepare_match"});
-  say(d.existing?"本局卡牌准备记录已存在":"已准备本局卡牌，可在正式开局前发放和设置");
-  await refreshEffectCardsHost(true);
- }catch(e){say("准备失败："+e.message);}
-});
-$("saveStealableProfessions")?.addEventListener("click",async()=>{
- const button=$("saveStealableProfessions");if(button.disabled)return;
- button.disabled=true;
- try{
-  await host("set_effect_card_settings",{stealableProfessions:{
-   seer:$("stealSkillSeer").checked,
-   witch:$("stealSkillWitch").checked,
-   hunter:$("stealSkillHunter").checked
-  }});
-  $("stealableProfessionsStatus").textContent="已保存。未勾选的职业明确禁止偷取。";
-  say("移花接木职业偷取设置已保存");
- }catch(e){$("stealableProfessionsStatus").textContent="保存失败："+e.message;}
- finally{button.disabled=false;}
-});
-$("effectRefreshButton")?.addEventListener("click",()=>refreshEffectCardsHost(true));
 $("effectHostSubmissions")?.addEventListener("click",async ev=>{
  const button=ev.target.closest("button");if(!button)return;
  const id=button.dataset.effectExecute||button.dataset.effectConfirm||button.dataset.effectReject||button.dataset.effectCancel;
