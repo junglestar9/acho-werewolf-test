@@ -418,16 +418,19 @@ Deno.serve(async req=>{
    const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards.slice():[];
    usedCards.push({...card,usedCount:1,usedAt:new Date().toISOString(),usedUsageId:usageId});
    privateState.effectCards=nextCards;privateState.usedEffectCards=usedCards;privateState.faction=nextFaction;privateState.factionAlias=nextFaction==="wolf"?"反水者":null;
+   // A wolf who defects to the good faction becomes a plain villager, not a wolf with a good alignment.
+   const nextRole=currentFaction==="wolf"&&nextFaction==="good"?"villager":actor.role;
+   if(nextRole!==actor.role){actor.role=nextRole;privateState.role=nextRole;privateState.originalRole=privateState.originalRole||"wolf";privateState.nativeRoleSkill=null;privateState.roleSkill=null;privateState.stolenRoleSkill=null;privateState.copiedRoleSkill=null;}
    actor.privateState=privateState;actor.faction=nextFaction;actor.factionAlias=privateState.factionAlias;actor.effectCards=nextCards;
    const factionVictory=evaluateFactionVictory(players,e.rules||{}),finalStatus=factionVictory?"ended":r.status,finalPhase=factionVictory?"ended":r.phase;
    if(factionVictory){e.status="ended";e.phase="ended";e.winner=factionVictory.winner;e.winReason=factionVictory.reason;}
    const publicState={...(r.public_state||{}),status:finalStatus,phase:finalPhase};
    if(factionVictory){publicState.screenScene="victory";publicState.screenTitle="本局胜利";publicState.screenMessage=factionVictory.reason;}
    const hs=structuredClone(r.host_state||{});
-   hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,faction:nextFaction,effectCards:nextCards,roleName:NAMES[p.role]}:{...p,roleName:NAMES[p.role]});hs.room=publicState;
+   hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,role:nextRole,faction:nextFaction,effectCards:nextCards,roleName:NAMES[nextRole]}:{...p,roleName:NAMES[p.role]});hs.room=publicState;
    if(factionVictory){hs.screenScene="victory";hs.screenTitle="本局胜利";hs.screenMessage=factionVictory.reason;hs.winner=factionVictory.winner;hs.winReason=factionVictory.reason;}
    const events=[
-    {audience:"host",event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,fromFaction:currentFaction,toFaction:nextFaction}},
+    {audience:"host",event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,fromFaction:currentFaction,toFaction:nextFaction,fromRole:currentFaction==="wolf"?"wolf":actor.role,toRole:nextRole}},
     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,effect:"faction_switched",faction:nextFaction}}
    ];
    if(factionVictory)events.push({audience:"host",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason,trigger:"effect_card_faction_switch"}},{audience:"screen",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason}});
