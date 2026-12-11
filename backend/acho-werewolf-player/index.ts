@@ -558,9 +558,9 @@ Deno.serve(async req=>{
    }
    return out({ok:true,activated:true,activeRole:role,version:v,testBotActions:botResults});
   }
-  if(isWolfTimeout||action==="role_turn_timeout"){
+  if(action==="wolf_turn_timeout"||action==="role_turn_timeout"){
    const copiedRole=String(actor.privateState?.copiedRole||"");
-   const expectedRole=isWolfTimeout?"wolf":(e.activeRole===copiedRole?copiedRole:actor.role);
+   const expectedRole=action==="wolf_turn_timeout"?"wolf":(e.activeRole===copiedRole?copiedRole:actor.role);
    const isWolfTimeout=expectedRole==="wolf";
    if(isWolfTimeout&&!actorIsWolf)return out({error:"not_allowed"},403);
    const deadline=isWolfTimeout?e.wolfTurnDeadline:e.roleTurnDeadline;
