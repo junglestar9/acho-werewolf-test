@@ -2713,16 +2713,7 @@ function renderPlayerInventory(d){
  const armed=privateState.effectCardArmed||{};
  const pendingCards=privateState.pendingOpeningEffectCards||{};
  const roster=Array.isArray(d.publicState?.players)?d.publicState.players:[];
- const opening=phase==="opening"&&!d.paused&&Number(d.openingOperationsDeadline||0)>serverNow();
- const timer=$("playerOpeningTimer");
- if(timer){
-  timer.hidden=phase!=="opening";
-  if(phase==="opening"){
-   const left=Math.max(0,Math.ceil((Number(d.openingOperationsDeadline||0)-serverNow())/1000));
-   timer.textContent=d.paused?"⏸ 开局选择已暂停":"开局选择剩余："+left+" 秒";
-   timer.style.opacity=d.paused?".6":"1";
-  }else timer.textContent="";
- }
+ const opening=phase==="opening"&&!d.paused&&Number(window.__playerOpeningDeadline||0)>serverNow();
  const awakeningSection=$("playerAwakeningSection"),effectSection=$("playerEffectSection"),inventory=$("playerInventory");
  if(!awakeningSection||!effectSection||!inventory)return;
  awakeningSection.hidden=false;
@@ -2810,17 +2801,7 @@ function renderPlayerInventory(d){
  };
  effectBox?.querySelectorAll("[data-effect-use]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectUse),true)));
  effectBox?.querySelectorAll("[data-effect-skip]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectSkip),false)));
- if(window.__playerOpeningTimer)clearInterval(window.__playerOpeningTimer);
- if(phase==="opening"&&Number(d.openingOperationsDeadline||0)>0){
-  const deadline=Number(d.openingOperationsDeadline);
-  window.__playerOpeningTimer=setInterval(()=>{
-   const el=$("playerOpeningTimer");
-   if(!el||!document.getElementById("player")||document.getElementById("player").classList.contains("hidden")){clearInterval(window.__playerOpeningTimer);return}
-   const left=Math.max(0,Math.ceil((deadline-serverNow())/1000));
-   el.textContent=d.paused?"⏸ 开局选择已暂停":"开局选择剩余："+left+" 秒";
-   if(left===0)el.textContent="开局选择时间已结束，等待进入第一夜";
-  },250);
- }else if(window.__playerOpeningTimer){clearInterval(window.__playerOpeningTimer);window.__playerOpeningTimer=null}
+ // 开局倒数由 renderOpeningOperations 独立管理，背包渲染不得覆盖倒数面板。
 }
 
 function royalSilhouetteData(gender){
