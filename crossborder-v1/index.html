@@ -2638,7 +2638,7 @@ function renderOpeningOperations(data){
  panel.hidden=false;
  window.__playerOpeningDeadline=Number(data.deadline||0);
  window.__playerOpeningServerOffset=Number(data.serverNow||Date.now())-Date.now();
- const labels={mirror_target:"万镜 · 选择复制目标",slash_card:"斩击 · 指定一张效果卡",guardian_target:"守护 · 指定保护对象",silence_activation:"沉默 · 确认开局前启用"};
+ const labels={mirror_target:"万镜 · 选择复制目标",scent_activation:"寻香魅影 · 确认启用",slash_card:"斩击 · 指定一张效果卡",guardian_target:"守护 · 指定保护对象",silence_activation:"沉默 · 确认开局前启用"};
  const reveal=data.randomCardReveal,revealBox=$("playerRandomCardReveal");
  if(reveal&&revealBox){
   revealBox.hidden=false;
