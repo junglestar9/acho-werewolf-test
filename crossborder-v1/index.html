@@ -2214,6 +2214,7 @@ function renderPlayerInventory(d){
   }
   const potionSelect=use&&cardCode==="YIHUAJEMU"?effectBox.querySelector('[data-effect-potion="'+index+'"]'):null;
   const potionType=potionSelect?.value||"save";
+  let yihuaFailed=false;
   try{
    if(use&&cardCode==="FUHUO"){
     await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId,targetSeat});
@@ -2222,9 +2223,9 @@ function renderPlayerInventory(d){
     await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use,targetSeat,...(cardCode==="YIHUAJEMU"?{potionType}:{})});
     if(use&&(cardCode==="FANSHUI"||cardCode==="HUANSHUAI"||cardCode==="YIHUAJEMU")){
      const result=await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId,targetSeat,...(cardCode==="YIHUAJEMU"?{potionType}:{})});
-     if(cardCode==="YIHUAJEMU"&&result?.effect==="failed")say("目标为狼人或平民，移花接木失效，但卡片及本局使用次数已消耗");
+     if(cardCode==="YIHUAJEMU")yihuaFailed=result?.effect==="failed";
     }
-    say(use?(cardCode==="HUANSHUAI"?"换帅已执行，身份与阵营已交换":cardCode==="YIHUAJEMU"?"移花接木已执行，目标本轮对应技能已被借用":"效果卡已启用"):"已选择不使用该效果卡");
+    say(use?(cardCode==="HUANSHUAI"?"换帅已执行，身份与阵营已交换":cardCode==="YIHUAJEMU"?(yihuaFailed?"目标为狼人或平民，移花接木失效，但卡片及本局使用次数已消耗":"移花接木已执行，目标本轮对应技能已被借用"):"效果卡已启用"):"已选择不使用该效果卡");
    }
    await refresh();
   }catch(e){say("效果卡操作失败："+e.message);await refresh().catch(()=>{})}
