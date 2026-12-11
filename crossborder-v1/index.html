@@ -2038,6 +2038,9 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #awakeningSkillDialog::backdrop{background:#050914c9;backdrop-filter:blur(2px)}
 #awakeningSkillDialog .effect-card-dialog-head h3{color:#f0d18c}
 #awakeningSkillDialog label{color:#e6edf7}
+/* Keep the skill description as a full-width field, not an inline label control */
+#awakeningSkillDialog>label{display:block;width:100%;min-width:0;margin:0 0 16px}
+#awakeningSkillDialog #awakeningSkillText{display:block;width:100%;max-width:100%;min-width:0;min-height:112px;box-sizing:border-box;resize:vertical;line-height:1.6;padding:10px 12px}
 #awakeningSkillDialog input:not([type="checkbox"]):not([type="file"]),
 #awakeningSkillDialog textarea{box-sizing:border-box;background:#111b2d;color:#edf3fb;border:1px solid #465574;border-radius:9px}
 #awakeningSkillDialog input[type="file"]{color:#dce5f2}
