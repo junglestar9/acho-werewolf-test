@@ -558,16 +558,17 @@ Deno.serve(async req=>{
    }
    return out({ok:true,activated:true,activeRole:role,version:v,testBotActions:botResults});
   }
-  if(action==="wolf_turn_timeout"||action==="role_turn_timeout"){
+  if(isWolfTimeout||action==="role_turn_timeout"){
    const copiedRole=String(actor.privateState?.copiedRole||"");
-   const expectedRole=action==="wolf_turn_timeout"?"wolf":(e.activeRole===copiedRole?copiedRole:actor.role);
-   if(action==="wolf_turn_timeout"&&!actorIsWolf)return out({error:"not_allowed"},403);
-   const deadline=action==="wolf_turn_timeout"?e.wolfTurnDeadline:e.roleTurnDeadline;
+   const expectedRole=isWolfTimeout?"wolf":(e.activeRole===copiedRole?copiedRole:actor.role);
+   const isWolfTimeout=expectedRole==="wolf";
+   if(isWolfTimeout&&!actorIsWolf)return out({error:"not_allowed"},403);
+   const deadline=isWolfTimeout?e.wolfTurnDeadline:e.roleTurnDeadline;
    if(r.status!=="in_game"||r.phase!=="night"||!["wolf","seer","witch"].includes(expectedRole)||actor.role!==actorRow.role)return out({error:"not_allowed"},403);
    if(e.activeRole!==expectedRole||!deadline)return out({error:"role_turn_not_active"},409);
    if(e.nightMode==="manual")return out({error:"manual_night_mode"},409);
    if(Date.now()<Number(deadline))return out({error:"role_turn_not_expired"},409);
-   if(action==="wolf_turn_timeout"&&!e.wolfRunoff){
+   if(isWolfTimeout&&!e.wolfRunoff){
     const wolves=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p)&&p.factionAlias!=="反水者");
     const votes=(e.actions||[]).filter((a:any)=>a.type==="wolf_vote"&&wolves.some((p:any)=>p.id===a.playerId)&&players.some((p:any)=>p.id===a.targetPlayerId&&alive(p)));
     const counts:Record<string,number>={};for(const v of votes)counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
@@ -582,7 +583,7 @@ Deno.serve(async req=>{
      return out({ok:true,runoff:true,activeRole:"wolf",wolfRunoffDeadline:e.wolfRunoffDeadline,version:v});
     }
    }
-   if(action==="wolf_turn_timeout"&&e.wolfRunoff)e.wolfVoteFinalType="wolf_runoff_vote";
+   if(isWolfTimeout&&e.wolfRunoff)e.wolfVoteFinalType="wolf_runoff_vote";
    e.nightStep=Number(e.nightStep??-1)+1;
    if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.nightComplete=true;}else{e.activeRole=e.nightQueue[e.nightStep];}
    e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;
