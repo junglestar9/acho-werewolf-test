@@ -111,7 +111,7 @@ Deno.serve(async req=>{
     {audience:"host",event_type:"effect_card_decision_changed",payload:{cardId,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,decision}},
     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_decision_saved",payload:{cardId,decision}}
    ];
-   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events});
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,role:nextRole,private_state:privateState}],p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,cardId,decision,version:v});
   }
@@ -271,9 +271,9 @@ Deno.serve(async req=>{
      const currentUsed=Number(sourceState.effectCardsUsed||0);
      if(currentUsed>=2){pending[pendingCardId]={...item,status:"failed",reason:"effect_card_game_limit_reached",resolvedAt:new Date().toISOString()};sourceState.pendingOpeningEffectCards=pending;continue;}
      const enginePlayer=(e.players||[]).find((p:any)=>p.id===row.id);if(!enginePlayer)continue;
-     const fromFaction=getFactionAlignment(enginePlayer),toFaction=fromFaction==="wolf"?"good":"wolf";
+     const fromFaction=getFactionAlignment(enginePlayer),toFaction=fromFaction==="wolf"?"good":"wolf",nextRole=fromFaction==="wolf"&&toFaction==="good"?"villager":enginePlayer.role;
      sourceState.effectCards=cardList.filter((c:any)=>String(c.id)!==String(pendingCardId));
-     sourceState.faction=toFaction;sourceState.factionAlias=toFaction==="wolf"?"反水者":null;
+     sourceState.faction=toFaction;sourceState.factionAlias=toFaction==="wolf"?"反水者":null;if(nextRole!==enginePlayer.role){enginePlayer.role=nextRole;sourceState.role=nextRole;sourceState.originalRole=sourceState.originalRole||"wolf";sourceState.nativeRoleSkill=null;sourceState.roleSkill=null;sourceState.stolenRoleSkill=null;sourceState.copiedRoleSkill=null;}
      pending[pendingCardId]={...item,status:"executed",fromFaction,toFaction,resolvedAt:new Date().toISOString()};
      sourceState.pendingOpeningEffectCards=pending;
      enginePlayer.privateState=sourceState;enginePlayer.faction=toFaction;enginePlayer.factionAlias=sourceState.factionAlias;enginePlayer.effectCards=sourceState.effectCards;
@@ -285,7 +285,7 @@ Deno.serve(async req=>{
      ];
      const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
       p_room_id:r.id,p_expected_version:openingExpectedVersion,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:openingHostState,p_status:r.status,p_phase:"opening",
-      p_player_updates:[{player_id:row.id,private_state:sourceState}],p_events:settleEvents,p_usage_player_id:row.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+      p_player_updates:[{player_id:row.id,role:nextRole,private_state:sourceState}],p_events:settleEvents,p_usage_player_id:row.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
      });
      if(settlementError){
       if(settlementError.code==="40001")return out({error:"state_conflict_retry",stage:"opening_faction_settlement"},409);
