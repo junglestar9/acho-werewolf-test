@@ -1900,7 +1900,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #player .player-card-actions button[disabled],#player .player-target-select[disabled]{opacity:.45;cursor:not-allowed}
 #player .player-target-select{width:100%;margin-top:10px;padding:10px;border:1px solid #847454;border-radius:9px;background:#171722;color:#f5ead7}
 #player .player-opening-timer{margin:8px 0 12px;padding:11px 13px;border:1px solid #a8894d;border-radius:10px;background:#302719;color:#ffe2a0;font-weight:800;text-align:center}
-#player .player-opening-timer{display:block}
+#player .player-opening-timer:not([hidden]){display:block}
 #player #playerOpeningCountdown,#player #roleIntroNumber,#player #wolfCountdown,#player #roleCountdown,#player #hunterCountdown,#player #dayFlowClock{
  width:104px;height:104px;min-width:104px;box-sizing:border-box;margin:12px auto!important;padding:0!important;
  border:7px solid #b58b45!important;border-radius:50%!important;display:grid;place-items:center;
