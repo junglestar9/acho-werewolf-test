@@ -2746,12 +2746,18 @@ if(p.phase==='hunter'&&d.canHunterShot){document.querySelectorAll('[data-hunter-
 function renderPlayerInventory(d){
  const me=d.me||{},phase=String(d.publicState?.phase||"");
  const skills=Array.isArray(me.awakeningSkills)?me.awakeningSkills:[];
- const cards=Array.isArray(me.effectCards)?me.effectCards:[];
+ const ownedCards=Array.isArray(me.effectCards)?me.effectCards:[];
  const awakeningChoices=me.awakeningSkillChoices||{};
  const privateState=d.privateState||{};
  const effectChoices=privateState.effectCardChoices||{};
  const armed=privateState.effectCardArmed||{};
  const pendingCards=privateState.pendingOpeningEffectCards||{};
+ // 已启用并在开局结算时消耗的卡牌，也保留在本局玩家端卡区显示。
+ const cards=ownedCards.slice();
+ Object.entries(pendingCards).forEach(([id,item])=>{
+  if(!item||!["pending","executed","failed"].includes(item.status)||cards.some(card=>String(card.id)===String(id)))return;
+  cards.push({id,name:item.cardName||"效果卡",cardCode:"FANSHUI",openingResult:item.status});
+ });
  const roster=Array.isArray(d.publicState?.players)?d.publicState.players:[];
  const opening=phase==="opening"&&!d.paused&&Number(window.__playerOpeningDeadline||0)>serverNow();
  const awakeningSection=$("playerAwakeningSection"),effectSection=$("playerEffectSection"),inventory=$("playerInventory");
@@ -2784,7 +2790,8 @@ function renderPlayerInventory(d){
  if(effectBox)effectBox.innerHTML=cards.map((card,index)=>{
   const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
   const isArmed=armed[id]?.status==="armed",isPending=pendingCards[id]?.status==="pending";
-  const status=decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
+  const result=card.openingResult||pendingCards[id]?.status||"";
+  const status=result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
   const locked=!!decision;
   const useDisabled=!opening||locked||(Number(me.effectCardsUsed||0)>=2);
   const skipDisabled=!opening||locked;
