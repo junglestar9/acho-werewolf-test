@@ -2155,15 +2155,17 @@ function renderPlayerInventory(d){
  if(effectBox)effectBox.innerHTML=cards.map((card,index)=>{
   const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
   const isArmed=armed[id]?.status==="armed",isPending=pendingCards[id]?.status==="pending";
-  const cardCode=String(card.cardCode||"").toUpperCase();
-  const status=decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
-  const locked=!!decision;
-  const canRetryHuan=cardCode==="HUANSHUAI"&&decision==="use";
-  const useDisabled=!opening||(locked&&!canRetryHuan)||(Number(me.effectCardsUsed||0)>=2);
+  const cardCode=String(card.cardCode||"").toUpperCase(),isFuhuo=cardCode==="FUHUO";
+  const round=Number(d.publicState?.round||1),gameRunning=d.publicState?.status==="in_game";
+  const status=isFuhuo?(round>2?"已超过使用轮次":"持有中"):decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
+  const locked=!!decision,canRetryHuan=cardCode==="HUANSHUAI"&&decision==="use";
+  const fuhuoAvailable=isFuhuo&&gameRunning&&round>=1&&round<=2&&!d.paused;
+  const useDisabled=isFuhuo?(!fuhuoAvailable||Number(me.effectCardsUsed||0)>=2):(!opening||(locked&&!canRetryHuan)||(Number(me.effectCardsUsed||0)>=2));
   const skipDisabled=!opening||locked;
-  const targetOptions=cardCode==="HUANSHUAI"?roster.filter(p=>p.alive!==false&&p.id!==me.id&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'" '+(Number(choice.targetSeat)===Number(p.seat)?'selected':'')+'>'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join(""):"";
-  const targetControl=cardCode==="HUANSHUAI"&&opening?'<select class="player-target-select" data-effect-target="'+index+'"><option value="">选择交换身份的玩家</option>'+targetOptions+'</select>':"";
-  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+(opening?targetControl+'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>'+(canRetryHuan?'继续执行':'启用')+'</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'');
+  const targetOptions=isFuhuo?roster.filter(p=>p.alive===false&&p.id!==me.id&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'">'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join(""):cardCode==="HUANSHUAI"?roster.filter(p=>p.alive!==false&&p.id!==me.id&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'" '+(Number(choice.targetSeat)===Number(p.seat)?'selected':'')+'>'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join(""):"";
+  const targetControl=isFuhuo&&fuhuoAvailable?'<select class="player-target-select" data-effect-target="'+index+'"><option value="">选择已出局玩家</option>'+targetOptions+'</select>':cardCode==="HUANSHUAI"&&opening?'<select class="player-target-select" data-effect-target="'+index+'"><option value="">选择交换身份的玩家</option>'+targetOptions+'</select>':"";
+  const controls=isFuhuo?(fuhuoAvailable?targetControl+'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用复活</button></div>':""):opening?targetControl+'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>'+(canRetryHuan?'继续执行':'启用')+'</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':"";
+  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+controls+'</div>';
  }).join("");
  const usage=$("playerEffectUsage");
  if(usage)usage.textContent="本局已使用 "+Number(me.effectCardsUsed||0)+"/2";
@@ -2205,17 +2207,22 @@ function renderPlayerInventory(d){
   const card=cards[index]||{},cardId=String(card.id||""),cardCode=String(card.cardCode||"").toUpperCase();
   if(!cardId)return;
   let targetSeat=null;
-  if(use&&cardCode==="HUANSHUAI"){
+  if(use&&(cardCode==="HUANSHUAI"||cardCode==="FUHUO")){
    const select=effectBox.querySelector('[data-effect-target="'+index+'"]');
    targetSeat=Number(select?.value||0);
-   if(!targetSeat){say("请先选择要交换身份的玩家");return}
+   if(!targetSeat){say(cardCode==="FUHUO"?"请先选择要复活的玩家":"请先选择要交换身份的玩家");return}
   }
   try{
-   await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use,targetSeat});
-   if(use&&(cardCode==="FANSHUI"||cardCode==="HUANSHUAI")){
+   if(use&&cardCode==="FUHUO"){
     await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId,targetSeat});
+    say("复活已安排，将在下一阶段恢复游戏资格");
+   }else{
+    await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use,targetSeat});
+    if(use&&(cardCode==="FANSHUI"||cardCode==="HUANSHUAI")){
+     await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId,targetSeat});
+    }
+    say(use?(cardCode==="HUANSHUAI"?"换帅已执行，身份与阵营已交换":"效果卡已启用"):"已选择不使用该效果卡");
    }
-   say(use?(cardCode==="HUANSHUAI"?"换帅已执行，身份与阵营已交换":"效果卡已启用"):"已选择不使用该效果卡");
    await refresh();
   }catch(e){say("效果卡操作失败："+e.message);await refresh().catch(()=>{})}
  };
