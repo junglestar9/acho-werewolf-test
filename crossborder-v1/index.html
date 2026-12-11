@@ -2167,6 +2167,19 @@ function applyScreenPreset(n){const raw=String(n),v=['1','2'].includes(raw)?raw:
 document.querySelectorAll('[data-screen-preset]').forEach(b=>{b.addEventListener('click',async()=>{const preset=String(b.dataset.screenPreset||'');if(!['1','2'].includes(preset))return;applyScreenPreset(preset);say('已选择第'+preset+'预设，正在同步投屏…');try{await host('set_screen_presentation',{preset:Number(preset)});say('投屏预设已同步到房间')}catch(e){say('预设已在本机选择，但服务器同步失败：'+(e&&e.message?e.message:String(e)))}});});try{applyScreenPreset('1')}catch(e){};const screenAuto=$('screenAutoMode'),screenManual=$('screenManualMode'),screenSceneSelect=$('screenManualScene'),applySceneBtn=$('applyScreenScene');const setScreenControlMode=mode=>{const manual=mode==='manual';if(screenAuto){screenAuto.classList.toggle('alt',manual);screenAuto.classList.toggle('active',!manual);screenAuto.setAttribute('aria-pressed',String(!manual))}if(screenManual){screenManual.classList.toggle('alt',!manual);screenManual.classList.toggle('active',manual);screenManual.setAttribute('aria-pressed',String(manual))}};setScreenControlMode('auto');if(screenAuto)screenAuto.onclick=async()=>{try{await host('set_screen_presentation',{mode:'auto'});setScreenControlMode('auto');$('screenControlStatus').textContent='当前：自动跟随游戏';say('已恢复自动场景')}catch(e){say('切换自动模式失败：'+e.message)}};if(screenManual)screenManual.onclick=async()=>{try{await host('set_screen_presentation',{mode:'manual',scene:screenSceneSelect?.value||'lobby'});setScreenControlMode('manual');$('screenControlStatus').textContent='当前：手动控制场景';say('已启用手动场景控制')}catch(e){say('启用手动模式失败：'+e.message)}};if(applySceneBtn)applySceneBtn.onclick=async()=>{try{await host('set_screen_presentation',{mode:'manual',scene:screenSceneSelect?.value||'lobby'});$('screenControlStatus').textContent='当前：手动控制场景';say('场景已应用，投屏动画已重新触发')}catch(e){say('应用场景失败：'+e.message)}};
 document.querySelectorAll('[data-host-page]').forEach(btn=>btn.addEventListener('click',()=>{const page=btn.dataset.hostPage;$('hostPageMain').classList.toggle('hidden',page!=='main');$('hostPageMainTail').classList.toggle('hidden',page!=='main');$('hostPageFlow').classList.toggle('hidden',page!=='flow');$('hostPageSummary').classList.toggle('hidden',page!=='summary');$('hostPageScreenPreset').classList.toggle('hidden',page!=='screenPreset');$('hostPageEffectCards').classList.toggle('hidden',page!=='effectCards');$('hostPageAwakeningSkills').classList.toggle('hidden',page!=='awakeningSkills');$('hostPageUsageRecords').classList.toggle('hidden',page!=='usageRecords');$('hostPageAwakeningLegacy').classList.add('hidden');document.querySelectorAll('[data-host-page]').forEach(x=>x.classList.toggle('active',x===btn));if(page==='effectCards'){loadEffectCards();refreshEffectCardsHost(true)}if(page==='awakeningSkills')loadAwakeningSkills();if(page==='usageRecords')refreshEffectCardsHost(true)}));
 
+/* Usage-record tabs: explicitly switch between awakening and effect-card records. */
+document.querySelectorAll('[data-usage-record-tab]').forEach(tab=>tab.addEventListener('click',()=>{
+ const kind=tab.dataset.usageRecordTab;
+ if(!['awakening','effects'].includes(kind))return;
+ document.querySelectorAll('[data-usage-record-tab]').forEach(item=>{
+  const active=item===tab;
+  item.classList.toggle('active',active);
+  item.setAttribute('aria-pressed',String(active));
+ });
+ $('hostAwakeningUsageRecords').classList.toggle('hidden',kind!=='awakening');
+ $('hostEffectUsageRecords').classList.toggle('hidden',kind!=='effects');
+}));
+
 const EFFECT_CARD_SOURCE_LABEL={awakening_designated:"觉醒指定卡",match_random:"本局随机卡",slash:"斩击获得卡"};
 const EFFECT_CARD_DESCRIPTION={
 "换帅":"身份分配后、身份公布后、正式开始前使用。只交换职业身份牌，阵营随身份牌交换；觉醒技能、效果卡及个人数据不交换。",
