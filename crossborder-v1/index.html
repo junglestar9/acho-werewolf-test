@@ -2014,25 +2014,25 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .awakening-rule-row button{white-space:nowrap}
 @media(max-width:600px){.awakening-rule-row{grid-template-columns:1fr}.awakening-rule-row button{justify-self:start}.awakening-skill-dialog{max-width:calc(100vw - 20px)!important}}
 .awakening-rule-label{display:block;font-size:13px;color:#f2d28b;padding:3px 0 7px}.awakening-rule-row[data-rule-key] .awakening-rule-label{grid-column:1/-1;margin-bottom:-5px}.awakening-rule-row[data-rule-key]{grid-template-columns:minmax(0,1fr) auto}.awakening-rule-row[data-rule-key] label{grid-column:1}.awakening-rule-row[data-rule-key] button{grid-column:2;grid-row:2}
-/* Effect-card editor: use the same dark host-console theme as the awakening editor */
-.effect-card-dialog{box-sizing:border-box;width:min(780px,calc(100% - 28px));max-width:780px;max-height:90vh;overflow:auto;margin:auto;padding:22px;border:1px solid #52617b;border-radius:14px;background:#1e2a3e;color:#e8edf5;box-shadow:0 22px 70px #000b}
-.effect-card-dialog::backdrop{background:#050914c9;backdrop-filter:blur(2px)}
-.effect-card-dialog .effect-card-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
-.effect-card-dialog .effect-card-dialog-head h3{margin:0;color:#f0d18c}
-.effect-card-dialog label{display:block;color:#e6edf7;font-size:13px;line-height:1.5}
-.effect-card-dialog .effect-card-basic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
-.effect-card-dialog input:not([type="checkbox"]):not([type="file"]),
-.effect-card-dialog textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px 12px;border:1px solid #465574;border-radius:9px;background:#111b2d;color:#edf3fb;font:inherit}
-.effect-card-dialog input[type="file"]{display:block;max-width:100%;margin-top:7px;color:#dce5f2}
-.effect-card-dialog textarea{min-height:92px;resize:vertical;line-height:1.6}
-.effect-card-dialog input::placeholder,.effect-card-dialog textarea::placeholder{color:#91a0b6}
-.effect-card-dialog .effect-card-image-upload{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:start;margin:0 0 16px;padding:12px;border:1px solid #40516c;border-radius:10px;background:#19263a}
-.effect-card-dialog .effect-card-image-preview-wrap{display:flex;min-height:90px;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.effect-card-dialog #effectCardImagePreview{max-width:100%;max-height:130px;object-fit:contain}
-.effect-card-dialog .effect-card-options{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0}
-.effect-card-dialog .effect-card-options label{display:flex;align-items:center;gap:7px}
-.effect-card-dialog .effect-card-dialog-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-@media(max-width:600px){.effect-card-dialog{width:calc(100% - 20px);max-height:92vh;padding:15px}.effect-card-dialog .effect-card-basic-grid,.effect-card-dialog .effect-card-image-upload{grid-template-columns:1fr;gap:10px}.effect-card-dialog .effect-card-image-preview-wrap{min-height:70px}}
+/* Effect-card editor only: keep awakening editor styles independent */
+#effectCardDialog{box-sizing:border-box;width:min(780px,calc(100% - 28px));max-width:780px;max-height:90vh;overflow:auto;margin:auto;padding:22px;border:1px solid #52617b;border-radius:14px;background:#1e2a3e;color:#e8edf5;box-shadow:0 22px 70px #000b}
+#effectCardDialog::backdrop{background:#050914c9;backdrop-filter:blur(2px)}
+#effectCardDialog #effectCardDialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+#effectCardDialog #effectCardDialog-head h3{margin:0;color:#f0d18c}
+#effectCardDialog label{display:block;color:#e6edf7;font-size:13px;line-height:1.5}
+#effectCardDialog .effect-card-basic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+#effectCardDialog input:not([type="checkbox"]):not([type="file"]),
+#effectCardDialog textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px 12px;border:1px solid #465574;border-radius:9px;background:#111b2d;color:#edf3fb;font:inherit}
+#effectCardDialog input[type="file"]{display:block;max-width:100%;margin-top:7px;color:#dce5f2}
+#effectCardDialog textarea{min-height:92px;resize:vertical;line-height:1.6}
+#effectCardDialog input::placeholder,#effectCardDialog textarea::placeholder{color:#91a0b6}
+#effectCardDialog .effect-card-image-upload{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:start;margin:0 0 16px;padding:12px;border:1px solid #40516c;border-radius:10px;background:#19263a}
+#effectCardDialog .effect-card-image-preview-wrap{display:flex;min-height:90px;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#effectCardDialog #effectCardImagePreview{max-width:100%;max-height:130px;object-fit:contain}
+#effectCardDialog .effect-card-options{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0}
+#effectCardDialog .effect-card-options label{display:flex;align-items:center;gap:7px}
+#effectCardDialog #effectCardDialog-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+@media(max-width:600px){#effectCardDialog{width:calc(100% - 20px);max-height:92vh;padding:15px}#effectCardDialog .effect-card-basic-grid,#effectCardDialog .effect-card-image-upload{grid-template-columns:1fr;gap:10px}#effectCardDialog .effect-card-image-preview-wrap{min-height:70px}}
 /* Awakening skill editor: align with the refreshed effect-card editor */
 .awakening-skill-dialog{width:min(780px,calc(100% - 28px));max-width:780px;max-height:90vh;overflow:auto;padding:22px}
 .awakening-skill-dialog .effect-card-basic-grid{margin-bottom:16px}
