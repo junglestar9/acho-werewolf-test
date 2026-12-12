@@ -2863,9 +2863,9 @@ function renderPlayerInventory(d){
   const voyeurCard=cards.find(card=>(String(card.cardCode||"").toUpperCase()==="SHIJIAN"||String(card.name||"")==="视奸")&&!card.displayUsed);
   const gameActive=!["waiting","opening","ended"].includes(phase);
   const eligible=roster.filter(p=>p.alive===false&&Number(p.seat)!==Number(me.seat)).sort((a,b)=>Number(a.seat)-Number(b.seat));
-  // The server's private player state is the single source of truth.
-  // Do not restore a previous game's reveal from browser/session cache.
-  const result=me.privateState?.lastVoyeurResult||null;
+  // Keep the successful reveal in this player tab until the next game's opening phase.
+  if(["waiting","opening"].includes(phase))window.__voyeurLastResult=null;
+  const result=me.privateState?.lastVoyeurResult||window.__voyeurLastResult||null;
   const alreadyUsed=me.privateState?.voyeurUsed===true;
   const selected=Number(voyeurBox.dataset.selectedSeat||0);
   const selectedExists=eligible.some(p=>Number(p.seat)===selected);
@@ -2883,6 +2883,12 @@ function renderPlayerInventory(d){
      if(!targetSeat)return;
      try{
       const response=await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId:String(voyeurCard.id),targetSeat});
+      window.__voyeurLastResult={
+       targetSeat:Number(response.targetSeat||targetSeat),
+       targetName:response.targetName||eligible.find(p=>Number(p.seat)===targetSeat)?.name||"玩家",
+       targetRole:response.targetRole||response.targetRoleName||"未知",
+       targetRoleName:response.targetRoleName||response.targetRole||"未知"
+      };
       voyeurBox.dataset.selectedSeat="";
       say("视奸成功，身份已揭示");
       await refresh();
