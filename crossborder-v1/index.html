@@ -2786,7 +2786,6 @@ function renderPlayerInventory(d){
   const choice=awakeningChoices[code]||{};
   const enabled=choice.enabled===true;
   const status=enabled?(choice.decision==="pending"?"已选择目标":"已启用"):(choice.decision==="skip"?"未启用":phase==="opening"?"待决定":"未启用");
-   const targetOptions=roster.filter(p=>p.alive!==false&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'" '+(Number(choice.targetSeat)===Number(p.seat)?'selected':'')+'>'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join("");
    let controls="";
    if(opening){
     if(targetSkills.has(code)){
@@ -2814,7 +2813,6 @@ function renderPlayerInventory(d){
   const targetOptions=roster.filter(p=>p.alive!==false&&Number(p.seat)!==Number(me.seat));
   const yihuaTargetControls=isYihua&&decision==="use"&&opening?'<div class="player-inventory-card" style="margin:10px 0"><strong>移花接木 · 选择偷取目标</strong><div class="muted" style="margin:5px 0">请选择一名其他存活玩家，再确认目标。</div><div style="display:flex;gap:9px;justify-content:flex-start;flex-wrap:wrap;margin:10px 0">'+targetOptions.map(p=>'<button type="button" data-effect-target-seat="'+index+'" data-seat="'+Number(p.seat)+'" style="width:48px;height:48px;min-width:48px;border-radius:50%;padding:0;font-size:18px;font-weight:800;background:'+(Number(window.__yihuaSelectedSeat)===Number(p.seat)?'#e85b35':'#39465e')+';border:2px solid '+(Number(window.__yihuaSelectedSeat)===Number(p.seat)?'#ffb45c':'#7c8ba5')+'">'+Number(p.seat)+'</button>').join('')+'</div><div id="yihuaTargetSelected" class="muted" style="margin:8px 0">'+(window.__yihuaSelectedSeat?'已选择 '+Number(window.__yihuaSelectedSeat)+' 号':'尚未选择目标')+'</div><button type="button" data-effect-target-confirm="'+index+'">确认目标</button></div>':"";
   const yihuaTargetArea=$("playerYihuaTargetArea");if(yihuaTargetArea)yihuaTargetArea.innerHTML=yihuaTargetControls;
-   const yihuaTargetControls=isYihua&&decision==="use"&&opening?'<select class="player-target-select" data-effect-target="'+index+'"><option value="">选择要偷取的玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" data-effect-target-confirm="'+index+'">确认目标</button></div>':"";
    const controls=card.displayUsed?"":(isFanshui?(fanshuiAvailable?'<div class="player-card-actions"><button type="button" data-effect-now="'+index+'" '+(useDisabled?'disabled':'')+'>立即反水</button></div>':''):(canDecide?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':''));
   return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+controls+'</div>';
  }).join("");
