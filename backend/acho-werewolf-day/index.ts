@@ -24,7 +24,7 @@ function die(e:any,p:any,reason:string){
  if(!actual||!alive(actual))return false;
  actual.alive=false;actual.lastWords=null;
  if(actual.role==="witch"&&actual.awakeningSkillChoices?.["AW-002"]?.enabled===true)actual.awakeningScentDeathRound=Number(e.round||1);
- if(actual.copiedRole==="hunter"||actual.role==="hunter")e.pendingHunters.push(actual.seat);
+ if(actual.copiedRole==="hunter"||actual.stolenRoleSkill==="hunter"||actual.role==="hunter")e.pendingHunters.push(actual.seat);
  (e.publicEvents??=[]).push({text:actual.id===p.id?reason:"守护失败，守护者替目标承受死亡",seat:actual.seat,name:actual.name});
  return true;
 }
@@ -110,7 +110,7 @@ Deno.serve(async req=>{
    if(e.phase!=="hunter"||!Array.isArray(e.pendingHunters)||!e.pendingHunters.length)return out({error:"no_pending_hunter_action"},409);
    if(Date.now()<Number(e.hunterIntroDeadline||0))return out({error:"hunter_intro_not_expired"},409);
    const hunterSeat=Number(e.pendingHunters[0]);
-   const bot=players.find((p:any)=>Number(p.seat)===hunterSeat&&p.isBot===true&&(p.role==="hunter"||p.copiedRole==="hunter"));
+   const bot=players.find((p:any)=>Number(p.seat)===hunterSeat&&p.isBot===true&&(p.role==="hunter"||p.copiedRole==="hunter"||p.stolenRoleSkill==="hunter"));
    if(!bot)return out({error:"pending_hunter_is_not_test_bot"},409);
    const {data:botRow,error:botError}=await db.from("ww_players").select("private_state").eq("id",bot.id).eq("room_id",r.id).maybeSingle();
    if(botError)throw botError;
@@ -266,7 +266,7 @@ Deno.serve(async req=>{
    result={...result,phase:e.phase,skippedHunterSeats:skipped,winner:win?.winner||null};
   }else if(action==="hunter_shot"||action==="hunter_pass"){
    if(host||!actor)return out({error:"players_only"},403);
-   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||(actor.role!=="hunter"&&actor.copiedRole!=="hunter")||alive(actor))return out({error:"not_your_hunter_turn"},409);
+   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||(actor.role!=="hunter"&&actor.copiedRole!=="hunter"&&actor.stolenRoleSkill!=="hunter")||alive(actor))return out({error:"not_your_hunter_turn"},409);
    if(e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
    if(Date.now()<Number(e.hunterIntroDeadline||0))return out({error:"hunter_intro_not_expired"},409);
    if(Date.now()>=Number(e.hunterTurnDeadline||0)&&action==="hunter_shot")return out({error:"hunter_turn_expired"},409);
