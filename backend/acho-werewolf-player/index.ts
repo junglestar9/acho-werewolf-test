@@ -99,13 +99,13 @@ Deno.serve(async req=>{
    const targetSeat=Number(b.targetSeat||0);
    const isYihua=String(ownedCard.cardCode||"").toUpperCase().includes("YIHUA")||String(ownedCard.name||"").includes("移花接木");
    let targetPlayer:any=null;
-   if(b.use&&isYihua){
+   if(b.use&&isYihua&&targetSeat){
     targetPlayer=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
     if(!targetPlayer)return out({error:"移花接木请先选择一名其他存活玩家"},400);
    }
    if(Object.prototype.hasOwnProperty.call(choices,cardId)&&choices[cardId]?.decision===decision&&(!isYihua||!b.use||Number(choices[cardId]?.targetSeat)===targetSeat))return out({ok:true,cardId,decision,alreadySet:true,version:r.version});
    const decidedAt=new Date().toISOString();
-   choices[cardId]={cardId,decision,use:b.use,decidedAt,...(b.use&&isYihua?{targetSeat:targetPlayer.seat,targetPlayerId:targetPlayer.id,targetName:targetPlayer.name}:{})};
+   choices[cardId]={cardId,decision,use:b.use,decidedAt,...(b.use&&isYihua&&targetPlayer?{targetSeat:targetPlayer.seat,targetPlayerId:targetPlayer.id,targetName:targetPlayer.name}:{})};
    const armed={...(privateState.effectCardArmed||{})};
    if(b.use&&String(ownedCard.cardCode||"").toUpperCase()!=="FANSHUI")armed[cardId]={cardId,armedAt:decidedAt,status:"armed"};
    else delete armed[cardId];
@@ -118,7 +118,7 @@ Deno.serve(async req=>{
     {audience:"host",event_type:"effect_card_decision_changed",payload:{cardId,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,decision}},
     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_decision_saved",payload:{cardId,decision}}
    ];
-   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actor.id,role:nextRole,private_state:privateState}],p_events:events});
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[{player_id:actorRow.id,private_state:privateState}],p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,cardId,decision,version:v});
   }
@@ -382,6 +382,7 @@ Deno.serve(async req=>{
     const payload={playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetSeat:choice.targetSeat||null,targetName:choice.targetName||target?.name||null,targetRole:targetRole||null,stolenRoleSkill,copyFailed:!stolenRoleSkill};
     revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"yihua_role_revealed",payload:{...payload,playerId:undefined,playerName:undefined}});
     revealEvents.push({audience:"host",event_type:"yihua_role_revealed",payload});
+    revealEvents.push({audience:"host",event_type:"effect_card_used",payload:{cardId:yihua.id,cardName:yihua.name||"移花接木",cardCode:yihua.cardCode||"YIHUA",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetSeat:choice.targetSeat||null,targetName:choice.targetName||target?.name||null,targetRole:targetRole||null,outcome:stolenRoleSkill?"success":"failed",usageType:"opening_yihua",usedAt:new Date().toISOString()}});
    }
    // AW-003：仅在持有者于开局60秒内启用后，将主持人预先指定的效果卡拆成原卡与「转瞬」副本。
    for(const row of (dbps||[])){
@@ -458,13 +459,103 @@ Deno.serve(async req=>{
    const card=cards.find((c:any)=>String(c.id)===cardId);
    if(!card)return out({error:"effect_card_not_owned"},403);
    const cardCode=String(card.cardCode||"").toUpperCase();
+   const used=Number(privateState.effectCardsUsed||0);
+   const usageId=String(b.usageId||crypto.randomUUID());
+   // FUHUO resolves directly without host approval. The revive is queued
+   // and applied by the next night settlement through engineState.pendingRevives.
+   if(cardCode==="FUHUO"){
+    if(e.paused)return out({error:"game_paused"},409);
+    const currentRound=Number(e.round||1);
+    if(currentRound>3)return out({error:"revive_round_limit_reached",round:currentRound,limit:3},409);
+    const targetSeat=Number(b.targetSeat||0);
+    if(!Number.isInteger(targetSeat)||targetSeat<=0)return out({error:"revive_target_required"},400);
+    const target=players.find((p:any)=>Number(p.seat)===targetSeat);
+    if(!target)return out({error:"revive_target_not_found"},404);
+    if(target.id===actor.id)return out({error:"revive_self_not_allowed"},409);
+    let eliminatedRound=Number(target.eliminatedRound||0);
+    if(!eliminatedRound){const seat=Number(target.seat),rounds:number[]=[];for(const h of (e.nightHistory||[])){if((h.deathResults||[]).some((d:any)=>Number(d.target?.seat??d.seat)===seat))rounds.push(Number(h.round||0));}for(const h of (e.dayVoteHistory||[])){if((h.eliminated||[]).some((d:any)=>Number(d.seat)===seat)||Number(h.eliminatedSeat)===seat)rounds.push(Number(h.round||0));}const valid=rounds.filter((n:number)=>n>0);eliminatedRound=valid.length?Math.min(...valid):0;}
+    const historyConfirmsElimination=eliminatedRound===1||eliminatedRound===2;
+    if(target.is_alive!==false&&target.alive!==false&&!historyConfirmsElimination)return out({error:"revive_target_not_eliminated"},409);
+    if(historyConfirmsElimination){target.alive=false;target.eliminatedRound=eliminatedRound;}
+    if(!eliminatedRound){const seat=Number(target.seat),rounds:number[]=[];for(const h of (e.nightHistory||[])){if((h.deathResults||[]).some((d:any)=>Number(d.target?.seat)===seat))rounds.push(Number(h.round||0));}for(const h of (e.dayVoteHistory||[])){if((h.eliminated||[]).some((d:any)=>Number(d.seat)===seat)||Number(h.eliminatedSeat)===seat)rounds.push(Number(h.round||0));}const valid=rounds.filter((n:number)=>n>0);eliminatedRound=valid.length?Math.min(...valid):0;}
+    if(!historyConfirmsElimination&&eliminatedRound!==1&&eliminatedRound!==2)return out({error:"revive_target_round_not_eligible",targetSeat,eliminatedRound},409);
+    const pendingRevives=Array.isArray(e.pendingRevives)?e.pendingRevives.slice():[];
+    if(pendingRevives.some((item:any)=>String(item.targetPlayerId)===String(target.id)))return out({error:"revive_target_already_pending"},409);
+    if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
+    const nextCards=cards.slice();nextCards.splice(cards.indexOf(card),1);
+    const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards.slice():[];
+    usedCards.push({...card,usedCount:1,usedAt:new Date().toISOString(),usedUsageId:usageId});
+    privateState.effectCards=nextCards;
+    privateState.usedEffectCards=usedCards;
+    actor.privateState=privateState;actor.effectCards=nextCards;
+    e.pendingRevives=[...pendingRevives,{targetPlayerId:target.id,requestedByPlayerId:actor.id,cardId,round:currentRound,queuedAt:new Date().toISOString()}];
+    const hs=structuredClone(r.host_state||{});
+    hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,effectCards:nextCards,roleName:NAMES[p.role]}:Number(p.seat)===targetSeat&&eliminatedInHistory?{...p,alive:false,roleName:NAMES[p.role]}:{...p,roleName:NAMES[p.role]});
+    const events=[
+     {audience:"host",event_type:"effect_card_used",payload:{usageId,cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,effect:"revive",targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,outcome:"success",round:currentRound}},
+     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,effect:"revive",targetSeat:target.seat,targetName:target.name,round:currentRound,message:"revive_queued"}}
+    ];
+    const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
+     p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,
+     p_player_updates:[{player_id:actor.id,private_state:privateState},...(historyConfirmsElimination?[{player_id:target.id,is_alive:false}]:[])],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+    });
+    if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
+    return out({ok:true,authorized:true,executed:true,queued:true,cardId,cardName:card.name,usageId,targetSeat:target.seat,targetName:target.name,round:currentRound,used:settlement?.usageCount??used+1,limit:2,version:settlement?.version,message:"revive_queued"});
+   }
+   // SHIJIAN: inspect one eliminated player's real identity once per game.
+   if(cardCode==="SHIJIAN"){
+    if(e.paused)return out({error:"game_paused"},409);
+    if(privateState.voyeurUsed===true||(Array.isArray(privateState.usedEffectCards)&&privateState.usedEffectCards.some((c:any)=>String(c.cardCode||"").toUpperCase()==="SHIJIAN")))return out({error:"voyeur_already_used"},409);
+    const targetSeat=Number(b.targetSeat||0);
+    if(!Number.isInteger(targetSeat)||targetSeat<=0)return out({error:"voyeur_target_required"},400);
+    const targetRow=(dbps||[]).find((p:any)=>Number(p.seat)===targetSeat);
+    if(!targetRow)return out({error:"voyeur_target_not_found"},404);
+    if(String(targetRow.id)===String(actor.id))return out({error:"voyeur_self_not_allowed"},409);
+    const engineTarget=(players||[]).find((p:any)=>String(p.id)===String(targetRow.id)||Number(p.seat)===targetSeat);
+    const eliminatedInHistory=(e.dayVoteHistory||[]).some((h:any)=>
+     (Array.isArray(h.eliminated)&&h.eliminated.some((d:any)=>Number(d.seat)===targetSeat))||
+     Number(h.eliminatedSeat)===targetSeat
+    )||(e.nightHistory||[]).some((h:any)=>
+     Array.isArray(h.deathResults)&&h.deathResults.some((d:any)=>Number(d.target?.seat??d.seat)===targetSeat)
+    );
+    const targetIsEliminated=targetRow.is_alive===false||engineTarget?.alive===false||engineTarget?.is_alive===false||eliminatedInHistory;
+    if(!targetIsEliminated)return out({error:"voyeur_target_not_eliminated"},409);
+    // Reconcile stale alive flags when the authoritative elimination history confirms this seat.
+    if(eliminatedInHistory){
+     targetRow.is_alive=false;
+     if(engineTarget)engineTarget.alive=false;
+    }
+    if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
+    const targetRole=String(targetRow.private_state?.originalRole||targetRow.role||"unknown");
+    const targetRoleName=NAMES[targetRole]||targetRole;
+    const targetName=String(targetRow.display_name||"玩家");
+    const nextCards=cards.filter((c:any)=>String(c.id)!==cardId);
+    const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards.slice():[];
+    usedCards.push({...card,usedCount:1,usedAt:new Date().toISOString(),usedUsageId:usageId});
+    privateState.effectCards=nextCards;
+    privateState.usedEffectCards=usedCards;
+    privateState.voyeurUsed=true;
+    privateState.lastVoyeurResult={usageId,cardId,cardName:card.name||"视奸",targetSeat,targetName,targetRole,targetRoleName,usedAt:new Date().toISOString()};
+    actor.privateState=privateState;
+    actor.effectCards=nextCards;
+    const hs=structuredClone(r.host_state||{});
+    hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,effectCards:nextCards,roleName:NAMES[p.role]}:{...p,roleName:NAMES[p.role]});
+    const events=[
+     {audience:"host",event_type:"effect_card_used",payload:{usageId,cardId,cardName:card.name||"视奸",playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,effect:"voyeur",targetPlayerId:targetRow.id,targetSeat:targetRow.seat,targetName,outcome:"success",targetRole,targetRoleName}},
+     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name||"视奸",effect:"voyeur",targetSeat,targetName,targetRole,targetRoleName,message:"voyeur_result_revealed"}}
+    ];
+    const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
+     p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,
+     p_player_updates:[{player_id:actor.id,private_state:privateState},...(eliminatedInHistory?[{player_id:targetRow.id,is_alive:false}]:[])],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+    });
+    if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
+    return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name||"视奸",usageId,targetSeat,targetName,targetRole,targetRoleName,used:settlement?.usageCount??used+1,limit:2,version:settlement?.version,message:"voyeur_result_revealed"});
+   }
    // FANSHUI is explicitly usable immediately at any point during the game.
    if(e.paused)return out({error:"game_paused"},409);
    if(cardCode!=="FANSHUI"&&(r.phase!=="opening"||Date.now()>=Number(e.openingOperationsDeadline||0)))return out({error:"opening_operations_closed"},409);
    const choice=privateState.effectCardChoices?.[cardId];
    if(cardCode!=="FANSHUI"&&choice?.decision!=="use")return out({error:"effect_card_not_enabled"},409);
-   const used=Number(privateState.effectCardsUsed||0);
-   const usageId=String(b.usageId||crypto.randomUUID());
    if(cardCode!=="FANSHUI"){
     const armed=structuredClone(privateState.effectCardArmed||{});
     if(armed[cardId]?.status==="armed")return out({ok:true,authorized:true,armed:true,executed:false,cardId,cardName:card.name,message:"effect_card_armed_waiting_for_trigger"});
@@ -700,11 +791,29 @@ Deno.serve(async req=>{
   if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
   if(actorIsWolf&&["seer_check","witch_save","witch_poison","witch_steal_potion","witch_select_stolen_potion"].includes(action))return out({error:"faction_skill_not_allowed",message:"当前属于狼人阵营，不能执行好人神职技能。"},403);
   if(!nativeRole&&!copiedRoleAllowed&&!stolenRoleAllowed&&!usingStolenPotion&&!(mirrorStealAction&&copiedRole==="witch")&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
+  if(action==="witch_pass"){
+   if(e.activeRole!=="witch"||!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);
+   if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_pass"||a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_submitted"},409);
+   actions.push({type:"witch_pass",playerId:actor.id,targetPlayerId:null,createdAt:new Date().toISOString(),skillSource:stolenRoleSkill==="witch"?"移花接木":"native"});
+   e.actions=actions;
+   e.nightStep=Number(e.nightStep??-1)+1;
+   if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.nightComplete=true;}else{e.activeRole=e.nightQueue[e.nightStep];}
+   e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;
+   e.wolfTurnDeadline=e.activeRole==="wolf"?Date.now()+nightRoleDurationMs(e.activeRole):null;
+   e.roleTurnDeadline=(e.activeRole==="seer"||e.activeRole==="witch")?Date.now()+nightRoleDurationMs(e.activeRole):null;
+   const hs=structuredClone(r.host_state||{}),hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
+   hs.players=hostPlayers;hs.activeRole=e.activeRole;hs.nightStep=e.nightStep;hs.nightComplete=e.nightComplete;
+   addPrivate("witch_action_ack",{action:"witch_pass",success:true,message:"本夜不使用药剂，药剂保留。"});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action:"witch_pass",skillSource:stolenRoleSkill==="witch"?"移花接木":"native"}});
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events});
+   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
+   return out({ok:true,passed:true,nightComplete:e.nightComplete,activeRole:e.activeRole,version:v});
+  }
   if(selectStolenPotionAction){
-   if(stolenRoleSkill!=="witch"||!firstNight||e.activeRole!=="witch"||privateState.stolenPotion)return out({error:"移花接木药剂只能在第一夜选择一次"},409);
+   if(stolenRoleSkill!=="witch"||!firstNight||e.activeRole!=="witch"||!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline)||actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison"||a.type==="witch_pass")))return out({error:"掌药师10秒选择时间已结束"},409);
    const potionType=String(b.potionType||"");
    if(!["save","poison"].includes(potionType))return out({error:"请选择解药或毒药"},400);
-   privateState.stolenPotion={type:potionType,used:false,selectedAt:new Date().toISOString(),source:"移花接木",expiresAt:"game_end"};
+   privateState.stolenPotion={...(privateState.stolenPotion||{}),type:potionType,used:false,selectedAt:new Date().toISOString(),source:"移花接木",expiresAt:"game_end"};
    actor.privateState=privateState;actor.stolenPotion=privateState.stolenPotion;
    addPrivate("yihua_potion_selected",{potionType,message:potionType==="save"?"已选择解药，可在本夜或之后任意夜晚使用":"已选择毒药，可在本夜或之后任意夜晚使用"});
    const hs={...(r.host_state||{}),activeRole:e.activeRole||null};
@@ -751,6 +860,13 @@ Deno.serve(async req=>{
    const summary={submitted:votes.length,total:wolves.length,leader:!tied&&max?leaders[0]:null,tied,runoff:!!e.wolfRunoff};
    for(const p of wolves)events.push({audience:"player_private",recipient_player_id:p.id,event_type:"wolf_vote_progress",payload:summary});
    events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action}});
+   // 夜枭全员完成第一轮投票且平票时，立即开启10秒复投，避免主持端提前推进到下一职业。
+   if(!e.wolfRunoff&&votes.length>=wolves.length&&tied){
+    e.wolfRunoff=true;e.wolfRunoffCandidates=leaders;e.wolfRunoffDeadline=Date.now()+10000;e.wolfTurnDeadline=e.wolfRunoffDeadline;
+    const runoffSummary={candidates:leaders.map((id:string)=>{const p=players.find((x:any)=>x.id===id);return p?{seat:p.seat,name:p.name}:null}).filter(Boolean),seconds:10};
+    for(const p of wolves)events.push({audience:"player_private",recipient_player_id:p.id,event_type:"wolf_runoff_started",payload:runoffSummary});
+    events.push({audience:"host",event_type:"wolf_runoff_started",payload:runoffSummary});
+   }
   }else if(action==="seer_check"){
    if(stolenRoleSkill==="seer"&&(!firstNight||privateState.stolenRoleSkillUsed===true))return out({error:"移花接木取得的言灵师查验仅限第一夜使用一次"},409);
    if(!target)return out({error:"invalid_target"},400);
@@ -779,7 +895,9 @@ Deno.serve(async req=>{
    const vals=Object.values(counts),max=vals.length?Math.max(...vals):0,leaders=Object.keys(counts).filter(k=>counts[k]===max);
    const wolfTarget=!max||leaders.length!==1?null:players.find((p:any)=>p.id===leaders[0]&&alive(p));
    if(!wolfTarget)return out({error:"no_unique_wolf_target"},409);
-   if(wolfTarget.id===actor.id&&(e.rules||{}).witchSelfSave!==true)return out({error:"witch_self_save_disabled"},403);
+   const saveTarget=usingStolenPotion?players.find((p:any)=>alive(p)&&Number(p.seat)===Number(b.targetSeat)):wolfTarget;
+   if(!saveTarget||saveTarget.id!==wolfTarget.id)return out({error:"解药只能选择今晚被夜枭袭击的玩家"},409);
+   if(saveTarget.id===actor.id&&(e.rules||{}).witchSelfSave!==true)return out({error:"witch_self_save_disabled"},403);
    if(usingStolenPotion){
     privateState.stolenPotion={...stolenPotion,used:true,usedAt:new Date().toISOString()};
     actor.stolenPotion=privateState.stolenPotion;
@@ -787,9 +905,9 @@ Deno.serve(async req=>{
     used.save=true;
     privateState.used=used;actor.used={...(actor.used||{}),save:true};
    }
-   actions.push({type:action,playerId:actor.id,targetPlayerId:wolfTarget.id,createdAt:new Date().toISOString()});
-   addPrivate("witch_action_ack",{action,used,success:true,targetSeat:wolfTarget.seat});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:usingStolenPotion?"万镜复制":nativeRole?"native":"万镜复制",targetSeat:wolfTarget.seat,targetName:wolfTarget.name}});
+   actions.push({type:action,playerId:actor.id,targetPlayerId:saveTarget.id,createdAt:new Date().toISOString()});
+   addPrivate("witch_action_ack",{action,used,success:true,targetSeat:saveTarget.seat});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:usingStolenPotion?"移花接木":nativeRole?"native":"万镜复制",targetSeat:saveTarget.seat,targetName:saveTarget.name}});
   }else if(action==="witch_poison"){
    if(used.poison&&!usingStolenPotion)return out({error:"witch_poison_already_used"},409);
    if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
@@ -814,4 +932,4 @@ Deno.serve(async req=>{
   return out({ok:true,submitted:true,action,version:v});
  }catch(err){console.error("acho-werewolf-player",err);return out({error:"internal_error"},500);}
 });
-function actionRole(action:string){return ({wolf_vote:"wolf",seer_check:"seer",witch_save:"witch",witch_poison:"witch",witch_steal_potion:"witch",witch_select_stolen_potion:"witch"} as Record<string,string>)[action]||"";}
+function actionRole(action:string){return ({wolf_vote:"wolf",seer_check:"seer",witch_save:"witch",witch_poison:"witch",witch_steal_potion:"witch",witch_select_stolen_potion:"witch",witch_pass:"witch"} as Record<string,string>)[action]||"";}
