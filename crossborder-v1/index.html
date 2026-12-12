@@ -2814,8 +2814,7 @@ function renderPlayerInventory(d){
    const cardCode=String(card.cardCode||"").toUpperCase();
    const isBuxin=cardCode==="BUXIN"||String(card.name||"")==="不信";
    const buxinUsed=privateState.buxinUsed===true;
-   const status=card.displayUsed?(isBuxin?"已触发 · 本局免疫机会已消耗":"已使用 · 本局记录"):isBuxin?(buxinUsed?"本局免疫机会已消耗":"被动防御 · 尚未触发"):  const status=choice.yihuaResolved===true?(choice.copyFailed?"移花接木失效":"已成功偷取："+(yihuaRoleName[choice.targetRole]||choice.targetRole||"职业技能")):card.displayUsed?"已使用 · 本局记录":result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":(String(card.cardCode||"").toUpperCase()==="SHIJIAN"||String(card.name||"")==="视奸")?"持有中 · 游戏中可直接使用":decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
-  const isFanshui=cardCode==="FANSHUI";
+  const status=isBuxin?(card.displayUsed||buxinUsed?"已触发 · 本局免疫机会已消耗":"被动防御 · 尚未触发"):choice.yihuaResolved===true?(choice.copyFailed?"移花接木失效":"已成功偷取："+(yihuaRoleName[choice.targetRole]||choice.targetRole||"职业技能")):card.displayUsed?"已使用 · 本局记录":result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":(String(card.cardCode||"").toUpperCase()==="SHIJIAN"||String(card.name||"")==="视奸")?"持有中 · 游戏中可直接使用":decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
   const isFanshui=cardCode==="FANSHUI";
   const isYihua=cardCode.includes("YIHUA")||String(card.name||"").includes("移花接木");
   const canDecide=opening||(isYihua&&phase==="waiting"&&!d.paused);
