@@ -98,7 +98,14 @@ Deno.serve(async req=>{
    const decision=b.use?"use":"skip";
    if(Object.prototype.hasOwnProperty.call(choices,cardId)&&choices[cardId]?.decision===decision)return out({ok:true,cardId,decision,alreadySet:true,version:r.version});
    const decidedAt=new Date().toISOString();
-   choices[cardId]={cardId,decision,use:b.use,decidedAt};
+   const targetSeat=Number(b.targetSeat||0);
+   const isYihua=String(ownedCard.cardCode||"").toUpperCase().includes("YIHUA")||String(ownedCard.name||"").includes("移花接木");
+   let targetPlayer:any=null;
+   if(b.use&&isYihua){
+    targetPlayer=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
+    if(!targetPlayer)return out({error:"移花接木请先选择一名其他存活玩家"},400);
+   }
+   choices[cardId]={cardId,decision,use:b.use,decidedAt,...(b.use&&isYihua?{targetSeat:targetPlayer.seat,targetPlayerId:targetPlayer.id,targetName:targetPlayer.name}:{})};
    const armed={...(privateState.effectCardArmed||{})};
    if(b.use&&String(ownedCard.cardCode||"").toUpperCase()!=="FANSHUI")armed[cardId]={cardId,armedAt:decidedAt,status:"armed"};
    else delete armed[cardId];
@@ -345,6 +352,30 @@ Deno.serve(async req=>{
      revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"mirror_role_revealed",payload:{targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole,copiedRole,copyFailed:!copiedRole}});
      revealEvents.push({audience:"host",event_type:"mirror_role_revealed",payload:{playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole,copiedRole,copyFailed:!copiedRole}});
     }else if(choice.enabled===true&&choice.copiedRole){copiedRoles.push(String(choice.copiedRole));}
+   }
+   // 移花接木：开局60秒结束后才揭示目标职业；夜枭与平民判定失效，成功者保留原职业并额外取得技能。
+   for(const row of (dbps||[])){
+    if(row.is_alive===false)continue;
+    const ps=structuredClone(row.private_state||{});
+    const cards=Array.isArray(ps.effectCards)?ps.effectCards:[];
+    const choices={...(ps.effectCardChoices||{})};
+    const yihua=cards.find((c:any)=>String(c.cardCode||"").toUpperCase().includes("YIHUA")||String(c.name||"").includes("移花接木"));
+    if(!yihua)continue;
+    const choice=choices[String(yihua.id)]||{};
+    if(choice.decision!=="use"||choice.yihuaResolved===true)continue;
+    const target=(e.players||[]).find((p:any)=>p.id===choice.targetPlayerId&&alive(p));
+    const targetRole=String(target?.role||"");
+    const stolenRoleSkill=["seer","witch","hunter"].includes(targetRole)?targetRole:null;
+    choices[String(yihua.id)]={...choice,yihuaResolved:true,targetRole:targetRole||null,stolenRoleSkill,copyFailed:!stolenRoleSkill,resolvedAt:new Date().toISOString()};
+    ps.effectCardChoices=choices;
+    if(stolenRoleSkill)ps.stolenRoleSkill=stolenRoleSkill;else delete ps.stolenRoleSkill;
+    const enginePlayer=(e.players||[]).find((p:any)=>p.id===row.id);
+    if(enginePlayer){enginePlayer.stolenRoleSkill=stolenRoleSkill;enginePlayer.privateState={...(enginePlayer.privateState||{}),stolenRoleSkill};}
+    saveOpeningPrivateState(row.id,ps);
+    e.players=(e.players||[]).map((p:any)=>p.id===row.id?{...p,stolenRoleSkill,privateState:{...(p.privateState||{}),stolenRoleSkill}}:p);
+    const payload={playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetSeat:choice.targetSeat||null,targetName:choice.targetName||target?.name||null,targetRole:targetRole||null,stolenRoleSkill,copyFailed:!stolenRoleSkill};
+    revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"yihua_role_revealed",payload:{...payload,playerId:undefined,playerName:undefined}});
+    revealEvents.push({audience:"host",event_type:"yihua_role_revealed",payload});
    }
    // AW-003：仅在持有者于开局60秒内启用后，将主持人预先指定的效果卡拆成原卡与「转瞬」副本。
    for(const row of (dbps||[])){
