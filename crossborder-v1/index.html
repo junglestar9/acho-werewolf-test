@@ -2808,7 +2808,7 @@ function renderPlayerInventory(d){
   const useDisabled=isFanshui?(!fanshuiAvailable||Number(me.effectCardsUsed||0)>=2):(!opening||(!decision||decision==="skip")&&Number(me.effectCardsUsed||0)>=2);
   const skipDisabled=!opening||isFanshui;
   const controls=card.displayUsed?"":(isFanshui?(fanshuiAvailable?'<div class="player-card-actions"><button type="button" data-effect-now="'+index+'" '+(useDisabled?'disabled':'')+'>立即反水</button></div>':''):(opening?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':''));
-  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+controls;
+  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+controls+'</div>';
  }).join("");
  const usage=$("playerEffectUsage");
  if(usage)usage.textContent="本局已使用 "+Number(me.effectCardsUsed||0)+"/2";
