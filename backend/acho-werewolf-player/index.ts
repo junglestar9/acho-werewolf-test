@@ -96,8 +96,6 @@ Deno.serve(async req=>{
    if(!ownedCard)return out({error:"effect_card_not_owned"},403);
    const choices={...(privateState.effectCardChoices||{})};
    const decision=b.use?"use":"skip";
-   if(Object.prototype.hasOwnProperty.call(choices,cardId)&&choices[cardId]?.decision===decision)return out({ok:true,cardId,decision,alreadySet:true,version:r.version});
-   const decidedAt=new Date().toISOString();
    const targetSeat=Number(b.targetSeat||0);
    const isYihua=String(ownedCard.cardCode||"").toUpperCase().includes("YIHUA")||String(ownedCard.name||"").includes("移花接木");
    let targetPlayer:any=null;
@@ -105,6 +103,8 @@ Deno.serve(async req=>{
     targetPlayer=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
     if(!targetPlayer)return out({error:"移花接木请先选择一名其他存活玩家"},400);
    }
+   if(Object.prototype.hasOwnProperty.call(choices,cardId)&&choices[cardId]?.decision===decision&&(!isYihua||!b.use||Number(choices[cardId]?.targetSeat)===targetSeat))return out({ok:true,cardId,decision,alreadySet:true,version:r.version});
+   const decidedAt=new Date().toISOString();
    choices[cardId]={cardId,decision,use:b.use,decidedAt,...(b.use&&isYihua?{targetSeat:targetPlayer.seat,targetPlayerId:targetPlayer.id,targetName:targetPlayer.name}:{})};
    const armed={...(privateState.effectCardArmed||{})};
    if(b.use&&String(ownedCard.cardCode||"").toUpperCase()!=="FANSHUI")armed[cardId]={cardId,armedAt:decidedAt,status:"armed"};
@@ -365,10 +365,16 @@ Deno.serve(async req=>{
     if(choice.decision!=="use"||choice.yihuaResolved===true)continue;
     const target=(e.players||[]).find((p:any)=>p.id===choice.targetPlayerId&&alive(p));
     const targetRole=String(target?.role||"");
-    const stolenRoleSkill=["seer","witch","hunter"].includes(targetRole)?targetRole:null;
-    choices[String(yihua.id)]={...choice,yihuaResolved:true,targetRole:targetRole||null,stolenRoleSkill,copyFailed:!stolenRoleSkill,resolvedAt:new Date().toISOString()};
+    const alreadyUsed=Number(ps.effectCardsUsed||0);
+    const stolenRoleSkill=alreadyUsed<2&&["seer","witch","hunter"].includes(targetRole)?targetRole:null;
+    choices[String(yihua.id)]={...choice,yihuaResolved:true,targetRole:targetRole||null,stolenRoleSkill,copyFailed:!stolenRoleSkill,failedReason:alreadyUsed>=2?"effect_card_game_limit_reached":!target?"target_unavailable":null,resolvedAt:new Date().toISOString()};
     ps.effectCardChoices=choices;
     if(stolenRoleSkill)ps.stolenRoleSkill=stolenRoleSkill;else delete ps.stolenRoleSkill;
+    ps.effectCards=cards.filter((c:any)=>String(c.id)!==String(yihua.id));
+    const usedCards=Array.isArray(ps.usedEffectCards)?ps.usedEffectCards.slice():[];
+    usedCards.push({...yihua,usedCount:1,usedAt:new Date().toISOString(),openingResolved:true});
+    ps.usedEffectCards=usedCards;
+    ps.effectCardsUsed=alreadyUsed<2?alreadyUsed+1:alreadyUsed;
     const enginePlayer=(e.players||[]).find((p:any)=>p.id===row.id);
     if(enginePlayer){enginePlayer.stolenRoleSkill=stolenRoleSkill;enginePlayer.privateState={...(enginePlayer.privateState||{}),stolenRoleSkill};}
     saveOpeningPrivateState(row.id,ps);
