@@ -2812,7 +2812,7 @@ function renderPlayerInventory(d){
   const useDisabled=isFanshui?(!fanshuiAvailable||Number(me.effectCardsUsed||0)>=2):(!canDecide||(!decision||decision==="skip")&&Number(me.effectCardsUsed||0)>=2);
   const skipDisabled=!canDecide||isFanshui;
   const targetOptions=roster.filter(p=>p.alive!==false&&Number(p.seat)!==Number(me.seat));
-  const yihuaTargetControls=isYihua&&decision==="use"&&canDecide?'<div class="player-inventory-card" style="margin:10px 0"><strong>移花接木 · 选择偷取目标</strong><div class="muted" style="margin:5px 0">请选择一名其他存活玩家，再确认目标。</div><div style="display:flex;gap:9px;justify-content:flex-start;flex-wrap:wrap;margin:10px 0">'+targetOptions.map(p=>'<button type="button" data-effect-target-seat="'+index+'" data-seat="'+Number(p.seat)+'" style="width:48px;height:48px;min-width:48px;border-radius:50%;padding:0;font-size:18px;font-weight:800;background:'+(Number(window.__yihuaSelectedSeat)===Number(p.seat)?'#e85b35':'#39465e')+';border:2px solid '+(Number(window.__yihuaSelectedSeat)===Number(p.seat)?'#ffb45c':'#7c8ba5')+'">'+Number(p.seat)+'</button>').join('')+'</div><div id="yihuaTargetSelected" class="muted" style="margin:8px 0">'+(window.__yihuaSelectedSeat?'已选择 '+Number(window.__yihuaSelectedSeat)+' 号':'尚未选择目标')+'</div><button type="button" data-effect-target-confirm="'+index+'">确认目标</button></div>':"";
+  const yihuaTargetControls=isYihua&&(decision==="use"||String(window.__yihuaChoosingCardId||"")===String(card.id))&&canDecide?'<div class="player-inventory-card" style="margin:10px 0"><strong>移花接木 · 选择偷取目标</strong><div class="muted" style="margin:5px 0">请选择一名其他存活玩家，再确认目标。</div><div style="display:flex;gap:9px;justify-content:flex-start;flex-wrap:wrap;margin:10px 0">'+targetOptions.map(p=>'<button type="button" data-effect-target-seat="'+index+'" data-seat="'+Number(p.seat)+'" style="width:48px;height:48px;min-width:48px;border-radius:50%;padding:0;font-size:18px;font-weight:800;background:'+(Number(window.__yihuaSelectedSeat)===Number(p.seat)?'#e85b35':'#39465e')+';border:2px solid '+(Number(window.__yihuaSelectedSeat)===Number(p.seat)?'#ffb45c':'#7c8ba5')+'">'+Number(p.seat)+'</button>').join('')+'</div><div id="yihuaTargetSelected" class="muted" style="margin:8px 0">'+(window.__yihuaSelectedSeat?'已选择 '+Number(window.__yihuaSelectedSeat)+' 号':'尚未选择目标')+'</div><button type="button" data-effect-target-confirm="'+index+'">确认目标</button></div>':"";
   const yihuaTargetArea=$("playerYihuaTargetArea");if(yihuaTargetArea&&yihuaTargetControls)yihuaTargetArea.innerHTML=yihuaTargetControls;
    const controls=card.displayUsed?"":(isFanshui?(fanshuiAvailable?'<div class="player-card-actions"><button type="button" data-effect-now="'+index+'" '+(useDisabled?'disabled':'')+'>立即反水</button></div>':''):(canDecide?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':''));
   return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+controls+'</div>';
@@ -2858,12 +2858,20 @@ function renderPlayerInventory(d){
   if(!cardId)return;
   try{
    const cardCode=String(card.cardCode||"").toUpperCase();
+   const isYihua=cardCode.includes("YIHUA")||String(card.name||"").includes("移花接木");
+   if(use&&isYihua&&!targetSeat){
+    window.__yihuaChoosingCardId=cardId;
+    say("请选择要偷取的玩家号码");
+    await refresh();
+    return;
+   }
    if(cardCode==="FANSHUI"){
     if(!use)return;
     await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId,usageId:crypto.randomUUID()});
     say("反水成功，阵营已立即转换");
    }else{
     await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use,...(targetSeat?{targetSeat}: {})});
+    if(isYihua&&targetSeat)window.__yihuaChoosingCardId=null;
     say(use?"效果卡已启用":"已选择不使用该效果卡");
    }
    await refresh();
