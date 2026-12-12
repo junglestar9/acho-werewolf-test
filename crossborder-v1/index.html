@@ -2273,7 +2273,7 @@ document.querySelectorAll('[data-usage-record-tab]').forEach(tab=>tab.addEventLi
 const EFFECT_CARD_SOURCE_LABEL={awakening_designated:"觉醒指定卡",match_random:"本局随机卡",slash:"斩击获得卡"};
 const EFFECT_CARD_DESCRIPTION={
 "换帅":"身份分配后、身份公布后、正式开始前使用。只交换职业身份牌，阵营随身份牌交换；觉醒技能、效果卡及个人数据不交换。",
-"不信":"每局一次，可抵挡夜枭袭击、掌药者毒药、游侠狙击及神罚。成功抵挡后本局机会用完；神罚被抵挡时神罚卡也消耗。",
+"不信":"整局一次，自动抵挡首次命中的狼人袭击（刀）、掌药者毒药（毒）或狙击。成功抵挡后立即消耗免疫机会；本局后续任何攻击均正常生效。",
 "复活":"只能复活其他玩家，第一轮或第二轮可用，第三轮起不可用。一般复活恢复原职业身份、职业技能及原觉醒技能，但不重置已用次数与卡牌额度。",
 "遗志":"接收者原职业身份被替换，保留原觉醒技能；阵营在确认接受时立即改变，新职业身份下一轮生效。使用者牺牲。",
 "反水":"游戏开始前使用。改变当前阵营并立即检查胜负；原职业技能失效，觉醒技能与效果卡保留。移花接木偷来的技能不因反水失效。",
@@ -2811,8 +2811,11 @@ function renderPlayerInventory(d){
   const isArmed=armed[id]?.status==="armed",isPending=pendingCards[id]?.status==="pending";
   const result=card.openingResult||pendingCards[id]?.status||"";
   const yihuaRoleName={hunter:"游侠",seer:"言灵师",witch:"掌药师"};
-  const status=choice.yihuaResolved===true?(choice.copyFailed?"移花接木失效":"已成功偷取："+(yihuaRoleName[choice.targetRole]||choice.targetRole||"职业技能")):card.displayUsed?"已使用 · 本局记录":result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":(String(card.cardCode||"").toUpperCase()==="SHIJIAN"||String(card.name||"")==="视奸")?"持有中 · 游戏中可直接使用":decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
-  const cardCode=String(card.cardCode||"").toUpperCase();
+   const cardCode=String(card.cardCode||"").toUpperCase();
+   const isBuxin=cardCode==="BUXIN"||String(card.name||"")==="不信";
+   const buxinUsed=privateState.buxinUsed===true;
+   const status=card.displayUsed?(isBuxin?"已触发 · 本局免疫机会已消耗":"已使用 · 本局记录"):isBuxin?(buxinUsed?"本局免疫机会已消耗":"被动防御 · 尚未触发"):  const status=choice.yihuaResolved===true?(choice.copyFailed?"移花接木失效":"已成功偷取："+(yihuaRoleName[choice.targetRole]||choice.targetRole||"职业技能")):card.displayUsed?"已使用 · 本局记录":result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":(String(card.cardCode||"").toUpperCase()==="SHIJIAN"||String(card.name||"")==="视奸")?"持有中 · 游戏中可直接使用":decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
+  const isFanshui=cardCode==="FANSHUI";
   const isFanshui=cardCode==="FANSHUI";
   const isYihua=cardCode.includes("YIHUA")||String(card.name||"").includes("移花接木");
   const canDecide=opening||(isYihua&&phase==="waiting"&&!d.paused);
@@ -2825,7 +2828,7 @@ function renderPlayerInventory(d){
   const yihuaTargetArea=$("playerYihuaTargetArea");if(yihuaTargetArea&&isYihua)yihuaTargetArea.innerHTML=yihuaTargetControls;
    const isRevive=cardCode==="FUHUO"||String(card.name||"")==="复活";
   const isVoyeur=cardCode==="SHIJIAN"||String(card.name||"")==="视奸";
-  const controls=card.displayUsed||isRevive||isVoyeur?"":(isFanshui?(fanshuiAvailable?'<div class="player-card-actions"><button type="button" data-effect-now="'+index+'" '+(useDisabled?'disabled':'')+'>立即反水</button></div>':''):(isYihua?'':(canDecide?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'')));
+  const controls=card.displayUsed||isRevive||isVoyeur||isBuxin?"":(isFanshui?(fanshuiAvailable?'<div class="player-card-actions"><button type="button" data-effect-now="'+index+'" '+(useDisabled?'disabled':'')+'>立即反水</button></div>':''):(isYihua?'':(canDecide?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'')));
   return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+controls+'</div>';
  }).join("");
 
