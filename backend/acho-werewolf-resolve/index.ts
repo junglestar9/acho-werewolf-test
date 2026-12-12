@@ -68,6 +68,8 @@ Deno.serve(async req=>{
    if(!target||!alive(target))return false;
    const privateState=structuredClone(target.privateState||{});
    if(privateState.buxinUsed===true)return false;
+   const buxinCard=Array.isArray(privateState.effectCards)?privateState.effectCards.find((c:any)=>String(c.cardCode||"").toUpperCase()==="BUXIN"||String(c.name||"")==="不信"):null;
+   if(!buxinCard||privateState.effectCardChoices?.[String(buxinCard.id)]?.decision!=="use")return false;
    const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
    const index=cards.findIndex((c:any)=>String(c.cardCode||"").toUpperCase()==="BUXIN"||String(c.name||"")==="不信");
    if(index<0)return false;
