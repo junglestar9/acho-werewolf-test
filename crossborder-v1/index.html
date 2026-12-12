@@ -1932,6 +1932,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 <section class="player-action-section">
   <div class="player-section-heading"><h3>操作区</h3><span id="playerActionPhase" class="player-inventory-meta">根据当前游戏阶段显示</span></div><div id="playerOpeningTimer" class="player-opening-timer" hidden></div>
   <div id="actions"></div>
+  <div id="playerReviveControls" hidden></div>
 </section>
 <section id="wolfChatPanel" class="hidden"><h3>🐺 噬夜者密聊</h3><p class="muted">本局全程开放，只有存活的噬夜者可以查看和发送。</p><div id="wolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="wolfChatInput" maxlength="300" placeholder="输入密聊内容（最多300字）"><button id="wolfChatSend">发送</button></div></section>
 <div id="playerCardRuleModal" class="player-rule-modal hidden" role="dialog" aria-modal="true" aria-labelledby="playerCardRuleTitle">
@@ -2242,16 +2243,45 @@ function renderPlayerInventory(d){
   const isArmed=armed[id]?.status==="armed",isPending=pendingCards[id]?.status==="pending";
   const cardCode=String(card.cardCode||"").toUpperCase(),isFuhuo=cardCode==="FUHUO",isYihua=cardCode==="YIHUAJEMU";
   const round=Number(d.publicState?.round||1),gameRunning=d.publicState?.status==="in_game";
-  const status=isFuhuo?(round>2?"已超过使用轮次":"持有中"):decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
+  const status=isFuhuo?(round>3?"已超过使用轮次":"持有中"):decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
   const locked=!!decision,canRetryHuan=cardCode==="HUANSHUAI"&&decision==="use",canRetryYihua=isYihua&&decision==="use";
   const fuhuoAvailable=isFuhuo&&gameRunning&&round>=1&&round<=2&&!d.paused;
   const useDisabled=isFuhuo?(!fuhuoAvailable||Number(me.effectCardsUsed||0)>=2):(!opening||(locked&&!canRetryHuan&&!canRetryYihua)||(Number(me.effectCardsUsed||0)>=2));
   const skipDisabled=!opening||locked;
   const targetOptions=isFuhuo?roster.filter(p=>p.alive===false&&p.id!==me.id&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'">'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join(""):(cardCode==="HUANSHUAI"||isYihua)?roster.filter(p=>p.alive!==false&&p.id!==me.id&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'" '+(Number(choice.targetSeat)===Number(p.seat)?'selected':'')+'>'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join(""):"";
   const targetControl=isFuhuo&&fuhuoAvailable?'<select class="player-target-select" data-effect-target="'+index+'"><option value="">选择已出局玩家</option>'+targetOptions+'</select>':cardCode==="HUANSHUAI"&&opening?'<select class="player-target-select" data-effect-target="'+index+'"><option value="">选择交换身份的玩家</option>'+targetOptions+'</select>':isYihua&&opening?'<select class="player-target-select" data-effect-target="'+index+'"><option value="">选择目标玩家</option>'+targetOptions+'</select><small>若目标是掌药者，请选择要借用的药剂：</small><select class="player-target-select" data-effect-potion="'+index+'"><option value="save" '+(choice.potionType==="save"?'selected':'')+'>解药</option><option value="poison" '+(choice.potionType==="poison"?'selected':'')+'>毒药</option></select>':"";
-  const controls=isFuhuo?(fuhuoAvailable?targetControl+'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用复活</button></div>':""):opening?targetControl+'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>'+(canRetryHuan||canRetryYihua?'继续执行':'启用')+'</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':"";
+  const controls=isFuhuo?"":opening?targetControl+'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>'+(canRetryHuan||canRetryYihua?'继续执行':'启用')+'</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':"";
   return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+controls+'</div>';
  }).join("");
+
+ const reviveBox=$("playerReviveControls");
+ if(reviveBox){
+  const reviveCard=cards.find(card=>String(card.cardCode||"").toUpperCase()==="FUHUO");
+  const round=Number(d.publicState?.round||1),gameRunning=d.publicState?.status==="in_game";
+  const eligible=roster.filter(p=>p.alive===false&&p.id!==me.id&&Number(p.seat)!==Number(me.seat)&&[1,2].includes(Number(p.eliminatedRound))).sort((a,b)=>Number(a.seat)-Number(b.seat));
+  const visible=!!reviveCard&&gameRunning&&round>=1&&round<=3&&!d.paused&&eligible.length>0;
+  reviveBox.hidden=!visible;
+  if(visible){
+   const selected=Number(reviveBox.dataset.selectedSeat||0);
+   const selectedExists=eligible.some(p=>Number(p.seat)===selected);
+   const disabled=Number(me.effectCardsUsed||0)>=2;
+   reviveBox.innerHTML='<div class="player-section-heading" style="margin-top:14px"><h3>复活</h3><span class="player-inventory-meta">仅限第一、第二回合出局玩家</span></div><div style="display:flex;flex-wrap:wrap;gap:9px;margin:10px 0">'+eligible.map(p=>'<button type="button" class="alt" data-revive-target="'+Number(p.seat)+'" aria-pressed="'+(Number(p.seat)===selected)+'" style="width:42px;height:42px;min-width:42px;border-radius:50%;padding:0;'+(Number(p.seat)===selected?'border:2px solid #e5c27b;color:#f7dfaa;background:#493b2c;':'')+'">'+Number(p.seat)+'</button>').join("")+'</div><button type="button" data-revive-confirm '+(!selectedExists||disabled?'disabled':'')+'>复活</button>';
+   reviveBox.onclick=async event=>{
+    const target=event.target.closest("[data-revive-target]");
+    if(target){reviveBox.dataset.selectedSeat=String(Number(target.dataset.reviveTarget));renderPlayerInventory(d);return;}
+    if(event.target.closest("[data-revive-confirm]")){
+     const targetSeat=Number(reviveBox.dataset.selectedSeat||0);
+     if(!targetSeat)return;
+     try{
+      await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId:String(reviveCard.id),targetSeat});
+      reviveBox.dataset.selectedSeat="";
+      say("复活已安排，将在下一阶段恢复游戏资格");
+      refresh();
+     }catch(error){say(error.message);}
+    }
+   };
+  }else{reviveBox.innerHTML="";reviveBox.dataset.selectedSeat="";reviveBox.onclick=null;}
+ }
  const usage=$("playerEffectUsage");
  if(usage)usage.textContent="本局已使用 "+Number(me.effectCardsUsed||0)+"/2";
  const phaseLabel={waiting:"等待开始",opening:"开局选择",night:"夜晚行动",day:"白天",voting:"投票",runoff:"二次投票",hunter:"游侠行动",ended:"本局结束"};
