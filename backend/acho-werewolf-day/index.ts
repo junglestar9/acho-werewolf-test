@@ -17,7 +17,7 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
   if(privateState.buxinUsed!==true){
    const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
    const index=cards.findIndex((c:any)=>String(c.cardCode||"").toUpperCase()==="BUXIN"||String(c.name||"")==="不信");
-   if(index>=0&&Number(privateState.effectCardsUsed||0)<2){
+   if(index>=0&&privateState.effectCardChoices?.[String(cards[index]?.id)]?.decision==="use"&&Number(privateState.effectCardsUsed||0)<2){
     const [card]=cards.splice(index,1),usedAt=new Date().toISOString(),usageId=crypto.randomUUID();
     const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards.slice():[];
     usedCards.push({...card,usedCount:1,usedAt,usedUsageId:usageId,triggerType:"sniper"});
