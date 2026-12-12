@@ -2865,7 +2865,7 @@ function renderPlayerInventory(d){
   const eligible=roster.filter(p=>p.alive===false&&Number(p.seat)!==Number(me.seat)).sort((a,b)=>Number(a.seat)-Number(b.seat));
   // Keep the successful reveal in this player tab until the next game's opening phase.
   if(["waiting","opening"].includes(phase))window.__voyeurLastResult=null;
-  const result=me.privateState?.lastVoyeurResult||window.__voyeurLastResult||null;
+  const result=privateState.lastVoyeurResult||window.__voyeurLastResult||null;
   const alreadyUsed=me.privateState?.voyeurUsed===true;
   const selected=Number(voyeurBox.dataset.selectedSeat||0);
   const selectedExists=eligible.some(p=>Number(p.seat)===selected);
