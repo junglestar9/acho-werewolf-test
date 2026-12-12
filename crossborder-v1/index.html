@@ -2801,7 +2801,8 @@ function renderPlayerInventory(d){
   const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
   const isArmed=armed[id]?.status==="armed",isPending=pendingCards[id]?.status==="pending";
   const result=card.openingResult||pendingCards[id]?.status||"";
-  const status=card.displayUsed?"已使用 · 本局记录":result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
+  const yihuaRoleName={hunter:"游侠",seer:"言灵师",witch:"掌药师"};
+  const status=choice.yihuaResolved===true?(choice.copyFailed?"移花接木失效":"已成功偷取："+(yihuaRoleName[choice.targetRole]||choice.targetRole||"职业技能")):card.displayUsed?"已使用 · 本局记录":result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
   const cardCode=String(card.cardCode||"").toUpperCase();
   const isFanshui=cardCode==="FANSHUI";
   const isYihua=cardCode.includes("YIHUA")||String(card.name||"").includes("移花接木");
