@@ -2185,6 +2185,7 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
   <div id="playerYihuaTargetArea"></div>
   <div id="actions"></div>
   <div id="playerReviveControls" hidden></div>
+  <div id="playerVoyeurControls" hidden></div>
 </section>
 <section id="wolfChatPanel" class="hidden"><h3>🐺 夜枭密聊</h3><p class="muted">本局全程开放，只有存活的夜枭可以查看和发送。</p><div id="wolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="wolfChatInput" maxlength="300" placeholder="输入密聊内容（最多300字）"><button id="wolfChatSend">发送</button></div></section>
 <div id="playerCardRuleModal" class="player-rule-modal hidden" role="dialog" aria-modal="true" aria-labelledby="playerCardRuleTitle">
@@ -2823,7 +2824,8 @@ function renderPlayerInventory(d){
   const yihuaTargetControls=isYihua&&opening&&canDecide?'<div class="player-inventory-card" style="margin:10px 0"><strong>移花接木 · 选择偷取目标</strong><div class="muted" style="margin:5px 0">开局 60 秒内可随时切换目标，倒数结束时自动按最后选择结算。</div><div style="display:flex;gap:9px;justify-content:flex-start;flex-wrap:wrap;margin:10px 0">'+targetOptions.map(p=>'<button type="button" data-effect-target-seat="'+index+'" data-seat="'+Number(p.seat)+'" style="width:48px;height:48px;min-width:48px;border-radius:50%;padding:0;font-size:18px;font-weight:800;background:'+(selectedYihuaSeat===Number(p.seat)?'#e85b35':'#39465e')+';border:2px solid '+(selectedYihuaSeat===Number(p.seat)?'#ffb45c':'#7c8ba5')+'">'+Number(p.seat)+'</button>').join('')+'</div><div id="yihuaTargetSelected" class="muted" style="margin:8px 0">'+(selectedYihuaSeat?'当前目标：'+selectedYihuaSeat+' 号':'尚未选择目标')+'</div><button type="button" data-effect-yihua-skip="'+index+'" class="alt" style="margin-top:6px">不选择</button></div>':"";
   const yihuaTargetArea=$("playerYihuaTargetArea");if(yihuaTargetArea&&isYihua)yihuaTargetArea.innerHTML=yihuaTargetControls;
    const isRevive=cardCode==="FUHUO"||String(card.name||"")==="复活";
-  const controls=card.displayUsed||isRevive?"":(isFanshui?(fanshuiAvailable?'<div class="player-card-actions"><button type="button" data-effect-now="'+index+'" '+(useDisabled?'disabled':'')+'>立即反水</button></div>':''):(isYihua?'':(canDecide?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'')));
+  const isVoyeur=cardCode==="SHIJIAN"||String(card.name||"")==="视奸";
+  const controls=card.displayUsed||isRevive||isVoyeur?"":(isFanshui?(fanshuiAvailable?'<div class="player-card-actions"><button type="button" data-effect-now="'+index+'" '+(useDisabled?'disabled':'')+'>立即反水</button></div>':''):(isYihua?'':(canDecide?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':'')));
   return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+controls+'</div>';
  }).join("");
 
@@ -2855,6 +2857,41 @@ function renderPlayerInventory(d){
     }
    };
   }else{reviveBox.innerHTML="";reviveBox.dataset.selectedSeat="";reviveBox.onclick=null;}
+ }
+ const voyeurBox=$("playerVoyeurControls");
+ if(voyeurBox){
+  const voyeurCard=cards.find(card=>(String(card.cardCode||"").toUpperCase()==="SHIJIAN"||String(card.name||"")==="视奸")&&!card.displayUsed);
+  const gameActive=!["waiting","opening","ended"].includes(phase);
+  const eligible=roster.filter(p=>p.alive===false&&Number(p.seat)!==Number(me.seat)).sort((a,b)=>Number(a.seat)-Number(b.seat));
+  const result=me.privateState?.lastVoyeurResult||null;
+  const alreadyUsed=me.privateState?.voyeurUsed===true;
+  const selected=Number(voyeurBox.dataset.selectedSeat||0);
+  const selectedExists=eligible.some(p=>Number(p.seat)===selected);
+  const disabled=Number(me.effectCardsUsed||0)>=2;
+  let resultHtml=result?'<div class="player-section-heading" style="margin-top:12px"><h3>👁️ 视奸结果</h3></div><div class="player-inventory-card"><strong>'+escapeText(result.targetSeat+'号 · '+(result.targetName||"玩家"))+'</strong><div style="font-size:18px;color:#f2d28b;margin-top:6px">真实身份：'+escapeText(result.targetRoleName||result.targetRole||"未知")+'</div><small>仅你与主持人可见</small></div>':"";
+  const visible=!!voyeurCard&&gameActive&&!d.paused&&!alreadyUsed&&eligible.length>0;
+  voyeurBox.hidden=!visible&&!resultHtml;
+  if(visible){
+   voyeurBox.innerHTML='<div class="player-section-heading" style="margin-top:14px"><h3>视奸</h3><span class="player-inventory-meta">每局一次 · 仅可选择已出局玩家</span></div><div style="display:flex;flex-wrap:wrap;gap:9px;margin:10px 0">'+eligible.map(p=>'<button type="button" class="alt" data-voyeur-target="'+Number(p.seat)+'" aria-pressed="'+(Number(p.seat)===selected)+'" style="width:42px;height:42px;min-width:42px;border-radius:50%;padding:0;'+(Number(p.seat)===selected?'border:2px solid #e5c27b;color:#f7dfaa;background:#493b2c;':'')+'">'+Number(p.seat)+'</button>').join("")+'</div><button type="button" data-voyeur-confirm '+(!selectedExists||disabled?'disabled':'')+'>查看身份</button>'+resultHtml;
+   voyeurBox.onclick=async event=>{
+    const target=event.target.closest("[data-voyeur-target]");
+    if(target){voyeurBox.dataset.selectedSeat=String(Number(target.dataset.voyeurTarget));renderPlayerInventory(d);return;}
+    if(event.target.closest("[data-voyeur-confirm]")){
+     const targetSeat=Number(voyeurBox.dataset.selectedSeat||0);
+     if(!targetSeat)return;
+     try{
+      const response=await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId:String(voyeurCard.id),targetSeat});
+      voyeurBox.dataset.selectedSeat="";
+      say("视奸成功："+response.targetSeat+"号 "+(response.targetName||"玩家")+" 的真实身份是 "+(response.targetRoleName||response.targetRole));
+      await refresh();
+     }catch(error){say("视奸失败："+error.message);await refresh().catch(()=>{});}
+    }
+   };
+  }else{
+   voyeurBox.innerHTML=resultHtml;
+   voyeurBox.dataset.selectedSeat="";
+   voyeurBox.onclick=null;
+  }
  }
  const usage=$("playerEffectUsage");
  if(usage)usage.textContent="本局已使用 "+Number(me.effectCardsUsed||0)+"/2";
