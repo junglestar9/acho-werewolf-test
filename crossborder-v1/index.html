@@ -2863,7 +2863,9 @@ function renderPlayerInventory(d){
   const voyeurCard=cards.find(card=>(String(card.cardCode||"").toUpperCase()==="SHIJIAN"||String(card.name||"")==="视奸")&&!card.displayUsed);
   const gameActive=!["waiting","opening","ended"].includes(phase);
   const eligible=roster.filter(p=>p.alive===false&&Number(p.seat)!==Number(me.seat)).sort((a,b)=>Number(a.seat)-Number(b.seat));
-  const result=me.privateState?.lastVoyeurResult||null;
+  let cachedVoyeurResult=window.__voyeurLastResult||null;
+  try{const saved=sessionStorage.getItem("ww-voyeur-result:"+String(s.code)+":"+String(me.id||me.seat));if(saved)cachedVoyeurResult=cachedVoyeurResult||JSON.parse(saved);}catch(_){}
+  const result=me.privateState?.lastVoyeurResult||cachedVoyeurResult||null;
   const alreadyUsed=me.privateState?.voyeurUsed===true;
   const selected=Number(voyeurBox.dataset.selectedSeat||0);
   const selectedExists=eligible.some(p=>Number(p.seat)===selected);
@@ -2881,8 +2883,11 @@ function renderPlayerInventory(d){
      if(!targetSeat)return;
      try{
       const response=await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId:String(voyeurCard.id),targetSeat});
+      const revealed={usageId:response.usageId,targetSeat:response.targetSeat,targetName:response.targetName||"玩家",targetRole:response.targetRole,targetRoleName:response.targetRoleName||response.targetRole,usedAt:new Date().toISOString()};
+      window.__voyeurLastResult=revealed;
+      try{sessionStorage.setItem("ww-voyeur-result:"+String(s.code)+":"+String(me.id||me.seat),JSON.stringify(revealed));}catch(_){}
       voyeurBox.dataset.selectedSeat="";
-      say("视奸成功："+response.targetSeat+"号 "+(response.targetName||"玩家")+" 的真实身份是 "+(response.targetRoleName||response.targetRole));
+      say("视奸成功，身份已揭示");
       await refresh();
      }catch(error){say("视奸失败："+error.message);await refresh().catch(()=>{});}
     }
