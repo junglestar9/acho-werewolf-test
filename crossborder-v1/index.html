@@ -2182,6 +2182,7 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
     <div id="playerRandomCardDescription"></div>
   </div>
 </div>
+  <div id="playerYihuaTargetArea"></div>
   <div id="actions"></div>
 </section>
 <section id="wolfChatPanel" class="hidden"><h3>🐺 夜枭密聊</h3><p class="muted">本局全程开放，只有存活的夜枭可以查看和发送。</p><div id="wolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="wolfChatInput" maxlength="300" placeholder="输入密聊内容（最多300字）"><button id="wolfChatSend">发送</button></div></section>
@@ -2785,9 +2786,9 @@ function renderPlayerInventory(d){
   const choice=awakeningChoices[code]||{};
   const enabled=choice.enabled===true;
   const status=enabled?(choice.decision==="pending"?"已选择目标":"已启用"):(choice.decision==="skip"?"未启用":phase==="opening"?"待决定":"未启用");
-  const targetOptions=roster.filter(p=>p.alive!==false&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'" '+(Number(choice.targetSeat)===Number(p.seat)?'selected':'')+'>'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join("");
-  let controls="";
-  if(opening){
+   const targetOptions=roster.filter(p=>p.alive!==false&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'" '+(Number(choice.targetSeat)===Number(p.seat)?'selected':'')+'>'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join("");
+   const yihuaTargetControls=isYihua&&decision==="use"&&opening?'<div class="player-inventory-card" style="margin:10px 0"><strong>移花接木 · 选择偷取目标</strong><div class="muted" style="margin:5px 0">请选择一名其他存活玩家，再确认目标。</div><select class="player-target-select" data-effect-target="'+index+'"><option value="">选择要偷取的玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" data-effect-target-confirm="'+index+'">确认目标</button></div></div>':"";
+   const yihuaTargetArea=$("playerYihuaTargetArea");if(yihuaTargetArea)yihuaTargetArea.innerHTML=yihuaTargetControls;
    if(targetSkills.has(code)){
     controls='<select class="player-target-select" data-skill-target="'+index+'"><option value="">选择目标玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"更换目标 / 确认":"启用技能")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">不启用</button></div>';
    }else{
@@ -2811,7 +2812,7 @@ function renderPlayerInventory(d){
   const skipDisabled=!canDecide||isFanshui;
    const targetOptions=roster.filter(p=>p.alive!==false&&Number(p.seat)!==Number(me.seat)).map(p=>'<option value="'+Number(p.seat)+'" '+(Number(choice.targetSeat)===Number(p.seat)?'selected':'')+'>'+Number(p.seat)+' 号 · '+escapeText(p.name||"玩家")+'</option>').join("");
    const yihuaTargetControls=isYihua&&decision==="use"&&opening?'<select class="player-target-select" data-effect-target="'+index+'"><option value="">选择要偷取的玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" data-effect-target-confirm="'+index+'">确认目标</button></div>':"";
-   const controls=card.displayUsed?"":(isFanshui?(fanshuiAvailable?'<div class="player-card-actions"><button type="button" data-effect-now="'+index+'" '+(useDisabled?'disabled':'')+'>立即反水</button></div>':''):(canDecide?(decision==="use"&&isYihua?yihuaTargetControls:'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>'):''));
+   const controls=card.displayUsed?"":(isFanshui?(fanshuiAvailable?'<div class="player-card-actions"><button type="button" data-effect-now="'+index+'" '+(useDisabled?'disabled':'')+'>立即反水</button></div>':''):(canDecide?'<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>':''));
   return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+controls+'</div>';
  }).join("");
  const usage=$("playerEffectUsage");
@@ -2868,7 +2869,7 @@ function renderPlayerInventory(d){
  };
  effectBox?.querySelectorAll("[data-effect-now]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectNow),true)));
  effectBox?.querySelectorAll("[data-effect-use]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectUse),true)));
- effectBox?.querySelectorAll("[data-effect-target-confirm]").forEach(button=>button.addEventListener("click",()=>{const index=Number(button.dataset.effectTargetConfirm),select=effectBox.querySelector('[data-effect-target="'+index+'"]'),seat=Number(select?.value||0);if(!seat){say("请先选择要偷取的玩家");return}runEffect(index,true,seat)}));
+ document.getElementById("playerYihuaTargetArea")?.querySelectorAll("[data-effect-target-confirm]").forEach(button=>button.addEventListener("click",()=>{const index=Number(button.dataset.effectTargetConfirm),select=document.getElementById("playerYihuaTargetArea")?.querySelector('[data-effect-target="'+index+'"]'),seat=Number(select?.value||0);if(!seat){say("请先选择要偷取的玩家");return}runEffect(index,true,seat)}));
  effectBox?.querySelectorAll("[data-effect-skip]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectSkip),false)));
  // 开局倒数由 renderOpeningOperations 独立管理，背包渲染不得覆盖倒数面板。
 }
