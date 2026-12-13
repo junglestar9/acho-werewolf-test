@@ -2877,7 +2877,8 @@ function renderPlayerInventory(d){
  const legacyBox=$("playerLegacyControls");
  if(legacyBox){
   const legacyCard=cards.find(card=>(["YIZHI","YIZHI_LEGACY"].includes(String(card.cardCode||"").toUpperCase())||String(card.name||"")==="遗志")&&!card.displayUsed);
-  const gameActive=!["waiting","opening","ended"].includes(phase);
+  // 遗志可在开局60秒期间或之后的整局中主动使用。
+  const gameActive=!["waiting","ended"].includes(phase);
   const eligible=roster.filter(p=>p.alive!==false&&String(p.id)!==String(me.id)).sort((a,b)=>Number(a.seat)-Number(b.seat));
   const selected=Number(legacyBox.dataset.selectedSeat||0);
   const selectedExists=eligible.some(p=>Number(p.seat)===selected);
