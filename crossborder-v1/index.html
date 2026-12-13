@@ -3454,7 +3454,13 @@ async function setRoyalAvatar(gender){
  try{
   const avatar=await royalAvatarData(gender);
   if(avatar.length>140000)throw Error('头像图片过大，请重试');
-  await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar,customAvatar:s.me?.customAvatar||'',saveCustomAvatar:true});
+  let customAvatar=s.me?.customAvatar||'';
+  if(!customAvatar&&s.me?.avatar){
+   if(!royalAvatarChoicesPromise)royalAvatarChoicesPromise=Promise.all([['avatarNeutral','neutral'],['avatarMale','male'],['avatarFemale','female']].map(async([id,key])=>[id,await royalAvatarData(key)]));
+   const known=await royalAvatarChoicesPromise;
+   if(!known.some(([,data])=>data===s.me.avatar))customAvatar=s.me.avatar;
+  }
+  await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar,customAvatar,saveCustomAvatar:true});
   
   say((gender==='neutral'?'中性默认':gender==='female'?'女性':'男性')+'金色剪影已设置');await refresh()
  }catch(e){say('头像设置失败：'+e.message)}
@@ -3469,13 +3475,15 @@ async function renderCustomPlayerAvatarTile(avatar,customAvatar=''){
  const picker=$('playerAvatarBox')?.querySelector('.player-avatar-picker');if(!picker)return;
  const uploadTile=picker.querySelector('.player-avatar-upload');if(!uploadTile)return;
  const isImage=value=>typeof value==='string'&&/^data:image\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(value);
- const selectedValid=isImage(avatar),customValid=isImage(customAvatar);
+ const selectedValid=isImage(avatar),storedCustomValid=isImage(customAvatar);
  const choices=[['avatarNeutral','neutral'],['avatarMale','male'],['avatarFemale','female']];
  let selectedId='';
  if(selectedValid){
   if(!royalAvatarChoicesPromise)royalAvatarChoicesPromise=Promise.all(choices.map(async([id,gender])=>[id,await royalAvatarData(gender)]));
   try{const defaults=await royalAvatarChoicesPromise;const match=defaults.find(([,data])=>data===avatar);selectedId=match?.[0]||'playerAvatarCustom'}catch(e){selectedId='playerAvatarCustom'}
  }
+ const displayCustomAvatar=storedCustomValid?customAvatar:(selectedId==='playerAvatarCustom'?avatar:'');
+ const customValid=isImage(displayCustomAvatar);
  let customTile=picker.querySelector('.player-avatar-custom-choice');
  if(customValid){
   if(!customTile){
@@ -3483,7 +3491,7 @@ async function renderCustomPlayerAvatarTile(avatar,customAvatar=''){
    const img=document.createElement('img');img.className='player-avatar-custom-image';img.alt='已上传的自定义头像';customTile.appendChild(img);
    picker.insertBefore(customTile,uploadTile);
   }
-  const image=customTile.querySelector('img');if(image&&image.src!==customAvatar)image.src=customAvatar;
+  const image=customTile.querySelector('img');if(image&&image.src!==displayCustomAvatar)image.src=displayCustomAvatar;
  }else if(customTile){customTile.remove();customTile=null}
  uploadTile.title='上传自定义头像';uploadTile.setAttribute('aria-label','上传自定义头像');
  picker.querySelectorAll('.player-avatar-choice').forEach(tile=>{tile.classList.remove('is-selected');tile.setAttribute('aria-pressed','false')});
