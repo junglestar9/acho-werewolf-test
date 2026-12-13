@@ -1883,6 +1883,16 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #player .player-avatar-picker>.player-avatar-upload{position:relative;flex:0 0 58px;text-align:center;vertical-align:middle;line-height:1;font-family:inherit;color:#f4d58d;font-size:28px;font-weight:300}
 #player .player-avatar-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #player .player-avatar-box>.muted{font-size:11px;line-height:1.4}
+.avatar-preview-backdrop{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,7,14,.82);backdrop-filter:blur(5px)}
+.avatar-preview-backdrop.hidden{display:none!important}
+.avatar-preview-dialog{width:min(100%,360px);padding:22px;border:1px solid #b58c4e;border-radius:16px;background:linear-gradient(145deg,#30202b,#17131d);box-shadow:0 20px 70px #000b;text-align:center}
+.avatar-preview-dialog h3{margin:0 0 8px;color:#f4d58d}
+.avatar-preview-dialog p{font-size:13px;line-height:1.5}
+.avatar-preview-frame{width:164px;height:164px;margin:18px auto;border:2px solid #d8b66f;border-radius:50%;overflow:hidden;background:#17111a;box-shadow:0 0 0 7px #d8b66f18,0 0 28px #d8b66f35}
+.avatar-preview-frame img{display:block;width:100%;height:100%;object-fit:cover}
+.avatar-preview-actions{display:flex;gap:10px;justify-content:center}
+.avatar-preview-actions button{flex:1;min-width:0;margin:0}
+@media(max-width:420px){.avatar-preview-dialog{padding:18px}.avatar-preview-frame{width:144px;height:144px}}
 #playerInventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 #playerInventory:empty{display:none}
 #player .player-inventory-section[hidden]{display:none!important}
@@ -2189,6 +2199,17 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
     <div id="playerAvatarBox" class="player-avatar-box"><div class="player-avatar-picker"><button id="avatarNeutral" type="button" class="player-avatar-choice" aria-label="中性默认头像" title="中性默认"><img src="./royal-ball-avatars/avatar-neutral-goldglow.webp" alt=""></button><button id="avatarMale" type="button" class="player-avatar-choice" aria-label="男性头像" title="男性"><img src="./royal-ball-avatars/avatar-male-goldglow.webp" alt=""></button><button id="avatarFemale" type="button" class="player-avatar-choice" aria-label="女性头像" title="女性"><img src="./royal-ball-avatars/avatar-female-goldglow.webp" alt=""></button><label class="player-avatar-choice player-avatar-upload" title="自定义头像"><span aria-hidden="true">＋</span><input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" aria-label="上传自定义头像"></label></div><span class="muted" style="font-size:12px">选择后同步显示于第一预设「皇家舞会风」投屏玩家卡片</span></div>
   </div>
 </section>
+<div id="playerAvatarPreviewModal" class="avatar-preview-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="avatarPreviewTitle">
+  <div class="avatar-preview-dialog">
+    <h3 id="avatarPreviewTitle">预览头像</h3>
+    <p class="muted">确认后才会新增头像并同步到玩家列表及投屏端。</p>
+    <div class="avatar-preview-frame"><img id="playerAvatarPreviewImage" alt="待确认的头像预览"></div>
+    <div class="avatar-preview-actions">
+      <button id="cancelPlayerAvatarPreview" type="button" class="alt">重新选择</button>
+      <button id="confirmPlayerAvatar" type="button">确认使用</button>
+    </div>
+  </div>
+</div>
 <div id="playerInventory" class="player-inventory-grid">
   <section id="playerAwakeningSection" class="player-inventory-section awakening-inventory" hidden>
     <div class="player-section-heading"><h3>✧ 觉醒技能</h3></div>
@@ -3159,7 +3180,11 @@ async function setRoyalAvatar(gender){
 $('avatarNeutral').onclick=()=>setRoyalAvatar('neutral');
 $('avatarMale').onclick=()=>setRoyalAvatar('male');
 $('avatarFemale').onclick=()=>setRoyalAvatar('female');
-$('playerAvatarFile').onchange=async ev=>{const file=ev.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){say('请选择图片文件');return}try{const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(Error('图片读取失败'));reader.readAsDataURL(file)});const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('图片无法解码，请更换图片'));img.src=source});let sx=0,sy=0,sw=img.width,sh=img.height;if(img.width/img.height>2.4){sw=img.width/3;sx=img.width-sw*2;}const maxSide=512,scale=Math.min(1,maxSide/Math.max(sw,sh)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(sw*scale));canvas.height=Math.max(1,Math.round(sh*scale));const ctx=canvas.getContext('2d');if(!ctx)throw Error('浏览器不支持图片处理');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,sx,sy,sw,sh,0,0,canvas.width,canvas.height);const avatar=canvas.toDataURL('image/webp',.92);if(avatar.length>140000)throw Error('头像文件仍过大，请换一张图片');await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar});say('头像已更新，投屏和玩家列表将同步显示');refresh()}catch(e){say('头像更新失败：'+e.message)}finally{ev.target.value=''}};
+let pendingPlayerAvatar='';
+function closePlayerAvatarPreview(){pendingPlayerAvatar='';$('playerAvatarPreviewModal').classList.add('hidden');$('playerAvatarPreviewImage').removeAttribute('src');$('playerAvatarFile').value=''}
+$('playerAvatarFile').onchange=async ev=>{const file=ev.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){say('请选择图片文件');ev.target.value='';return}try{const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(Error('图片读取失败'));reader.readAsDataURL(file)});const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('图片无法解码，请更换图片'));img.src=source});let sx=0,sy=0,sw=img.width,sh=img.height;if(img.width/img.height>2.4){sw=img.width/3;sx=img.width-sw*2;}const maxSide=512,scale=Math.min(1,maxSide/Math.max(sw,sh)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(sw*scale));canvas.height=Math.max(1,Math.round(sh*scale));const ctx=canvas.getContext('2d');if(!ctx)throw Error('浏览器不支持图片处理');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,sx,sy,sw,sh,0,0,canvas.width,canvas.height);pendingPlayerAvatar=canvas.toDataURL('image/webp',.92);if(pendingPlayerAvatar.length>140000)throw Error('头像文件仍过大，请换一张图片');$('playerAvatarPreviewImage').src=pendingPlayerAvatar;$('playerAvatarPreviewModal').classList.remove('hidden')}catch(e){say('头像预览失败：'+e.message);ev.target.value=''}};
+$('cancelPlayerAvatarPreview').onclick=closePlayerAvatarPreview;
+$('confirmPlayerAvatar').onclick=async()=>{if(!pendingPlayerAvatar)return;const btn=$('confirmPlayerAvatar');btn.disabled=true;btn.textContent='正在保存…';try{await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar:pendingPlayerAvatar});closePlayerAvatarPreview();say('头像已新增，投屏和玩家列表将同步显示');await refresh()}catch(e){say('头像保存失败：'+e.message)}finally{btn.disabled=false;btn.textContent='确认使用'}};
 
 // Restore handler is delegated near startup so it remains active even if later UI setup fails.
 $('copyRoomCode').onclick=async()=>{const code=String(s.code||$('roomCodeDisplay').textContent||'').trim();if(!code||code==='------'){say('当前没有可复制的房间号码');return}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(code);else{const t=document.createElement('textarea');t.value=code;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('浏览器不允许复制')}say('房间号码 '+code+' 已复制')}catch(e){say('复制失败，请手动选择房间号码复制')}};
