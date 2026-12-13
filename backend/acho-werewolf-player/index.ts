@@ -326,10 +326,9 @@ Deno.serve(async req=>{
      const targetFaction=ownerEngine.faction??(ownerRole==="werewolf"?"wolf":"good");
      ownerEngine.role=targetRole;ownerEngine.originalRole=targetRole;ownerEngine.faction=ownerFaction;ownerEngine.factionAlias=targetEngine.factionAlias??null;
      targetEngine.role=ownerRole;targetEngine.originalRole=ownerRole;targetEngine.faction=targetFaction;targetEngine.factionAlias=ownerEngine.factionAlias??null;
-     for(const key of swapSkillKeys){
-      if(Object.prototype.hasOwnProperty.call(targetEngine,key))ownerEngine[key]=targetEngine[key];else delete ownerEngine[key];
-      if(Object.prototype.hasOwnProperty.call(ownerEngine,key))targetEngine[key]=ownerEngine[key];else delete targetEngine[key];
-     }
+     const ownerEngineSkills:any={},targetEngineSkills:any={};
+     for(const key of swapSkillKeys){if(Object.prototype.hasOwnProperty.call(ownerEngine,key))ownerEngineSkills[key]=ownerEngine[key];if(Object.prototype.hasOwnProperty.call(targetEngine,key))targetEngineSkills[key]=targetEngine[key];}
+     for(const key of swapSkillKeys){if(Object.prototype.hasOwnProperty.call(targetEngineSkills,key))ownerEngine[key]=targetEngineSkills[key];else delete ownerEngine[key];if(Object.prototype.hasOwnProperty.call(ownerEngineSkills,key))targetEngine[key]=ownerEngineSkills[key];else delete targetEngine[key];}
      ownerEngine.privateState=ownerPs;ownerEngine.effectCards=ownerPs.effectCards||[];
      targetEngine.privateState=targetPs;targetEngine.effectCards=targetPs.effectCards||[];
      upsertOpeningPlayerUpdate({player_id:targetEngine.id,role:ownerRole,private_state:targetPs});
