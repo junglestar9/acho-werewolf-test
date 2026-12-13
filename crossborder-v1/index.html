@@ -2684,13 +2684,13 @@ function syncAssignmentDispatchOrder(){
  document.querySelectorAll('#assignPlayerEffectCards [data-assign-effect-card]').forEach(input=>{
   const id=String(input.dataset.assignEffectCard),n=order.indexOf('card:'+id),span=input.parentElement.querySelector('span');
   const card=(window.__effectCardCatalog||[]).find(c=>String(c.id)===id);
-  span.innerHTML=escapeHtml(card?.name||'效果卡')+(n>=0?' <small class="assignment-card-order">'+(n+1)+'</small>':'');
+  span.innerHTML=escapeHtml(card?.name||'效果卡')+(n>=0?' <small class="assignment-card-order">'+(n+1)+'/'+order.length+'</small>':'');
  });
  document.querySelectorAll('#assignPlayerAwakeningSkills [data-assign-awakening-skill]').forEach(input=>{
   const code=String(input.dataset.assignAwakeningSkill),n=order.indexOf('skill:'+code),span=input.parentElement.querySelector('span');
   const skill=(window.__awakeningSkillCatalog||[]).find(x=>String(x.skill_code)===code);
   const owner=(span?.textContent||'').match(/ · 已分配给 .*号玩家$/)?.[0]||'';
-  if(span)span.innerHTML=escapeHtml(skill?.name||code)+escapeHtml(owner)+(n>=0?' <small class="assignment-card-order">'+(n+1)+'</small>':'');
+  if(span)span.innerHTML=escapeHtml(skill?.name||code)+escapeHtml(owner)+(n>=0?' <small class="assignment-card-order">'+(n+1)+'/'+order.length+'</small>':'');
  });
 }
 function syncAssignmentEffectCardOrder(){
