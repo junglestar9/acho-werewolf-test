@@ -1901,6 +1901,15 @@ body:has(#screen.preset-one:not(.hidden)) main{
  #playerInventory{grid-template-columns:1fr!important;gap:14px!important}
  #player .player-inventory-list{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));align-items:stretch}
  /* Effect cards render as separate collectible cards, never stretch into one wide panel */
+
+ /* Awakening skills also use separate collectible card tiles */
+ #player .awakening-inventory #playerAwakeningCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,180px));justify-content:start;align-items:start;gap:12px}
+ #player .awakening-inventory #playerAwakeningCards>.physical-player-card{display:block;width:100%;height:252px;min-height:252px;max-width:180px;aspect-ratio:5/7;justify-self:start;border-radius:12px;overflow:visible}
+ #player .awakening-inventory #playerAwakeningCards>.physical-player-card>.physical-card-back,
+ #player .awakening-inventory #playerAwakeningCards>.physical-player-card>.physical-card-front{box-sizing:border-box;width:100%;height:100%;border-radius:12px;overflow:hidden}
+ #player .awakening-inventory #playerAwakeningCards>.physical-player-card>.physical-card-back{padding:12px;border:2px solid #a99bd6;box-shadow:inset 0 0 0 4px #28263d,inset 0 0 0 6px #8d80b8,0 8px 18px #0008}
+ #player .awakening-inventory #playerAwakeningCards>.physical-player-card>.physical-card-front{padding:12px;border:2px solid #8176ad;box-shadow:inset 0 0 0 4px #211f30,0 8px 18px #0008}
+ @media(max-width:420px){#player .awakening-inventory #playerAwakeningCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#player .awakening-inventory #playerAwakeningCards>.physical-player-card{width:100%;max-width:none;height:auto;min-height:0;aspect-ratio:5/7}}
  #player .effect-inventory #playerEffectCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,180px));justify-content:start;align-items:start;gap:12px}
  #player .effect-inventory #playerEffectCards>.physical-player-card{width:100%;height:252px;min-height:252px;max-width:180px;aspect-ratio:5/7;justify-self:start;border-radius:12px;overflow:visible}
  #player .effect-inventory #playerEffectCards>.physical-player-card>.physical-card-back,
