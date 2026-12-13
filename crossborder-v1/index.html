@@ -2743,6 +2743,7 @@ async function openPlayerAssignment(seat){
  $('assignPlayerRole').value=(window.__lastManualAssignments||{})[String(seat)]||player.role||'villager';renderAssignmentRoleButtons($('assignPlayerRole').value);
  renderAssignmentEffectCards((window.__lastEffectCardAssignments||{})[String(seat)]||[]);renderAssignmentSplitCards(window.__draftAwakeningSplitCardId);
  renderAssignmentAwakeningSkills((window.__lastAwakeningSkillAssignments||{})[String(seat)]||[]);
+ syncAssignmentDispatchOrder();
  window.__draftAwakeningSplitCardId=String((window.__lastAwakeningSplitCardAssignments||{})[String(seat)]||"");
  renderAssignmentSplitCards(window.__draftAwakeningSplitCardId);
  syncAssignmentSplitCardPanel();
@@ -2757,6 +2758,7 @@ async function openPlayerAssignment(seat){
   renderAssignmentSplitCards(window.__draftAwakeningSplitCardId);
   syncAssignmentSplitCardPanel();
   renderAssignmentAwakeningSkills((window.__lastAwakeningSkillAssignments||{})[String(seat)]||[]);
+  syncAssignmentDispatchOrder();
  }catch(error){$('assignPlayerAwakeningSkills').innerHTML='<span class="muted">读取觉醒技能库失败：'+escapeHtml(error.message)+'。请关闭后重试。</span>';if(!window.__effectCardCatalogReady)$('assignPlayerEffectCards').innerHTML='<span class="muted">读取效果卡失败：'+escapeHtml(error.message)+'</span>'}
  finally{$('assignPlayerSave').disabled=false}
 }
@@ -2774,7 +2776,8 @@ async function savePlayerAssignment(){
   const cardAssignments={...(window.__lastEffectCardAssignments||{}),[String(player.seat)]:selectedCards};
   const selectedSkills=[...document.querySelectorAll('[data-assign-awakening-skill]:checked')].map(x=>x.dataset.assignAwakeningSkill);
   const awakeningAssignments={...(window.__lastAwakeningSkillAssignments||{}),[String(player.seat)]:selectedSkills};
-  const dispatchAssignments={...(window.__lastAssignmentDispatchOrder||{}),[String(player.seat)]:[...(window.__draftDispatchOrder||[])]};
+  const dispatchAssignments={...(window.__lastAssignmentDispatchOrder||{})};
+  (window.__lastHostPlayers||[]).forEach(p=>{const seat=String(p.seat);if(seat===String(player.seat)){dispatchAssignments[seat]=[...(window.__draftDispatchOrder||[])];return;}if(!Array.isArray(dispatchAssignments[seat]))dispatchAssignments[seat]=[...((cardAssignments[seat]||[]).map(id=>'card:'+String(id))),...((awakeningAssignments[seat]||[]).map(code=>'skill:'+String(code)))];});
   const splitAssignments={...(window.__lastAwakeningSplitCardAssignments||{})};
   const selectedSplitCard=document.querySelector("[data-assign-split-card]:checked")?.dataset.assignSplitCard||"";
   if(awakeningAssignments[String(player.seat)]?.includes("AW-003")&&selectedSplitCard)splitAssignments[String(player.seat)]=selectedSplitCard;
