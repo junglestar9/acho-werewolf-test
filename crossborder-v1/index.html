@@ -3487,7 +3487,7 @@ function closePlayerAvatarPreview(){pendingPlayerAvatar='';$('playerAvatarPrevie
 let royalAvatarChoicesPromise=null;
 async function selectCustomPlayerAvatar(tile){
  const avatar=s.me?.customAvatar;
- if(typeof avatar!=='string'||!/^data:image\\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(avatar)){say('没有找到已保存的自定义头像，请重新上传');return}
+ if(typeof avatar!=='string'||!/^data:image\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(avatar)){say('没有找到已保存的自定义头像，请重新上传');return}
  const picker=$('playerAvatarBox')?.querySelector('.player-avatar-picker');
  const previous=picker?.querySelector('.player-avatar-choice.is-selected');
  const previousId=previous?.id||(previous?.classList.contains('player-avatar-custom-choice')?'playerAvatarCustom':'');
