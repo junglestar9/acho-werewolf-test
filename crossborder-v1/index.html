@@ -2187,6 +2187,7 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
   <div id="playerReviveControls" hidden></div>
   <div id="playerVoyeurControls" hidden></div>
   <div id="playerLegacyControls" hidden></div>
+  <div id="playerEffectUsageRecords" class="player-effect-usage-records" hidden></div>
 </section>
 <section id="wolfChatPanel" class="hidden"><h3>🐺 夜枭密聊</h3><p class="muted">本局全程开放，只有存活的夜枭可以查看和发送。</p><div id="wolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="wolfChatInput" maxlength="300" placeholder="输入密聊内容（最多300字）"><button id="wolfChatSend">发送</button></div></section>
 <div id="playerCardRuleModal" class="player-rule-modal hidden" role="dialog" aria-modal="true" aria-labelledby="playerCardRuleTitle">
@@ -2764,6 +2765,8 @@ if(p.phase==='hunter'&&d.canHunterShot){document.querySelectorAll('[data-hunter-
 }
 function renderPlayerInventory(d){
  const me=d.me||{},phase=String(d.publicState?.phase||"");
+ const usageBox=$("playerEffectUsageRecords"),usageRows=Array.isArray(d.playerUsageRecords)?d.playerUsageRecords:[];const escapeHtml=value=>esc(String(value??""));
+ if(usageBox){usageBox.hidden=!usageRows.length;usageBox.innerHTML=usageRows.length?'<div class="player-section-heading" style="margin-top:14px"><h3>📜 我的效果卡使用记录</h3></div>'+usageRows.map(row=>{const q=row.payload||{},stamp=row.created_at?new Date(row.created_at).toLocaleString():"";const result=q.outcome==="success"?"使用成功":q.outcome==="failed"?"使用失败":"已提交";const target=q.targetSeat?'<div>目标：'+escapeHtml(String(q.targetSeat))+'号 '+escapeHtml(String(q.targetName||"玩家"))+'</div>':"";return '<div class="phase-controls" style="margin:8px 0"><strong>'+escapeHtml(String(q.cardName||"效果卡"))+'</strong><div>结果：'+result+'</div>'+target+'<small class="muted">'+escapeHtml(stamp)+'</small></div>'}).join(""):""}
  const skills=Array.isArray(me.awakeningSkills)?me.awakeningSkills:[];
  const ownedCards=Array.isArray(me.effectCards)?me.effectCards:[];
  const awakeningChoices=me.awakeningSkillChoices||{};
