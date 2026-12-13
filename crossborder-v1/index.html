@@ -3027,35 +3027,15 @@ function showPlayerIdentityReveal(roleName,publicState){
   modal.querySelector("#identityRevealConfirm").addEventListener("click",()=>modal.classList.add("hidden"));
  }
  const emblems={"夜枭":"🐺","言灵师":"🔮","掌药师":"🧪","游侠":"🏹","平民":"🛡️"};
- const roleLabel=modal.querySelector("#identityRevealRole"),roleEmblem=modal.querySelector("#identityRevealEmblem");
+ modal.querySelector("#identityRevealRole").textContent=role;
+ modal.querySelector("#identityRevealEmblem").textContent=emblems[role]||"✦";
  const front=modal.querySelector(".identity-reveal-front");const oldArt=front.querySelector("img");if(oldArt)oldArt.remove();front.classList.remove("has-art");
- const confirm=modal.querySelector("#identityRevealConfirm");confirm.disabled=true;
- if(window.__identityRevealShuffleTimer)clearInterval(window.__identityRevealShuffleTimer);
- if(window.__identityRevealFinalTimer)clearTimeout(window.__identityRevealFinalTimer);
+ getIdentityAssetsForPlayer().then(assets=>{if(!document.body.contains(modal)||modal.classList.contains("hidden"))return;const art=assets.find(a=>a.asset_type==="role_front"&&String(a.role_key||"").trim()===role);const factionBack=assets.find(a=>a.asset_type==="faction_back"&&String(a.faction_key||"").trim()===(role==="夜枭"?"黑暗阵营":""));const globalBack=assets.find(a=>a.asset_type==="global_back");const back=modal.querySelector(".identity-reveal-back");if(back){const chosen=factionBack||globalBack;if(chosen)back.style.backgroundImage='url("'+chosen.image_url+'")';}if(art){const img=document.createElement("img");img.src=art.image_url;img.alt=role+"身份牌";front.prepend(img);front.classList.add("has-art");}});
  modal.classList.remove("hidden");modal.classList.remove("is-revealed");
- const card=modal.querySelector(".identity-reveal-card");card.style.animation="none";
- const applyText=(name)=>{roleLabel.textContent=name;roleEmblem.textContent=emblems[name]||"✦";};
- const applyFinalRole=(name,art)=>{applyText(name);let img=front.querySelector("img");if(art){if(!img){img=document.createElement("img");front.prepend(img);}if(img.src!==art.image_url){img.src=art.image_url;}img.alt=name+"身份牌";front.classList.add("has-art");}else{if(img)img.remove();front.classList.remove("has-art");}};
- getIdentityAssetsForPlayer().then(async assets=>{
-  if(!document.body.contains(modal)||modal.classList.contains("hidden"))return;
-  const roleArts=assets.filter(a=>a.asset_type==="role_front"&&a.image_url&&String(a.role_key||"").trim());
-  const byRole=new Map(roleArts.map(a=>[String(a.role_key).trim(),a]));
-  const pool=[...byRole.keys()];
-  const imageCache=new Map(roleArts.map(a=>{const img=new Image();img.src=a.image_url;return [String(a.role_key).trim(),img];}));
-  await Promise.all([...imageCache.values()].map(img=>img.decode?img.decode().catch(()=>{}):new Promise(resolve=>{if(img.complete)return resolve();img.onload=img.onerror=resolve;})));
-  if(!document.body.contains(modal)||modal.classList.contains("hidden"))return;
-  void card.offsetWidth;card.style.animation="";
-  const factionBack=assets.find(a=>a.asset_type==="faction_back"&&String(a.faction_key||"").trim()===(role==="夜枭"?"黑暗阵营":""));
-  const globalBack=assets.find(a=>a.asset_type==="global_back");const back=modal.querySelector(".identity-reveal-back");if(back){const chosen=factionBack||globalBack;if(chosen)back.style.backgroundImage='url("'+chosen.image_url+'")';}
-  let lastRole="",wasFront=false,rafId=0,finished=false;
-  const showCardRole=(name)=>{const art=byRole.get(name),cached=imageCache.get(name);if(!art||!cached)return;let img=front.querySelector("img");if(!img){img=document.createElement("img");front.prepend(img);}if(img.src!==cached.src)img.src=cached.src;img.alt=name+"身份牌";front.classList.add("has-art");};
-  const chooseRole=()=>{let choices=pool.filter(x=>x!==lastRole&&x!==role);if(!choices.length)choices=pool.filter(x=>x!==lastRole);const next=choices[Math.floor(Math.random()*choices.length)]||role;lastRole=next;showCardRole(next);};
-  const finishReveal=()=>{if(finished)return;finished=true;if(rafId)cancelAnimationFrame(rafId);if(window.__identityRevealFinalTimer)clearTimeout(window.__identityRevealFinalTimer);window.__identityRevealFinalTimer=null;if(window.__identityRevealShuffleTimer)clearInterval(window.__identityRevealShuffleTimer);window.__identityRevealShuffleTimer=null;if(!modal.classList.contains("hidden")){applyFinalRole(role,byRole.get(role));modal.classList.add("is-revealed");confirm.disabled=false;}};
-  const watchFlip=()=>{if(finished||modal.classList.contains("hidden"))return;const transform=getComputedStyle(card).transform;let angle=0;if(transform&&transform!=="none"){const values=transform.startsWith("matrix3d(")?transform.slice(9,-1).split(",").map(Number):null;if(values&&values.length===16)angle=Math.atan2(values[8],values[0])*180/Math.PI;else if(transform.startsWith("matrix(")){const m=transform.slice(7,-1).split(",").map(Number);angle=Math.atan2(m[1],m[0])*180/Math.PI;}}const normalized=(angle%360+360)%360;const isFront=normalized>90&&normalized<270;if(isFront&&!wasFront)chooseRole();wasFront=isFront;rafId=requestAnimationFrame(watchFlip);};
-  chooseRole();rafId=requestAnimationFrame(watchFlip);
-  card.addEventListener("animationend",event=>{if(event.animationName==="identityCardCeremony")finishReveal();},{once:true});
-  window.__identityRevealFinalTimer=setTimeout(finishReveal,3400);
- }).catch(()=>{applyFinalRole(role,null);window.__identityRevealFinalTimer=setTimeout(()=>{if(!modal.classList.contains("hidden")){modal.classList.add("is-revealed");confirm.disabled=false;}},3250);});
+ const card=modal.querySelector(".identity-reveal-card");
+ card.style.animation="none";void card.offsetWidth;card.style.animation="";
+ const confirm=modal.querySelector("#identityRevealConfirm");confirm.disabled=true;
+ window.setTimeout(()=>{if(!modal.classList.contains("hidden")){modal.classList.add("is-revealed");confirm.disabled=false}},3250);
  try{localStorage.setItem(storageKey,JSON.stringify({marker:String(marker||""),round}))}catch(_){}
  window.__identityRevealShownForSession=true;
 }
