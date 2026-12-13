@@ -29,13 +29,15 @@ Deno.serve(async req=>{
   // Avatar is a profile setting, not a game action: allow it while paused or after elimination.
   if(action==="update_avatar"){
    const avatar=String(b.avatar||"");
+   const customAvatar=b.saveCustomAvatar===true?avatar:String(b.customAvatar||actorRow.private_state?.customAvatar||"");
    if(avatar && (!/^data:image\/(jpeg|png|webp);base64,/.test(avatar)||avatar.length>140000))return out({error:"invalid_avatar"},400);
-   if(avatar.length>140000)return out({error:"invalid_avatar"},400);
+   if(customAvatar && (!/^data:image\/(jpeg|png|webp);base64,/.test(customAvatar)||customAvatar.length>140000))return out({error:"invalid_avatar"},400);
    const {data:updated,error:ue}=await db.rpc("ww_update_player_avatar",{
     p_room_id:r.id,
     p_player_id:actorRow.id,
     p_expected_token_hash:actorRow.token_hash,
-    p_avatar:avatar||null
+    p_avatar:avatar||null,
+    p_custom_avatar:customAvatar||null
    });
    if(ue)throw ue;
    if(!updated)return out({error:"player_session_changed_retry"},409);
@@ -46,7 +48,7 @@ Deno.serve(async req=>{
    if(currentPlayerError)throw currentPlayerError;
    if(currentRoomError)throw currentRoomError;
    if(!currentPlayer)return out({error:"invalid_player_token"},403);
-   return out({ok:true,avatarUpdated:true,version:currentRoom?.version??null,me:{id:currentPlayer.id,seat:currentPlayer.seat,name:currentPlayer.display_name,alive:currentPlayer.is_alive,avatar:currentPlayer.private_state?.avatar||null}});
+   return out({ok:true,avatarUpdated:true,version:currentRoom?.version??null,me:{id:currentPlayer.id,seat:currentPlayer.seat,name:currentPlayer.display_name,alive:currentPlayer.is_alive,avatar:currentPlayer.private_state?.avatar||null,customAvatar:currentPlayer.private_state?.customAvatar||null}});
   }
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);
   if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);actor.factionAlias=actor.factionAlias||actor.privateState?.factionAlias||null;}
