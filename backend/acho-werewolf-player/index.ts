@@ -98,14 +98,16 @@ Deno.serve(async req=>{
    const decision=b.use?"use":"skip";
    const targetSeat=Number(b.targetSeat||0);
    const isYihua=String(ownedCard.cardCode||"").toUpperCase().includes("YIHUA")||String(ownedCard.name||"").includes("移花接木");
+   const isDianshi=String(ownedCard.cardCode||"").toUpperCase().includes("DIANSHI")||String(ownedCard.cardCode||"").toUpperCase().includes("STONE")||String(ownedCard.name||"").includes("点石成渣");
    let targetPlayer:any=null;
-   if(b.use&&isYihua&&targetSeat){
+   if(b.use&&(isYihua||isDianshi)&&targetSeat){
     targetPlayer=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
-    if(!targetPlayer)return out({error:"移花接木请先选择一名其他存活玩家"},400);
+    if(!targetPlayer)return out({error:isDianshi?"点石成渣只能选择其他存活玩家":"移花接木请先选择一名其他存活玩家"},400);
    }
-   if(Object.prototype.hasOwnProperty.call(choices,cardId)&&choices[cardId]?.decision===decision&&(!isYihua||!b.use||Number(choices[cardId]?.targetSeat)===targetSeat))return out({ok:true,cardId,decision,alreadySet:true,version:r.version});
+   if(b.use&&isDianshi&&!targetPlayer)return out({error:"点石成渣请先选择一名其他存活玩家"},400);
+   if(Object.prototype.hasOwnProperty.call(choices,cardId)&&choices[cardId]?.decision===decision&&(!(isYihua||isDianshi)||!b.use||Number(choices[cardId]?.targetSeat)===targetSeat))return out({ok:true,cardId,decision,alreadySet:true,version:r.version});
    const decidedAt=new Date().toISOString();
-   choices[cardId]={cardId,decision,use:b.use,decidedAt,...(b.use&&isYihua&&targetPlayer?{targetSeat:targetPlayer.seat,targetPlayerId:targetPlayer.id,targetName:targetPlayer.name}:{})};
+   choices[cardId]={cardId,decision,use:b.use,decidedAt,...(b.use&&(isYihua||isDianshi)&&targetPlayer?{targetSeat:targetPlayer.seat,targetPlayerId:targetPlayer.id,targetName:targetPlayer.name}:{})};
    const armed={...(privateState.effectCardArmed||{})};
    if(b.use&&String(ownedCard.cardCode||"").toUpperCase()!=="FANSHUI")armed[cardId]={cardId,armedAt:decidedAt,status:"armed"};
    else delete armed[cardId];
@@ -384,6 +386,55 @@ Deno.serve(async req=>{
     revealEvents.push({audience:"host",event_type:"yihua_role_revealed",payload});
     revealEvents.push({audience:"host",event_type:"effect_card_used",payload:{cardId:yihua.id,cardName:yihua.name||"移花接木",cardCode:yihua.cardCode||"YIHUA",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetSeat:choice.targetSeat||null,targetName:choice.targetName||target?.name||null,targetRole:targetRole||null,outcome:stolenRoleSkill?"success":"failed",usageType:"opening_yihua",usedAt:new Date().toISOString()}});
    }
+   // 点石成渣：开局60秒内选定其他存活玩家，倒数结束时将目标永久降级为平民。
+   for(const row of (dbps||[])){
+    if(row.is_alive===false)continue;
+    const ps=structuredClone(row.private_state||{});
+    const cards=Array.isArray(ps.effectCards)?ps.effectCards:[];
+    const choices={...(ps.effectCardChoices||{})};
+    const stone=cards.find((card:any)=>String(card.cardCode||"").toUpperCase().includes("DIANSHI")||String(card.cardCode||"").toUpperCase().includes("STONE")||String(card.name||"").includes("点石成渣"));
+    if(!stone)continue;
+    const choice=choices[String(stone.id)]||{};
+    if(choice.decision!=="use"||choice.stoneResolved===true)continue;
+    const target=(e.players||[]).find((p:any)=>String(p.id)===String(choice.targetPlayerId)&&alive(p)&&String(p.id)!==String(row.id));
+    const targetRole=String(target?.role||"");
+    const success=!!target&&targetRole!=="villager";
+    const usedAt=new Date().toISOString();
+    choices[String(stone.id)]={...choice,stoneResolved:true,success,targetRole:targetRole||null,targetRoleName:NAMES[targetRole]||targetRole||null,resolvedAt:usedAt,failedReason:!target?"target_unavailable":!success?"target_already_villager":null};
+    ps.effectCardChoices=choices;
+    ps.effectCards=cards.filter((card:any)=>String(card.id)!==String(stone.id));
+    const usedCards=Array.isArray(ps.usedEffectCards)?ps.usedEffectCards.slice():[];
+    usedCards.push({...stone,usedCount:1,usedAt,openingResolved:true,targetSeat:choice.targetSeat||null,targetName:choice.targetName||target?.name||null,outcome:success?"success":"failed"});
+    ps.usedEffectCards=usedCards;
+    const currentUsed=Number(ps.effectCardsUsed||0);
+    ps.effectCardsUsed=currentUsed<2?currentUsed+1:currentUsed;
+    const ownerEngine=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
+    if(ownerEngine)ownerEngine.privateState=ps;
+    openingPlayerUpdates.push({player_id:row.id,private_state:ps});
+    const payload={usageId:"DIANSHI:"+row.id+":"+stone.id,cardId:stone.id,cardName:stone.name||"点石成渣",cardCode:stone.cardCode||"DIANSHI",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetPlayerId:target?.id||choice.targetPlayerId||null,targetSeat:choice.targetSeat||null,targetName:choice.targetName||target?.name||null,targetRole:targetRole||null,targetRoleName:NAMES[targetRole]||targetRole||null,outcome:success?"success":"failed",effect:success?"downgrade_to_villager":"no_effect"};
+    revealEvents.push({audience:"host",event_type:"effect_card_used",payload});
+    revealEvents.push({audience:"host",event_type:"effect_card_executed",payload});
+    revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"effect_card_executed",payload:{...payload,playerId:undefined,playerName:undefined,message:success?"dianshi_success":"dianshi_failed"}});
+    if(!success)continue;
+    const targetRow=(dbps||[]).find((p:any)=>String(p.id)===String(target.id));
+    const targetPs=structuredClone(targetRow?.private_state||target.privateState||{});
+    // 保留觉醒技能与效果卡，只清除所有职业来源的技能与药剂。
+    for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill"])delete targetPs[key];
+    targetPs.role="villager";
+    targetPs.faction="good";
+    targetPs.factionAlias=null;
+    target.role="villager";
+    target.faction="good";
+    target.factionAlias=null;
+    target.privateState=targetPs;
+    const existing=openingPlayerUpdates.findIndex((x:any)=>x.player_id===target.id);
+    if(existing>=0)openingPlayerUpdates[existing]={...openingPlayerUpdates[existing],role:"villager",private_state:targetPs};
+    else openingPlayerUpdates.push({player_id:target.id,role:"villager",private_state:targetPs});
+    const targetPayload={playerId:target.id,playerSeat:target.seat,playerName:target.name,fromRole:targetRole,fromRoleName:NAMES[targetRole]||targetRole,toRole:"villager",toRoleName:"平民",faction:"good",awakeningSkillsPreserved:true,effectCardsPreserved:true};
+    revealEvents.push({audience:"host",event_type:"player_role_downgraded",payload:targetPayload});
+    revealEvents.push({audience:"player_private",recipient_player_id:target.id,event_type:"player_role_downgraded",payload:{toRole:"villager",toRoleName:"平民",faction:"good",message:"你已被点石成渣，职业身份变为平民；觉醒技能与效果卡保留。"}});
+   }
+   openingHostState.players=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
    // AW-003：仅在持有者于开局60秒内启用后，将主持人预先指定的效果卡拆成原卡与「转瞬」副本。
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
