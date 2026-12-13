@@ -3471,12 +3471,11 @@ async function renderCustomPlayerAvatarTile(avatar){
  let customTile=picker.querySelector('.player-avatar-custom-choice');
  if(valid){
   if(!customTile){
-   customTile=document.createElement('button');customTile.type='button';customTile.className='player-avatar-choice player-avatar-custom-choice';customTile.title='自定义头像';customTile.setAttribute('aria-label','自定义头像');
+   customTile=document.createElement('div');customTile.className='player-avatar-choice player-avatar-custom-choice';customTile.title='已上传的自定义头像';customTile.setAttribute('aria-label','已上传的自定义头像');
    const img=document.createElement('img');img.className='player-avatar-custom-image';img.alt='已上传的自定义头像';customTile.appendChild(img);
    picker.insertBefore(customTile,uploadTile);
   }
   const image=customTile.querySelector('img');if(image&&image.src!==avatar)image.src=avatar;
-  customTile.onclick=()=>setCustomPlayerAvatar(avatar);
  }else if(customTile){customTile.remove();customTile=null}
  uploadTile.title='上传自定义头像';uploadTile.setAttribute('aria-label','上传自定义头像');
  const choices=[['avatarNeutral','neutral'],['avatarMale','male'],['avatarFemale','female']];
