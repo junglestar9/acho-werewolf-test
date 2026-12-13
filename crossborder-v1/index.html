@@ -2244,7 +2244,7 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
   38%{transform:rotateY(1080deg) rotateZ(-10deg) scale(1.08)}
   58%{transform:rotateY(1620deg) rotateZ(7deg) scale(1.04)}
   78%{transform:rotateY(1980deg) rotateZ(-3deg) scale(1.02)}
-  100%{transform:rotateY(2160deg) rotateZ(0deg) scale(1)}
+  100%{transform:rotateY(2340deg) rotateZ(0deg) scale(1)}
 }
 @media(prefers-reduced-motion:reduce){#identityRevealModal .identity-reveal-card{animation:none;transform:rotateY(180deg)}#identityRevealModal .identity-reveal-confirm{opacity:1;pointer-events:auto}}
 
@@ -2907,17 +2907,16 @@ if(p.phase==='hunter'&&d.canHunterShot){document.querySelectorAll('[data-hunter-
 
 function showPlayerIdentityReveal(roleName,publicState){
  const role=String(roleName||"").trim();
- if(!role||role==="等待分配身份")return;
- const status=String(publicState?.status||"");
- if(status!=="in_game")return;
  const room=String(s.code||"room"),player=String(s.player||"player");
+ const storageKey="acho_identity_reveal_"+room+"_"+player;
+ const status=String(publicState?.status||"");
+ if(status!=="in_game"){try{localStorage.removeItem(storageKey)}catch(_){}window.__identityRevealShownForSession=false;return}
+ if(!role||role==="等待分配身份")return;
  const round=Number(publicState?.round||1);
  const marker=publicState?.gameStartedAt||publicState?.game_started_at||publicState?.startedAt||publicState?.started_at||publicState?.gameId||publicState?.game_id||"";
- const storageKey="acho_identity_reveal_"+room+"_"+player;
  let saved=null;try{saved=JSON.parse(localStorage.getItem(storageKey)||"null")}catch(_){}
  if(saved&&marker&&String(saved.marker)===String(marker))return;
  if(saved&&!marker&&round>=Number(saved.round||1))return;
- if(!saved&&window.__identityRevealShownForSession===true)return;
  const modalId="identityRevealModal";
  let modal=document.getElementById(modalId);
  if(!modal){
