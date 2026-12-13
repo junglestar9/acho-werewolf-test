@@ -288,64 +288,6 @@ Deno.serve(async req=>{
      sourceState.pendingOpeningEffectCards=pending;
      enginePlayer.privateState=sourceState;enginePlayer.faction=toFaction;enginePlayer.factionAlias=sourceState.factionAlias;enginePlayer.effectCards=sourceState.effectCards;
      const usageId=String(item.usageId||("FANSHUI:"+row.id+":"+pendingCardId));
-     // 换帅：开局60秒结束后，持卡者与选定目标交换职业身份及职业技能；觉醒技能、效果卡与个人使用记录不交换。
-   const swapSkillKeys=["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill"];
-   for(const row of (dbps||[])){
-    if(row.is_alive===false)continue;
-    const ownerExistingUpdate=openingPlayerUpdates.find((item:any)=>item.player_id===row.id);
-    const ownerPs=structuredClone(ownerExistingUpdate?.private_state||row.private_state||{});
-    const cards=Array.isArray(ownerPs.effectCards)?ownerPs.effectCards:[];
-    const swapCard=cards.find((card:any)=>String(card.cardCode||"").toUpperCase()==="HUANSHUAI"||String(card.name||"").includes("换帅"));
-    if(!swapCard)continue;
-    const choices={...(ownerPs.effectCardChoices||{})};
-    const choice=choices[String(swapCard.id)]||{};
-    if(choice.decision!=="use"||choice.swapResolved===true)continue;
-    const ownerEngine=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
-    const targetEngine=(e.players||[]).find((p:any)=>String(p.id)===String(choice.targetPlayerId)&&alive(p)&&String(p.id)!==String(row.id));
-    const targetRow=(dbps||[]).find((p:any)=>String(p.id)===String(choice.targetPlayerId));
-    const targetExistingUpdate=openingPlayerUpdates.find((item:any)=>item.player_id===choice.targetPlayerId);
-    const targetPs=structuredClone(targetExistingUpdate?.private_state||targetRow?.private_state||targetEngine?.privateState||{});
-    const currentUsed=Number(ownerPs.effectCardsUsed||0);
-    const success=!!ownerEngine&&!!targetEngine&&!!targetRow&&currentUsed<2;
-    const usedAt=new Date().toISOString();
-    choices[String(swapCard.id)]={...choice,swapResolved:true,swapFailed:!success,fromRole:ownerEngine?.role||null,toRole:targetEngine?.role||null,resolvedAt:usedAt,failedReason:!targetEngine?"target_unavailable":currentUsed>=2?"effect_card_game_limit_reached":null};
-    ownerPs.effectCardChoices=choices;
-    ownerPs.effectCards=cards.filter((card:any)=>String(card.id)!==String(swapCard.id));
-    ownerPs.usedEffectCards=[...(Array.isArray(ownerPs.usedEffectCards)?ownerPs.usedEffectCards:[]),{...swapCard,usedCount:1,usedAt,openingResolved:true,targetSeat:choice.targetSeat||null,targetName:choice.targetName||targetEngine?.name||null,outcome:success?"success":"failed"}];
-    ownerPs.effectCardsUsed=currentUsed<2?currentUsed+1:currentUsed;
-    if(success){
-     const ownerRole=String(ownerEngine.role||"");
-     const targetRole=String(targetEngine.role||"");
-     for(const key of ["role","originalRole","faction","factionAlias",...swapSkillKeys]){
-      const ownerHas=Object.prototype.hasOwnProperty.call(ownerPs,key),targetHas=Object.prototype.hasOwnProperty.call(targetPs,key);
-      const ownerValue=ownerPs[key],targetValue=targetPs[key];
-      if(targetHas)ownerPs[key]=targetValue;else delete ownerPs[key];
-      if(ownerHas)targetPs[key]=ownerValue;else delete targetPs[key];
-     }
-     const ownerFaction=ownerEngine.faction??(ownerRole==="wolf"?"wolf":"good");
-     const targetFaction=targetEngine.faction??(targetRole==="wolf"?"wolf":"good");
-     const ownerFactionAlias=ownerEngine.factionAlias??null,targetFactionAlias=targetEngine.factionAlias??null;
-     ownerEngine.role=targetRole;ownerEngine.originalRole=targetRole;ownerEngine.faction=targetFaction;ownerEngine.factionAlias=targetFactionAlias;
-     targetEngine.role=ownerRole;targetEngine.originalRole=ownerRole;targetEngine.faction=ownerFaction;targetEngine.factionAlias=ownerFactionAlias;
-     const ownerEngineSkills:any={},targetEngineSkills:any={};
-     for(const key of swapSkillKeys){if(Object.prototype.hasOwnProperty.call(ownerEngine,key))ownerEngineSkills[key]=ownerEngine[key];if(Object.prototype.hasOwnProperty.call(targetEngine,key))targetEngineSkills[key]=targetEngine[key];}
-     for(const key of swapSkillKeys){if(Object.prototype.hasOwnProperty.call(targetEngineSkills,key))ownerEngine[key]=targetEngineSkills[key];else delete ownerEngine[key];if(Object.prototype.hasOwnProperty.call(ownerEngineSkills,key))targetEngine[key]=ownerEngineSkills[key];else delete targetEngine[key];}
-     ownerEngine.privateState=ownerPs;ownerEngine.effectCards=ownerPs.effectCards||[];
-     targetEngine.privateState=targetPs;targetEngine.effectCards=targetPs.effectCards||[];
-     upsertOpeningPlayerUpdate({player_id:targetEngine.id,role:ownerRole,private_state:targetPs});
-     revealEvents.push({audience:"host",event_type:"player_role_swapped",payload:{cardName:"换帅",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetPlayerId:targetEngine.id,targetSeat:targetEngine.seat,targetName:targetEngine.name,playerNewRole:targetRole,targetNewRole:ownerRole}});
-     revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"player_role_swapped",payload:{newRole:targetRole,message:"换帅成功，你已与目标玩家交换职业身份。"}});
-     revealEvents.push({audience:"player_private",recipient_player_id:targetEngine.id,event_type:"player_role_swapped",payload:{newRole:ownerRole,message:"你已与换帅持有者交换职业身份。"}});
-    }else{
-     ownerEngine&&(ownerEngine.privateState=ownerPs,ownerEngine.effectCards=ownerPs.effectCards||[]);
-    }
-    upsertOpeningPlayerUpdate({player_id:row.id,...(success?{role:targetEngine.role}:{}),private_state:ownerPs});
-    const usagePayload={cardName:swapCard.name||"换帅",cardCode:"HUANSHUAI",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetPlayerId:targetEngine?.id||choice.targetPlayerId||null,targetSeat:choice.targetSeat||null,targetName:choice.targetName||targetEngine?.name||null,outcome:success?"success":"failed",usageType:"opening_swap",usedAt};
-    revealEvents.push({audience:"host",event_type:"effect_card_used",payload:usagePayload});
-    revealEvents.push({audience:"host",event_type:"effect_card_executed",payload:usagePayload});
-    revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"effect_card_executed",payload:{...usagePayload,playerId:undefined,playerName:undefined,message:success?"换帅成功":"换帅未生效"}});
-   }
-   openingHostState.players=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
      const settleEvents=[
       {audience:"host",event_type:"effect_card_executed",payload:{usageId,cardId:String(pendingCardId),cardName:item.cardName||owned.name,playerId:row.id,playerSeat:row.seat,playerName:row.display_name,fromFaction,toFaction,trigger:"opening_operations_ended"}},
       {audience:"player_private",recipient_player_id:row.id,event_type:"effect_card_executed",payload:{usageId,cardId:String(pendingCardId),cardName:item.cardName||owned.name,effect:"faction_switched",faction:toFaction}}
@@ -447,6 +389,65 @@ Deno.serve(async req=>{
    }
    // 点石成渣：开局60秒内选定其他存活玩家，倒数结束时将目标永久降级为平民。
    const upsertOpeningPlayerUpdate=(update:any)=>{const index=openingPlayerUpdates.findIndex((item:any)=>item.player_id===update.player_id);if(index>=0)openingPlayerUpdates[index]={...openingPlayerUpdates[index],...update};else openingPlayerUpdates.push(update);};
+   // 换帅：独立于反水结算，在开局60秒结束时统一交换职业身份及职业技能。
+   const swapSkillKeys=["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill"];
+   for(const row of (dbps||[])){
+    if(row.is_alive===false)continue;
+    const ownerExistingUpdate=openingPlayerUpdates.find((item:any)=>item.player_id===row.id);
+    const ownerPs=structuredClone(ownerExistingUpdate?.private_state||row.private_state||{});
+    const cards=Array.isArray(ownerPs.effectCards)?ownerPs.effectCards:[];
+    const swapCard=cards.find((card:any)=>String(card.cardCode||"").toUpperCase()==="HUANSHUAI"||String(card.name||"").includes("换帅"));
+    if(!swapCard)continue;
+    const choices={...(ownerPs.effectCardChoices||{})};
+    const choice=choices[String(swapCard.id)]||{};
+    if(choice.decision!=="use"||choice.swapResolved===true)continue;
+    const ownerEngine=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
+    const targetEngine=(e.players||[]).find((p:any)=>String(p.id)===String(choice.targetPlayerId)&&alive(p)&&String(p.id)!==String(row.id));
+    const targetRow=(dbps||[]).find((p:any)=>String(p.id)===String(choice.targetPlayerId));
+    const targetExistingUpdate=openingPlayerUpdates.find((item:any)=>item.player_id===choice.targetPlayerId);
+    const targetPs=structuredClone(targetExistingUpdate?.private_state||targetRow?.private_state||targetEngine?.privateState||{});
+    const currentUsed=Number(ownerPs.effectCardsUsed||0);
+    const success=!!ownerEngine&&!!targetEngine&&!!targetRow&&currentUsed<2;
+    const usedAt=new Date().toISOString();
+    choices[String(swapCard.id)]={...choice,swapResolved:true,swapFailed:!success,fromRole:ownerEngine?.role||null,toRole:targetEngine?.role||null,resolvedAt:usedAt,failedReason:!targetEngine?"target_unavailable":currentUsed>=2?"effect_card_game_limit_reached":null};
+    ownerPs.effectCardChoices=choices;
+    ownerPs.effectCards=cards.filter((card:any)=>String(card.id)!==String(swapCard.id));
+    ownerPs.usedEffectCards=[...(Array.isArray(ownerPs.usedEffectCards)?ownerPs.usedEffectCards:[]),{...swapCard,usedCount:1,usedAt,openingResolved:true,targetSeat:choice.targetSeat||null,targetName:choice.targetName||targetEngine?.name||null,outcome:success?"success":"failed"}];
+    ownerPs.effectCardsUsed=currentUsed<2?currentUsed+1:currentUsed;
+    if(success){
+     const ownerRole=String(ownerEngine.role||"");
+     const targetRole=String(targetEngine.role||"");
+     for(const key of ["role","originalRole","faction","factionAlias",...swapSkillKeys]){
+      const ownerHas=Object.prototype.hasOwnProperty.call(ownerPs,key),targetHas=Object.prototype.hasOwnProperty.call(targetPs,key);
+      const ownerValue=ownerPs[key],targetValue=targetPs[key];
+      if(targetHas)ownerPs[key]=targetValue;else delete ownerPs[key];
+      if(ownerHas)targetPs[key]=ownerValue;else delete targetPs[key];
+     }
+     const ownerFaction=ownerEngine.faction??(ownerRole==="wolf"?"wolf":"good");
+     const targetFaction=targetEngine.faction??(targetRole==="wolf"?"wolf":"good");
+     const ownerFactionAlias=ownerEngine.factionAlias??null,targetFactionAlias=targetEngine.factionAlias??null;
+     ownerEngine.role=targetRole;ownerEngine.originalRole=targetRole;ownerEngine.faction=targetFaction;ownerEngine.factionAlias=targetFactionAlias;
+     targetEngine.role=ownerRole;targetEngine.originalRole=ownerRole;targetEngine.faction=ownerFaction;targetEngine.factionAlias=ownerFactionAlias;
+     const ownerEngineSkills:any={},targetEngineSkills:any={};
+     for(const key of swapSkillKeys){if(Object.prototype.hasOwnProperty.call(ownerEngine,key))ownerEngineSkills[key]=ownerEngine[key];if(Object.prototype.hasOwnProperty.call(targetEngine,key))targetEngineSkills[key]=targetEngine[key];}
+     for(const key of swapSkillKeys){if(Object.prototype.hasOwnProperty.call(targetEngineSkills,key))ownerEngine[key]=targetEngineSkills[key];else delete ownerEngine[key];if(Object.prototype.hasOwnProperty.call(ownerEngineSkills,key))targetEngine[key]=ownerEngineSkills[key];else delete targetEngine[key];}
+     ownerEngine.privateState=ownerPs;ownerEngine.effectCards=ownerPs.effectCards||[];
+     targetEngine.privateState=targetPs;targetEngine.effectCards=targetPs.effectCards||[];
+     upsertOpeningPlayerUpdate({player_id:targetEngine.id,role:ownerRole,private_state:targetPs});
+     revealEvents.push({audience:"host",event_type:"player_role_swapped",payload:{cardName:"换帅",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetPlayerId:targetEngine.id,targetSeat:targetEngine.seat,targetName:targetEngine.name,playerNewRole:targetRole,targetNewRole:ownerRole}});
+     revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"player_role_swapped",payload:{newRole:targetRole,message:"换帅成功，你已与目标玩家交换职业身份。"}});
+     revealEvents.push({audience:"player_private",recipient_player_id:targetEngine.id,event_type:"player_role_swapped",payload:{newRole:ownerRole,message:"你已与换帅持有者交换职业身份。"}});
+    }else{
+     ownerEngine&&(ownerEngine.privateState=ownerPs,ownerEngine.effectCards=ownerPs.effectCards||[]);
+    }
+    upsertOpeningPlayerUpdate({player_id:row.id,...(success?{role:targetEngine.role}:{}),private_state:ownerPs});
+    const usagePayload={cardName:swapCard.name||"换帅",cardCode:"HUANSHUAI",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetPlayerId:targetEngine?.id||choice.targetPlayerId||null,targetSeat:choice.targetSeat||null,targetName:choice.targetName||targetEngine?.name||null,outcome:success?"success":"failed",usageType:"opening_swap",usedAt};
+    revealEvents.push({audience:"host",event_type:"effect_card_used",payload:usagePayload});
+    revealEvents.push({audience:"host",event_type:"effect_card_executed",payload:usagePayload});
+    revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"effect_card_executed",payload:{...usagePayload,playerId:undefined,playerName:undefined,message:success?"换帅成功":"换帅未生效"}});
+   }
+   openingHostState.players=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
+
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
     const ownerExistingUpdate=openingPlayerUpdates.find((item:any)=>item.player_id===row.id);
