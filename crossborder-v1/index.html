@@ -2841,7 +2841,7 @@ function renderPlayerInventory(d){
    }else if(isFanshui){
     if(fanshuiAvailable)controls='<div class="player-card-actions"><button type="button" data-effect-now="'+index+'" '+(useDisabled?'disabled':'')+'>立即反水</button></div>';
    }else if(isSwap&&canDecide){
-    controls='<div class="player-card-actions"><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>';
+    controls="";
    }else if(!isYihua&&!isSwap&&!isDianshi&&canDecide){
     controls='<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>';
    }
