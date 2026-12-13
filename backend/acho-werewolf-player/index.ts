@@ -412,7 +412,7 @@ Deno.serve(async req=>{
     ps.usedEffectCards=usedCards;
     ps.effectCardsUsed=currentUsed<2?currentUsed+1:currentUsed;
     const ownerEngine=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
-    if(ownerEngine)ownerEngine.privateState=ps;
+    if(ownerEngine){ownerEngine.privateState=ps;ownerEngine.effectCards=ps.effectCards||[];}
     upsertOpeningPlayerUpdate({player_id:row.id,private_state:ps});
     const payload={usageId:"DIANSHI:"+row.id+":"+stone.id,cardId:stone.id,cardName:stone.name||"点石成渣",cardCode:stone.cardCode||"DIANSHI",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetPlayerId:target?.id||choice.targetPlayerId||null,targetSeat:choice.targetSeat||null,targetName:choice.targetName||target?.name||null,targetRole:targetRole||null,targetRoleName:NAMES[targetRole]||targetRole||null,outcome:success?"success":"failed",effect:success?"downgrade_to_villager":"no_effect"};
     revealEvents.push({audience:"host",event_type:"effect_card_used",payload});
