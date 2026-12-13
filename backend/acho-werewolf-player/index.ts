@@ -323,7 +323,7 @@ Deno.serve(async req=>{
     if(!Object.values(pending).some((item:any)=>item?.status==="failed"))continue;
     const existing=openingPlayerUpdates.findIndex((x:any)=>x.player_id===row.id);
     if(existing>=0)openingPlayerUpdates[existing].private_state={...openingPlayerUpdates[existing].private_state,pendingOpeningEffectCards:pending};
-    else openingPlayerUpdates.push({player_id:row.id,private_state:ps});
+    else upsertOpeningPlayerUpdate({player_id:row.id,private_state:ps});
    }
    const saveOpeningPrivateState=(playerId:string,privateState:any)=>{
     const existing=openingPlayerUpdates.findIndex((x:any)=>x.player_id===playerId);
@@ -387,6 +387,7 @@ Deno.serve(async req=>{
     revealEvents.push({audience:"host",event_type:"effect_card_used",payload:{cardId:yihua.id,cardName:yihua.name||"移花接木",cardCode:yihua.cardCode||"YIHUA",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetSeat:choice.targetSeat||null,targetName:choice.targetName||target?.name||null,targetRole:targetRole||null,outcome:stolenRoleSkill?"success":"failed",usageType:"opening_yihua",usedAt:new Date().toISOString()}});
    }
    // 点石成渣：开局60秒内选定其他存活玩家，倒数结束时将目标永久降级为平民。
+   const upsertOpeningPlayerUpdate=(update:any)=>{const index=openingPlayerUpdates.findIndex((item:any)=>item.player_id===update.player_id);if(index>=0)openingPlayerUpdates[index]={...openingPlayerUpdates[index],...update};else openingPlayerUpdates.push(update);};
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
     const ps=structuredClone(row.private_state||{});
@@ -427,9 +428,7 @@ Deno.serve(async req=>{
     target.faction="good";
     target.factionAlias=null;
     target.privateState=targetPs;
-    const existing=openingPlayerUpdates.findIndex((x:any)=>x.player_id===target.id);
-    if(existing>=0)openingPlayerUpdates[existing]={...openingPlayerUpdates[existing],role:"villager",private_state:targetPs};
-    else openingPlayerUpdates.push({player_id:target.id,role:"villager",private_state:targetPs});
+    upsertOpeningPlayerUpdate({player_id:target.id,role:"villager",private_state:targetPs});
     const targetPayload={playerId:target.id,playerSeat:target.seat,playerName:target.name,fromRole:targetRole,fromRoleName:NAMES[targetRole]||targetRole,toRole:"villager",toRoleName:"平民",faction:"good",awakeningSkillsPreserved:true,effectCardsPreserved:true};
     revealEvents.push({audience:"host",event_type:"player_role_downgraded",payload:targetPayload});
     revealEvents.push({audience:"player_private",recipient_player_id:target.id,event_type:"player_role_downgraded",payload:{toRole:"villager",toRoleName:"平民",faction:"good",message:"你已被点石成渣，职业身份变为平民；觉醒技能与效果卡保留。"}});
