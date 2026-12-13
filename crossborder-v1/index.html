@@ -2198,6 +2198,30 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
 #player #playerInventory .player-inventory-list{display:flex;flex-direction:column;gap:8px;min-width:0}
 #player #playerInventory .player-inventory-empty{display:flex;align-items:center;justify-content:center;min-height:54px;padding:10px;border:1px dashed #8d7657;border-radius:10px;color:#c9bda8;font-size:13px;text-align:center}
 @media(max-width:560px){#player #playerInventory.player-inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#player #playerInventory .player-inventory-section{padding:10px}#player #playerInventory .player-section-heading h3{font-size:15px}}
+
+/* Official shared card back artwork supplied by the user */
+#player .physical-player-card>.physical-card-back{
+  box-sizing:border-box!important;
+  display:block!important;
+  padding:0!important;
+  border:0!important;
+  color:transparent!important;
+  font-size:0!important;
+  line-height:0!important;
+  background:#100d0a url('./card-back.webp') center center/100% 100% no-repeat!important;
+  box-shadow:0 8px 18px #0008!important;
+}
+#player .physical-player-card>.physical-card-back>*{display:none!important}
+#player .awakening-inventory #playerAwakeningCards>.physical-player-card,
+#player .effect-inventory #playerEffectCards>.physical-player-card{
+  height:270px!important;min-height:270px!important;aspect-ratio:2/3!important;
+}
+@media(max-width:420px){
+  #player .awakening-inventory #playerAwakeningCards>.physical-player-card,
+  #player .effect-inventory #playerEffectCards>.physical-player-card{
+    height:auto!important;min-height:0!important;aspect-ratio:2/3!important;
+  }
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
