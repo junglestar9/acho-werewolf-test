@@ -529,7 +529,7 @@ Deno.serve(async req=>{
     actor.privateState=privateState;actor.effectCards=nextCards;
     e.pendingRevives=[...pendingRevives,{targetPlayerId:target.id,requestedByPlayerId:actor.id,cardId,round:currentRound,queuedAt:new Date().toISOString()}];
     const hs=structuredClone(r.host_state||{});
-    hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,effectCards:nextCards,roleName:NAMES[p.role]}:Number(p.seat)===targetSeat&&eliminatedInHistory?{...p,alive:false,roleName:NAMES[p.role]}:{...p,roleName:NAMES[p.role]});
+    hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,effectCards:nextCards,roleName:NAMES[p.role]}:Number(p.seat)===targetSeat&&historyConfirmsElimination?{...p,alive:false,roleName:NAMES[p.role]}:{...p,roleName:NAMES[p.role]});
     const events=[
      {audience:"host",event_type:"effect_card_used",payload:{usageId,cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,effect:"revive",targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,outcome:"success",round:currentRound}},
      {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,effect:"revive",targetSeat:target.seat,targetName:target.name,round:currentRound,message:"revive_queued"}}
