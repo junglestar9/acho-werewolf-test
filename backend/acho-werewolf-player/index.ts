@@ -487,7 +487,7 @@ Deno.serve(async req=>{
     const publicState={...(r.public_state||{}),players:(players||[]).map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online}))};
     const events=[
      {audience:"host",event_type:"effect_card_used",payload:{usageId,cardId,cardName:card.name||"遗志",cardCode:"YIZHI",playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,effect:"legacy_pending",targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,sourceRole,sourceRoleName:NAMES[sourceRole],outcome:"success",activation:"next_night"}},
-     {audience:"host",event_type:"player_eliminated",payload:{playerId:actor.id,seat:actor.seat,name:actor.name,reason:"使用遗志"}},
+     {audience:"host",event_type:"player_eliminated",payload:{playerId:actor.id,seat:actor.seat,name:actor.name,reason:"使用遗志",round:Number(e.round||1)}},
      {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name||"遗志",effect:"legacy_pending",targetSeat:target.seat,targetName:target.name,sourceRole,activation:"next_night",message:"legacy_queued"}},
      {audience:"screen",event_type:"player_eliminated",payload:{seat:actor.seat,name:actor.name,reason:"使用遗志"}}
     ];
@@ -511,6 +511,8 @@ Deno.serve(async req=>{
     if(target.id===actor.id)return out({error:"revive_self_not_allowed"},409);
     let eliminatedRound=Number(target.eliminatedRound||0);
     if(!eliminatedRound){const seat=Number(target.seat),rounds:number[]=[];for(const h of (e.nightHistory||[])){if((h.deathResults||[]).some((d:any)=>Number(d.target?.seat??d.seat)===seat))rounds.push(Number(h.round||0));}for(const h of (e.dayVoteHistory||[])){if((h.eliminated||[]).some((d:any)=>Number(d.seat)===seat)||Number(h.eliminatedSeat)===seat)rounds.push(Number(h.round||0));}const valid=rounds.filter((n:number)=>n>0);eliminatedRound=valid.length?Math.min(...valid):0;}
+    // Legacy sacrifices are logged as player_eliminated events, not in nightHistory/dayVoteHistory.
+    if(!eliminatedRound){const {data:timeline,error:timelineError}=await db.from("ww_events").select("event_type,payload,created_at").eq("room_id",r.id).in("event_type",["player_eliminated","night_started"]).order("created_at",{ascending:true});if(timelineError)throw timelineError;const rows=timeline||[];const at=rows.findIndex((x:any)=>x.event_type==="player_eliminated"&&(String(x.payload?.playerId||"")===String(target.id)||Number(x.payload?.seat||0)===Number(target.seat)));if(at>=0){const event=rows[at],nextNight=rows.slice(at+1).find((x:any)=>x.event_type==="night_started");const eventRound=Number(event.payload?.round||0);const nextRound=Number(nextNight?.payload?.round||0);eliminatedRound=eventRound||(nextRound?Math.max(1,nextRound-1):currentRound);}}
     const historyConfirmsElimination=eliminatedRound===1||eliminatedRound===2;
     if(target.is_alive!==false&&target.alive!==false&&!historyConfirmsElimination)return out({error:"revive_target_not_eliminated"},409);
     if(historyConfirmsElimination){target.alive=false;target.eliminatedRound=eliminatedRound;}
