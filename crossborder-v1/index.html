@@ -2185,6 +2185,7 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
   <div id="playerYihuaTargetArea"></div>
   <div id="actions"></div>
   <div id="playerReviveControls" hidden></div>
+  <div id="playerShenfaControls" hidden></div>
   <div id="playerVoyeurControls" hidden></div>
   <div id="playerLegacyControls" hidden></div>
   <div id="playerEffectUsageRecords" class="player-effect-usage-records" hidden></div>
@@ -2832,11 +2833,12 @@ function renderPlayerInventory(d){
   const selectedYihuaSeat=Number(choice.targetSeat||0);
   const yihuaTargetControls=(isYihua||isSwap||isDianshi)&&opening&&canDecide&&(!isYihua||decision==="use")?'<div class="player-inventory-card" style="margin:10px 0"><strong>'+(isSwap?'换帅 · 选择交换身份的玩家':isDianshi?'点石成渣 · 选择降级目标':'移花接木 · 选择偷取目标')+'</strong><div class="muted" style="margin:5px 0">'+(isDianshi?'只能选择其他存活玩家。倒数结束后目标变为平民，觉醒技能及其他效果卡保留。':'开局 60 秒内可随时切换目标，倒数结束后才统一结算。'+(isSwap?'双方只交换职业身份，觉醒技能与效果卡仍归各自持有者。':''))+'</div><div style="display:flex;gap:9px;justify-content:flex-start;flex-wrap:wrap;margin:10px 0">'+targetOptions.map(p=>'<button type="button" data-effect-target-seat="'+index+'" data-seat="'+Number(p.seat)+'" style="width:48px;height:48px;min-width:48px;border-radius:50%;padding:0;font-size:18px;font-weight:800;background:'+(selectedYihuaSeat===Number(p.seat)?'#e85b35':'#39465e')+';border:2px solid '+(selectedYihuaSeat===Number(p.seat)?'#ffb45c':'#7c8ba5')+'">'+Number(p.seat)+'</button>').join('')+'</div><div id="yihuaTargetSelected" class="muted" style="margin:8px 0">'+(selectedYihuaSeat?'当前目标：'+selectedYihuaSeat+' 号':'尚未选择目标')+'</div>'+(isDianshi?'':'<button type="button" data-effect-yihua-skip="'+index+'" class="alt" style="margin-top:6px">'+(isSwap?'不启用':'不选择')+'</button>')+'</div>':"";
   const yihuaTargetArea=$("playerYihuaTargetArea");if(yihuaTargetArea&&(isYihua||isSwap||isDianshi))yihuaTargetArea.innerHTML+=yihuaTargetControls;
+   const isShenfa=cardCode==="SHENFA"||String(card.name||"")==="神罚";
    const isRevive=cardCode==="FUHUO"||String(card.name||"")==="复活";
   const isVoyeur=cardCode==="SHIJIAN"||String(card.name||"")==="视奸";
   const isLegacy=["YIZHI","YIZHI_LEGACY"].includes(cardCode)||String(card.name||"")==="遗志";
   let controls="";
-  if(!card.displayUsed&&!isRevive&&!isVoyeur&&!isLegacy){
+  if(!card.displayUsed&&!isRevive&&!isVoyeur&&!isLegacy&&!isShenfa){
    if(isBuxin){
     if(opening)controls='<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(Number(me.effectCardsUsed||0)>=2?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'">不启用</button></div>';
    }else if(isFanshui){
@@ -2878,6 +2880,34 @@ function renderPlayerInventory(d){
     }
    };
   }else{reviveBox.innerHTML="";reviveBox.dataset.selectedSeat="";reviveBox.onclick=null;}
+ }
+ const shenfaBox=$("playerShenfaControls");
+ if(shenfaBox){
+  const shenfaCard=cards.find(card=>(String(card.cardCode||"").toUpperCase()==="SHENFA"||String(card.name||"")==="神罚")&&!card.displayUsed);
+  const gameAtNight=phase==="night";
+  const eligible=roster.filter(p=>p.alive!==false&&String(p.id)!==String(me.id)).sort((a,b)=>Number(a.seat)-Number(b.seat));
+  const selected=Number(shenfaBox.dataset.selectedSeat||0);
+  const selectedExists=eligible.some(p=>Number(p.seat)===selected);
+  const disabled=Number(me.effectCardsUsed||0)>=2;
+  const visible=!!shenfaCard&&gameAtNight&&!d.paused&&eligible.length>0;
+  shenfaBox.hidden=!visible;
+  if(visible){
+   shenfaBox.innerHTML='<div class="player-section-heading" style="margin-top:14px"><h3>神罚</h3><span class="player-inventory-meta">仅限夜晚 · 选择一名其他存活玩家 · 直接淘汰</span></div><div style="display:flex;flex-wrap:wrap;gap:9px;margin:10px 0">'+eligible.map(p=>'<button type="button" class="alt" data-shenfa-target="'+Number(p.seat)+'" aria-pressed="'+(Number(p.seat)===selected)+'" style="width:42px;height:42px;min-width:42px;border-radius:50%;padding:0;'+(Number(p.seat)===selected?'border:2px solid #e5c27b;color:#f7dfaa;background:#493b2c;':'')+'">'+Number(p.seat)+'</button>').join("")+'</div><div class="muted" style="margin:8px 0">'+(selectedExists?'神罚目标：'+selected+' 号玩家':'请选择淘汰目标')+'</div><button type="button" data-shenfa-confirm '+(!selectedExists||disabled?'disabled':'')+'>确认神罚</button>';
+   shenfaBox.onclick=async event=>{
+    const target=event.target.closest("[data-shenfa-target]");
+    if(target){shenfaBox.dataset.selectedSeat=String(Number(target.dataset.shenfaTarget));renderPlayerInventory(d);return;}
+    if(event.target.closest("[data-shenfa-confirm]")){
+     const targetSeat=Number(shenfaBox.dataset.selectedSeat||0);
+     if(!targetSeat)return;
+     try{
+      await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId:String(shenfaCard.id),targetSeat});
+      shenfaBox.dataset.selectedSeat="";
+      say("神罚成功，目标玩家已直接淘汰");
+      await refresh();
+     }catch(error){say("神罚失败："+error.message);await refresh().catch(()=>{});}
+    }
+   };
+  }else{shenfaBox.innerHTML="";shenfaBox.dataset.selectedSeat="";shenfaBox.onclick=null;}
  }
  const legacyBox=$("playerLegacyControls");
  if(legacyBox){
