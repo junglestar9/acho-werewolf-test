@@ -425,11 +425,14 @@ Deno.serve(async req=>{
     // 保留觉醒技能与效果卡，只清除所有职业来源的技能与药剂。
     for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill"])delete targetPs[key];
     targetPs.role="villager";
+    targetPs.originalRole="villager";
     targetPs.faction="good";
     targetPs.factionAlias=null;
     target.role="villager";
+    target.originalRole="villager";
     target.faction="good";
     target.factionAlias=null;
+    for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","roleActionSkill"])delete target[key];
     target.privateState=targetPs;
     upsertOpeningPlayerUpdate({player_id:target.id,role:"villager",private_state:targetPs});
     const targetPayload={playerId:target.id,playerSeat:target.seat,playerName:target.name,fromRole:targetRole,fromRoleName:NAMES[targetRole]||targetRole,toRole:"villager",toRoleName:"平民",faction:"good",awakeningSkillsPreserved:true,effectCardsPreserved:true};
