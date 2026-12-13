@@ -3468,8 +3468,14 @@ async function renderCustomPlayerAvatarTile(avatar){
  const picker=$('playerAvatarBox')?.querySelector('.player-avatar-picker');if(!picker)return;
  const uploadTile=picker.querySelector('.player-avatar-upload');if(!uploadTile)return;
  const valid=typeof avatar==='string'&&/^data:image\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(avatar);
- let customTile=picker.querySelector('.player-avatar-custom-choice');
+ const choices=[['avatarNeutral','neutral'],['avatarMale','male'],['avatarFemale','female']];
+ let selectedId='';
  if(valid){
+  if(!royalAvatarChoicesPromise)royalAvatarChoicesPromise=Promise.all(choices.map(async([id,gender])=>[id,await royalAvatarData(gender)]));
+  try{const defaults=await royalAvatarChoicesPromise;const match=defaults.find(([,data])=>data===avatar);selectedId=match?.[0]||'playerAvatarCustom';}catch(e){selectedId='playerAvatarCustom'}
+ }
+ let customTile=picker.querySelector('.player-avatar-custom-choice');
+ if(valid&&selectedId==='playerAvatarCustom'){
   if(!customTile){
    customTile=document.createElement('div');customTile.className='player-avatar-choice player-avatar-custom-choice';customTile.title='已上传的自定义头像';customTile.setAttribute('aria-label','已上传的自定义头像');
    const img=document.createElement('img');img.className='player-avatar-custom-image';img.alt='已上传的自定义头像';customTile.appendChild(img);
@@ -3478,13 +3484,7 @@ async function renderCustomPlayerAvatarTile(avatar){
   const image=customTile.querySelector('img');if(image&&image.src!==avatar)image.src=avatar;
  }else if(customTile){customTile.remove();customTile=null}
  uploadTile.title='上传自定义头像';uploadTile.setAttribute('aria-label','上传自定义头像');
- const choices=[['avatarNeutral','neutral'],['avatarMale','male'],['avatarFemale','female']];
  picker.querySelectorAll('.player-avatar-choice').forEach(tile=>{tile.classList.remove('is-selected');tile.setAttribute('aria-pressed','false')});
- let selectedId='';
- if(valid){
-  if(!royalAvatarChoicesPromise)royalAvatarChoicesPromise=Promise.all(choices.map(async([id,gender])=>[id,await royalAvatarData(gender)]));
-  try{const defaults=await royalAvatarChoicesPromise;const match=defaults.find(([,data])=>data===avatar);selectedId=match?.[0]||'playerAvatarCustom';}catch(e){selectedId='playerAvatarCustom'}
- }
  const selectedTile=selectedId==='playerAvatarCustom'?customTile:$(selectedId);
  if(selectedTile){selectedTile.classList.add('is-selected');selectedTile.setAttribute('aria-pressed','true')}
 }
