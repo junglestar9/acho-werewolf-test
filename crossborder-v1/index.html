@@ -1884,6 +1884,8 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #player .player-avatar-upload .player-avatar-custom-image{position:absolute;inset:16%;width:68%!important;height:68%!important;max-width:none;max-height:none;min-width:0;min-height:0;display:block;object-fit:contain;transform:none!important;transform-origin:center;border-radius:6px;flex:none;pointer-events:none}
 #player .player-avatar-upload .player-avatar-custom-image[hidden]{display:none}
 #player .player-avatar-choice:focus-visible{outline:2px solid #f4d58d;outline-offset:2px}
+#player .player-avatar-choice.is-selected{border:2px solid #ffe09a!important;box-shadow:0 0 0 2px rgba(255,218,130,.28),0 0 16px rgba(255,194,82,.5);position:relative}
+#player .player-avatar-choice.is-selected::after{content:"✓";position:absolute;top:5px;right:5px;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f4d58d;color:#241521;font-size:13px;font-weight:800;line-height:1;box-shadow:0 1px 5px #0008}
 #player .player-avatar-picker>.player-avatar-upload{position:relative;flex:none;width:100%;text-align:center;vertical-align:middle;line-height:1;font-family:inherit;color:#f4d58d;font-size:28px;font-weight:300}
 #player .player-avatar-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #player .player-avatar-box>.muted{font-size:11px;line-height:1.4}
@@ -3461,7 +3463,8 @@ $('avatarMale').onclick=()=>setRoyalAvatar('male');
 $('avatarFemale').onclick=()=>setRoyalAvatar('female');
 let pendingPlayerAvatar='';
 function closePlayerAvatarPreview(){pendingPlayerAvatar='';$('playerAvatarPreviewModal').classList.add('hidden');$('playerAvatarPreviewImage').removeAttribute('src');$('playerAvatarFile').value=''}
-function renderCustomPlayerAvatarTile(avatar){
+let royalAvatarChoicesPromise=null;
+async function renderCustomPlayerAvatarTile(avatar){
  const picker=$('playerAvatarBox')?.querySelector('.player-avatar-picker');if(!picker)return;
  const uploadTile=picker.querySelector('.player-avatar-upload');if(!uploadTile)return;
  const valid=typeof avatar==='string'&&/^data:image\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(avatar);
@@ -3477,6 +3480,17 @@ function renderCustomPlayerAvatarTile(avatar){
   if(plus)plus.hidden=false;
   uploadTile.title='自定义头像';uploadTile.setAttribute('aria-label','上传自定义头像');
  }
+ const choices=[['avatarNeutral','neutral'],['avatarMale','male'],['avatarFemale','female']];
+ picker.querySelectorAll('.player-avatar-choice').forEach(tile=>{tile.classList.remove('is-selected');tile.removeAttribute('aria-pressed')});
+ let selectedId='';
+ if(valid){
+  if(!royalAvatarChoicesPromise)royalAvatarChoicesPromise=Promise.all(choices.map(async([id,gender])=>[id,await royalAvatarData(gender)]));
+  try{const defaults=await royalAvatarChoicesPromise;const match=defaults.find(([,data])=>data===avatar);selectedId=match?.[0]||'playerAvatarCustom';}catch(e){selectedId='playerAvatarCustom'}
+ }
+ const selectedTile=selectedId==='playerAvatarCustom'?uploadTile:$(selectedId);
+ if(selectedTile){selectedTile.classList.add('is-selected');selectedTile.setAttribute('aria-pressed','true')}
+ choices.forEach(([id])=>{const tile=$(id);if(tile&&tile!==selectedTile)tile.setAttribute('aria-pressed','false')});
+ if(selectedTile&&selectedTile!==uploadTile)uploadTile.setAttribute('aria-pressed','false');
 }
 $('playerAvatarFile').onchange=async ev=>{const file=ev.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){say('请选择图片文件');ev.target.value='';return}try{const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(Error('图片读取失败'));reader.readAsDataURL(file)});const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('图片无法解码，请更换图片'));img.src=source});let sx=0,sy=0,sw=img.width,sh=img.height;if(img.width/img.height>2.4){sw=img.width/3;sx=img.width-sw*2;}const maxSide=512,scale=Math.min(1,maxSide/Math.max(sw,sh)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(sw*scale));canvas.height=Math.max(1,Math.round(sh*scale));const ctx=canvas.getContext('2d');if(!ctx)throw Error('浏览器不支持图片处理');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,sx,sy,sw,sh,0,0,canvas.width,canvas.height);pendingPlayerAvatar=canvas.toDataURL('image/webp',.92);if(pendingPlayerAvatar.length>140000)throw Error('头像文件仍过大，请换一张图片');$('playerAvatarPreviewImage').src=pendingPlayerAvatar;$('playerAvatarPreviewModal').classList.remove('hidden')}catch(e){say('头像预览失败：'+e.message);ev.target.value=''}};
 $('cancelPlayerAvatarPreview').onclick=closePlayerAvatarPreview;
