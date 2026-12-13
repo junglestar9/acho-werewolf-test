@@ -391,7 +391,8 @@ Deno.serve(async req=>{
    const upsertOpeningPlayerUpdate=(update:any)=>{const index=openingPlayerUpdates.findIndex((item:any)=>item.player_id===update.player_id);if(index>=0)openingPlayerUpdates[index]={...openingPlayerUpdates[index],...update};else openingPlayerUpdates.push(update);};
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
-    const ps=structuredClone(row.private_state||{});
+    const ownerExistingUpdate=openingPlayerUpdates.find((item:any)=>item.player_id===row.id);
+    const ps=structuredClone(ownerExistingUpdate?.private_state||row.private_state||{});
     const cards=Array.isArray(ps.effectCards)?ps.effectCards:[];
     const choices={...(ps.effectCardChoices||{})};
     const stone=cards.find((card:any)=>String(card.cardCode||"").toUpperCase().includes("DIANSHI")||String(card.cardCode||"").toUpperCase().includes("STONE")||String(card.name||"").includes("点石成渣"));
@@ -412,7 +413,7 @@ Deno.serve(async req=>{
     ps.effectCardsUsed=currentUsed<2?currentUsed+1:currentUsed;
     const ownerEngine=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
     if(ownerEngine)ownerEngine.privateState=ps;
-    openingPlayerUpdates.push({player_id:row.id,private_state:ps});
+    upsertOpeningPlayerUpdate({player_id:row.id,private_state:ps});
     const payload={usageId:"DIANSHI:"+row.id+":"+stone.id,cardId:stone.id,cardName:stone.name||"点石成渣",cardCode:stone.cardCode||"DIANSHI",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetPlayerId:target?.id||choice.targetPlayerId||null,targetSeat:choice.targetSeat||null,targetName:choice.targetName||target?.name||null,targetRole:targetRole||null,targetRoleName:NAMES[targetRole]||targetRole||null,outcome:success?"success":"failed",effect:success?"downgrade_to_villager":"no_effect"};
     revealEvents.push({audience:"host",event_type:"effect_card_used",payload});
     revealEvents.push({audience:"host",event_type:"effect_card_executed",payload});
