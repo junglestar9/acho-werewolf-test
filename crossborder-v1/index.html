@@ -1888,6 +1888,21 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #player .player-inventory-section[hidden]{display:none!important}
 #player .player-inventory-list{display:grid;gap:9px}
 #player .player-inventory-card{display:block;width:100%;min-width:0;padding:13px 14px;border-radius:12px;text-align:left;color:#f5ead7;cursor:pointer}
+ #playerInventory{grid-template-columns:1fr!important;gap:14px!important}
+ #player .physical-player-card{position:relative;min-height:190px;box-sizing:border-box;padding:0;overflow:hidden;perspective:900px}
+ #player .physical-card-back{position:relative;display:flex;width:100%;min-height:190px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:2px solid #c9a86b;border-radius:12px;padding:18px;color:#f7dfaa;background:repeating-linear-gradient(45deg,#332333 0,#332333 8px,#402a3a 8px,#402a3a 16px);box-shadow:inset 0 0 0 5px #241923,inset 0 0 0 7px #a47d4d,0 7px 15px #0008;cursor:pointer}
+ #player .physical-card-back:before,#player .physical-card-back:after{content:"✦";position:absolute;color:#d6b77b;font-size:20px}
+ #player .physical-card-back:before{top:12px;left:15px}#player .physical-card-back:after{right:15px;bottom:12px}
+ #player .physical-card-back-mark{font-size:34px;line-height:1}
+ #player .physical-card-back strong{font-size:19px;letter-spacing:.12em}
+ #player .physical-card-back small{font-size:12px;color:#e7d2a6}
+ #player .physical-card-back-hint{font-size:11px;opacity:.8}
+ #player .awakening-physical-card .physical-card-back{border-color:#a99bd6;background:repeating-linear-gradient(45deg,#28263d 0,#28263d 8px,#35304e 8px,#35304e 16px);color:#e3dafa}
+ #player .physical-card-front{min-height:190px;box-sizing:border-box;padding:14px;border:1px solid #a27b5c;border-radius:12px;background:linear-gradient(145deg,#403027,#29201e);box-shadow:0 7px 15px #0008}
+ #player .awakening-physical-card .physical-card-front{border-color:#8176ad;background:linear-gradient(145deg,#302c43,#211f30)}
+ #player .physical-card-front[hidden],#player .physical-card-back[hidden]{display:none!important}
+ #player .physical-card-turn{flex:0 0 34px!important;width:34px;min-width:34px;padding:5px!important;border:1px solid #a88960!important;border-radius:8px;background:#211b20!important;color:#f5dca8!important}
+ @media(max-width:640px){#player .physical-player-card,#player .physical-card-back,#player .physical-card-front{min-height:170px}}
 #player .awakening-inventory .player-inventory-card{border:1px solid #8176ad;background:linear-gradient(145deg,#302c43,#211f30)}
 #player .effect-inventory .player-inventory-card{border:1px solid #a27b5c;background:linear-gradient(145deg,#403027,#29201e)}
 #player .player-inventory-card:focus-visible{outline:2px solid #f4d58d;outline-offset:2px}
@@ -2791,7 +2806,9 @@ function renderPlayerInventory(d){
  effectSection.hidden=false;
  inventory.style.display="grid";
  const skillBox=$("playerAwakeningCards"),effectBox=$("playerEffectCards");
- if(skillBox&&!skills.length)skillBox.innerHTML='<div class="player-inventory-empty">未分配觉醒技能</div>';
+ const faceStoreKey="acho-card-face:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
+  const readPlayerCardFace=key=>{try{const saved=JSON.parse(localStorage.getItem(faceStoreKey)||"{}");return saved[key]===true}catch(_){return false}};
+  if(skillBox&&!skills.length)skillBox.innerHTML='<div class="player-inventory-empty">未分配觉醒技能</div>';
  if(effectBox&&!cards.length)effectBox.innerHTML='<div class="player-inventory-empty">未分配效果卡</div>';
  const yihuaTargetAreaRoot=$("playerYihuaTargetArea");if(yihuaTargetAreaRoot)yihuaTargetAreaRoot.innerHTML="";
  const escapeText=value=>esc(String(value??""));
@@ -2810,7 +2827,7 @@ function renderPlayerInventory(d){
      controls=(note?'<small>'+escapeText(note)+'</small>':'')+'<div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"已启用":"启用")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">'+(enabled?"取消启用":"不启用")+'</button></div>';
     }
    }
-  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+escapeText(skill.name||"觉醒技能")+'</button></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small>'+controls+'</div>';
+  const cardKey="skill:"+String(skill.id||skill.code||skill.skill_code||index);const flipped=readPlayerCardFace(cardKey);return '<div class="player-inventory-card physical-player-card awakening-physical-card" data-card-key="'+escapeText(cardKey)+'"><button type="button" class="physical-card-back" data-card-flip aria-label="翻开觉醒技能卡"><span class="physical-card-back-mark">✧</span><strong>狼声夜宴</strong><small>觉醒技能</small><span class="physical-card-back-hint">点击翻开</span></button><div class="physical-card-front" '+(flipped?'':'hidden')+'><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+escapeText(skill.name||"觉醒技能")+'</button><button type="button" class="physical-card-turn" data-card-turn aria-label="翻回卡牌背面">↶</button></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small>'+controls+'</div></div>';
  }).join("");
  if(effectBox)effectBox.innerHTML=cards.map((card,index)=>{
   const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
@@ -2849,10 +2866,16 @@ function renderPlayerInventory(d){
     controls='<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>';
    }
   }
-  return '<div class="player-inventory-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+controls+'</div>';
+  const cardKey="effect:"+String(card.id||card.cardCode||index);const flipped=readPlayerCardFace(cardKey);return '<div class="player-inventory-card physical-player-card effect-physical-card" data-card-key="'+escapeText(cardKey)+'"><button type="button" class="physical-card-back" data-card-flip aria-label="翻开效果卡"><span class="physical-card-back-mark">◇</span><strong>狼声夜宴</strong><small>效果卡</small><span class="physical-card-back-hint">点击翻开</span></button><div class="physical-card-front" '+(flipped?'':'hidden')+'><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button><button type="button" class="physical-card-turn" data-card-turn aria-label="翻回卡牌背面">↶</button></div><small>'+escapeText(status)+'</small>'+controls+'</div></div>';
  }).join("");
 
- const reviveBox=$("playerReviveControls");
+ [skillBox,effectBox].forEach(box=>box?.querySelectorAll(".physical-player-card").forEach(card=>{
+   const faceKey=card.dataset.cardKey;
+   const setFace=front=>{const back=card.querySelector("[data-card-flip]"),panel=card.querySelector(".physical-card-front");if(back)back.hidden=front;if(panel)panel.hidden=!front;try{const saved=JSON.parse(localStorage.getItem(faceStoreKey)||"{}");if(front)saved[faceKey]=true;else delete saved[faceKey];localStorage.setItem(faceStoreKey,JSON.stringify(saved))}catch(_){}};
+   card.querySelector("[data-card-flip]")?.addEventListener("click",()=>setFace(true));
+   card.querySelector("[data-card-turn]")?.addEventListener("click",()=>setFace(false));
+  }));
+  const reviveBox=$("playerReviveControls");
  if(reviveBox){
   const reviveCard=cards.find(card=>(String(card.cardCode||"").toUpperCase()==="FUHUO"||String(card.name||"")==="复活")&&!card.displayUsed);
   const round=Number(d.publicState?.round||d.publicState?.currentRound||1);
