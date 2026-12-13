@@ -2269,6 +2269,14 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
 @media(max-width:360px){#identityAssetList.identity-asset-grid{grid-template-columns:1fr!important}}
 
 #player .player-role-card.has-custom-art{position:relative;padding:0!important;overflow:hidden;min-height:240px;background:#0b0b0b;border:1px solid rgba(190,160,110,.5);display:flex;align-items:center;justify-content:center}#player .player-role-card.has-custom-art>span,#player .player-role-card.has-custom-art>strong{display:none!important}#player .player-role-card .player-role-art{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;margin:0;border-radius:8px}
+
+/* Player inventory temporarily uses the classic text-list layout. */
+#player .player-inventory-list{display:grid;grid-template-columns:1fr;gap:8px;align-items:stretch}
+#player .text-player-card{display:block;width:100%;min-width:0;height:auto;min-height:0;max-width:none;aspect-ratio:auto;padding:12px 14px;margin:0;border:1px solid rgba(153,166,190,.3);border-radius:10px;background:rgba(31,42,60,.72);box-shadow:none;overflow:visible}
+#player .text-player-card .player-card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+#player .text-player-card .player-card-title button{font-weight:700;text-align:left}
+#player .text-player-card>small{display:block;margin:4px 0 8px;color:var(--muted,#aab4c4)}
+#player .text-player-card .player-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
@@ -3054,7 +3062,7 @@ function renderPlayerInventory(d){
      controls=(note?'<small>'+escapeText(note)+'</small>':'')+'<div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"已启用":"启用")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">'+(enabled?"取消启用":"不启用")+'</button></div>';
     }
    }
-  const cardKey="skill:"+String(skill.id||skill.code||skill.skill_code||index);const flipped=readPlayerCardFace(cardKey);return '<div class="player-inventory-card physical-player-card awakening-physical-card'+(flipped?' physical-card-flipped':'')+'" data-card-key="'+escapeText(cardKey)+'"><button type="button" class="physical-card-back" data-card-flip aria-label="翻开觉醒技能卡"><span class="physical-card-back-mark">✧</span><strong>狼声夜宴</strong><small>觉醒技能</small><span class="physical-card-back-hint">点击翻开</span></button><div class="physical-card-front" '+(flipped?'':'hidden')+'><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+escapeText(skill.name||"觉醒技能")+'</button></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small>'+controls+'</div></div>';
+  return '<article class="player-inventory-card text-player-card awakening-text-card"><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+escapeText(skill.name||"觉醒技能")+'</button><span class="player-inventory-meta">觉醒技能</span></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small>'+controls+'</article>';
  }).join("");
  if(effectBox)effectBox.innerHTML=cards.map((card,index)=>{
   const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
@@ -3093,7 +3101,7 @@ function renderPlayerInventory(d){
     controls='<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>';
    }
   }
-  const cardKey="effect:"+String(card.id||card.cardCode||index);const flipped=readPlayerCardFace(cardKey);return '<details class="player-inventory-card physical-player-card effect-physical-card'+(newEffectIds.has(String(card.id))?' effect-card-arrival':'')+(flipped?' physical-card-flipped':'')+'" style="--deal-delay:'+(index*180)+'ms" data-card-key="'+escapeText(cardKey)+'"'+(flipped?' open':'')+'><summary class="physical-card-back" aria-label="翻开效果卡"><span class="physical-card-back-mark">◇</span><strong>狼声夜宴</strong><small>效果卡</small><span class="physical-card-back-hint">点击翻开</span></summary><div class="physical-card-front"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+controls+'</div></details>';
+  return '<article class="player-inventory-card text-player-card effect-text-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button><span class="player-inventory-meta">效果卡</span></div><small>'+escapeText(status)+'</small>'+controls+'</article>';
  }).join("");
 
  [skillBox,effectBox].forEach(box=>box?.querySelectorAll(".physical-player-card").forEach(card=>{
