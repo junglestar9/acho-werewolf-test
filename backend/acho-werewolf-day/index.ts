@@ -281,6 +281,7 @@ Deno.serve(async req=>{
      if(!target||!["villager","wolf","witch","hunter","seer"].includes(inheritedRole)){remaining.push(item);continue;}
      const ps=structuredClone(target.privateState||{});
      target.role=inheritedRole;target.faction=inheritedRole==="wolf"?"wolf":"good";target.factionAlias=null;
+     for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","copiedSkillUsed","stolenRoleSkillUsed","borrowedSkill","borrowedSkillLock"])delete target[key];
      ps.role=inheritedRole;ps.originalRole=inheritedRole;ps.faction=inheritedRole==="wolf"?"wolf":"good";ps.factionAlias=null;
      for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","stolenPotion","copiedSkillUsed","stolenRoleSkillUsed","witchHistory","seerHistory","lastVoyeurResult"])delete ps[key];
      target.privateState=ps;
