@@ -1900,6 +1900,17 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #player .player-inventory-card{display:block;width:100%;min-width:0;padding:13px 14px;border-radius:12px;text-align:left;color:#f5ead7;cursor:pointer}
  #playerInventory{grid-template-columns:1fr!important;gap:14px!important}
  #player .player-inventory-list{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));align-items:stretch}
+ /* Effect cards render as separate collectible cards, never stretch into one wide panel */
+ #player .effect-inventory #playerEffectCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,180px));justify-content:start;align-items:start;gap:12px}
+ #player .effect-inventory #playerEffectCards>.physical-player-card{width:100%;height:252px;min-height:252px;max-width:180px;aspect-ratio:5/7;justify-self:start;border-radius:12px;overflow:visible}
+ #player .effect-inventory #playerEffectCards>.physical-player-card>.physical-card-back,
+ #player .effect-inventory #playerEffectCards>.physical-player-card>.physical-card-front{box-sizing:border-box;border-radius:12px;overflow:hidden}
+ #player .effect-inventory #playerEffectCards>.physical-player-card>.physical-card-back{padding:12px;background:#211a18 url('') center/cover no-repeat;border:2px solid #9b794d;box-shadow:inset 0 0 0 4px #211a18,inset 0 0 0 6px #8e7047,0 8px 18px #0008}
+ #player .effect-inventory #playerEffectCards>.physical-player-card>.physical-card-front{padding:12px;background:linear-gradient(145deg,#34271f,#17191f);border:2px solid #b28c56;box-shadow:inset 0 0 0 4px #211a18,0 8px 18px #0008}
+ #player .effect-inventory #playerEffectCards>.physical-player-card .player-card-title{display:flex;align-items:center;justify-content:space-between;gap:5px}
+ #player .effect-inventory #playerEffectCards>.physical-player-card .player-card-title button{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ @media(max-width:420px){#player .effect-inventory #playerEffectCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#player .effect-inventory #playerEffectCards>.physical-player-card{width:100%;max-width:none;height:auto;min-height:0;aspect-ratio:5/7}}
+
  #player details.physical-player-card{display:block;list-style:none;padding:0}
  #player details.physical-player-card>summary{list-style:none;cursor:pointer}
  #player details.physical-player-card>summary::-webkit-details-marker{display:none}
