@@ -3442,7 +3442,7 @@ function royalAvatarAsset(gender){
  return './royal-ball-avatars/avatar-'+safeGender+'-goldglow.webp';
 }
 async function royalAvatarData(gender){
- const response=await fetch(royalAvatarAsset(gender),{cache:'no-store'});
+ const response=await fetch(royalAvatarAsset(gender));
  if(!response.ok)throw Error('新版头像素材读取失败');
  const blob=await response.blob();
  return await new Promise((resolve,reject)=>{
@@ -3453,6 +3453,13 @@ async function royalAvatarData(gender){
  });
 }
 async function setRoyalAvatar(gender){
+ const ids={neutral:'avatarNeutral',male:'avatarMale',female:'avatarFemale'};
+ const labels={neutral:'中性默认',female:'女性',male:'男性'};
+ const selectedId=ids[gender];if(!selectedId)return;
+ const picker=$('playerAvatarBox')?.querySelector('.player-avatar-picker');
+ const previous=picker?.querySelector('.player-avatar-choice.is-selected');
+ const previousId=previous?.id|| (previous?.classList.contains('player-avatar-custom-choice')?'playerAvatarCustom':'');
+ if(picker)picker.querySelectorAll('.player-avatar-choice').forEach(tile=>{tile.classList.toggle('is-selected',tile.id===selectedId);tile.setAttribute('aria-pressed',tile.id===selectedId?'true':'false')});
  try{
   const avatar=await royalAvatarData(gender);
   if(avatar.length>140000)throw Error('头像图片过大，请重试');
@@ -3463,9 +3470,12 @@ async function setRoyalAvatar(gender){
    if(!known.some(([,data])=>data===s.me.avatar))customAvatar=s.me.avatar;
   }
   await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar,customAvatar});
-  
-  say((gender==='neutral'?'中性默认':gender==='female'?'女性':'男性')+'金色剪影已设置');await refresh()
- }catch(e){say('头像设置失败：'+e.message)}
+  if(s.me)s.me.avatar=avatar;
+  say(labels[gender]+'金色剪影已设置');
+ }catch(e){
+  if(picker){picker.querySelectorAll('.player-avatar-choice').forEach(tile=>{const active=tile.id===previousId||(previousId==='playerAvatarCustom'&&tile.classList.contains('player-avatar-custom-choice'));tile.classList.toggle('is-selected',active);tile.setAttribute('aria-pressed',active?'true':'false')})}
+  say('头像设置失败：'+e.message)
+ }
 }
 $('avatarNeutral').onclick=()=>setRoyalAvatar('neutral');
 $('avatarMale').onclick=()=>setRoyalAvatar('male');
