@@ -480,7 +480,6 @@ Deno.serve(async req=>{
     usedCards.push({...card,usedCount:1,usedAt:new Date().toISOString(),usedUsageId:usageId,targetSeat:target.seat,targetName:target.name});
     privateState.effectCards=nextCards;
     privateState.usedEffectCards=usedCards;
-    privateState.effectCardsUsed=used+1;
     actor.privateState=privateState;actor.effectCards=nextCards;actor.alive=false;actor.eliminatedRound=Number(e.round||1);
     e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:actor.id,sourceSeat:actor.seat,sourceName:actor.name,sourceRole,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,createdRound:Number(e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
     const hs=structuredClone(r.host_state||{});
