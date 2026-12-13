@@ -3034,7 +3034,8 @@ function showPlayerIdentityReveal(roleName,publicState){
  if(window.__identityRevealFinalTimer)clearTimeout(window.__identityRevealFinalTimer);
  modal.classList.remove("hidden");modal.classList.remove("is-revealed");
  const card=modal.querySelector(".identity-reveal-card");card.style.animation="none";void card.offsetWidth;card.style.animation="";
- const applyRole=(name,art)=>{roleLabel.textContent=name;roleEmblem.textContent=emblems[name]||"✦";let img=front.querySelector("img");if(art){if(!img){img=document.createElement("img");front.prepend(img);}img.src=art.image_url;img.alt=name+"身份牌";front.classList.add("has-art");}else{if(img)img.remove();front.classList.remove("has-art");}};
+ const applyText=(name)=>{roleLabel.textContent=name;roleEmblem.textContent=emblems[name]||"✦";};
+ const applyFinalRole=(name,art)=>{applyText(name);let img=front.querySelector("img");if(art){if(!img){img=document.createElement("img");front.prepend(img);}if(img.src!==art.image_url){img.src=art.image_url;}img.alt=name+"身份牌";front.classList.add("has-art");}else{if(img)img.remove();front.classList.remove("has-art");}};
  getIdentityAssetsForPlayer().then(assets=>{
   if(!document.body.contains(modal)||modal.classList.contains("hidden"))return;
   const roleArts=assets.filter(a=>a.asset_type==="role_front"&&a.image_url&&String(a.role_key||"").trim());
@@ -3043,10 +3044,10 @@ function showPlayerIdentityReveal(roleName,publicState){
   const factionBack=assets.find(a=>a.asset_type==="faction_back"&&String(a.faction_key||"").trim()===(role==="夜枭"?"黑暗阵营":""));
   const globalBack=assets.find(a=>a.asset_type==="global_back");const back=modal.querySelector(".identity-reveal-back");if(back){const chosen=factionBack||globalBack;if(chosen)back.style.backgroundImage='url("'+chosen.image_url+'")';}
   let lastRole="";
-  const shuffle=()=>{let choices=pool.filter(x=>x!==lastRole&&x!==role);if(!choices.length)choices=pool.filter(x=>x!==lastRole);const next=choices[Math.floor(Math.random()*choices.length)]||role;lastRole=next;applyRole(next,byRole.get(next));};
+  const shuffle=()=>{let choices=pool.filter(x=>x!==lastRole&&x!==role);if(!choices.length)choices=pool.filter(x=>x!==lastRole);const next=choices[Math.floor(Math.random()*choices.length)]||role;lastRole=next;applyText(next);};
   shuffle();window.__identityRevealShuffleTimer=setInterval(shuffle,210);
-  window.__identityRevealFinalTimer=setTimeout(()=>{if(window.__identityRevealShuffleTimer)clearInterval(window.__identityRevealShuffleTimer);window.__identityRevealShuffleTimer=null;if(!modal.classList.contains("hidden")){applyRole(role,byRole.get(role));modal.classList.add("is-revealed");confirm.disabled=false;}},3100);
- }).catch(()=>{applyRole(role,null);window.__identityRevealFinalTimer=setTimeout(()=>{if(!modal.classList.contains("hidden")){modal.classList.add("is-revealed");confirm.disabled=false;}},3250);});
+  window.__identityRevealFinalTimer=setTimeout(()=>{if(window.__identityRevealShuffleTimer)clearInterval(window.__identityRevealShuffleTimer);window.__identityRevealShuffleTimer=null;if(!modal.classList.contains("hidden")){applyFinalRole(role,byRole.get(role));modal.classList.add("is-revealed");confirm.disabled=false;}},3100);
+ }).catch(()=>{applyFinalRole(role,null);window.__identityRevealFinalTimer=setTimeout(()=>{if(!modal.classList.contains("hidden")){modal.classList.add("is-revealed");confirm.disabled=false;}},3250);});
  try{localStorage.setItem(storageKey,JSON.stringify({marker:String(marker||""),round}))}catch(_){}
  window.__identityRevealShownForSession=true;
 }
