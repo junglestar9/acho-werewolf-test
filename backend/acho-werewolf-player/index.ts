@@ -322,10 +322,11 @@ Deno.serve(async req=>{
       if(targetHas)ownerPs[key]=targetValue;else delete ownerPs[key];
       if(ownerHas)targetPs[key]=ownerValue;else delete targetPs[key];
      }
-     const ownerFaction=targetEngine.faction??(targetRole==="werewolf"?"wolf":"good");
-     const targetFaction=ownerEngine.faction??(ownerRole==="werewolf"?"wolf":"good");
-     ownerEngine.role=targetRole;ownerEngine.originalRole=targetRole;ownerEngine.faction=ownerFaction;ownerEngine.factionAlias=targetEngine.factionAlias??null;
-     targetEngine.role=ownerRole;targetEngine.originalRole=ownerRole;targetEngine.faction=targetFaction;targetEngine.factionAlias=ownerEngine.factionAlias??null;
+     const ownerFaction=ownerEngine.faction??(ownerRole==="wolf"?"wolf":"good");
+     const targetFaction=targetEngine.faction??(targetRole==="wolf"?"wolf":"good");
+     const ownerFactionAlias=ownerEngine.factionAlias??null,targetFactionAlias=targetEngine.factionAlias??null;
+     ownerEngine.role=targetRole;ownerEngine.originalRole=targetRole;ownerEngine.faction=targetFaction;ownerEngine.factionAlias=targetFactionAlias;
+     targetEngine.role=ownerRole;targetEngine.originalRole=ownerRole;targetEngine.faction=ownerFaction;targetEngine.factionAlias=ownerFactionAlias;
      const ownerEngineSkills:any={},targetEngineSkills:any={};
      for(const key of swapSkillKeys){if(Object.prototype.hasOwnProperty.call(ownerEngine,key))ownerEngineSkills[key]=ownerEngine[key];if(Object.prototype.hasOwnProperty.call(targetEngine,key))targetEngineSkills[key]=targetEngine[key];}
      for(const key of swapSkillKeys){if(Object.prototype.hasOwnProperty.call(targetEngineSkills,key))ownerEngine[key]=targetEngineSkills[key];else delete ownerEngine[key];if(Object.prototype.hasOwnProperty.call(ownerEngineSkills,key))targetEngine[key]=ownerEngineSkills[key];else delete targetEngine[key];}
