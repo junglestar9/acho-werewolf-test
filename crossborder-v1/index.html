@@ -2960,7 +2960,7 @@ const IDENTITY_PRESETS=[
  {asset_key:'BACK_GLOBAL',asset_type:'global_back',display_name:'统一卡背',role_key:null,faction_key:null},
  {asset_key:'BACK_DARK',asset_type:'faction_back',display_name:'黑暗阵营卡背',role_key:null,faction_key:'黑暗阵营'},
  {asset_key:'BACK_LIGHT',asset_type:'faction_back',display_name:'光明阵营卡背',role_key:null,faction_key:'光明阵营'},
- ...['夜枭','言灵师','掌药师','游侠','平民'].map(role=>({asset_key:'FRONT_'+role,asset_type:'role_front',display_name:role+'身份牌',role_key:role,faction_key:null}))
+ ...['夜枭','言灵师','掌药师','游侠','平民'].map(role=>({asset_key:'FRONT_'+role,asset_type:'role_front',display_name:role,role_key:role,faction_key:null}))
 ];
 let identityAssetsCache=[],identityEditingPreset=null;
 async function identityAssetApi(action,extra={}){const payload={action,...extra};if(s.mode==='host'){payload.roomCode=s.code;payload.hostToken=s.host;}const response=await fetch(IDENTITY_ASSET_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify(payload),cache:'no-store'});let data={};try{data=await response.json()}catch(_e){}if(!response.ok||data.error)throw Error(data.error||('HTTP '+response.status));return data;}
