@@ -358,7 +358,8 @@ Deno.serve(async req=>{
    // 移花接木：开局60秒结束后才揭示目标职业；夜枭与平民判定失效，成功者保留原职业并额外取得技能。
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
-    const ps=structuredClone(row.private_state||{});
+    const ownerExistingUpdate=openingPlayerUpdates.find((item:any)=>item.player_id===row.id);
+    const ps=structuredClone(ownerExistingUpdate?.private_state||row.private_state||{});
     const cards=Array.isArray(ps.effectCards)?ps.effectCards:[];
     const choices={...(ps.effectCardChoices||{})};
     const yihua=cards.find((c:any)=>String(c.cardCode||"").toUpperCase().includes("YIHUA")||String(c.name||"").includes("移花接木"));
@@ -399,15 +400,15 @@ Deno.serve(async req=>{
     if(choice.decision!=="use"||choice.stoneResolved===true)continue;
     const target=(e.players||[]).find((p:any)=>String(p.id)===String(choice.targetPlayerId)&&alive(p)&&String(p.id)!==String(row.id));
     const targetRole=String(target?.role||"");
-    const success=!!target&&targetRole!=="villager";
+    const currentUsed=Number(ps.effectCardsUsed||0);
+    const success=!!target&&targetRole!=="villager"&&currentUsed<2;
     const usedAt=new Date().toISOString();
-    choices[String(stone.id)]={...choice,stoneResolved:true,success,targetRole:targetRole||null,targetRoleName:NAMES[targetRole]||targetRole||null,resolvedAt:usedAt,failedReason:!target?"target_unavailable":!success?"target_already_villager":null};
+    choices[String(stone.id)]={...choice,stoneResolved:true,success,targetRole:targetRole||null,targetRoleName:NAMES[targetRole]||targetRole||null,resolvedAt:usedAt,failedReason:!target?"target_unavailable":currentUsed>=2?"effect_card_game_limit_reached":!success?"target_already_villager":null};
     ps.effectCardChoices=choices;
     ps.effectCards=cards.filter((card:any)=>String(card.id)!==String(stone.id));
     const usedCards=Array.isArray(ps.usedEffectCards)?ps.usedEffectCards.slice():[];
     usedCards.push({...stone,usedCount:1,usedAt,openingResolved:true,targetSeat:choice.targetSeat||null,targetName:choice.targetName||target?.name||null,outcome:success?"success":"failed"});
     ps.usedEffectCards=usedCards;
-    const currentUsed=Number(ps.effectCardsUsed||0);
     ps.effectCardsUsed=currentUsed<2?currentUsed+1:currentUsed;
     const ownerEngine=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
     if(ownerEngine)ownerEngine.privateState=ps;
@@ -418,7 +419,8 @@ Deno.serve(async req=>{
     revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"effect_card_executed",payload:{...payload,playerId:undefined,playerName:undefined,message:success?"dianshi_success":"dianshi_failed"}});
     if(!success)continue;
     const targetRow=(dbps||[]).find((p:any)=>String(p.id)===String(target.id));
-    const targetPs=structuredClone(targetRow?.private_state||target.privateState||{});
+    const targetExistingUpdate=openingPlayerUpdates.find((item:any)=>item.player_id===target.id);
+    const targetPs=structuredClone(targetExistingUpdate?.private_state||targetRow?.private_state||target.privateState||{});
     // 保留觉醒技能与效果卡，只清除所有职业来源的技能与药剂。
     for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill"])delete targetPs[key];
     targetPs.role="villager";
