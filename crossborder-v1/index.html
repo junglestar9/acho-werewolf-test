@@ -2894,7 +2894,9 @@ function renderPlayerInventory(d){
 
  [skillBox,effectBox].forEach(box=>box?.querySelectorAll(".physical-player-card").forEach(card=>{
    const faceKey=card.dataset.cardKey;
+   const frontPanel=card.querySelector(".physical-card-front");if(frontPanel)frontPanel.removeAttribute("hidden");
    const setFace=front=>{card.classList.toggle("physical-card-flipped",front);try{const saved=JSON.parse(localStorage.getItem(faceStoreKey)||"{}");if(front)saved[faceKey]=true;else delete saved[faceKey];localStorage.setItem(faceStoreKey,JSON.stringify(saved))}catch(_){}};if(readPlayerCardFace(faceKey))card.classList.add("physical-card-flipped");
+   card.addEventListener("animationend",event=>{if(event.animationName==="effectCardDeal")card.classList.remove("effect-card-arrival")});
    card.querySelector("[data-card-flip]")?.addEventListener("click",()=>setFace(true));
    card.querySelector("[data-card-turn]")?.addEventListener("click",()=>setFace(false));
   }));
