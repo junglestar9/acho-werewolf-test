@@ -2355,7 +2355,7 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
     <strong>⏳ 开局操作阶段</strong>
     <strong id="playerOpeningCountdown" style="font-size:24px;font-variant-numeric:tabular-nums">60</strong>
   </div>
-  <p id="playerOpeningHint" class="muted" style="margin:6px 0 10px">请在统一 60 秒内完成需要的选择。断线不会暂停计时。</p>
+  <p id="playerOpeningHint" class="muted" style="margin:6px 0 10px">准备 3 秒后开始倒数，请在 60 秒内完成需要的选择。断线不会暂停计时。</p>
   <div id="playerOpeningTaskList"></div>
   <div id="playerRandomCardReveal" hidden style="margin-top:12px;padding:12px;border:1px solid #b58b45;border-radius:10px">
     <strong>🎁 本局随机卡</strong>
@@ -2855,7 +2855,7 @@ function renderOpeningOperations(data){
  }).join("")||'';
  if(window.__playerOpeningClock)clearInterval(window.__playerOpeningClock);
  const tick=()=>{
-  const remain=Math.max(0,Math.ceil((window.__playerOpeningDeadline-(Date.now()+(window.__playerOpeningServerOffset||0)))/1000));
+  const remain=Math.min(60,Math.max(0,Math.ceil((window.__playerOpeningDeadline-(Date.now()+(window.__playerOpeningServerOffset||0)))/1000)));
   $("playerOpeningCountdown").textContent=String(remain).padStart(2,"0");
   if(remain<=0)$("playerOpeningHint").textContent="操作时间已结束，系统正在按合法选项处理未完成的选择。";
  };
