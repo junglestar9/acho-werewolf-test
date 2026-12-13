@@ -2280,7 +2280,7 @@ const EFFECT_CARD_DESCRIPTION={
 "遗志":"持有者指定一名存活玩家，自己立即出局；继承者当夜保留原身份，下一夜开始时替换为持有者的职业身份及职业技能。继承者原职业技能清除，保留自己的觉醒技能与效果卡，不继承持有者的觉醒技能或效果卡。",
 "反水":"游戏开始前使用。改变当前阵营并立即检查胜负；原职业技能失效，觉醒技能与效果卡保留。移花接木偷来的技能不因反水失效。",
 "视奸":"每局一次。可指定任何已出局玩家，不限出局轮次，不能指定存活玩家。真实身份仅使用者与主持人可见。",
-"点石成渣":"目标必须存活。神职目标永久变为平民、好人阵营，原职业技能与觉醒技能失效；目标原本为平民时效果失效，但卡牌仍消耗。",
+"点石成渣":"开局60秒内选择一名其他存活玩家，倒数结束时结算。目标永久变为平民与好人阵营，原职业技能全部失效；觉醒技能及其他效果卡保留。若目标原本已是平民，则效果失效但卡牌仍消耗。",
 "移花接木":"身份分配后、游戏开始前使用。可偷取符合设置的职业技能；夜枭或平民没有可偷取职业能力。偷来的技能每局一次，独立记录。",
 "神罚":"目标不限职业，指定目标直接淘汰；不触发不信、反弹及目标自身任何技能、被动效果或其他触发效果。已出局目标不重复处理。",
 "反弹":"使攻击者承受原本施加的攻击效果，包括刀、毒、狙击及游侠带走；不适用于神罚。原攻击效果不退还，反弹者消耗反弹卡。"
@@ -2818,7 +2818,8 @@ function renderPlayerInventory(d){
    const cardCode=String(card.cardCode||"").toUpperCase();
    const isBuxin=cardCode==="BUXIN"||String(card.name||"")==="不信";
    const buxinUsed=privateState.buxinUsed===true;
-  const status=isBuxin?(card.displayUsed||buxinUsed?"已触发 · 本局免疫机会已消耗":decision==="use"?"已启用 · 等待免疫触发":decision==="skip"?"已选择不启用":"待决定 · 请在60秒内选择"):choice.swapResolved===true?(choice.swapFailed?"换帅未成功":"身份已交换"):choice.yihuaResolved===true?(choice.copyFailed?"移花接木失效":"已成功偷取："+(yihuaRoleName[choice.targetRole]||choice.targetRole||"职业技能")):card.displayUsed?"已使用 · 本局记录":result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":(String(card.cardCode||"").toUpperCase()==="SHIJIAN"||String(card.name||"")==="视奸")?"持有中 · 游戏中可直接使用":decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
+  const isDianshi=cardCode.includes("DIANSHI")||cardCode.includes("STONE")||String(card.name||"").includes("点石成渣");
+  const status=isBuxin?(card.displayUsed||buxinUsed?"已触发 · 本局免疫机会已消耗":decision==="use"?"已启用 · 等待免疫触发":decision==="skip"?"已选择不启用":"待决定 · 请在60秒内选择"):choice.swapResolved===true?(choice.swapFailed?"换帅未成功":"身份已交换"):choice.yihuaResolved===true?(choice.copyFailed?"移花接木失效":"已成功偷取："+(yihuaRoleName[choice.targetRole]||choice.targetRole||"职业技能")):choice.stoneResolved===true?(choice.success?"目标已降级为平民":"点石成渣未生效"):card.displayUsed?"已使用 · 本局记录":result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":(String(card.cardCode||"").toUpperCase()==="SHIJIAN"||String(card.name||"")==="视奸")?"持有中 · 游戏中可直接使用":isDianshi&&decision==="use"?"已选择目标 "+Number(choice.targetSeat||0)+" 号，等待开局结算":decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
   const isFanshui=cardCode==="FANSHUI";
   const isYihua=cardCode.includes("YIHUA")||String(card.name||"").includes("移花接木");
   const isSwap=cardCode==="HUANSHUAI"||String(card.name||"").includes("换帅");
@@ -2828,8 +2829,8 @@ function renderPlayerInventory(d){
   const skipDisabled=!canDecide||isFanshui;
   const targetOptions=roster.filter(p=>p.alive!==false&&Number(p.seat)!==Number(me.seat));
   const selectedYihuaSeat=Number(choice.targetSeat||0);
-  const yihuaTargetControls=(isYihua||isSwap)&&opening&&canDecide?'<div class="player-inventory-card" style="margin:10px 0"><strong>'+(isSwap?'换帅 · 选择交换身份的玩家':'移花接木 · 选择偷取目标')+'</strong><div class="muted" style="margin:5px 0">开局 60 秒内可随时切换目标，倒数结束后才统一结算。'+(isSwap?'双方只交换职业身份，觉醒技能与效果卡仍归各自持有者。':'')+'</div><div style="display:flex;gap:9px;justify-content:flex-start;flex-wrap:wrap;margin:10px 0">'+targetOptions.map(p=>'<button type="button" data-effect-target-seat="'+index+'" data-seat="'+Number(p.seat)+'" style="width:48px;height:48px;min-width:48px;border-radius:50%;padding:0;font-size:18px;font-weight:800;background:'+(selectedYihuaSeat===Number(p.seat)?'#e85b35':'#39465e')+';border:2px solid '+(selectedYihuaSeat===Number(p.seat)?'#ffb45c':'#7c8ba5')+'">'+Number(p.seat)+'</button>').join('')+'</div><div id="yihuaTargetSelected" class="muted" style="margin:8px 0">'+(selectedYihuaSeat?'当前目标：'+selectedYihuaSeat+' 号':'尚未选择目标')+'</div><button type="button" data-effect-yihua-skip="'+index+'" class="alt" style="margin-top:6px">'+(isSwap?'不启用':'不选择')+'</button></div>':"";
-  const yihuaTargetArea=$("playerYihuaTargetArea");if(yihuaTargetArea&&(isYihua||isSwap))yihuaTargetArea.innerHTML=yihuaTargetControls;
+  const yihuaTargetControls=(isYihua||isSwap||isDianshi)&&opening&&canDecide?'<div class="player-inventory-card" style="margin:10px 0"><strong>'+(isSwap?'换帅 · 选择交换身份的玩家':isDianshi?'点石成渣 · 选择降级目标':'移花接木 · 选择偷取目标')+'</strong><div class="muted" style="margin:5px 0">'+(isDianshi?'只能选择其他存活玩家。倒数结束后目标变为平民，觉醒技能及其他效果卡保留。':'开局 60 秒内可随时切换目标，倒数结束后才统一结算。'+(isSwap?'双方只交换职业身份，觉醒技能与效果卡仍归各自持有者。':''))+'</div><div style="display:flex;gap:9px;justify-content:flex-start;flex-wrap:wrap;margin:10px 0">'+targetOptions.map(p=>'<button type="button" data-effect-target-seat="'+index+'" data-seat="'+Number(p.seat)+'" style="width:48px;height:48px;min-width:48px;border-radius:50%;padding:0;font-size:18px;font-weight:800;background:'+(selectedYihuaSeat===Number(p.seat)?'#e85b35':'#39465e')+';border:2px solid '+(selectedYihuaSeat===Number(p.seat)?'#ffb45c':'#7c8ba5')+'">'+Number(p.seat)+'</button>').join('')+'</div><div id="yihuaTargetSelected" class="muted" style="margin:8px 0">'+(selectedYihuaSeat?'当前目标：'+selectedYihuaSeat+' 号':'尚未选择目标')+'</div><button type="button" data-effect-yihua-skip="'+index+'" class="alt" style="margin-top:6px">'+(isSwap?'不启用':'不选择')+'</button></div>':"";
+  const yihuaTargetArea=$("playerYihuaTargetArea");if(yihuaTargetArea&&(isYihua||isSwap||isDianshi))yihuaTargetArea.innerHTML=yihuaTargetControls;
    const isRevive=cardCode==="FUHUO"||String(card.name||"")==="复活";
   const isVoyeur=cardCode==="SHIJIAN"||String(card.name||"")==="视奸";
   const isLegacy=["YIZHI","YIZHI_LEGACY"].includes(cardCode)||String(card.name||"")==="遗志";
@@ -2990,10 +2991,11 @@ function renderPlayerInventory(d){
    const cardCode=String(card.cardCode||"").toUpperCase();
    const isYihua=cardCode.includes("YIHUA")||String(card.name||"").includes("移花接木");
    const isSwap=cardCode==="HUANSHUAI"||String(card.name||"").includes("换帅");
-   if(use&&(isYihua||isSwap)&&!targetSeat){
+   const isDianshi=cardCode.includes("DIANSHI")||cardCode.includes("STONE")||String(card.name||"").includes("点石成渣");
+   if(use&&(isYihua||isSwap||isDianshi)&&!targetSeat){
     window.__yihuaChoosingCardId=cardId;
     await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use:true});
-    say(isSwap?"换帅已启用，请选择交换对象":"移花接木已启用，请在操作区选择目标");
+    say(isSwap?"换帅已启用，请选择交换对象":isDianshi?"点石成渣已启用，请选择其他存活玩家":"移花接木已启用，请在操作区选择目标");
     await refresh();
     return;
    }
@@ -3003,7 +3005,7 @@ function renderPlayerInventory(d){
     say("反水成功，阵营已立即转换");
    }else{
     await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use,...(targetSeat?{targetSeat}: {})});
-    if((isYihua||isSwap)&&targetSeat){window.__yihuaChoosingCardId=null;window.__yihuaSelectedSeat=Number(targetSeat);}
+    if((isYihua||isSwap||isDianshi)&&targetSeat){window.__yihuaChoosingCardId=null;window.__yihuaSelectedSeat=Number(targetSeat);}
     say(use?"效果卡已启用":"已选择不使用该效果卡");
    }
    await refresh();
