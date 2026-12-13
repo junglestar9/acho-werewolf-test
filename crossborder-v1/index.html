@@ -1889,6 +1889,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #player .player-inventory-list{display:grid;gap:9px}
 #player .player-inventory-card{display:block;width:100%;min-width:0;padding:13px 14px;border-radius:12px;text-align:left;color:#f5ead7;cursor:pointer}
  #playerInventory{grid-template-columns:1fr!important;gap:14px!important}
+ #player .player-inventory-list{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));align-items:stretch}
  #player .physical-player-card{position:relative;min-height:190px;box-sizing:border-box;padding:0;overflow:hidden;perspective:900px}
  #player .physical-card-back{position:relative;display:flex;width:100%;min-height:190px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:2px solid #c9a86b;border-radius:12px;padding:18px;color:#f7dfaa;background:repeating-linear-gradient(45deg,#332333 0,#332333 8px,#402a3a 8px,#402a3a 16px);box-shadow:inset 0 0 0 5px #241923,inset 0 0 0 7px #a47d4d,0 7px 15px #0008;cursor:pointer}
  #player .physical-card-back:before,#player .physical-card-back:after{content:"✦";position:absolute;color:#d6b77b;font-size:20px}
