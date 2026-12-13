@@ -1891,6 +1891,12 @@ body:has(#screen.preset-one:not(.hidden)) main{
  #playerInventory{grid-template-columns:1fr!important;gap:14px!important}
  #player .player-inventory-list{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));align-items:stretch}
  #player .physical-player-card{position:relative;min-height:190px;box-sizing:border-box;padding:0;overflow:hidden;perspective:900px}
+
+ #player .effect-card-arrival{animation:effectCardDeal .82s cubic-bezier(.18,.78,.22,1) both;animation-delay:var(--deal-delay,0ms);transform-origin:center bottom}
+ #player .effect-card-arrival .physical-card-back{animation:effectCardGlow 1.25s ease-out both;animation-delay:calc(var(--deal-delay,0ms) + .45s)}
+ @keyframes effectCardDeal{0%{opacity:0;transform:translate3d(0,48vh,0) scale(.38) rotate(-16deg);filter:brightness(1.9) blur(2px)}65%{opacity:1;transform:translate3d(0,-8px,0) scale(1.04) rotate(2deg);filter:brightness(1.25)}100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0);filter:none}}
+ @keyframes effectCardGlow{0%,100%{box-shadow:inset 0 0 0 5px #241923,inset 0 0 0 7px #a47d4d,0 7px 15px #0008}35%{box-shadow:inset 0 0 0 5px #241923,inset 0 0 0 7px #e8c77e,0 0 28px 8px #d5a84b99}}
+ @media(prefers-reduced-motion:reduce){#player .effect-card-arrival,#player .effect-card-arrival .physical-card-back{animation:none!important}}
  #player .physical-card-back{position:relative;display:flex;width:100%;min-height:190px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:2px solid #c9a86b;border-radius:12px;padding:18px;color:#f7dfaa;background:repeating-linear-gradient(45deg,#332333 0,#332333 8px,#402a3a 8px,#402a3a 16px);box-shadow:inset 0 0 0 5px #241923,inset 0 0 0 7px #a47d4d,0 7px 15px #0008;cursor:pointer}
  #player .physical-card-back:before,#player .physical-card-back:after{content:"✦";position:absolute;color:#d6b77b;font-size:20px}
  #player .physical-card-back:before{top:12px;left:15px}#player .physical-card-back:after{right:15px;bottom:12px}
@@ -2809,6 +2815,12 @@ function renderPlayerInventory(d){
  inventory.style.display="grid";
  const skillBox=$("playerAwakeningCards"),effectBox=$("playerEffectCards");
  const faceStoreKey="acho-card-face:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
+  const arrivalStoreKey="acho-effect-card-seen:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
+  let seenEffectIds=[];try{seenEffectIds=JSON.parse(localStorage.getItem(arrivalStoreKey)||"[]");if(!Array.isArray(seenEffectIds))seenEffectIds=[]}catch(_){}
+  const currentEffectIds=cards.map(card=>String(card.id)).filter(Boolean);
+  const newEffectIds=new Set(currentEffectIds.filter(id=>!seenEffectIds.includes(id)));
+  try{localStorage.setItem(arrivalStoreKey,JSON.stringify([...new Set([...seenEffectIds,...currentEffectIds])]))}catch(_){}
+
   const readPlayerCardFace=key=>{try{const saved=JSON.parse(localStorage.getItem(faceStoreKey)||"{}");return saved[key]===true}catch(_){return false}};
   if(skillBox&&!skills.length)skillBox.innerHTML='<div class="player-inventory-empty">未分配觉醒技能</div>';
  if(effectBox&&!cards.length)effectBox.innerHTML='<div class="player-inventory-empty">未分配效果卡</div>';
@@ -2868,7 +2880,7 @@ function renderPlayerInventory(d){
     controls='<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>';
    }
   }
-  const cardKey="effect:"+String(card.id||card.cardCode||index);const flipped=readPlayerCardFace(cardKey);return '<div class="player-inventory-card physical-player-card effect-physical-card" data-card-key="'+escapeText(cardKey)+'"><button type="button" class="physical-card-back" data-card-flip aria-label="翻开效果卡"><span class="physical-card-back-mark">◇</span><strong>狼声夜宴</strong><small>效果卡</small><span class="physical-card-back-hint">点击翻开</span></button><div class="physical-card-front" '+(flipped?'':'hidden')+'><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button><button type="button" class="physical-card-turn" data-card-turn aria-label="翻回卡牌背面">↶</button></div><small>'+escapeText(status)+'</small>'+controls+'</div></div>';
+  const cardKey="effect:"+String(card.id||card.cardCode||index);const flipped=readPlayerCardFace(cardKey);return '<div class="player-inventory-card physical-player-card effect-physical-card'+(newEffectIds.has(String(card.id))?' effect-card-arrival':'')+'" style="--deal-delay:'+(index*180)+'ms" data-card-key="'+escapeText(cardKey)+'"><button type="button" class="physical-card-back" data-card-flip aria-label="翻开效果卡"><span class="physical-card-back-mark">◇</span><strong>狼声夜宴</strong><small>效果卡</small><span class="physical-card-back-hint">点击翻开</span></button><div class="physical-card-front" '+(flipped?'':'hidden')+'><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button><button type="button" class="physical-card-turn" data-card-turn aria-label="翻回卡牌背面">↶</button></div><small>'+escapeText(status)+'</small>'+controls+'</div></div>';
  }).join("");
 
  [skillBox,effectBox].forEach(box=>box?.querySelectorAll(".physical-player-card").forEach(card=>{
