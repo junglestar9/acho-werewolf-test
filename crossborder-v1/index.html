@@ -1910,6 +1910,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #playerInventory:empty{display:none}
 #player .player-inventory-section[hidden]{display:none!important}
 #player .player-inventory-list{display:grid;gap:9px}
+#player .player-inventory-hint{margin:-5px 0 12px;color:#bcae9b;font-size:12px;line-height:1.5}
 #player .player-inventory-card{display:block;width:100%;min-width:0;padding:13px 14px;border-radius:12px;text-align:left;color:#f5ead7;cursor:pointer}
  #playerInventory{grid-template-columns:1fr!important;gap:14px!important}
  #player .player-inventory-list{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));align-items:stretch}
@@ -2370,10 +2371,12 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
 <div id="playerInventory" class="player-inventory-grid">
   <section id="playerAwakeningSection" class="player-inventory-section awakening-inventory" hidden>
     <div class="player-section-heading"><h3>✧ 觉醒技能</h3></div>
+    <p class="player-inventory-hint">本局专属能力，可按技能规则选择目标或启用。</p>
     <div id="playerAwakeningCards" class="player-inventory-list"></div>
   </section>
   <section id="playerEffectSection" class="player-inventory-section effect-inventory" hidden>
     <div class="player-section-heading"><h3>◇ 效果卡</h3><span id="playerEffectUsage" class="player-inventory-meta"></span></div>
+    <p class="player-inventory-hint">特殊卡牌，每局最多使用两张，具体效果以卡牌规则为准。</p>
     <div id="playerEffectCards" class="player-inventory-list"></div>
   </section>
 </div>
