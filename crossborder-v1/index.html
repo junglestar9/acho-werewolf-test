@@ -3460,7 +3460,7 @@ async function setRoyalAvatar(gender){
    const known=await royalAvatarChoicesPromise;
    if(!known.some(([,data])=>data===s.me.avatar))customAvatar=s.me.avatar;
   }
-  await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar,customAvatar,saveCustomAvatar:true});
+  await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar,customAvatar});
   
   say((gender==='neutral'?'中性默认':gender==='female'?'女性':'男性')+'金色剪影已设置');await refresh()
  }catch(e){say('头像设置失败：'+e.message)}
