@@ -338,7 +338,7 @@ Deno.serve(async req=>{
     }else{
      ownerEngine&&(ownerEngine.privateState=ownerPs,ownerEngine.effectCards=ownerPs.effectCards||[]);
     }
-    upsertOpeningPlayerUpdate({player_id:row.id,private_state:ownerPs});
+    upsertOpeningPlayerUpdate({player_id:row.id,...(success?{role:targetEngine.role}:{}),private_state:ownerPs});
     const usagePayload={cardName:swapCard.name||"换帅",cardCode:"HUANSHUAI",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetPlayerId:targetEngine?.id||choice.targetPlayerId||null,targetSeat:choice.targetSeat||null,targetName:choice.targetName||targetEngine?.name||null,outcome:success?"success":"failed",usageType:"opening_swap",usedAt};
     revealEvents.push({audience:"host",event_type:"effect_card_used",payload:usagePayload});
     revealEvents.push({audience:"host",event_type:"effect_card_executed",payload:usagePayload});
