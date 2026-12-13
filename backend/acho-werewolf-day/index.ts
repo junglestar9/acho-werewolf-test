@@ -6,6 +6,7 @@ const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{.
 const hash=async(s:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 const alive=(p:any)=>p?.alive!==false;
+function invalidatePendingLegacy(e:any,p:any){const pending=Array.isArray(e.pendingLegacy)?e.pendingLegacy:[];const invalidated=pending.filter((item:any)=>String(item.targetPlayerId)===String(p?.id));if(!invalidated.length)return; e.pendingLegacy=pending.filter((item:any)=>String(item.targetPlayerId)!==String(p?.id));e.legacyHistory=Array.isArray(e.legacyHistory)?e.legacyHistory:[];for(const item of invalidated)e.legacyHistory.push({...item,status:"invalidated_target_eliminated",invalidatedAt:new Date().toISOString(),invalidatedRound:Number(e.round||1)});}
 const roleName:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药师",hunter:"游侠",seer:"言灵师"};
 function victory(players:any[],rules:any){
  return evaluateFactionVictory(players,rules);
@@ -43,7 +44,7 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
  if(prior?.decision==="success")return false;
  const actual=prior?.decision==="failure"?(e.players||[]).find((x:any)=>x.id===prior.guardianPlayerId):p;
  if(!actual||!alive(actual))return false;
- actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;
+ actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;invalidatePendingLegacy(e,actual);
  if(actual.role==="witch"&&actual.awakeningSkillChoices?.["AW-002"]?.enabled===true)actual.awakeningScentDeathRound=Number(e.round||1);
  if(actual.copiedRole==="hunter"||actual.stolenRoleSkill==="hunter"||actual.role==="hunter")e.pendingHunters.push(actual.seat);
  (e.publicEvents??=[]).push({text:actual.id===p.id?reason:"守护失败，守护者替目标承受死亡",seat:actual.seat,name:actual.name});
@@ -115,7 +116,7 @@ Deno.serve(async req=>{
    const actual=resolution.decision==="failure"?players.find((p:any)=>p.id===resolution.guardianPlayerId):null;
    if(resolution.decision==="failure"){
     if(!actual||!alive(actual))return out({error:"guardian_unavailable"},409);
-    actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;updates.push({player_id:actual.id,is_alive:false});
+    actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;invalidatePendingLegacy(e,actual);updates.push({player_id:actual.id,is_alive:false});
     (e.publicEvents??=[]).push({text:"守护失败，守护者替目标承受死亡",seat:actual.seat,name:actual.name});
     if(actual.role==="hunter"||actual.copiedRole==="hunter")e.pendingHunters.push(actual.seat);
    }else{
@@ -278,7 +279,7 @@ Deno.serve(async req=>{
     for(const item of pending){
      const target=players.find((p:any)=>String(p.id)===String(item.targetPlayerId));
      const inheritedRole=String(item.sourceRole||"");
-     if(!target||!["villager","wolf","witch","hunter","seer"].includes(inheritedRole)){remaining.push(item);continue;}
+     if(!target){remaining.push(item);continue;}if(!alive(target)){e.legacyHistory=Array.isArray(e.legacyHistory)?e.legacyHistory:[];e.legacyHistory.push({...item,status:"invalidated_target_eliminated",invalidatedAt:new Date().toISOString(),invalidatedRound:Number(e.round||1)});continue;}if(!["villager","wolf","witch","hunter","seer"].includes(inheritedRole)){remaining.push(item);continue;}
      const ps=structuredClone(target.privateState||{});
      target.role=inheritedRole;target.faction=inheritedRole==="wolf"?"wolf":"good";target.factionAlias=null;
      for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","copiedSkillUsed","stolenRoleSkillUsed","borrowedSkill","borrowedSkillLock"])delete target[key];
