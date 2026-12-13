@@ -3453,7 +3453,7 @@ async function setRoyalAvatar(gender){
  try{
   const avatar=await royalAvatarData(gender);
   if(avatar.length>140000)throw Error('头像图片过大，请重试');
-  await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar});
+  await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar,customAvatar:s.me?.customAvatar||'',saveCustomAvatar:true});
   
   say((gender==='neutral'?'中性默认':gender==='female'?'女性':'男性')+'金色剪影已设置');await refresh()
  }catch(e){say('头像设置失败：'+e.message)}
