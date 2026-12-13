@@ -2819,7 +2819,7 @@ function renderPlayerInventory(d){
    const isBuxin=cardCode==="BUXIN"||String(card.name||"")==="不信";
    const buxinUsed=privateState.buxinUsed===true;
   const isDianshi=cardCode.includes("DIANSHI")||cardCode.includes("STONE")||String(card.name||"").includes("点石成渣");
-  const status=isBuxin?(card.displayUsed||buxinUsed?"已触发 · 本局免疫机会已消耗":decision==="use"?"已启用 · 等待免疫触发":decision==="skip"?"已选择不启用":"待决定 · 请在60秒内选择"):choice.swapResolved===true?(choice.swapFailed?"换帅未成功":"身份已交换"):choice.yihuaResolved===true?(choice.copyFailed?"移花接木失效":"已成功偷取："+(yihuaRoleName[choice.targetRole]||choice.targetRole||"职业技能")):choice.stoneResolved===true?(choice.success?"目标已降级为平民":"点石成渣未生效"):card.displayUsed?"已使用 · 本局记录":result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":(String(card.cardCode||"").toUpperCase()==="SHIJIAN"||String(card.name||"")==="视奸")?"持有中 · 游戏中可直接使用":isDianshi?(choice.targetSeat?"已选择目标 "+Number(choice.targetSeat)+" 号，等待开局结算":phase==="opening"?"请选择一名存活玩家":"持有中"):decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
+  const status=isBuxin?(card.displayUsed||buxinUsed?"已触发 · 本局免疫机会已消耗":decision==="use"?"已启用 · 等待免疫触发":decision==="skip"?"已选择不启用":"待决定 · 请在60秒内选择"):choice.swapResolved===true?(choice.swapFailed?"换帅未成功":"身份已交换"):(cardCode==="HUANSHUAI"||String(card.name||"").includes("换帅"))?(choice.targetSeat?"已选择 "+Number(choice.targetSeat)+" 号，等待开局交换":phase==="opening"?"待选择交换对象":"持有中"):choice.yihuaResolved===true?(choice.copyFailed?"移花接木失效":"已成功偷取："+(yihuaRoleName[choice.targetRole]||choice.targetRole||"职业技能")):choice.stoneResolved===true?(choice.success?"目标已降级为平民":"点石成渣未生效"):card.displayUsed?"已使用 · 本局记录":result==="executed"?"已启用 · 本局已结算":result==="failed"?"启用失败 · 卡牌保留":(String(card.cardCode||"").toUpperCase()==="SHIJIAN"||String(card.name||"")==="视奸")?"持有中 · 游戏中可直接使用":isDianshi?(choice.targetSeat?"已选择目标 "+Number(choice.targetSeat)+" 号，等待开局结算":phase==="opening"?"请选择一名存活玩家":"持有中"):decision==="use"?(isPending?"已提交，等待开局结算":isArmed?"已启用，等待触发":"已启用"):decision==="skip"?"已选择不使用":phase==="opening"?"待决定":"持有中";
   const isFanshui=cardCode==="FANSHUI";
   const isYihua=cardCode.includes("YIHUA")||String(card.name||"").includes("移花接木");
   const isSwap=cardCode==="HUANSHUAI"||String(card.name||"").includes("换帅");
@@ -2840,6 +2840,8 @@ function renderPlayerInventory(d){
     if(opening)controls='<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(Number(me.effectCardsUsed||0)>=2?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'">不启用</button></div>';
    }else if(isFanshui){
     if(fanshuiAvailable)controls='<div class="player-card-actions"><button type="button" data-effect-now="'+index+'" '+(useDisabled?'disabled':'')+'>立即反水</button></div>';
+   }else if(isSwap&&canDecide){
+    controls='<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>选择交换对象</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>';
    }else if(!isYihua&&!isSwap&&!isDianshi&&canDecide){
     controls='<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>';
    }
@@ -2992,10 +2994,16 @@ function renderPlayerInventory(d){
    const isYihua=cardCode.includes("YIHUA")||String(card.name||"").includes("移花接木");
    const isSwap=cardCode==="HUANSHUAI"||String(card.name||"").includes("换帅");
    const isDianshi=cardCode.includes("DIANSHI")||cardCode.includes("STONE")||String(card.name||"").includes("点石成渣");
-   if(use&&(isYihua||isSwap)&&!targetSeat){
+   if(use&&isSwap&&!targetSeat){
+    window.__yihuaChoosingCardId=cardId;
+    say("请在操作区选择要交换职业身份的玩家");
+    await refresh();
+    return;
+   }
+   if(use&&isYihua&&!targetSeat){
     window.__yihuaChoosingCardId=cardId;
     await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use:true});
-    say(isSwap?"换帅已启用，请选择交换对象":"移花接木已启用，请在操作区选择目标");
+    say("移花接木已启用，请在操作区选择目标");
     await refresh();
     return;
    }
