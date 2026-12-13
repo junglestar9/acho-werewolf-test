@@ -2297,12 +2297,12 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
 <h2>主持人创建房间</h2><p class="muted">无需管理员登录或房间创建凭证，直接创建房间。</p><button id="create">直接创建房间</button><div id="credentialManager" class="phase-controls hidden"><h3>管理员验证</h3><p id="credentialManagerHint" class="muted">正在检查管理员设置…</p><input id="credentialSetupKey" class="hidden" placeholder="首次设置密钥" autocomplete="off"><input id="credentialAdminPassword" type="password" placeholder="管理员密码" autocomplete="new-password"><button id="credentialAdminLogin" type="button">验证 / 初始化</button><div id="credentialAdminPanel" class="hidden"><h3>创建房间凭证</h3><button id="createCreationCode" type="button">生成创建凭证</button><p id="newCreationCodeResult" class="muted"></p><div id="creationCodeList"></div></div></div><div class="phase-controls"><h3>主持端</h3><input id="hostRestoreCode" placeholder="6 位房间号" maxlength="6"><input id="hostRestoreToken" placeholder="主持人恢复凭证" autocomplete="off"><button id="restoreHost" class="alt" type="button">进入控制台</button></div><hr><h2>玩家加入房间</h2><input id="code" placeholder="6 位房间号" maxlength="6"><input id="name" placeholder="玩家昵称" maxlength="16"><button id="join">加入房间</button></div>
 <div id="host" class="panel hidden"><h2>主持控制台</h2><div class="host-room-toolbar"><div id="roomBanner" class="room-banner"><span>房间号</span><strong id="roomCodeDisplay">------</strong></div><div class="host-room-actions"><button id="hostExit" type="button" class="alt">退出房间</button><button id="openScreen" class="alt host-screen-button" type="button">投屏</button><button id="copyRoomCode" class="alt room-copy" type="button">复制号码</button></div></div><p id="hostInfo"></p><div id="gameSessionControls" class="phase-controls"><h3>🎮 本局管理</h3><p id="gameSessionStatus" class="muted">等待开局</p><div class="grid"><button id="start" type="button">开始游戏</button><button id="endGame" class="alt" type="button">结束本局</button><button id="restartGame" type="button">重新开始</button></div><p class="muted">结束本局会保留房间和玩家座位；重新开始会重新分配身份并清空上一局记录。</p></div><nav class="host-tabs"><button type="button" class="host-tab active" data-host-page="main">主持管理</button><button type="button" class="host-tab" data-host-page="flow">🎮 游戏流程控制</button><button type="button" class="host-tab" data-host-page="summary">📊 游戏总结</button><button type="button" class="host-tab" data-host-page="screenPreset">🖥️ 投屏布置</button><button type="button" class="host-tab" data-host-page="cardManagement">🃏 卡牌与技能管理</button><button type="button" class="host-tab" data-host-page="conflicts">⚖️ 冲突管理</button></nav><div class="host-tabs card-management-tabs"><button type="button" class="host-tab active" data-host-card-tab="effects">🃏 效果卡库</button><button type="button" class="host-tab" data-host-card-tab="awakening">✨ 觉醒技能库</button><button type="button" class="host-tab" data-host-card-tab="identity">🪪 身份牌库</button></div><div id="hostPageConflicts" class="hidden">
 <section class="phase-controls">
-<div class="effect-card-toolbar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3>⚖️ 冲突管理</h3></div><button id="conflictRuleNew" type="button">＋ 新增记录</button></div>
+<div class="effect-card-toolbar"><h3>⚖️ 冲突管理</h3></div>
 <div id="conflictRuleStatus" class="muted">进入主持端后载入全局冲突记录。</div>
 <div id="conflictRuleList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px"></div>
 </section>
 <dialog id="conflictRuleDialog" class="effect-card-dialog">
-<div class="effect-card-dialog-head"><h3 id="conflictRuleDialogTitle">新增冲突记录</h3><button id="conflictRuleClose" type="button" class="alt">关闭</button></div>
+<div class="effect-card-dialog-head"><h3 id="conflictRuleDialogTitle">编辑冲突记录</h3><button id="conflictRuleClose" type="button" class="alt">关闭</button></div>
 <div class="effect-card-basic-grid">
 <label>冲突类型<select id="conflictRuleType"><option value="skill_skill">技能与技能</option><option value="card_card">卡牌与卡牌</option><option value="card_skill">卡牌与技能</option></select></label>
 <label>规则处理<select id="conflictRuleResolution"><option value="first_distributed">先派发的优先</option><option value="item_a">记录中的第一项优先</option><option value="item_b">记录中的第二项优先</option><option value="both_cancel">双方都不生效</option></select></label>
@@ -3606,13 +3606,13 @@ async function conflictRuleApi(action,extra={}){
  let data={};try{data=await response.json()}catch(_e){throw Error("冲突管理服务器响应无法解析")}
  if(!response.ok||data.error)throw Error(data.error||("HTTP "+response.status));return data;
 }
-function resetConflictRuleForm(){__editingConflictRuleId=null;$("conflictRuleType").value="skill_skill";$("conflictRuleResolution").value="first_distributed";$("conflictRuleA").value="";$("conflictRuleB").value="";$("conflictRuleNote").value="";$("conflictRuleDialogTitle").textContent="新增冲突记录";$("conflictRuleSave").textContent="保存记录";}
+function resetConflictRuleForm(){__editingConflictRuleId=null;$("conflictRuleType").value="skill_skill";$("conflictRuleResolution").value="first_distributed";$("conflictRuleA").value="";$("conflictRuleB").value="";$("conflictRuleNote").value="";$("conflictRuleDialogTitle").textContent="编辑冲突记录";$("conflictRuleSave").textContent="保存修改";}
 function fillConflictRuleForm(rule){__editingConflictRuleId=rule.id;$("conflictRuleType").value=rule.conflict_type;$("conflictRuleResolution").value=rule.resolution;$("conflictRuleA").value=rule.item_a;$("conflictRuleB").value=rule.item_b;$("conflictRuleNote").value=rule.priority_note||"";$("conflictRuleDialogTitle").textContent="编辑冲突记录";$("conflictRuleSave").textContent="保存修改";}
 const conflictTypeLabel={skill_skill:"技能与技能",card_card:"卡牌与卡牌",card_skill:"卡牌与技能"};
 const conflictResolutionLabel={first_distributed:"先派发的优先",host_choice:"交由主持人选择",item_a:"第一项优先",item_b:"第二项优先",both_cancel:"双方都不生效",both_apply:"双方都生效"};
 function renderConflictRules(rules){
  const root=$("conflictRuleList");if(!root)return;
- if(!rules.length){root.innerHTML='<p class="muted">暂无冲突记录。点击「新增记录」建立第一条规则。</p>';return;}
+ if(!rules.length){root.innerHTML='<p class="muted">暂无冲突记录。新冲突会在结算时由系统自动发现并提示主持人确认。</p>';return;}
  root.innerHTML=rules.map(rule=>'<article class="phase-controls" style="margin:0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>'+escapeHtml(conflictTypeLabel[rule.conflict_type]||rule.conflict_type)+'</strong><span class="muted">'+(rule.enabled?'已启用':'已停用')+'</span></div><h4 style="margin:12px 0">'+escapeHtml(rule.item_a)+' ↔ '+escapeHtml(rule.item_b)+'</h4><p class="muted">处理方式：'+escapeHtml(conflictResolutionLabel[rule.resolution]||rule.resolution)+'</p>'+(rule.priority_note?'<p class="muted">备注：'+escapeHtml(rule.priority_note)+'</p>':'')+'<div class="role-action-buttons"><button type="button" data-conflict-edit="'+rule.id+'">编辑</button><button type="button" class="alt" data-conflict-toggle="'+rule.id+'" data-enabled="'+rule.enabled+'">'+(rule.enabled?'停用':'启用')+'</button><button type="button" class="alt danger" data-conflict-delete="'+rule.id+'">删除</button></div></article>').join("");
  root.querySelectorAll("[data-conflict-edit]").forEach(btn=>btn.onclick=()=>{const rule=rules.find(x=>x.id===btn.dataset.conflictEdit);if(rule){fillConflictRuleForm(rule);$("conflictRuleDialog").showModal();}});
  root.querySelectorAll("[data-conflict-toggle]").forEach(btn=>btn.onclick=async()=>{try{await conflictRuleApi("set_enabled",{id:btn.dataset.conflictToggle,enabled:btn.dataset.enabled!=="true"});await loadConflictRules();}catch(e){say("修改状态失败："+e.message);}});
@@ -3624,13 +3624,12 @@ async function loadConflictRules(){
  try{const data=await conflictRuleApi("list");renderConflictRules(data.rules||[]);status.textContent="共 "+(data.rules||[]).length+" 条全局冲突记录，所有房间共用。";}
  catch(e){status.textContent="读取失败："+e.message;}
 }
-$("conflictRuleNew").onclick=()=>{resetConflictRuleForm();$("conflictRuleDialog").showModal();};
 $("conflictRuleClose").onclick=()=>$("conflictRuleDialog").close();
 $("conflictRuleCancel").onclick=()=>$("conflictRuleDialog").close();
 $("conflictRuleSave").onclick=async()=>{
  const btn=$("conflictRuleSave");btn.disabled=true;
  try{const rule={conflict_type:$("conflictRuleType").value,item_a:$("conflictRuleA").value,item_b:$("conflictRuleB").value,resolution:$("conflictRuleResolution").value,priority_note:$("conflictRuleNote").value};
- if(__editingConflictRuleId)await conflictRuleApi("update",{id:__editingConflictRuleId,rule});else await conflictRuleApi("create",{rule});
+ if(!__editingConflictRuleId)throw Error("请从已有冲突记录中选择编辑");await conflictRuleApi("update",{id:__editingConflictRuleId,rule});
  $("conflictRuleDialog").close();resetConflictRuleForm();await loadConflictRules();say("冲突记录已保存");
  }catch(e){say("保存失败："+(e.message==="conflict_rule_exists"?"相同组合已存在，请编辑原记录。":e.message));}
  finally{btn.disabled=false;}
