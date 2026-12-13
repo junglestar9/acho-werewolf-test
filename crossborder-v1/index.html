@@ -3043,10 +3043,13 @@ function showPlayerIdentityReveal(roleName,publicState){
   const pool=[...new Set([...roleArts.map(a=>String(a.role_key).trim()),"夜枭","言灵师","掌药师","游侠","平民"])].filter(Boolean);
   const factionBack=assets.find(a=>a.asset_type==="faction_back"&&String(a.faction_key||"").trim()===(role==="夜枭"?"黑暗阵营":""));
   const globalBack=assets.find(a=>a.asset_type==="global_back");const back=modal.querySelector(".identity-reveal-back");if(back){const chosen=factionBack||globalBack;if(chosen)back.style.backgroundImage='url("'+chosen.image_url+'")';}
-  let lastRole="";
-  const shuffle=()=>{let choices=pool.filter(x=>x!==lastRole&&x!==role);if(!choices.length)choices=pool.filter(x=>x!==lastRole);const next=choices[Math.floor(Math.random()*choices.length)]||role;lastRole=next;applyText(next);};
-  shuffle();window.__identityRevealShuffleTimer=setInterval(shuffle,210);
-  window.__identityRevealFinalTimer=setTimeout(()=>{if(window.__identityRevealShuffleTimer)clearInterval(window.__identityRevealShuffleTimer);window.__identityRevealShuffleTimer=null;if(!modal.classList.contains("hidden")){applyFinalRole(role,byRole.get(role));modal.classList.add("is-revealed");confirm.disabled=false;}},3100);
+  let lastRole="",wasFront=false,rafId=0,finished=false;
+  const chooseRole=()=>{let choices=pool.filter(x=>x!==lastRole&&x!==role);if(!choices.length)choices=pool.filter(x=>x!==lastRole);const next=choices[Math.floor(Math.random()*choices.length)]||role;lastRole=next;applyText(next);};
+  const finishReveal=()=>{if(finished)return;finished=true;if(rafId)cancelAnimationFrame(rafId);if(window.__identityRevealFinalTimer)clearTimeout(window.__identityRevealFinalTimer);window.__identityRevealFinalTimer=null;if(window.__identityRevealShuffleTimer)clearInterval(window.__identityRevealShuffleTimer);window.__identityRevealShuffleTimer=null;if(!modal.classList.contains("hidden")){applyFinalRole(role,byRole.get(role));modal.classList.add("is-revealed");confirm.disabled=false;}};
+  const watchFlip=()=>{if(finished||modal.classList.contains("hidden"))return;const transform=getComputedStyle(card).transform;let angle=0;if(transform&&transform!=="none"){const values=transform.startsWith("matrix3d(")?transform.slice(9,-1).split(",").map(Number):null;if(values&&values.length===16)angle=Math.atan2(values[8],values[0])*180/Math.PI;else if(transform.startsWith("matrix(")){const m=transform.slice(7,-1).split(",").map(Number);angle=Math.atan2(m[1],m[0])*180/Math.PI;}}const normalized=(angle%360+360)%360;const isFront=normalized>90&&normalized<270;if(isFront&&!wasFront)chooseRole();wasFront=isFront;rafId=requestAnimationFrame(watchFlip);};
+  chooseRole();rafId=requestAnimationFrame(watchFlip);
+  card.addEventListener("animationend",event=>{if(event.animationName==="identityCardCeremony")finishReveal();},{once:true});
+  window.__identityRevealFinalTimer=setTimeout(finishReveal,3400);
  }).catch(()=>{applyFinalRole(role,null);window.__identityRevealFinalTimer=setTimeout(()=>{if(!modal.classList.contains("hidden")){modal.classList.add("is-revealed");confirm.disabled=false;}},3250);});
  try{localStorage.setItem(storageKey,JSON.stringify({marker:String(marker||""),round}))}catch(_){}
  window.__identityRevealShownForSession=true;
