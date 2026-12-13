@@ -1879,6 +1879,8 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #player .player-avatar-picker{display:grid;grid-template-columns:repeat(4,58px);gap:10px;align-items:stretch}
 #player .player-avatar-picker>.player-avatar-choice{box-sizing:border-box;width:58px;height:64px;min-width:58px;max-width:58px;min-height:64px;max-height:64px;margin:0!important;display:flex;align-items:center;justify-content:center;padding:5px;border:1px solid #8d7657;border-radius:9px;background:linear-gradient(145deg,#34212b,#1a111a);cursor:pointer}
 #player .player-avatar-choice img{display:block;width:100%;height:100%;object-fit:contain}
+#player .player-avatar-upload .player-avatar-custom-image{object-fit:cover;border-radius:6px}
+#player .player-avatar-upload .player-avatar-custom-image[hidden]{display:none}
 #player .player-avatar-choice:focus-visible{outline:2px solid #f4d58d;outline-offset:2px}
 #player .player-avatar-picker>.player-avatar-upload{position:relative;flex:0 0 58px;text-align:center;vertical-align:middle;line-height:1;font-family:inherit;color:#f4d58d;font-size:28px;font-weight:300}
 #player .player-avatar-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -3379,11 +3381,20 @@ let pendingPlayerAvatar='';
 function closePlayerAvatarPreview(){pendingPlayerAvatar='';$('playerAvatarPreviewModal').classList.add('hidden');$('playerAvatarPreviewImage').removeAttribute('src');$('playerAvatarFile').value=''}
 function renderCustomPlayerAvatarTile(avatar){
  const picker=$('playerAvatarBox')?.querySelector('.player-avatar-picker');if(!picker)return;
- picker.querySelector('.player-avatar-custom')?.remove();
- if(typeof avatar!=='string'||!/^data:image\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(avatar))return;
- const tile=document.createElement('button');tile.type='button';tile.className='player-avatar-choice player-avatar-custom';tile.title='已上传的自定义头像';tile.setAttribute('aria-label','已上传的自定义头像');
- const img=document.createElement('img');img.alt='自定义头像';img.src=avatar;tile.appendChild(img);
- const uploadTile=picker.querySelector('.player-avatar-upload');picker.insertBefore(tile,uploadTile||null);
+ const uploadTile=picker.querySelector('.player-avatar-upload');if(!uploadTile)return;
+ const valid=typeof avatar==='string'&&/^data:image\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(avatar);
+ let img=uploadTile.querySelector('.player-avatar-custom-image');
+ let plus=uploadTile.querySelector('span');
+ if(valid){
+  if(!img){img=document.createElement('img');img.className='player-avatar-custom-image';img.alt='已上传的自定义头像';uploadTile.insertBefore(img,uploadTile.querySelector('input'));}
+  img.src=avatar;img.hidden=false;
+  if(plus)plus.hidden=true;
+  uploadTile.title='更换自定义头像';uploadTile.setAttribute('aria-label','更换自定义头像');
+ }else{
+  if(img){img.remove();}
+  if(plus)plus.hidden=false;
+  uploadTile.title='自定义头像';uploadTile.setAttribute('aria-label','上传自定义头像');
+ }
 }
 $('playerAvatarFile').onchange=async ev=>{const file=ev.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){say('请选择图片文件');ev.target.value='';return}try{const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(Error('图片读取失败'));reader.readAsDataURL(file)});const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('图片无法解码，请更换图片'));img.src=source});let sx=0,sy=0,sw=img.width,sh=img.height;if(img.width/img.height>2.4){sw=img.width/3;sx=img.width-sw*2;}const maxSide=512,scale=Math.min(1,maxSide/Math.max(sw,sh)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(sw*scale));canvas.height=Math.max(1,Math.round(sh*scale));const ctx=canvas.getContext('2d');if(!ctx)throw Error('浏览器不支持图片处理');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,sx,sy,sw,sh,0,0,canvas.width,canvas.height);pendingPlayerAvatar=canvas.toDataURL('image/webp',.92);if(pendingPlayerAvatar.length>140000)throw Error('头像文件仍过大，请换一张图片');$('playerAvatarPreviewImage').src=pendingPlayerAvatar;$('playerAvatarPreviewModal').classList.remove('hidden')}catch(e){say('头像预览失败：'+e.message);ev.target.value=''}};
 $('cancelPlayerAvatarPreview').onclick=closePlayerAvatarPreview;
