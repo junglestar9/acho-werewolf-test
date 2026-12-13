@@ -2222,6 +2222,32 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
     height:auto!important;min-height:0!important;aspect-ratio:2/3!important;
   }
 }
+
+/* One-time private identity reveal ceremony */
+#identityRevealModal{position:fixed;inset:0;z-index:10080;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,4,7,.94);backdrop-filter:blur(9px)}
+#identityRevealModal.hidden{display:none!important}
+#identityRevealModal .identity-reveal-inner{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(92vw,380px);text-align:center}
+#identityRevealModal .identity-reveal-title{margin:0;color:#e9cf98;font-size:20px;letter-spacing:3px}
+#identityRevealModal .identity-reveal-stage{width:min(64vw,260px);aspect-ratio:2/3;perspective:1200px}
+#identityRevealModal .identity-reveal-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:identityCardCeremony 3.2s cubic-bezier(.2,.72,.18,1) both;filter:drop-shadow(0 16px 34px #000c)}
+#identityRevealModal .identity-reveal-face{position:absolute;inset:0;overflow:hidden;border:2px solid #a9844c;border-radius:15px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box}
+#identityRevealModal .identity-reveal-back{background:#100d0a url('./card-back.webp') center/100% 100% no-repeat}
+#identityRevealModal .identity-reveal-front{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:radial-gradient(ellipse at 50% 38%,#493722 0%,#211912 54%,#100d0b 100%);transform:rotateY(180deg);color:#f3d79b;text-shadow:0 2px 9px #000}
+#identityRevealModal .identity-reveal-emblem{font-size:clamp(44px,12vw,76px);line-height:1}
+#identityRevealModal .identity-reveal-role{font-size:clamp(24px,7vw,36px);font-weight:900;letter-spacing:3px;overflow-wrap:anywhere}
+#identityRevealModal .identity-reveal-caption{font-size:12px;letter-spacing:4px;color:#c9ad78}
+#identityRevealModal .identity-reveal-confirm{min-width:160px;opacity:0;pointer-events:none;transition:opacity .25s ease}
+#identityRevealModal.is-revealed .identity-reveal-confirm{opacity:1;pointer-events:auto}
+@keyframes identityCardCeremony{
+  0%{transform:rotateY(0deg) rotateZ(0deg) scale(.58)}
+  18%{transform:rotateY(540deg) rotateZ(12deg) scale(1.04)}
+  38%{transform:rotateY(1080deg) rotateZ(-10deg) scale(1.08)}
+  58%{transform:rotateY(1620deg) rotateZ(7deg) scale(1.04)}
+  78%{transform:rotateY(1980deg) rotateZ(-3deg) scale(1.02)}
+  100%{transform:rotateY(2160deg) rotateZ(0deg) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){#identityRevealModal .identity-reveal-card{animation:none;transform:rotateY(180deg)}#identityRevealModal .identity-reveal-confirm{opacity:1;pointer-events:auto}}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
@@ -2717,7 +2743,7 @@ try{
   console.warn("读取开局操作阶段失败",error);
   const hint=$("playerOpeningHint");if(hint)hint.textContent="暂时无法同步开局操作，请保持页面开启。";
  }
-}window.__achoGameActive=p.status==='in_game';syncVictoryModal(p);s.me=d.me;renderCustomPlayerAvatarTile(d.me?.avatar||'');$('playerInfo').textContent='房间 '+s.code+' · '+d.me.seat+' 号 '+d.me.name+' · '+(p.status==='ended'?(isDarkFactionWinner(p.winner)?'🏆 夜枭胜利':'🏆 平民胜利'):(d.paused?'⏸ 已暂停':({waiting:'等待中',day:'白天',night:'夜晚',voting:'白天投票',runoff:'白天加投',hunter:'游侠反击'}[p.phase]||p.phase)));if(p.status==='ended'&&p.winReason)$('playerInfo').textContent+=' · '+p.winReason;$('role').textContent=d.roleName||'等待分配身份';const status=$('playerCurrentStatus'),statusText=d.me?.status||(d.me?.alive===false?'被带走':'存活');status.textContent=statusText;status.classList.toggle('is-out',statusText!=='存活');if(d.role!=='wolf'||d.roleName!=='夜枭'){d.wolfTurnDeadline=null;d.wolfRunoff=false;const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}playerActions(d);renderPlayerInventory(d);if(d.role!=='wolf'||d.roleName!=='夜枭'){const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}renderWolfChat('wolfChatPanel','wolfChatMessages','wolfChatInput','wolfChatSend',d.wolfChat,d.canWolfChat,'player')}
+}window.__achoGameActive=p.status==='in_game';syncVictoryModal(p);s.me=d.me;renderCustomPlayerAvatarTile(d.me?.avatar||'');$('playerInfo').textContent='房间 '+s.code+' · '+d.me.seat+' 号 '+d.me.name+' · '+(p.status==='ended'?(isDarkFactionWinner(p.winner)?'🏆 夜枭胜利':'🏆 平民胜利'):(d.paused?'⏸ 已暂停':({waiting:'等待中',day:'白天',night:'夜晚',voting:'白天投票',runoff:'白天加投',hunter:'游侠反击'}[p.phase]||p.phase)));if(p.status==='ended'&&p.winReason)$('playerInfo').textContent+=' · '+p.winReason;$('role').textContent=d.roleName||'等待分配身份';showPlayerIdentityReveal(d.roleName,p);const status=$('playerCurrentStatus'),statusText=d.me?.status||(d.me?.alive===false?'被带走':'存活');status.textContent=statusText;status.classList.toggle('is-out',statusText!=='存活');if(d.role!=='wolf'||d.roleName!=='夜枭'){d.wolfTurnDeadline=null;d.wolfRunoff=false;const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}playerActions(d);renderPlayerInventory(d);if(d.role!=='wolf'||d.roleName!=='夜枭'){const staleWolfTimer=$('wolfCountdown');if(staleWolfTimer)staleWolfTimer.remove()}renderWolfChat('wolfChatPanel','wolfChatMessages','wolfChatInput','wolfChatSend',d.wolfChat,d.canWolfChat,'player')}
  if(s.mode==='host'&&p.status==='in_game'&&!engine.paused){
   const flow=engine.dayFlow||p.dayFlow||null,now=serverNow();const speechButton=$('startDaySpeech'),discussionButton=$('startDayDiscussion');if(speechButton){speechButton.textContent=flow?.stage==='speech'?'下一位发言':flow?.stage==='speech_complete'?'发言结束':'开始发言';speechButton.disabled=p.phase!=='day'||flow?.stage==='speech_complete'||flow?.stage==='discussion'||flow?.stage==='voting'}if(discussionButton){discussionButton.textContent='开始公讨';discussionButton.disabled=p.phase!=='day'||!['speech','speech_complete'].includes(flow?.stage);discussionButton.classList.toggle('is-current',p.phase==='day'&&flow?.stage==='speech_complete')}
   if(engine.nightMode!=='manual'&&p.phase==='night'&&!window.__nightAutoBusy){const step=Number(engine.nightStep??-1),active=engine.activeRole,acts=engine.actions||[],living=(engine.players||[]).filter(x=>x.alive!==false);let completed=false;if(active==='wolf'){const wolves=living.filter(x=>x.role==='wolf'),kind=engine.wolfRunoff?'wolf_runoff_vote':'wolf_vote';completed=wolves.length>0&&wolves.every(w=>acts.some(a=>a.playerId===w.id&&a.type===kind))}else if(active==='witch'){const turnStartedAt=Number(engine.roleTurnDeadline||0)-10000;completed=acts.some(a=>(a.type==='witch_save'||a.type==='witch_poison')&&new Date(a.createdAt||0).getTime()>=turnStartedAt)}else if(active==='seer'){const turnStartedAt=Number(engine.roleTurnDeadline||0)-10000;const seers=living.filter(x=>x.role==='seer'||(x.copiedRole==='seer'&&x.copiedSkillUsed!==true));completed=seers.length>0&&seers.every(seer=>acts.some(a=>a.type==='seer_check'&&a.playerId===seer.id&&new Date(a.createdAt||0).getTime()>=turnStartedAt))}else if(active==='hunter_scent'||engine.pendingRole==='hunter_scent'){const hunters=living.filter(x=>x.role==='hunter'&&(x.awakeningSkills||[]).some(k=>String(k.code||k.skill_code||'').toUpperCase()==='AW-002')&&x.awakeningSkillChoices?.['AW-002']?.enabled===true);completed=hunters.length===0||hunters.every(h=>acts.some(a=>a.playerId===h.id&&(a.type==='hunter_scent_shot'||a.type==='hunter_scent_pass')))}if((step<0&&!engine.pendingRole&&!active)||completed){window.__nightAutoBusy=true;(async()=>{try{let expected=step;for(let attempt=0;attempt<4;attempt++){try{await host('next_night_role',{expectedStep:expected});await refresh();return}catch(err){if(err.message==='night_actions_complete'){await refresh();return}if(err.message!=='night_step_conflict'&&err.message!=='state_conflict_retry')throw err;const latest=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host}),current=latest.engineState||{},currentStep=Number(current.nightStep??-1);if(current.phase!=='night'||current.nightComplete){await refresh();return}if(currentStep!==expected){await refresh();return}if(attempt===3)throw err;await new Promise(resolve=>setTimeout(resolve,120*(attempt+1)))}}}catch(err){say('夜间自动推进失败：'+err.message)}finally{window.__nightAutoBusy=false}})()}}
@@ -2877,6 +2903,39 @@ if(p.phase==='hunter'&&d.canHunterShot){document.querySelectorAll('[data-hunter-
 
  bind('pass',()=>api('day',{roomCode:s.code,role:'player',token:s.player,action:'hunter_pass'}).then(refresh).catch(e=>say(e.message)));
 
+}
+
+function showPlayerIdentityReveal(roleName,publicState){
+ const role=String(roleName||"").trim();
+ if(!role||role==="等待分配身份")return;
+ const status=String(publicState?.status||"");
+ if(status!=="in_game")return;
+ const room=String(s.code||"room"),player=String(s.player||"player");
+ const round=Number(publicState?.round||1);
+ const marker=publicState?.gameStartedAt||publicState?.game_started_at||publicState?.startedAt||publicState?.started_at||publicState?.gameId||publicState?.game_id||"";
+ const storageKey="acho_identity_reveal_"+room+"_"+player;
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(storageKey)||"null")}catch(_){}
+ if(saved&&marker&&String(saved.marker)===String(marker))return;
+ if(saved&&!marker&&round>=Number(saved.round||1))return;
+ if(!saved&&window.__identityRevealShownForSession===true)return;
+ const modalId="identityRevealModal";
+ let modal=document.getElementById(modalId);
+ if(!modal){
+  modal=document.createElement("div");modal.id=modalId;modal.className="hidden";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");modal.setAttribute("aria-labelledby","identityRevealTitle");
+  modal.innerHTML='<div class="identity-reveal-inner"><h2 id="identityRevealTitle" class="identity-reveal-title">本局身份揭晓</h2><div class="identity-reveal-stage"><div class="identity-reveal-card"><div class="identity-reveal-face identity-reveal-back"></div><div class="identity-reveal-face identity-reveal-front"><div class="identity-reveal-caption">YOUR ROLE</div><div class="identity-reveal-emblem" id="identityRevealEmblem">✦</div><div class="identity-reveal-role" id="identityRevealRole"></div><div class="identity-reveal-caption">狼声夜宴</div></div></div></div><button type="button" class="identity-reveal-confirm" id="identityRevealConfirm">确认身份</button></div>';
+  document.body.appendChild(modal);
+  modal.querySelector("#identityRevealConfirm").addEventListener("click",()=>modal.classList.add("hidden"));
+ }
+ const emblems={"夜枭":"🐺","言灵师":"🔮","掌药师":"🧪","游侠":"🏹","平民":"🛡️"};
+ modal.querySelector("#identityRevealRole").textContent=role;
+ modal.querySelector("#identityRevealEmblem").textContent=emblems[role]||"✦";
+ modal.classList.remove("hidden");modal.classList.remove("is-revealed");
+ const card=modal.querySelector(".identity-reveal-card");
+ card.style.animation="none";void card.offsetWidth;card.style.animation="";
+ const confirm=modal.querySelector("#identityRevealConfirm");confirm.disabled=true;
+ window.setTimeout(()=>{if(!modal.classList.contains("hidden")){modal.classList.add("is-revealed");confirm.disabled=false}},3250);
+ try{localStorage.setItem(storageKey,JSON.stringify({marker:String(marker||""),round}))}catch(_){}
+ window.__identityRevealShownForSession=true;
 }
 function renderPlayerInventory(d){
  const me=d.me||{},phase=String(d.publicState?.phase||"");
