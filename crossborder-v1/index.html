@@ -1911,6 +1911,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #player .player-inventory-section[hidden]{display:none!important}
 #player .player-inventory-list{display:grid;gap:9px}
 #player .player-inventory-hint{margin:-5px 0 12px;color:#bcae9b;font-size:12px;line-height:1.5}
+#player .player-card-brief{margin:7px 0 2px;color:#c9b99f;font-size:12px;line-height:1.5;font-weight:400}
 #player .player-inventory-card{display:block;width:100%;min-width:0;padding:13px 14px;border-radius:12px;text-align:left;color:#f5ead7;cursor:pointer}
  #playerInventory{grid-template-columns:1fr!important;gap:14px!important}
  #player .player-inventory-list{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));align-items:stretch}
@@ -3162,7 +3163,9 @@ function renderPlayerInventory(d){
      controls=(note?'<small>'+escapeText(note)+'</small>':'')+'<div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"已启用":"启用")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">'+(enabled?"取消启用":"不启用")+'</button></div>';
     }
    }
-  return '<article class="player-inventory-card text-player-card awakening-text-card"><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+escapeText(skill.name||"觉醒技能")+'</button><span class="player-inventory-meta">觉醒技能</span></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small>'+controls+'</article>';
+  const skillRules=skill.rules_json&&typeof skill.rules_json==="object"?skill.rules_json:{};
+  const skillDescription=String(skill.description||skillRules.summary||skillRules.description||skillRules.effect||skillRules.text||"点击技能名称查看详细规则").replace(/\\s+/g," ").trim();
+  return '<article class="player-inventory-card text-player-card awakening-text-card"><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+escapeText(skill.name||"觉醒技能")+'</button><span class="player-inventory-meta">觉醒技能</span></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small><p class="player-card-brief">'+escapeText(skillDescription)+'</p>'+controls+'</article>';
  }).join("");
  if(effectBox)effectBox.innerHTML=cards.map((card,index)=>{
   const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
@@ -3201,7 +3204,10 @@ function renderPlayerInventory(d){
     controls='<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>';
    }
   }
-  return '<article class="player-inventory-card text-player-card effect-text-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button><span class="player-inventory-meta">效果卡</span></div><small>'+escapeText(status)+'</small>'+controls+'</article>';
+  const effectBriefs={"换帅":"选择一名玩家，与自己交换职业身份。","反水":"转换至相反阵营，并失去原职业及其技能。","复活":"第三天夜间可复活第一或第二回合出局的玩家。","遗志":"选择一名存活玩家，继承其职业技能。","视奸":"每局一次，查看一名已出局玩家的真实身份，仅自己与主持人可见。","点石成渣":"选择另一名玩家，将其职业降级为平民。","移花接木":"选择目标，夺取其职业技能。","神罚":"夜晚选择一名其他存活玩家，直接淘汰且不触发被动效果。","反弹":"将符合条件的袭击效果反弹给袭击来源。","不信":"整局免疫一次被刀、被毒或被狙击。"};
+  const effectRules=card.rules_json&&typeof card.rules_json==="object"?card.rules_json:{};
+  const effectDescription=String(card.description||effectRules.summary||effectRules.description||effectRules.effect||effectRules.text||effectBriefs[String(card.name||"")]||"点击卡牌名称查看详细规则").replace(/\\s+/g," ").trim();
+  return '<article class="player-inventory-card text-player-card effect-text-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button><span class="player-inventory-meta">效果卡</span></div><small>'+escapeText(status)+'</small><p class="player-card-brief">'+escapeText(effectDescription)+'</p>'+controls+'</article>';
  }).join("");
 
  [skillBox,effectBox].forEach(box=>box?.querySelectorAll(".physical-player-card").forEach(card=>{
