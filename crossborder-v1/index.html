@@ -3206,7 +3206,7 @@ function closePlayerAvatarPreview(){pendingPlayerAvatar='';$('playerAvatarPrevie
 function renderCustomPlayerAvatarTile(avatar){
  const picker=$('playerAvatarBox')?.querySelector('.player-avatar-picker');if(!picker)return;
  picker.querySelector('.player-avatar-custom')?.remove();
- if(typeof avatar!=='string'||!/^data:image\\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(avatar))return;
+ if(typeof avatar!=='string'||!/^data:image\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(avatar))return;
  const tile=document.createElement('button');tile.type='button';tile.className='player-avatar-choice player-avatar-custom';tile.title='已上传的自定义头像';tile.setAttribute('aria-label','已上传的自定义头像');
  const img=document.createElement('img');img.alt='自定义头像';img.src=avatar;tile.appendChild(img);
  const uploadTile=picker.querySelector('.player-avatar-upload');picker.insertBefore(tile,uploadTile||null);
