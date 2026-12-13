@@ -1878,11 +1878,11 @@ body:has(#screen.preset-one:not(.hidden)) main{
 #player #playerAvatarBox{margin:0!important;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;padding:12px;border:1px solid #8d6b3c;border-radius:14px;background:linear-gradient(145deg,#28131d,#120b13)}
 #player .player-avatar-picker{display:grid;width:100%;max-width:440px;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2.5%,16px);align-items:stretch}
 #player .player-avatar-picker:has(.player-avatar-custom-choice){grid-template-columns:repeat(5,minmax(0,1fr))}
-#player .player-avatar-picker>.player-avatar-choice{box-sizing:border-box;width:100%;height:auto;aspect-ratio:0.9;min-width:0;max-width:none;min-height:0;max-height:none;margin:0!important;display:flex;align-items:center;justify-content:center;padding:clamp(4px,1.2vw,7px);border:1px solid #8d7657;border-radius:9px;background:linear-gradient(145deg,#34212b,#1a111a);cursor:pointer}
-#player .player-avatar-choice img{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;transform:none!important;transform-origin:center}
+#player .player-avatar-picker>.player-avatar-choice{box-sizing:border-box;width:100%;height:auto;aspect-ratio:1;min-width:0;max-width:none;min-height:0;max-height:none;margin:0!important;display:flex;align-items:center;justify-content:center;padding:clamp(4px,1.2vw,7px);border:1px solid #8d7657;border-radius:50%;background:linear-gradient(145deg,#34212b,#1a111a);cursor:pointer}
+#player .player-avatar-choice img{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;border-radius:50%;transform:none!important;transform-origin:center}
 #player .player-avatar-picker>.player-avatar-choice{overflow:hidden}
 #player .player-avatar-picker>.player-avatar-upload{overflow:hidden}
-#player .player-avatar-upload .player-avatar-custom-image{position:absolute;inset:16%;width:68%!important;height:68%!important;max-width:none;max-height:none;min-width:0;min-height:0;display:block;object-fit:contain;transform:none!important;transform-origin:center;border-radius:6px;flex:none;pointer-events:none}
+#player .player-avatar-upload .player-avatar-custom-image{position:absolute;inset:16%;width:68%!important;height:68%!important;max-width:none;max-height:none;min-width:0;min-height:0;display:block;object-fit:contain;transform:none!important;transform-origin:center;border-radius:50%;flex:none;pointer-events:none}
 #player .player-avatar-upload .player-avatar-custom-image[hidden]{display:none}
 #player .player-avatar-choice:focus-visible{outline:2px solid #f4d58d;outline-offset:2px}
 #player .player-avatar-choice.is-selected{border:2px solid #ffe09a!important;box-shadow:0 0 0 2px rgba(255,218,130,.28),0 0 16px rgba(255,194,82,.5);position:relative}
