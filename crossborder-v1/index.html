@@ -2186,6 +2186,7 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
   <div id="actions"></div>
   <div id="playerReviveControls" hidden></div>
   <div id="playerVoyeurControls" hidden></div>
+  <div id="playerLegacyControls" hidden></div>
 </section>
 <section id="wolfChatPanel" class="hidden"><h3>🐺 夜枭密聊</h3><p class="muted">本局全程开放，只有存活的夜枭可以查看和发送。</p><div id="wolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="wolfChatInput" maxlength="300" placeholder="输入密聊内容（最多300字）"><button id="wolfChatSend">发送</button></div></section>
 <div id="playerCardRuleModal" class="player-rule-modal hidden" role="dialog" aria-modal="true" aria-labelledby="playerCardRuleTitle">
@@ -2275,7 +2276,7 @@ const EFFECT_CARD_DESCRIPTION={
 "换帅":"身份分配后、身份公布后、正式开始前使用。只交换职业身份牌，阵营随身份牌交换；觉醒技能、效果卡及个人数据不交换。",
 "不信":"整局一次，自动抵挡首次命中的狼人袭击（刀）、掌药者毒药（毒）或狙击。成功抵挡后立即消耗免疫机会；本局后续任何攻击均正常生效。",
 "复活":"只能复活其他玩家，第一轮或第二轮可用，第三轮起不可用。一般复活恢复原职业身份、职业技能及原觉醒技能，但不重置已用次数与卡牌额度。",
-"遗志":"接收者原职业身份被替换，保留原觉醒技能；阵营在确认接受时立即改变，新职业身份下一轮生效。使用者牺牲。",
+"遗志":"持有者指定一名存活玩家，自己立即出局；继承者当夜保留原身份，下一夜开始时替换为持有者的职业身份及职业技能。继承者原职业技能清除，保留自己的觉醒技能与效果卡，不继承持有者的觉醒技能或效果卡。",
 "反水":"游戏开始前使用。改变当前阵营并立即检查胜负；原职业技能失效，觉醒技能与效果卡保留。移花接木偷来的技能不因反水失效。",
 "视奸":"每局一次。可指定任何已出局玩家，不限出局轮次，不能指定存活玩家。真实身份仅使用者与主持人可见。",
 "点石成渣":"目标必须存活。神职目标永久变为平民、好人阵营，原职业技能与觉醒技能失效；目标原本为平民时效果失效，但卡牌仍消耗。",
@@ -2827,8 +2828,9 @@ function renderPlayerInventory(d){
   const yihuaTargetArea=$("playerYihuaTargetArea");if(yihuaTargetArea&&isYihua)yihuaTargetArea.innerHTML=yihuaTargetControls;
    const isRevive=cardCode==="FUHUO"||String(card.name||"")==="复活";
   const isVoyeur=cardCode==="SHIJIAN"||String(card.name||"")==="视奸";
+  const isLegacy=["YIZHI","YIZHI_LEGACY"].includes(cardCode)||String(card.name||"")==="遗志";
   let controls="";
-  if(!card.displayUsed&&!isRevive&&!isVoyeur){
+  if(!card.displayUsed&&!isRevive&&!isVoyeur&&!isLegacy){
    if(isBuxin){
     if(opening)controls='<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(Number(me.effectCardsUsed||0)>=2?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'">不启用</button></div>';
    }else if(isFanshui){
@@ -2868,6 +2870,34 @@ function renderPlayerInventory(d){
     }
    };
   }else{reviveBox.innerHTML="";reviveBox.dataset.selectedSeat="";reviveBox.onclick=null;}
+ }
+ const legacyBox=$("playerLegacyControls");
+ if(legacyBox){
+  const legacyCard=cards.find(card=>(["YIZHI","YIZHI_LEGACY"].includes(String(card.cardCode||"").toUpperCase())||String(card.name||"")==="遗志")&&!card.displayUsed);
+  const gameActive=!["waiting","opening","ended"].includes(phase);
+  const eligible=roster.filter(p=>p.alive!==false&&String(p.id)!==String(me.id)).sort((a,b)=>Number(a.seat)-Number(b.seat));
+  const selected=Number(legacyBox.dataset.selectedSeat||0);
+  const selectedExists=eligible.some(p=>Number(p.seat)===selected);
+  const disabled=Number(me.effectCardsUsed||0)>=2;
+  const visible=!!legacyCard&&gameActive&&!d.paused&&eligible.length>0;
+  legacyBox.hidden=!visible;
+  if(visible){
+   legacyBox.innerHTML='<div class="player-section-heading" style="margin-top:14px"><h3>遗志</h3><span class="player-inventory-meta">选择一名存活玩家 · 你将立即出局 · 下一夜继承身份</span></div><div style="display:flex;flex-wrap:wrap;gap:9px;margin:10px 0">'+eligible.map(p=>'<button type="button" class="alt" data-legacy-target="'+Number(p.seat)+'" aria-pressed="'+(Number(p.seat)===selected)+'" style="width:42px;height:42px;min-width:42px;border-radius:50%;padding:0;'+(Number(p.seat)===selected?'border:2px solid #e5c27b;color:#f7dfaa;background:#493b2c;':'')+'">'+Number(p.seat)+'</button>').join("")+'</div><div class="muted" style="margin:8px 0">'+(selectedExists?'继承目标：'+selected+' 号玩家':'请选择继承目标')+'</div><button type="button" data-legacy-confirm '+(!selectedExists||disabled?'disabled':'')+'>确认遗志</button>';
+   legacyBox.onclick=async event=>{
+    const target=event.target.closest("[data-legacy-target]");
+    if(target){legacyBox.dataset.selectedSeat=String(Number(target.dataset.legacyTarget));renderPlayerInventory(d);return;}
+    if(event.target.closest("[data-legacy-confirm]")){
+     const targetSeat=Number(legacyBox.dataset.selectedSeat||0);
+     if(!targetSeat)return;
+     try{
+      await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId:String(legacyCard.id),targetSeat});
+      legacyBox.dataset.selectedSeat="";
+      say("遗志已生效，你已出局；继承者将在下一夜获得新身份");
+      await refresh();
+     }catch(error){say("遗志使用失败："+error.message);await refresh().catch(()=>{});}
+    }
+   };
+  }else{legacyBox.innerHTML="";legacyBox.dataset.selectedSeat="";legacyBox.onclick=null;}
  }
  const voyeurBox=$("playerVoyeurControls");
  if(voyeurBox){
