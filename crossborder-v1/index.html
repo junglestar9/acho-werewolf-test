@@ -1938,6 +1938,8 @@ body:has(#screen.preset-one:not(.hidden)) main{
  #player .physical-player-card .physical-card-back,#player .physical-player-card .physical-card-front{position:absolute;inset:0;width:100%;height:100%;min-height:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-style:preserve-3d}
  #player .physical-player-card .physical-card-back{z-index:2;transform:rotateY(0deg);transition:box-shadow .4s ease;pointer-events:auto}
  #player .physical-player-card .physical-card-front{z-index:1;transform:rotateY(180deg);overflow:auto;pointer-events:none}
+ #player .physical-player-card .physical-card-back,#player .physical-player-card .physical-card-front{cursor:pointer}
+ #player .physical-card-turn{display:none!important}
  #player .physical-player-card.physical-card-flipped .physical-card-back{pointer-events:none}
  #player .physical-player-card.physical-card-flipped .physical-card-front{z-index:3;pointer-events:auto}
  #player .physical-player-card.physical-card-flipped .physical-card-front{box-shadow:0 0 24px #d5a84b66,0 12px 24px #0009}
@@ -2906,7 +2908,7 @@ function renderPlayerInventory(d){
      controls=(note?'<small>'+escapeText(note)+'</small>':'')+'<div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"已启用":"启用")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">'+(enabled?"取消启用":"不启用")+'</button></div>';
     }
    }
-  const cardKey="skill:"+String(skill.id||skill.code||skill.skill_code||index);const flipped=readPlayerCardFace(cardKey);return '<div class="player-inventory-card physical-player-card awakening-physical-card'+(flipped?' physical-card-flipped':'')+'" data-card-key="'+escapeText(cardKey)+'"><button type="button" class="physical-card-back" data-card-flip aria-label="翻开觉醒技能卡"><span class="physical-card-back-mark">✧</span><strong>狼声夜宴</strong><small>觉醒技能</small><span class="physical-card-back-hint">点击翻开</span></button><div class="physical-card-front" '+(flipped?'':'hidden')+'><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+escapeText(skill.name||"觉醒技能")+'</button><button type="button" class="physical-card-turn" data-card-turn aria-label="翻回卡牌背面">↶</button></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small>'+controls+'</div></div>';
+  const cardKey="skill:"+String(skill.id||skill.code||skill.skill_code||index);const flipped=readPlayerCardFace(cardKey);return '<div class="player-inventory-card physical-player-card awakening-physical-card'+(flipped?' physical-card-flipped':'')+'" data-card-key="'+escapeText(cardKey)+'"><button type="button" class="physical-card-back" data-card-flip aria-label="翻开觉醒技能卡"><span class="physical-card-back-mark">✧</span><strong>狼声夜宴</strong><small>觉醒技能</small><span class="physical-card-back-hint">点击翻开</span></button><div class="physical-card-front" '+(flipped?'':'hidden')+'><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+escapeText(skill.name||"觉醒技能")+'</button></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small>'+controls+'</div></div>';
  }).join("");
  if(effectBox)effectBox.innerHTML=cards.map((card,index)=>{
   const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
@@ -2945,7 +2947,7 @@ function renderPlayerInventory(d){
     controls='<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>';
    }
   }
-  const cardKey="effect:"+String(card.id||card.cardCode||index);const flipped=readPlayerCardFace(cardKey);return '<details class="player-inventory-card physical-player-card effect-physical-card'+(newEffectIds.has(String(card.id))?' effect-card-arrival':'')+(flipped?' physical-card-flipped':'')+'" style="--deal-delay:'+(index*180)+'ms" data-card-key="'+escapeText(cardKey)+'"'+(flipped?' open':'')+'><summary class="physical-card-back" aria-label="翻开效果卡"><span class="physical-card-back-mark">◇</span><strong>狼声夜宴</strong><small>效果卡</small><span class="physical-card-back-hint">点击翻开</span></summary><div class="physical-card-front"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button><button type="button" class="physical-card-turn" data-card-turn aria-label="翻回卡牌背面">↶</button></div><small>'+escapeText(status)+'</small>'+controls+'</div></details>';
+  const cardKey="effect:"+String(card.id||card.cardCode||index);const flipped=readPlayerCardFace(cardKey);return '<details class="player-inventory-card physical-player-card effect-physical-card'+(newEffectIds.has(String(card.id))?' effect-card-arrival':'')+(flipped?' physical-card-flipped':'')+'" style="--deal-delay:'+(index*180)+'ms" data-card-key="'+escapeText(cardKey)+'"'+(flipped?' open':'')+'><summary class="physical-card-back" aria-label="翻开效果卡"><span class="physical-card-back-mark">◇</span><strong>狼声夜宴</strong><small>效果卡</small><span class="physical-card-back-hint">点击翻开</span></summary><div class="physical-card-front"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button></div><small>'+escapeText(status)+'</small>'+controls+'</div></details>';
  }).join("");
 
  [skillBox,effectBox].forEach(box=>box?.querySelectorAll(".physical-player-card").forEach(card=>{
@@ -2954,7 +2956,7 @@ function renderPlayerInventory(d){
    if(readPlayerCardFace(faceKey)){card.classList.add("physical-card-flipped");if(card.tagName==="DETAILS")card.open=true}
    card.addEventListener("toggle",()=>{if(card.tagName==="DETAILS"){card.classList.toggle("physical-card-flipped",card.open);try{const saved=JSON.parse(localStorage.getItem(faceStoreKey)||"{}");if(card.open)saved[faceKey]=true;else delete saved[faceKey];localStorage.setItem(faceStoreKey,JSON.stringify(saved))}catch(_){}}});
    card.addEventListener("animationend",event=>{if(event.animationName==="effectCardDeal")card.classList.remove("effect-card-arrival")});
-   card.querySelector("[data-card-turn]")?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();setFace(false)});
+   card.querySelector(".physical-card-front")?.addEventListener("click",event=>{if(event.target.closest("button,input,select,textarea,a,label"))return;setFace(false)});
   }));
   const reviveBox=$("playerReviveControls");
  if(reviveBox){
