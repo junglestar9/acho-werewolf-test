@@ -2094,7 +2094,7 @@ body:has(#screen.preset-one:not(.hidden)) main{
  color:#ffe7a7;box-shadow:0 0 0 2px rgba(232,200,121,.12),inset 0 0 16px rgba(232,200,121,.08)
 }
 #playerAssignModal .assignment-choice-button:has(input:disabled){opacity:.42;cursor:not-allowed;border-style:dashed!important}
-#playerAssignModal .assignment-choice-button>span{display:block;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+#playerAssignModal .assignment-choice-button>span{display:block;min-width:0;overflow-wrap:anywhere;word-break:break-word}\n#playerAssignModal .assignment-card-order{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;margin-left:6px;border-radius:50%;background:#e8c879;color:#302313;font-size:11px;font-weight:800;vertical-align:middle}
 #playerAssignModal #assignPlayerEffectCards,#playerAssignModal #assignPlayerAwakeningSkills{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
 @media(max-width:560px){#playerAssignModal #assignPlayerEffectCards,#playerAssignModal #assignPlayerAwakeningSkills{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 
@@ -2651,9 +2651,23 @@ window.__effectCardCatalog=[];window.__effectCardCatalogReady=false;
 function renderAssignmentEffectCards(selected=[]){
  const root=$('assignPlayerEffectCards'),enabled=(window.__effectCardCatalog||[]).filter(c=>c.enabled!==false);
  if(!enabled.length){root.innerHTML='<span class="muted">目前没有已启用的效果卡。</span>';return}
+ const order=Array.isArray(window.__draftEffectCardOrder)?window.__draftEffectCardOrder.map(String):selected.map(String);
  const chosen=new Set((selected||[]).map(String));
- root.innerHTML=enabled.map(c=>'<label class="assignment-choice-button"><input type="checkbox" data-assign-effect-card="'+escapeHtml(c.id)+'" '+(chosen.has(String(c.id))?'checked':'')+'><span>'+escapeHtml(c.name)+'</span></label>').join('');
+ root.innerHTML=enabled.map(c=>{const id=String(c.id),n=order.indexOf(id);return '<label class="assignment-choice-button"><input type="checkbox" data-assign-effect-card="'+escapeHtml(id)+'" '+(chosen.has(id)?'checked':'')+'><span>'+escapeHtml(c.name)+(n>=0?' <small class="assignment-card-order">'+(n+1)+'</small>':'')+'</span></label>'}).join('');
 }
+function syncAssignmentEffectCardOrder(){
+ const selected=[...document.querySelectorAll('[data-assign-effect-card]:checked')].map(x=>String(x.dataset.assignEffectCard));
+ window.__draftEffectCardOrder=(window.__draftEffectCardOrder||[]).filter(id=>selected.includes(id));
+ selected.forEach(id=>{if(!window.__draftEffectCardOrder.includes(id))window.__draftEffectCardOrder.push(id)});
+ document.querySelectorAll('#assignPlayerEffectCards [data-assign-effect-card]').forEach(input=>{
+  const id=String(input.dataset.assignEffectCard),n=window.__draftEffectCardOrder.indexOf(id),span=input.parentElement.querySelector('span');
+  const card=(window.__effectCardCatalog||[]).find(c=>String(c.id)===id);
+  span.innerHTML=escapeHtml(card?.name||'效果卡')+(n>=0?' <small class="assignment-card-order">'+(n+1)+'</small>':'');
+ });
+}
+$('assignPlayerEffectCards').addEventListener('change',event=>{
+ if(event.target.matches('[data-assign-effect-card]'))syncAssignmentEffectCardOrder();
+});
 function renderAssignmentAwakeningSkills(selected=[]){
  const root=$('assignPlayerAwakeningSkills'),enabled=(window.__awakeningSkillCatalog||[]).filter(x=>x.enabled!==false);
  if(!enabled.length){root.innerHTML='<span class="muted">目前没有已启用的觉醒技能。</span>';return}
@@ -2687,6 +2701,7 @@ async function openPlayerAssignment(seat){
  const player=(window.__lastHostPlayers||[]).find(x=>Number(x.seat)===Number(seat));
  if(!player)return;
  __assigningPlayer=player;
+ window.__draftEffectCardOrder=[...((window.__lastEffectCardAssignments||{})[String(seat)]||[])].map(String);
  $('playerAssignTitle').textContent='玩家职业分配';
  $('playerAssignSubtitle').textContent=player.seat+'号 '+player.name+' · 设置该玩家的职业身份';
  $('assignPlayerRole').value=(window.__lastManualAssignments||{})[String(seat)]||player.role||'villager';renderAssignmentRoleButtons($('assignPlayerRole').value);
@@ -2718,7 +2733,8 @@ async function savePlayerAssignment(){
   const assignments={...(window.__lastManualAssignments||{})};
   (window.__lastHostPlayers||[]).forEach(p=>{if(!assignments[String(p.seat)])assignments[String(p.seat)]='villager'});
   assignments[String(player.seat)]=$('assignPlayerRole').value;
-  const selectedCards=[...document.querySelectorAll('[data-assign-effect-card]:checked')].map(x=>x.dataset.assignEffectCard);
+  syncAssignmentEffectCardOrder();
+  const selectedCards=[...(window.__draftEffectCardOrder||[])];
   const cardAssignments={...(window.__lastEffectCardAssignments||{}),[String(player.seat)]:selectedCards};
   const selectedSkills=[...document.querySelectorAll('[data-assign-awakening-skill]:checked')].map(x=>x.dataset.assignAwakeningSkill);
   const awakeningAssignments={...(window.__lastAwakeningSkillAssignments||{}),[String(player.seat)]:selectedSkills};
