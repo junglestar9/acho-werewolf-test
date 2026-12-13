@@ -3164,7 +3164,7 @@ function renderPlayerInventory(d){
     }
    }
   const skillRules=skill.rules_json&&typeof skill.rules_json==="object"?skill.rules_json:{};
-  const skillDescription=String(skill.description||skillRules.summary||skillRules.description||skillRules.effect||skillRules.text||"点击技能名称查看详细规则").replace(/\\s+/g," ").trim();
+  const skillDescription=code==="AW-001"?"复制一名其他玩家的原职业技能":String(skill.description||skillRules.summary||skillRules.description||skillRules.effect||skillRules.text||"点击技能名称查看详细规则").replace(/\\s+/g," ").trim();
   return '<article class="player-inventory-card text-player-card awakening-text-card"><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+escapeText(skill.name||"觉醒技能")+'</button><span class="player-inventory-meta">觉醒技能</span></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small><p class="player-card-brief">'+escapeText(skillDescription)+'</p>'+controls+'</article>';
  }).join("");
  if(effectBox)effectBox.innerHTML=cards.map((card,index)=>{
