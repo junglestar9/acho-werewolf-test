@@ -273,6 +273,24 @@ Deno.serve(async req=>{
    const latest=e.dayVoteHistory?.[e.dayVoteHistory.length-1];
    if(!latest||Number(latest.round)!==Number(e.round||1))return out({error:"day_vote_not_resolved"},409);
    finishAfterDeaths(e,players,"night");
+   if(e.phase==="night"&&Array.isArray(e.pendingLegacy)&&e.pendingLegacy.length){
+    const pending=e.pendingLegacy.slice(),remaining:any[]=[];
+    for(const item of pending){
+     const target=players.find((p:any)=>String(p.id)===String(item.targetPlayerId));
+     const inheritedRole=String(item.sourceRole||"");
+     if(!target||!["villager","wolf","witch","hunter","seer"].includes(inheritedRole)){remaining.push(item);continue;}
+     const ps=structuredClone(target.privateState||{});
+     target.role=inheritedRole;target.faction=inheritedRole==="wolf"?"wolf":"good";target.factionAlias=null;
+     ps.role=inheritedRole;ps.originalRole=inheritedRole;ps.faction=inheritedRole==="wolf"?"wolf":"good";ps.factionAlias=null;
+     for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","stolenPotion","copiedSkillUsed","stolenRoleSkillUsed","witchHistory","seerHistory","lastVoyeurResult"])delete ps[key];
+     target.privateState=ps;
+     updates.push({player_id:target.id,role:inheritedRole,private_state:ps});
+     events.push({audience:"host",event_type:"legacy_inheritance_applied",payload:{playerId:target.id,seat:target.seat,name:target.name,role:inheritedRole,roleName:roleName[inheritedRole],fromPlayerId:item.sourcePlayerId,fromSeat:item.sourceSeat,fromName:item.sourceName,round:e.round}});
+     events.push({audience:"player_private",recipient_player_id:target.id,event_type:"legacy_inheritance_applied",payload:{role:inheritedRole,roleName:roleName[inheritedRole],round:e.round,message:"legacy_inheritance_applied"}});
+     events.push({audience:"screen",event_type:"legacy_inheritance_applied",payload:{seat:target.seat,name:target.name,roleName:roleName[inheritedRole],round:e.round}});
+    }
+    e.pendingLegacy=remaining;
+   }
    e.dayFlow=null;
    events.push({audience:"host",event_type:"next_night_started",payload:{round:e.round,nightQueue:e.nightQueue}});
    events.push({audience:"screen",event_type:"night_started",payload:{round:e.round}});
