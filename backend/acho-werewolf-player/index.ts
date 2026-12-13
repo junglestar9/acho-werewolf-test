@@ -461,6 +461,44 @@ Deno.serve(async req=>{
    const cardCode=String(card.cardCode||"").toUpperCase();
    const used=Number(privateState.effectCardsUsed||0);
    const usageId=String(b.usageId||crypto.randomUUID());
+   // YIZHI: the holder is eliminated immediately; the selected living player inherits the role at the next night.
+   if(cardCode==="YIZHI"||cardCode==="YIZHI_LEGACY"||String(card.name||"")==="遗志"){
+    if(e.paused)return out({error:"game_paused"},409);
+    const targetSeat=Number(b.targetSeat||0);
+    if(!Number.isInteger(targetSeat)||targetSeat<=0)return out({error:"legacy_target_required"},400);
+    const target=players.find((p:any)=>Number(p.seat)===targetSeat);
+    if(!target)return out({error:"legacy_target_not_found"},404);
+    if(String(target.id)===String(actor.id))return out({error:"legacy_self_not_allowed"},409);
+    if(!alive(target))return out({error:"legacy_target_not_alive"},409);
+    if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
+    const sourceRole=String(actor.role||privateState.role||"");
+    if(!["villager","wolf","witch","hunter","seer"].includes(sourceRole))return out({error:"legacy_source_role_invalid"},409);
+    const pendingLegacy=Array.isArray(e.pendingLegacy)?e.pendingLegacy.slice():[];
+    if(pendingLegacy.some((item:any)=>String(item.sourcePlayerId)===String(actor.id)||String(item.targetPlayerId)===String(target.id)))return out({error:"legacy_already_pending"},409);
+    const nextCards=cards.filter((c:any)=>String(c.id)!==cardId);
+    const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards.slice():[];
+    usedCards.push({...card,usedCount:1,usedAt:new Date().toISOString(),usedUsageId:usageId,targetSeat:target.seat,targetName:target.name});
+    privateState.effectCards=nextCards;
+    privateState.usedEffectCards=usedCards;
+    privateState.effectCardsUsed=used+1;
+    actor.privateState=privateState;actor.effectCards=nextCards;actor.alive=false;actor.eliminatedRound=Number(e.round||1);
+    e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:actor.id,sourceSeat:actor.seat,sourceName:actor.name,sourceRole,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,createdRound:Number(e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
+    const hs=structuredClone(r.host_state||{});
+    hs.players=(players||[]).map((p:any)=>({...p,alive:alive(p),roleName:NAMES[p.role]}));
+    const publicState={...(r.public_state||{}),players:(players||[]).map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online}))};
+    const events=[
+     {audience:"host",event_type:"effect_card_used",payload:{usageId,cardId,cardName:card.name||"遗志",cardCode:"YIZHI",playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,effect:"legacy_pending",targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,sourceRole,sourceRoleName:NAMES[sourceRole],outcome:"success",activation:"next_night"}},
+     {audience:"host",event_type:"player_eliminated",payload:{playerId:actor.id,seat:actor.seat,name:actor.name,reason:"使用遗志"}},
+     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name||"遗志",effect:"legacy_pending",targetSeat:target.seat,targetName:target.name,sourceRole,activation:"next_night",message:"legacy_queued"}},
+     {audience:"screen",event_type:"player_eliminated",payload:{seat:actor.seat,name:actor.name,reason:"使用遗志"}}
+    ];
+    const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
+     p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:r.status,p_phase:r.phase,
+     p_player_updates:[{player_id:actor.id,is_alive:false,private_state:privateState}],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+    });
+    if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
+    return out({ok:true,authorized:true,executed:true,queued:true,cardId,cardName:card.name||"遗志",usageId,targetSeat:target.seat,targetName:target.name,sourceRole,sourceRoleName:NAMES[sourceRole],activation:"next_night",used:settlement?.usageCount??used+1,limit:2,version:settlement?.version,message:"legacy_queued"});
+   }
    // FUHUO resolves directly without host approval. The revive is queued
    // and applied by the next night settlement through engineState.pendingRevives.
    if(cardCode==="FUHUO"){
