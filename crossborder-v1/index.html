@@ -3485,6 +3485,22 @@ $('avatarFemale').onclick=()=>setRoyalAvatar('female');
 let pendingPlayerAvatar='';
 function closePlayerAvatarPreview(){pendingPlayerAvatar='';$('playerAvatarPreviewModal').classList.add('hidden');$('playerAvatarPreviewImage').removeAttribute('src');$('playerAvatarFile').value=''}
 let royalAvatarChoicesPromise=null;
+async function selectCustomPlayerAvatar(tile){
+ const avatar=s.me?.customAvatar;
+ if(typeof avatar!=='string'||!/^data:image\\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(avatar)){say('没有找到已保存的自定义头像，请重新上传');return}
+ const picker=$('playerAvatarBox')?.querySelector('.player-avatar-picker');
+ const previous=picker?.querySelector('.player-avatar-choice.is-selected');
+ const previousId=previous?.id||(previous?.classList.contains('player-avatar-custom-choice')?'playerAvatarCustom':'');
+ if(picker)picker.querySelectorAll('.player-avatar-choice').forEach(item=>{const active=item===tile;item.classList.toggle('is-selected',active);item.setAttribute('aria-pressed',active?'true':'false')});
+ try{
+  await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar,customAvatar:avatar});
+  if(s.me)s.me.avatar=avatar;
+  say('已切换回自定义头像');
+ }catch(e){
+  if(picker)picker.querySelectorAll('.player-avatar-choice').forEach(item=>{const active=item.id===previousId||(previousId==='playerAvatarCustom'&&item.classList.contains('player-avatar-custom-choice'));item.classList.toggle('is-selected',active);item.setAttribute('aria-pressed',active?'true':'false')});
+  say('切换自定义头像失败：'+e.message);
+ }
+}
 async function renderCustomPlayerAvatarTile(avatar,customAvatar=''){
  const picker=$('playerAvatarBox')?.querySelector('.player-avatar-picker');if(!picker)return;
  const uploadTile=picker.querySelector('.player-avatar-upload');if(!uploadTile)return;
@@ -3501,11 +3517,12 @@ async function renderCustomPlayerAvatarTile(avatar,customAvatar=''){
  let customTile=picker.querySelector('.player-avatar-custom-choice');
  if(customValid){
   if(!customTile){
-   customTile=document.createElement('div');customTile.className='player-avatar-choice player-avatar-custom-choice';customTile.title='已上传的自定义头像';customTile.setAttribute('aria-label','已上传的自定义头像');
+   customTile=document.createElement('button');customTile.type='button';customTile.className='player-avatar-choice player-avatar-custom-choice';customTile.title='切换回自定义头像';customTile.setAttribute('aria-label','切换回自定义头像');
    const img=document.createElement('img');img.className='player-avatar-custom-image';img.alt='已上传的自定义头像';customTile.appendChild(img);
    picker.insertBefore(customTile,uploadTile);
   }
   const image=customTile.querySelector('img');if(image&&image.src!==displayCustomAvatar)image.src=displayCustomAvatar;
+  customTile.onclick=()=>selectCustomPlayerAvatar(customTile);customTile.setAttribute('aria-pressed',selectedId==='playerAvatarCustom'?'true':'false');
  }else if(customTile){customTile.remove();customTile=null}
  uploadTile.title='上传自定义头像';uploadTile.setAttribute('aria-label','上传自定义头像');
  picker.querySelectorAll('.player-avatar-choice').forEach(tile=>{tile.classList.remove('is-selected');tile.setAttribute('aria-pressed','false')});
