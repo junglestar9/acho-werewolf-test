@@ -21,6 +21,7 @@ async function authenticateHostSession(roomId:string,credential:string,legacyHas
  return null;
 }
 const alive=(p:any)=>p?.alive!==false;
+function invalidatePendingLegacy(e:any,p:any){const pending=Array.isArray(e.pendingLegacy)?e.pendingLegacy:[];const invalidated=pending.filter((item:any)=>String(item.targetPlayerId)===String(p?.id));if(!invalidated.length)return;e.pendingLegacy=pending.filter((item:any)=>String(item.targetPlayerId)!==String(p?.id));e.legacyHistory=Array.isArray(e.legacyHistory)?e.legacyHistory:[];for(const item of invalidated)e.legacyHistory.push({...item,status:"invalidated_target_eliminated",invalidatedAt:new Date().toISOString(),invalidatedRound:Number(e.round||1)});}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return out({error:"method_not_allowed"},405);
@@ -124,7 +125,7 @@ Deno.serve(async req=>{
    if(prior?.decision==="success")continue;
    const actualDeath=prior?.decision==="failure"?players.find((x:any)=>x.id===prior.guardianPlayerId):p;
    if(!actualDeath||!alive(actualDeath))continue;
-   actualDeath.alive=false;actualDeath.eliminatedRound=Number(e.round||1);
+   actualDeath.alive=false;actualDeath.eliminatedRound=Number(e.round||1);invalidatePendingLegacy(e,actualDeath);
    if(actualDeath.role==="witch"&&actualDeath.awakeningSkillChoices?.["AW-002"]?.enabled===true)actualDeath.awakeningScentDeathRound=Number(e.round||1);
    if(actualDeath.id!==p.id){d.id=actualDeath.id;d.reason="守护失败，守护者替目标承受死亡";}
    resolvedDeaths.push(d);
