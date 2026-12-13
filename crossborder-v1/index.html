@@ -2993,7 +2993,7 @@ function renderPlayerInventory(d){
    if(use&&(isYihua||isSwap)&&!targetSeat){
     window.__yihuaChoosingCardId=cardId;
     await api("player",{roomCode:s.code,playerToken:s.player,action:"set_effect_card_decision",cardId,use:true});
-    say("移花接木已启用，请在操作区选择目标");
+    say(isSwap?"换帅已启用，请选择交换对象":"移花接木已启用，请在操作区选择目标");
     await refresh();
     return;
    }
