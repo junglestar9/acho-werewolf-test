@@ -380,6 +380,18 @@ Deno.serve(async req=>{
      revealEvents.push({audience:"host",event_type:"mirror_role_revealed",payload:{playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole,copiedRole,copyFailed:!copiedRole}});
     }else if(choice.enabled===true&&choice.copiedRole){copiedRoles.push(String(choice.copiedRole));}
    }
+   // AW-005 沉默：60 秒结束仍未点选目标，默认放弃，不随机指定。
+   for(const row of (dbps||[])){
+    if(row.is_alive===false)continue;
+    const ps=structuredClone(row.private_state||{});
+    const assigned=Array.isArray(ps.awakeningSkills)?ps.awakeningSkills:[];
+    if(!assigned.some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-005"))continue;
+    const choices={...(ps.awakeningSkillChoices||{})};
+    if(!choices["AW-005"]){
+     choices["AW-005"]={enabled:false,decision:"skip",skillCode:"AW-005",decidedAt:new Date().toISOString(),autoSkipped:true,targetPlayerId:null,targetSeat:null,targetName:null};
+     ps.awakeningSkillChoices=choices;saveOpeningPrivateState(row.id,ps);
+    }
+   }
    // 移花接木：开局60秒结束后才揭示目标职业；夜枭与平民判定失效，成功者保留原职业并额外取得技能。
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
