@@ -110,13 +110,16 @@ Deno.serve(async req=>{
   const scentShooterIds=new Set(scentShots.map((a:any)=>a.playerId));
   deaths.sort((a:any,b:any)=>Number(scentShooterIds.has(b.id))-Number(scentShooterIds.has(a.id)));
   const pendingHunters=Array.isArray(e.pendingHunters)?e.pendingHunters:[];
+  if(Array.isArray(e.pendingNightResolvedDeaths))resolvedDeaths.push(...e.pendingNightResolvedDeaths);
+  if(Array.isArray(e.pendingNightPublicEvents))publicEvents.push(...e.pendingNightPublicEvents);
+  delete e.pendingNightResolvedDeaths;delete e.pendingNightPublicEvents;
   for(const d of deaths){
    const p=players.find((x:any)=>x.id===d.id);
    if(!p||!alive(p))continue;
    const guard=(Array.isArray(e.awakeningGuards)?e.awakeningGuards:[]).find((g:any)=>g.targetPlayerId===p.id&&!g.used&&!g.triggered&&players.some((x:any)=>x.id===g.guardianPlayerId&&alive(x)));
    if(guard){
     const pending={requestId:crypto.randomUUID(),guardianPlayerId:guard.guardianPlayerId,guardianSeat:guard.guardianSeat,targetPlayerId:p.id,targetSeat:p.seat,targetName:p.name,guardianName:guard.guardianName,reason:d.reason,source:"night",createdAt:new Date().toISOString()};
-    e.pendingAwakeningGuard=pending;
+    e.pendingAwakeningGuard=pending;e.pendingHunters=pendingHunters;e.pendingNightResolvedDeaths=resolvedDeaths;e.pendingNightPublicEvents=publicEvents;
     const hostState={...(r.host_state||{}),pendingAwakeningGuard:pending};
     const publicState={...(r.public_state||{}),status:r.status,phase:r.phase,round:e.round||0};
     const {data:guardVersion,error:guardError}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_player_updates:updates,p_events:[{audience:"host",event_type:"awakening_guard_pending",payload:{requestId:pending.requestId,guardianSeat:guard.guardianSeat,targetSeat:p.seat,reason:d.reason}}]});
@@ -136,7 +139,7 @@ Deno.serve(async req=>{
    const flameChoice=actualDeath.awakeningSkillChoices?.["AW-006"]||actualDeath.privateState?.awakeningSkillChoices?.["AW-006"]||{};
    if(flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actualDeath.id)]!==true){
     const pending={requestId:crypto.randomUUID(),playerId:actualDeath.id,seat:actualDeath.seat,name:actualDeath.name,reason:actualReason,source:"night",round:Number(e.round||1),phase:"night",createdAt:new Date().toISOString()};
-    e.pendingAwakeningFlame=pending;
+    e.pendingAwakeningFlame=pending;e.pendingHunters=pendingHunters;e.pendingNightResolvedDeaths=resolvedDeaths;e.pendingNightPublicEvents=publicEvents;
     const hostState={...(r.host_state||{}),pendingAwakeningFlame:pending};
     const publicState={...(r.public_state||{}),status:r.status,phase:r.phase,round:e.round||0};
     const {data:flameVersion,error:flameError}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_player_updates:updates,p_events:[{audience:"host",event_type:"awakening_flame_rebirth_pending",payload:{requestId:pending.requestId,playerId:actualDeath.id,playerSeat:actualDeath.seat,playerName:actualDeath.name,reason:actualReason,source:"night",round:pending.round}}]});
@@ -152,6 +155,7 @@ Deno.serve(async req=>{
    const hasHunterSkill=(actualDeath.role==="hunter"||actualDeath.copiedRole==="hunter"||actualDeath.privateState?.borrowedSkill?.role==="hunter")&&!(actualDeath.privateState?.borrowedSkillLock?.role==="hunter"&&Number(actualDeath.privateState?.borrowedSkillLock?.round)===Number(e.round||1));
    if(hasHunterSkill&&(d.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true))pendingHunters.push(actualDeath.seat);
   }
+  delete e.pendingNightResolvedDeaths;delete e.pendingNightPublicEvents;
   if(!resolvedDeaths.length&&!publicEvents.length)publicEvents.push("昨夜是平安夜");
   e.lastNight={wolfTargetId,witchSave:!!save,poisonTargetId:poison?.targetPlayerId||null,deaths:resolvedDeaths.map(d=>({playerId:d.id,reason:d.reason})),wolfTied};
   const playerLabel=(id:string)=>{const p=players.find((x:any)=>x.id===id);return p?{playerId:p.id,seat:p.seat,name:p.name}:null;};
