@@ -119,7 +119,7 @@ Deno.serve(async req=>{
   const stolenRole=stolenActive?"witch":null;
   const used={save:false,poison:false,...(storedPrivateState.used||{})};
   const nativeProfessionSkillDisabled=e.awakeningSilence?.enabled===true&&e.awakeningSilence.targetPlayerId===me.id;
-  const factionPlayer=(e.players||[]).find((p:any)=>String(p.id)===String(me.id))||{id:me.id,role,faction:storedPrivateState.faction};
+  const factionPlayer=Object.keys(enginePlayer).length?enginePlayer:{id:me.id,role,faction:storedPrivateState.faction};
   factionPlayer.faction=factionPlayer.faction||storedPrivateState.faction||(role==="wolf"?"wolf":role?"good":null);
   const meIsWolf=isWolfFactionMember(factionPlayer);
   const myNightActions=myActions.map((a:any)=>a.type);
