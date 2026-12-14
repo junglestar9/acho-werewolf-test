@@ -103,14 +103,14 @@ Deno.serve(async req=>{
    if(!heartbeatPlayer)return out({error:"invalid_player_token"},403);
   }
   const e=r.engine_state||{},acts=Array.isArray(e.actions)?e.actions:[];
-  const role=me.role||null,storedPrivateState=me.private_state||{};
+  const role=me.role||null,storedPrivateState=me.private_state||{},myActions=acts.filter((a:any)=>a.playerId===me.id);
   const enginePlayer=(e.players||[]).find((p:any)=>String(p.id)===String(me.id))||{};
   const enginePrivateState=enginePlayer.privateState||{};
   const awakeningChoices=storedPrivateState.awakeningSkillChoices||enginePrivateState.awakeningSkillChoices||{};
   const mirrorChoice=awakeningChoices["AW-001"]||{};
   const copiedRole=mirrorChoice.enabled===true?String(storedPrivateState.copiedRole||mirrorChoice.copiedRole||enginePrivateState.copiedRole||enginePlayer.copiedRole||""):"";
-  const stolenAction=acts.find((a:any)=>a.type==="witch_steal_potion"&&a.playerId===me.id)||null;
-  const stolenPotion=storedPrivateState.stolenPotion||enginePrivateState.stolenPotion||enginePlayer.stolenPotion||(stolenAction?{type:stolenAction.potionType,used:acts.some((a:any)=>a.playerId===me.id&&(a.type==="witch_save"||a.type==="witch_poison")&&new Date(a.createdAt||0).getTime()>=new Date(stolenAction.createdAt||0).getTime()),stolenAt:stolenAction.createdAt||null}:null);
+  const stolenAction=myActions.find((a:any)=>a.type==="witch_steal_potion")||null;
+  const stolenPotion=storedPrivateState.stolenPotion||enginePrivateState.stolenPotion||enginePlayer.stolenPotion||(stolenAction?{type:stolenAction.potionType,used:myActions.some((a:any)=>(a.type==="witch_save"||a.type==="witch_poison")&&new Date(a.createdAt||0).getTime()>=new Date(stolenAction.createdAt||0).getTime()),stolenAt:stolenAction.createdAt||null}:null);
   const stolenActive=!!stolenPotion&&stolenPotion.used!==true;
   const stolenRole=stolenActive?"witch":null;
   const used={save:false,poison:false,...(storedPrivateState.used||{})};
@@ -118,9 +118,9 @@ Deno.serve(async req=>{
   const factionPlayer=(e.players||[]).find((p:any)=>String(p.id)===String(me.id))||{id:me.id,role,faction:storedPrivateState.faction};
   factionPlayer.faction=factionPlayer.faction||storedPrivateState.faction||(role==="wolf"?"wolf":role?"good":null);
   const meIsWolf=isWolfFactionMember(factionPlayer);
-  const myNightActions=acts.filter((a:any)=>a.playerId===me.id).map((a:any)=>a.type);
+  const myNightActions=myActions.map((a:any)=>a.type);
   // Recover a seer result from the private engine action if the player row private_state was not persisted.
-  const seerAction=(role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?acts.find((a:any)=>a.type==="seer_check"&&a.playerId===me.id):null;
+  const seerAction=(role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?myActions.find((a:any)=>a.type==="seer_check"):null;
   const seerTarget=seerAction?((e.players||[]).find((p:any)=>p.id===seerAction.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===seerAction.targetPlayerId)):null;
   const allSeerActions=[...(Array.isArray(e.seerHistory)?e.seerHistory:[]),...acts.filter((a:any)=>a.type==="seer_check")];
   const seerHistory=(role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?allSeerActions.filter((a:any)=>a.playerId===me.id).map((a:any)=>{const target=(e.players||[]).find((p:any)=>p.id===a.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===a.targetPlayerId);return target?{targetPlayerId:target.id,seat:target.seat,name:target.name||target.display_name||"玩家",alignment:getFactionAlignment(target),checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
@@ -146,7 +146,7 @@ Deno.serve(async req=>{
   const nativeFirstNightBlocked=firstNight&&stolenFromMe&&(role==="seer"||role==="witch");
   const stolenRoleSkillUsed=storedPrivateState.stolenRoleSkillUsed===true||enginePrivateState.stolenRoleSkillUsed===true;
   const myVoteKind=r.phase==="runoff"?"runoff_vote":"vote";
-  const myVoteAction=acts.filter((a:any)=>a.playerId===me.id&&a.kind===myVoteKind).slice(-1)[0]||null;
+  const myVoteAction=myActions.filter((a:any)=>a.kind===myVoteKind).slice(-1)[0]||null;
   const myVote=!!myVoteAction;
   const myVoteTargetSeat=myVoteAction&&!myVoteAction.abstain?Number(myVoteAction.target):null;
   const activeTurn=!e.paused&&r.status==="in_game"&&r.phase==="night"&&((e.activeRole===role&&(role!=="wolf"||meIsWolf))||(copiedRole&&e.activeRole===copiedRole)||(stolenRoleSkill&&e.activeRole===stolenRoleSkill)||(meIsWolf&&e.activeRole==="wolf"))&&me.is_alive!==false;
@@ -171,7 +171,7 @@ Deno.serve(async req=>{
   }
   const canHunterShot=(role==="hunter"||copiedRole==="hunter"||stolenRoleSkill==="hunter")&&!nativeProfessionSkillDisabled&&me.is_alive===false&&r.phase==="hunter"&&(e.pendingHunters||[])[0]===me.seat;
   const scentChoice=awakeningChoices["AW-002"]||{};
-  const scentAction=acts.find((a:any)=>a.playerId===me.id&&(a.type==="hunter_scent_shot"||a.type==="hunter_scent_pass"))||null;
+  const scentAction=myActions.find((a:any)=>a.type==="hunter_scent_shot"||a.type==="hunter_scent_pass")||null;
   const isHunterScentStage=r.status==="in_game"&&r.phase==="night"&&e.activeRole==="hunter_scent"&&role==="hunter"&&scentChoice.enabled===true;
   const canHunterScent=isHunterScentStage&&me.is_alive!==false&&!nativeProfessionSkillDisabled&&!scentAction&&!!e.roleTurnDeadline;
   const canLastWords=false;
