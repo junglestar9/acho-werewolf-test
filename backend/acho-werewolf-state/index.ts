@@ -186,10 +186,15 @@ Deno.serve(async req=>{
   const roleActionSkill=canSeerCheck?"seer":(canChooseStolenPotion||canWitchSave||canWitchPoison?"witch":null);
   let witchVictim:any=null;
   if((role==="witch"||copiedRole==="witch"||stolenRoleSkill==="witch")&&r.status==="in_game"&&r.phase==="night"){
-   const enginePlayers=e.players||[],aliveWolfIds=new Set(enginePlayers.filter((p:any)=>p.alive&&isWolfFactionMember(p)).map((p:any)=>String(p.id)));
-   const voteType=e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"),counts:Record<string,number>={};for(const a of acts){const target=playerIndex.get(String(a.targetPlayerId));if(a.type===voteType&&aliveWolfIds.has(String(a.playerId))&&target?.alive)counts[String(a.targetPlayerId)]=(counts[String(a.targetPlayerId)]||0)+1;}
-   const vals=Object.values(counts),max=vals.length?Math.max(...vals):0,leaders=Object.keys(counts).filter(k=>counts[k]===max);
-   if(max>0&&leaders.length===1){const victim=playerIndex.get(String(leaders[0]));if(victim?.alive)witchVictim={seat:victim.seat,name:victim.name};}
+   const voteType=e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"),counts:Record<string,number>={};let max=0,leaderCount=0,leaderId="";
+   for(const a of acts){
+    if(a.type!==voteType)continue;
+    const wolf=playerIndex.get(String(a.playerId)),target=playerIndex.get(String(a.targetPlayerId));
+    if(!wolf?.alive||!isWolfFactionMember(wolf)||!target?.alive)continue;
+    const targetId=String(a.targetPlayerId),count=(counts[targetId]||0)+1;counts[targetId]=count;
+    if(count>max){max=count;leaderCount=1;leaderId=targetId;}else if(count===max){leaderCount++;}
+   }
+   if(max>0&&leaderCount===1){const victim=playerIndex.get(leaderId);if(victim?.alive)witchVictim={seat:victim.seat,name:victim.name};}
   }
   const canHunterShot=(role==="hunter"||copiedRole==="hunter"||stolenRoleSkill==="hunter")&&!nativeProfessionSkillDisabled&&me.is_alive===false&&r.phase==="hunter"&&(e.pendingHunters||[])[0]===me.seat;
   const scentChoice=awakeningChoices["AW-002"]||{};
