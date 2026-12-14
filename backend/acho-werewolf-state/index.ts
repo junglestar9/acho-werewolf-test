@@ -96,7 +96,8 @@ Deno.serve(async req=>{
   const th=await hash(token);const {data:me,error:pe}=await db.from("ww_players").select("id,seat,display_name,role,is_alive,is_online,private_state,updated_at").eq("room_id",r.id).eq("token_hash",th).maybeSingle();
   if(pe)throw pe;
   if(!me)return out({error:"invalid_player_token"},403);
-  const preRole=me.role||null,preStored=me.private_state||{},preEnginePlayer=(r.engine_state?.players||[]).find((p:any)=>String(p.id)===String(me.id))||{},preEnginePrivate=preEnginePlayer.privateState||{},preAwakening=preStored.awakeningSkillChoices||preEnginePrivate.awakeningSkillChoices||{},preMirror=preAwakening["AW-001"]||{},preCopiedRole=preMirror.enabled===true?String(preStored.copiedRole||preMirror.copiedRole||preEnginePrivate.copiedRole||preEnginePlayer.copiedRole||""):"";
+  const playerIndex=new Map((r.engine_state?.players||[]).map((p:any)=>[String(p.id),p]));
+  const preRole=me.role||null,preStored=me.private_state||{},preEnginePlayer=playerIndex.get(String(me.id))||{},preEnginePrivate=preEnginePlayer.privateState||{},preAwakening=preStored.awakeningSkillChoices||preEnginePrivate.awakeningSkillChoices||{},preMirror=preAwakening["AW-001"]||{},preCopiedRole=preMirror.enabled===true?String(preStored.copiedRole||preMirror.copiedRole||preEnginePrivate.copiedRole||preEnginePlayer.copiedRole||""):"";
   const needsRoomPlayerDetails=(Number(r.engine_state?.round||1)===1&&(preRole==="seer"||preRole==="witch"))||(r.status==="in_game"&&r.phase==="night"&&r.engine_state?.activeRole==="witch"&&!r.engine_state?.paused&&me.is_alive!==false&&preCopiedRole==="witch");
   const {data:dbps,error:playersError}=needsRoomPlayerDetails?await db.from("ww_players").select("id,effectCardChoices:private_state->effectCardChoices,used:private_state->used").eq("room_id",r.id):{data:[],error:null};
   if(playersError)throw playersError;
@@ -109,7 +110,7 @@ Deno.serve(async req=>{
   const e=r.engine_state||{},acts=Array.isArray(e.actions)?e.actions:[];
   const role=me.role||null,storedPrivateState=me.private_state||{},myActions=acts.filter((a:any)=>a.playerId===me.id);
   const enginePlayer=preEnginePlayer;
-  const targetPlayersById=new Map((e.players||[]).map((p:any)=>[String(p.id),p]));for(const p of publicState.players||[]){if(!targetPlayersById.has(String(p.id)))targetPlayersById.set(String(p.id),p);}
+  const targetPlayersById=playerIndex;for(const p of publicState.players||[]){if(!targetPlayersById.has(String(p.id)))targetPlayersById.set(String(p.id),p);}
   const enginePrivateState=enginePlayer.privateState||{};
   const awakeningChoices=storedPrivateState.awakeningSkillChoices||enginePrivateState.awakeningSkillChoices||{};
   const mirrorChoice=awakeningChoices["AW-001"]||{};
