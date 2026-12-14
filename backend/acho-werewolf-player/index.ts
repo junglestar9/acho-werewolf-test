@@ -858,13 +858,9 @@ Deno.serve(async req=>{
      const victim=max>0&&leaders.length===1?live.find((p:any)=>p.id===leaders[0]):null;
      for(const bot of witchBots){
       const stolen=bot.private_state?.stolenPotion,used=bot.private_state?.used||{};
-      const botMirrorChoice=bot.private_state?.awakeningSkillChoices?.["AW-001"]||{};
-      const mirrorSource=(dbps||[]).find((row:any)=>row.id===botMirrorChoice.targetPlayerId);
-      const mirrorSourcePrivate=mirrorSource?.private_state||{};
-      const mirrorSourceUsed={save:false,poison:false,...(mirrorSourcePrivate.used||{})};
-      if(bot.private_state?.copiedRole==="witch"&&!stolen&&mirrorSource){
-       const potionType=!mirrorSourceUsed.save?"save":!mirrorSourceUsed.poison?"poison":null;
-       if(potionType){await submitBot(bot,"witch_steal_potion",null,{potionType});continue;}
+      if(bot.private_state?.copiedRole==="witch"&&!stolen){
+       const potionType=victim?"save":"poison";
+       await submitBot(bot,"witch_select_stolen_potion",null,{potionType});continue;
       }
       const canSave=stolen?stolen.type==="save"&&stolen.used!==true:used.save!==true;
       const canPoison=stolen?stolen.type==="poison"&&stolen.used!==true:used.poison!==true;
