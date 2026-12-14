@@ -135,11 +135,11 @@ Deno.serve(async req=>{
      e.pendingAwakeningFlame=flame;e.pendingDayDeath={targetPlayerId:actual.id,reason,source:"day",resumePhase:String(pending.resumePhase||"day"),flameRebirth:true};flamePending=true;
     }else{
      actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;invalidatePendingLegacy(e,actual);updates.push({player_id:actual.id,is_alive:false});
-     (e.publicEvents??=[]).push({text:reason,seat:actual.seat,name:actual.name});
+     (e.publicEvents??=[]).push({text:"守护失败"});
      if(actual.role==="hunter"||actual.copiedRole==="hunter")e.pendingHunters.push(actual.seat);
     }
    }else{
-    (e.publicEvents??=[]).push({text:"守护生效，目标免于本次死亡",seat:target?.seat,name:target?.name});
+    (e.publicEvents??=[]).push({text:"守护成功"});
    }
    if(!flamePending){
     e.pendingDayDeath=null;
