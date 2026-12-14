@@ -164,11 +164,10 @@ Deno.serve(async req=>{
   const roleActionSkill=canSeerCheck?"seer":(canChooseStolenPotion||canWitchSave||canWitchPoison?"witch":null);
   let witchVictim:any=null;
   if((role==="witch"||copiedRole==="witch"||stolenRoleSkill==="witch")&&r.status==="in_game"&&r.phase==="night"){
-   const wolves=(e.players||[]).filter((p:any)=>p.alive&&isWolfFactionMember(p));
-   const votes=acts.filter((a:any)=>a.type===((e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote")))&&wolves.some((w:any)=>w.id===a.playerId)&& (e.players||[]).some((p:any)=>p.id===a.targetPlayerId&&p.alive));
-   const counts:Record<string,number>={};for(const v of votes)counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
+   const enginePlayers=e.players||[],aliveWolfIds=new Set(enginePlayers.filter((p:any)=>p.alive&&isWolfFactionMember(p)).map((p:any)=>p.id)),alivePlayersById=new Map(enginePlayers.filter((p:any)=>p.alive).map((p:any)=>[p.id,p]));
+   const voteType=e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"),counts:Record<string,number>={};for(const a of acts){if(a.type===voteType&&aliveWolfIds.has(a.playerId)&&alivePlayersById.has(a.targetPlayerId))counts[a.targetPlayerId]=(counts[a.targetPlayerId]||0)+1;}
    const vals=Object.values(counts),max=vals.length?Math.max(...vals):0,leaders=Object.keys(counts).filter(k=>counts[k]===max);
-   if(max>0&&leaders.length===1){const victim=(e.players||[]).find((p:any)=>p.id===leaders[0]&&p.alive);if(victim)witchVictim={seat:victim.seat,name:victim.name};}
+   if(max>0&&leaders.length===1){const victim=alivePlayersById.get(leaders[0]);if(victim)witchVictim={seat:victim.seat,name:victim.name};}
   }
   const canHunterShot=(role==="hunter"||copiedRole==="hunter"||stolenRoleSkill==="hunter")&&!nativeProfessionSkillDisabled&&me.is_alive===false&&r.phase==="hunter"&&(e.pendingHunters||[])[0]===me.seat;
   const scentChoice=awakeningChoices["AW-002"]||{};
