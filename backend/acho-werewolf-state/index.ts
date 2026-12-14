@@ -156,7 +156,7 @@ Deno.serve(async req=>{
   const witchPotionUsedThisNight=myNightActions.some((t:string)=>t==="witch_save"||t==="witch_poison");
   const witchStealUsedThisNight=myNightActions.includes("witch_steal_potion");
   const sourcePotionState=(dbps||[]).find((p:any)=>p.id===mirrorChoice.targetPlayerId)?.used||{};
-  const sourceUsed={save:false,poison:false,...(sourcePotionState.used||{})};
+  const sourceUsed={save:false,poison:false,...(sourcePotionState||{})};
   const canWitchSteal=activeTurn&&!nativeProfessionSkillDisabled&&copiedRole==="witch"&&!storedPrivateState.stolenPotion&&!witchStealUsedThisNight&&!witchPotionUsedThisNight&&["save","poison"].some((t:string)=>!sourceUsed[t]);
   const canChooseStolenPotion=activeTurn&&!nativeProfessionSkillDisabled&&stolenRoleSkill==="witch"&&firstNight&&(!stolenPotion||stolenPotion.used!==true)&&!myNightActions.some((t:string)=>t==="witch_save"||t==="witch_poison"||t==="witch_pass");
   const canWitchSave=activeTurn&&!nativeProfessionSkillDisabled&&!(role==="witch"&&nativeFirstNightBlocked)&&e.activeRole==="witch"&&!witchPotionUsedThisNight&&((role==="witch"&&!used.save)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="save")||(stolenRoleSkill==="witch"&&stolenActive&&stolenPotion?.type==="save"));
