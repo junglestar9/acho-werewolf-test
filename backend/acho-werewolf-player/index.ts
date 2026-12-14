@@ -62,7 +62,7 @@ Deno.serve(async req=>{
    const tasks:any[]=[];
    for(const item of skills){
     const code=String(item.code||item.skill_code||"").toUpperCase();
-    if(!["AW-001","AW-002","AW-003","AW-004","AW-005"].includes(code))continue;
+    if(!["AW-001","AW-002","AW-003","AW-004","AW-005","AW-006"].includes(code))continue;
     const saved=choices[code]||{},enabled=saved.enabled===true;
     const common={id:code,choice:code==="AW-001"||code==="AW-004"?(saved.targetSeat==null?null:String(saved.targetSeat)):null,status:enabled?"selected":"undecided",skipped:saved.enabled===false};
     if(code==="AW-001")tasks.push({...common,kind:"mirror_target",legalChoices:legalTargets});
@@ -76,6 +76,7 @@ Deno.serve(async req=>{
      tasks.push({...common,kind:"slash_card",choice:enabled?choiceId:null,legalChoices:[{id:choiceId,name:choiceName}]});
     }
     if(code==="AW-005")tasks.push({...common,kind:"silence_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",seat:"启用",name:"沉默技能"}]});
+    if(code==="AW-006")tasks.push({...common,kind:"flame_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",name:"启用烈焰重生"}]});
    }
    return out({ok:true,active,paused:!!e.paused,deadline,serverNow,tasks});
   }
@@ -83,7 +84,7 @@ Deno.serve(async req=>{
    if(r.status!=="in_game"||r.phase!=="opening"||e.paused||Date.now()>=Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_expired"},409);
    if(!actorRow.is_alive)return out({error:"player_eliminated"},403);
    const skillCode=String(b.operationId||"").trim().toUpperCase(),enabled=action==="submit_opening_operation",choice=String(b.choice||"");
-   if(!["AW-001","AW-002","AW-003","AW-004","AW-005"].includes(skillCode))return out({error:"invalid_opening_operation"},400);
+   if(!["AW-001","AW-002","AW-003","AW-004","AW-005","AW-006"].includes(skillCode))return out({error:"invalid_opening_operation"},400);
    if(enabled&&(skillCode==="AW-001"||skillCode==="AW-004"))b.targetSeat=Number(choice);
    if(enabled&&skillCode==="AW-003"){
      const splitId=String(actorRow.private_state?.awakeningSplitCardId||"");
@@ -91,6 +92,7 @@ Deno.serve(async req=>{
      if(!splitId&&choice!=="启用")return out({error:"opening_split_card_mismatch"},409);
     }
    if(enabled&&skillCode==="AW-005"&&choice!=="启用")return out({error:"invalid_opening_choice"},400);
+   if(enabled&&skillCode==="AW-006"&&choice!=="启用")return out({error:"invalid_opening_choice"},400);
    b.skillCode=skillCode;b.enabled=enabled;action="set_awakening_activation";
   }
   if(action==="set_effect_card_decision"){
@@ -247,7 +249,7 @@ Deno.serve(async req=>{
     if(skillCode==="AW-005"&&e.awakeningSilence?.sourcePlayerId===actor.id)delete e.awakeningSilence;
    }else{
     const activatedAt=new Date().toISOString();
-    choices[skillCode]={enabled:true,skillCode,activatedAt,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!copiedRole}:{ } ),...(skillCode==="AW-005"?{duration:"until_game_end"}:{})};
+    choices[skillCode]={enabled:true,skillCode,activatedAt,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!copiedRole}:{ } ),...(skillCode==="AW-005"?{duration:"until_game_end"}:{}),...(skillCode==="AW-006"?{duration:"until_first_elimination",used:false}:{})};
     if(skillCode==="AW-001"){
      privateState.copiedRole=copiedRole;
      privateState.copiedSkillUsed=false;
@@ -606,6 +608,16 @@ Deno.serve(async req=>{
     if(!target)return out({error:"legacy_target_not_found"},404);
     if(String(target.id)===String(actor.id))return out({error:"legacy_self_not_allowed"},409);
     if(!alive(target))return out({error:"legacy_target_not_alive"},409);
+    const flameChoice=privateState.awakeningSkillChoices?.["AW-006"]||{};
+    if(flameChoice.enabled===true&&e.awakeningFlameUsed?.[actor.id]!==true){
+     if(e.pendingAwakeningFlame)return out({error:"awakening_flame_pending"},409);
+     const pending={requestId:crypto.randomUUID(),playerId:actor.id,seat:actor.seat,name:actor.name,reason:"使用遗志",source:"effect_card",round:Number(e.round||1),phase:r.phase,cardId,cardName:card.name||"遗志",createdAt:new Date().toISOString()};
+     e.pendingAwakeningFlame=pending;
+     const hs=structuredClone(r.host_state||{});hs.players=(players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));hs.pendingAwakeningFlame=pending;
+     const {data:flameVersion,error:flameError}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:[{audience:"host",event_type:"awakening_flame_rebirth_pending",payload:{requestId:pending.requestId,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,reason:pending.reason,source:pending.source,round:pending.round,cardName:pending.cardName}}]});
+     if(flameError){if(flameError.code==="40001")return out({error:"state_conflict_retry"},409);throw flameError;}
+     return out({ok:true,pendingAwakeningFlame:true,version:flameVersion});
+    }
     if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
     const sourceRole=String(actor.role||privateState.role||"");
     if(!["villager","wolf","witch","hunter","seer"].includes(sourceRole))return out({error:"legacy_source_role_invalid"},409);
