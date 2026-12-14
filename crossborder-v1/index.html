@@ -3171,8 +3171,10 @@ function renderPlayerInventory(d){
    if(opening){
     if(code==="AW-005"&&enabled){
      controls='<small>沉默已生效，目标为 '+Number(choice.targetSeat||0)+' 号。本局不可撤销或更改目标。</small>';
+    }else if(code==="AW-005"){
+     controls='<small>点击一名其他存活玩家即可立即启用沉默。点击「不选择」或 60 秒内未选择，均视为放弃。</small><select class="player-target-select" data-skill-target="'+index+'" data-skill-auto-target="'+index+'"><option value="">选择目标玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" class="alt" data-skill-skip="'+index+'">不选择</button></div>';
     }else if(targetSkills.has(code)){
-     controls=(code==="AW-005"?'<small>选择一名其他存活玩家。启用后目标固定，整局不可撤销。</small>':'')+'<select class="player-target-select" data-skill-target="'+index+'"><option value="">选择目标玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"更换目标 / 确认":"启用技能")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">不启用</button></div>';
+     controls='<select class="player-target-select" data-skill-target="'+index+'"><option value="">选择目标玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"更换目标 / 确认":"启用技能")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">不启用</button></div>';
     }else{
      const note=code==="AW-003"?"启用后，获得主持人预先指定的独立「转瞬」卡。":code==="AW-006"?"首次被淘汰时免除本次淘汰，触发后本局失效。触发过程不会向玩家显示提示。":"";
      controls=(note?'<small>'+escapeText(note)+'</small>':'')+(code==="AW-003"&&enabled?'<small>斩击已启用；已生成主持人预设的「转瞬」卡。启用后不可撤销。</small>':'<div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"已启用":"启用")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">'+(enabled?"取消启用":"不启用")+'</button></div>');
@@ -3396,6 +3398,7 @@ function renderPlayerInventory(d){
    await refresh();
   }catch(e){say("觉醒技能操作失败："+e.message);await refresh().catch(()=>{})}
  };
+ skillBox?.querySelectorAll("[data-skill-auto-target]").forEach(select=>select.addEventListener("change",()=>{if(select.value)runSkill(Number(select.dataset.skillAutoTarget),true)}));
  skillBox?.querySelectorAll("[data-skill-enable]").forEach(button=>button.addEventListener("click",()=>runSkill(Number(button.dataset.skillEnable),true)));
  skillBox?.querySelectorAll("[data-skill-skip]").forEach(button=>button.addEventListener("click",()=>runSkill(Number(button.dataset.skillSkip),false)));
  const runEffect=async(index,use,targetSeat=null)=>{
