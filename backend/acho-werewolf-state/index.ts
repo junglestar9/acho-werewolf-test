@@ -126,11 +126,12 @@ Deno.serve(async req=>{
   const meIsWolf=isWolfFactionMember(factionPlayer);
   const myNightActions=myActions.map((a:any)=>a.type),hasWitchPotionAction=myNightActions.some((t:string)=>t==="witch_save"||t==="witch_poison"),hasWitchPassAction=myNightActions.includes("witch_pass");
   // Recover a seer result from the private engine action if the player row private_state was not persisted.
-  const seerAction=(role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?myActions.find((a:any)=>a.type==="seer_check"):null;
+  const hasSeerSkill=role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer";
+  let seerAction:any=null;const mySeerActions:any[]=[];
+  if(hasSeerSkill){for(const a of myActions){if(a.type==="seer_check"){if(!seerAction)seerAction=a;mySeerActions.push(a);}}}
   const seerTarget=seerAction?targetPlayersById.get(String(seerAction.targetPlayerId)):null;
-  const mySeerActions=myActions.filter((a:any)=>a.type==="seer_check");
   const seerHistory:any[]=[];
-  if(role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer"){
+  if(hasSeerSkill){
    const appendSeerHistory=(a:any)=>{const target=targetPlayersById.get(String(a.targetPlayerId));if(target)seerHistory.push({targetPlayerId:target.id,seat:target.seat,name:target.name||target.display_name||"玩家",alignment:getFactionAlignment(target),checkedAt:a.createdAt||null});};
    for(const a of (Array.isArray(e.seerHistory)?e.seerHistory:[])){if(String(a.playerId)===String(me.id))appendSeerHistory(a);}
    for(const a of mySeerActions)appendSeerHistory(a);
