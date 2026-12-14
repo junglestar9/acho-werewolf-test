@@ -2289,6 +2289,9 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
 @media(max-width:360px){#identityAssetList.identity-asset-grid{grid-template-columns:1fr!important}}
 
 #player .player-role-card.has-custom-art{position:relative;padding:0!important;overflow:hidden;min-height:240px;background:#0b0b0b;border:1px solid rgba(190,160,110,.5);display:flex;align-items:center;justify-content:center}#player .player-role-card.has-custom-art>span,#player .player-role-card.has-custom-art>strong{display:none!important}#player .player-role-card .player-role-art{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;margin:0;border-radius:8px}
+#player .player-role-card.is-waiting{position:relative;min-height:240px!important;aspect-ratio:2/3;padding:0!important;overflow:hidden;border:1px solid rgba(190,160,110,.65);background:#100d0a url('./card-back.webp') center/100% 100% no-repeat!important;cursor:default}
+#player .player-role-card.is-waiting>span,#player .player-role-card.is-waiting>strong,#player .player-role-card.is-waiting>small{display:none!important}
+#player .player-role-card.is-waiting .player-role-art{display:none!important}
 .player-identity-zoom{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,5,10,.88);backdrop-filter:blur(6px);cursor:zoom-out}
 .player-identity-zoom[hidden]{display:none!important}
 .player-identity-zoom img{display:block;max-width:min(92vw,620px);max-height:90vh;width:auto;height:auto;object-fit:contain;border:2px solid #c7a365;border-radius:12px;box-shadow:0 18px 60px #000c}
@@ -3039,7 +3042,8 @@ async function renderPlayerIdentityCard(roleName,roleCode){
  const roleMap={wolf:'夜枭',seer:'言灵师',witch:'掌药师',hunter:'游侠',villager:'平民'};
  const role=String(roleName||roleMap[String(roleCode||'')]||'').trim();
  const existing=card.querySelector('.player-role-art');
- if(!role||role==='等待分配身份'){if(existing)existing.remove();card.classList.remove('has-custom-art');return;}
+ if(!role||role==='等待分配身份'){if(existing)existing.remove();card.classList.remove('has-custom-art');card.classList.add('is-waiting');return;}
+ card.classList.remove('is-waiting');
  try{
   const response=await fetch(IDENTITY_ASSET_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({action:'list'}),cache:'no-store'});
   const data=await response.json();
