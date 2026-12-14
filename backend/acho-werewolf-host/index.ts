@@ -514,6 +514,10 @@ Deno.serve(async req=>{
     const unavailable=assignedIds.filter((id:string)=>!cardById[id]);
     if(unavailable.length)return out({error:"assigned_effect_card_missing_or_disabled",cardIds:unavailable},409);
    }
+   for(const [seat,codes] of Object.entries(awakeningAssignments)){
+    const hasSlash=Array.isArray(codes)&&(codes as any[]).some((code:any)=>String(code).toUpperCase()==="AW-003");
+    if(hasSlash&&!String(splitCardAssignments[String(seat)]||"").trim())return out({error:"awakening_split_card_required",seat:Number(seat),message:"分配斩击时必须预设一张第二效果卡"},409);
+   }
    const splitAssignments=Object.entries(splitCardAssignments).filter(([,id]:any)=>String(id||"").trim());
    for(const [seat] of splitAssignments){
     const hasSlash=(awakeningAssignments[String(seat)]||[]).some((code:string)=>String(code).toUpperCase()==="AW-003");
