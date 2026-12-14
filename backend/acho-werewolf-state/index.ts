@@ -145,9 +145,12 @@ Deno.serve(async req=>{
    if(splitCardError)throw splitCardError;
    if(splitCard)awakeningSplitCard={id:splitCard.id,cardCode:splitCard.card_code,name:splitCard.name,imageUrl:splitCard.image_url||null,effectText:splitCard.effect_text||"",usageCondition:splitCard.usage_condition||"",usageLimit:Number(splitCard.usage_limit||1)};
   }
-  const myWitchActions=myActions.filter((a:any)=>a.type==="witch_save"||a.type==="witch_poison");
-  const allWitchActions=[...(Array.isArray(e.witchHistory)?e.witchHistory.filter((a:any)=>String(a.playerId)===String(me.id)):[]),...myWitchActions];
-  const witchHistory=(role==="witch"||copiedRole==="witch"||storedPrivateState.stolenRoleSkill==="witch"||enginePrivateState.stolenRoleSkill==="witch")?allWitchActions.map((a:any)=>{const target=targetPlayersById.get(String(a.targetPlayerId));return target?{action:a.type,seat:target.seat,name:target.name||target.display_name||"玩家",checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
+  const witchHistory:any[]=[];
+  if(role==="witch"||copiedRole==="witch"||storedPrivateState.stolenRoleSkill==="witch"||enginePrivateState.stolenRoleSkill==="witch"){
+   const appendWitchHistory=(a:any)=>{const target=targetPlayersById.get(String(a.targetPlayerId));if(target)witchHistory.push({action:a.type,seat:target.seat,name:target.name||target.display_name||"玩家",checkedAt:a.createdAt||null});};
+   for(const a of (Array.isArray(e.witchHistory)?e.witchHistory:[])){if(String(a.playerId)===String(me.id))appendWitchHistory(a);}
+   for(const a of myActions){if(a.type==="witch_save"||a.type==="witch_poison")appendWitchHistory(a);}
+  }
   const stolenRoleSkill=storedPrivateState.stolenRoleSkill||enginePrivateState.stolenRoleSkill||enginePlayer.stolenRoleSkill||null;
   const firstNight=Number(e.round||1)===1;
   const stolenFromMe=(dbps||[]).some((row:any)=>Object.values(row.effectCardChoices||{}).some((c:any)=>c?.yihuaResolved===true&&c.targetPlayerId===me.id&&c.stolenRoleSkill===role));
