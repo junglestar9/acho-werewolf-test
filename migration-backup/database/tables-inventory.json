@@ -1,0 +1,102 @@
+[
+  {
+    "name": "public.ww_rooms",
+    "rls_enabled": true,
+    "rows": 3
+  },
+  {
+    "name": "public.ww_players",
+    "rls_enabled": true,
+    "rows": 11
+  },
+  {
+    "name": "public.ww_events",
+    "rls_enabled": true,
+    "rows": 5849
+  },
+  {
+    "name": "public.ww_wolf_chat",
+    "rls_enabled": true,
+    "rows": 0
+  },
+  {
+    "name": "public.acho_admin_config",
+    "rls_enabled": true,
+    "rows": 1
+  },
+  {
+    "name": "public.acho_admin_sessions",
+    "rls_enabled": true,
+    "rows": 1
+  },
+  {
+    "name": "public.acho_room_creation_codes",
+    "rls_enabled": true,
+    "rows": 1
+  },
+  {
+    "name": "public.ww_host_sessions",
+    "rls_enabled": true,
+    "rows": 16
+  },
+  {
+    "name": "public.ww_host_action_logs",
+    "rls_enabled": true,
+    "rows": 0
+  },
+  {
+    "name": "backup.ww_rooms_20261207",
+    "rls_enabled": false,
+    "rows": 44
+  },
+  {
+    "name": "backup.ww_players_20261207",
+    "rls_enabled": false,
+    "rows": 44
+  },
+  {
+    "name": "backup.ww_events_20261207",
+    "rls_enabled": false,
+    "rows": 2131
+  },
+  {
+    "name": "backup.ww_wolf_chat_20261207",
+    "rls_enabled": false,
+    "rows": 0
+  },
+  {
+    "name": "backup.ww_host_sessions_20261207",
+    "rls_enabled": false,
+    "rows": 9
+  },
+  {
+    "name": "backup.ww_host_action_logs_20261207",
+    "rls_enabled": false,
+    "rows": 22
+  },
+  {
+    "name": "public.acho_effect_cards",
+    "rls_enabled": true,
+    "rows": 10
+  },
+  {
+    "name": "public.acho_effect_card_trigger_rules",
+    "rls_enabled": true,
+    "rows": 0
+  },
+  {
+    "name": "public.acho_awakening_skills",
+    "rls_enabled": true,
+    "rows": 6
+  },
+  {
+    "name": "public.acho_identity_card_assets",
+    "rls_enabled": true,
+    "rows": 6
+  },
+  {
+    "name": "public.acho_conflict_rules",
+    "rls_enabled": true,
+    "rows": 0
+  }
+]
