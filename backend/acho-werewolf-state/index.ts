@@ -145,7 +145,7 @@ Deno.serve(async req=>{
    if(splitCardError)throw splitCardError;
    if(splitCard)awakeningSplitCard={id:splitCard.id,cardCode:splitCard.card_code,name:splitCard.name,imageUrl:splitCard.image_url||null,effectText:splitCard.effect_text||"",usageCondition:splitCard.usage_condition||"",usageLimit:Number(splitCard.usage_limit||1)};
   }
-  const myWitchActions=acts.filter((a:any)=>(a.type==="witch_save"||a.type==="witch_poison")&&a.playerId===me.id);
+  const myWitchActions=myActions.filter((a:any)=>a.type==="witch_save"||a.type==="witch_poison");
   const allWitchActions=[...(Array.isArray(e.witchHistory)?e.witchHistory.filter((a:any)=>String(a.playerId)===String(me.id)):[]),...myWitchActions];
   const witchHistory=(role==="witch"||copiedRole==="witch"||storedPrivateState.stolenRoleSkill==="witch"||enginePrivateState.stolenRoleSkill==="witch")?allWitchActions.map((a:any)=>{const target=targetPlayersById.get(String(a.targetPlayerId));return target?{action:a.type,seat:target.seat,name:target.name||target.display_name||"玩家",checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
   const stolenRoleSkill=storedPrivateState.stolenRoleSkill||enginePrivateState.stolenRoleSkill||enginePlayer.stolenRoleSkill||null;
@@ -154,7 +154,7 @@ Deno.serve(async req=>{
   const nativeFirstNightBlocked=firstNight&&stolenFromMe&&(role==="seer"||role==="witch");
   const stolenRoleSkillUsed=storedPrivateState.stolenRoleSkillUsed===true||enginePrivateState.stolenRoleSkillUsed===true;
   const myVoteKind=r.phase==="runoff"?"runoff_vote":"vote";
-  const myVoteAction=myActions.filter((a:any)=>a.kind===myVoteKind).slice(-1)[0]||null;
+  let myVoteAction:any=null;for(let i=myActions.length-1;i>=0;i--){if(myActions[i].kind===myVoteKind){myVoteAction=myActions[i];break;}}
   const myVote=!!myVoteAction;
   const myVoteTargetSeat=myVoteAction&&!myVoteAction.abstain?Number(myVoteAction.target):null;
   const activeTurn=!e.paused&&r.status==="in_game"&&r.phase==="night"&&((e.activeRole===role&&(role!=="wolf"||meIsWolf))||(copiedRole&&e.activeRole===copiedRole)||(stolenRoleSkill&&e.activeRole===stolenRoleSkill)||(meIsWolf&&e.activeRole==="wolf"))&&me.is_alive!==false;
