@@ -152,6 +152,8 @@ Deno.serve(async req=>{
    if(!skill)return out({error:"awakening_skill_not_assigned"},403);
    const choices={...(privateState.awakeningSkillChoices||{})};
    const previousChoice=choices[skillCode]||null;
+   // AW-005 becomes irreversible as soon as the owner activates it during the opening window.
+   if(skillCode==="AW-005"&&previousChoice?.enabled===true)return out({error:"awakening_silence_locked",message:"沉默一旦启用，本局不可撤销或更改。"},409);
    
    if(skillCode==="AW-001"){
     if(b.enabled){
@@ -276,7 +278,6 @@ Deno.serve(async req=>{
    const events=[
     {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null}},
     {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,targetName:target?.name||null,duration:skillCode==="AW-005"&&b.enabled?"until_game_end":null}},
-    ...(skillCode==="AW-005"&&previousChoice?.enabled===true&&previousChoice.targetPlayerId&&(!b.enabled||String(previousChoice.targetPlayerId)!==String(target?.id||""))?[{audience:"player_private",recipient_player_id:previousChoice.targetPlayerId,event_type:"awakening_silence_revoked",payload:{message:"你的沉默状态已解除，本局可以正常使用职业技能。"}}]:[]),
     ...(skillCode==="AW-005"&&b.enabled&&target?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_silenced",payload:{duration:"until_game_end",message:"你已被沉默：本局结束前不能使用神职技能，但仍可使用效果卡和其他觉醒技能。"}}]:[]),
  
  
