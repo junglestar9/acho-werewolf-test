@@ -37,6 +37,7 @@ Deno.serve(async req=>{
   const hostAuth=await authenticateHostSession(r.id,token,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
   if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_in_night_phase"},409);
   const e=structuredClone(r.engine_state||{});
+  if(e.pendingAwakeningGuard)return out({ok:true,pendingAwakeningGuard:e.pendingAwakeningGuard,status:r.status,phase:r.phase});
   if(e.pendingAwakeningFlame)return out({ok:true,pendingAwakeningFlame:e.pendingAwakeningFlame,status:r.status,phase:r.phase});
   // 主持人可强制结算：保留已写入 actions 的行动，跳过尚未提交行动的当前职业及后续职业。\n  e.nightComplete=true;e.activeRole=null;
   const players=Array.isArray(e.players)?e.players:[];
