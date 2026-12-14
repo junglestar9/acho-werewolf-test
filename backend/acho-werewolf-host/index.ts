@@ -514,6 +514,20 @@ Deno.serve(async req=>{
     const unavailable=assignedIds.filter((id:string)=>!cardById[id]);
     if(unavailable.length)return out({error:"assigned_effect_card_missing_or_disabled",cardIds:unavailable},409);
    }
+   const splitAssignments=Object.entries(splitCardAssignments).filter(([,id]:any)=>String(id||"").trim());
+   for(const [seat] of splitAssignments){
+    const hasSlash=(awakeningAssignments[String(seat)]||[]).some((code:string)=>String(code).toUpperCase()==="AW-003");
+    if(!hasSlash)return out({error:"awakening_split_requires_aw003",seat:Number(seat)},409);
+    if(!players.some((p:any)=>String(p.seat)===String(seat)))return out({error:"awakening_split_player_not_found",seat:Number(seat)},409);
+   }
+   const splitCardIds=[...new Set(splitAssignments.map(([,id]:any)=>String(id)))];
+   if(splitCardIds.length){
+    const {data:splitCards,error:splitCardsError}=await db.from("acho_effect_cards").select("id,enabled").in("id",splitCardIds);
+    if(splitCardsError)throw splitCardsError;
+    const enabledSplitIds=new Set((splitCards||[]).filter((card:any)=>card.enabled===true).map((card:any)=>String(card.id)));
+    const unavailableSplitIds=splitCardIds.filter((id:string)=>!enabledSplitIds.has(id));
+    if(unavailableSplitIds.length)return out({error:"awakening_split_card_missing_or_disabled",cardIds:unavailableSplitIds},409);
+   }
    const ep=players.map((p:any,i:number)=>{
     const effectCards=(cardAssignments[String(p.seat)]||[]).map((id:string)=>cardById[String(id)]).filter(Boolean).map((c:any)=>({id:c.id,cardCode:c.card_code,name:c.name,imageUrl:c.image_url||null,effectText:c.effect_text||"",usageCondition:c.usage_condition||"",usageLimit:Number(c.usage_limit||1)}));
     const role=e.manualRoleMode?e.manualAssignments[String(p.seat)]:bag[i];const awakeningSkills=(awakeningAssignments[String(p.seat)]||[]).map((code:string)=>awakeningByCode[code]).filter(Boolean);const awakeningSplitCardId=awakeningSkills.some((x:any)=>String(x.code)==="AW-003")?String(splitCardAssignments[String(p.seat)]||"")||null:null;return {id:p.id,seat:p.seat,name:p.display_name,role,alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null,faction:role==="wolf"?"wolf":"good",factionAlias:null,effectCards,effectCardsUsed:0,awakeningSkills,awakeningSplitCardId,awakeningSkillChoices:{}};
