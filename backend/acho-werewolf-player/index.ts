@@ -234,10 +234,9 @@ Deno.serve(async req=>{
      // 万镜复制掌药师只取得行动资格，不在开局选择药剂或提前占用原掌药师药剂。
     }
    }else if(b.enabled&&skillCode==="AW-005"){
-    const eligible=players.filter((p:any)=>alive(p)&&p.id!==actor.id);
-    if(!eligible.length)return out({error:"no_eligible_silence_target"},409);
-    const index=crypto.getRandomValues(new Uint32Array(1))[0]%eligible.length;
-    target=eligible[index];
+    const targetSeat=Number(b.targetSeat);
+    target=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
+    if(!target)return out({error:"invalid_awakening_target"},400);
    }
    if(!b.enabled){
     if(skillCode==="AW-001"&&previousChoice?.enabled){
