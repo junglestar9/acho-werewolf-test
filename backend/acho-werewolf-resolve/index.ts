@@ -127,7 +127,7 @@ Deno.serve(async req=>{
     return out({ok:true,status:r.status,phase:r.phase,pendingAwakeningGuard:{requestId:pending.requestId,guardianSeat:pending.guardianSeat,targetSeat:pending.targetSeat},version:guardVersion});
    }
    const prior=(e.awakeningGuardResolutions||{})[p.id];
-   if(prior?.decision==="success"){delete e.awakeningGuardResolutions[p.id];continue;}
+   if(prior?.decision==="success"){delete e.awakeningGuardResolutions[p.id];publicEvents.push("守护成功");continue;}
    const actualDeath=prior?.decision==="failure"?players.find((x:any)=>x.id===prior.guardianPlayerId):p;
    if(!actualDeath||!alive(actualDeath))continue;
    const actualReason=actualDeath.id!==p.id?"守护失败，守护者替目标承受死亡":d.reason;
@@ -153,7 +153,7 @@ Deno.serve(async req=>{
    if(actualDeath.id!==p.id){d.id=actualDeath.id;d.reason=actualReason;}
    resolvedDeaths.push(d);
    const existingPlayerUpdate=updates.find((u:any)=>String(u.player_id)===String(actualDeath.id));if(existingPlayerUpdate)existingPlayerUpdate.is_alive=false;else updates.push({player_id:actualDeath.id,is_alive:false});
-   publicEvents.push(d.reason);
+   publicEvents.push(prior?.decision==="failure"?"守护失败":d.reason);
    const hasHunterSkill=(actualDeath.role==="hunter"||actualDeath.copiedRole==="hunter"||actualDeath.privateState?.borrowedSkill?.role==="hunter")&&!(actualDeath.privateState?.borrowedSkillLock?.role==="hunter"&&Number(actualDeath.privateState?.borrowedSkillLock?.round)===Number(e.round||1));
    if(hasHunterSkill&&(d.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true))pendingHunters.push(actualDeath.seat);
   }
