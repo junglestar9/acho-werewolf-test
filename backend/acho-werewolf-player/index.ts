@@ -255,6 +255,11 @@ Deno.serve(async req=>{
     }
     if(skillCode==="AW-005"&&target)e.awakeningSilence={enabled:true,skillCode,sourcePlayerId:actor.id,sourceSeat:actor.seat,targetPlayerId:target.id,targetSeat:target.seat,startedAt:activatedAt,expiresWhen:"game_ended"};
    }
+   if(skillCode==="AW-004"){
+    const guards=Array.isArray(e.awakeningGuards)?e.awakeningGuards.filter((g:any)=>String(g.guardianPlayerId)!==String(actor.id)):[];
+    if(b.enabled&&target)guards.push({guardianPlayerId:actor.id,guardianSeat:actor.seat,guardianName:actor.name,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,used:false,triggered:false,activatedAt:new Date().toISOString()});
+    e.awakeningGuards=guards;
+   }
    privateState.awakeningSkillChoices=choices;
    actor.awakeningSkillChoices=choices;
    actor.privateState=privateState;
