@@ -90,7 +90,7 @@ Deno.serve(async req=>{
    const pending=e.pendingAwakeningGuard;
    e.awakeningGuardResolutions={...(e.awakeningGuardResolutions||{}),[String(pending.targetPlayerId)]:{decision,guardianPlayerId:pending.guardianPlayerId,guardianSeat:pending.guardianSeat,targetPlayerId:pending.targetPlayerId,targetSeat:pending.targetSeat,reason:pending.reason,source:pending.source,round:Number(e.round||1),decidedAt:new Date().toISOString()}};
    e.awakeningGuards=(Array.isArray(e.awakeningGuards)?e.awakeningGuards:[]).map((g:any)=>String(g.guardianPlayerId)===String(pending.guardianPlayerId)&&String(g.targetPlayerId)===String(pending.targetPlayerId)?{...g,used:true,triggered:true,decision,decidedAt:new Date().toISOString()}:g);
-   e.pendingAwakeningGuard={...pending,decision,decidedAt:new Date().toISOString()};
+   e.pendingAwakeningGuard=null;
    hostEvent("awakening_guard_decision_saved",{requestId,decision,guardianSeat:pending.guardianSeat,targetSeat:pending.targetSeat});
    result={...result,decisionSaved:true,requestId,decision};
   }else if(action==="confirm_awakening_flame"){
