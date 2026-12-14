@@ -986,7 +986,7 @@ Deno.serve(async req=>{
   if(action==="witch_pass"){
    if(e.activeRole!=="witch"||!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);
    if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_pass"||a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_submitted"},409);
-   actions.push({type:"witch_pass",playerId:actor.id,targetPlayerId:null,createdAt:new Date().toISOString(),skillSource:stolenRoleSkill==="witch"?"移花接木":"native"});
+   actions.push({type:"witch_pass",playerId:actor.id,targetPlayerId:null,createdAt:new Date().toISOString(),skillSource:copiedRole==="witch"?"万镜复制":stolenRoleSkill==="witch"?"移花接木":"native"});
    e.actions=actions;
    e.nightStep=Number(e.nightStep??-1)+1;
    if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.nightComplete=true;}else{e.activeRole=e.nightQueue[e.nightStep];}
@@ -996,7 +996,7 @@ Deno.serve(async req=>{
    const hs=structuredClone(r.host_state||{}),hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
    hs.players=hostPlayers;hs.activeRole=e.activeRole;hs.nightStep=e.nightStep;hs.nightComplete=e.nightComplete;
    addPrivate("witch_action_ack",{action:"witch_pass",success:true,message:"本夜不使用药剂，药剂保留。"});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action:"witch_pass",skillSource:stolenRoleSkill==="witch"?"移花接木":"native"}});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action:"witch_pass",skillSource:copiedRole==="witch"?"万镜复制":stolenRoleSkill==="witch"?"移花接木":"native"}});
    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,passed:true,nightComplete:e.nightComplete,activeRole:e.activeRole,version:v});
