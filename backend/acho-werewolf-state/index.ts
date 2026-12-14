@@ -73,7 +73,7 @@ Deno.serve(async req=>{
    const [chatResult,hostSessionsResult,usageRecordsResult,assignedCardsResult,hostVersionResult]=await Promise.all([
     canWolfChat?(()=>{let q:any=db.from("ww_wolf_chat").select("id,player_id,seat,sender_name,sender_type,message,created_at").eq("room_id",r.id);const cursor=b.wolfChatCursor;if(cursor?.createdAt&&cursor?.id){const stamp=String(cursor.createdAt).replace(/,/g,"");q=q.or(`created_at.gt.${stamp},and(created_at.eq.${stamp},id.gt.${String(cursor.id).replace(/,/g,"")})`).order("created_at",{ascending:true}).order("id",{ascending:true}).limit(50)}else{q=q.order("created_at",{ascending:false}).order("id",{ascending:false}).limit(50)}return q})():Promise.resolve({data:[],error:null}),
     db.from("ww_host_sessions").select("slot,last_seen_at").eq("room_id",r.id).is("released_at",null).gt("last_seen_at",new Date(Date.now()-5*60*1000).toISOString()).order("slot"),
-    db.from("ww_events").select("event_type,payload,created_at").eq("room_id",r.id).eq("audience","host").or("event_type.like.awakening_%,event_type.like.effect_card_%,event_type.eq.player_action_submitted").not("event_type","in","(awakening_skill_assignments_updated,awakening_split_card_assignments_updated,effect_card_assignments_updated)").order("created_at",{ascending:false}).limit(200),
+    (()=>{let q:any=db.from("ww_events").select("id,event_type,payload,created_at").eq("room_id",r.id).eq("audience","host").or("event_type.like.awakening_%,event_type.like.effect_card_%,event_type.eq.player_action_submitted").not("event_type","in","(awakening_skill_assignments_updated,awakening_split_card_assignments_updated,effect_card_assignments_updated)");const cursor=b.usageRecordsCursor;if(cursor?.createdAt&&cursor?.id){const stamp=String(cursor.createdAt).replace(/,/g,"");q=q.or(`created_at.gt.${stamp},and(created_at.eq.${stamp},id.gt.${String(cursor.id).replace(/,/g,"")})`).order("created_at",{ascending:true}).order("id",{ascending:true}).limit(200)}else{q=q.order("created_at",{ascending:false}).order("id",{ascending:false}).limit(200)}return q})(),
     assignedCardIds.length?db.from("acho_effect_cards").select("id,name,card_code").in("id",assignedCardIds):Promise.resolve({data:[],error:null}),
     db.from("ww_rooms").select("version").eq("id",r.id).maybeSingle()
    ]);
@@ -84,7 +84,7 @@ Deno.serve(async req=>{
    if(hostVersionResult.error)throw hostVersionResult.error;
    wolfChat=(chatResult.data||[]).map((m:any)=>{const sender=(r.engine_state?.players||[]).find((p:any)=>String(p.id)===String(m.player_id));const rebelled=sender?.rebelled===true||sender?.privateState?.rebelled===true||sender?.private_state?.rebelled===true||sender?.factionAlias==="反水者"||sender?.privateState?.factionAlias==="反水者"||sender?.private_state?.factionAlias==="反水者"||m.sender_type==="wolf_rebel";if(rebelled)return {...m,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"};return m;});if(!b.wolfChatCursor)wolfChat.reverse();
    const hostSessions=hostSessionsResult.data||[];
-   hostState.usageRecords=usageRecordsResult.data||[];
+   hostState.usageRecords=usageRecordsResult.data||[];if(!b.usageRecordsCursor)hostState.usageRecords.reverse();
    hostState.effectCardAssignmentDetails={};for(const card of assignedCardsResult.data||[])hostState.effectCardAssignmentDetails[String(card.id)]={name:card.name,cardCode:card.card_code};
    const hostVersion=hostVersionResult.data;
    if(!hostVersion||Number(hostVersion.version)!==Number(r.version))return out({error:"state_conflict_retry"},409);
