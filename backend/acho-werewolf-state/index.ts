@@ -190,8 +190,8 @@ Deno.serve(async req=>{
    const seat=Number(me.seat);
    const votedOut=(e.dayVoteHistory||[]).some((h:any)=>(h.eliminated||[]).some((x:any)=>Number(x.seat)===seat)||Number(h.eliminatedSeat)===seat);
    const takenAway=(e.hunterHistory||[]).some((h:any)=>h.action==="shot"&&Number(h.targetSeat)===seat);
-   const poisoned=[...(e.witchHistory||[]),...acts.filter((a:any)=>a.type==="witch_poison")].some((a:any)=>Number(a.targetSeat)===seat||a.targetPlayerId===me.id);
-   const nightDeath=(e.nightHistory||[]).flatMap((h:any)=>h.deathResults||[]).find((d:any)=>Number(d.target?.seat??d.seat)===seat);
+   let poisoned=false;for(const a of [...(e.witchHistory||[]),...acts]){if((a.type==="witch_poison"||!(a.type))&&(Number(a.targetSeat)===seat||a.targetPlayerId===me.id)){poisoned=true;break;}}
+   let nightDeath:any=null;for(const h of (e.nightHistory||[])){for(const d of (h.deathResults||[])){if(Number(d.target?.seat??d.seat)===seat){nightDeath=d;break;}}if(nightDeath)break;}
    const nightReason=String(nightDeath?.reason||"");
    const wolfAttacked=!!nightDeath&&!poisoned&&!/狙击|猎人|游侠/.test(nightReason);
    eliminationStatus=poisoned?"被毒走":takenAway?"被带走":votedOut?"被票走":wolfAttacked?"被袭击":"被带走";
