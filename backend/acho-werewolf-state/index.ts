@@ -94,7 +94,9 @@ Deno.serve(async req=>{
   const th=await hash(token);const {data:me,error:pe}=await db.from("ww_players").select("id,seat,display_name,role,is_alive,is_online,private_state,updated_at").eq("room_id",r.id).eq("token_hash",th).maybeSingle();
   if(pe)throw pe;
   if(!me)return out({error:"invalid_player_token"},403);
-  const {data:dbps,error:playersError}=await db.from("ww_players").select("id,effectCardChoices:private_state->effectCardChoices,used:private_state->used").eq("room_id",r.id);
+  const preRole=me.role||null,preStored=me.private_state||{},preEnginePlayer=(r.engine_state?.players||[]).find((p:any)=>String(p.id)===String(me.id))||{},preEnginePrivate=preEnginePlayer.privateState||{},preAwakening=preStored.awakeningSkillChoices||preEnginePrivate.awakeningSkillChoices||{},preMirror=preAwakening["AW-001"]||{},preCopiedRole=preMirror.enabled===true?String(preStored.copiedRole||preMirror.copiedRole||preEnginePrivate.copiedRole||preEnginePlayer.copiedRole||""):"";
+  const needsRoomPlayerDetails=(Number(r.engine_state?.round||1)===1&&(preRole==="seer"||preRole==="witch"))||(r.status==="in_game"&&r.phase==="night"&&r.engine_state?.activeRole==="witch"&&!r.engine_state?.paused&&me.is_alive!==false&&preCopiedRole==="witch");
+  const {data:dbps,error:playersError}=needsRoomPlayerDetails?await db.from("ww_players").select("id,effectCardChoices:private_state->effectCardChoices,used:private_state->used").eq("room_id",r.id):{data:[],error:null};
   if(playersError)throw playersError;
   // Player state polling doubles as a heartbeat. Refresh at most once every 60 seconds.
   if(!me.updated_at||Date.now()-new Date(me.updated_at).getTime()>60000||me.is_online!==true){
