@@ -1084,7 +1084,7 @@ Deno.serve(async req=>{
    }
    actions.push({type:action,playerId:actor.id,targetPlayerId:saveTarget.id,createdAt:new Date().toISOString()});
    addPrivate("witch_action_ack",{action,used,success:true,targetSeat:saveTarget.seat});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:usingStolenPotion?"移花接木":nativeRole?"native":"万镜复制",targetSeat:saveTarget.seat,targetName:saveTarget.name}});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:usingStolenPotion?(copiedRole==="witch"?"万镜复制":"移花接木"):nativeRole?"native":"万镜复制",targetSeat:saveTarget.seat,targetName:saveTarget.name}});
   }else if(action==="witch_poison"){
    if(used.poison&&!usingStolenPotion)return out({error:"witch_poison_already_used"},409);
    if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
