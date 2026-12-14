@@ -129,8 +129,12 @@ Deno.serve(async req=>{
   const seerAction=(role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?myActions.find((a:any)=>a.type==="seer_check"):null;
   const seerTarget=seerAction?targetPlayersById.get(String(seerAction.targetPlayerId)):null;
   const mySeerActions=myActions.filter((a:any)=>a.type==="seer_check");
-  const allSeerActions=[...(Array.isArray(e.seerHistory)?e.seerHistory.filter((a:any)=>String(a.playerId)===String(me.id)):[]),...mySeerActions];
-  const seerHistory=(role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?allSeerActions.map((a:any)=>{const target=targetPlayersById.get(String(a.targetPlayerId));return target?{targetPlayerId:target.id,seat:target.seat,name:target.name||target.display_name||"玩家",alignment:getFactionAlignment(target),checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
+  const seerHistory:any[]=[];
+  if(role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer"){
+   const appendSeerHistory=(a:any)=>{const target=targetPlayersById.get(String(a.targetPlayerId));if(target)seerHistory.push({targetPlayerId:target.id,seat:target.seat,name:target.name||target.display_name||"玩家",alignment:getFactionAlignment(target),checkedAt:a.createdAt||null});};
+   for(const a of (Array.isArray(e.seerHistory)?e.seerHistory:[])){if(String(a.playerId)===String(me.id))appendSeerHistory(a);}
+   for(const a of mySeerActions)appendSeerHistory(a);
+  }
   const seerResult=seerHistory.length?seerHistory[seerHistory.length-1]:((role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?storedPrivateState.privateResult||null:null);
   const {awakeningSplitCardId:_hiddenEngineSplitCardId,...safeEnginePrivateState}=enginePrivateState;
   const {awakeningSplitCardId:_hiddenStoredSplitCardId,...safeStoredPrivateState}=storedPrivateState;
