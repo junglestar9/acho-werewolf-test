@@ -42,7 +42,8 @@ Deno.serve(async req=>{
    if(pe)throw pe;
    // Use the committed engine player state as the source of truth for elimination display.
    const enginePlayers=Array.isArray(r.engine_state?.players)?r.engine_state.players:[];
-   const publicPlayers=(ps||[]).map((p:any)=>{const ep=enginePlayers.find((x:any)=>x.id===p.id);return {...pub(p),online:isPlayerOnline(p),alive:ep?ep.alive!==false:p.is_alive!==false};});
+   const enginePlayersById=new Map(enginePlayers.map((p:any)=>[p.id,p]));
+   const publicPlayers=(ps||[]).map((p:any)=>{const ep=enginePlayersById.get(p.id);return {...pub(p),online:isPlayerOnline(p),alive:ep?ep.alive!==false:p.is_alive!==false};});
    if(["lobby","night","day","speech","voting","results","elimination"].includes(scene))state.players=publicPlayers;
    if(["day","results","elimination"].includes(scene))state.events=scene==="elimination"?[(hs.daySpeakerMessage||"请存活玩家开始发言")]:scene==="day"?(hs.daySpeakerMessage?[hs.daySpeakerMessage]:["请存活玩家开始发言"]):(r.engine_state?.publicEvents||[]).slice(-5);
    if(scene==="voting"||scene==="results"){
@@ -82,7 +83,8 @@ Deno.serve(async req=>{
    if(usageRecordsResult.error)throw usageRecordsResult.error;
    if(assignedCardsResult.error)throw assignedCardsResult.error;
    if(hostVersionResult.error)throw hostVersionResult.error;
-   wolfChat=(chatResult.data||[]).map((m:any)=>{const sender=(r.engine_state?.players||[]).find((p:any)=>String(p.id)===String(m.player_id));const rebelled=sender?.rebelled===true||sender?.privateState?.rebelled===true||sender?.private_state?.rebelled===true||sender?.factionAlias==="反水者"||sender?.privateState?.factionAlias==="反水者"||sender?.private_state?.factionAlias==="反水者"||m.sender_type==="wolf_rebel";if(rebelled)return {...m,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"};return m;});if(!b.wolfChatCursor)wolfChat.reverse();
+   const hostEnginePlayersById=new Map((r.engine_state?.players||[]).map((p:any)=>[String(p.id),p]));
+   wolfChat=(chatResult.data||[]).map((m:any)=>{const sender=hostEnginePlayersById.get(String(m.player_id));const rebelled=sender?.rebelled===true||sender?.privateState?.rebelled===true||sender?.private_state?.rebelled===true||sender?.factionAlias==="反水者"||sender?.privateState?.factionAlias==="反水者"||sender?.private_state?.factionAlias==="反水者"||m.sender_type==="wolf_rebel";if(rebelled)return {...m,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"};return m;});if(!b.wolfChatCursor)wolfChat.reverse();
    const hostSessions=hostSessionsResult.data||[];
    hostState.usageRecords=usageRecordsResult.data||[];if(!b.usageRecordsCursor)hostState.usageRecords.reverse();
    hostState.effectCardAssignmentDetails={};for(const card of assignedCardsResult.data||[])hostState.effectCardAssignmentDetails[String(card.id)]={name:card.name,cardCode:card.card_code};
@@ -178,7 +180,7 @@ Deno.serve(async req=>{
   const canHunterScent=isHunterScentStage&&me.is_alive!==false&&!nativeProfessionSkillDisabled&&!scentAction&&!!e.roleTurnDeadline;
   const canLastWords=false;
   let wolfChat:any[]=[];const canWolfChat=r.status==="in_game"&&meIsWolf&&me.is_alive!==false;
-  if(canWolfChat){let chatQuery:any=db.from("ww_wolf_chat").select("id,player_id,seat,sender_name,sender_type,message,created_at").eq("room_id",r.id);const chatCursor=b.wolfChatCursor;if(chatCursor?.createdAt&&chatCursor?.id){const stamp=String(chatCursor.createdAt);const id=String(chatCursor.id);if(!/^\d{4}-\d{2}-\d{2}T[\d:.+-]+Z?$/.test(stamp)||!/^[0-9a-f-]{16,64}$/i.test(id))return out({error:"invalid_chat_cursor"},400);chatQuery=chatQuery.or(`created_at.gt.${stamp},and(created_at.eq.${stamp},id.gt.${id})`).order("created_at",{ascending:true}).order("id",{ascending:true}).limit(50);}else{chatQuery=chatQuery.order("created_at",{ascending:true}).order("id",{ascending:true}).limit(100);}const {data:chat,error:chatError}=await chatQuery;if(chatError)throw chatError;wolfChat=(chat||[]).map((m:any)=>{const sender=(e.players||[]).find((p:any)=>String(p.id)===String(m.player_id));const rebelled=sender?.rebelled===true||sender?.privateState?.rebelled===true||sender?.factionAlias==="反水者"||sender?.privateState?.factionAlias==="反水者"||m.sender_type==="wolf_rebel";return rebelled?{...m,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"}:m;});}
+  if(canWolfChat){let chatQuery:any=db.from("ww_wolf_chat").select("id,player_id,seat,sender_name,sender_type,message,created_at").eq("room_id",r.id);const chatCursor=b.wolfChatCursor;if(chatCursor?.createdAt&&chatCursor?.id){const stamp=String(chatCursor.createdAt);const id=String(chatCursor.id);if(!/^\d{4}-\d{2}-\d{2}T[\d:.+-]+Z?$/.test(stamp)||!/^[0-9a-f-]{16,64}$/i.test(id))return out({error:"invalid_chat_cursor"},400);chatQuery=chatQuery.or(`created_at.gt.${stamp},and(created_at.eq.${stamp},id.gt.${id})`).order("created_at",{ascending:true}).order("id",{ascending:true}).limit(50);}else{chatQuery=chatQuery.order("created_at",{ascending:true}).order("id",{ascending:true}).limit(100);}const {data:chat,error:chatError}=await chatQuery;if(chatError)throw chatError;const playerEnginePlayersById=new Map((e.players||[]).map((p:any)=>[String(p.id),p]));wolfChat=(chat||[]).map((m:any)=>{const sender=playerEnginePlayersById.get(String(m.player_id));const rebelled=sender?.rebelled===true||sender?.privateState?.rebelled===true||sender?.factionAlias==="反水者"||sender?.privateState?.factionAlias==="反水者"||m.sender_type==="wolf_rebel";return rebelled?{...m,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"}:m;});}
   let eliminationStatus="存活";
   if(me.is_alive===false){
    const seat=Number(me.seat);
