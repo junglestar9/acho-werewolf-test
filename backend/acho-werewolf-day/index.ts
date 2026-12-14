@@ -44,14 +44,21 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
  if(prior?.decision==="success")return false;
  const actual=prior?.decision==="failure"?(e.players||[]).find((x:any)=>x.id===prior.guardianPlayerId):p;
  if(!actual||!alive(actual))return false;
+ const actualReason=actual.id===p.id?reason:"守护失败，守护者替目标承受死亡";
+ const flameChoice=actual.awakeningSkillChoices?.["AW-006"]||actual.privateState?.awakeningSkillChoices?.["AW-006"]||{};
+ if(flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actual.id)]!==true){
+  const pending={requestId:crypto.randomUUID(),playerId:actual.id,seat:actual.seat,name:actual.name,reason:actualReason,source:"day",round:Number(e.round||1),phase:e.phase,createdAt:new Date().toISOString()};
+  e.pendingAwakeningFlame=pending;e.pendingDayDeath={targetPlayerId:actual.id,reason:actualReason,source:"day",resumePhase:e.phase==="hunter"?(e.resumePhase||"day"):"day",flameRebirth:true};
+  return false;
+ }
  actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;invalidatePendingLegacy(e,actual);
  if(actual.role==="witch"&&actual.awakeningSkillChoices?.["AW-002"]?.enabled===true)actual.awakeningScentDeathRound=Number(e.round||1);
  if(actual.copiedRole==="hunter"||actual.stolenRoleSkill==="hunter"||actual.role==="hunter")e.pendingHunters.push(actual.seat);
- (e.publicEvents??=[]).push({text:actual.id===p.id?reason:"守护失败，守护者替目标承受死亡",seat:actual.seat,name:actual.name});
+ (e.publicEvents??=[]).push({text:actualReason,seat:actual.seat,name:actual.name});
  return true;
 }
 function finishAfterDeaths(e:any,players:any[],resume:string){
- if(e.pendingAwakeningGuard||e.pendingDayDeath)return null;
+ if(e.pendingAwakeningGuard||e.pendingAwakeningFlame||e.pendingDayDeath)return null;
  if(e.pendingHunters.length){e.resumePhase=resume;e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;return null;}
  const win=victory(players,e.rules);
  if(win){e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;return win;}
@@ -103,7 +110,7 @@ Deno.serve(async req=>{
    actor=players.find((p:any)=>p.id===record.id);
    if(!actor)return out({error:"player_state_missing"},409);
   }
-  if(e.pendingDayDeath&&action!=="resume_awakening_guard")return out({error:"awakening_guard_pending",message:"守护裁定尚未完成，当前结算已暂停。"},409);
+  if(e.pendingDayDeath&&!["resume_awakening_guard","resume_awakening_flame"].includes(action))return out({error:"awakening_guard_pending",message:"淘汰裁定尚未完成，当前结算已暂停。"},409);
   const updates:any[]=[],events:any[]=[];
   let result:any={ok:true};
   if(action==="resume_awakening_guard"){
@@ -114,21 +121,47 @@ Deno.serve(async req=>{
    if(!resolution||!["success","failure"].includes(resolution.decision))return out({error:"day_guard_decision_missing"},409);
    const target=players.find((p:any)=>p.id===pending.targetPlayerId);
    const actual=resolution.decision==="failure"?players.find((p:any)=>p.id===resolution.guardianPlayerId):null;
+   let flamePending=false;
    if(resolution.decision==="failure"){
     if(!actual||!alive(actual))return out({error:"guardian_unavailable"},409);
-    actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;invalidatePendingLegacy(e,actual);updates.push({player_id:actual.id,is_alive:false});
-    (e.publicEvents??=[]).push({text:"守护失败，守护者替目标承受死亡",seat:actual.seat,name:actual.name});
-    if(actual.role==="hunter"||actual.copiedRole==="hunter")e.pendingHunters.push(actual.seat);
+    const flameChoice=actual.awakeningSkillChoices?.["AW-006"]||actual.privateState?.awakeningSkillChoices?.["AW-006"]||{};
+    const reason="守护失败，守护者替目标承受死亡";
+    if(flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actual.id)]!==true){
+     const flame={requestId:crypto.randomUUID(),playerId:actual.id,seat:actual.seat,name:actual.name,reason,source:"day",round:Number(e.round||1),phase:e.phase,createdAt:new Date().toISOString()};
+     e.pendingAwakeningFlame=flame;e.pendingDayDeath={targetPlayerId:actual.id,reason,source:"day",resumePhase:String(pending.resumePhase||"day"),flameRebirth:true};flamePending=true;
+    }else{
+     actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;invalidatePendingLegacy(e,actual);updates.push({player_id:actual.id,is_alive:false});
+     (e.publicEvents??=[]).push({text:reason,seat:actual.seat,name:actual.name});
+     if(actual.role==="hunter"||actual.copiedRole==="hunter")e.pendingHunters.push(actual.seat);
+    }
    }else{
     (e.publicEvents??=[]).push({text:"守护生效，目标免于本次死亡",seat:target?.seat,name:target?.name});
    }
+   if(!flamePending){
+    e.pendingDayDeath=null;
+    const resume=String(pending.resumePhase||"day");
+    let win=null;
+    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
+    else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,resume);}
+    events.push({audience:"host",event_type:"awakening_guard_day_resumed",payload:{decision:resolution.decision,phase:e.phase}});
+    events.push({audience:"screen",event_type:"day_death_resolved",payload:{phase:e.phase}});
+    result={...result,resumed:true,phase:e.phase,winner:win?.winner||null};
+   }else{
+    events.push({audience:"host",event_type:"awakening_guard_day_flame_pending",payload:{playerId:actual.id,playerSeat:actual.seat,playerName:actual.name,reason:"守护失败，守护者替目标承受死亡"}});
+    result={...result,resumed:false,pendingAwakeningFlame:true,phase:e.phase};
+   }
+  }else if(action==="resume_awakening_flame"){
+   if(!host)return out({error:"host_only"},403);
+   const pending=e.pendingDayDeath;
+   if(!pending||e.pendingAwakeningFlame)return out({error:"no_day_flame_resolution_pending"},409);
+   const resolution=(e.awakeningFlameResolutions||{})[pending.targetPlayerId];
+   if(!resolution||resolution.confirmed!==true||resolution.source!=="day")return out({error:"day_flame_decision_missing"},409);
    e.pendingDayDeath=null;
    const resume=String(pending.resumePhase||"day");
    let win=null;
    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
    else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,resume);}
-   events.push({audience:"host",event_type:"awakening_guard_day_resumed",payload:{decision:resolution.decision,phase:e.phase}});
-   events.push({audience:"screen",event_type:"day_death_resolved",payload:{phase:e.phase}});
+   events.push({audience:"host",event_type:"awakening_flame_day_resumed",payload:{playerId:resolution.playerId,playerSeat:resolution.playerSeat,phase:e.phase}});
    result={...result,resumed:true,phase:e.phase,winner:win?.winner||null};
   }else if(action==="activate_test_bot_hunter"){
    if(!host)return out({error:"host_only"},403);
@@ -355,7 +388,7 @@ Deno.serve(async req=>{
   const status=e.status,phase=e.phase;
   const publicPlayers=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online}));
   const publicState={...(r.public_state||{}),status,phase,round:e.round,dayFlow:e.dayFlow||null,dayReactions:(e.dayReactions||[]).slice(-60),players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null,winReason:status==="ended"?e.winReason:null,runoffCandidates:phase==="runoff"?(e.runoffCandidates||[]):[]};
-  const hostState={...(r.host_state||{}),room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":(r.host_state||{}).screenScene,screenTitle:status==="ended"?"本局胜利":(r.host_state||{}).screenTitle,screenMessage:status==="ended"?(e.winReason||((e.winner||"光明阵营")+"获胜！")):(r.host_state||{}).screenMessage,players:players.map((p:any)=>({...p,roleName:roleName[p.role]})),actions:e.actions||[],pendingHunterSeat:e.pendingHunters?.[0]||null,pendingAwakeningGuard:e.pendingAwakeningGuard||null,runoffCandidates:e.runoffCandidates||[],lastVoteResults:e.lastVoteResults||[],winner:e.winner||null,winReason:e.winReason||null};
+  const hostState={...(r.host_state||{}),room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":(r.host_state||{}).screenScene,screenTitle:status==="ended"?"本局胜利":(r.host_state||{}).screenTitle,screenMessage:status==="ended"?(e.winReason||((e.winner||"光明阵营")+"获胜！")):(r.host_state||{}).screenMessage,players:players.map((p:any)=>({...p,roleName:roleName[p.role]})),actions:e.actions||[],pendingHunterSeat:e.pendingHunters?.[0]||null,pendingAwakeningGuard:e.pendingAwakeningGuard||null,pendingAwakeningFlame:e.pendingAwakeningFlame||null,runoffCandidates:e.runoffCandidates||[],lastVoteResults:e.lastVoteResults||[],winner:e.winner||null,winReason:e.winReason||null};
   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:status,p_phase:phase,p_player_updates:updates,p_events:events});
   if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
   let testBotVotes:any[]=[];
