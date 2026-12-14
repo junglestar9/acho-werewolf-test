@@ -108,7 +108,7 @@ Deno.serve(async req=>{
   }
   const e=r.engine_state||{},acts=Array.isArray(e.actions)?e.actions:[];
   const role=me.role||null,storedPrivateState=me.private_state||{},myActions=acts.filter((a:any)=>a.playerId===me.id);
-  const enginePlayer=(e.players||[]).find((p:any)=>String(p.id)===String(me.id))||{};
+  const enginePlayer=preEnginePlayer;
   const enginePrivateState=enginePlayer.privateState||{};
   const awakeningChoices=storedPrivateState.awakeningSkillChoices||enginePrivateState.awakeningSkillChoices||{};
   const mirrorChoice=awakeningChoices["AW-001"]||{};
@@ -126,7 +126,8 @@ Deno.serve(async req=>{
   // Recover a seer result from the private engine action if the player row private_state was not persisted.
   const seerAction=(role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?myActions.find((a:any)=>a.type==="seer_check"):null;
   const seerTarget=seerAction?((e.players||[]).find((p:any)=>p.id===seerAction.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===seerAction.targetPlayerId)):null;
-  const allSeerActions=[...(Array.isArray(e.seerHistory)?e.seerHistory:[]),...acts.filter((a:any)=>a.type==="seer_check")];
+  const mySeerActions=myActions.filter((a:any)=>a.type==="seer_check");
+  const allSeerActions=[...(Array.isArray(e.seerHistory)?e.seerHistory:[]),...mySeerActions];
   const seerHistory=(role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?allSeerActions.filter((a:any)=>a.playerId===me.id).map((a:any)=>{const target=(e.players||[]).find((p:any)=>p.id===a.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===a.targetPlayerId);return target?{targetPlayerId:target.id,seat:target.seat,name:target.name||target.display_name||"玩家",alignment:getFactionAlignment(target),checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
   const seerResult=seerHistory.length?seerHistory[seerHistory.length-1]:((role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?storedPrivateState.privateResult||null:null);
   const {awakeningSplitCardId:_hiddenEngineSplitCardId,...safeEnginePrivateState}=enginePrivateState;
