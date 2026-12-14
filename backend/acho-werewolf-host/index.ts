@@ -103,7 +103,7 @@ Deno.serve(async req=>{
    if(!player||flameChoice.enabled!==true||e.awakeningFlameUsed?.[String(player.id)]===true)return out({error:"awakening_flame_not_eligible"},409);
    const confirmedAt=new Date().toISOString();
    e.awakeningFlameUsed={...(e.awakeningFlameUsed||{}),[String(player.id)]:true};
-   const resolution={requestId,playerId:player.id,playerSeat:player.seat,playerName:player.name,reason:pending.reason,source:pending.source,round:Number(pending.round||e.round||1),confirmed:true,confirmedAt,applied:false};
+   const resolution={requestId,playerId:player.id,playerSeat:player.seat,playerName:player.name,reason:pending.reason,source:pending.source,phase:pending.phase||pending.source,round:Number(pending.round||e.round||1),confirmed:true,confirmedAt,applied:false};
    e.awakeningFlameResolutions={...(e.awakeningFlameResolutions||{}),[String(player.id)]:resolution};
    e.awakeningFlameHistory=[...(Array.isArray(e.awakeningFlameHistory)?e.awakeningFlameHistory:[]),{...resolution,cardName:pending.cardName||null}].slice(-30);
    e.pendingAwakeningFlame=null;
