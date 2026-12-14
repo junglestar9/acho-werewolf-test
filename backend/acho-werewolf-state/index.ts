@@ -177,7 +177,7 @@ Deno.serve(async req=>{
   const canHunterScent=isHunterScentStage&&me.is_alive!==false&&!nativeProfessionSkillDisabled&&!scentAction&&!!e.roleTurnDeadline;
   const canLastWords=false;
   let wolfChat:any[]=[];const canWolfChat=r.status==="in_game"&&meIsWolf&&me.is_alive!==false;
-  if(canWolfChat){const {data:chat,error:chatError}=await db.from("ww_wolf_chat").select("id,player_id,seat,sender_name,sender_type,message,created_at").eq("room_id",r.id).order("created_at",{ascending:true}).limit(50);if(chatError)throw chatError;wolfChat=(chat||[]).map((m:any)=>{const sender=(e.players||[]).find((p:any)=>String(p.id)===String(m.player_id));const rebelled=sender?.rebelled===true||sender?.privateState?.rebelled===true||sender?.factionAlias==="反水者"||sender?.privateState?.factionAlias==="反水者"||m.sender_type==="wolf_rebel";return rebelled?{...m,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"}:m;});}
+  if(canWolfChat){const {data:chat,error:chatError}=await db.from("ww_wolf_chat").select("id,player_id,seat,sender_name,sender_type,message,created_at").eq("room_id",r.id).order("created_at",{ascending:true}).limit(100);if(chatError)throw chatError;wolfChat=(chat||[]).map((m:any)=>{const sender=(e.players||[]).find((p:any)=>String(p.id)===String(m.player_id));const rebelled=sender?.rebelled===true||sender?.privateState?.rebelled===true||sender?.factionAlias==="反水者"||sender?.privateState?.factionAlias==="反水者"||m.sender_type==="wolf_rebel";return rebelled?{...m,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"}:m;});}
   let eliminationStatus="存活";
   if(me.is_alive===false){
    const seat=Number(me.seat);
