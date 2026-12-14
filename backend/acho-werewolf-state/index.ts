@@ -94,7 +94,7 @@ Deno.serve(async req=>{
   const th=await hash(token);const {data:me,error:pe}=await db.from("ww_players").select("id,seat,display_name,role,is_alive,is_online,private_state,updated_at").eq("room_id",r.id).eq("token_hash",th).maybeSingle();
   if(pe)throw pe;
   if(!me)return out({error:"invalid_player_token"},403);
-  const {data:dbps,error:playersError}=await db.from("ww_players").select("id,private_state").eq("room_id",r.id);
+  const {data:dbps,error:playersError}=await db.from("ww_players").select("id,effectCardChoices:private_state->effectCardChoices,used:private_state->used").eq("room_id",r.id);
   if(playersError)throw playersError;
   // Player state polling doubles as a heartbeat. Refresh at most once every 60 seconds.
   if(!me.updated_at||Date.now()-new Date(me.updated_at).getTime()>60000||me.is_online!==true){
@@ -142,7 +142,7 @@ Deno.serve(async req=>{
   const witchHistory=(role==="witch"||copiedRole==="witch"||storedPrivateState.stolenRoleSkill==="witch"||enginePrivateState.stolenRoleSkill==="witch")?allWitchActions.filter((a:any)=>a.playerId===me.id).map((a:any)=>{const target=(e.players||[]).find((p:any)=>p.id===a.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===a.targetPlayerId);return target?{action:a.type,seat:target.seat,name:target.name||target.display_name||"玩家",checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
   const stolenRoleSkill=storedPrivateState.stolenRoleSkill||enginePrivateState.stolenRoleSkill||enginePlayer.stolenRoleSkill||null;
   const firstNight=Number(e.round||1)===1;
-  const stolenFromMe=(dbps||[]).some((row:any)=>Object.values(row.private_state?.effectCardChoices||{}).some((c:any)=>c?.yihuaResolved===true&&c.targetPlayerId===me.id&&c.stolenRoleSkill===role));
+  const stolenFromMe=(dbps||[]).some((row:any)=>Object.values(row.effectCardChoices||{}).some((c:any)=>c?.yihuaResolved===true&&c.targetPlayerId===me.id&&c.stolenRoleSkill===role));
   const nativeFirstNightBlocked=firstNight&&stolenFromMe&&(role==="seer"||role==="witch");
   const stolenRoleSkillUsed=storedPrivateState.stolenRoleSkillUsed===true||enginePrivateState.stolenRoleSkillUsed===true;
   const myVoteKind=r.phase==="runoff"?"runoff_vote":"vote";
@@ -155,7 +155,7 @@ Deno.serve(async req=>{
   const canSeerCheck=activeTurn&&!nativeProfessionSkillDisabled&&!(role==="seer"&&nativeFirstNightBlocked)&&((role==="seer"||(copiedRole==="seer"&&storedPrivateState.copiedSkillUsed!==true))||(stolenRoleSkill==="seer"&&firstNight&&!stolenRoleSkillUsed))&&e.activeRole==="seer"&&!myNightActions.includes("seer_check");
   const witchPotionUsedThisNight=myNightActions.some((t:string)=>t==="witch_save"||t==="witch_poison");
   const witchStealUsedThisNight=myNightActions.includes("witch_steal_potion");
-  const sourcePotionState=(dbps||[]).find((p:any)=>p.id===mirrorChoice.targetPlayerId)?.private_state||{};
+  const sourcePotionState=(dbps||[]).find((p:any)=>p.id===mirrorChoice.targetPlayerId)?.used||{};
   const sourceUsed={save:false,poison:false,...(sourcePotionState.used||{})};
   const canWitchSteal=activeTurn&&!nativeProfessionSkillDisabled&&copiedRole==="witch"&&!storedPrivateState.stolenPotion&&!witchStealUsedThisNight&&!witchPotionUsedThisNight&&["save","poison"].some((t:string)=>!sourceUsed[t]);
   const canChooseStolenPotion=activeTurn&&!nativeProfessionSkillDisabled&&stolenRoleSkill==="witch"&&firstNight&&(!stolenPotion||stolenPotion.used!==true)&&!myNightActions.some((t:string)=>t==="witch_save"||t==="witch_poison"||t==="witch_pass");
