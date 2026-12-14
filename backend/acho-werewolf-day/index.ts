@@ -41,8 +41,9 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
   return false;
  }
  const prior=(e.awakeningGuardResolutions||{})[p.id];
- if(prior?.decision==="success")return false;
+ if(prior?.decision==="success"){delete e.awakeningGuardResolutions[p.id];return false;}
  const actual=prior?.decision==="failure"?(e.players||[]).find((x:any)=>x.id===prior.guardianPlayerId):p;
+ if(prior)delete e.awakeningGuardResolutions[p.id];
  if(!actual||!alive(actual))return false;
  const actualReason=actual.id===p.id?reason:"守护失败，守护者替目标承受死亡";
  const flameChoice=actual.awakeningSkillChoices?.["AW-006"]||actual.privateState?.awakeningSkillChoices?.["AW-006"]||{};
@@ -119,6 +120,7 @@ Deno.serve(async req=>{
    if(!pending||e.pendingAwakeningGuard)return out({error:"no_day_guard_resolution_pending"},409);
    const resolution=(e.awakeningGuardResolutions||{})[pending.targetPlayerId];
    if(!resolution||!["success","failure"].includes(resolution.decision))return out({error:"day_guard_decision_missing"},409);
+   delete e.awakeningGuardResolutions[pending.targetPlayerId];
    const target=players.find((p:any)=>p.id===pending.targetPlayerId);
    const actual=resolution.decision==="failure"?players.find((p:any)=>p.id===resolution.guardianPlayerId):null;
    let flamePending=false;
