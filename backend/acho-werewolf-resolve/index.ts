@@ -127,13 +127,14 @@ Deno.serve(async req=>{
     return out({ok:true,status:r.status,phase:r.phase,pendingAwakeningGuard:{requestId:pending.requestId,guardianSeat:pending.guardianSeat,targetSeat:pending.targetSeat},version:guardVersion});
    }
    const prior=(e.awakeningGuardResolutions||{})[p.id];
-   if(prior?.decision==="success")continue;
+   if(prior?.decision==="success"){delete e.awakeningGuardResolutions[p.id];continue;}
    const actualDeath=prior?.decision==="failure"?players.find((x:any)=>x.id===prior.guardianPlayerId):p;
    if(!actualDeath||!alive(actualDeath))continue;
    const actualReason=actualDeath.id!==p.id?"守护失败，守护者替目标承受死亡":d.reason;
    const flameResolution=(e.awakeningFlameResolutions||{})[String(actualDeath.id)];
    if(flameResolution?.source==="night"&&flameResolution.confirmed===true&&flameResolution.applied!==true&&Number(flameResolution.round)===Number(e.round||1)&&String(flameResolution.reason||"")===actualReason){
     e.awakeningFlameResolutions[String(actualDeath.id)]={...flameResolution,applied:true,appliedAt:new Date().toISOString()};
+    if(prior)delete e.awakeningGuardResolutions[p.id];
     continue;
    }
    const flameChoice=actualDeath.awakeningSkillChoices?.["AW-006"]||actualDeath.privateState?.awakeningSkillChoices?.["AW-006"]||{};
@@ -146,6 +147,7 @@ Deno.serve(async req=>{
     if(flameError){if(flameError.code==="40001")return out({error:"state_conflict_retry"},409);throw flameError;}
     return out({ok:true,status:r.status,phase:r.phase,pendingAwakeningFlame:{requestId:pending.requestId,playerSeat:pending.seat,reason:pending.reason},version:flameVersion});
    }
+   if(prior)delete e.awakeningGuardResolutions[p.id];
    actualDeath.alive=false;actualDeath.eliminatedRound=Number(e.round||1);invalidatePendingLegacy(e,actualDeath);
    if(actualDeath.role==="witch"&&actualDeath.awakeningSkillChoices?.["AW-002"]?.enabled===true)actualDeath.awakeningScentDeathRound=Number(e.round||1);
    if(actualDeath.id!==p.id){d.id=actualDeath.id;d.reason=actualReason;}
