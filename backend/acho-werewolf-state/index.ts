@@ -109,6 +109,7 @@ Deno.serve(async req=>{
   const e=r.engine_state||{},acts=Array.isArray(e.actions)?e.actions:[];
   const role=me.role||null,storedPrivateState=me.private_state||{},myActions=acts.filter((a:any)=>a.playerId===me.id);
   const enginePlayer=preEnginePlayer;
+  const targetPlayersById=new Map((e.players||[]).map((p:any)=>[String(p.id),p]));for(const p of publicState.players||[]){if(!targetPlayersById.has(String(p.id)))targetPlayersById.set(String(p.id),p);}
   const enginePrivateState=enginePlayer.privateState||{};
   const awakeningChoices=storedPrivateState.awakeningSkillChoices||enginePrivateState.awakeningSkillChoices||{};
   const mirrorChoice=awakeningChoices["AW-001"]||{};
@@ -125,10 +126,10 @@ Deno.serve(async req=>{
   const myNightActions=myActions.map((a:any)=>a.type);
   // Recover a seer result from the private engine action if the player row private_state was not persisted.
   const seerAction=(role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?myActions.find((a:any)=>a.type==="seer_check"):null;
-  const seerTarget=seerAction?((e.players||[]).find((p:any)=>p.id===seerAction.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===seerAction.targetPlayerId)):null;
+  const seerTarget=seerAction?targetPlayersById.get(String(seerAction.targetPlayerId)):null;
   const mySeerActions=myActions.filter((a:any)=>a.type==="seer_check");
   const allSeerActions=[...(Array.isArray(e.seerHistory)?e.seerHistory:[]),...mySeerActions];
-  const seerHistory=(role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?allSeerActions.filter((a:any)=>a.playerId===me.id).map((a:any)=>{const target=(e.players||[]).find((p:any)=>p.id===a.targetPlayerId)||(publicState.players||[]).find((p:any)=>p.id===a.targetPlayerId);return target?{targetPlayerId:target.id,seat:target.seat,name:target.name||target.display_name||"玩家",alignment:getFactionAlignment(target),checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
+  const seerHistory=(role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?allSeerActions.filter((a:any)=>a.playerId===me.id).map((a:any)=>{const target=targetPlayersById.get(String(a.targetPlayerId));return target?{targetPlayerId:target.id,seat:target.seat,name:target.name||target.display_name||"玩家",alignment:getFactionAlignment(target),checkedAt:a.createdAt||null}:null;}).filter(Boolean):[];
   const seerResult=seerHistory.length?seerHistory[seerHistory.length-1]:((role==="seer"||copiedRole==="seer"||storedPrivateState.stolenRoleSkill==="seer"||enginePrivateState.stolenRoleSkill==="seer")?storedPrivateState.privateResult||null:null);
   const {awakeningSplitCardId:_hiddenEngineSplitCardId,...safeEnginePrivateState}=enginePrivateState;
   const {awakeningSplitCardId:_hiddenStoredSplitCardId,...safeStoredPrivateState}=storedPrivateState;
