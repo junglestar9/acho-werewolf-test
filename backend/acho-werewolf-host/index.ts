@@ -87,8 +87,11 @@ Deno.serve(async req=>{
    const requestId=String(b.requestId||""),decision=String(b.decision||"");
    if(!requestId||requestId!==e.pendingAwakeningGuard.requestId)return out({error:"awakening_guard_request_mismatch"},409);
    if(!["success","failure"].includes(decision))return out({error:"invalid_awakening_guard_decision"},400);
-   e.pendingAwakeningGuard={...e.pendingAwakeningGuard,decision,decidedAt:new Date().toISOString()};
-   hostEvent("awakening_guard_decision_saved",{requestId,decision,guardianSeat:e.pendingAwakeningGuard.guardianSeat,targetSeat:e.pendingAwakeningGuard.targetSeat});
+   const pending=e.pendingAwakeningGuard;
+   e.awakeningGuardResolutions={...(e.awakeningGuardResolutions||{}),[String(pending.targetPlayerId)]:{decision,guardianPlayerId:pending.guardianPlayerId,guardianSeat:pending.guardianSeat,targetPlayerId:pending.targetPlayerId,targetSeat:pending.targetSeat,reason:pending.reason,source:pending.source,round:Number(e.round||1),decidedAt:new Date().toISOString()}};
+   e.awakeningGuards=(Array.isArray(e.awakeningGuards)?e.awakeningGuards:[]).map((g:any)=>String(g.guardianPlayerId)===String(pending.guardianPlayerId)&&String(g.targetPlayerId)===String(pending.targetPlayerId)?{...g,used:true,triggered:true,decision,decidedAt:new Date().toISOString()}:g);
+   e.pendingAwakeningGuard={...pending,decision,decidedAt:new Date().toISOString()};
+   hostEvent("awakening_guard_decision_saved",{requestId,decision,guardianSeat:pending.guardianSeat,targetSeat:pending.targetSeat});
    result={...result,decisionSaved:true,requestId,decision};
   }else if(action==="set_screen_presentation"){
    if(b.preset!==undefined){const preset=Number(b.preset);if(![1,2,3,4].includes(preset))return out({error:"invalid_screen_preset"},400);hs.screenPreset=preset;}
