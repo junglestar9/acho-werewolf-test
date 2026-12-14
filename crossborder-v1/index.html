@@ -3172,8 +3172,8 @@ function renderPlayerInventory(d){
     if(targetSkills.has(code)){
      controls='<select class="player-target-select" data-skill-target="'+index+'"><option value="">选择目标玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"更换目标 / 确认":"启用技能")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">不启用</button></div>';
     }else{
-     const note=code==="AW-005"?"启用后由系统随机选择一名其他存活玩家。":code==="AW-003"?"启用后，主持人预设的效果卡会产生一张独立的「转瞬」副本；若未预设，则不会产生副本。":code==="AW-006"?"首次被淘汰时免除本次淘汰，触发后本局失效。触发过程不会向玩家显示提示。":"";
-     controls=(note?'<small>'+escapeText(note)+'</small>':'')+(code==="AW-003"&&enabled?'<small>斩击已启用；若主持人预设了第二张卡，已生成「转瞬」卡。启用后不可撤销。</small>':'<div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"已启用":"启用")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">'+(enabled?"取消启用":"不启用")+'</button></div>');
+     const note=code==="AW-005"?"启用后由系统随机选择一名其他存活玩家。":code==="AW-003"?"启用后，获得主持人预先指定的独立「转瞬」效果卡。":code==="AW-006"?"首次被淘汰时免除本次淘汰，触发后本局失效。触发过程不会向玩家显示提示。":"";
+     controls=(note?'<small>'+escapeText(note)+'</small>':'')+(code==="AW-003"&&enabled?'<small>斩击已启用；已生成主持人预设的「转瞬」卡。启用后不可撤销。</small>':'<div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"已启用":"启用")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">'+(enabled?"取消启用":"不启用")+'</button></div>');
     }
    }
   const skillRules=skill.rules_json&&typeof skill.rules_json==="object"?skill.rules_json:{};
