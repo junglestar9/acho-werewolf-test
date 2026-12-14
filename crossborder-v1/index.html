@@ -2932,7 +2932,8 @@ function renderOpeningOperations(data){
    return '<button type="button" data-opening-task="'+esc(task.id)+'" data-opening-choice="'+esc(value)+'" class="alt" ' + ' style="margin:4px 6px 4px 0;'+(selected&&String(task.choice)===value?'border:2px solid #e8c875;background:#5b4726;color:#fff':'')+'">'+esc(label)+'</button>';
   }).join("");
   const status=selected?"已选择，可在倒计时结束前更换":task.skipped?"已选择不主动操作，截止时仍会随机决定":"尚未选择";
-  return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>'+esc(title)+'</strong><div class="muted" style="font-size:12px;margin:4px 0">'+status+'</div><div>'+choices+'</div><button type="button" data-opening-skip="'+esc(task.id)+'" class="alt" ' + ' style="margin-top:5px">'+(["slash_card","scent_activation","silence_activation","flame_activation"].includes(task.kind)?"不启用":"不选择")+'</button></div>';
+  const skipControl=task.kind==="slash_card"&&selected?'<small class="muted">斩击启用后不可撤销。</small>':'<button type="button" data-opening-skip="'+esc(task.id)+'" class="alt" style="margin-top:5px">'+(["slash_card","scent_activation","silence_activation","flame_activation"].includes(task.kind)?"不启用":"不选择")+'</button>';
+  return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>'+esc(title)+'</strong><div class="muted" style="font-size:12px;margin:4px 0">'+status+'</div><div>'+choices+'</div>'+skipControl+'</div>';
  }).join("")||'';
  if(window.__playerOpeningClock)clearInterval(window.__playerOpeningClock);
  const tick=()=>{
@@ -3172,7 +3173,7 @@ function renderPlayerInventory(d){
      controls='<select class="player-target-select" data-skill-target="'+index+'"><option value="">选择目标玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"更换目标 / 确认":"启用技能")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">不启用</button></div>';
     }else{
      const note=code==="AW-005"?"启用后由系统随机选择一名其他存活玩家。":code==="AW-003"?"启用后，主持人预设的效果卡会产生一张独立的「转瞬」副本；若未预设，则不会产生副本。":code==="AW-006"?"首次被淘汰时免除本次淘汰，触发后本局失效。触发过程不会向玩家显示提示。":"";
-     controls=(note?'<small>'+escapeText(note)+'</small>':'')+'<div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"已启用":"启用")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">'+(enabled?"取消启用":"不启用")+'</button></div>';
+     controls=(note?'<small>'+escapeText(note)+'</small>':'')+(code==="AW-003"&&enabled?'<small>斩击已启用，第二张卡已生成；启用后不可撤销。</small>':'<div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"已启用":"启用")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">'+(enabled?"取消启用":"不启用")+'</button></div>');
     }
    }
   const skillRules=skill.rules_json&&typeof skill.rules_json==="object"?skill.rules_json:{};
