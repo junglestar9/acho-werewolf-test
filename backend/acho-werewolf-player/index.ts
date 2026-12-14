@@ -281,7 +281,7 @@ Deno.serve(async req=>{
  
  
    ];
-   const playerUpdates=[{player_id:actor.id,private_state:privateState},...(targetPrivateUpdate?[targetPrivateUpdate]:[]),...(mirrorPotionUpdate?[mirrorPotionUpdate]:[])];
+   const playerUpdates=[{player_id:actor.id,private_state:privateState},...(targetPrivateUpdate?[targetPrivateUpdate]:[])];
    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:playerUpdates,p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,version:v});
@@ -983,13 +983,12 @@ Deno.serve(async req=>{
   const stolenPotionAction=action==="witch_save"?"save":action==="witch_poison"?"poison":null;
   const mirrorChoice=privateState.awakeningSkillChoices?.["AW-001"]||{};
   const mirrorSourcePlayerId=mirrorChoice.targetPlayerId||null;
-  const usingStolenPotion=(copiedRole==="witch"||stolenRoleSkill==="witch")&&!!stolenPotion&&stolenPotion.type===stolenPotionAction&&(!copiedRole||firstNight);
+  const usingStolenPotion=stolenRoleSkill==="witch"&&!!stolenPotion&&stolenPotion.type===stolenPotionAction;
   const mirrorStealAction=action==="witch_steal_potion";
   const selectStolenPotionAction=action==="witch_select_stolen_potion";
   const mirrorSourceRow=(dbps||[]).find((p:any)=>p.id===mirrorSourcePlayerId);
   const mirrorSourcePrivate=structuredClone(mirrorSourceRow?.private_state||{});
   const mirrorSourceUsed={save:false,poison:false,...(mirrorSourcePrivate.used||{})};
-  let mirrorPotionUpdate:any=null;
   if((copiedRole==="witch"||stolenRoleSkill==="witch")&&!nativeRole&&stolenPotionAction&&!usingStolenPotion)return out({error:"尚未选择该药剂，或该药剂已经使用"},403);
   if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
   if(actorIsWolf&&["seer_check","witch_save","witch_poison","witch_steal_potion","witch_select_stolen_potion"].includes(action))return out({error:"faction_skill_not_allowed",message:"当前属于狼人阵营，不能执行好人神职技能。"},403);
@@ -997,7 +996,7 @@ Deno.serve(async req=>{
   if(action==="witch_pass"){
    if(e.activeRole!=="witch"||!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);
    if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_pass"||a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_submitted"},409);
-   actions.push({type:"witch_pass",playerId:actor.id,targetPlayerId:null,createdAt:new Date().toISOString(),skillSource:copiedRole==="witch"?"万镜复制":stolenRoleSkill==="witch"?"移花接木":"native"});
+   actions.push({type:"witch_pass",playerId:actor.id,targetPlayerId:null,createdAt:new Date().toISOString(),skillSource:stolenRoleSkill==="witch"?"移花接木":"native"});
    e.actions=actions;
    e.nightStep=Number(e.nightStep??-1)+1;
    if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.nightComplete=true;}else{e.activeRole=e.nightQueue[e.nightStep];}
@@ -1007,7 +1006,7 @@ Deno.serve(async req=>{
    const hs=structuredClone(r.host_state||{}),hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
    hs.players=hostPlayers;hs.activeRole=e.activeRole;hs.nightStep=e.nightStep;hs.nightComplete=e.nightComplete;
    addPrivate("witch_action_ack",{action:"witch_pass",success:true,message:"本夜不使用药剂，药剂保留。"});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action:"witch_pass",skillSource:copiedRole==="witch"?"万镜复制":stolenRoleSkill==="witch"?"移花接木":"native"}});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action:"witch_pass",skillSource:stolenRoleSkill==="witch"?"移花接木":"native"}});
    const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,passed:true,nightComplete:e.nightComplete,activeRole:e.activeRole,version:v});
@@ -1028,15 +1027,12 @@ Deno.serve(async req=>{
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
   if(mirrorStealAction){
-   if(copiedRole!=="witch"||!firstNight||!mirrorSourcePlayerId||!mirrorSourceRow||mirrorSourceRow.role!=="witch")return out({error:"万镜未复制有效掌药师或第一夜已结束"},403);
+   if(copiedRole!=="witch"||!mirrorSourcePlayerId||!mirrorSourceRow||mirrorSourceRow.role!=="witch")return out({error:"万镜未复制有效掌药师"},403);
    if(stolenPotion||privateState.stolenPotion?.type)return out({error:"万镜本局已经复制过药剂"},409);
    const potionType=String(b.potionType||"");
    if(!["save","poison"].includes(potionType))return out({error:"请选择复制解药或毒药"},400);
    if(mirrorSourceUsed[potionType])return out({error:potionType==="save"?"掌药师的解药已经使用，无法复制":"掌药师的毒药已经使用，无法复制"},409);
-   privateState.stolenPotion={type:potionType,used:false,copiedFromPlayerId:mirrorSourceRow.id,copiedFromSeat:mirrorSourceRow.seat,copiedAt:new Date().toISOString(),expiresAt:"first_night_end"};
-   mirrorSourcePrivate.used={...mirrorSourceUsed,[potionType]:true};
-   mirrorPotionUpdate={player_id:mirrorSourceRow.id,private_state:mirrorSourcePrivate};
-   events.push({audience:"player_private",recipient_player_id:mirrorSourceRow.id,event_type:"mirror_potion_lost",payload:{potionType,message:potionType==="save"?"你的解药已失去，无法使用。":"你的毒药已失去，无法使用。"}});
+   privateState.stolenPotion={type:potionType,used:false,copiedFromPlayerId:mirrorSourceRow.id,copiedFromSeat:mirrorSourceRow.seat,copiedAt:new Date().toISOString(),expiresAt:"game_end"};
   }
   const effectiveAction=action==="wolf_vote"&&e.wolfRunoff?"wolf_runoff_vote":action;
   const priorAction=actions.find((a:any)=>a.playerId===actor.id&&a.type===effectiveAction);
