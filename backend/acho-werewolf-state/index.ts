@@ -48,7 +48,8 @@ Deno.serve(async req=>{
    if(["day","results","elimination"].includes(scene))state.events=scene==="elimination"?[(hs.daySpeakerMessage||"请存活玩家开始发言")]:scene==="day"?(hs.daySpeakerMessage?[hs.daySpeakerMessage]:["请存活玩家开始发言"]):(r.engine_state?.publicEvents||[]).slice(-5);
    if(scene==="voting"||scene==="results"){
     const kind=r.phase==="runoff"?"runoff_vote":"vote",acts=r.engine_state?.actions||[];
-    state.voteProgress={active:["voting","runoff"].includes(r.phase),submitted:new Set(acts.filter((a:any)=>a.kind===kind).map((a:any)=>a.playerId)).size,total:publicPlayers.filter((p:any)=>p.alive).length};
+    const submittedVoters=new Set<any>();for(const a of acts){if(a.kind===kind)submittedVoters.add(a.playerId);}let aliveTotal=0;for(const p of publicPlayers){if(p.alive)aliveTotal++;}
+    state.voteProgress={active:["voting","runoff"].includes(r.phase),submitted:submittedVoters.size,total:aliveTotal};
    }
    const latestDayVote=Array.isArray(r.engine_state?.dayVoteHistory)?r.engine_state.dayVoteHistory[r.engine_state.dayVoteHistory.length-1]:null;
    const dayVoteResolved=scene==="day"&&r.phase==="day"&&Number(latestDayVote?.round)===Number(r.engine_state?.round||1)&&Array.isArray(r.engine_state?.lastVoteResults)&&r.engine_state.lastVoteResults.length>0;
