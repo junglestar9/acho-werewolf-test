@@ -172,10 +172,10 @@ Deno.serve(async req=>{
   const roleActionSkill=canSeerCheck?"seer":(canChooseStolenPotion||canWitchSave||canWitchPoison?"witch":null);
   let witchVictim:any=null;
   if((role==="witch"||copiedRole==="witch"||stolenRoleSkill==="witch")&&r.status==="in_game"&&r.phase==="night"){
-   const enginePlayers=e.players||[],aliveWolfIds=new Set(enginePlayers.filter((p:any)=>p.alive&&isWolfFactionMember(p)).map((p:any)=>p.id)),alivePlayersById=new Map(enginePlayers.filter((p:any)=>p.alive).map((p:any)=>[p.id,p]));
-   const voteType=e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"),counts:Record<string,number>={};for(const a of acts){if(a.type===voteType&&aliveWolfIds.has(a.playerId)&&alivePlayersById.has(a.targetPlayerId))counts[a.targetPlayerId]=(counts[a.targetPlayerId]||0)+1;}
+   const enginePlayers=e.players||[],aliveWolfIds=new Set(enginePlayers.filter((p:any)=>p.alive&&isWolfFactionMember(p)).map((p:any)=>String(p.id)));
+   const voteType=e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"),counts:Record<string,number>={};for(const a of acts){const target=playerIndex.get(String(a.targetPlayerId));if(a.type===voteType&&aliveWolfIds.has(String(a.playerId))&&target?.alive)counts[String(a.targetPlayerId)]=(counts[String(a.targetPlayerId)]||0)+1;}
    const vals=Object.values(counts),max=vals.length?Math.max(...vals):0,leaders=Object.keys(counts).filter(k=>counts[k]===max);
-   if(max>0&&leaders.length===1){const victim=alivePlayersById.get(leaders[0]);if(victim)witchVictim={seat:victim.seat,name:victim.name};}
+   if(max>0&&leaders.length===1){const victim=playerIndex.get(String(leaders[0]));if(victim?.alive)witchVictim={seat:victim.seat,name:victim.name};}
   }
   const canHunterShot=(role==="hunter"||copiedRole==="hunter"||stolenRoleSkill==="hunter")&&!nativeProfessionSkillDisabled&&me.is_alive===false&&r.phase==="hunter"&&(e.pendingHunters||[])[0]===me.seat;
   const scentChoice=awakeningChoices["AW-002"]||{};
@@ -190,7 +190,7 @@ Deno.serve(async req=>{
    const seat=Number(me.seat);
    const votedOut=(e.dayVoteHistory||[]).some((h:any)=>(h.eliminated||[]).some((x:any)=>Number(x.seat)===seat)||Number(h.eliminatedSeat)===seat);
    const takenAway=(e.hunterHistory||[]).some((h:any)=>h.action==="shot"&&Number(h.targetSeat)===seat);
-   let poisoned=false;for(const a of [...(e.witchHistory||[]),...acts]){if((a.type==="witch_poison"||!(a.type))&&(Number(a.targetSeat)===seat||a.targetPlayerId===me.id)){poisoned=true;break;}}
+   let poisoned=false;for(const a of (e.witchHistory||[])){if(Number(a.targetSeat)===seat||a.targetPlayerId===me.id){poisoned=true;break;}}if(!poisoned){for(const a of acts){if(a.type==="witch_poison"&&(Number(a.targetSeat)===seat||a.targetPlayerId===me.id)){poisoned=true;break;}}}
    let nightDeath:any=null;for(const h of (e.nightHistory||[])){for(const d of (h.deathResults||[])){if(Number(d.target?.seat??d.seat)===seat){nightDeath=d;break;}}if(nightDeath)break;}
    const nightReason=String(nightDeath?.reason||"");
    const wolfAttacked=!!nightDeath&&!poisoned&&!/狙击|猎人|游侠/.test(nightReason);
