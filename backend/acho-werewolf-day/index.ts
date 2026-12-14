@@ -111,6 +111,8 @@ Deno.serve(async req=>{
    actor=players.find((p:any)=>p.id===record.id);
    if(!actor)return out({error:"player_state_missing"},409);
   }
+  if(e.pendingAwakeningGuard&&action!=="resume_awakening_guard")return out({error:"awakening_guard_pending",message:"守护裁定尚未完成。"},409);
+  if(e.pendingAwakeningFlame&&action!=="resume_awakening_flame")return out({error:"awakening_flame_pending",message:"烈焰重生确认尚未完成。"},409);
   if(e.pendingDayDeath&&!["resume_awakening_guard","resume_awakening_flame"].includes(action))return out({error:"awakening_guard_pending",message:"淘汰裁定尚未完成，当前结算已暂停。"},409);
   const updates:any[]=[],events:any[]=[];
   let result:any={ok:true};
