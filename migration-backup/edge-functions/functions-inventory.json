@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "acho-werewolf-player",
+    "name": "acho-werewolf-player",
+    "status": "ACTIVE",
+    "version": 169,
+    "verify_jwt": false,
+    "ezbr_sha256": "81f0dd1f706b2fcb515046f287258e2bd4c4062d5bc2d119609f754b643d28d2"
+  },
+  {
+    "slug": "acho-werewolf-day-test",
+    "name": "acho-werewolf-day-test",
+    "status": "ACTIVE",
+    "version": 9,
+    "verify_jwt": false,
+    "ezbr_sha256": "b5cbd99446c25df8f287fec26dc80a8e03164412bb2058cffe9025252419648e"
+  },
+  {
+    "slug": "acho-effect-cards",
+    "name": "acho-effect-cards",
+    "status": "ACTIVE",
+    "version": 2,
+    "verify_jwt": false,
+    "ezbr_sha256": "2ebbba0b63b4080b54d02a91b504346eba6550a91685dec65bdb519a087de230"
+  },
+  {
+    "slug": "acho-werewolf-host",
+    "name": "acho-werewolf-host",
+    "status": "ACTIVE",
+    "version": 211,
+    "verify_jwt": false,
+    "ezbr_sha256": "77b3d37fa88bc6fe23bdafb18682f31fe727311903fb60f75ba5cf36877cc6ab"
+  },
+  {
+    "slug": "acho-werewolf-resolve",
+    "name": "acho-werewolf-resolve",
+    "status": "ACTIVE",
+    "version": 46,
+    "verify_jwt": false,
+    "ezbr_sha256": "dbe88a4a90dfda0b3ffac8ced4e3898680837aa00c4ce709415d7b668ad70ee8"
+  },
+  {
+    "slug": "acho-werewolf-room",
+    "name": "acho-werewolf-room",
+    "status": "ACTIVE",
+    "version": 17,
+    "verify_jwt": false,
+    "ezbr_sha256": "3aa1b6084760908b16d459aa82e9352f8aeec929ba38767335bc942ee79ab38c"
+  },
+  {
+    "slug": "acho-effect-card-library",
+    "name": "acho-effect-card-library",
+    "status": "ACTIVE",
+    "version": 6,
+    "verify_jwt": false,
+    "ezbr_sha256": "d9bb7259209a02810822df3c37531f2b41b80ed7484c4d69e4a5d0b88b34e8b7"
+  },
+  {
+    "slug": "acho-credential-manager",
+    "name": "acho-credential-manager",
+    "status": "ACTIVE",
+    "version": 9,
+    "verify_jwt": false,
+    "ezbr_sha256": "0357bf3d2eba363a45cc741c1442d2adf5f8234587da2e5002f2a6aad6b7a11c"
+  },
+  {
+    "slug": "acho-werewolf-day",
+    "name": "acho-werewolf-day",
+    "status": "ACTIVE",
+    "version": 92,
+    "verify_jwt": false,
+    "ezbr_sha256": "fa44bb62a637a5082ed95da08d39758c7d96ce833ede561db4db8691ddbb255e"
+  },
+  {
+    "slug": "acho-werewolf-host-test",
+    "name": "acho-werewolf-host-test",
+    "status": "ACTIVE",
+    "version": 3,
+    "verify_jwt": false,
+    "ezbr_sha256": "3d5b692346f83c9c4aeb8e14a9eaf8a07d2a2daf24838cba6e3879065c4fbc9e"
+  },
+  {
+    "slug": "acho-werewolf-state",
+    "name": "acho-werewolf-state",
+    "status": "ACTIVE",
+    "version": 148,
+    "verify_jwt": false,
+    "ezbr_sha256": "20f199fa35f929f196c73b7d884dff5e241906bdbca118307ddfd862f003d1b2"
+  },
+  {
+    "slug": "acho-conflict-rule-manager",
+    "name": "acho-conflict-rule-manager",
+    "status": "ACTIVE",
+    "version": 1,
+    "verify_jwt": false,
+    "ezbr_sha256": "be85ae91382700837b23fe3e693c66cdbe6f6fc4d335372c2a27f937342a004f"
+  },
+  {
+    "slug": "acho-awakening-skill-library",
+    "name": "acho-awakening-skill-library",
+    "status": "ACTIVE",
+    "version": 1,
+    "verify_jwt": false,
+    "ezbr_sha256": "8cc897485fa75e33b3dfc03ab0b589abfbdc5ddb479fe057564eb82313ebeed3"
+  },
+  {
+    "slug": "acho-identity-card-library",
+    "name": "acho-identity-card-library",
+    "status": "ACTIVE",
+    "version": 3,
+    "verify_jwt": false,
+    "ezbr_sha256": "7124d071743514f12eef1b592425f6260412675dcc9d7809f366ec59c6b377a7"
+  },
+  {
+    "slug": "acho-werewolf-resolve-test",
+    "name": "acho-werewolf-resolve-test",
+    "status": "ACTIVE",
+    "version": 13,
+    "verify_jwt": false,
+    "ezbr_sha256": "6c11a8a7c89cf2fb222373effa580ffd14f996749237c2a7dd799d9bcce3e484"
+  }
+]
