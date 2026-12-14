@@ -70,6 +70,9 @@ Deno.serve(async req=>{
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
   const privateRoleEvents=(assigned:any[])=>assigned.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"role_assigned",payload:{role:p.role,roleName:NAMES[p.role]}}));
+  if(e.pendingAwakeningGuard&&action!=="resolve_awakening_guard")return out({error:"awakening_guard_pending"},409);
+  if(e.pendingAwakeningFlame&&action!=="confirm_awakening_flame")return out({error:"awakening_flame_pending"},409);
+  if(e.pendingDayDeath&&!["resolve_awakening_guard","confirm_awakening_flame"].includes(action))return out({error:"awakening_resolution_pending"},409);
   if(action==="resolve_effect_card_approval"){
    const requestId=String(b.requestId||"");
    if(typeof b.allowEffect!=="boolean"||!requestId)return out({error:"invalid_effect_card_decision"},400);
