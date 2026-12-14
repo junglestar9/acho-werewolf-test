@@ -2848,7 +2848,7 @@ document.querySelectorAll('[data-assign-player-seat]').forEach(btn=>btn.onclick=
  if(s.mode==='host'){const openingControl=$('hostOpeningControls'),forceOpeningBtn=$('forceEndOpening');if(openingControl){const canForceOpening=p.status==='in_game'&&p.phase==='opening'&&!engine.paused&&!engine.openingOperationsCompleted&&Number(engine.openingOperationsDeadline||0)>serverNow();openingControl.classList.toggle('hidden',!canForceOpening);if(forceOpeningBtn)forceOpeningBtn.disabled=!canForceOpening;}const hostInfoEl=$('hostInfo');if(hostInfoEl){const phaseLabel=p.status==='waiting'?'等待开局':p.status==='in_game'?'游戏进行中':p.status==='ended'?'本局已结束':'房间已同步';const openingDeadline=Number(engine?.openingOperationsDeadline||0);const openingRemain=p.status==='in_game'&&p.phase==='opening'&&openingDeadline>0?Math.max(0,Math.ceil((openingDeadline-serverNow())/1000)):null;hostInfoEl.textContent='房间 '+(s.code||'')+' · '+phaseLabel+(openingRemain!==null?' · 开局操作倒数 '+openingRemain+' 秒':'')+' · 已同步 '+hostPlayerCount+' 名玩家';}}
  if(s.mode==='player'){let d=await api('state',{mode:'player',roomCode:s.code,playerToken:s.player}),p=d.publicState||{};
 try{
- const opening=p.status==="in_game"?await api("player",{roomCode:s.code,playerToken:s.player,action:"get_opening_operations"}):null;
+ const opening=p.status==="in_game"&&p.phase==="opening"?await api("player",{roomCode:s.code,playerToken:s.player,action:"get_opening_operations"}):null;
  renderOpeningOperations(opening);
 }catch(error){
  if(error.message==="state_conflict_retry"){
