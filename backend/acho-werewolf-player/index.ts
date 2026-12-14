@@ -1016,14 +1016,6 @@ Deno.serve(async req=>{
   if(!nativeRole&&copiedRoleAllowed&&privateState.copiedSkillUsed===true)return out({error:"万镜复制的言灵师技能已使用，本局不能再次查验"},409);
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
-  if(mirrorStealAction){
-   if(copiedRole!=="witch"||!mirrorSourcePlayerId||!mirrorSourceRow||mirrorSourceRow.role!=="witch")return out({error:"万镜未复制有效掌药师"},403);
-   if(stolenPotion||privateState.stolenPotion?.type)return out({error:"万镜本局已经复制过药剂"},409);
-   const potionType=String(b.potionType||"");
-   if(!["save","poison"].includes(potionType))return out({error:"请选择复制解药或毒药"},400);
-   if(mirrorSourceUsed[potionType])return out({error:potionType==="save"?"掌药师的解药已经使用，无法复制":"掌药师的毒药已经使用，无法复制"},409);
-   privateState.stolenPotion={type:potionType,used:false,copiedFromPlayerId:mirrorSourceRow.id,copiedFromSeat:mirrorSourceRow.seat,copiedAt:new Date().toISOString(),expiresAt:"game_end"};
-  }
   const effectiveAction=action==="wolf_vote"&&e.wolfRunoff?"wolf_runoff_vote":action;
   const priorAction=actions.find((a:any)=>a.playerId===actor.id&&a.type===effectiveAction);
   if(priorAction&&action!=="wolf_vote")return out({error:"action_already_submitted"},409);
