@@ -37,6 +37,7 @@ Deno.serve(async req=>{
   const hostAuth=await authenticateHostSession(r.id,token,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
   if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_in_night_phase"},409);
   const e=structuredClone(r.engine_state||{});
+  if(e.pendingAwakeningFlame)return out({ok:true,pendingAwakeningFlame:e.pendingAwakeningFlame,status:r.status,phase:r.phase});
   // 主持人可强制结算：保留已写入 actions 的行动，跳过尚未提交行动的当前职业及后续职业。\n  e.nightComplete=true;e.activeRole=null;
   const players=Array.isArray(e.players)?e.players:[];
   const {data:privateStateRows,error:privateStateError}=await db.from("ww_players").select("id,private_state").eq("room_id",r.id);
@@ -117,7 +118,7 @@ Deno.serve(async req=>{
     e.pendingAwakeningGuard=pending;
     const hostState={...(r.host_state||{}),pendingAwakeningGuard:pending};
     const publicState={...(r.public_state||{}),status:r.status,phase:r.phase,round:e.round||0};
-    const {data:guardVersion,error:guardError}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:r.status,p_phase:r.phase,p_player_updates:updates,p_events:[{audience:"host",event_type:"awakening_guard_pending",payload:{requestId:pending.requestId,guardianSeat:guard.guardianSeat,targetSeat:p.seat,reason:d.reason}}]});
+    const {data:guardVersion,error:guardError}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_player_updates:updates,p_events:[{audience:"host",event_type:"awakening_guard_pending",payload:{requestId:pending.requestId,guardianSeat:guard.guardianSeat,targetSeat:p.seat,reason:d.reason}}]});
     if(guardError){if(guardError.code==="40001")return out({error:"state_conflict_retry"},409);throw guardError;}
     return out({ok:true,status:r.status,phase:r.phase,pendingAwakeningGuard:{requestId:pending.requestId,guardianSeat:pending.guardianSeat,targetSeat:pending.targetSeat},version:guardVersion});
    }
@@ -125,9 +126,25 @@ Deno.serve(async req=>{
    if(prior?.decision==="success")continue;
    const actualDeath=prior?.decision==="failure"?players.find((x:any)=>x.id===prior.guardianPlayerId):p;
    if(!actualDeath||!alive(actualDeath))continue;
+   const actualReason=actualDeath.id!==p.id?"守护失败，守护者替目标承受死亡":d.reason;
+   const flameResolution=(e.awakeningFlameResolutions||{})[String(actualDeath.id)];
+   if(flameResolution?.source==="night"&&flameResolution.confirmed===true&&flameResolution.applied!==true&&Number(flameResolution.round)===Number(e.round||1)&&String(flameResolution.reason||"")===actualReason){
+    e.awakeningFlameResolutions[String(actualDeath.id)]={...flameResolution,applied:true,appliedAt:new Date().toISOString()};
+    continue;
+   }
+   const flameChoice=actualDeath.awakeningSkillChoices?.["AW-006"]||actualDeath.privateState?.awakeningSkillChoices?.["AW-006"]||{};
+   if(flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actualDeath.id)]!==true){
+    const pending={requestId:crypto.randomUUID(),playerId:actualDeath.id,seat:actualDeath.seat,name:actualDeath.name,reason:actualReason,source:"night",round:Number(e.round||1),phase:"night",createdAt:new Date().toISOString()};
+    e.pendingAwakeningFlame=pending;
+    const hostState={...(r.host_state||{}),pendingAwakeningFlame:pending};
+    const publicState={...(r.public_state||{}),status:r.status,phase:r.phase,round:e.round||0};
+    const {data:flameVersion,error:flameError}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_player_updates:updates,p_events:[{audience:"host",event_type:"awakening_flame_rebirth_pending",payload:{requestId:pending.requestId,playerId:actualDeath.id,playerSeat:actualDeath.seat,playerName:actualDeath.name,reason:actualReason,source:"night",round:pending.round}}]});
+    if(flameError){if(flameError.code==="40001")return out({error:"state_conflict_retry"},409);throw flameError;}
+    return out({ok:true,status:r.status,phase:r.phase,pendingAwakeningFlame:{requestId:pending.requestId,playerSeat:pending.seat,reason:pending.reason},version:flameVersion});
+   }
    actualDeath.alive=false;actualDeath.eliminatedRound=Number(e.round||1);invalidatePendingLegacy(e,actualDeath);
    if(actualDeath.role==="witch"&&actualDeath.awakeningSkillChoices?.["AW-002"]?.enabled===true)actualDeath.awakeningScentDeathRound=Number(e.round||1);
-   if(actualDeath.id!==p.id){d.id=actualDeath.id;d.reason="守护失败，守护者替目标承受死亡";}
+   if(actualDeath.id!==p.id){d.id=actualDeath.id;d.reason=actualReason;}
    resolvedDeaths.push(d);
    const existingPlayerUpdate=updates.find((u:any)=>String(u.player_id)===String(actualDeath.id));if(existingPlayerUpdate)existingPlayerUpdate.is_alive=false;else updates.push({player_id:actualDeath.id,is_alive:false});
    publicEvents.push(d.reason);
@@ -158,7 +175,7 @@ Deno.serve(async req=>{
   }
   e.status=status;e.phase=phase;
   const hostPlayers=players.map((p:any)=>({...p,roleName:({villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"} as any)[p.role]}));
-  const hostState={...(r.host_state||{}),screenControlMode:"auto",screenScene:phase==="hunter"?"elimination":"day",screenTitle:phase==="hunter"?"玩家出局":"天亮了",screenMessage:phase==="hunter"?"夜晚结算完成，等待游侠反击":"天亮了，请存活玩家开始发言",room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":phase==="hunter"?"elimination":"day",screenTitle:status==="ended"?"本局胜利":phase==="hunter"?"玩家出局":"天亮了",screenMessage:status==="ended"?(winReason||((winner||"好人阵营")+"获胜！")):phase==="hunter"?"夜晚结算完成，等待游侠反击":"天亮了，请存活玩家开始发言",players:hostPlayers,actions:[],activeRole:null,nightComplete:false,pendingHunterSeat:pendingHunters[0]||null,lastNight:e.lastNight,winner,winReason};
+  const hostState={...(r.host_state||{}),screenControlMode:"auto",screenScene:phase==="hunter"?"elimination":"day",screenTitle:phase==="hunter"?"玩家出局":"天亮了",screenMessage:phase==="hunter"?"夜晚结算完成，等待游侠反击":"天亮了，请存活玩家开始发言",room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":phase==="hunter"?"elimination":"day",screenTitle:status==="ended"?"本局胜利":phase==="hunter"?"玩家出局":"天亮了",screenMessage:status==="ended"?(winReason||((winner||"好人阵营")+"获胜！")):phase==="hunter"?"夜晚结算完成，等待游侠反击":"天亮了，请存活玩家开始发言",players:hostPlayers,actions:[],activeRole:null,nightComplete:false,pendingHunterSeat:pendingHunters[0]||null,pendingAwakeningGuard:e.pendingAwakeningGuard||null,pendingAwakeningFlame:e.pendingAwakeningFlame||null,lastNight:e.lastNight,winner,winReason};
   const publicState={...(r.public_state||{}),status,phase,round:e.round,players:players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online})),events:[...(r.public_state?.events||[]),"夜间结算完成",...revivedForPublic].slice(-30),winner,winReason};
   const events=[...effectEvents,
    {audience:"host",event_type:"night_resolved",payload:{phase,status,deaths:resolvedDeaths.map(d=>({playerId:d.id,reason:d.reason})),wolfTargetId,witchSaved:!!save,poisonTargetId:poison?.targetPlayerId||null,pendingHunterSeat:pendingHunters[0]||null,winner,winReason}},
