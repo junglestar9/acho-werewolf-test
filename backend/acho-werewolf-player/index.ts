@@ -1072,8 +1072,8 @@ Deno.serve(async req=>{
    const historyRow={round:Number(e.round||1),playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,targetSeat:target.seat,targetName:target.name,ballot,updatedAt:new Date().toISOString()};
    e.wolfSelectionHistory=e.wolfSelectionHistory.filter((x:any)=>!(Number(x.round)===historyRow.round&&x.playerId===actor.id&&x.ballot===ballot));
    e.wolfSelectionHistory.push(historyRow);
-   const livingWolfFaction=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));
-   const wolves=livingWolfFaction.length===1?livingWolfFaction:livingWolfFaction.filter((p:any)=>p.factionAlias!=="反水者");
+   const voteWolfFaction=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));
+   const wolves=voteWolfFaction.length===1?voteWolfFaction:voteWolfFaction.filter((p:any)=>p.factionAlias!=="反水者");
    const voteType=(e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"));
    const votes=actions.filter((a:any)=>a.type===voteType&&wolves.some((p:any)=>p.id===a.playerId));
    const counts:Record<string,number>={};for(const v of votes)counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
