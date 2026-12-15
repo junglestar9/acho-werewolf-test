@@ -71,6 +71,7 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
   return false;
  }
  actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;invalidatePendingLegacy(e,actual);
+ const deathUpdate=updates.find((u:any)=>String(u.player_id)===String(actual.id));if(deathUpdate)deathUpdate.is_alive=false;else updates.push({player_id:actual.id,is_alive:false});
  if(actual.role==="witch"&&actual.awakeningSkillChoices?.["AW-002"]?.enabled===true)actual.awakeningScentDeathRound=Number(e.round||1);
  if(actual.copiedRole==="hunter"||actual.stolenRoleSkill==="hunter"||actual.role==="hunter")e.pendingHunters.push(actual.seat);
  (e.publicEvents??=[]).push({text:actualReason,seat:actual.seat,name:actual.name});
@@ -296,7 +297,7 @@ Deno.serve(async req=>{
     const mode=e.rules?.tieMode||"runoff";
     if(mode==="random"){
      const seat=Number(tied[crypto.getRandomValues(new Uint32Array(1))[0]%tied.length]);
-     const p=players.find((x:any)=>x.seat===seat);if(p&&die(e,p,"平票后随机抽选放逐")){deaths.push(p);updates.push({player_id:p.id,is_alive:false});}
+     const p=players.find((x:any)=>x.seat===seat);if(p&&die(e,p,"平票后随机抽选放逐"))deaths.push(p);
      e.runoffCandidates=[];
      const win=finishAfterDeaths(e,players,"day");
      result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
@@ -312,7 +313,7 @@ Deno.serve(async req=>{
     }
    }else{
     const seat=Number(tied[0]),p=players.find((x:any)=>x.seat===seat);
-    if(p&&die(e,p,"被投票放逐")){deaths.push(p);updates.push({player_id:p.id,is_alive:false});}
+    if(p&&die(e,p,"被投票放逐"))deaths.push(p);
     e.runoffCandidates=[];
     const win=finishAfterDeaths(e,players,"day");
     result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
@@ -378,7 +379,7 @@ Deno.serve(async req=>{
    if(action==="hunter_shot"){
     const seat=Number(b.targetSeat);target=players.find((p:any)=>alive(p)&&p.seat===seat);
     if(!target||target.id===actor.id)return out({error:"invalid_hunter_target"},400);
-    if(die(e,target,"被游侠开枪带走","sniper",updates,events,actor.id))updates.push({player_id:target.id,is_alive:false});
+    die(e,target,"被游侠开枪带走","sniper",updates,events,actor.id);
     e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:target.seat,action:"shot"});
     events.push({audience:"host",event_type:"hunter_shot",payload:{hunterSeat:actor.seat,targetSeat:target.seat}});
    }else{
