@@ -387,7 +387,7 @@ Deno.serve(async req=>{
    result={...result,submitted:true};
   }else return out({error:"unsupported_action"},400);
 
-  for(const id of (e.pendingScentRevivalUpdates||[])){if(!updates.some((u:any)=>u.id===id))updates.push({id,is_alive:true});}e.pendingScentRevivalUpdates=[];
+  for(const id of (e.pendingScentRevivalUpdates||[])){if(!updates.some((u:any)=>String(u.player_id)===String(id)))updates.push({player_id:id,is_alive:true});}e.pendingScentRevivalUpdates=[];
   e.status=e.status||r.status;
   const status=e.status,phase=e.phase;
   const publicPlayers=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online}));
