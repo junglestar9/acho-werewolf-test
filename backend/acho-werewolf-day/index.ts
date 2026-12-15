@@ -13,6 +13,23 @@ function victory(players:any[],rules:any){
 }
 function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],events:any[]=[],sourcePlayerId:string|null=null){
  if(!p||!alive(p))return false;
+ if(sourcePlayerId){
+  const source=(e.players||[]).find((x:any)=>String(x.id)===String(sourcePlayerId)&&alive(x));
+  const ps=structuredClone(p.privateState||{}),cards=Array.isArray(ps.effectCards)?ps.effectCards.slice():[];
+  const used=Number(ps.effectCardsUsed||0),index=cards.findIndex((c:any)=>String(c.cardCode||"").toUpperCase()==="FANTAN"||String(c.name||"")==="反弹");
+  if(source&&index>=0&&used<2){
+   const [card]=cards.splice(index,1),usageId=crypto.randomUUID(),usedAt=new Date().toISOString();
+   ps.effectCards=cards;ps.effectCardsUsed=used+1;ps.usedEffectCards=[...(Array.isArray(ps.usedEffectCards)?ps.usedEffectCards:[]),{...card,usedCount:1,usedAt,usedUsageId:usageId,triggerType:attackType,reflectedSourcePlayerId:source.id}];
+   p.privateState=ps;p.effectCards=cards;
+   const existing=updates.find((u:any)=>String(u.player_id)===String(p.id));if(existing)existing.private_state=ps;else updates.push({player_id:p.id,private_state:ps});
+   events.push(
+    {audience:"host",event_type:"effect_card_used",payload:{usageId,cardId:card.id,cardName:card.name||"反弹",cardCode:"FANTAN",playerId:p.id,playerSeat:p.seat,playerName:p.name,effect:"rebound",triggerType:attackType,sourcePlayerId:source.id,sourceSeat:source.seat,outcome:"success"}},
+    {audience:"player_private",recipient_player_id:p.id,event_type:"effect_card_executed",payload:{usageId,cardId:card.id,cardName:card.name||"反弹",effect:"rebound",triggerType:attackType,message:"rebound_executed",sourceSeat:source.seat}},
+    {audience:"screen",event_type:"effect_card_rebound",payload:{fromSeat:p.seat,toSeat:source.seat,attackType}}
+   );
+   return die(e,source,"被反弹攻击击中出局",attackType,updates,events,p.id);
+  }
+ }
  if(attackType==="sniper"){
   const privateState=structuredClone(p.privateState||{});
   if(privateState.buxinUsed!==true){
