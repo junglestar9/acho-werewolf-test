@@ -160,13 +160,13 @@ Deno.serve(async req=>{
    if(!actualDeath||!alive(actualDeath))continue;
    const actualReason=actualDeath.id!==p.id?"守护失败，守护者替目标承受死亡":d.reason;
    const flameResolution=(e.awakeningFlameResolutions||{})[String(actualDeath.id)];
-   if(flameResolution?.source==="night"&&flameResolution.confirmed===true&&flameResolution.applied!==true&&Number(flameResolution.round)===Number(e.round||1)&&String(flameResolution.reason||"")===actualReason){
+   if(actualDeath.id===p.id&&flameResolution?.source==="night"&&flameResolution.confirmed===true&&flameResolution.applied!==true&&Number(flameResolution.round)===Number(e.round||1)&&String(flameResolution.reason||"")===actualReason){
     e.awakeningFlameResolutions[String(actualDeath.id)]={...flameResolution,applied:true,appliedAt:new Date().toISOString()};
     if(prior)delete e.awakeningGuardResolutions[p.id];
     continue;
    }
    const flameChoice=actualDeath.awakeningSkillChoices?.["AW-006"]||actualDeath.privateState?.awakeningSkillChoices?.["AW-006"]||{};
-   if(flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actualDeath.id)]!==true){
+   if(actualDeath.id===p.id&&flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actualDeath.id)]!==true){
     const pending={requestId:crypto.randomUUID(),playerId:actualDeath.id,seat:actualDeath.seat,name:actualDeath.name,reason:actualReason,source:"night",round:Number(e.round||1),phase:"night",createdAt:new Date().toISOString()};
     e.pendingAwakeningFlame=pending;e.pendingHunters=pendingHunters;e.pendingNightResolvedDeaths=resolvedDeaths;e.pendingNightPublicEvents=publicEvents;
     const hostState={...(r.host_state||{}),pendingAwakeningFlame:pending};
