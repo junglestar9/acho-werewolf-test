@@ -114,7 +114,7 @@ Deno.serve(async req=>{
    if(!target||deaths.some(d=>d.id===target.id))return;
    if(tryBuxin(target,attackType,sourcePlayerId))return;
    let currentReason=reason;
-   while(source&&alive(source)){
+   while(source&&alive(source)&&!deaths.some(x=>String(x.id)===String(source.id))){
     if(tryBuxin(target,attackType,source.id))return;
     if(!consumeRebound(target,attackType,source))break;
     effectEvents.push({audience:"screen",event_type:"effect_card_rebound",payload:{fromSeat:target.seat,toSeat:source.seat,attackType}});
