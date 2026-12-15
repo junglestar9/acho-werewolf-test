@@ -2955,7 +2955,7 @@ function renderOpeningOperations(data){
  panel.hidden=false;
  window.__playerOpeningDeadline=Number(data.deadline||0);
  window.__playerOpeningServerOffset=Number(data.serverNow||Date.now())-Date.now();
- const labels={mirror_target:"万镜 · 选择复制目标",scent_activation:"寻香魅影 · 确认启用",slash_card:"斩击 · 确认启用",guardian_target:"守护 · 指定保护对象",silence_activation:"沉默 · 确认开局前启用",flame_activation:"烈焰重生 · 确认启用"};
+ const labels={mirror_target:"万镜 · 选择复制目标",scent_activation:"寻香魅影 · 确认启用",slash_card:"斩击 · 确认启用",guardian_target:"守护 · 指定保护对象",silence_target:"沉默 · 选择目标玩家",flame_activation:"烈焰重生 · 确认启用"};
  const reveal=data.randomCardReveal,revealBox=$("playerRandomCardReveal");
  if(reveal&&revealBox){
   revealBox.hidden=false;
@@ -2967,7 +2967,7 @@ function renderOpeningOperations(data){
   const selected=task.status==="selected"&&task.choice!==null;
   const choices=(task.legalChoices||[]).map(choice=>{
    const value=typeof choice==="string"?choice:String(choice.id);
-   const label=typeof choice==="string"?choice:(["slash_card","scent_activation","silence_activation","flame_activation"].includes(task.kind)?String(choice.name||"启用"):(String(choice.seat)+"号 · "+String(choice.name||"玩家")));
+   const label=typeof choice==="string"?choice:(["slash_card","scent_activation","flame_activation"].includes(task.kind)?String(choice.name||"启用"):(String(choice.seat)+"号 · "+String(choice.name||"玩家")));
    return '<button type="button" data-opening-task="'+esc(task.id)+'" data-opening-choice="'+esc(value)+'" class="alt" ' + ' style="margin:4px 6px 4px 0;'+(selected&&String(task.choice)===value?'border:2px solid #e8c875;background:#5b4726;color:#fff':'')+'">'+esc(label)+'</button>';
   }).join("");
   const status=selected?"已选择，可在倒计时结束前更换":task.skipped?"已选择不启用，截止时不会触发":"尚未选择";
