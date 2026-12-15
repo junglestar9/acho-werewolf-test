@@ -348,7 +348,7 @@ Deno.serve(async req=>{
    const allIds=[...new Set(Object.values(effectNext).flat())];
    if(allIds.length){const {data:cards,error:cardsError}=await db.from("acho_effect_cards").select("id,enabled").in("id",allIds);if(cardsError)throw cardsError;const found=new Set((cards||[]).filter((c:any)=>c.enabled===true).map((c:any)=>String(c.id)));const missing=allIds.filter((id:string)=>!found.has(id));if(missing.length)return out({error:"effect_card_missing_or_disabled",cardIds:missing},409);}
    const skillIncoming=b.awakeningSkillAssignments||{},skillNext:Record<string,string[]>={};
-   for(const [seat,rawCodes] of Object.entries(skillIncoming)){if(!validSeats.has(String(seat)))return out({error:"invalid_player_seat",seat},400);if(!Array.isArray(rawCodes))return out({error:"awakening_skill_codes_must_be_array",seat},400);const codes=[...new Set(rawCodes.map((x:any)=>String(x).trim().toUpperCase()))];if(codes.some((x:string)=>!/^AW-[0-9]{3}$/.test(x)))return out({error:"invalid_awakening_skill_codes",seat},400);skillNext[String(seat)]=codes;}
+   for(const [seat,rawCodes] of Object.entries(skillIncoming)){if(!validSeats.has(String(seat)))return out({error:"invalid_player_seat",seat},400);if(!Array.isArray(rawCodes))return out({error:"awakening_skill_codes_must_be_array",seat},400);const codes=[...new Set(rawCodes.map((x:any)=>String(x).trim().toUpperCase()))];if(codes.some((x:string)=>!/^AW-[0-9]{3}$/.test(x)))return out({error:"invalid_awakening_skill_codes",seat},400);if(codes.length>1)return out({error:"one_awakening_skill_per_player",limit:1,seat},409);skillNext[String(seat)]=codes;}
    const mirrorOwners=Object.entries(skillNext).filter(([,codes])=>codes.includes("AW-001")).map(([seat])=>seat);
    if(mirrorOwners.length>1)return out({error:"awakening_mirror_once_per_game",limit:1,seats:mirrorOwners},409);
    const allCodes=[...new Set(Object.values(skillNext).flat())];
@@ -380,6 +380,7 @@ Deno.serve(async req=>{
     if(!Array.isArray(rawCodes))return out({error:"awakening_skill_codes_must_be_array",seat},400);
     const codes=[...new Set(rawCodes.map((x:any)=>String(x).trim().toUpperCase()))];
     if(codes.some((x:string)=>!/^AW-[0-9]{3}$/.test(x)))return out({error:"invalid_awakening_skill_codes",seat},400);
+    if(codes.length>1)return out({error:"one_awakening_skill_per_player",limit:1,seat},409);
     next[String(seat)]=codes;
    }
    const mirrorOwners=Object.entries(next).filter(([,codes])=>codes.includes("AW-001")).map(([seat])=>seat);
