@@ -53,13 +53,13 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
    return false; // 原目标已成功反弹，不应被调用方继续标记为出局。
   }
  }
- const guard=(Array.isArray(e.awakeningGuards)?e.awakeningGuards:[]).find((g:any)=>g.targetPlayerId===p.id&&!g.used&&!g.triggered&&(e.players||[]).some((x:any)=>x.id===g.guardianPlayerId&&alive(x)));
+ const prior=(e.awakeningGuardResolutions||{})[p.id];
+ const guard=prior?null:(Array.isArray(e.awakeningGuards)?e.awakeningGuards:[]).find((g:any)=>g.targetPlayerId===p.id&&(e.players||[]).some((x:any)=>x.id===g.guardianPlayerId&&alive(x)));
  if(guard){
   const pending={requestId:crypto.randomUUID(),guardianPlayerId:guard.guardianPlayerId,guardianSeat:guard.guardianSeat,targetPlayerId:p.id,targetSeat:p.seat,targetName:p.name,guardianName:guard.guardianName,reason,source:"day",createdAt:new Date().toISOString()};
   e.pendingAwakeningGuard=pending;e.pendingDayDeath={targetPlayerId:p.id,reason,source:"day",resumePhase:e.phase==="hunter"?(e.resumePhase||"day"):"day"};
   return false;
  }
- const prior=(e.awakeningGuardResolutions||{})[p.id];
  if(prior?.decision==="success"){delete e.awakeningGuardResolutions[p.id];return false;}
  const actual=prior?.decision==="failure"?(e.players||[]).find((x:any)=>x.id===prior.guardianPlayerId):p;
  if(prior)delete e.awakeningGuardResolutions[p.id];
