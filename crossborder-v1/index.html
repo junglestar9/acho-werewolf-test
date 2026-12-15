@@ -3730,9 +3730,23 @@ function syncAwakeningFlameModal(engine,hostState){
  if(modal.dataset.requestId===String(pending.requestId)&&!modal.classList.contains("hidden"))return;
  modal.dataset.requestId=String(pending.requestId);
  const sourceLabel=pending.source==="night"?"夜间结算":pending.source==="day"?"白天淘汰":pending.source==="effect_card"?"效果卡行动":"淘汰结算";
- modal.innerHTML='<div class="modal-card"><h2>🔥 烈焰重生触发</h2><p>玩家：<strong>'+esc(String(pending.seat)+'号 '+(pending.name||"玩家"))+'</strong></p><p>淘汰原因：<strong>'+esc(pending.reason||"淘汰行动")+'</strong></p><p>触发回合：第 '+esc(pending.round||"?")+' 轮 · '+esc(sourceLabel)+'</p><p class="muted">该玩家首次被淘汰，烈焰重生已触发。确认后免除本次淘汰，原行动不转移目标；玩家端不会收到触发提示。</p><div class="modal-actions"><button type="button" data-flame-confirm>确认触发并免除本次淘汰</button></div></div>';
+ if(pending.adjudicationType==="yizhi_flame"){
+  modal.innerHTML='<div class="modal-card"><h2>🔥 遗志 × 烈焰重生 · 特殊裁定</h2><p>玩家：<strong>'+esc(String(pending.seat)+'号 '+(pending.name||"玩家"))+'</strong></p><p>遗志目标：<strong>'+esc(String(pending.targetSeat||"?")+'号 '+(pending.targetName||"玩家"))+'</strong></p><p>原职业：<strong>'+esc(({villager:"平民",wolf:"夜枭",witch:"掌药师",hunter:"游侠",seer:"言灵师"})[pending.sourceRole]||pending.sourceRole||"未知")+'</strong></p><p class="muted">此情况交由主持人裁定。请选择本次处理方式：</p><div class="modal-actions" style="display:grid;grid-template-columns:1fr;gap:10px"><button type="button" data-yizhi-decision="flame_keep_card">烈焰免死，遗志卡保留</button><button type="button" data-yizhi-decision="flame_consume_card">烈焰免死，遗志照常生效并消耗</button><button type="button" data-yizhi-decision="legacy_only">遗志照常生效，玩家淘汰</button></div></div>';
+  modal.classList.remove("hidden");
+  modal.querySelectorAll("[data-yizhi-decision]").forEach(button=>button.onclick=async()=>{
+   if(button.disabled)return;modal.querySelectorAll("button").forEach(x=>x.disabled=true);
+   try{
+    const decision=button.dataset.yizhiDecision;
+    await host("resolve_yizhi_flame_adjudication",{requestId:pending.requestId,decision});
+    modal.classList.add("hidden");say("遗志与烈焰重生特殊裁定已完成");await refresh();
+   }catch(err){say("特殊裁定失败："+err.message);modal.querySelectorAll("button").forEach(x=>x.disabled=false);}
+  });
+  return;
+ }
+ const sourceLabelText=sourceLabel;
+ modal.innerHTML='<div class="modal-card"><h2>🔥 烈焰重生触发</h2><p>玩家：<strong>'+esc(String(pending.seat)+'号 '+(pending.name||"玩家"))+'</strong></p><p>淘汰原因：<strong>'+esc(pending.reason||"淘汰行动")+'</strong></p><p>触发回合：第 '+esc(pending.round||"?")+' 轮 · '+esc(sourceLabelText)+'</p><p class="muted">该玩家首次被淘汰，烈焰重生已触发。确认后免除本次淘汰，原行动不转移目标；玩家端不会收到触发提示。</p><div class="modal-actions"><button type="button" data-flame-confirm>确认触发并免除本次淘汰</button></div></div>';
  modal.classList.remove("hidden");
- modal.querySelector("[data-flame-confirm]").onclick=async btn=>{
+ modal.querySelector("[data-flame-confirm]").onclick=async()=>{
   const button=modal.querySelector("[data-flame-confirm]");if(button.disabled)return;button.disabled=true;
   try{
    await host("confirm_awakening_flame",{requestId:pending.requestId});
