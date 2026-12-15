@@ -360,7 +360,8 @@ Deno.serve(async req=>{
    };
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
-    const ps=structuredClone(row.private_state||{});
+    const mirrorOwnerState=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
+    const ps=structuredClone(mirrorOwnerState?.privateState||row.private_state||{});
     const choices={...(ps.awakeningSkillChoices||{})};
     const assigned=Array.isArray(ps.awakeningSkills)?ps.awakeningSkills:[];
     const hasMirror=assigned.some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-001");
