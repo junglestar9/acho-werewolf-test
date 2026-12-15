@@ -160,6 +160,9 @@ Deno.serve(async req=>{
    if(!pending||e.pendingAwakeningFlame)return out({error:"no_day_flame_resolution_pending"},409);
    const resolution=(e.awakeningFlameResolutions||{})[pending.targetPlayerId];
    if(!resolution||resolution.confirmed!==true||resolution.source!=="day")return out({error:"day_flame_decision_missing"},409);
+   const appliedAt=new Date().toISOString();
+   e.awakeningFlameResolutions={...(e.awakeningFlameResolutions||{}),[String(resolution.playerId)]:{...resolution,applied:true,appliedAt}};
+   e.awakeningFlameHistory=(Array.isArray(e.awakeningFlameHistory)?e.awakeningFlameHistory:[]).map((item:any)=>item.requestId===resolution.requestId?{...item,applied:true,appliedAt}:item);
    e.pendingDayDeath=null;
    const resume=String(pending.resumePhase||"day");
    let win=null;
