@@ -120,7 +120,7 @@ Deno.serve(async req=>{
     const nextCards=cards.filter((x:any)=>String(x.id)!==String(pending.cardId));
     const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards.slice():[];
     usedCards.push({...card,usedCount:1,usedAt:new Date().toISOString(),usedUsageId:pending.usageId,targetSeat:target.seat,targetName:target.display_name||target.name});
-    privateState.effectCards=nextCards;privateState.usedEffectCards=usedCards;
+    privateState.effectCards=nextCards;privateState.usedEffectCards=usedCards;privateState.effectCardsUsed=Number(privateState.effectCardsUsed||0)+1;
     e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:player.id,sourceSeat:player.seat,sourceName:player.name,sourceRole,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.display_name||target.name,createdRound:Number(pending.round||e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
     player.effectCards=nextCards;player.privateState=privateState;player.effectCardsUsed=Number(privateState.effectCardsUsed||0)+1;
     if(decision==="legacy_only"){
