@@ -374,16 +374,18 @@ Deno.serve(async req=>{
     }else if(choice.enabled===true&&choice.decision==="pending"){
      const target=(e.players||[]).find((p:any)=>String(p.id)===String(choice.targetPlayerId)&&alive(p)&&String(p.id)!==String(row.id));
      const targetRole=String(target?.role||"");
-     // 万镜只按目标在正式结算时的当前职业判定；夜枭与平民明确失效。
-     // 持有者自身阵营不影响复制资格，且绝不改变目标玩家的身份或技能。
-     const copiedRole=["seer","witch","hunter"].includes(targetRole)?targetRole:null;
-     const failedReason=!target?"target_unavailable":!copiedRole?"unsupported_target_role":null;
+     const mirrorOwner=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
+     const ownerConvertedToWolf=isWolfFactionMember(mirrorOwner)||isWolfFactionMember({...ps,role:mirrorOwner?.role||row.role});
+     // 万镜按正式结算时目标的当前职业判定；夜枭/平民目标无效。
+     // 若持有者在同一开局阶段已反水成为夜枭，职业技能已被清除，不得在本轮结算中重新授予。
+     const copiedRole=!ownerConvertedToWolf&&["seer","witch","hunter"].includes(targetRole)?targetRole:null;
+     const failedReason=ownerConvertedToWolf?"owner_converted_to_wolf":!target?"target_unavailable":!copiedRole?"unsupported_target_role":null;
      choices["AW-001"]={...choice,decision:"revealed",targetRole:targetRole||null,targetRoleName:NAMES[targetRole]||targetRole||null,copiedRole,copyFailed:!copiedRole,failedReason,revealedAt:new Date().toISOString()};
      ps.awakeningSkillChoices=choices;
      if(copiedRole)ps.copiedRole=copiedRole;else delete ps.copiedRole;
      delete ps.stolenPotion;
      ps.copiedSkillUsed=false;saveOpeningPrivateState(row.id,ps);
-     copiedRoles.push(copiedRole||"");
+     if(copiedRole)copiedRoles.push(copiedRole);
      e.players=(e.players||[]).map((p:any)=>p.id===row.id?{...p,privateState:ps,copiedRole:copiedRole||null}:p);
      const mirrorPayload={targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole:targetRole||null,targetRoleName:NAMES[targetRole]||targetRole||null,copiedRole,copyFailed:!copiedRole,failedReason};
      revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"mirror_role_revealed",payload:{...mirrorPayload,message:copiedRole?"万镜复制成功，已获得对应职业技能。":"万镜复制失效："+(NAMES[targetRole]||"目标不可用")+"，未获得职业技能。"}});
