@@ -315,6 +315,7 @@ Deno.serve(async req=>{
      pending[pendingCardId]={...item,status:"executed",fromFaction,toFaction,resolvedAt:new Date().toISOString()};
      sourceState.pendingOpeningEffectCards=pending;
      enginePlayer.privateState=sourceState;enginePlayer.faction=toFaction;enginePlayer.factionAlias=sourceState.factionAlias;enginePlayer.effectCards=sourceState.effectCards;
+     openingHostState.players=(openingHostState.players||[]).map((p:any)=>String(p.id)===String(row.id)?{...p,role:nextRole,roleName:NAMES[nextRole],originalRole:sourceState.originalRole,originalRoleName:NAMES[sourceState.originalRole]||sourceState.originalRole,faction:toFaction,factionAlias:sourceState.factionAlias}:p);
      const usageId=String(item.usageId||("FANSHUI:"+row.id+":"+pendingCardId));
      const settleEvents=[
       {audience:"host",event_type:"effect_card_executed",payload:{usageId,cardId:String(pendingCardId),cardName:item.cardName||owned.name,playerId:row.id,playerSeat:row.seat,playerName:row.display_name,fromFaction,toFaction,trigger:"opening_operations_ended"}},
