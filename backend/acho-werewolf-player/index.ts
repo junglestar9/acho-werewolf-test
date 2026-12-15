@@ -1045,7 +1045,7 @@ Deno.serve(async req=>{
   if(scentWitchDisabled&&["witch_pass","witch_save","witch_poison"].includes(action))return out({error:"寻香魅影掌药师已失去解药和毒药，不执行普通掌药师行动。"},403);
   const priorAction=actions.find((a:any)=>a.playerId===actor.id&&a.type===effectiveAction);
   const priorSeerChecks=actions.filter((a:any)=>a.playerId===actor.id&&a.type==="seer_check");
-  if(priorAction&&action!=="wolf_vote"&&!(action==="seer_check"&&scentSeerEnabled&&priorSeerChecks.length<2))return out({error:"action_already_submitted"},409);
+  if(priorAction&&action!=="wolf_vote"&&!(action==="seer_check"&&scentSeerEnabled&&priorSeerChecks.length===0))return out({error:"action_already_submitted"},409);
   if(action==="wolf_vote"){
    if(!actorIsWolf||actor.factionAlias==="反水者")return out({error:"faction_member_cannot_attack",message:"当前阵营身份不能执行狼人袭击。"},403);
    const deadline=e.wolfRunoff?e.wolfRunoffDeadline:e.wolfTurnDeadline;
