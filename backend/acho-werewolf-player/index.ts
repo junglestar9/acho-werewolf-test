@@ -585,7 +585,8 @@ Deno.serve(async req=>{
    const openingPrivateStateByPlayer=new Map(openingPlayerUpdates.map((x:any)=>[x.player_id,x.private_state]));
    e.players=(e.players||[]).map((p:any)=>{const row=(dbps||[]).find((x:any)=>x.id===p.id);const ps=structuredClone(openingPrivateStateByPlayer.get(p.id)||row?.private_state||p.privateState||{});return {...p,privateState:ps,copiedRole:ps.copiedRole||p.copiedRole||null};});
    const scentHunter=(e.players||[]).some((p:any)=>alive(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
-   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?(e.players||[]).some((p:any)=>alive(p)&&p.factionAlias!=="反水者"&&(p.role==="wolf"||isWolfFactionMember(p))):role==="witch"?(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role==="witch"&&p.awakeningSkillChoices?.["AW-002"]?.enabled!==true)||copiedRoles.includes(role):(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role===role)||copiedRoles.includes(role));
+   const livingWolvesForQueue=(e.players||[]).filter((p:any)=>alive(p)&&isWolfFactionMember(p));
+   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?livingWolvesForQueue.length>0&&(livingWolvesForQueue.length===1||livingWolvesForQueue.some((p:any)=>p.factionAlias!=="反水者")):role==="witch"?(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role==="witch"&&p.awakeningSkillChoices?.["AW-002"]?.enabled!==true)||copiedRoles.includes(role):(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role===role)||copiedRoles.includes(role));
    if(scentHunter)e.nightQueue.push("hunter_scent");
    const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    e.pendingEffectCardApprovals=[];
@@ -833,7 +834,8 @@ Deno.serve(async req=>{
     };
     const live=(e.players||[]).filter((p:any)=>p.alive!==false);
     if(role==="wolf"){
-     const wolfBots=bots.filter((bot:any)=>bot.role==="wolf"&&bot.private_state?.factionAlias!=="反水者");
+     const livingWolves=live.filter((p:any)=>isWolfFactionMember(p)),wolfVoters=livingWolves.length===1?livingWolves:livingWolves.filter((p:any)=>p.factionAlias!=="反水者");
+     const wolfBots=bots.filter((bot:any)=>bot.role==="wolf"&&wolfVoters.some((p:any)=>p.id===bot.id));
      for(const bot of wolfBots){
       const botPlayer=live.find((p:any)=>p.id===bot.id);
       const candidates=live.filter((p:any)=>p.id!==bot.id&&!isWolfFactionMember(p));
@@ -908,7 +910,8 @@ Deno.serve(async req=>{
    if(e.nightMode==="manual")return out({error:"manual_night_mode"},409);
    if(Date.now()<Number(deadline))return out({error:"role_turn_not_expired"},409);
    if(isWolfTimeout&&!e.wolfRunoff){
-    const wolves=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p)&&p.factionAlias!=="反水者");
+    const livingWolfFaction=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));
+    const wolves=livingWolfFaction.length===1?livingWolfFaction:livingWolfFaction.filter((p:any)=>p.factionAlias!=="反水者");
     const votes=(e.actions||[]).filter((a:any)=>a.type==="wolf_vote"&&wolves.some((p:any)=>p.id===a.playerId)&&players.some((p:any)=>p.id===a.targetPlayerId&&alive(p)));
     const counts:Record<string,number>={};for(const v of votes)counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
     const values=Object.values(counts),max=values.length?Math.max(...values):0,leaders=Object.keys(counts).filter(k=>counts[k]===max);
@@ -1054,7 +1057,8 @@ Deno.serve(async req=>{
   const priorSeerChecks=actions.filter((a:any)=>a.playerId===actor.id&&a.type==="seer_check");
   if(priorAction&&action!=="wolf_vote"&&!(action==="seer_check"&&scentSeerEnabled&&priorSeerChecks.length===0))return out({error:"action_already_submitted"},409);
   if(action==="wolf_vote"){
-   if(!actorIsWolf||actor.factionAlias==="反水者")return out({error:"faction_member_cannot_attack",message:"当前阵营身份不能执行狼人袭击。"},403);
+   const livingWolfFaction=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));
+   if(!actorIsWolf||(actor.factionAlias==="反水者"&&livingWolfFaction.length!==1))return out({error:"faction_member_cannot_attack",message:"当前阵营身份不能执行狼人袭击。"},403);
    const deadline=e.wolfRunoff?e.wolfRunoffDeadline:e.wolfTurnDeadline;
    if(!deadline||Date.now()>Number(deadline))return out({error:"wolf_turn_expired"},409);
    if(!target)return out({error:"invalid_target"},400);
@@ -1068,7 +1072,8 @@ Deno.serve(async req=>{
    const historyRow={round:Number(e.round||1),playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,targetSeat:target.seat,targetName:target.name,ballot,updatedAt:new Date().toISOString()};
    e.wolfSelectionHistory=e.wolfSelectionHistory.filter((x:any)=>!(Number(x.round)===historyRow.round&&x.playerId===actor.id&&x.ballot===ballot));
    e.wolfSelectionHistory.push(historyRow);
-   const wolves=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p)&&p.factionAlias!=="反水者");
+   const livingWolfFaction=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));
+   const wolves=livingWolfFaction.length===1?livingWolfFaction:livingWolfFaction.filter((p:any)=>p.factionAlias!=="反水者");
    const voteType=(e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"));
    const votes=actions.filter((a:any)=>a.type===voteType&&wolves.some((p:any)=>p.id===a.playerId));
    const counts:Record<string,number>={};for(const v of votes)counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
