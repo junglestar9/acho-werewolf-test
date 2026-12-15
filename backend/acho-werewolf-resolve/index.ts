@@ -73,11 +73,8 @@ Deno.serve(async req=>{
   const tryBuxin=(target:any,attackType:string,sourcePlayerId:string|null=null)=>{
    if(!target||!alive(target))return false;
    const privateState=structuredClone(target.privateState||{});
-   if(privateState.buxinUsed===true)return false;
-   const buxinCard=Array.isArray(privateState.effectCards)?privateState.effectCards.find((c:any)=>String(c.cardCode||"").toUpperCase()==="BUXIN"||String(c.name||"")==="不信"):null;
-   if(!buxinCard||privateState.effectCardChoices?.[String(buxinCard.id)]?.decision!=="use")return false;
    const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
-   const index=cards.findIndex((c:any)=>String(c.cardCode||"").toUpperCase()==="BUXIN"||String(c.name||"")==="不信");
+   const index=cards.findIndex((c:any)=>(String(c.cardCode||"").toUpperCase()==="BUXIN"||String(c.name||"")==="不信")&&privateState.effectCardChoices?.[String(c.id)]?.decision==="use");
    if(index<0)return false;
    const usageCount=Number(privateState.effectCardsUsed||0);
    if(usageCount>=2)return false;
