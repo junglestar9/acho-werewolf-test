@@ -434,7 +434,7 @@ Deno.serve(async req=>{
    // 点石成渣：开局60秒内选定其他存活玩家，倒数结束时将目标永久降级为平民。
    const upsertOpeningPlayerUpdate=(update:any)=>{const index=openingPlayerUpdates.findIndex((item:any)=>item.player_id===update.player_id);if(index>=0)openingPlayerUpdates[index]={...openingPlayerUpdates[index],...update};else openingPlayerUpdates.push(update);};
    // 换帅：独立于反水结算，在开局60秒结束时统一交换职业身份及职业技能。
-   const swapSkillKeys=["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill"];
+   const swapSkillKeys=["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","stolenPotion","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill"];
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
     const ownerExistingUpdate=openingPlayerUpdates.find((item:any)=>item.player_id===row.id);
