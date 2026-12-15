@@ -66,7 +66,7 @@ Deno.serve(async req=>{
   }
   e.lockedSeats=Array.isArray(e.lockedSeats)?e.lockedSeats:[];
   hs.room=hs.room||r.public_state||{};hs.screenScene=hs.screenScene||"lobby";hs.screenTitle=hs.screenTitle??"月夜大厅";hs.screenMessage=hs.screenMessage??"等待玩家入场";hs.screenControlMode=hs.screenControlMode==="manual"?"manual":"auto";hs.activeScreenPresetId=typeof hs.activeScreenPresetId==="string"?hs.activeScreenPresetId:"";hs.screenLayout=["cards","circle","sides"].includes(hs.screenLayout)?hs.screenLayout:"cards";hs.screenBackgroundMode=hs.screenBackgroundMode==="daynight"?"daynight":"unified";
-  let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||""),approvalRequest:any=null;
+  let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||""),approvalRequest:any=null,yizhiSpecialUsage:any=null;
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
   const privateRoleEvents=(assigned:any[])=>assigned.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"role_assigned",payload:{role:p.role,roleName:NAMES[p.role]}}));
@@ -120,7 +120,7 @@ Deno.serve(async req=>{
     const nextCards=cards.filter((x:any)=>String(x.id)!==String(pending.cardId));
     const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards.slice():[];
     usedCards.push({...card,usedCount:1,usedAt:new Date().toISOString(),usedUsageId:pending.usageId,targetSeat:target.seat,targetName:target.display_name||target.name});
-    privateState.effectCards=nextCards;privateState.usedEffectCards=usedCards;privateState.effectCardsUsed=Number(privateState.effectCardsUsed||0)+1;
+    privateState.effectCards=nextCards;privateState.usedEffectCards=usedCards;
     e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:player.id,sourceSeat:player.seat,sourceName:player.name,sourceRole,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.display_name||target.name,createdRound:Number(pending.round||e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
     player.effectCards=nextCards;player.privateState=privateState;player.effectCardsUsed=privateState.effectCardsUsed;
     if(decision==="legacy_only"){
@@ -130,6 +130,7 @@ Deno.serve(async req=>{
     }
     playerRow.private_state=privateState;
     updates.push({player_id:player.id,is_alive:decision==="legacy_only"?false:true,private_state:privateState});
+    yizhiSpecialUsage={playerId:player.id,usageId:pending.usageId};
     hostEvent("effect_card_used",{usageId:pending.usageId,cardId:pending.cardId,cardName:pending.cardName||"遗志",cardCode:"YIZHI",playerId:player.id,playerSeat:player.seat,playerName:player.name,effect:"legacy_pending",targetPlayerId:target.id,targetSeat:target.seat,targetName:target.display_name||target.name,sourceRole,sourceRoleName:NAMES[sourceRole],outcome:"success",activation:"next_night",adjudicationDecision:decision});
     if(decision==="legacy_only"){
      hostEvent("player_eliminated",{playerId:player.id,seat:player.seat,name:player.name,reason:"使用遗志",round:Number(pending.round||e.round||1)});
@@ -703,7 +704,14 @@ Deno.serve(async req=>{
   const publicState={...(r.public_state||{}),roomCode:code,status,phase,round:e.round||0,maxPlayers:r.max_players,players:publicPlayers,events:(e.publicEvents||[]).slice(-8),winner:status==="ended"?e.winner:null,openingOperationsDeadline:phase==="opening"?(e.openingOperationsDeadline||null):null};
   hs.room=publicState;hs.players=hostPlayers;hs.roleConfig=e.roleConfig;hs.roleConfigMismatch=e.roleConfigMismatch||null;hs.manualRoleMode=!!e.manualRoleMode;hs.manualAssignments=e.manualAssignments||{};hs.effectCardAssignments=e.effectCardAssignments||{};hs.awakeningSplitCardAssignments=e.awakeningSplitCardAssignments||{};hs.rules=e.rules;hs.activeRole=e.activeRole||null;hs.nightStep=e.nightStep??-1;hs.nightQueue=e.nightQueue||[];hs.nightComplete=!!e.nightComplete;hs.lockedSeats=e.lockedSeats;hs.pendingAwakeningGuard=e.pendingAwakeningGuard||null;hs.pendingAwakeningFlame=e.pendingAwakeningFlame||null;
   let v:any;
-  if(action==="resolve_effect_card_approval"&&approvalRequest){
+  if(action==="resolve_yizhi_flame_adjudication"&&yizhiSpecialUsage){
+   const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
+    p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,
+    p_player_updates:updates,p_events:events,p_usage_player_id:yizhiSpecialUsage.playerId,p_usage_id:yizhiSpecialUsage.usageId,p_usage_kind:"active",p_count_usage:true
+   });
+   if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached"},409);throw settlementError;}
+   v=settlement?.version;
+  }else if(action==="resolve_effect_card_approval"&&approvalRequest){
    const {data:approvalCommit,error:approvalError}=await db.rpc("ww_resolve_effect_card_approval_atomic",{
     p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:status,p_phase:phase,
     p_player_id:approvalRequest.playerId,p_private_state_base:approvalRequest.privateStateBase,
