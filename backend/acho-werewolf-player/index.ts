@@ -1090,7 +1090,7 @@ Deno.serve(async req=>{
    }else addPrivate("seer_result",{...result,alignmentName:result.alignment==="wolf"?"夜枭":"好人"});
    if(!nativeRole&&copiedRoleAllowed){privateState.copiedSkillUsed=true;actor.copiedSkillUsed=true;}
    if(stolenRoleSkill==="seer"){privateState.stolenRoleSkillUsed=true;actor.privateState={...(actor.privateState||{}),stolenRoleSkillUsed:true};}
-   actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString(),awakeningScent:scentSeerEnabled});
+   actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString(),awakeningScent:scentSeerEnabled,...(scentSeerEnabled?{targetAlignment:result.alignment,targetAlignmentName:result.alignment==="wolf"?"夜枭":"好人"}:{})});
    events.push({audience:"host",event_type:scentSeerEnabled?"awakening_scent_seer_result":"player_action_submitted",payload:{playerId:actor.id,playerName:actor.name,seat:actor.seat,role:actor.role,action,skillSource:scentSeerEnabled?"寻香魅影":nativeRole?"native":"万镜复制",targetSeat:target.seat,targetName:target.name,...(scentSeerEnabled?{alignment:result.alignment,alignmentName:result.alignment==="wolf"?"夜枭":"好人",checkNumber:priorSeerChecks.length+1,totalChecks:2}:{})}});
   }else if(action==="witch_save"){
    if(used.save&&!usingStolenPotion)return out({error:"witch_save_already_used"},409);
