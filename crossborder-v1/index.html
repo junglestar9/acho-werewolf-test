@@ -3310,31 +3310,35 @@ function renderPlayerInventory(d){
  }
  const shenfaBox=$("playerShenfaControls");
  if(shenfaBox){
-  const shenfaCard=cards.find(card=>(String(card.cardCode||"").toUpperCase()==="SHENFA"||String(card.name||"")==="神罚")&&!card.displayUsed);
+  const shenfaCards=cards.filter(card=>(String(card.cardCode||"").toUpperCase()==="SHENFA"||String(card.name||"")==="神罚")&&!card.displayUsed);
   const gameAtNight=phase==="night";
   const eligible=roster.filter(p=>p.alive!==false&&String(p.id)!==String(me.id)).sort((a,b)=>Number(a.seat)-Number(b.seat));
-  const selected=Number(shenfaBox.dataset.selectedSeat||0);
-  const selectedExists=eligible.some(p=>Number(p.seat)===selected);
+  let selectedSeats={};try{selectedSeats=JSON.parse(shenfaBox.dataset.selectedSeats||"{}")||{}}catch(_){selectedSeats={};}
   const disabled=Number(me.effectCardsUsed||0)>=2;
-  const visible=!!shenfaCard&&gameAtNight&&!d.paused&&eligible.length>0;
+  const visible=shenfaCards.length>0&&gameAtNight&&!d.paused&&eligible.length>0;
   shenfaBox.hidden=!visible;
   if(visible){
-   shenfaBox.innerHTML='<div class="player-section-heading" style="margin-top:14px"><h3>神罚</h3><span class="player-inventory-meta">仅限夜晚 · 选择一名其他存活玩家 · 直接淘汰</span></div><div style="display:flex;flex-wrap:wrap;gap:9px;margin:10px 0">'+eligible.map(p=>'<button type="button" class="alt" data-shenfa-target="'+Number(p.seat)+'" aria-pressed="'+(Number(p.seat)===selected)+'" style="width:42px;height:42px;min-width:42px;border-radius:50%;padding:0;'+(Number(p.seat)===selected?'border:2px solid #e5c27b;color:#f7dfaa;background:#493b2c;':'')+'">'+Number(p.seat)+'</button>').join("")+'</div><div class="muted" style="margin:8px 0">'+(selectedExists?'神罚目标：'+selected+' 号玩家':'请选择淘汰目标')+'</div><button type="button" data-shenfa-confirm '+(!selectedExists||disabled?'disabled':'')+'>确认神罚</button>';
+   shenfaBox.innerHTML=shenfaCards.map(card=>{
+    const cardId=String(card.id),selected=Number(selectedSeats[cardId]||0),selectedExists=eligible.some(p=>Number(p.seat)===selected);
+    return '<div class="player-inventory-card" style="margin-top:12px"><div class="player-section-heading"><h3>神罚'+(card.splitVariant==="transient"?'（转瞬）':'')+'</h3><span class="player-inventory-meta">仅限夜晚 · 不限职业 · 直接淘汰</span></div><div style="display:flex;flex-wrap:wrap;gap:9px;margin:10px 0">'+eligible.map(p=>'<button type="button" class="alt" data-shenfa-card-id="'+escapeText(cardId)+'" data-shenfa-target="'+Number(p.seat)+'" aria-pressed="'+(Number(p.seat)===selected)+'" style="width:42px;height:42px;min-width:42px;border-radius:50%;padding:0;'+(Number(p.seat)===selected?'border:2px solid #e5c27b;color:#f7dfaa;background:#493b2c;':'')+'">'+Number(p.seat)+'</button>').join("")+'</div><div class="muted" style="margin:8px 0">'+(selectedExists?'神罚目标：'+selected+' 号玩家':'请选择任何一名其他存活玩家')+'</div><button type="button" data-shenfa-confirm="'+escapeText(cardId)+'" '+(!selectedExists||disabled?'disabled':'')+'>确认神罚</button></div>';
+   }).join("");
+   shenfaBox.dataset.selectedSeats=JSON.stringify(selectedSeats);
    shenfaBox.onclick=async event=>{
     const target=event.target.closest("[data-shenfa-target]");
-    if(target){shenfaBox.dataset.selectedSeat=String(Number(target.dataset.shenfaTarget));renderPlayerInventory(d);return;}
-    if(event.target.closest("[data-shenfa-confirm]")){
-     const targetSeat=Number(shenfaBox.dataset.selectedSeat||0);
-     if(!targetSeat)return;
+    if(target){const cardId=String(target.dataset.shenfaCardId||"");selectedSeats[cardId]=Number(target.dataset.shenfaTarget);shenfaBox.dataset.selectedSeats=JSON.stringify(selectedSeats);renderPlayerInventory(d);return;}
+    const confirm=event.target.closest("[data-shenfa-confirm]");
+    if(confirm){
+     const cardId=String(confirm.dataset.shenfaConfirm||""),targetSeat=Number(selectedSeats[cardId]||0);
+     if(!cardId||!targetSeat)return;
      try{
-      await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId:String(shenfaCard.id),targetSeat});
-      shenfaBox.dataset.selectedSeat="";
+      await api("player",{roomCode:s.code,playerToken:s.player,action:"use_effect_card",cardId,targetSeat});
+      delete selectedSeats[cardId];shenfaBox.dataset.selectedSeats=JSON.stringify(selectedSeats);
       say("神罚成功，目标玩家已直接淘汰");
       await refresh();
      }catch(error){say("神罚失败："+error.message);await refresh().catch(()=>{});}
     }
    };
-  }else{shenfaBox.innerHTML="";shenfaBox.dataset.selectedSeat="";shenfaBox.onclick=null;}
+  }else{shenfaBox.innerHTML="";shenfaBox.onclick=null;}
  }
  const legacyBox=$("playerLegacyControls");
  if(legacyBox){
