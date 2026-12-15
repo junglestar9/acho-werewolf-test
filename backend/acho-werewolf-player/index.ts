@@ -1080,23 +1080,33 @@ Deno.serve(async req=>{
    }
   }else if(action==="seer_check"){
    if(stolenRoleSkill==="seer"&&(!firstNight||privateState.stolenRoleSkillUsed===true))return out({error:"移花接木取得的言灵师查验仅限第一夜使用一次"},409);
-   if(!target)return out({error:"invalid_target"},400);
-   if(scentSeerEnabled&&priorSeerChecks.length>=2)return out({error:"寻香魅影本夜已完成两次查验"},409);
-   if(scentSeerEnabled&&priorSeerChecks.some((a:any)=>String(a.targetPlayerId)===String(target.id)))return out({error:"寻香魅影两次查验不能选择同一名玩家"},409);
-   const result={targetPlayerId:target.id,seat:target.seat,name:target.name,alignment:getFactionAlignment(target),checkedAt:new Date().toISOString()};
-   actor.privateResult=result;
-   privateState.privateResult=result;
    if(scentSeerEnabled){
+    if(priorSeerChecks.length>0)return out({error:"寻香魅影本夜双人查验已经提交"},409);
+    const seats=Array.isArray(b.targetSeats)?b.targetSeats.map((x:any)=>Number(x)):[];
+    if(seats.length!==2||!Number.isInteger(seats[0])||!Number.isInteger(seats[1])||seats[0]===seats[1])return out({error:"寻香魅影必须同时选择两名不同玩家"},400);
+    const selected=seats.map((seat:number)=>players.find((p:any)=>alive(p)&&Number(p.seat)===seat&&p.id!==actor.id));
+    if(selected.some((x:any)=>!x))return out({error:"寻香魅影查验目标无效，请重新选择"},400);
     const scentChecks=Array.isArray(privateState.awakeningScentChecks)?privateState.awakeningScentChecks.slice():[];
-    scentChecks.push({...result,round:Number(e.round||1)});
-    privateState.awakeningScentChecks=scentChecks.slice(-20);
+    const results=selected.map((target:any,index:number)=>({targetPlayerId:target.id,seat:target.seat,name:target.name,alignment:getFactionAlignment(target),checkedAt:new Date().toISOString(),round:Number(e.round||1),checkNumber:index+1}));
+    privateState.awakeningScentChecks=[...scentChecks,...results].slice(-20);
+    privateState.privateResult=results[1];actor.privateResult=results[1];
     actor.privateState={...(actor.privateState||{}),awakeningScentChecks:privateState.awakeningScentChecks};
-    addPrivate("awakening_scent_seer_result",{...result,alignmentName:result.alignment==="wolf"?"夜枭":"好人",checkNumber:priorSeerChecks.length+1,totalChecks:2});
-   }else addPrivate("seer_result",{...result,alignmentName:result.alignment==="wolf"?"夜枭":"好人"});
-   if(!nativeRole&&copiedRoleAllowed){privateState.copiedSkillUsed=true;actor.copiedSkillUsed=true;}
-   if(stolenRoleSkill==="seer"){privateState.stolenRoleSkillUsed=true;actor.privateState={...(actor.privateState||{}),stolenRoleSkillUsed:true};}
-   actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString(),awakeningScent:scentSeerEnabled,...(scentSeerEnabled?{targetAlignment:result.alignment,targetAlignmentName:result.alignment==="wolf"?"夜枭":"好人"}:{})});
-   events.push({audience:"host",event_type:scentSeerEnabled?"awakening_scent_seer_result":"player_action_submitted",payload:{playerId:actor.id,playerName:actor.name,seat:actor.seat,role:actor.role,action,skillSource:scentSeerEnabled?"寻香魅影":nativeRole?"native":"万镜复制",targetSeat:target.seat,targetName:target.name,...(scentSeerEnabled?{alignment:result.alignment,alignmentName:result.alignment==="wolf"?"夜枭":"好人",checkNumber:priorSeerChecks.length+1,totalChecks:2}:{})}});
+    for(let i=0;i<results.length;i++){
+     const result=results[i],target=selected[i],alignmentName=result.alignment==="wolf"?"夜枭":"好人";
+     actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:result.checkedAt,awakeningScent:true,targetAlignment:result.alignment,targetAlignmentName:alignmentName,checkNumber:i+1});
+     addPrivate("awakening_scent_seer_result",{...result,alignmentName,totalChecks:2});
+     events.push({audience:"host",event_type:"awakening_scent_seer_result",payload:{playerId:actor.id,playerName:actor.name,seat:actor.seat,role:actor.role,action,skillSource:"寻香魅影",targetSeat:target.seat,targetName:target.name,alignment:result.alignment,alignmentName,checkNumber:i+1,totalChecks:2}});
+    }
+   }else{
+    if(!target)return out({error:"invalid_target"},400);
+    const result={targetPlayerId:target.id,seat:target.seat,name:target.name,alignment:getFactionAlignment(target),checkedAt:new Date().toISOString()};
+    actor.privateResult=result;privateState.privateResult=result;
+    if(!nativeRole&&copiedRoleAllowed){privateState.copiedSkillUsed=true;actor.copiedSkillUsed=true;}
+    if(stolenRoleSkill==="seer"){privateState.stolenRoleSkillUsed=true;actor.privateState={...(actor.privateState||{}),stolenRoleSkillUsed:true};}
+    addPrivate("seer_result",{...result,alignmentName:result.alignment==="wolf"?"夜枭":"好人"});
+    actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
+    events.push({audience:"host",event_type:"player_action_submitted",payload:{playerId:actor.id,playerName:actor.name,seat:actor.seat,role:actor.role,action,skillSource:nativeRole?"native":"万镜复制",targetSeat:target.seat,targetName:target.name}});
+   }
   }else if(action==="witch_save"){
    if(used.save&&!usingStolenPotion)return out({error:"witch_save_already_used"},409);
     if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
