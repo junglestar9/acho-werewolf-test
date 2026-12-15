@@ -684,6 +684,56 @@ Deno.serve(async req=>{
     if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
     return out({ok:true,authorized:true,executed:true,queued:true,cardId,cardName:card.name||"遗志",usageId,targetSeat:target.seat,targetName:target.name,sourceRole,sourceRoleName:NAMES[sourceRole],activation:"next_night",used:settlement?.usageCount??used+1,limit:2,version:settlement?.version,message:"legacy_queued"});
    }
+   // SHENFA: direct night elimination. It bypasses Buxin, reflection, guard/flame and target death passives.
+   if(cardCode==="SHENFA"||String(card.name||"")==="神罚"){
+    if(e.paused)return out({error:"game_paused"},409);
+    if(r.phase!=="night"||e.phase!=="night")return out({error:"shenfa_night_only"},409);
+    const targetSeat=Number(b.targetSeat||0);
+    if(!Number.isInteger(targetSeat)||targetSeat<=0)return out({error:"shenfa_target_required"},400);
+    const target=players.find((p:any)=>Number(p.seat)===targetSeat);
+    if(!target)return out({error:"shenfa_target_not_found"},404);
+    if(String(target.id)===String(actor.id))return out({error:"shenfa_self_not_allowed"},409);
+    if(!alive(target))return out({error:"shenfa_target_not_alive"},409);
+    if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
+    const nextCards=cards.filter((c:any)=>String(c.id)!==cardId);
+    const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards.slice():[];
+    const usedAt=new Date().toISOString();
+    usedCards.push({...card,usedCount:1,usedAt,usedUsageId:usageId,targetSeat:target.seat,targetName:target.name});
+    privateState.effectCards=nextCards;privateState.usedEffectCards=usedCards;privateState.effectCardsUsed=used+1;
+    actor.privateState=privateState;actor.effectCards=nextCards;
+    target.alive=false;target.eliminatedRound=Number(e.round||1);
+    // A direct execution invalidates any pending legacy inheritance targeting this player.
+    const pendingLegacy=Array.isArray(e.pendingLegacy)?e.pendingLegacy:[];
+    const invalidatedLegacy=pendingLegacy.filter((item:any)=>String(item.targetPlayerId)===String(target.id));
+    if(invalidatedLegacy.length){
+     e.pendingLegacy=pendingLegacy.filter((item:any)=>String(item.targetPlayerId)!==String(target.id));
+     e.legacyHistory=Array.isArray(e.legacyHistory)?e.legacyHistory:[];
+     for(const item of invalidatedLegacy)e.legacyHistory.push({...item,status:"invalidated_target_eliminated",invalidatedAt:usedAt,invalidatedRound:Number(e.round||1),reason:"shenfa"});
+    }
+    e.publicEvents=Array.isArray(e.publicEvents)?e.publicEvents:[];
+    e.publicEvents.push("神罚： "+String(target.seat)+"号玩家直接出局");
+    const factionVictory=evaluateFactionVictory(players,e.rules||{});
+    const finalStatus=factionVictory?"ended":r.status,finalPhase=factionVictory?"ended":r.phase;
+    if(factionVictory){e.status="ended";e.phase="ended";e.winner=factionVictory.winner;e.winReason=factionVictory.reason;}
+    const publicState={...(r.public_state||{}),status:finalStatus,phase:finalPhase,players:players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online})),events:e.publicEvents.slice(-8),winner:factionVictory?.winner||null,winReason:factionVictory?.reason||null};
+    const hs=structuredClone(r.host_state||{});
+    hs.players=players.map((p:any)=>({...p,roleName:NAMES[p.role],effectCards:p.id===actor.id?nextCards:p.effectCards}));
+    hs.room={...(hs.room||{}),status:finalStatus,phase:finalPhase};
+    if(factionVictory){hs.screenScene="victory";hs.screenTitle="本局胜利";hs.screenMessage=factionVictory.reason;hs.winner=factionVictory.winner;hs.winReason=factionVictory.reason;}
+    const events=[
+     {audience:"host",event_type:"effect_card_used",payload:{usageId,cardId,cardName:card.name||"神罚",cardCode:"SHENFA",playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,effect:"direct_elimination",targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,outcome:"success",round:Number(e.round||1)}},
+     {audience:"host",event_type:"player_eliminated",payload:{playerId:target.id,seat:target.seat,name:target.name,reason:"神罚",round:Number(e.round||1),sourcePlayerId:actor.id,sourceSeat:actor.seat}},
+     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name||"神罚",effect:"direct_elimination",targetSeat:target.seat,targetName:target.name,message:"shenfa_executed"}},
+     {audience:"screen",event_type:"player_eliminated",payload:{seat:target.seat,name:target.name,reason:"神罚"}}
+    ];
+    if(factionVictory)events.push({audience:"host",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason,trigger:"effect_card_shenfa"}},{audience:"screen",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason}});
+    const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
+     p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:finalStatus,p_phase:finalPhase,
+     p_player_updates:[{player_id:actor.id,private_state:privateState},{player_id:target.id,is_alive:false}],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+    });
+    if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
+    return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name||"神罚",usageId,targetSeat:target.seat,targetName:target.name,used:settlement?.usageCount??used+1,limit:2,winner:factionVictory?.winner||null,gameEnded:!!factionVictory,version:settlement?.version,message:"shenfa_executed"});
+   }
    // FUHUO resolves directly without host approval. The revive is queued
    // and applied by the next night settlement through engineState.pendingRevives.
    if(cardCode==="FUHUO"){
