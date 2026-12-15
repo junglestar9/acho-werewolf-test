@@ -644,6 +644,7 @@ Deno.serve(async req=>{
     privateState.effectCards=nextCards;
     privateState.usedEffectCards=usedCards;
     actor.privateState=privateState;actor.effectCards=nextCards;actor.alive=false;actor.eliminatedRound=Number(e.round||1);
+    if(actor.role==="witch"&&privateState.awakeningSkillChoices?.["AW-002"]?.enabled===true){actor.awakeningScentDeathRound=Number(e.round||1);privateState.awakeningScentDeathRound=Number(e.round||1);actor.privateState=privateState;}
     e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:actor.id,sourceSeat:actor.seat,sourceName:actor.name,sourceRole,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,createdRound:Number(e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
     const hs=structuredClone(r.host_state||{});
     hs.players=(players||[]).map((p:any)=>({...p,alive:alive(p),roleName:NAMES[p.role]}));
