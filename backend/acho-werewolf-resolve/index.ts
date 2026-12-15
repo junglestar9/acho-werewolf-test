@@ -60,6 +60,9 @@ Deno.serve(async req=>{
   const leaders=Object.keys(counts).filter(id=>counts[id]===max);
   const wolfTied=max>0&&leaders.length>1;
   const wolfTargetId=!wolfTied&&max>0?leaders[0]:null;
+  // 集体袭击被反弹时，从实际投票给该目标的夜枭中随机选一人承担反弹。
+  const wolfAttackVoters=wolfTargetId?wolfVotes.filter((a:any)=>String(a.targetPlayerId)===String(wolfTargetId)).map((a:any)=>String(a.playerId)):[];
+  const wolfAttackSourceId=wolfAttackVoters.length?wolfAttackVoters[Math.floor(Math.random()*wolfAttackVoters.length)]:null;
   const save=actions.find((a:any)=>a.type==="witch_save");
   const poison=actions.find((a:any)=>a.type==="witch_poison");
   const deaths:{id:string;reason:string}[]=[];
@@ -125,7 +128,7 @@ Deno.serve(async req=>{
    deaths.push({id:target.id,reason:currentReason,sourcePlayerId:source?.id||null,attackType});
   };
   if(wolfTied)e.publicEvents=[...(e.publicEvents||[]),e.wolfRunoff?"夜枭第二轮袭击仍平票，今晚无人被袭击":"夜枭袭击投票平票，今晚无人被袭击"].slice(-30);
-  if(wolfTargetId&&!save)addAttack(wolfTargetId,"昨夜出局","knife");
+  if(wolfTargetId&&!save)addAttack(wolfTargetId,"昨夜出局","knife",wolfAttackSourceId);
   if(poison?.targetPlayerId)addAttack(poison.targetPlayerId,"昨夜中毒出局","poison",poison.playerId||null);
   const scentShots=actions.filter((a:any)=>a.type==="hunter_scent_shot");
   for(const shot of scentShots){
