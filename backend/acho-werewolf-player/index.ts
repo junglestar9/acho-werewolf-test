@@ -1006,7 +1006,7 @@ Deno.serve(async req=>{
   const copiedRole=String(privateState.copiedRole||"");
   const stolenRoleSkill=String(privateState.stolenRoleSkill||"");
   const firstNight=Number(e.round||1)===1;
-  const stolenFromActor=(dbps||[]).some((row:any)=>Object.values(row.private_state?.effectCardChoices||{}).some((c:any)=>c?.yihuaResolved===true&&c.targetPlayerId===actor.id&&c.stolenRoleSkill===actor.role));
+  const stolenFromActor=(dbps||[]).some((row:any)=>(Object.values(row.private_state?.effectCardChoices||{}) as any[]).some((c:any)=>c?.yihuaResolved===true&&String(c.targetPlayerId)===String(actor.id)));
   const nativeFirstNightBlocked=firstNight&&stolenFromActor&&(actor.role==="seer"||actor.role==="witch");
   const stolenPotion=privateState.stolenPotion&&!privateState.stolenPotion.used?privateState.stolenPotion:null;
   const nativeRole=actor.role===requiredRole&&!nativeFirstNightBlocked;
