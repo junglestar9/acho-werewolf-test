@@ -566,10 +566,12 @@ Deno.serve(async req=>{
    const role=String(e.activeRole),deadline=role==="wolf"?e.wolfTurnDeadline:e.roleTurnDeadline;
    if(!["wolf","seer","witch","hunter_scent"].includes(role)||!deadline)return out({error:"test_bot_role_not_active"},409);
    if(Date.now()<Number(deadline))return out({error:"role_turn_not_expired"},409);
+   const livingWolves=(dbps||[]).filter((row:any)=>row.is_alive!==false&&(row.role==="wolf"||row.private_state?.faction==="wolf"));
+   const wolfVoters=livingWolves.length===1?livingWolves:livingWolves.filter((row:any)=>row.private_state?.factionAlias!=="反水者");
    const bot=(dbps||[]).find((row:any)=>{
     if(row.private_state?.isTestBot!==true||!row.private_state?.testBotToken||row.is_alive===false)return false;
     const copied=String(row.private_state?.copiedRole||"");
-    if(role==="wolf")return row.role==="wolf";
+    if(role==="wolf")return row.role==="wolf"&&wolfVoters.some((p:any)=>p.id===row.id);
     if(role==="seer")return row.role==="seer"||(copied==="seer"&&row.private_state?.copiedSkillUsed!==true);
     if(role==="witch")return row.role==="witch"||(copied==="witch"&&row.private_state?.stolenPotion?.used!==true);
     if(role==="hunter_scent")return row.role==="hunter"&&(row.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&row.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
