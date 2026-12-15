@@ -65,7 +65,7 @@ Deno.serve(async req=>{
     const code=String(item.code||item.skill_code||"").toUpperCase();
     if(!["AW-001","AW-002","AW-003","AW-004","AW-005","AW-006"].includes(code))continue;
     const saved=choices[code]||{},enabled=saved.enabled===true;
-    const common={id:code,choice:["AW-001","AW-004","AW-005"].includes(code)?(saved.targetSeat==null?null:String(saved.targetSeat)):null,status:enabled?"selected":"undecided",skipped:saved.enabled===false};
+    const common={id:code,choice:["AW-001","AW-004"].includes(code)?(saved.targetSeat==null?null:String(saved.targetSeat)):null,status:enabled?"selected":"undecided",skipped:saved.enabled===false};
     if(code==="AW-001")tasks.push({...common,kind:"mirror_target",legalChoices:legalTargets});
      if(code==="AW-002")tasks.push({...common,kind:"scent_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",seat:"启用",name:"寻香魅影"}]});
     if(code==="AW-004")tasks.push({...common,kind:"guardian_target",legalChoices:legalTargets});
@@ -81,7 +81,7 @@ Deno.serve(async req=>{
      const choiceName=splitCard?"启用斩击，生成「"+String(splitCard.name||"效果卡")+"（转瞬）」":"启用斩击（本局没有预设卡）";
      tasks.push({...common,kind:"slash_card",choice:enabled?choiceId:null,legalChoices:[{id:choiceId,name:choiceName}]});
     }
-    if(code==="AW-005")tasks.push({...common,kind:"silence_target",legalChoices:legalTargets});
+    if(code==="AW-005")tasks.push({...common,kind:"silence_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",name:"启用沉默"}]});
     if(code==="AW-006")tasks.push({...common,kind:"flame_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",name:"启用烈焰重生"}]});
    }
    return out({ok:true,active,paused:!!e.paused,deadline,serverNow,tasks});
@@ -91,7 +91,7 @@ Deno.serve(async req=>{
    if(!actorRow.is_alive)return out({error:"player_eliminated"},403);
    const skillCode=String(b.operationId||"").trim().toUpperCase(),enabled=action==="submit_opening_operation",choice=String(b.choice||"");
    if(!["AW-001","AW-002","AW-003","AW-004","AW-005","AW-006"].includes(skillCode))return out({error:"invalid_opening_operation"},400);
-   if(enabled&&["AW-001","AW-004","AW-005"].includes(skillCode))b.targetSeat=Number(choice);
+   if(enabled&&["AW-001","AW-004"].includes(skillCode))b.targetSeat=Number(choice);
    if(enabled&&skillCode==="AW-003"){
      const splitId=String(actorRow.private_state?.awakeningSplitCardId||"");
      if(splitId&&choice!==splitId&&choice!=="启用")return out({error:"opening_split_card_mismatch"},409);
@@ -152,7 +152,7 @@ Deno.serve(async req=>{
    if(!skill)return out({error:"awakening_skill_not_assigned"},403);
    const choices={...(privateState.awakeningSkillChoices||{})};
    const previousChoice=choices[skillCode]||null;
-   // AW-005 is a one-time opening decision: activation locks the target; an explicit skip forfeits it for the game.
+   // AW-005 is a one-time 60-second opening decision: activation randomly selects and locks another living player; an explicit skip forfeits it for the game.
    if(skillCode==="AW-005"&&previousChoice?.decision==="skip")return out({error:"awakening_silence_forfeited",message:"沉默已放弃，本局不能重新启用。"},409);
    if(skillCode==="AW-005"&&previousChoice?.enabled===true)return out({error:"awakening_silence_locked",message:"沉默一旦启用，本局不可撤销或更改。"},409);
    
@@ -235,9 +235,9 @@ Deno.serve(async req=>{
      // 万镜复制掌药师只取得行动资格，不在开局选择药剂或提前占用原掌药师药剂。
     }
    }else if(b.enabled&&skillCode==="AW-005"){
-    const targetSeat=Number(b.targetSeat);
-    target=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
-    if(!target)return out({error:"invalid_awakening_target"},400);
+    const candidates=players.filter((p:any)=>alive(p)&&p.id!==actor.id);
+    if(!candidates.length)return out({error:"no_valid_awakening_target",message:"没有可被随机沉默的其他存活玩家。"},409);
+    target=candidates[Math.floor(Math.random()*candidates.length)];
    }
    if(!b.enabled){
     if(skillCode==="AW-001"&&previousChoice?.enabled){
@@ -394,7 +394,7 @@ Deno.serve(async req=>{
      revealEvents.push({audience:"host",event_type:"awakening_mirror_resolved",payload:{skillCode:"AW-001",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,...mirrorPayload,outcome:copiedRole?"success":"failed"}});
     }else if(choice.enabled===true&&choice.copiedRole){const mirrorOwner=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));if(!isWolfFactionMember(mirrorOwner))copiedRoles.push(String(choice.copiedRole));}
    }
-   // AW-005 沉默：60 秒结束仍未点选目标，默认放弃，不随机指定。
+   // AW-005 沉默：60 秒内未点击启用，默认放弃；只有主动启用时才随机指定目标。
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
     const openingEnginePlayer=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
