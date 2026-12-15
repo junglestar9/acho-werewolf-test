@@ -910,6 +910,19 @@ Deno.serve(async req=>{
      return out({ok:true,runoff:true,activeRole:"wolf",wolfRunoffDeadline:e.wolfRunoffDeadline,version:v});
     }
    }
+   const timeoutEvents:any[]=[];
+   const timeoutPlayerUpdates:any[]=[];
+   // 万镜复制掌药者若第一夜10秒内未选择药剂，超时自动随机获得一瓶；药剂保留至之后符合条件的夜晚使用。
+   if(!isWolfTimeout&&expectedRole==="witch"&&copiedRole==="witch"&&!actorRow.private_state?.stolenPotion?.type&&!actor.privateState?.stolenPotion?.type){
+    const randomValue=crypto.getRandomValues(new Uint32Array(1))[0];
+    const potionType=randomValue%2===0?"save":"poison";
+    const updatedPrivateState=structuredClone(actorRow.private_state||{});
+    updatedPrivateState.stolenPotion={type:potionType,used:false,selectedAt:new Date().toISOString(),source:"万镜复制",expiresAt:"game_end",autoSelected:true};
+    actor.privateState=updatedPrivateState;
+    actor.stolenPotion=updatedPrivateState.stolenPotion;
+    timeoutPlayerUpdates.push({player_id:actor.id,private_state:updatedPrivateState});
+    timeoutEvents.push({audience:"player_private",recipient_player_id:actor.id,event_type:"mirror_potion_auto_selected",payload:{potionType,autoSelected:true,message:potionType==="save"?"未在10秒内选择，系统随机给予解药，保留至之后符合条件的夜晚使用。":"未在10秒内选择，系统随机给予毒药，保留至之后符合条件的夜晚使用。"}});
+   }
    if(isWolfTimeout&&e.wolfRunoff)e.wolfVoteFinalType="wolf_runoff_vote";
    e.nightStep=Number(e.nightStep??-1)+1;
    if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.nightComplete=true;}else{e.activeRole=e.nightQueue[e.nightStep];}
@@ -917,8 +930,8 @@ Deno.serve(async req=>{
    e.wolfTurnDeadline=e.activeRole==="wolf"?Date.now()+nightRoleDurationMs(e.activeRole):null;e.roleTurnDeadline=(e.activeRole==="seer"||e.activeRole==="witch")?Date.now()+nightRoleDurationMs(e.activeRole):null;
    const hs=structuredClone(r.host_state||{}),hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
    hs.players=hostPlayers;hs.activeRole=e.activeRole;hs.nightStep=e.nightStep;hs.nightComplete=e.nightComplete;
-   const events=[{audience:"host",event_type:e.nightComplete?"night_roles_complete":"night_role_activated",payload:{role:e.activeRole,roleName:NAMES[e.activeRole]||null,step:e.nightStep,automatic:true}}];
-   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events});
+   const events=[...timeoutEvents,{audience:"host",event_type:e.nightComplete?"night_roles_complete":"night_role_activated",payload:{role:e.activeRole,roleName:NAMES[e.activeRole]||null,step:e.nightStep,automatic:true}}];
+   const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:timeoutPlayerUpdates,p_events:events});
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    return out({ok:true,automatic:true,activeRole:e.activeRole,nightComplete:e.nightComplete,version:v});
   }
