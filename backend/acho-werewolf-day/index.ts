@@ -54,7 +54,7 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
   }
  }
  const prior=(e.awakeningGuardResolutions||{})[p.id];
- const guard=prior?null:(Array.isArray(e.awakeningGuards)?e.awakeningGuards:[]).find((g:any)=>g.targetPlayerId===p.id&&(e.players||[]).some((x:any)=>x.id===g.guardianPlayerId&&alive(x)));
+ const guard=prior?null:(Array.isArray(e.awakeningGuards)?e.awakeningGuards:[]).find((g:any)=>g.targetPlayerId===p.id&&!g.used&&!g.triggered&&(e.players||[]).some((x:any)=>x.id===g.guardianPlayerId&&alive(x)));
  if(guard){
   const pending={requestId:crypto.randomUUID(),guardianPlayerId:guard.guardianPlayerId,guardianSeat:guard.guardianSeat,targetPlayerId:p.id,targetSeat:p.seat,targetName:p.name,guardianName:guard.guardianName,reason,source:"day",createdAt:new Date().toISOString()};
   e.pendingAwakeningGuard=pending;e.pendingDayDeath={targetPlayerId:p.id,reason,source:"day",resumePhase:e.phase==="hunter"?(e.resumePhase||"day"):"day"};
