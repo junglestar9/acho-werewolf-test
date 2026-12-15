@@ -122,7 +122,7 @@ Deno.serve(async req=>{
     usedCards.push({...card,usedCount:1,usedAt:new Date().toISOString(),usedUsageId:pending.usageId,targetSeat:target.seat,targetName:target.display_name||target.name});
     privateState.effectCards=nextCards;privateState.usedEffectCards=usedCards;privateState.effectCardsUsed=Number(privateState.effectCardsUsed||0)+1;
     e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:player.id,sourceSeat:player.seat,sourceName:player.name,sourceRole,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.display_name||target.name,createdRound:Number(pending.round||e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
-    player.effectCards=nextCards;player.privateState=privateState;player.effectCardsUsed=Number(privateState.effectCardsUsed||0)+1;
+    player.effectCards=nextCards;player.privateState=privateState;player.effectCardsUsed=Number(privateState.effectCardsUsed||0);
     if(decision==="legacy_only"){
      player.alive=false;player.eliminatedRound=Number(pending.round||e.round||1);
      if(player.role==="witch"&&privateState.awakeningSkillChoices?.["AW-002"]?.enabled===true){player.awakeningScentDeathRound=Number(pending.round||e.round||1);privateState.awakeningScentDeathRound=Number(pending.round||e.round||1);}
