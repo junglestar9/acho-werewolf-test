@@ -912,19 +912,20 @@ Deno.serve(async req=>{
    }
    const timeoutEvents:any[]=[];
    const timeoutPlayerUpdates:any[]=[];
-   // 万镜复制掌药者若第一夜10秒内未选择药剂，超时为所有尚未选择的复制者各随机给予一瓶；药剂保留至之后符合条件的夜晚使用。
-   if(!isWolfTimeout&&expectedRole==="witch"&&copiedRole==="witch"){
-    for(const copiedWitchRow of (dbps||[])){
-     if(String(copiedWitchRow.private_state?.copiedRole||"")!=="witch"||copiedWitchRow.private_state?.stolenPotion?.type)continue;
-     const randomValue=crypto.getRandomValues(new Uint32Array(1))[0];
-     const potionType=randomValue%2===0?"save":"poison";
-     const updatedPrivateState=structuredClone(copiedWitchRow.private_state||{});
-     updatedPrivateState.stolenPotion={type:potionType,used:false,selectedAt:new Date().toISOString(),source:"万镜复制",expiresAt:"game_end",autoSelected:true};
-     const copiedWitchEnginePlayer=players.find((p:any)=>String(p.id)===String(copiedWitchRow.id));
-     if(copiedWitchEnginePlayer){copiedWitchEnginePlayer.privateState=updatedPrivateState;copiedWitchEnginePlayer.stolenPotion=updatedPrivateState.stolenPotion;}
-     timeoutPlayerUpdates.push({player_id:copiedWitchRow.id,private_state:updatedPrivateState});
-     timeoutEvents.push({audience:"player_private",recipient_player_id:copiedWitchRow.id,event_type:"mirror_potion_auto_selected",payload:{potionType,autoSelected:true,message:potionType==="save"?"未在10秒内选择，系统随机给予解药，保留至之后符合条件的夜晚使用。":"未在10秒内选择，系统随机给予毒药，保留至之后符合条件的夜晚使用。"}});
-    }
+   // 每局唯一的万镜持有者若第一夜10秒内未选择药剂，自动随机获得一瓶；不影响普通掌药者或其他玩家。
+   const ownsMirror=Array.isArray(actorRow.private_state?.awakeningSkills)&&actorRow.private_state.awakeningSkills.some((skill:any)=>String(skill.code||skill.skill_code||"").toUpperCase()==="AW-001");
+   const mirrorDecision=actorRow.private_state?.awakeningSkillChoices?.["AW-001"]||actor.privateState?.awakeningSkillChoices?.["AW-001"]||{};
+   if(!isWolfTimeout&&Number(e.round||1)===1&&expectedRole==="witch"&&copiedRole==="witch"&&ownsMirror&&mirrorDecision.enabled===true&&!actorRow.private_state?.stolenPotion?.type){
+    const randomValue=crypto.getRandomValues(new Uint32Array(1))[0];
+    const potionType=randomValue%2===0?"save":"poison";
+    const updatedPrivateState=structuredClone(actorRow.private_state||{});
+    updatedPrivateState.stolenPotion={type:potionType,used:false,selectedAt:new Date().toISOString(),source:"万镜复制",expiresAt:"game_end",autoSelected:true};
+    actor.privateState=updatedPrivateState;
+    actor.stolenPotion=updatedPrivateState.stolenPotion;
+    const mirrorEnginePlayer=players.find((p:any)=>String(p.id)===String(actorRow.id));
+    if(mirrorEnginePlayer){mirrorEnginePlayer.privateState=updatedPrivateState;mirrorEnginePlayer.stolenPotion=updatedPrivateState.stolenPotion;}
+    timeoutPlayerUpdates.push({player_id:actorRow.id,private_state:updatedPrivateState});
+    timeoutEvents.push({audience:"player_private",recipient_player_id:actorRow.id,event_type:"mirror_potion_auto_selected",payload:{potionType,autoSelected:true,message:potionType==="save"?"未在10秒内选择，系统随机给予解药，保留至之后符合条件的夜晚使用。":"未在10秒内选择，系统随机给予毒药，保留至之后符合条件的夜晚使用。"}});
    }
    if(isWolfTimeout&&e.wolfRunoff)e.wolfVoteFinalType="wolf_runoff_vote";
    e.nightStep=Number(e.nightStep??-1)+1;
