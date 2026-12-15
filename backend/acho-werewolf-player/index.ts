@@ -152,7 +152,8 @@ Deno.serve(async req=>{
    if(!skill)return out({error:"awakening_skill_not_assigned"},403);
    const choices={...(privateState.awakeningSkillChoices||{})};
    const previousChoice=choices[skillCode]||null;
-   // AW-005 becomes irreversible as soon as the owner activates it during the opening window.
+   // AW-005 is a one-time opening decision: activation locks the target; an explicit skip forfeits it for the game.
+   if(skillCode==="AW-005"&&previousChoice?.decision==="skip")return out({error:"awakening_silence_forfeited",message:"沉默已放弃，本局不能重新启用。"},409);
    if(skillCode==="AW-005"&&previousChoice?.enabled===true)return out({error:"awakening_silence_locked",message:"沉默一旦启用，本局不可撤销或更改。"},409);
    
    if(skillCode==="AW-001"){
@@ -247,7 +248,7 @@ Deno.serve(async req=>{
      // 不再于开局阶段转移药剂，因此取消启用万镜无需返还药剂。
     }
     if(skillCode==="AW-001"){delete privateState.copiedRole;delete privateState.stolenPotion;privateState.copiedSkillUsed=false;}
-    choices[skillCode]={enabled:false,skillCode,decidedAt:new Date().toISOString(),targetPlayerId:previousChoice?.targetPlayerId||null,targetSeat:previousChoice?.targetSeat||null,targetName:previousChoice?.targetName||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!!previousChoice?.copyFailed,stolenPotionType}:{})};
+    choices[skillCode]={enabled:false,skillCode,...(skillCode==="AW-005"?{decision:"skip"}:{}),decidedAt:new Date().toISOString(),targetPlayerId:previousChoice?.targetPlayerId||null,targetSeat:previousChoice?.targetSeat||null,targetName:previousChoice?.targetName||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!!previousChoice?.copyFailed,stolenPotionType}:{})};
     if(skillCode==="AW-005"&&e.awakeningSilence?.sourcePlayerId===actor.id)delete e.awakeningSilence;
    }else{
     const activatedAt=new Date().toISOString();
