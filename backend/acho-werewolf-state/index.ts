@@ -176,7 +176,7 @@ Deno.serve(async req=>{
   }
   const scentSeerAssigned=(storedPrivateState.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&storedPrivateState.awakeningSkillChoices?.["AW-002"]?.enabled===true&&role==="seer";
   const scentSeerChecksThisNight=acts.filter((a:any)=>a.type==="seer_check"&&String(a.playerId)===String(me.id)&&Number(new Date(a.createdAt||0).getTime())>=Number(e.roleTurnDeadline||0)-10000).length;
-  const canSeerCheck=activeTurn&&!nativeProfessionSkillDisabled&&!(role==="seer"&&nativeFirstNightBlocked)&&((role==="seer"||(copiedRole==="seer"&&storedPrivateState.copiedSkillUsed!==true))||(stolenRoleSkill==="seer"&&firstNight&&!stolenRoleSkillUsed))&&e.activeRole==="seer"&&(scentSeerAssigned?scentSeerChecksThisNight===0:!myNightActions.includes("seer_check"));
+  const canSeerCheck=activeTurn&&(!nativeProfessionSkillDisabled||scentSeerAssigned)&&!(role==="seer"&&nativeFirstNightBlocked)&&((role==="seer"||(copiedRole==="seer"&&storedPrivateState.copiedSkillUsed!==true))||(stolenRoleSkill==="seer"&&firstNight&&!stolenRoleSkillUsed))&&e.activeRole==="seer"&&(scentSeerAssigned?scentSeerChecksThisNight===0:!myNightActions.includes("seer_check"));
   const witchPotionUsedThisNight=hasWitchPotionAction;
   const witchStealUsedThisNight=myNightActions.includes("witch_steal_potion");
   const sourcePotionState=(dbps||[]).find((p:any)=>p.id===mirrorChoice.targetPlayerId)?.used||{};
@@ -203,7 +203,7 @@ Deno.serve(async req=>{
   const scentChoice=awakeningChoices["AW-002"]||{};
   const scentAction=myActions.find((a:any)=>a.type==="hunter_scent_shot"||a.type==="hunter_scent_pass")||null;
   const isHunterScentStage=r.status==="in_game"&&r.phase==="night"&&e.activeRole==="hunter_scent"&&role==="hunter"&&scentChoice.enabled===true;
-  const canHunterScent=isHunterScentStage&&me.is_alive!==false&&!nativeProfessionSkillDisabled&&!scentAction&&!!e.roleTurnDeadline;
+  const canHunterScent=isHunterScentStage&&me.is_alive!==false&&!scentAction&&!!e.roleTurnDeadline;
   const canLastWords=false;
   let wolfChat:any[]=[];const canWolfChat=r.status==="in_game"&&meIsWolf&&me.is_alive!==false;
   if(canWolfChat){let chatQuery:any=db.from("ww_wolf_chat").select("id,player_id,seat,sender_name,sender_type,message,created_at").eq("room_id",r.id);const chatCursor=b.wolfChatCursor;if(chatCursor?.createdAt&&chatCursor?.id){const stamp=String(chatCursor.createdAt);const id=String(chatCursor.id);if(!/^\d{4}-\d{2}-\d{2}T[\d:.+-]+Z?$/.test(stamp)||!/^[0-9a-f-]{16,64}$/i.test(id))return out({error:"invalid_chat_cursor"},400);chatQuery=chatQuery.or(`created_at.gt.${stamp},and(created_at.eq.${stamp},id.gt.${id})`).order("created_at",{ascending:true}).order("id",{ascending:true}).limit(50);}else{chatQuery=chatQuery.order("created_at",{ascending:true}).order("id",{ascending:true}).limit(100);}const {data:chat,error:chatError}=await chatQuery;if(chatError)throw chatError;const playerEnginePlayersById=playerIndex;wolfChat=(chat||[]).map((m:any)=>{const sender=playerEnginePlayersById.get(String(m.player_id));const rebelled=sender?.rebelled===true||sender?.privateState?.rebelled===true||sender?.factionAlias==="反水者"||sender?.privateState?.factionAlias==="反水者"||m.sender_type==="wolf_rebel";return rebelled?{...m,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"}:m;});}
