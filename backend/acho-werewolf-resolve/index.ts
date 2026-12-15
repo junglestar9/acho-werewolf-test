@@ -154,7 +154,7 @@ Deno.serve(async req=>{
    resolvedDeaths.push(d);
    const existingPlayerUpdate=updates.find((u:any)=>String(u.player_id)===String(actualDeath.id));if(existingPlayerUpdate)existingPlayerUpdate.is_alive=false;else updates.push({player_id:actualDeath.id,is_alive:false});
    publicEvents.push(prior?.decision==="failure"?"守护失败":d.reason);
-   const hasHunterSkill=(actualDeath.role==="hunter"||actualDeath.copiedRole==="hunter"||actualDeath.privateState?.borrowedSkill?.role==="hunter")&&!(actualDeath.privateState?.borrowedSkillLock?.role==="hunter"&&Number(actualDeath.privateState?.borrowedSkillLock?.round)===Number(e.round||1));
+   const hasHunterSkill=(actualDeath.role==="hunter"||actualDeath.copiedRole==="hunter"||actualDeath.stolenRoleSkill==="hunter"||actualDeath.privateState?.stolenRoleSkill==="hunter"||actualDeath.privateState?.borrowedSkill?.role==="hunter")&&!(actualDeath.privateState?.borrowedSkillLock?.role==="hunter"&&Number(actualDeath.privateState?.borrowedSkillLock?.round)===Number(e.round||1));
    if(hasHunterSkill&&(d.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true))pendingHunters.push(actualDeath.seat);
   }
   delete e.pendingNightResolvedDeaths;delete e.pendingNightPublicEvents;
