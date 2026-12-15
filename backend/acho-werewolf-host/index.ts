@@ -71,7 +71,7 @@ Deno.serve(async req=>{
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
   const privateRoleEvents=(assigned:any[])=>assigned.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"role_assigned",payload:{role:p.role,roleName:NAMES[p.role]}}));
   if(e.pendingAwakeningGuard&&action!=="resolve_awakening_guard")return out({error:"awakening_guard_pending"},409);
-  if(e.pendingAwakeningFlame&&action!=="confirm_awakening_flame")return out({error:"awakening_flame_pending"},409);
+  if(e.pendingAwakeningFlame&&!["confirm_awakening_flame","resolve_yizhi_flame_adjudication"].includes(action))return out({error:"awakening_flame_pending"},409);
   if(e.pendingDayDeath&&!["resolve_awakening_guard","confirm_awakening_flame"].includes(action))return out({error:"awakening_resolution_pending"},409);
   if(action==="resolve_effect_card_approval"){
    const requestId=String(b.requestId||"");
@@ -96,6 +96,58 @@ Deno.serve(async req=>{
    e.pendingAwakeningGuard=null;
    hostEvent("awakening_guard_decision_saved",{requestId,decision,guardianSeat:pending.guardianSeat,targetSeat:pending.targetSeat});
    result={...result,decisionSaved:true,requestId,decision};
+  }else if(action==="resolve_yizhi_flame_adjudication"){
+   const pending=e.pendingAwakeningFlame;
+   const requestId=String(b.requestId||""),decision=String(b.decision||"");
+   if(status!=="in_game"||!pending||pending.adjudicationType!=="yizhi_flame"||pending.source!=="effect_card")return out({error:"yizhi_flame_adjudication_not_pending"},409);
+   if(!requestId||requestId!==pending.requestId)return out({error:"awakening_flame_request_mismatch"},409);
+   if(!["flame_keep_card","flame_consume_card","legacy_only"].includes(decision))return out({error:"invalid_yizhi_flame_decision"},400);
+   const playerRow=players.find((x:any)=>String(x.id)===String(pending.playerId));
+   const player=(e.players||[]).find((x:any)=>String(x.id)===String(pending.playerId));
+   if(!playerRow||!player)return out({error:"effect_card_player_not_found"},404);
+   const privateState=structuredClone(playerRow.private_state||{});
+   const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
+   const card=cards.find((x:any)=>String(x.id)===String(pending.cardId));
+   if(!card)return out({error:"effect_card_not_owned"},409);
+   const consume=decision!=="flame_keep_card";
+   const sourceRole=String(pending.sourceRole||player.role||"");
+   if(consume&&Number(privateState.effectCardsUsed||0)>=2)return out({error:"effect_card_game_limit_reached"},409);
+   const target=players.find((x:any)=>String(x.id)===String(pending.targetPlayerId)&&x.is_alive!==false);
+   if(consume&&!target)return out({error:"legacy_target_not_alive"},409);
+   const pendingLegacy=Array.isArray(e.pendingLegacy)?e.pendingLegacy.slice():[];
+   if(consume&&pendingLegacy.some((item:any)=>String(item.sourcePlayerId)===String(player.id)||String(item.targetPlayerId)===String(target.id)))return out({error:"legacy_already_pending"},409);
+   if(consume){
+    const nextCards=cards.filter((x:any)=>String(x.id)!==String(pending.cardId));
+    const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards.slice():[];
+    usedCards.push({...card,usedCount:1,usedAt:new Date().toISOString(),usedUsageId:pending.usageId,targetSeat:target.seat,targetName:target.display_name||target.name});
+    privateState.effectCards=nextCards;privateState.usedEffectCards=usedCards;privateState.effectCardsUsed=Number(privateState.effectCardsUsed||0)+1;
+    e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:player.id,sourceSeat:player.seat,sourceName:player.name,sourceRole,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.display_name||target.name,createdRound:Number(pending.round||e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
+    player.effectCards=nextCards;player.privateState=privateState;player.effectCardsUsed=privateState.effectCardsUsed;
+    if(decision==="legacy_only"){
+     player.alive=false;player.eliminatedRound=Number(pending.round||e.round||1);
+     if(player.role==="witch"&&privateState.awakeningSkillChoices?.["AW-002"]?.enabled===true){player.awakeningScentDeathRound=Number(pending.round||e.round||1);privateState.awakeningScentDeathRound=Number(pending.round||e.round||1);}
+     playerRow.is_alive=false;
+    }
+    playerRow.private_state=privateState;
+    updates.push({player_id:player.id,is_alive:decision==="legacy_only"?false:true,private_state:privateState});
+    hostEvent("effect_card_used",{usageId:pending.usageId,cardId:pending.cardId,cardName:pending.cardName||"遗志",cardCode:"YIZHI",playerId:player.id,playerSeat:player.seat,playerName:player.name,effect:"legacy_pending",targetPlayerId:target.id,targetSeat:target.seat,targetName:target.display_name||target.name,sourceRole,sourceRoleName:NAMES[sourceRole],outcome:"success",activation:"next_night",adjudicationDecision:decision});
+    if(decision==="legacy_only"){
+     hostEvent("player_eliminated",{playerId:player.id,seat:player.seat,name:player.name,reason:"使用遗志",round:Number(pending.round||e.round||1)});
+     screenEvent("player_eliminated",{seat:player.seat,name:player.name,reason:"使用遗志"});
+    }
+    events.push({audience:"player_private",recipient_player_id:player.id,event_type:"effect_card_executed",payload:{usageId:pending.usageId,cardId:pending.cardId,cardName:pending.cardName||"遗志",effect:"legacy_pending",targetSeat:target.seat,targetName:target.display_name||target.name,sourceRole,activation:"next_night",message:"legacy_queued"}});
+   }
+   if(decision!=="legacy_only"){
+    const confirmedAt=new Date().toISOString();
+    e.awakeningFlameUsed={...(e.awakeningFlameUsed||{}),[String(player.id)]:true};
+    const resolution={requestId,playerId:player.id,playerSeat:player.seat,playerName:player.name,reason:pending.reason,source:"effect_card",phase:pending.phase||"effect_card",round:Number(pending.round||e.round||1),confirmed:true,confirmedAt,applied:true,adjudicationDecision:decision};
+    e.awakeningFlameResolutions={...(e.awakeningFlameResolutions||{}),[String(player.id)]:resolution};
+    e.awakeningFlameHistory=[...(Array.isArray(e.awakeningFlameHistory)?e.awakeningFlameHistory:[]),{...resolution,cardName:pending.cardName||null}].slice(-30);
+    hostEvent("awakening_flame_rebirth_confirmed",{...resolution,cardName:pending.cardName||null,used:true});
+   }
+   e.pendingAwakeningFlame=null;hs.pendingAwakeningFlame=null;
+   hostEvent("yizhi_flame_adjudication_saved",{requestId,playerId:player.id,playerSeat:player.seat,decision,cardConsumed:consume,playerEliminated:decision==="legacy_only",targetSeat:pending.targetSeat});
+   result={...result,yizhiFlameAdjudicated:true,decision,cardConsumed:consume,playerEliminated:decision==="legacy_only",playerSeat:player.seat};
   }else if(action==="confirm_awakening_flame"){
    const pending=e.pendingAwakeningFlame;
    const requestId=String(b.requestId||"");
