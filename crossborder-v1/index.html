@@ -2461,6 +2461,7 @@ function ensureRoomRealtime(){
  if(!s.code||!window.supabase?.createClient)return;
  if(s.mode==='host')loadHostDanmakuState();
  if(realtimeChannel&&realtimeRoomCode===s.code)return;
+ if(realtimeChannel&&realtimeRoomCode!==s.code){clearScreenDanmaku();screenDanmakuSeen.clear();danmakuMutedSeats.clear();screenDanmakuEnabled=true;screenDanmakuPaused=false;lastPlayerDanmakuAt=0;}
  if(realtimeChannel&&realtimeClient){try{realtimeClient.removeChannel(realtimeChannel)}catch(e){}}
  realtimeReady=false;
  realtimeClient=window.supabase.createClient(URL,KEY,{realtime:{params:{eventsPerSecond:5}}});
