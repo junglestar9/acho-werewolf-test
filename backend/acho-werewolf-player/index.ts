@@ -121,7 +121,7 @@ Deno.serve(async req=>{
     targetPlayer=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
     if(!targetPlayer)return out(isDianshi?"点石成渣只能选择其他存活玩家":isSwap?"换帅只能选择其他存活玩家":"移花接木请先选择一名其他存活玩家",400);
    }
-   if(b.use&&(isDianshi||isSwap)&&!targetPlayer)return out(isDianshi?"点石成渣请先选择一名其他存活玩家":"换帅请先选择一名其他存活玩家",400);
+   if(b.use&&(isYihua||isDianshi||isSwap)&&!targetPlayer)return out(isYihua?"移花接木请先选择一名其他存活玩家":isDianshi?"点石成渣请先选择一名其他存活玩家":"换帅请先选择一名其他存活玩家",400);
    if(Object.prototype.hasOwnProperty.call(choices,cardId)&&choices[cardId]?.decision===decision&&(!(isYihua||isDianshi||isSwap)||!b.use||Number(choices[cardId]?.targetSeat)===targetSeat))return out({ok:true,cardId,decision,alreadySet:true,version:r.version});
    const decidedAt=new Date().toISOString();
    choices[cardId]={cardId,decision,use:b.use,decidedAt,...(b.use&&(isYihua||isDianshi||isSwap)&&targetPlayer?{targetSeat:targetPlayer.seat,targetPlayerId:targetPlayer.id,targetName:targetPlayer.name}:{})};
@@ -1122,7 +1122,7 @@ Deno.serve(async req=>{
     if(stolenRoleSkill==="seer"){privateState.stolenRoleSkillUsed=true;actor.privateState={...(actor.privateState||{}),stolenRoleSkillUsed:true};}
     addPrivate("seer_result",{...result,alignmentName:result.alignment==="wolf"?"夜枭":"好人"});
     actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
-    events.push({audience:"host",event_type:"player_action_submitted",payload:{playerId:actor.id,playerName:actor.name,seat:actor.seat,role:actor.role,action,skillSource:nativeRole?"native":"万镜复制",targetSeat:target.seat,targetName:target.name}});
+    events.push({audience:"host",event_type:"player_action_submitted",payload:{playerId:actor.id,playerName:actor.name,seat:actor.seat,role:actor.role,action,skillSource:nativeRole?"native":stolenRoleSkill==="seer"?"移花接木":"万镜复制",targetSeat:target.seat,targetName:target.name}});
    }
   }else if(action==="witch_save"){
    if(used.save&&!usingStolenPotion)return out({error:"witch_save_already_used"},409);
@@ -1145,7 +1145,7 @@ Deno.serve(async req=>{
    }
    actions.push({type:action,playerId:actor.id,targetPlayerId:saveTarget.id,createdAt:new Date().toISOString()});
    addPrivate("witch_action_ack",{action,used,success:true,targetSeat:saveTarget.seat});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:usingStolenPotion?(copiedRole==="witch"?"万镜复制":"移花接木"):nativeRole?"native":"万镜复制",targetSeat:saveTarget.seat,targetName:saveTarget.name}});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:usingStolenPotion?(copiedRole==="witch"?"万镜复制":"移花接木"):nativeRole?"native":stolenRoleSkill==="witch"?"移花接木":"万镜复制",targetSeat:saveTarget.seat,targetName:saveTarget.name}});
   }else if(action==="witch_poison"){
    if(used.poison&&!usingStolenPotion)return out({error:"witch_poison_already_used"},409);
    if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
@@ -1160,7 +1160,7 @@ Deno.serve(async req=>{
    }
    actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
    addPrivate("witch_action_ack",{action,used,success:true,targetSeat:target.seat});
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:usingStolenPotion?"万镜复制":nativeRole?"native":"万镜复制",targetSeat:target.seat,targetName:target.name}});
+   events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action,skillSource:usingStolenPotion?(copiedRole==="witch"?"万镜复制":"移花接木"):nativeRole?"native":stolenRoleSkill==="witch"?"移花接木":"万镜复制",targetSeat:target.seat,targetName:target.name}});
   }else return out({error:"unsupported_action"},400);
   e.actions=actions;
   const hs={...(r.host_state||{}),activeRole:e.activeRole||null,nightActionCounts:Object.fromEntries((e.nightQueue||[]).map((role:string)=>[role,role==="hunter_scent"?actions.filter((a:any)=>["hunter_scent_shot","hunter_scent_pass"].includes(a.type)).length:actions.filter((a:any)=>a.type.startsWith(role==="wolf"?"wolf":role==="seer"?"seer":"witch")).length]))};
