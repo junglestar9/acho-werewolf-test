@@ -98,7 +98,7 @@ Deno.serve(async req=>{
    if(!owner||!source||!alive(owner)||!alive(source))return false;
    const ps=structuredClone(owner.privateState||{}),cards=Array.isArray(ps.effectCards)?ps.effectCards.slice():[];
    const used=Number(ps.effectCardsUsed||0);if(used>=2)return false;
-   const index=cards.findIndex((c:any)=>String(c.cardCode||"").toUpperCase()==="FANTAN"||String(c.name||"")==="反弹");
+   const index=cards.findIndex((c:any)=> (String(c.cardCode||"").toUpperCase()==="FANTAN"||String(c.name||"")==="反弹")&&ps.effectCardChoices?.[String(c.id)]?.decision==="use");
    if(index<0)return false;
    const [card]=cards.splice(index,1),usageId=crypto.randomUUID(),usedAt=new Date().toISOString();
    ps.effectCards=cards;ps.effectCardsUsed=used+1;ps.usedEffectCards=[...(Array.isArray(ps.usedEffectCards)?ps.usedEffectCards:[]),{...card,usedCount:1,usedAt,usedUsageId:usageId,triggerType:attackType,reflectedSourcePlayerId:source.id}];
