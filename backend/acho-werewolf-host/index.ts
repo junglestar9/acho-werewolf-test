@@ -65,7 +65,7 @@ Deno.serve(async req=>{
    e.roleConfigMismatch=specialRoles>players.length?{players:players.length,specialRoles,excess:specialRoles-players.length}:null;
   }
   e.lockedSeats=Array.isArray(e.lockedSeats)?e.lockedSeats:[];
-  hs.room=hs.room||r.public_state||{};hs.screenScene=hs.screenScene||"lobby";hs.screenTitle=hs.screenTitle??"月夜大厅";hs.screenMessage=hs.screenMessage??"等待玩家入场";hs.screenControlMode=hs.screenControlMode==="manual"?"manual":"auto";hs.screenPreset=[1,2,3,4].includes(Number(hs.screenPreset))?Number(hs.screenPreset):1;
+  hs.room=hs.room||r.public_state||{};hs.screenScene=hs.screenScene||"lobby";hs.screenTitle=hs.screenTitle??"月夜大厅";hs.screenMessage=hs.screenMessage??"等待玩家入场";hs.screenControlMode=hs.screenControlMode==="manual"?"manual":"auto";delete hs.screenPreset;
   let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||""),approvalRequest:any=null;
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
@@ -113,7 +113,6 @@ Deno.serve(async req=>{
    hostEvent("awakening_flame_rebirth_confirmed",{...resolution,cardName:pending.cardName||null,used:true});
    result={...result,flameRebirthConfirmed:true,playerSeat:player.seat,source:pending.source,used:true};
   }else if(action==="set_screen_presentation"){
-   if(b.preset!==undefined){const preset=Number(b.preset);if(![1,2,3,4].includes(preset))return out({error:"invalid_screen_preset"},400);hs.screenPreset=preset;}
    if(b.mode!==undefined){
     const mode=String(b.mode);if(!["auto","manual"].includes(mode))return out({error:"invalid_screen_control_mode"},400);
     hs.screenControlMode=mode;
