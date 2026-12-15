@@ -147,7 +147,8 @@ Deno.serve(async req=>{
   for(const d of deaths){
    const p=players.find((x:any)=>x.id===d.id);
    if(!p||!alive(p))continue;
-   const guard=(Array.isArray(e.awakeningGuards)?e.awakeningGuards:[]).find((g:any)=>g.targetPlayerId===p.id&&!g.used&&!g.triggered&&players.some((x:any)=>x.id===g.guardianPlayerId&&alive(x)));
+   const prior=(e.awakeningGuardResolutions||{})[p.id];
+   const guard=prior?null:(Array.isArray(e.awakeningGuards)?e.awakeningGuards:[]).find((g:any)=>g.targetPlayerId===p.id&&players.some((x:any)=>x.id===g.guardianPlayerId&&alive(x)));
    if(guard){
     const pending={requestId:crypto.randomUUID(),guardianPlayerId:guard.guardianPlayerId,guardianSeat:guard.guardianSeat,targetPlayerId:p.id,targetSeat:p.seat,targetName:p.name,guardianName:guard.guardianName,reason:d.reason,source:"night",createdAt:new Date().toISOString()};
     e.pendingAwakeningGuard=pending;e.pendingHunters=pendingHunters;e.pendingNightResolvedDeaths=resolvedDeaths;e.pendingNightPublicEvents=publicEvents;
@@ -157,7 +158,6 @@ Deno.serve(async req=>{
     if(guardError){if(guardError.code==="40001")return out({error:"state_conflict_retry"},409);throw guardError;}
     return out({ok:true,status:r.status,phase:r.phase,pendingAwakeningGuard:{requestId:pending.requestId,guardianSeat:pending.guardianSeat,targetSeat:pending.targetSeat},version:guardVersion});
    }
-   const prior=(e.awakeningGuardResolutions||{})[p.id];
    if(prior?.decision==="success"){delete e.awakeningGuardResolutions[p.id];publicEvents.push("守护成功");continue;}
    const actualDeath=prior?.decision==="failure"?players.find((x:any)=>x.id===prior.guardianPlayerId):p;
    if(!actualDeath||!alive(actualDeath))continue;
