@@ -176,7 +176,7 @@ Deno.serve(async req=>{
   }
   const scentSeerAssigned=(storedPrivateState.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&storedPrivateState.awakeningSkillChoices?.["AW-002"]?.enabled===true&&role==="seer";
   const scentSeerChecksThisNight=acts.filter((a:any)=>a.type==="seer_check"&&String(a.playerId)===String(me.id)&&Number(new Date(a.createdAt||0).getTime())>=Number(e.roleTurnDeadline||0)-10000).length;
-  const canSeerCheck=activeTurn&&!nativeProfessionSkillDisabled&&!(role==="seer"&&nativeFirstNightBlocked)&&((role==="seer"||(copiedRole==="seer"&&storedPrivateState.copiedSkillUsed!==true))||(stolenRoleSkill==="seer"&&firstNight&&!stolenRoleSkillUsed))&&e.activeRole==="seer"&&(scentSeerAssigned?scentSeerChecksThisNight<2:!myNightActions.includes("seer_check"));
+  const canSeerCheck=activeTurn&&!nativeProfessionSkillDisabled&&!(role==="seer"&&nativeFirstNightBlocked)&&((role==="seer"||(copiedRole==="seer"&&storedPrivateState.copiedSkillUsed!==true))||(stolenRoleSkill==="seer"&&firstNight&&!stolenRoleSkillUsed))&&e.activeRole==="seer"&&(scentSeerAssigned?scentSeerChecksThisNight===0:!myNightActions.includes("seer_check"));
   const witchPotionUsedThisNight=hasWitchPotionAction;
   const witchStealUsedThisNight=myNightActions.includes("witch_steal_potion");
   const sourcePotionState=(dbps||[]).find((p:any)=>p.id===mirrorChoice.targetPlayerId)?.used||{};
