@@ -2968,10 +2968,10 @@ function renderOpeningOperations(data){
   const choices=(task.legalChoices||[]).map(choice=>{
    const value=typeof choice==="string"?choice:String(choice.id);
    const label=typeof choice==="string"?choice:(["slash_card","scent_activation","flame_activation"].includes(task.kind)?String(choice.name||"启用"):(String(choice.seat)+"号 · "+String(choice.name||"玩家")));
-   return '<button type="button" data-opening-task="'+esc(task.id)+'" data-opening-choice="'+esc(value)+'" class="alt" ' + ' style="margin:4px 6px 4px 0;'+(selected&&String(task.choice)===value?'border:2px solid #e8c875;background:#5b4726;color:#fff':'')+'">'+esc(label)+'</button>';
+   const locked=task.kind==="silence_target"&&selected;return '<button type="button" data-opening-task="'+esc(task.id)+'" data-opening-choice="'+esc(value)+'" class="alt" '+(locked?'disabled ':'')+' style="margin:4px 6px 4px 0;'+(selected&&String(task.choice)===value?'border:2px solid #e8c875;background:#5b4726;color:#fff':'')+'">'+esc(label)+'</button>';
   }).join("");
-  const status=selected?"已选择，可在倒计时结束前更换":task.skipped?"已选择不启用，截止时不会触发":"尚未选择";
-  const skipControl=task.kind==="slash_card"&&selected?'<small class="muted">斩击启用后不可撤销。</small>':'<button type="button" data-opening-skip="'+esc(task.id)+'" class="alt" style="margin-top:5px">'+(["slash_card","scent_activation","flame_activation"].includes(task.kind)?"不启用":"不选择")+'</button>';
+  const status=task.kind==="silence_target"&&selected?"已启用，目标不可更换":selected?"已选择，可在倒计时结束前更换":task.skipped?"已选择不启用，截止时不会触发":"尚未选择";
+  const skipControl=(task.kind==="slash_card"||task.kind==="silence_target")&&selected?'<small class="muted">'+(task.kind==="slash_card"?"斩击启用后不可撤销。":"沉默启用后不可撤销或更换目标。")+'</small>':'<button type="button" data-opening-skip="'+esc(task.id)+'" class="alt" style="margin-top:5px">'+(["slash_card","scent_activation","flame_activation"].includes(task.kind)?"不启用":"不选择")+'</button>';
   return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>'+esc(title)+'</strong><div class="muted" style="font-size:12px;margin:4px 0">'+status+'</div><div>'+choices+'</div>'+skipControl+'</div>';
  }).join("")||'';
  if(window.__playerOpeningClock)clearInterval(window.__playerOpeningClock);
