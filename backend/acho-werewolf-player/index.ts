@@ -842,9 +842,13 @@ Deno.serve(async req=>{
      });
      for(const bot of seerBots){
       const candidates=live.filter((p:any)=>p.id!==bot.id);
-      if(!candidates.length)continue;
-      const target=candidates[crypto.getRandomValues(new Uint32Array(1))[0]%candidates.length];
-      await submitBot(bot,"seer_check",Number(target.seat));
+      const scent=(bot.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&bot.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
+      const count=scent?Math.min(2,candidates.length):Math.min(1,candidates.length);
+      for(let i=0;i<count;i++){
+       const index=crypto.getRandomValues(new Uint32Array(1))[0]%candidates.length;
+       const target=candidates.splice(index,1)[0];
+       await submitBot(bot,"seer_check",Number(target.seat));
+      }
      }
     }else if(role==="witch"){
      const witchBots=bots.filter((bot:any)=>{
