@@ -372,17 +372,22 @@ Deno.serve(async req=>{
      choices["AW-001"]={enabled:false,decision:"skip",skillCode:"AW-001",decidedAt:new Date().toISOString(),autoSkipped:true,targetPlayerId:null,targetSeat:null,targetName:null};
      ps.awakeningSkillChoices=choices;saveOpeningPrivateState(row.id,ps);
     }else if(choice.enabled===true&&choice.decision==="pending"){
-     const target=(e.players||[]).find((p:any)=>p.id===choice.targetPlayerId&&alive(p));
+     const target=(e.players||[]).find((p:any)=>String(p.id)===String(choice.targetPlayerId)&&alive(p)&&String(p.id)!==String(row.id));
      const targetRole=String(target?.role||"");
-     const mirrorOwner=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));const copiedRole=!isWolfFactionMember(mirrorOwner)&&["seer","witch","hunter"].includes(targetRole)?targetRole:null;
-     choices["AW-001"]={...choice,decision:"revealed",targetRole,copiedRole,copyFailed:!copiedRole,revealedAt:new Date().toISOString()};
+     // 万镜只按目标在正式结算时的当前职业判定；夜枭与平民明确失效。
+     // 持有者自身阵营不影响复制资格，且绝不改变目标玩家的身份或技能。
+     const copiedRole=["seer","witch","hunter"].includes(targetRole)?targetRole:null;
+     const failedReason=!target?"target_unavailable":!copiedRole?"unsupported_target_role":null;
+     choices["AW-001"]={...choice,decision:"revealed",targetRole:targetRole||null,targetRoleName:NAMES[targetRole]||targetRole||null,copiedRole,copyFailed:!copiedRole,failedReason,revealedAt:new Date().toISOString()};
      ps.awakeningSkillChoices=choices;
      if(copiedRole)ps.copiedRole=copiedRole;else delete ps.copiedRole;
-     ps.copiedSkillUsed=false;openingPlayerUpdates.push({player_id:row.id,private_state:ps});
+     delete ps.stolenPotion;
+     ps.copiedSkillUsed=false;saveOpeningPrivateState(row.id,ps);
      copiedRoles.push(copiedRole||"");
-     e.players=(e.players||[]).map((p:any)=>p.id===row.id?{...p,privateState:ps}:p);
-     revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"mirror_role_revealed",payload:{targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole,copiedRole,copyFailed:!copiedRole}});
-     revealEvents.push({audience:"host",event_type:"mirror_role_revealed",payload:{playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole,copiedRole,copyFailed:!copiedRole}});
+     e.players=(e.players||[]).map((p:any)=>p.id===row.id?{...p,privateState:ps,copiedRole:copiedRole||null}:p);
+     const mirrorPayload={targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole:targetRole||null,targetRoleName:NAMES[targetRole]||targetRole||null,copiedRole,copyFailed:!copiedRole,failedReason};
+     revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"mirror_role_revealed",payload:{...mirrorPayload,message:copiedRole?"万镜复制成功，已获得对应职业技能。":"万镜复制失效："+(NAMES[targetRole]||"目标不可用")+"，未获得职业技能。"}});
+     revealEvents.push({audience:"host",event_type:"mirror_role_revealed",payload:{playerId:row.id,playerSeat:row.seat,playerName:row.display_name,...mirrorPayload}});
     }else if(choice.enabled===true&&choice.copiedRole){const mirrorOwner=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));if(!isWolfFactionMember(mirrorOwner))copiedRoles.push(String(choice.copiedRole));}
    }
    // AW-005 沉默：60 秒结束仍未点选目标，默认放弃，不随机指定。
