@@ -160,7 +160,7 @@ Deno.serve(async req=>{
   }
   const stolenRoleSkill=storedPrivateState.stolenRoleSkill||enginePrivateState.stolenRoleSkill||enginePlayer.stolenRoleSkill||null;
   const firstNight=Number(e.round||1)===1;
-  let stolenFromMe=false;for(const row of (dbps||[])){for(const choice of Object.values(row.effectCardChoices||{})){const c:any=choice;if(c?.yihuaResolved===true&&c.targetPlayerId===me.id&&c.stolenRoleSkill===role){stolenFromMe=true;break;}}if(stolenFromMe)break;}
+  let stolenFromMe=false;for(const row of (dbps||[])){for(const choice of Object.values(row.effectCardChoices||{})){const c:any=choice;if(c?.yihuaResolved===true&&String(c.targetPlayerId)===String(me.id)){stolenFromMe=true;break;}}if(stolenFromMe)break;}
   const nativeFirstNightBlocked=firstNight&&stolenFromMe&&(role==="seer"||role==="witch");
   const stolenRoleSkillUsed=storedPrivateState.stolenRoleSkillUsed===true||enginePrivateState.stolenRoleSkillUsed===true;
   const myVoteKind=r.phase==="runoff"?"runoff_vote":"vote";
