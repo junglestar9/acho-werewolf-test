@@ -3426,7 +3426,9 @@ function renderPlayerInventory(d){
  }));
  effectBox?.querySelectorAll("[data-player-effect-rule]").forEach(button=>button.addEventListener("click",()=>{
   const card=cards[Number(button.dataset.playerEffectRule)]||{};
-  openRule(card.name||"效果卡",[card.effectText,card.usageCondition,card.usageLimit?("使用次数上限："+card.usageLimit):""].filter(Boolean).join("\n\n")||"暂无规则说明");
+  const code=String(card.cardCode||"").toUpperCase();
+  const usageCondition=code==="SHENFA"||String(card.name||"")==="神罚"?String(card.usageCondition||"").replace(/^目标必须是神职玩家。/,"目标可以是任何其他存活玩家。"):card.usageCondition;
+  openRule(card.name||"效果卡",[card.effectText,usageCondition,card.usageLimit?("使用次数上限："+card.usageLimit):""].filter(Boolean).join("\n\n")||"暂无规则说明");
  }));
  const runSkill=async(index,enabled)=>{
   const skill=skills[index]||{},code=String(skill.code||skill.skill_code||"").toUpperCase();
