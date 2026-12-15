@@ -387,7 +387,8 @@ Deno.serve(async req=>{
    // AW-005 沉默：60 秒结束仍未点选目标，默认放弃，不随机指定。
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
-    const ps=structuredClone(row.private_state||{});
+    const openingEnginePlayer=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
+    const ps=structuredClone(openingEnginePlayer?.privateState||row.private_state||{});
     const assigned=Array.isArray(ps.awakeningSkills)?ps.awakeningSkills:[];
     if(!assigned.some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-005"))continue;
     const choices={...(ps.awakeningSkillChoices||{})};
@@ -400,7 +401,8 @@ Deno.serve(async req=>{
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
     const ownerExistingUpdate=openingPlayerUpdates.find((item:any)=>item.player_id===row.id);
-    const ps=structuredClone(ownerExistingUpdate?.private_state||row.private_state||{});
+    const ownerEngineState=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
+    const ps=structuredClone(ownerExistingUpdate?.private_state||ownerEngineState?.privateState||row.private_state||{});
     const cards=Array.isArray(ps.effectCards)?ps.effectCards:[];
     const choices={...(ps.effectCardChoices||{})};
     const yihua=cards.find((c:any)=>String(c.cardCode||"").toUpperCase().includes("YIHUA")||String(c.name||"").includes("移花接木"));
@@ -492,7 +494,8 @@ Deno.serve(async req=>{
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
     const ownerExistingUpdate=openingPlayerUpdates.find((item:any)=>item.player_id===row.id);
-    const ps=structuredClone(ownerExistingUpdate?.private_state||row.private_state||{});
+    const ownerEngineState=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
+    const ps=structuredClone(ownerExistingUpdate?.private_state||ownerEngineState?.privateState||row.private_state||{});
     const cards=Array.isArray(ps.effectCards)?ps.effectCards:[];
     const choices={...(ps.effectCardChoices||{})};
     const stone=cards.find((card:any)=>String(card.cardCode||"").toUpperCase().includes("DIANSHI")||String(card.cardCode||"").toUpperCase().includes("STONE")||String(card.name||"").includes("点石成渣"));
@@ -543,7 +546,8 @@ Deno.serve(async req=>{
    // AW-003：仅在持有者于开局60秒内启用后，生成主持人预设的独立「转瞬」效果卡。
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
-    const ps=structuredClone(row.private_state||{});
+    const openingEnginePlayer=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
+    const ps=structuredClone(openingEnginePlayer?.privateState||row.private_state||{});
     const assigned=Array.isArray(ps.awakeningSkills)?ps.awakeningSkills:[];
     if(!assigned.some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-003"))continue;
     const choices={...(ps.awakeningSkillChoices||{})};
