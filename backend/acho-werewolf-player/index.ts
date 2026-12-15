@@ -306,9 +306,12 @@ Deno.serve(async req=>{
      const currentUsed=Number(sourceState.effectCardsUsed||0);
      if(currentUsed>=2){pending[pendingCardId]={...item,status:"failed",reason:"effect_card_game_limit_reached",resolvedAt:new Date().toISOString()};sourceState.pendingOpeningEffectCards=pending;continue;}
      const enginePlayer=(e.players||[]).find((p:any)=>p.id===row.id);if(!enginePlayer)continue;
-     const fromFaction=getFactionAlignment(enginePlayer),toFaction=fromFaction==="wolf"?"good":"wolf",nextRole=fromFaction==="wolf"&&toFaction==="good"?"villager":enginePlayer.role;
+     const priorRole=String(enginePlayer.role||"villager"),fromFaction=getFactionAlignment(enginePlayer),toFaction=fromFaction==="wolf"?"good":"wolf",nextRole=toFaction==="wolf"?"wolf":"villager";
      sourceState.effectCards=cardList.filter((c:any)=>String(c.id)!==String(pendingCardId));
-     sourceState.faction=toFaction;sourceState.factionAlias=toFaction==="wolf"?"反水者":null;if(nextRole!==enginePlayer.role){enginePlayer.role=nextRole;sourceState.role=nextRole;sourceState.originalRole=sourceState.originalRole||"wolf";sourceState.nativeRoleSkill=null;sourceState.roleSkill=null;sourceState.stolenRoleSkill=null;sourceState.copiedRoleSkill=null;}
+     sourceState.faction=toFaction;sourceState.factionAlias=toFaction==="wolf"?"反水者":null;sourceState.originalRole=sourceState.originalRole||priorRole;sourceState.role=nextRole;enginePlayer.role=nextRole;enginePlayer.originalRole=sourceState.originalRole;
+     for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","copiedSkillUsed","stolenRoleSkillUsed","borrowedSkill","borrowedSkillLock","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill","lastRoleAction"]){delete sourceState[key];delete enginePlayer[key];}
+     const mirrorChoices={...(sourceState.awakeningSkillChoices||{})};if(mirrorChoices["AW-001"])mirrorChoices["AW-001"]={...mirrorChoices["AW-001"],copiedRole:null,copyFailed:true};sourceState.awakeningSkillChoices=mirrorChoices;
+     const engineChoices={...(enginePlayer.awakeningSkillChoices||{})};if(engineChoices["AW-001"])engineChoices["AW-001"]={...engineChoices["AW-001"],copiedRole:null,copyFailed:true};enginePlayer.awakeningSkillChoices=engineChoices;
      pending[pendingCardId]={...item,status:"executed",fromFaction,toFaction,resolvedAt:new Date().toISOString()};
      sourceState.pendingOpeningEffectCards=pending;
      enginePlayer.privateState=sourceState;enginePlayer.faction=toFaction;enginePlayer.factionAlias=sourceState.factionAlias;enginePlayer.effectCards=sourceState.effectCards;
@@ -369,7 +372,7 @@ Deno.serve(async req=>{
     }else if(choice.enabled===true&&choice.decision==="pending"){
      const target=(e.players||[]).find((p:any)=>p.id===choice.targetPlayerId&&alive(p));
      const targetRole=String(target?.role||"");
-     const copiedRole=["seer","witch","hunter"].includes(targetRole)?targetRole:null;
+     const mirrorOwner=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));const copiedRole=!isWolfFactionMember(mirrorOwner)&&["seer","witch","hunter"].includes(targetRole)?targetRole:null;
      choices["AW-001"]={...choice,decision:"revealed",targetRole,copiedRole,copyFailed:!copiedRole,revealedAt:new Date().toISOString()};
      ps.awakeningSkillChoices=choices;
      if(copiedRole)ps.copiedRole=copiedRole;else delete ps.copiedRole;
@@ -378,7 +381,7 @@ Deno.serve(async req=>{
      e.players=(e.players||[]).map((p:any)=>p.id===row.id?{...p,privateState:ps}:p);
      revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"mirror_role_revealed",payload:{targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole,copiedRole,copyFailed:!copiedRole}});
      revealEvents.push({audience:"host",event_type:"mirror_role_revealed",payload:{playerId:row.id,playerSeat:row.seat,playerName:row.display_name,targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole,copiedRole,copyFailed:!copiedRole}});
-    }else if(choice.enabled===true&&choice.copiedRole){copiedRoles.push(String(choice.copiedRole));}
+    }else if(choice.enabled===true&&choice.copiedRole){const mirrorOwner=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));if(!isWolfFactionMember(mirrorOwner))copiedRoles.push(String(choice.copiedRole));}
    }
    // AW-005 沉默：60 秒结束仍未点选目标，默认放弃，不随机指定。
    for(const row of (dbps||[])){
@@ -775,21 +778,24 @@ Deno.serve(async req=>{
     return out({ok:true,authorized:true,armed:true,executed:false,cardId,cardName:card.name,version:v,message:"effect_card_armed_waiting_for_trigger"});
    }
    if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
-   const currentFaction=getFactionAlignment(actor),nextFaction=currentFaction==="wolf"?"good":"wolf";
+   const priorRole=String(actor.role||"villager"),currentFaction=getFactionAlignment(actor),nextFaction=currentFaction==="wolf"?"good":"wolf";
    const nextCards=cards.slice();nextCards.splice(cards.indexOf(card),1);
    const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards.slice():[];
    usedCards.push({...card,usedCount:1,usedAt:new Date().toISOString(),usedUsageId:usageId});
    privateState.effectCards=nextCards;privateState.usedEffectCards=usedCards;privateState.faction=nextFaction;privateState.factionAlias=nextFaction==="wolf"?"反水者":null;
-   // A wolf who defects to the good faction becomes a plain villager, not a wolf with a good alignment.
-   const nextRole=currentFaction==="wolf"&&nextFaction==="good"?"villager":actor.role;
-   if(nextRole!==actor.role){actor.role=nextRole;privateState.role=nextRole;privateState.originalRole=privateState.originalRole||"wolf";privateState.nativeRoleSkill=null;privateState.roleSkill=null;privateState.stolenRoleSkill=null;privateState.copiedRoleSkill=null;}
+   // 反水后实际职业切换为夜枭；反向反水则成为平民。原身份保存在 originalRole 供身份牌显示。
+   const nextRole=nextFaction==="wolf"?"wolf":"villager";
+   privateState.originalRole=privateState.originalRole||priorRole;privateState.role=nextRole;actor.role=nextRole;actor.originalRole=privateState.originalRole;
+   for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","copiedSkillUsed","stolenRoleSkillUsed","borrowedSkill","borrowedSkillLock","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill","lastRoleAction"]){delete privateState[key];delete actor[key];}
+   const mirrorChoices={...(privateState.awakeningSkillChoices||{})};if(mirrorChoices["AW-001"])mirrorChoices["AW-001"]={...mirrorChoices["AW-001"],copiedRole:null,copyFailed:true};privateState.awakeningSkillChoices=mirrorChoices;
+   const engineChoices={...(actor.awakeningSkillChoices||{})};if(engineChoices["AW-001"])engineChoices["AW-001"]={...engineChoices["AW-001"],copiedRole:null,copyFailed:true};actor.awakeningSkillChoices=engineChoices;
    actor.privateState=privateState;actor.faction=nextFaction;actor.factionAlias=privateState.factionAlias;actor.effectCards=nextCards;
    const factionVictory=evaluateFactionVictory(players,e.rules||{}),finalStatus=factionVictory?"ended":r.status,finalPhase=factionVictory?"ended":r.phase;
    if(factionVictory){e.status="ended";e.phase="ended";e.winner=factionVictory.winner;e.winReason=factionVictory.reason;}
    const publicState={...(r.public_state||{}),status:finalStatus,phase:finalPhase};
    if(factionVictory){publicState.screenScene="victory";publicState.screenTitle="本局胜利";publicState.screenMessage=factionVictory.reason;}
    const hs=structuredClone(r.host_state||{});
-   hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,role:nextRole,faction:nextFaction,effectCards:nextCards,roleName:NAMES[nextRole]}:{...p,roleName:NAMES[p.role]});hs.room=publicState;
+   hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,role:nextRole,originalRole:privateState.originalRole,originalRoleName:NAMES[privateState.originalRole]||privateState.originalRole,faction:nextFaction,effectCards:nextCards,roleName:NAMES[nextRole]}:{...p,originalRoleName:NAMES[p.originalRole||p.role]||p.originalRole||p.role,roleName:NAMES[p.role]});hs.room=publicState;
    if(factionVictory){hs.screenScene="victory";hs.screenTitle="本局胜利";hs.screenMessage=factionVictory.reason;hs.winner=factionVictory.winner;hs.winReason=factionVictory.reason;}
    const events=[
     {audience:"host",event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,fromFaction:currentFaction,toFaction:nextFaction,fromRole:currentFaction==="wolf"?"wolf":actor.role,toRole:nextRole}},
