@@ -581,7 +581,7 @@ Deno.serve(async req=>{
    const openingPrivateStateByPlayer=new Map(openingPlayerUpdates.map((x:any)=>[x.player_id,x.private_state]));
    e.players=(e.players||[]).map((p:any)=>{const row=(dbps||[]).find((x:any)=>x.id===p.id);const ps=structuredClone(openingPrivateStateByPlayer.get(p.id)||row?.private_state||p.privateState||{});return {...p,privateState:ps,copiedRole:ps.copiedRole||p.copiedRole||null};});
    const scentHunter=(e.players||[]).some((p:any)=>alive(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
-   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?(e.players||[]).some((p:any)=>alive(p)&&p.factionAlias!=="反水者"&&(p.role==="wolf"||isWolfFactionMember(p))):(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role===role)||copiedRoles.includes(role));
+   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?(e.players||[]).some((p:any)=>alive(p)&&p.factionAlias!=="反水者"&&(p.role==="wolf"||isWolfFactionMember(p))):role==="witch"?(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role==="witch"&&p.awakeningSkillChoices?.["AW-002"]?.enabled!==true)||copiedRoles.includes(role):(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role===role)||copiedRoles.includes(role));
    if(scentHunter)e.nightQueue.push("hunter_scent");
    const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    e.pendingEffectCardApprovals=[];
@@ -1010,7 +1010,7 @@ Deno.serve(async req=>{
    if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.nightComplete=true;}else{e.activeRole=e.nightQueue[e.nightStep];}
    e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;
    e.wolfTurnDeadline=e.activeRole==="wolf"?Date.now()+nightRoleDurationMs(e.activeRole):null;
-   e.roleTurnDeadline=(e.activeRole==="seer"||e.activeRole==="witch")?Date.now()+nightRoleDurationMs(e.activeRole):null;
+   e.roleTurnDeadline=(e.activeRole==="seer"||e.activeRole==="witch"||e.activeRole==="hunter_scent")?Date.now()+nightRoleDurationMs(e.activeRole):null;
    const hs=structuredClone(r.host_state||{}),hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
    hs.players=hostPlayers;hs.activeRole=e.activeRole;hs.nightStep=e.nightStep;hs.nightComplete=e.nightComplete;
    addPrivate("witch_action_ack",{action:"witch_pass",success:true,message:"本夜不使用药剂，药剂保留。"});
@@ -1035,8 +1035,12 @@ Deno.serve(async req=>{
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
   const effectiveAction=action==="wolf_vote"&&e.wolfRunoff?"wolf_runoff_vote":action;
+  const scentSeerEnabled=actor.role==="seer"&&!actorIsWolf&&(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
+  const scentWitchDisabled=actor.role==="witch"&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
+  if(scentWitchDisabled&&["witch_pass","witch_save","witch_poison"].includes(action))return out({error:"寻香魅影掌药师已失去解药和毒药，不执行普通掌药师行动。"},403);
   const priorAction=actions.find((a:any)=>a.playerId===actor.id&&a.type===effectiveAction);
-  if(priorAction&&action!=="wolf_vote")return out({error:"action_already_submitted"},409);
+  const priorSeerChecks=actions.filter((a:any)=>a.playerId===actor.id&&a.type==="seer_check");
+  if(priorAction&&action!=="wolf_vote"&&!(action==="seer_check"&&scentSeerEnabled&&priorSeerChecks.length<2))return out({error:"action_already_submitted"},409);
   if(action==="wolf_vote"){
    if(!actorIsWolf||actor.factionAlias==="反水者")return out({error:"faction_member_cannot_attack",message:"当前阵营身份不能执行狼人袭击。"},403);
    const deadline=e.wolfRunoff?e.wolfRunoffDeadline:e.wolfTurnDeadline;
@@ -1072,15 +1076,22 @@ Deno.serve(async req=>{
   }else if(action==="seer_check"){
    if(stolenRoleSkill==="seer"&&(!firstNight||privateState.stolenRoleSkillUsed===true))return out({error:"移花接木取得的言灵师查验仅限第一夜使用一次"},409);
    if(!target)return out({error:"invalid_target"},400);
+   if(scentSeerEnabled&&priorSeerChecks.length>=2)return out({error:"寻香魅影本夜已完成两次查验"},409);
+   if(scentSeerEnabled&&priorSeerChecks.some((a:any)=>String(a.targetPlayerId)===String(target.id)))return out({error:"寻香魅影两次查验不能选择同一名玩家"},409);
    const result={targetPlayerId:target.id,seat:target.seat,name:target.name,alignment:getFactionAlignment(target),checkedAt:new Date().toISOString()};
    actor.privateResult=result;
    privateState.privateResult=result;
+   if(scentSeerEnabled){
+    const scentChecks=Array.isArray(privateState.awakeningScentChecks)?privateState.awakeningScentChecks.slice():[];
+    scentChecks.push({...result,round:Number(e.round||1)});
+    privateState.awakeningScentChecks=scentChecks.slice(-20);
+    actor.privateState={...(actor.privateState||{}),awakeningScentChecks:privateState.awakeningScentChecks};
+    addPrivate("awakening_scent_seer_result",{...result,alignmentName:result.alignment==="wolf"?"夜枭":"好人",checkNumber:priorSeerChecks.length+1,totalChecks:2});
+   }else addPrivate("seer_result",{...result,alignmentName:result.alignment==="wolf"?"夜枭":"好人"});
    if(!nativeRole&&copiedRoleAllowed){privateState.copiedSkillUsed=true;actor.copiedSkillUsed=true;}
    if(stolenRoleSkill==="seer"){privateState.stolenRoleSkillUsed=true;actor.privateState={...(actor.privateState||{}),stolenRoleSkillUsed:true};}
-   addPrivate("seer_result",{...result,alignmentName:result.alignment==="wolf"?"夜枭":"好人"});
-   actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString()});
-   
-   events.push({audience:"host",event_type:"player_action_submitted",payload:{playerId:actor.id,playerName:actor.name,seat:actor.seat,role:actor.role,action,skillSource:nativeRole?"native":"万镜复制",targetSeat:target.seat,targetName:target.name}});
+   actions.push({type:action,playerId:actor.id,targetPlayerId:target.id,createdAt:new Date().toISOString(),awakeningScent:scentSeerEnabled});
+   events.push({audience:"host",event_type:scentSeerEnabled?"awakening_scent_seer_result":"player_action_submitted",payload:{playerId:actor.id,playerName:actor.name,seat:actor.seat,role:actor.role,action,skillSource:scentSeerEnabled?"寻香魅影":nativeRole?"native":"万镜复制",targetSeat:target.seat,targetName:target.name,...(scentSeerEnabled?{alignment:result.alignment,alignmentName:result.alignment==="wolf"?"夜枭":"好人",checkNumber:priorSeerChecks.length+1,totalChecks:2}:{})}});
   }else if(action==="witch_save"){
    if(used.save&&!usingStolenPotion)return out({error:"witch_save_already_used"},409);
     if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
