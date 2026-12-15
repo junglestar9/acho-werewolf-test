@@ -1,6 +1,6 @@
 /**
  * Canonical faction helpers for identity/faction separation.
- * Profession role remains the identity card; faction is a separate runtime field.
+ * role is the current runtime profession; originalRole preserves the identity-card profession after faction conversion.
  */
 export const FACTIONS = Object.freeze({ GOOD: "good", WOLF: "wolf" });
 
