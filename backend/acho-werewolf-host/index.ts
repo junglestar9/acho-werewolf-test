@@ -65,7 +65,7 @@ Deno.serve(async req=>{
    e.roleConfigMismatch=specialRoles>players.length?{players:players.length,specialRoles,excess:specialRoles-players.length}:null;
   }
   e.lockedSeats=Array.isArray(e.lockedSeats)?e.lockedSeats:[];
-  hs.room=hs.room||r.public_state||{};hs.screenScene=hs.screenScene||"lobby";hs.screenTitle=hs.screenTitle??"月夜大厅";hs.screenMessage=hs.screenMessage??"等待玩家入场";hs.screenControlMode=hs.screenControlMode==="manual"?"manual":"auto";delete hs.screenPreset;
+  hs.room=hs.room||r.public_state||{};hs.screenScene=hs.screenScene||"lobby";hs.screenTitle=hs.screenTitle??"月夜大厅";hs.screenMessage=hs.screenMessage??"等待玩家入场";hs.screenControlMode=hs.screenControlMode==="manual"?"manual":"auto";hs.activeScreenPresetId=typeof hs.activeScreenPresetId==="string"?hs.activeScreenPresetId:"";hs.screenLayout=["cards","circle","sides"].includes(hs.screenLayout)?hs.screenLayout:"cards";hs.screenBackgroundMode=hs.screenBackgroundMode==="daynight"?"daynight":"unified";
   let status=r.status,phase=r.phase,updates:any[]=[],events:any[]=[],result:any={ok:true},action=String(b.action||""),approvalRequest:any=null;
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
@@ -113,6 +113,13 @@ Deno.serve(async req=>{
    hostEvent("awakening_flame_rebirth_confirmed",{...resolution,cardName:pending.cardName||null,used:true});
    result={...result,flameRebirthConfirmed:true,playerSeat:player.seat,source:pending.source,used:true};
   }else if(action==="set_screen_presentation"){
+   if(b.presetId!==undefined){
+    const presetId=String(b.presetId||"");if(presetId.length>100)return out({error:"invalid_screen_preset_id"},400);
+    const layout=String(b.layout||"");if(!["cards","circle","sides"].includes(layout))return out({error:"invalid_screen_layout"},400);
+    const backgroundMode=String(b.backgroundMode||"");if(!["unified","daynight"].includes(backgroundMode))return out({error:"invalid_screen_background_mode"},400);
+    hs.activeScreenPresetId=presetId;hs.screenLayout=layout;hs.screenBackgroundMode=backgroundMode;
+    screenEvent("screen_preset_updated",{presetId,layout,backgroundMode});
+   }
    if(b.mode!==undefined){
     const mode=String(b.mode);if(!["auto","manual"].includes(mode))return out({error:"invalid_screen_control_mode"},400);
     hs.screenControlMode=mode;
@@ -130,7 +137,7 @@ Deno.serve(async req=>{
     }else if(scene!=="announcement"){hs.screenMessage=scene==="night"?"夜晚行动中，请所有玩家闭眼":scene==="day"?"天亮了，请存活玩家开始发言":scene==="voting"?"请玩家进行投票":"";}
     screenEvent("screen_scene",{scene,title:hs.screenTitle,message:hs.screenMessage,phase,round:e.round||0,manual:true});
    }
-   hostEvent("screen_presentation_updated",{mode:hs.screenControlMode,scene:hs.manualScreenScene||hs.screenScene,preset:hs.screenPreset});
+   hostEvent("screen_presentation_updated",{mode:hs.screenControlMode,scene:hs.manualScreenScene||hs.screenScene,presetId:hs.activeScreenPresetId||"",layout:hs.screenLayout||"cards",backgroundMode:hs.screenBackgroundMode||"unified"});
   }else if(action==="pause_game"){
    if(status!=="in_game"||e.paused)return out({error:"game_not_running"},409);
    const now=Date.now();e.pauseState={pausedAt:now,remaining:{openingOperationsDeadline:e.openingOperationsDeadline?Math.max(0,Number(e.openingOperationsDeadline)-now):null,wolfTurnDeadline:e.wolfTurnDeadline?Math.max(0,Number(e.wolfTurnDeadline)-now):null,roleTurnDeadline:e.roleTurnDeadline?Math.max(0,Number(e.roleTurnDeadline)-now):null,wolfRunoffDeadline:e.wolfRunoffDeadline?Math.max(0,Number(e.wolfRunoffDeadline)-now):null,roleIntroDeadline:e.roleIntroDeadline?Math.max(0,Number(e.roleIntroDeadline)-now):null}};e.paused=true;hostEvent("game_paused",{pausedAt:now});
