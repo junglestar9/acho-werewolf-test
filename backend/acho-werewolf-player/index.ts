@@ -65,7 +65,7 @@ Deno.serve(async req=>{
     const code=String(item.code||item.skill_code||"").toUpperCase();
     if(!["AW-001","AW-002","AW-003","AW-004","AW-005","AW-006"].includes(code))continue;
     const saved=choices[code]||{},enabled=saved.enabled===true;
-    const common={id:code,choice:code==="AW-001"||code==="AW-004"?(saved.targetSeat==null?null:String(saved.targetSeat)):null,status:enabled?"selected":"undecided",skipped:saved.enabled===false};
+    const common={id:code,choice:["AW-001","AW-004","AW-005"].includes(code)?(saved.targetSeat==null?null:String(saved.targetSeat)):null,status:enabled?"selected":"undecided",skipped:saved.enabled===false};
     if(code==="AW-001")tasks.push({...common,kind:"mirror_target",legalChoices:legalTargets});
      if(code==="AW-002")tasks.push({...common,kind:"scent_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",seat:"启用",name:"寻香魅影"}]});
     if(code==="AW-004")tasks.push({...common,kind:"guardian_target",legalChoices:legalTargets});
@@ -81,7 +81,7 @@ Deno.serve(async req=>{
      const choiceName=splitCard?"启用斩击，生成「"+String(splitCard.name||"效果卡")+"（转瞬）」":"启用斩击（本局没有预设卡）";
      tasks.push({...common,kind:"slash_card",choice:enabled?choiceId:null,legalChoices:[{id:choiceId,name:choiceName}]});
     }
-    if(code==="AW-005")tasks.push({...common,kind:"silence_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",seat:"启用",name:"沉默技能"}]});
+    if(code==="AW-005")tasks.push({...common,kind:"silence_target",legalChoices:legalTargets});
     if(code==="AW-006")tasks.push({...common,kind:"flame_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",name:"启用烈焰重生"}]});
    }
    return out({ok:true,active,paused:!!e.paused,deadline,serverNow,tasks});
@@ -91,7 +91,7 @@ Deno.serve(async req=>{
    if(!actorRow.is_alive)return out({error:"player_eliminated"},403);
    const skillCode=String(b.operationId||"").trim().toUpperCase(),enabled=action==="submit_opening_operation",choice=String(b.choice||"");
    if(!["AW-001","AW-002","AW-003","AW-004","AW-005","AW-006"].includes(skillCode))return out({error:"invalid_opening_operation"},400);
-   if(enabled&&(skillCode==="AW-001"||skillCode==="AW-004"))b.targetSeat=Number(choice);
+   if(enabled&&["AW-001","AW-004","AW-005"].includes(skillCode))b.targetSeat=Number(choice);
    if(enabled&&skillCode==="AW-003"){
      const splitId=String(actorRow.private_state?.awakeningSplitCardId||"");
      if(splitId&&choice!==splitId&&choice!=="启用")return out({error:"opening_split_card_mismatch"},409);
