@@ -168,7 +168,8 @@ Deno.serve(async req=>{
   const myVote=!!myVoteAction;
   const myVoteTargetSeat=myVoteAction&&!myVoteAction.abstain?Number(myVoteAction.target):null;
   const activeTurn=!e.paused&&r.status==="in_game"&&r.phase==="night"&&((e.activeRole===role&&(role!=="wolf"||meIsWolf))||(copiedRole&&e.activeRole===copiedRole)||(stolenRoleSkill&&e.activeRole===stolenRoleSkill)||(meIsWolf&&e.activeRole==="wolf"))&&me.is_alive!==false;
-  const canWolfVote=activeTurn&&meIsWolf&&e.activeRole==="wolf"&&factionPlayer.factionAlias!=="反水者";
+  const livingWolfFaction=(e.players||[]).filter((p:any)=>p.alive!==false&&isWolfFactionMember(p));
+  const canWolfVote=activeTurn&&meIsWolf&&e.activeRole==="wolf"&&(factionPlayer.factionAlias!=="反水者"||livingWolfFaction.length===1);
   const wolfTeamVotes:any[]=[];
   if(meIsWolf&&me.is_alive!==false&&r.status==="in_game"&&r.phase==="night"){
    const latestVotesByWolf=new Map<any,{first:any;second:any}>();
