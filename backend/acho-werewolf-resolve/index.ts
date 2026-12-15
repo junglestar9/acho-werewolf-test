@@ -113,11 +113,13 @@ Deno.serve(async req=>{
    let source=sourcePlayerId?players.find((p:any)=>String(p.id)===String(sourcePlayerId)&&alive(p)):null;
    if(!target||deaths.some(d=>d.id===target.id))return;
    if(tryBuxin(target,attackType,sourcePlayerId))return;
-   const seen=new Set<string>();let currentReason=reason;
-   while(source&&alive(source)&&consumeRebound(target,attackType,source)){
+   let currentReason=reason;
+   while(source&&alive(source)){
+    if(tryBuxin(target,attackType,source.id))return;
+    if(!consumeRebound(target,attackType,source))break;
     effectEvents.push({audience:"screen",event_type:"effect_card_rebound",payload:{fromSeat:target.seat,toSeat:source.seat,attackType}});
-    seen.add(String(target.id));const previous=target;target=source;source=previous;
-    if(seen.has(String(target.id))||deaths.some(x=>x.id===target.id))return;
+    const previous=target;target=source;source=previous;
+    if(deaths.some(x=>x.id===target.id))return;
     currentReason="被反弹攻击击中出局";
    }
    deaths.push({id:target.id,reason:currentReason,sourcePlayerId:source?.id||null,attackType});
