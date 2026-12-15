@@ -972,7 +972,6 @@ Deno.serve(async req=>{
    const assigned=(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002");
    const choice=actorRow.private_state?.awakeningSkillChoices?.["AW-002"]||{};
    if(!assigned||choice.enabled!==true)return out({error:"awakening_scent_not_enabled"},403);
-   if(e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced"},403);
    const deadline=Number(e.roleTurnDeadline||0);if(!deadline)return out({error:"hunter_scent_deadline_missing"},409);
    if(Date.now()>=deadline&&action==="hunter_scent_shot")return out({error:"hunter_scent_expired"},409);
    if(actions.some((a:any)=>a.playerId===actor.id&&["hunter_scent_shot","hunter_scent_pass"].includes(a.type)))return out({error:"hunter_scent_already_submitted"},409);
@@ -1002,7 +1001,8 @@ Deno.serve(async req=>{
   const usingStolenPotion=(stolenRoleSkill==="witch"||copiedRole==="witch")&&!!stolenPotion&&stolenPotion.type===stolenPotionAction;
   const selectStolenPotionAction=action==="witch_select_stolen_potion";
   if((copiedRole==="witch"||stolenRoleSkill==="witch")&&!nativeRole&&stolenPotionAction&&!usingStolenPotion)return out({error:"尚未选择该药剂，或该药剂已经使用"},403);
-  if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
+  const awakeningScentSeer=actor.role==="seer"&&!actorIsWolf&&(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
+  if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id&&!(action==="seer_check"&&awakeningScentSeer))return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
   if(actorIsWolf&&["seer_check","witch_save","witch_poison","witch_steal_potion","witch_select_stolen_potion"].includes(action))return out({error:"faction_skill_not_allowed",message:"当前属于狼人阵营，不能执行好人神职技能。"},403);
   if(!nativeRole&&!copiedRoleAllowed&&!stolenRoleAllowed&&!usingStolenPotion&&!(action==="witch_select_stolen_potion"&&copiedRole==="witch")&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(action==="witch_pass"){
@@ -1040,7 +1040,7 @@ Deno.serve(async req=>{
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
   const effectiveAction=action==="wolf_vote"&&e.wolfRunoff?"wolf_runoff_vote":action;
-  const scentSeerEnabled=actor.role==="seer"&&!actorIsWolf&&(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
+  const scentSeerEnabled=awakeningScentSeer;
   const scentWitchDisabled=actor.role==="witch"&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
   if(scentWitchDisabled&&["witch_pass","witch_save","witch_poison"].includes(action))return out({error:"寻香魅影掌药师已失去解药和毒药，不执行普通掌药师行动。"},403);
   const priorAction=actions.find((a:any)=>a.playerId===actor.id&&a.type===effectiveAction);
