@@ -137,7 +137,7 @@ Deno.serve(async req=>{
     }else{
      actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;invalidatePendingLegacy(e,actual);updates.push({player_id:actual.id,is_alive:false});
      (e.publicEvents??=[]).push({text:"守护失败"});
-     if(actual.role==="hunter"||actual.copiedRole==="hunter")e.pendingHunters.push(actual.seat);
+     if(actual.role==="hunter"||actual.copiedRole==="hunter"||actual.stolenRoleSkill==="hunter"||actual.privateState?.stolenRoleSkill==="hunter")e.pendingHunters.push(actual.seat);
     }
    }else{
     (e.publicEvents??=[]).push({text:"守护成功"});
