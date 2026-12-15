@@ -181,8 +181,9 @@ Deno.serve(async req=>{
   const sourceUsed={save:false,poison:false,...(sourcePotionState||{})};
   const canWitchSteal=activeTurn&&!nativeProfessionSkillDisabled&&copiedRole==="witch"&&!storedPrivateState.stolenPotion&&!witchStealUsedThisNight&&!witchPotionUsedThisNight&&["save","poison"].some((t:string)=>!sourceUsed[t]);
   const canChooseStolenPotion=activeTurn&&!nativeProfessionSkillDisabled&&(stolenRoleSkill==="witch"||copiedRole==="witch")&&firstNight&&!storedPrivateState.stolenPotion?.type&&!hasWitchPotionAction&&!hasWitchPassAction;
-  const canWitchSave=activeTurn&&!nativeProfessionSkillDisabled&&!(role==="witch"&&nativeFirstNightBlocked)&&e.activeRole==="witch"&&!witchPotionUsedThisNight&&((role==="witch"&&!used.save)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="save")||(stolenRoleSkill==="witch"&&stolenActive&&stolenPotion?.type==="save"));
-  const canWitchPoison=activeTurn&&!nativeProfessionSkillDisabled&&!(role==="witch"&&nativeFirstNightBlocked)&&e.activeRole==="witch"&&!witchPotionUsedThisNight&&((role==="witch"&&!used.poison)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="poison")||(stolenRoleSkill==="witch"&&stolenActive&&stolenPotion?.type==="poison"));
+  const scentWitchDisabled=role==="witch"&&awakeningChoices["AW-002"]?.enabled===true;
+  const canWitchSave=activeTurn&&!nativeProfessionSkillDisabled&&!scentWitchDisabled&&!(role==="witch"&&nativeFirstNightBlocked)&&e.activeRole==="witch"&&!witchPotionUsedThisNight&&((role==="witch"&&!used.save)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="save")||(stolenRoleSkill==="witch"&&stolenActive&&stolenPotion?.type==="save"));
+  const canWitchPoison=activeTurn&&!nativeProfessionSkillDisabled&&!scentWitchDisabled&&!(role==="witch"&&nativeFirstNightBlocked)&&e.activeRole==="witch"&&!witchPotionUsedThisNight&&((role==="witch"&&!used.poison)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="poison")||(stolenRoleSkill==="witch"&&stolenActive&&stolenPotion?.type==="poison"));
   const roleActionSkill=canSeerCheck?"seer":(canChooseStolenPotion||canWitchSave||canWitchPoison?"witch":null);
   let witchVictim:any=null;
   if((role==="witch"||copiedRole==="witch"||stolenRoleSkill==="witch")&&r.status==="in_game"&&r.phase==="night"){
