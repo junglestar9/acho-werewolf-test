@@ -91,11 +91,36 @@ Deno.serve(async req=>{
    );
    return true;
   };
+  const consumeRebound=(owner:any,attackType:string,source:any)=>{
+   if(!owner||!source||!alive(owner)||!alive(source))return false;
+   const ps=structuredClone(owner.privateState||{}),cards=Array.isArray(ps.effectCards)?ps.effectCards.slice():[];
+   const used=Number(ps.effectCardsUsed||0);if(used>=2)return false;
+   const index=cards.findIndex((c:any)=>String(c.cardCode||"").toUpperCase()==="FANTAN"||String(c.name||"")==="反弹");
+   if(index<0)return false;
+   const [card]=cards.splice(index,1),usageId=crypto.randomUUID(),usedAt=new Date().toISOString();
+   ps.effectCards=cards;ps.effectCardsUsed=used+1;ps.usedEffectCards=[...(Array.isArray(ps.usedEffectCards)?ps.usedEffectCards:[]),{...card,usedCount:1,usedAt,usedUsageId:usageId,triggerType:attackType,reflectedSourcePlayerId:source.id}];
+   owner.privateState=ps;owner.effectCards=cards;
+   const existing=updates.find((u:any)=>String(u.player_id)===String(owner.id));
+   if(existing)existing.private_state=ps;else updates.push({player_id:owner.id,private_state:ps});
+   effectEvents.push(
+    {audience:"host",event_type:"effect_card_used",payload:{usageId,cardId:card.id,cardName:card.name||"反弹",cardCode:"FANTAN",playerId:owner.id,playerSeat:owner.seat,playerName:owner.name,effect:"rebound",triggerType:attackType,sourcePlayerId:source.id,sourceSeat:source.seat,outcome:"success"}},
+    {audience:"player_private",recipient_player_id:owner.id,event_type:"effect_card_executed",payload:{usageId,cardId:card.id,cardName:card.name||"反弹",effect:"rebound",triggerType:attackType,message:"rebound_executed",sourceSeat:source.seat}}
+   );
+   return true;
+  };
   const addAttack=(targetId:string,reason:string,attackType:string,sourcePlayerId:string|null=null)=>{
-   const target=players.find((p:any)=>String(p.id)===String(targetId)&&alive(p));
+   let target=players.find((p:any)=>String(p.id)===String(targetId)&&alive(p));
+   let source=sourcePlayerId?players.find((p:any)=>String(p.id)===String(sourcePlayerId)&&alive(p)):null;
    if(!target||deaths.some(d=>d.id===target.id))return;
    if(tryBuxin(target,attackType,sourcePlayerId))return;
-   deaths.push({id:target.id,reason});
+   const seen=new Set<string>();let currentReason=reason;
+   while(source&&alive(source)&&consumeRebound(target,attackType,source)){
+    effectEvents.push({audience:"screen",event_type:"effect_card_rebound",payload:{fromSeat:target.seat,toSeat:source.seat,attackType}});
+    seen.add(String(target.id));const previous=target;target=source;source=previous;
+    if(seen.has(String(target.id))||deaths.some(x=>x.id===target.id))return;
+    currentReason="被反弹攻击击中出局";
+   }
+   deaths.push({id:target.id,reason:currentReason,sourcePlayerId:source?.id||null,attackType});
   };
   if(wolfTied)e.publicEvents=[...(e.publicEvents||[]),e.wolfRunoff?"夜枭第二轮袭击仍平票，今晚无人被袭击":"夜枭袭击投票平票，今晚无人被袭击"].slice(-30);
   if(wolfTargetId&&!save)addAttack(wolfTargetId,"昨夜出局","knife");
