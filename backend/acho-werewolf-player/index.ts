@@ -388,6 +388,7 @@ Deno.serve(async req=>{
      const mirrorPayload={targetSeat:choice.targetSeat,targetName:choice.targetName,targetRole:targetRole||null,targetRoleName:NAMES[targetRole]||targetRole||null,copiedRole,copyFailed:!copiedRole,failedReason};
      revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"mirror_role_revealed",payload:{...mirrorPayload,message:copiedRole?"万镜复制成功，已获得对应职业技能。":"万镜复制失效："+(NAMES[targetRole]||"目标不可用")+"，未获得职业技能。"}});
      revealEvents.push({audience:"host",event_type:"mirror_role_revealed",payload:{playerId:row.id,playerSeat:row.seat,playerName:row.display_name,...mirrorPayload}});
+     revealEvents.push({audience:"host",event_type:"awakening_mirror_resolved",payload:{skillCode:"AW-001",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,...mirrorPayload,outcome:copiedRole?"success":"failed"}});
     }else if(choice.enabled===true&&choice.copiedRole){const mirrorOwner=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));if(!isWolfFactionMember(mirrorOwner))copiedRoles.push(String(choice.copiedRole));}
    }
    // AW-005 沉默：60 秒结束仍未点选目标，默认放弃，不随机指定。
