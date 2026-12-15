@@ -48,7 +48,8 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
     {audience:"player_private",recipient_player_id:p.id,event_type:"effect_card_executed",payload:{usageId,cardId:card.id,cardName:card.name||"反弹",effect:"rebound",triggerType:attackType,message:"rebound_executed",sourceSeat:source.seat}},
     {audience:"screen",event_type:"effect_card_rebound",payload:{fromSeat:p.seat,toSeat:source.seat,attackType}}
    );
-   return die(e,source,"被反弹攻击击中出局",attackType,updates,events,p.id);
+   die(e,source,"被反弹攻击击中出局",attackType,updates,events,p.id);
+   return false; // 原目标已成功反弹，不应被调用方继续标记为出局。
   }
  }
  const guard=(Array.isArray(e.awakeningGuards)?e.awakeningGuards:[]).find((g:any)=>g.targetPlayerId===p.id&&!g.used&&!g.triggered&&(e.players||[]).some((x:any)=>x.id===g.guardianPlayerId&&alive(x)));
