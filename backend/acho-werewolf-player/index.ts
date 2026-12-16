@@ -6,6 +6,21 @@ const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{.
 const hash=async(s:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const eq=(a:string,b:string)=>a.length===b.length&&[...a].reduce((n,c,i)=>n|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 const alive=(p:any)=>p?.alive!==false;
+function clearTransientAwakeningSplitCards(e:any, rows:any[], updates:any[], hostState:any=null){
+ const rowById=new Map((rows||[]).map((row:any)=>[String(row.id),row]));
+ for(const player of (e.players||[])){
+  const row=rowById.get(String(player.id));
+  const privateState={...(row?.private_state||{}),...(player.privateState||{})};
+  const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
+  const remaining=cards.filter((card:any)=>!(card?.transientUntilGameEnd===true||card?.splitVariant==="transient"||(String(card?.splitSkillCode||"").toUpperCase()==="AW-003"&&String(card?.id||"").includes("::AW-003::"))));
+  if(remaining.length===cards.length)continue;
+  privateState.effectCards=remaining;player.privateState=privateState;player.effectCards=remaining;
+  const update=updates.find((item:any)=>String(item.player_id)===String(player.id));
+  if(update)update.private_state=privateState;else updates.push({player_id:player.id,private_state:privateState});
+  if(Array.isArray(hostState?.players))hostState.players=hostState.players.map((item:any)=>String(item.id)===String(player.id)?{...item,effectCards:remaining}:item);
+ }
+}
+
 const NAMES:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药师",hunter:"游侠",seer:"言灵师",hunter_scent:"寻香魅影狙击"};
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
@@ -598,6 +613,7 @@ Deno.serve(async req=>{
    }
    const openingPrivateStateByPlayer=new Map(openingPlayerUpdates.map((x:any)=>[x.player_id,x.private_state]));
    e.players=(e.players||[]).map((p:any)=>{const row=(dbps||[]).find((x:any)=>x.id===p.id);const ps=structuredClone(openingPrivateStateByPlayer.get(p.id)||row?.private_state||p.privateState||{});return {...p,privateState:ps,copiedRole:ps.copiedRole||p.copiedRole||null};});
+   if(factionVictory)clearTransientAwakeningSplitCards(e,dbps,openingPlayerUpdates,openingHostState);
    const scentHunter=(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
    const livingWolvesForQueue=(e.players||[]).filter((p:any)=>alive(p)&&isWolfFactionMember(p));
    e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?livingWolvesForQueue.length>0&&(livingWolvesForQueue.length===1||livingWolvesForQueue.some((p:any)=>p.factionAlias!=="反水者")):(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&((p.role===role&&(role!=="witch"||p.awakeningSkillChoices?.["AW-002"]?.enabled!==true))||p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role))||copiedRoles.includes(role));
@@ -721,6 +737,8 @@ Deno.serve(async req=>{
     hs.players=players.map((p:any)=>({...p,roleName:NAMES[p.role],effectCards:p.id===actor.id?nextCards:p.effectCards}));
     hs.room={...(hs.room||{}),status:finalStatus,phase:finalPhase};
     if(factionVictory){hs.screenScene="victory";hs.screenTitle="本局胜利";hs.screenMessage=factionVictory.reason;hs.winner=factionVictory.winner;hs.winReason=factionVictory.reason;}
+    const terminalPlayerUpdates:any[]=[{player_id:actor.id,private_state:privateState},{player_id:target.id,is_alive:false}];
+    if(factionVictory)clearTransientAwakeningSplitCards(e,dbps,terminalPlayerUpdates,hs);
     const events=[
      {audience:"host",event_type:"effect_card_used",payload:{usageId,cardId,cardName:card.name||"神罚",cardCode:"SHENFA",playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,effect:"direct_elimination",targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,outcome:"success",round:Number(e.round||1)}},
      {audience:"host",event_type:"player_eliminated",payload:{playerId:target.id,seat:target.seat,name:target.name,reason:"神罚",round:Number(e.round||1),sourcePlayerId:actor.id,sourceSeat:actor.seat}},
@@ -730,7 +748,7 @@ Deno.serve(async req=>{
     if(factionVictory)events.push({audience:"host",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason,trigger:"effect_card_shenfa"}},{audience:"screen",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason}});
     const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
      p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:finalStatus,p_phase:finalPhase,
-     p_player_updates:[{player_id:actor.id,private_state:privateState},{player_id:target.id,is_alive:false}],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+     p_player_updates:terminalPlayerUpdates,p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
     });
     if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
     return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name||"神罚",usageId,targetSeat:target.seat,targetName:target.name,used:settlement?.usageCount??used+1,limit:2,winner:factionVictory?.winner||null,gameEnded:!!factionVictory,version:settlement?.version,message:"shenfa_executed"});
@@ -867,6 +885,8 @@ Deno.serve(async req=>{
    const hs=structuredClone(r.host_state||{});
    hs.players=(players||[]).map((p:any)=>p.id===actor.id?{...p,role:nextRole,originalRole:privateState.originalRole,originalRoleName:NAMES[privateState.originalRole]||privateState.originalRole,faction:nextFaction,effectCards:nextCards,roleName:NAMES[nextRole]}:{...p,originalRoleName:NAMES[p.originalRole||p.role]||p.originalRole||p.role,roleName:NAMES[p.role]});hs.room=publicState;
    if(factionVictory){hs.screenScene="victory";hs.screenTitle="本局胜利";hs.screenMessage=factionVictory.reason;hs.winner=factionVictory.winner;hs.winReason=factionVictory.reason;}
+   const terminalPlayerUpdates:any[]=[{player_id:actor.id,role:nextRole,private_state:privateState}];
+   if(factionVictory)clearTransientAwakeningSplitCards(e,dbps,terminalPlayerUpdates,hs);
    const events=[
     {audience:"host",event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,fromFaction:currentFaction,toFaction:nextFaction,fromRole:currentFaction==="wolf"?"wolf":actor.role,toRole:nextRole}},
     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name,effect:"faction_switched",faction:nextFaction}}
@@ -874,7 +894,7 @@ Deno.serve(async req=>{
    if(factionVictory)events.push({audience:"host",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason,trigger:"effect_card_faction_switch"}},{audience:"screen",event_type:"game_ended",payload:{winner:factionVictory.winner,reason:factionVictory.reason}});
    const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
     p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:finalStatus,p_phase:finalPhase,
-    p_player_updates:[{player_id:actor.id,role:nextRole,private_state:privateState}],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+    p_player_updates:terminalPlayerUpdates,p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
    });
    if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
    return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name,usageId,used:settlement?.usageCount??used+1,limit:2,faction:nextFaction,gameEnded:!!factionVictory,winner:factionVictory?.winner||null,winReason:factionVictory?.reason||null,version:settlement?.version,message:"effect_card_executed"});
