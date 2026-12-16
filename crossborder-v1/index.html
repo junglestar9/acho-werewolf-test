@@ -2542,7 +2542,7 @@ const EFFECT_CARD_DESCRIPTION={
 "反水":"游戏开始前使用。改变当前阵营并立即检查胜负；原职业技能失效，觉醒技能与效果卡保留。移花接木偷来的技能不因反水失效。",
 "视奸":"每局一次。可指定任何已出局玩家，不限出局轮次，不能指定存活玩家。真实身份仅使用者与主持人可见。",
 "点石成渣":"开局60秒内选择一名其他存活玩家，倒数结束时结算。目标永久变为平民与好人阵营，原职业技能全部失效；觉醒技能及其他效果卡保留。若目标原本已是平民，则效果失效但卡牌仍消耗。",
-"移花接木":"身份分配后、游戏开始前使用。可偷取符合设置的职业技能；夜枭或平民没有可偷取职业能力。偷来的技能每局一次，独立记录。",
+"移花接木":"身份分配后、游戏开始前选择一名其他存活玩家，偷取其原职业第一夜的技能使用权。被偷取者第一夜失去对应技能使用权，第二夜起恢复；偷取者第一夜未使用，则保留至之后符合该职业规则的夜晚。若偷取掌药者，只取得解药或毒药其中一瓶；若偷取游侠，双方都保留反击权。",
 "神罚":"目标不限职业，指定目标直接淘汰；不触发不信、反弹及目标自身任何技能、被动效果或其他触发效果。已出局目标不重复处理。",
 "反弹":"使攻击者承受原本施加的攻击效果，包括刀、毒、狙击及游侠带走；不适用于神罚。原攻击效果不退还，反弹者消耗反弹卡。"
 };
@@ -3269,7 +3269,7 @@ function renderPlayerInventory(d){
     controls='<div class="player-card-actions"><button type="button" data-effect-use="'+index+'" '+(useDisabled?'disabled':'')+'>启用</button><button type="button" class="alt" data-effect-skip="'+index+'" '+(skipDisabled?'disabled':'')+'>不启用</button></div>';
    }
   }
-  const effectBriefs={"换帅":"选择一名玩家，与自己交换职业身份。","反水":"转换至相反阵营，并失去原职业及其技能。","复活":"第三天夜间可复活第一或第二回合出局的玩家。","遗志":"选择一名存活玩家，继承其职业技能。","视奸":"每局一次，查看一名已出局玩家的真实身份，仅自己与主持人可见。","点石成渣":"选择另一名玩家，将其职业降级为平民。","移花接木":"选择目标，夺取其职业技能。","神罚":"夜晚选择一名其他存活玩家，直接淘汰且不触发被动效果。","反弹":"将符合条件的袭击效果反弹给袭击来源。","不信":"整局免疫一次被刀、被毒或被狙击。"};
+  const effectBriefs={"换帅":"选择一名玩家，与自己交换职业身份。","反水":"转换至相反阵营，并失去原职业及其技能。","复活":"第三天夜间可复活第一或第二回合出局的玩家。","遗志":"选择一名存活玩家，继承其职业技能。","视奸":"每局一次，查看一名已出局玩家的真实身份，仅自己与主持人可见。","点石成渣":"选择另一名玩家，将其职业降级为平民。","移花接木":"偷取目标原职业第一夜的技能使用权；当夜未使用则保留至之后符合规则的夜晚。目标第二夜起恢复原职业技能。掌药者只取得一瓶药剂；若目标是游侠，双方均保留反击权。","神罚":"夜晚选择一名其他存活玩家，直接淘汰且不触发被动效果。","反弹":"将符合条件的袭击效果反弹给袭击来源。","不信":"整局免疫一次被刀、被毒或被狙击。"};
   const effectRules=card.rules_json&&typeof card.rules_json==="object"?card.rules_json:{};
   const effectDescription=String(card.description||effectRules.summary||effectRules.description||effectRules.effect||effectRules.text||effectBriefs[String(card.name||"")]||"点击卡牌名称查看详细规则").replace(/\\s+/g," ").trim();
   return '<article class="player-inventory-card text-player-card effect-text-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button><span class="player-inventory-meta">效果卡</span></div><small>'+escapeText(status)+'</small><p class="player-card-brief">'+escapeText(effectDescription)+'</p>'+controls+'</article>';
