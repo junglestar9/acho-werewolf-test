@@ -148,8 +148,8 @@ Deno.serve(async req=>{
    const shooter=players.find((p:any)=>p.id===shot.playerId&&alive(p));
    const target=players.find((p:any)=>p.id===shot.targetPlayerId&&alive(p));
    if(shooter&&!deaths.some(d=>d.id===shooter.id))deaths.push({id:shooter.id,reason:"发动寻香魅影狙击后殉身"});
-   // 寻香魅影狙击不走通用攻击卡结算：不触发「不信」或「反弹」，目标仍进入后续 AW-004 守护裁定；狙击者自身始终殉身。
-   if(target&&!deaths.some(d=>d.id===target.id))deaths.push({id:target.id,reason:"被寻香魅影狙击出局",sourcePlayerId:shot.playerId||null,attackType:"sniper"});
+   // 寻香魅影狙击目标按正常死亡流程结算：可触发「不信」「反弹」、守护及烈焰重生；狙击者自身另行承担殉身结算。
+   if(target&&!deaths.some(d=>d.id===target.id))addAttack(target.id,"被寻香魅影狙击出局","sniper",shot.playerId||null);
   }
   const scentShooterIds=new Set(scentShots.map((a:any)=>a.playerId));
   deaths.sort((a:any,b:any)=>Number(scentShooterIds.has(b.id))-Number(scentShooterIds.has(a.id)));
