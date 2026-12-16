@@ -378,11 +378,19 @@ Deno.serve(async req=>{
    if(host||!actor)return out({error:"players_only"},403);
    if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||(actor.role!=="hunter"&&actor.copiedRole!=="hunter"&&actor.stolenRoleSkill!=="hunter")||alive(actor))return out({error:"not_your_hunter_turn"},409);
    const actorIsSilenced=[...(Array.isArray(e.awakeningSilences)?e.awakeningSilences:[]),...(e.awakeningSilence?.enabled?[e.awakeningSilence]:[])].some((item:any)=>item?.enabled&&String(item.targetPlayerId)===String(actor.id));
-   if(actorIsSilenced)return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
+   const awakeningBaseRole=String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actor.originalRole||actor.role||"");
+   const hasIndependentHunterSkill=actor.copiedRole==="hunter"||actor.stolenRoleSkill==="hunter"||actor.privateState?.stolenRoleSkill==="hunter";
+   // 沉默只封锁原职业游侠反击；万镜复制或移花接木取得的游侠技能不受影响。
+   // 原职业游侠被沉默时，无论客户端提交开枪还是弃权，都自动记录跳过并推进队列。
+   const silenceBlocksNativeHunter=actorIsSilenced&&actor.role==="hunter"&&awakeningBaseRole==="hunter"&&!hasIndependentHunterSkill;
    if(Date.now()<Number(e.hunterIntroDeadline||0))return out({error:"hunter_intro_not_expired"},409);
    if(Date.now()>=Number(e.hunterTurnDeadline||0)&&action==="hunter_shot")return out({error:"hunter_turn_expired"},409);
    let target=null;
-   if(action==="hunter_shot"){
+   if(silenceBlocksNativeHunter){
+    e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:null,action:"silenced_skip"});
+    events.push({audience:"host",event_type:"hunter_silenced_skipped",payload:{hunterSeat:actor.seat,playerId:actor.id,reason:"原职业游侠被沉默，反击自动跳过"}});
+    events.push({audience:"player_private",recipient_player_id:actor.id,event_type:"hunter_action_skipped",payload:{reason:"awakening_silenced",message:"你已被沉默，原职业游侠反击自动跳过。"}});
+   }else if(action==="hunter_shot"){
     const seat=Number(b.targetSeat);target=players.find((p:any)=>alive(p)&&p.seat===seat);
     if(!target||target.id===actor.id)return out({error:"invalid_hunter_target"},400);
     die(e,target,"被游侠开枪带走","sniper",updates,events,actor.id);
