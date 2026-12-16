@@ -445,12 +445,7 @@ Deno.serve(async req=>{
     choices[String(yihua.id)]={...choice,yihuaResolved:true,targetRole:targetRole||null,stolenRoleSkill,copyFailed:!stolenRoleSkill,failedReason:alreadyUsed>=2?"effect_card_game_limit_reached":!target?"target_unavailable":null,resolvedAt:new Date().toISOString()};
     ps.effectCardChoices=choices;
     if(stolenRoleSkill)ps.stolenRoleSkill=stolenRoleSkill;else delete ps.stolenRoleSkill;
-    if(target&&stolenRoleSkill==="hunter"){
-     const targetPs=structuredClone(target.privateState||{});
-     targetPs.borrowedSkillLock={role:"hunter",round:Number(e.round||1),source:"YIHUA"};
-     target.privateState=targetPs;
-     saveOpeningPrivateState(String(target.id),targetPs);
-    }
+    // 移花接木取得游侠技能时，原游侠保留自己的反击权，双方均可按原规则触发。
     ps.effectCards=cards.filter((c:any)=>String(c.id)!==String(yihua.id));
     const usedCards=Array.isArray(ps.usedEffectCards)?ps.usedEffectCards.slice():[];
     usedCards.push({...yihua,usedCount:1,usedAt:new Date().toISOString(),openingResolved:true});
@@ -1028,7 +1023,7 @@ Deno.serve(async req=>{
    // 每局唯一的万镜持有者若第一夜10秒内未选择药剂，自动随机获得一瓶；不影响普通掌药者或其他玩家。
    const ownsMirror=Array.isArray(actorRow.private_state?.awakeningSkills)&&actorRow.private_state.awakeningSkills.some((skill:any)=>String(skill.code||skill.skill_code||"").toUpperCase()==="AW-001");
    const mirrorDecision=actorRow.private_state?.awakeningSkillChoices?.["AW-001"]||actor.privateState?.awakeningSkillChoices?.["AW-001"]||{};
-   if(!isWolfTimeout&&Number(e.round||1)===1&&expectedRole==="witch"&&copiedRole==="witch"&&ownsMirror&&mirrorDecision.enabled===true&&!actorRow.private_state?.stolenPotion?.type){
+   if(!isWolfTimeout&&Number(e.round||1)===1&&r.phase==="night"&&e.phase==="night"&&expectedRole==="witch"&&copiedRole==="witch"&&ownsMirror&&mirrorDecision.enabled===true&&!actorRow.private_state?.stolenPotion?.type){
     const randomValue=crypto.getRandomValues(new Uint32Array(1))[0];
     const potionType=randomValue%2===0?"save":"poison";
     const updatedPrivateState=structuredClone(actorRow.private_state||{});
@@ -1098,13 +1093,16 @@ Deno.serve(async req=>{
   const actingRole=requiredRole;
   const copiedRole=String(privateState.copiedRole||"");
   const stolenRoleSkill=String(privateState.stolenRoleSkill||"");
-  const firstNight=Number(e.round||1)===1;
-  const stolenFromActor=(dbps||[]).some((row:any)=>(Object.values(row.private_state?.effectCardChoices||{}) as any[]).some((c:any)=>c?.yihuaResolved===true&&String(c.targetPlayerId)===String(actor.id)));
-  const nativeFirstNightBlocked=firstNight&&stolenFromActor&&(actor.role==="seer"||actor.role==="witch");
+  const firstNight=Number(e.round||1)===1&&r.phase==="night"&&e.phase==="night";
+  const yihuaOwnerRow=(dbps||[]).find((row:any)=>(Object.values(row.private_state?.effectCardChoices||{}) as any[]).some((c:any)=>c?.yihuaResolved===true&&String(c.targetPlayerId)===String(actor.id)));
+  const yihuaStolenPotionType=String(yihuaOwnerRow?.private_state?.stolenPotion?.type||"");
+  const yihuaPotionPending=!!yihuaOwnerRow&&!["save","poison"].includes(yihuaStolenPotionType);
+  const currentPotionAction=action==="witch_save"?"save":action==="witch_poison"?"poison":null;
+  const nativeFirstNightBlocked=firstNight&&!!yihuaOwnerRow&&(actor.role==="seer"||(actor.role==="witch"&&(yihuaPotionPending||(!!currentPotionAction&&currentPotionAction===yihuaStolenPotionType))));
   const stolenPotion=privateState.stolenPotion&&!privateState.stolenPotion.used?privateState.stolenPotion:null;
   const nativeRole=actor.role===requiredRole&&!nativeFirstNightBlocked;
   const copiedRoleAllowed=(copiedRole==="seer"&&requiredRole==="seer")||(copiedRole==="witch"&&requiredRole==="witch");
-  const stolenRoleAllowed=stolenRoleSkill===requiredRole&&(requiredRole!=="seer"||firstNight);
+  const stolenRoleAllowed=stolenRoleSkill===requiredRole;
   const stolenPotionAction=action==="witch_save"?"save":action==="witch_poison"?"poison":null;
   const usingStolenPotion=(stolenRoleSkill==="witch"||copiedRole==="witch")&&!!stolenPotion&&stolenPotion.type===stolenPotionAction;
   const selectStolenPotionAction=action==="witch_select_stolen_potion";
@@ -1115,7 +1113,7 @@ Deno.serve(async req=>{
   if(actorIsWolf&&["seer_check","witch_save","witch_poison","witch_steal_potion","witch_select_stolen_potion"].includes(action))return out({error:"faction_skill_not_allowed",message:"当前属于狼人阵营，不能执行好人神职技能。"},403);
   if(!nativeRole&&!copiedRoleAllowed&&!stolenRoleAllowed&&!usingStolenPotion&&!(action==="witch_select_stolen_potion"&&copiedRole==="witch")&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(action==="witch_pass"){
-   if(copiedRole==="witch"&&firstNight&&!privateState.stolenPotion?.type)return out({error:"请先选择解药或毒药，再决定本夜是否使用。"},409);
+   if((copiedRole==="witch"||stolenRoleSkill==="witch")&&firstNight&&!privateState.stolenPotion?.type)return out({error:"请先选择解药或毒药，再决定本夜是否使用。"},409);
    if(e.activeRole!=="witch"||!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);
    if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_pass"||a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_submitted"},409);
    actions.push({type:"witch_pass",playerId:actor.id,targetPlayerId:null,createdAt:new Date().toISOString(),skillSource:copiedRole==="witch"?"万镜复制":stolenRoleSkill==="witch"?"移花接木":"native"});
@@ -1190,7 +1188,7 @@ Deno.serve(async req=>{
     events.push({audience:"host",event_type:"wolf_runoff_started",payload:runoffSummary});
    }
   }else if(action==="seer_check"){
-   if(stolenRoleSkill==="seer"&&(!firstNight||privateState.stolenRoleSkillUsed===true))return out({error:"移花接木取得的言灵师查验仅限第一夜使用一次"},409);
+   if(stolenRoleSkill==="seer"&&privateState.stolenRoleSkillUsed===true)return out({error:"移花接木取得的言灵师查验权已使用"},409);
    if(scentSeerEnabled){
     if(priorSeerChecks.length>0)return out({error:"寻香魅影本夜双人查验已经提交"},409);
     const seats=Array.isArray(b.targetSeats)?b.targetSeats.map((x:any)=>Number(x)):[];
