@@ -669,6 +669,27 @@ Deno.serve(async req=>{
    const deadline=Number(e.roleTurnDeadline||0);
    if(!deadline)return out({error:"role_turn_not_active"},409);
    if(Date.now()<deadline)return out({error:"role_turn_not_expired"},409);
+   // Host-side fallback must also finalize AW-001's copied-witch potion choice.
+   // This prevents an offline player or a timeout race from skipping the required random potion assignment.
+   if(role==="witch"&&Number(e.round||1)===1){
+    const mirrorRow=players.find((row:any)=>{
+     const ps=row.private_state||{};
+     const skills=Array.isArray(ps.awakeningSkills)?ps.awakeningSkills:[];
+     const choice=ps.awakeningSkillChoices?.["AW-001"]||{};
+     return row.is_alive!==false&&ps.copiedRole==="witch"&&skills.some((skill:any)=>String(skill.code||skill.skill_code||"").toUpperCase()==="AW-001")&&choice.enabled===true&&!ps.stolenPotion?.type;
+    });
+    if(mirrorRow){
+     const privateState={...(mirrorRow.private_state||{})};
+     const potionType=crypto.getRandomValues(new Uint32Array(1))[0]%2===0?"save":"poison";
+     privateState.stolenPotion={type:potionType,used:false,selectedAt:new Date().toISOString(),source:"万镜复制",expiresAt:"game_end",autoSelected:true};
+     mirrorRow.private_state=privateState;
+     const enginePlayer=(e.players||[]).find((player:any)=>String(player.id)===String(mirrorRow.id));
+     if(enginePlayer)enginePlayer.stolenPotion=privateState.stolenPotion;
+     updates.push({player_id:mirrorRow.id,private_state:privateState});
+     events.push({audience:"player_private",recipient_player_id:mirrorRow.id,event_type:"mirror_potion_auto_selected",payload:{potionType,autoSelected:true,message:potionType==="save"?"未在10秒内选择，系统随机给予解药，保留至之后符合条件的夜晚使用。":"未在10秒内选择，系统随机给予毒药，保留至之后符合条件的夜晚使用。"}});
+     hostEvent("mirror_potion_auto_selected",{playerId:mirrorRow.id,seat:mirrorRow.seat,potionType,autoSelected:true,source:"host_timeout_fallback"});
+    }
+   }
    e.nightStep=Number(e.nightStep??-1)+1;
    if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.pendingRole=null;e.roleIntroDeadline=null;e.nightComplete=true;hostEvent("night_roles_complete",{round:e.round,automatic:true,source:"host_timeout_fallback"});}
    else{e.pendingRole=e.nightQueue[e.nightStep];e.activeRole=null;e.roleIntroDeadline=Date.now()+3000;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfTurnDeadline=null;e.roleTurnDeadline=null;hostEvent("night_role_countdown",{role:e.pendingRole,roleName:e.pendingRole==="hunter_scent"?"寻香魅影狙击":NAMES[e.pendingRole],step:e.nightStep,seconds:3,source:"host_timeout_fallback"});}
