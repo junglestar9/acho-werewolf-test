@@ -249,7 +249,7 @@ Deno.serve(async req=>{
     target=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
     if(!target)return out({error:"invalid_awakening_target"},400);
     if(skillCode==="AW-001"){
-     targetRole=(isWolfFactionMember(target)||target.privateState?.faction==="wolf"||target.factionAlias==="反水者")?"wolf":String(target.role||"");
+     targetRole=(isWolfFactionMember(target)||target.privateState?.faction==="wolf"||target.factionAlias==="反水者")?"wolf":String(target.awakeningBaseRole||target.privateState?.awakeningBaseRole||target.originalRole||target.privateState?.originalRole||target.role||"");
      copiedRole=["seer","witch","hunter"].includes(targetRole)?targetRole:null;
      // 万镜复制掌药师只取得行动资格，不在开局选择药剂或提前占用原掌药师药剂。
     }
@@ -395,10 +395,10 @@ Deno.serve(async req=>{
      ps.awakeningSkillChoices=choices;saveOpeningPrivateState(row.id,ps);
     }else if(choice.enabled===true&&choice.decision==="pending"){
      const target=(e.players||[]).find((p:any)=>String(p.id)===String(choice.targetPlayerId)&&alive(p)&&String(p.id)!==String(row.id));
-     const targetRole=String(target?.role||"");
+     const targetRole=String(target?.awakeningBaseRole||target?.privateState?.awakeningBaseRole||target?.originalRole||target?.privateState?.originalRole||target?.role||"");
      const mirrorOwner=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
      const ownerConvertedToWolf=isWolfFactionMember(mirrorOwner)||isWolfFactionMember({...ps,role:mirrorOwner?.role||row.role});
-     // 万镜按正式结算时目标的当前职业判定；夜枭/平民目标无效。
+     // 万镜按目标开局原职业判定；换帅等当前职业变化不改变复制对象。夜枭/平民目标无效。
      // 若持有者在同一开局阶段已反水成为夜枭，职业技能已被清除，不得在本轮结算中重新授予。
      const copiedRole=!ownerConvertedToWolf&&["seer","witch","hunter"].includes(targetRole)?targetRole:null;
      const failedReason=ownerConvertedToWolf?"owner_converted_to_wolf":!target?"target_unavailable":!copiedRole?"unsupported_target_role":null;
