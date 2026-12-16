@@ -1074,7 +1074,7 @@ Deno.serve(async req=>{
    if(Date.now()>=deadline&&action==="hunter_scent_shot")return out({error:"hunter_scent_expired"},409);
    if(actions.some((a:any)=>a.playerId===actor.id&&["hunter_scent_shot","hunter_scent_pass"].includes(a.type)))return out({error:"hunter_scent_already_submitted"},409);
    let selectedTarget:any=null;
-   if(action==="hunter_scent_shot"){selectedTarget=players.find((p:any)=>alive(p)&&Number(p.seat)===Number(b.targetSeat));if(!selectedTarget)return out({error:"invalid_hunter_scent_target"},400);}
+   if(action==="hunter_scent_shot"){selectedTarget=players.find((p:any)=>alive(p)&&p.id!==actor.id&&Number(p.seat)===Number(b.targetSeat));if(!selectedTarget)return out({error:"invalid_hunter_scent_target"},400);}
    actions.push({type:action,playerId:actor.id,targetPlayerId:selectedTarget?.id||null,createdAt:new Date().toISOString()});e.actions=actions;
    events.push({audience:"host",event_type:"awakening_scent_hunter_action",payload:{playerId:actor.id,hunterSeat:actor.seat,action,targetSeat:selectedTarget?.seat||null,targetName:selectedTarget?.name||null}});
    addPrivate("awakening_scent_hunter_action_saved",{action,targetSeat:selectedTarget?.seat||null,targetName:selectedTarget?.name||null});
