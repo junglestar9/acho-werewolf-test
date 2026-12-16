@@ -148,8 +148,8 @@ Deno.serve(async req=>{
    const shooter=players.find((p:any)=>p.id===shot.playerId&&alive(p));
    const target=players.find((p:any)=>p.id===shot.targetPlayerId&&alive(p));
    if(shooter&&!deaths.some(d=>d.id===shooter.id))deaths.push({id:shooter.id,reason:"发动寻香魅影狙击后殉身",attackType:"scent_shooter_sacrifice"});
-   // 寻香魅影狙击特殊结算：目标仅进入 AW-004 守护裁定，不触发「不信」「反弹」或「烈焰重生」；狙击者必定殉身，不触发保护。
-   if(target&&!deaths.some(d=>d.id===target.id))deaths.push({id:target.id,reason:"被寻香魅影狙击出局",sourcePlayerId:shot.playerId||null,attackType:"sniper"});
+   // 狙击目标按正常死亡流程结算：触发「不信」「反弹」、守护及烈焰重生；狙击者自身另列必定殉身，不受守护或烈焰保护。
+   if(target&&!deaths.some(d=>d.id===target.id))addAttack(target.id,"被寻香魅影狙击出局","sniper",shot.playerId||null);
   }
   const scentShooterIds=new Set(scentShots.map((a:any)=>a.playerId));
   deaths.sort((a:any,b:any)=>Number(scentShooterIds.has(b.id))-Number(scentShooterIds.has(a.id)));
@@ -183,7 +183,7 @@ Deno.serve(async req=>{
     continue;
    }
    const flameChoice=actualDeath.awakeningSkillChoices?.["AW-006"]||actualDeath.privateState?.awakeningSkillChoices?.["AW-006"]||{};
-   if(actualDeath.id===p.id&&d.attackType!=="sniper"&&!scentShooterSacrifice&&flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actualDeath.id)]!==true){
+   if(actualDeath.id===p.id&&!scentShooterSacrifice&&flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actualDeath.id)]!==true){
     const pending={requestId:crypto.randomUUID(),playerId:actualDeath.id,seat:actualDeath.seat,name:actualDeath.name,reason:actualReason,source:"night",round:Number(e.round||1),phase:"night",createdAt:new Date().toISOString()};
     e.pendingAwakeningFlame=pending;e.pendingHunters=pendingHunters;e.pendingNightResolvedDeaths=resolvedDeaths;e.pendingNightPublicEvents=publicEvents;
     const hostState={...(r.host_state||{}),pendingAwakeningFlame:pending};
