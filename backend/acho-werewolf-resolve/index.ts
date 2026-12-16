@@ -21,6 +21,21 @@ async function authenticateHostSession(roomId:string,credential:string,legacyHas
  return null;
 }
 const alive=(p:any)=>p?.alive!==false;
+function clearTransientAwakeningSplitCards(e:any, rows:any[], updates:any[], hostState:any=null){
+ const rowById=new Map((rows||[]).map((row:any)=>[String(row.id),row]));
+ for(const player of (e.players||[])){
+  const row=rowById.get(String(player.id));
+  const privateState={...(row?.private_state||{}),...(player.privateState||{})};
+  const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
+  const remaining=cards.filter((card:any)=>!(card?.transientUntilGameEnd===true||card?.splitVariant==="transient"||(String(card?.splitSkillCode||"").toUpperCase()==="AW-003"&&String(card?.id||"").includes("::AW-003::"))));
+  if(remaining.length===cards.length)continue;
+  privateState.effectCards=remaining;player.privateState=privateState;player.effectCards=remaining;
+  const update=updates.find((item:any)=>String(item.player_id)===String(player.id));
+  if(update)update.private_state=privateState;else updates.push({player_id:player.id,private_state:privateState});
+  if(Array.isArray(hostState?.players))hostState.players=hostState.players.map((item:any)=>String(item.id)===String(player.id)?{...item,effectCards:remaining}:item);
+ }
+}
+
 function invalidatePendingLegacy(e:any,p:any){const pending=Array.isArray(e.pendingLegacy)?e.pendingLegacy:[];const invalidated=pending.filter((item:any)=>String(item.targetPlayerId)===String(p?.id));if(!invalidated.length)return;e.pendingLegacy=pending.filter((item:any)=>String(item.targetPlayerId)!==String(p?.id));e.legacyHistory=Array.isArray(e.legacyHistory)?e.legacyHistory:[];for(const item of invalidated)e.legacyHistory.push({...item,status:"invalidated_target_eliminated",invalidatedAt:new Date().toISOString(),invalidatedRound:Number(e.round||1)});}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
@@ -209,6 +224,7 @@ Deno.serve(async req=>{
    if(result){status="ended";phase="ended";winner=result.winner;winReason=result.reason;e.winner=winner;e.winReason=winReason;}
   }
   e.status=status;e.phase=phase;
+  if(status==="ended")clearTransientAwakeningSplitCards(e,privateStateRows,updates);
   const hostPlayers=players.map((p:any)=>({...p,roleName:({villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"} as any)[p.role]}));
   const hostState={...(r.host_state||{}),screenControlMode:"auto",screenScene:phase==="hunter"?"elimination":"day",screenTitle:phase==="hunter"?"玩家出局":"天亮了",screenMessage:phase==="hunter"?"夜晚结算完成，等待游侠反击":"天亮了，请存活玩家开始发言",room:{...(r.host_state?.room||{}),status,phase,round:e.round},screenScene:status==="ended"?"victory":phase==="hunter"?"elimination":"day",screenTitle:status==="ended"?"本局胜利":phase==="hunter"?"玩家出局":"天亮了",screenMessage:status==="ended"?(winReason||((winner||"好人阵营")+"获胜！")):phase==="hunter"?"夜晚结算完成，等待游侠反击":"天亮了，请存活玩家开始发言",players:hostPlayers,actions:[],activeRole:null,nightComplete:false,pendingHunterSeat:pendingHunters[0]||null,pendingAwakeningGuard:e.pendingAwakeningGuard||null,pendingAwakeningFlame:e.pendingAwakeningFlame||null,lastNight:e.lastNight,winner,winReason};
   const publicState={...(r.public_state||{}),status,phase,round:e.round,players:players.map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online})),events:[...(r.public_state?.events||[]),...publicEvents,"夜间结算完成",...revivedForPublic].slice(-30),winner,winReason};
