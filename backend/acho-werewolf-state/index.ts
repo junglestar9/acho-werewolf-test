@@ -124,7 +124,7 @@ Deno.serve(async req=>{
   const stolenRole=stolenActive?"witch":null;
   const used={save:false,poison:false,...(storedPrivateState.used||{})};
   const activeSilenceRecords=[...(Array.isArray(e.awakeningSilences)?e.awakeningSilences:[]),...(e.awakeningSilence?.enabled?[e.awakeningSilence]:[])];
-  const nativeProfessionSkillDisabled=r.status==="in_game"&&activeSilenceRecords.some((item:any)=>item?.enabled&&String(item.targetPlayerId)===String(me.id));
+  const nativeProfessionSkillDisabled=r.status==="in_game"&&role===awakeningBaseRole&&activeSilenceRecords.some((item:any)=>item?.enabled&&String(item.targetPlayerId)===String(me.id));
   const factionPlayer=enginePlayer.id!==undefined?enginePlayer:{id:me.id,role,faction:storedPrivateState.faction};
   factionPlayer.faction=factionPlayer.faction||storedPrivateState.faction||(role==="wolf"?"wolf":role?"good":null);
   const meIsWolf=isWolfFactionMember(factionPlayer);
@@ -180,16 +180,16 @@ Deno.serve(async req=>{
   }
   const scentSeerAssigned=(storedPrivateState.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&storedPrivateState.awakeningSkillChoices?.["AW-002"]?.enabled===true&&role==="seer"&&awakeningBaseRole==="seer"&&!meIsWolf;
   const scentSeerChecksThisNight=acts.filter((a:any)=>a.type==="seer_check"&&String(a.playerId)===String(me.id)&&Number(new Date(a.createdAt||0).getTime())>=Number(e.roleTurnDeadline||0)-10000).length;
-  const canSeerCheck=activeTurn&&(!nativeProfessionSkillDisabled||scentSeerAssigned)&&!(role==="seer"&&nativeFirstNightBlocked)&&((role==="seer"||(copiedRole==="seer"&&storedPrivateState.copiedSkillUsed!==true))||(stolenRoleSkill==="seer"&&!stolenRoleSkillUsed))&&e.activeRole==="seer"&&(scentSeerAssigned?scentSeerChecksThisNight===0:!myNightActions.includes("seer_check"));
+  const canSeerCheck=activeTurn&&((role==="seer"&&(!nativeProfessionSkillDisabled||scentSeerAssigned)&&!nativeFirstNightBlocked)||(copiedRole==="seer"&&storedPrivateState.copiedSkillUsed!==true)||(stolenRoleSkill==="seer"&&!stolenRoleSkillUsed))&&e.activeRole==="seer"&&(scentSeerAssigned?scentSeerChecksThisNight===0:!myNightActions.includes("seer_check"));
   const witchPotionUsedThisNight=hasWitchPotionAction;
   const witchStealUsedThisNight=myNightActions.includes("witch_steal_potion");
   const sourcePotionState=(dbps||[]).find((p:any)=>p.id===mirrorChoice.targetPlayerId)?.used||{};
   const sourceUsed={save:false,poison:false,...(sourcePotionState||{})};
-  const canWitchSteal=activeTurn&&!nativeProfessionSkillDisabled&&copiedRole==="witch"&&!storedPrivateState.stolenPotion&&!witchStealUsedThisNight&&!witchPotionUsedThisNight&&["save","poison"].some((t:string)=>!sourceUsed[t]);
-  const canChooseStolenPotion=activeTurn&&!nativeProfessionSkillDisabled&&(stolenRoleSkill==="witch"||copiedRole==="witch")&&firstNight&&!storedPrivateState.stolenPotion?.type&&!hasWitchPotionAction&&!hasWitchPassAction;
+  const canWitchSteal=activeTurn&&copiedRole==="witch"&&!storedPrivateState.stolenPotion&&!witchStealUsedThisNight&&!witchPotionUsedThisNight&&["save","poison"].some((t:string)=>!sourceUsed[t]);
+  const canChooseStolenPotion=activeTurn&&(stolenRoleSkill==="witch"||copiedRole==="witch")&&firstNight&&!storedPrivateState.stolenPotion?.type&&!hasWitchPotionAction&&!hasWitchPassAction;
   const scentWitchDisabled=role==="witch"&&awakeningBaseRole==="witch"&&awakeningChoices["AW-002"]?.enabled===true;
-  const canWitchSave=activeTurn&&!nativeProfessionSkillDisabled&&!scentWitchDisabled&&!(role==="witch"&&nativeFirstNightBlocked)&&e.activeRole==="witch"&&!witchPotionUsedThisNight&&((role==="witch"&&!used.save)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="save")||(stolenRoleSkill==="witch"&&stolenActive&&stolenPotion?.type==="save"));
-  const canWitchPoison=activeTurn&&!nativeProfessionSkillDisabled&&!scentWitchDisabled&&!(role==="witch"&&nativeFirstNightBlocked)&&e.activeRole==="witch"&&!witchPotionUsedThisNight&&((role==="witch"&&!used.poison)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="poison")||(stolenRoleSkill==="witch"&&stolenActive&&stolenPotion?.type==="poison"));
+  const canWitchSave=activeTurn&&e.activeRole==="witch"&&!witchPotionUsedThisNight&&((role==="witch"&&!nativeProfessionSkillDisabled&&!scentWitchDisabled&&!nativeFirstNightBlocked&&!used.save)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="save")||(stolenRoleSkill==="witch"&&stolenActive&&stolenPotion?.type==="save"));
+  const canWitchPoison=activeTurn&&e.activeRole==="witch"&&!witchPotionUsedThisNight&&((role==="witch"&&!nativeProfessionSkillDisabled&&!scentWitchDisabled&&!nativeFirstNightBlocked&&!used.poison)||(copiedRole==="witch"&&stolenActive&&stolenPotion?.type==="poison")||(stolenRoleSkill==="witch"&&stolenActive&&stolenPotion?.type==="poison"));
   const roleActionSkill=canSeerCheck?"seer":(canChooseStolenPotion||canWitchSave||canWitchPoison?"witch":null);
   let witchVictim:any=null;
   if((role==="witch"||copiedRole==="witch"||stolenRoleSkill==="witch")&&r.status==="in_game"&&r.phase==="night"){
@@ -203,7 +203,7 @@ Deno.serve(async req=>{
    }
    if(max>0&&leaderCount===1){const victim=playerIndex.get(leaderId);if(victim?.alive)witchVictim={seat:victim.seat,name:victim.name};}
   }
-  const canHunterShot=(role==="hunter"||copiedRole==="hunter"||stolenRoleSkill==="hunter")&&!nativeProfessionSkillDisabled&&me.is_alive===false&&r.phase==="hunter"&&(e.pendingHunters||[])[0]===me.seat;
+  const canHunterShot=((role==="hunter"&&!nativeProfessionSkillDisabled)||copiedRole==="hunter"||stolenRoleSkill==="hunter")&&me.is_alive===false&&r.phase==="hunter"&&(e.pendingHunters||[])[0]===me.seat;
   const scentChoice=awakeningChoices["AW-002"]||{};
   const scentAction=myActions.find((a:any)=>a.type==="hunter_scent_shot"||a.type==="hunter_scent_pass")||null;
   const isHunterScentStage=r.status==="in_game"&&r.phase==="night"&&e.activeRole==="hunter_scent"&&role==="hunter"&&awakeningBaseRole==="hunter"&&!meIsWolf&&scentChoice.enabled===true;
