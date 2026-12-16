@@ -3451,7 +3451,6 @@ function renderPlayerInventory(d){
    await refresh();
   }catch(e){say("觉醒技能操作失败："+e.message);await refresh().catch(()=>{})}
  };
- skillBox?.querySelectorAll("[data-skill-auto-target]").forEach(select=>select.addEventListener("change",()=>{if(select.value)runSkill(Number(select.dataset.skillAutoTarget),true)}));
  skillBox?.querySelectorAll("[data-skill-enable]").forEach(button=>button.addEventListener("click",()=>runSkill(Number(button.dataset.skillEnable),true)));
  skillBox?.querySelectorAll("[data-skill-skip]").forEach(button=>button.addEventListener("click",()=>runSkill(Number(button.dataset.skillSkip),false)));
  const runEffect=async(index,use,targetSeat=null)=>{
