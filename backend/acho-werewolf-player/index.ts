@@ -621,7 +621,7 @@ Deno.serve(async req=>{
    if(factionVictory)clearTransientAwakeningSplitCards(e,dbps,openingPlayerUpdates,openingHostState);
    const scentHunter=(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
    const livingWolvesForQueue=(e.players||[]).filter((p:any)=>alive(p)&&isWolfFactionMember(p));
-   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?livingWolvesForQueue.length>0&&(livingWolvesForQueue.length===1||livingWolvesForQueue.some((p:any)=>p.factionAlias!=="反水者")):(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&((p.role===role&&(role!=="witch"||p.awakeningSkillChoices?.["AW-002"]?.enabled!==true))||p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role))||copiedRoles.includes(role));
+   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?livingWolvesForQueue.length>0&&(livingWolvesForQueue.length===1||livingWolvesForQueue.some((p:any)=>p.factionAlias!=="反水者")):(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&(((!isWolfFactionMember(p)&&p.role===role&&(role!=="witch"||p.awakeningSkillChoices?.["AW-002"]?.enabled!==true))||p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role)))||copiedRoles.includes(role));
    if(scentHunter)e.nightQueue.push("hunter_scent");
    const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    e.pendingEffectCardApprovals=[];
@@ -879,7 +879,7 @@ Deno.serve(async req=>{
    // 反水后实际职业切换为夜枭；反向反水则成为平民。原身份保存在 originalRole 供身份牌显示。
    const nextRole=nextFaction==="wolf"?"wolf":"villager";
    privateState.originalRole=privateState.originalRole||priorRole;privateState.role=nextRole;actor.role=nextRole;actor.originalRole=privateState.originalRole;
-   for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","copiedSkillUsed","stolenRoleSkillUsed","borrowedSkill","borrowedSkillLock","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill","lastRoleAction"]){delete privateState[key];delete actor[key];}
+   for(const key of ["nativeRoleSkill","roleSkill","copiedRoleSkill","copiedRole","stolenPotion","copiedSkillUsed","borrowedSkill","borrowedSkillLock","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill","lastRoleAction"]){delete privateState[key];delete actor[key];}
    const mirrorChoices={...(privateState.awakeningSkillChoices||{})};if(mirrorChoices["AW-001"])mirrorChoices["AW-001"]={...mirrorChoices["AW-001"],copiedRole:null,copyFailed:true};privateState.awakeningSkillChoices=mirrorChoices;
    const engineChoices={...(actor.awakeningSkillChoices||{})};if(engineChoices["AW-001"])engineChoices["AW-001"]={...engineChoices["AW-001"],copiedRole:null,copyFailed:true};actor.awakeningSkillChoices=engineChoices;
    actor.privateState=privateState;actor.faction=nextFaction;actor.factionAlias=privateState.factionAlias;actor.effectCards=nextCards;
@@ -1110,7 +1110,7 @@ Deno.serve(async req=>{
   const awakeningScentSeer=actor.role==="seer"&&!actorIsWolf&&(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
   const actorIsSilenced=[...(Array.isArray(e.awakeningSilences)?e.awakeningSilences:[]),...(e.awakeningSilence?.enabled?[e.awakeningSilence]:[])].some((item:any)=>item?.enabled&&String(item.targetPlayerId)===String(actor.id));
   if(["seer_check","witch_save","witch_poison","witch_select_stolen_potion","witch_steal_potion"].includes(action)&&actorIsSilenced&&!(action==="seer_check"&&awakeningScentSeer))return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
-  if(actorIsWolf&&["seer_check","witch_save","witch_poison","witch_steal_potion","witch_select_stolen_potion"].includes(action))return out({error:"faction_skill_not_allowed",message:"当前属于狼人阵营，不能执行好人神职技能。"},403);
+  if(actorIsWolf&&["seer_check","witch_save","witch_poison","witch_steal_potion","witch_select_stolen_potion"].includes(action)&&!stolenRoleAllowed)return out({error:"faction_skill_not_allowed",message:"当前属于狼人阵营，不能执行原职业神职技能；移花接木取得的技能仍可使用。"},403);
   if(!nativeRole&&!copiedRoleAllowed&&!stolenRoleAllowed&&!usingStolenPotion&&!(action==="witch_select_stolen_potion"&&copiedRole==="witch")&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(action==="witch_pass"){
    if((copiedRole==="witch"||stolenRoleSkill==="witch")&&firstNight&&!privateState.stolenPotion?.type)return out({error:"请先选择解药或毒药，再决定本夜是否使用。"},409);
