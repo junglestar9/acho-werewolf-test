@@ -74,6 +74,7 @@ Deno.serve(async req=>{
    const active=r.status==="in_game"&&r.phase==="opening"&&deadline>0&&serverNow<deadline;
    const skills=Array.isArray(actorRow.private_state?.awakeningSkills)?actorRow.private_state.awakeningSkills:[];
    const choices=actorRow.private_state?.awakeningSkillChoices||{};
+   const slashUsedByOther=(e.awakeningSlashUsed===true&&choices["AW-003"]?.enabled!==true)||players.some((p:any)=>String(p.id)!==String(actor.id)&&(p.awakeningSkillChoices?.["AW-003"]?.enabled===true||p.privateState?.awakeningSkillChoices?.["AW-003"]?.enabled===true));
    const legalTargets=players.filter((p:any)=>alive(p)&&p.id!==actor.id).map((p:any)=>({id:String(p.seat),seat:p.seat,name:p.name}));
    const tasks:any[]=[];
    for(const item of skills){
@@ -94,7 +95,7 @@ Deno.serve(async req=>{
      }
      const choiceId=splitId||"启用";
      const choiceName=splitCard?"启用斩击，生成「"+String(splitCard.name||"效果卡")+"（转瞬）」":"启用斩击（本局没有预设卡）";
-     tasks.push({...common,kind:"slash_card",choice:enabled?choiceId:null,legalChoices:[{id:choiceId,name:choiceName}]});
+     tasks.push({...common,status:slashUsedByOther?"locked":common.status,unavailable:slashUsedByOther,kind:"slash_card",choice:enabled?choiceId:null,legalChoices:slashUsedByOther?[]:[{id:choiceId,name:choiceName}]});
     }
     if(code==="AW-005")tasks.push({...common,kind:"silence_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",name:"启用沉默"}]});
     if(code==="AW-006")tasks.push({...common,kind:"flame_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",name:"启用烈焰重生"}]});
@@ -200,7 +201,10 @@ Deno.serve(async req=>{
     const splitCardId=String(privateState.awakeningSplitCardId||"");
     const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
     const previousSplit=previousChoice||{};
+    const slashUsedByOther=(e.awakeningSlashUsed===true&&previousSplit.enabled!==true)||players.some((p:any)=>String(p.id)!==String(actor.id)&&(p.awakeningSkillChoices?.["AW-003"]?.enabled===true||p.privateState?.awakeningSkillChoices?.["AW-003"]?.enabled===true));
+    if(slashUsedByOther)return out({error:"斩击本局已由其他玩家发动，每局只能发动一次。"},409);
     if(b.enabled){
+     e.awakeningSlashUsed=true;
      if(!splitCardId){
       choices[skillCode]={enabled:true,decision:"activated",skillCode,activatedAt:new Date().toISOString(),splitProcessed:true,splitApplied:false,splitReason:"no_host_selected_card"};
      }else{
