@@ -230,7 +230,7 @@ Deno.serve(async req=>{
     target=players.find((p:any)=>alive(p)&&Number(p.seat)===targetSeat&&p.id!==actor.id);
     if(!target)return out({error:"invalid_awakening_target"},400);
     if(skillCode==="AW-001"){
-     targetRole=String(target.role||"");
+     targetRole=(isWolfFactionMember(target)||target.privateState?.faction==="wolf"||target.factionAlias==="反水者")?"wolf":String(target.role||"");
      copiedRole=["seer","witch","hunter"].includes(targetRole)?targetRole:null;
      // 万镜复制掌药师只取得行动资格，不在开局选择药剂或提前占用原掌药师药剂。
     }
