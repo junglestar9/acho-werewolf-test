@@ -384,7 +384,7 @@ Deno.serve(async req=>{
    // 原职业游侠被沉默时，无论客户端提交开枪还是弃权，都自动记录跳过并推进队列。
    const silenceBlocksNativeHunter=actorIsSilenced&&actor.role==="hunter"&&awakeningBaseRole==="hunter"&&!hasIndependentHunterSkill;
    if(Date.now()<Number(e.hunterIntroDeadline||0))return out({error:"hunter_intro_not_expired"},409);
-   if(Date.now()>=Number(e.hunterTurnDeadline||0)&&action==="hunter_shot")return out({error:"hunter_turn_expired"},409);
+   if(Date.now()>=Number(e.hunterTurnDeadline||0)&&action==="hunter_shot"&&!silenceBlocksNativeHunter)return out({error:"hunter_turn_expired"},409);
    let target=null;
    if(silenceBlocksNativeHunter){
     e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:null,action:"silenced_skip"});
