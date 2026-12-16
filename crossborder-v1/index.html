@@ -2964,14 +2964,14 @@ function renderOpeningOperations(data){
  }else if(revealBox)revealBox.hidden=true;
  $("playerOpeningTaskList").innerHTML=(data.tasks||[]).map(task=>{
   const title=labels[task.kind]||task.kind;
-  const selected=task.status==="selected"&&task.choice!==null;
+  const selected=task.status==="selected"&&task.choice!==null,unavailable=task.unavailable===true;
   const choices=(task.legalChoices||[]).map(choice=>{
    const value=typeof choice==="string"?choice:String(choice.id);
    const label=typeof choice==="string"?choice:(["slash_card","scent_activation","silence_activation","flame_activation"].includes(task.kind)?String(choice.name||"启用"):(String(choice.seat)+"号 · "+String(choice.name||"玩家")));
-   const locked=task.kind==="silence_activation"&&(selected||task.skipped);return '<button type="button" data-opening-task="'+esc(task.id)+'" data-opening-choice="'+esc(value)+'" class="alt" '+(locked?'disabled ':'')+' style="margin:4px 6px 4px 0;'+(selected&&String(task.choice)===value?'border:2px solid #e8c875;background:#5b4726;color:#fff':'')+'">'+esc(label)+'</button>';
+   const locked=unavailable||(task.kind==="silence_activation"&&(selected||task.skipped));return '<button type="button" data-opening-task="'+esc(task.id)+'" data-opening-choice="'+esc(value)+'" class="alt" '+(locked?'disabled ':'')+' style="margin:4px 6px 4px 0;'+(selected&&String(task.choice)===value?'border:2px solid #e8c875;background:#5b4726;color:#fff':'')+'">'+esc(label)+'</button>';
   }).join("");
-  const status=task.kind==="silence_activation"&&selected?"已启用，系统已随机选择目标":task.kind==="silence_activation"&&task.skipped?"已放弃，本局不再启用":selected?"已选择，可在倒计时结束前更换":task.skipped?"已选择不启用，截止时不会触发":"尚未决定";
-  const skipControl=(task.kind==="slash_card"&&selected)||(task.kind==="silence_activation"&&(selected||task.skipped))?'<small class="muted">'+(task.kind==="slash_card"?"斩击启用后不可撤销。":selected?"沉默启用后不可撤销，目标由系统随机选择。":"沉默已放弃，本局不能重新启用。")+'</small>':'<button type="button" data-opening-skip="'+esc(task.id)+'" class="alt" style="margin-top:5px">'+(["slash_card","scent_activation","silence_activation","flame_activation"].includes(task.kind)?"不启用":"不选择")+'</button>';
+  const status=unavailable?"本局斩击已由其他玩家发动，每局只能发动一次":task.kind==="silence_activation"&&selected?"已启用，系统已随机选择目标":task.kind==="silence_activation"&&task.skipped?"已放弃，本局不再启用":selected?"已选择，可在倒计时结束前更换":task.skipped?"已选择不启用，截止时不会触发":"尚未决定";
+  const skipControl=unavailable?'<small class="muted">本局斩击已使用，不能再次启用。</small>':(task.kind==="slash_card"&&selected)||(task.kind==="silence_activation"&&(selected||task.skipped))?'<small class="muted">'+(task.kind==="slash_card"?"斩击启用后不可撤销。":selected?"沉默启用后不可撤销，目标由系统随机选择。":"沉默已放弃，本局不能重新启用。")+'</small>':'<button type="button" data-opening-skip="'+esc(task.id)+'" class="alt" style="margin-top:5px">'+(["slash_card","scent_activation","silence_activation","flame_activation"].includes(task.kind)?"不启用":"不选择")+'</button>';
   return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>'+esc(title)+'</strong><div class="muted" style="font-size:12px;margin:4px 0">'+status+'</div><div>'+choices+'</div>'+skipControl+'</div>';
  }).join("")||'';
  if(window.__playerOpeningClock)clearInterval(window.__playerOpeningClock);
