@@ -177,7 +177,7 @@ Deno.serve(async req=>{
    }
    if(prior)delete e.awakeningGuardResolutions[p.id];
    actualDeath.alive=false;actualDeath.eliminatedRound=Number(e.round||1);invalidatePendingLegacy(e,actualDeath);
-   if(actualDeath.role==="witch"&&actualDeath.awakeningSkillChoices?.["AW-002"]?.enabled===true)actualDeath.awakeningScentDeathRound=Number(e.round||1);
+   if(actualDeath.role==="witch"&&!isWolfFactionMember(actualDeath)&&actualDeath.awakeningSkillChoices?.["AW-002"]?.enabled===true)actualDeath.awakeningScentDeathRound=Number(e.round||1);
    if(actualDeath.id!==p.id){d.id=actualDeath.id;d.reason=actualReason;}
    resolvedDeaths.push(d);
    const existingPlayerUpdate=updates.find((u:any)=>String(u.player_id)===String(actualDeath.id));if(existingPlayerUpdate)existingPlayerUpdate.is_alive=false;else updates.push({player_id:actualDeath.id,is_alive:false});
