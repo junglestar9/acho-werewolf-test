@@ -3212,7 +3212,8 @@ function renderPlayerInventory(d){
   const enabled=choice.enabled===true;
   const mirrorRoleName={wolf:"夜枭",villager:"平民",witch:"掌药者",hunter:"游侠",seer:"言灵师"};
   const mirrorStatus=code==="AW-001"&&choice.decision==="revealed"?(choice.copyFailed?"复制失效 · 目标为"+(mirrorRoleName[choice.targetRole]||choice.targetRole||"不可复制职业"):"复制成功 · 已复制"+(mirrorRoleName[choice.copiedRole]||choice.copiedRole||"职业技能")):"";
-  const status=mirrorStatus|| (enabled?(choice.decision==="pending"?"已选择目标":"已启用"):(choice.decision==="skip"?"未启用":phase==="opening"?"待决定":"未启用"));
+  const guardStatus=code==="AW-004"&&me.awakeningGuard?("守护对象 "+Number(me.awakeningGuard.targetSeat||choice.targetSeat||0)+" 号 · "+String(me.awakeningGuard.status||"守护生效中")):"";
+  const status=mirrorStatus||guardStatus||(enabled?(choice.decision==="pending"?"已选择目标":"已启用"):(choice.decision==="skip"?"未启用":phase==="opening"?"待决定":"未启用"));
    let controls="";
    if(opening){
     if(code==="AW-005"&&enabled){
