@@ -268,7 +268,7 @@ Deno.serve(async req=>{
     }
     if(skillCode==="AW-001"){delete privateState.copiedRole;delete privateState.stolenPotion;privateState.copiedSkillUsed=false;}
     choices[skillCode]={enabled:false,skillCode,...(skillCode==="AW-005"?{decision:"skip"}:{}),decidedAt:new Date().toISOString(),targetPlayerId:previousChoice?.targetPlayerId||null,targetSeat:previousChoice?.targetSeat||null,targetName:previousChoice?.targetName||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!!previousChoice?.copyFailed,stolenPotionType}:{})};
-    if(skillCode==="AW-005"&&e.awakeningSilence?.sourcePlayerId===actor.id)delete e.awakeningSilence;
+    if(skillCode==="AW-005"){const silences=Array.isArray(e.awakeningSilences)?e.awakeningSilences.slice():(e.awakeningSilence?.enabled?[e.awakeningSilence]:[]);e.awakeningSilences=silences.filter((item:any)=>String(item.sourcePlayerId)!==String(actor.id));delete e.awakeningSilence;}
    }else{
     const activatedAt=new Date().toISOString();
     choices[skillCode]={enabled:true,skillCode,activatedAt,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null,...(skillCode==="AW-001"?{targetRole,copiedRole,copyFailed:!copiedRole}:{ } ),...(skillCode==="AW-005"?{duration:"until_game_end"}:{}),...(skillCode==="AW-006"?{duration:"until_first_elimination",used:false}:{})};
@@ -277,7 +277,7 @@ Deno.serve(async req=>{
      privateState.copiedSkillUsed=false;
      delete privateState.stolenPotion;
     }
-    if(skillCode==="AW-005"&&target)e.awakeningSilence={enabled:true,skillCode,sourcePlayerId:actor.id,sourceSeat:actor.seat,targetPlayerId:target.id,targetSeat:target.seat,startedAt:activatedAt,expiresWhen:"game_ended"};
+    if(skillCode==="AW-005"&&target){const silences=Array.isArray(e.awakeningSilences)?e.awakeningSilences.slice():(e.awakeningSilence?.enabled?[e.awakeningSilence]:[]);e.awakeningSilences=[...silences.filter((item:any)=>String(item.sourcePlayerId)!==String(actor.id)),{enabled:true,skillCode,sourcePlayerId:actor.id,sourceSeat:actor.seat,targetPlayerId:target.id,targetSeat:target.seat,startedAt:activatedAt,expiresWhen:"game_ended"}];delete e.awakeningSilence;}
    }
    if(skillCode==="AW-004"){
     const guards=Array.isArray(e.awakeningGuards)?e.awakeningGuards.filter((g:any)=>String(g.guardianPlayerId)!==String(actor.id)):[];
@@ -1104,7 +1104,8 @@ Deno.serve(async req=>{
   const selectStolenPotionAction=action==="witch_select_stolen_potion";
   if((copiedRole==="witch"||stolenRoleSkill==="witch")&&!nativeRole&&stolenPotionAction&&!usingStolenPotion)return out({error:"尚未选择该药剂，或该药剂已经使用"},403);
   const awakeningScentSeer=actor.role==="seer"&&!actorIsWolf&&(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
-  if(["seer_check","witch_save","witch_poison","witch_select_stolen_potion","witch_steal_potion"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id&&!(action==="seer_check"&&awakeningScentSeer))return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
+  const actorIsSilenced=[...(Array.isArray(e.awakeningSilences)?e.awakeningSilences:[]),...(e.awakeningSilence?.enabled?[e.awakeningSilence]:[])].some((item:any)=>item?.enabled&&String(item.targetPlayerId)===String(actor.id));
+  if(["seer_check","witch_save","witch_poison","witch_select_stolen_potion","witch_steal_potion"].includes(action)&&actorIsSilenced&&!(action==="seer_check"&&awakeningScentSeer))return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
   if(actorIsWolf&&["seer_check","witch_save","witch_poison","witch_steal_potion","witch_select_stolen_potion"].includes(action))return out({error:"faction_skill_not_allowed",message:"当前属于狼人阵营，不能执行好人神职技能。"},403);
   if(!nativeRole&&!copiedRoleAllowed&&!stolenRoleAllowed&&!usingStolenPotion&&!(action==="witch_select_stolen_potion"&&copiedRole==="witch")&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(action==="witch_pass"){
