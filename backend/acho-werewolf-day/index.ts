@@ -89,7 +89,7 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
  actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;invalidatePendingLegacy(e,actual);
  const deathUpdate=updates.find((u:any)=>String(u.player_id)===String(actual.id));if(deathUpdate)deathUpdate.is_alive=false;else updates.push({player_id:actual.id,is_alive:false});
  if(actual.role==="witch"&&!isWolfFactionMember(actual)&&actual.awakeningSkillChoices?.["AW-002"]?.enabled===true)actual.awakeningScentDeathRound=Number(e.round||1);
- const hunterSkillLocked=actual.privateState?.borrowedSkillLock?.role==="hunter"&&Number(actual.privateState?.borrowedSkillLock?.round)===Number(e.round||1);
+ const hunterSkillLocked=actual.privateState?.borrowedSkillLock?.role==="hunter"&&Number(actual.privateState?.borrowedSkillLock?.round)===Number(e.round||1)&&(actual.privateState?.borrowedSkillLock?.source!=="YIHUA"||e.phase==="night");
  if(!hunterSkillLocked&&(actual.copiedRole==="hunter"||actual.stolenRoleSkill==="hunter"||actual.role==="hunter"))e.pendingHunters.push(actual.seat);
  (e.publicEvents??=[]).push({text:actualReason,seat:actual.seat,name:actual.name});
  return true;
@@ -166,7 +166,7 @@ Deno.serve(async req=>{
     if(!actual||!alive(actual))return out({error:"guardian_unavailable"},409);
     actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;invalidatePendingLegacy(e,actual);updates.push({player_id:actual.id,is_alive:false});
     (e.publicEvents??=[]).push({text:"守护失败"});
-    const hunterSkillLocked=actual.privateState?.borrowedSkillLock?.role==="hunter"&&Number(actual.privateState?.borrowedSkillLock?.round)===Number(e.round||1);
+    const hunterSkillLocked=actual.privateState?.borrowedSkillLock?.role==="hunter"&&Number(actual.privateState?.borrowedSkillLock?.round)===Number(e.round||1)&&(actual.privateState?.borrowedSkillLock?.source!=="YIHUA"||e.phase==="night");
     if(!hunterSkillLocked&&(actual.role==="hunter"||actual.copiedRole==="hunter"||actual.stolenRoleSkill==="hunter"||actual.privateState?.stolenRoleSkill==="hunter"))e.pendingHunters.push(actual.seat);
    }else{
     (e.publicEvents??=[]).push({text:"守护成功"});
