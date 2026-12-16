@@ -329,7 +329,7 @@ Deno.serve(async req=>{
      const priorRole=String(enginePlayer.role||"villager"),fromFaction=getFactionAlignment(enginePlayer),toFaction=fromFaction==="wolf"?"good":"wolf",nextRole=toFaction==="wolf"?"wolf":"villager";
      sourceState.effectCards=cardList.filter((c:any)=>String(c.id)!==String(pendingCardId));
      sourceState.faction=toFaction;sourceState.factionAlias=toFaction==="wolf"?"反水者":null;sourceState.originalRole=sourceState.originalRole||priorRole;sourceState.role=nextRole;enginePlayer.role=nextRole;enginePlayer.originalRole=sourceState.originalRole;
-     for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","copiedSkillUsed","stolenRoleSkillUsed","borrowedSkill","borrowedSkillLock","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill","lastRoleAction"]){delete sourceState[key];delete enginePlayer[key];}
+     for(const key of ["nativeRoleSkill","roleSkill","copiedRoleSkill","copiedRole","stolenPotion","copiedSkillUsed","stolenRoleSkillUsed","borrowedSkill","borrowedSkillLock","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill","lastRoleAction"]){delete sourceState[key];delete enginePlayer[key];}
      const mirrorChoices={...(sourceState.awakeningSkillChoices||{})};if(mirrorChoices["AW-001"])mirrorChoices["AW-001"]={...mirrorChoices["AW-001"],copiedRole:null,copyFailed:true};sourceState.awakeningSkillChoices=mirrorChoices;
      const engineChoices={...(enginePlayer.awakeningSkillChoices||{})};if(engineChoices["AW-001"])engineChoices["AW-001"]={...engineChoices["AW-001"],copiedRole:null,copyFailed:true};enginePlayer.awakeningSkillChoices=engineChoices;
      pending[pendingCardId]={...item,status:"executed",fromFaction,toFaction,resolvedAt:new Date().toISOString()};
@@ -445,6 +445,15 @@ Deno.serve(async req=>{
     choices[String(yihua.id)]={...choice,yihuaResolved:true,targetRole:targetRole||null,stolenRoleSkill,copyFailed:!stolenRoleSkill,failedReason:alreadyUsed>=2?"effect_card_game_limit_reached":!target?"target_unavailable":null,resolvedAt:new Date().toISOString()};
     ps.effectCardChoices=choices;
     if(stolenRoleSkill)ps.stolenRoleSkill=stolenRoleSkill;else delete ps.stolenRoleSkill;
+    if(stolenRoleSkill==="hunter"&&target){
+     const targetRow=(dbps||[]).find((x:any)=>String(x.id)===String(target.id));
+     const targetExisting=openingPlayerUpdates.find((x:any)=>String(x.player_id)===String(target.id));
+     const targetPs=structuredClone(targetExisting?.private_state||targetRow?.private_state||target.privateState||{});
+     targetPs.borrowedSkillLock={role:"hunter",round:1,source:"YIHUA"};
+     target.privateState={...(target.privateState||{}),borrowedSkillLock:targetPs.borrowedSkillLock};
+     target.borrowedSkillLock=targetPs.borrowedSkillLock;
+     saveOpeningPrivateState(target.id,targetPs);
+    }
     // 移花接木取得游侠技能时，原游侠保留自己的反击权，双方均可按原规则触发。
     ps.effectCards=cards.filter((c:any)=>String(c.id)!==String(yihua.id));
     const usedCards=Array.isArray(ps.usedEffectCards)?ps.usedEffectCards.slice():[];
@@ -879,7 +888,7 @@ Deno.serve(async req=>{
    // 反水后实际职业切换为夜枭；反向反水则成为平民。原身份保存在 originalRole 供身份牌显示。
    const nextRole=nextFaction==="wolf"?"wolf":"villager";
    privateState.originalRole=privateState.originalRole||priorRole;privateState.role=nextRole;actor.role=nextRole;actor.originalRole=privateState.originalRole;
-   for(const key of ["nativeRoleSkill","roleSkill","copiedRoleSkill","copiedRole","stolenPotion","copiedSkillUsed","borrowedSkill","borrowedSkillLock","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill","lastRoleAction"]){delete privateState[key];delete actor[key];}
+   for(const key of ["nativeRoleSkill","roleSkill","copiedRoleSkill","copiedRole","stolenPotion","copiedSkillUsed","stolenRoleSkillUsed","borrowedSkill","borrowedSkillLock","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill","lastRoleAction"]){delete privateState[key];delete actor[key];}
    const mirrorChoices={...(privateState.awakeningSkillChoices||{})};if(mirrorChoices["AW-001"])mirrorChoices["AW-001"]={...mirrorChoices["AW-001"],copiedRole:null,copyFailed:true};privateState.awakeningSkillChoices=mirrorChoices;
    const engineChoices={...(actor.awakeningSkillChoices||{})};if(engineChoices["AW-001"])engineChoices["AW-001"]={...engineChoices["AW-001"],copiedRole:null,copyFailed:true};actor.awakeningSkillChoices=engineChoices;
    actor.privateState=privateState;actor.faction=nextFaction;actor.factionAlias=privateState.factionAlias;actor.effectCards=nextCards;
