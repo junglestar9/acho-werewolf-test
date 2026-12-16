@@ -445,6 +445,12 @@ Deno.serve(async req=>{
     choices[String(yihua.id)]={...choice,yihuaResolved:true,targetRole:targetRole||null,stolenRoleSkill,copyFailed:!stolenRoleSkill,failedReason:alreadyUsed>=2?"effect_card_game_limit_reached":!target?"target_unavailable":null,resolvedAt:new Date().toISOString()};
     ps.effectCardChoices=choices;
     if(stolenRoleSkill)ps.stolenRoleSkill=stolenRoleSkill;else delete ps.stolenRoleSkill;
+    if(target&&stolenRoleSkill==="hunter"){
+     const targetPs=structuredClone(target.privateState||{});
+     targetPs.borrowedSkillLock={role:"hunter",round:Number(e.round||1),source:"YIHUA"};
+     target.privateState=targetPs;
+     saveOpeningPrivateState(String(target.id),targetPs);
+    }
     ps.effectCards=cards.filter((c:any)=>String(c.id)!==String(yihua.id));
     const usedCards=Array.isArray(ps.usedEffectCards)?ps.usedEffectCards.slice():[];
     usedCards.push({...yihua,usedCount:1,usedAt:new Date().toISOString(),openingResolved:true});
