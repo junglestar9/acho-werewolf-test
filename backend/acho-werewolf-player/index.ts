@@ -1100,7 +1100,7 @@ Deno.serve(async req=>{
   const selectStolenPotionAction=action==="witch_select_stolen_potion";
   if((copiedRole==="witch"||stolenRoleSkill==="witch")&&!nativeRole&&stolenPotionAction&&!usingStolenPotion)return out({error:"尚未选择该药剂，或该药剂已经使用"},403);
   const awakeningScentSeer=actor.role==="seer"&&!actorIsWolf&&(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
-  if(["seer_check","witch_save","witch_poison"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id&&!(action==="seer_check"&&awakeningScentSeer))return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
+  if(["seer_check","witch_save","witch_poison","witch_select_stolen_potion","witch_steal_potion"].includes(action)&&e.awakeningSilence?.enabled&&e.awakeningSilence.targetPlayerId===actor.id&&!(action==="seer_check"&&awakeningScentSeer))return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
   if(actorIsWolf&&["seer_check","witch_save","witch_poison","witch_steal_potion","witch_select_stolen_potion"].includes(action))return out({error:"faction_skill_not_allowed",message:"当前属于狼人阵营，不能执行好人神职技能。"},403);
   if(!nativeRole&&!copiedRoleAllowed&&!stolenRoleAllowed&&!usingStolenPotion&&!(action==="witch_select_stolen_potion"&&copiedRole==="witch")&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(action==="witch_pass"){
