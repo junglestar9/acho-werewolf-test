@@ -3221,7 +3221,14 @@ function renderPlayerInventory(d){
     }else if(code==="AW-005"){
      controls='<small>点击「启用」后，系统会随机选择一名其他存活玩家作为沉默目标；你不需要自行选择目标。点击「不启用」或 60 秒内未决定，均视为放弃。</small><div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">启用</button><button type="button" class="alt" data-skill-skip="'+index+'">不启用</button></div>';
     }else if(targetSkills.has(code)){
-     controls='<select class="player-target-select" data-skill-target="'+index+'"><option value="">选择目标玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"更换目标 / 确认":"启用技能")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">不启用</button></div>';
+     const selectedSeat=Number(choice.targetSeat||0);
+     const eligibleTargets=roster.filter(p=>p.alive!==false&&Number(p.seat)!==Number(me.seat));
+     const circleTargets=eligibleTargets.map(p=>{
+      const seat=Number(p.seat),selected=selectedSeat===seat;
+      const label=String(p.name||("玩家 "+seat));
+      return '<button type="button" data-skill-target-seat="'+index+'" data-seat="'+seat+'" '+(enabled?'disabled':'')+' aria-label="选择 '+seat+' 号 '+escapeText(label)+'" title="'+escapeText(label)+'" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:62px;padding:5px 3px;border:0;background:transparent;color:inherit;cursor:'+(enabled?'default':'pointer')+'"><span style="display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;font-size:18px;font-weight:800;background:'+(selected?'#e85b35':'#39465e')+';border:2px solid '+(selected?'#ffb45c':'#7c8ba5')+';color:#fff">'+seat+'</span><small style="max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escapeText(label)+'</small></button>';
+     }).join("");
+     controls='<small>'+(enabled?'已选择 '+selectedSeat+' 号玩家，目标已固定。':'点击一名其他存活玩家的圆标，立即选择目标。')+'</small><div style="display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap;margin:10px 0">'+(circleTargets||'<small>目前没有可选择的其他存活玩家。</small>')+'</div>';
     }else{
      const note=code==="AW-003"?"主持人可预设一张分裂卡；若未预设，启用斩击也不会生成「转瞬」卡。":code==="AW-006"?"首次被淘汰时免除本次淘汰，触发后本局失效。触发过程不会向玩家显示提示。":"";
      const slashStatus=choice.splitApplied===true?"斩击已启用；已生成独立「转瞬」卡。启用后不可撤销。": "斩击已启用；本局未预设分裂卡，因此不会生成「转瞬」卡。启用后不可撤销。";
@@ -3438,22 +3445,18 @@ function renderPlayerInventory(d){
   const usageCondition=code==="SHENFA"||String(card.name||"")==="神罚"?String(card.usageCondition||"").replace(/^目标必须是神职玩家。/,"目标可以是任何其他存活玩家。"):card.usageCondition;
   openRule(card.name||"效果卡",[card.effectText,usageCondition,card.usageLimit?("使用次数上限："+card.usageLimit):""].filter(Boolean).join("\n\n")||"暂无规则说明");
  }));
- const runSkill=async(index,enabled)=>{
+ const runSkill=async(index,enabled,targetSeat=null)=>{
   const skill=skills[index]||{},code=String(skill.code||skill.skill_code||"").toUpperCase();
-  let targetSeat=null;
-  if(enabled&&targetSkills.has(code)){
-   const select=skillBox.querySelector('[data-skill-target="'+index+'"]');
-   targetSeat=Number(select?.value||0);
-   if(!targetSeat){say("请先选择目标玩家");return}
-  }
+  if(enabled&&targetSkills.has(code)&&!Number(targetSeat)){say("请直接点击一名其他存活玩家的圆标");return}
   try{
-   await api("player",{roomCode:s.code,playerToken:s.player,action:"set_awakening_activation",skillCode:code,enabled,targetSeat});
-   say(enabled?"觉醒技能选择已保存":"已选择不启用该觉醒技能");
+   await api("player",{roomCode:s.code,playerToken:s.player,action:"set_awakening_activation",skillCode:code,enabled,targetSeat:Number(targetSeat)||null});
+   say(enabled?"觉醒技能目标已选择并保存":"已选择不启用该觉醒技能");
    await refresh();
   }catch(e){say("觉醒技能操作失败："+e.message);await refresh().catch(()=>{})}
  };
  skillBox?.querySelectorAll("[data-skill-enable]").forEach(button=>button.addEventListener("click",()=>runSkill(Number(button.dataset.skillEnable),true)));
  skillBox?.querySelectorAll("[data-skill-skip]").forEach(button=>button.addEventListener("click",()=>runSkill(Number(button.dataset.skillSkip),false)));
+ skillBox?.querySelectorAll("[data-skill-target-seat]").forEach(button=>button.addEventListener("click",()=>runSkill(Number(button.dataset.skillTargetSeat),true,Number(button.dataset.seat))));
  const runEffect=async(index,use,targetSeat=null)=>{
   const card=cards[index]||{},cardId=String(card.id||"");
   if(!cardId)return;
