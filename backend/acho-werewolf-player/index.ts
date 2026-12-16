@@ -958,7 +958,7 @@ Deno.serve(async req=>{
      });
      for(const bot of seerBots){
       const candidates=live.filter((p:any)=>p.id!==bot.id);
-      const scent=(bot.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&bot.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
+      const scent=String(bot.private_state?.awakeningBaseRole||bot.role)==="seer"&&(bot.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&bot.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
       const count=scent?Math.min(2,candidates.length):Math.min(1,candidates.length);
       for(let i=0;i<count;i++){
        const index=crypto.getRandomValues(new Uint32Array(1))[0]%candidates.length;
@@ -969,7 +969,7 @@ Deno.serve(async req=>{
     }else if(role==="witch"){
      const witchBots=bots.filter((bot:any)=>{
       const row=live.find((p:any)=>p.id===bot.id),stolen=bot.private_state?.stolenPotion;
-      return !!row&&!isWolfFactionMember(row)&&(row.role==="witch"||(row.copiedRole==="witch"&&(!stolen?.type||(stolen.used!==true&&["save","poison"].includes(stolen.type)))));
+      return !!row&&!isWolfFactionMember(row)&&((row.role==="witch"&&String(bot.private_state?.awakeningBaseRole||row.role)==="witch"&&bot.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled!==true)||(row.copiedRole==="witch"&&(!stolen?.type||(stolen.used!==true&&["save","poison"].includes(stolen.type)))));
      });
      const voteType=e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote");
      const wolfVotes=(e.actions||[]).filter((a:any)=>a.type===voteType&&live.some((p:any)=>p.id===a.playerId&&isWolfFactionMember(p)));
