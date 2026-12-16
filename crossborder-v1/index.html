@@ -2771,9 +2771,8 @@ function renderAssignmentAwakeningSkills(selected=[]){
 }
 function renderAssignmentSplitCards(selectedId=""){
  const root=$("assignPlayerSplitCards"),available=(window.__effectCardCatalog||[]).filter(c=>c.enabled!==false);
- if(!available.length){window.__draftAwakeningSplitCardId="";root.innerHTML='<span class="muted">效果卡库目前没有已启用的卡片，暂时无法预设斩击的第二张卡。</span>';return}
  if(!available.some(c=>String(c.id)===String(selectedId))){selectedId="";window.__draftAwakeningSplitCardId="";}
- root.innerHTML='<div class="muted" style="margin-bottom:8px">主持人可预先指定斩击生成的第二张卡；不指定也可以分配斩击，玩家仍可启用，但不会生成「转瞬」卡。无需另外分配原卡。</div>'+available.map(c=>'<label class="assignment-choice-button"><input type="radio" name="assignPlayerSplitCard" data-assign-split-card="'+escapeHtml(c.id)+'" '+(String(selectedId)===String(c.id)?'checked':'')+'><span>'+escapeHtml(c.name)+'（生成「转瞬」卡）</span></label>').join('');
+ root.innerHTML='<div class="muted" style="margin-bottom:8px">主持人可预先指定斩击生成的第二张卡；不指定也可以分配斩击，玩家仍可启用，但不会生成「转瞬」卡。无需另外分配原卡。</div><label class="assignment-choice-button"><input type="radio" name="assignPlayerSplitCard" data-assign-split-card="" '+(!selectedId?'checked':'')+'><span>不预设第二张卡</span></label>'+(available.length?available.map(c=>'<label class="assignment-choice-button"><input type="radio" name="assignPlayerSplitCard" data-assign-split-card="'+escapeHtml(c.id)+'" '+(String(selectedId)===String(c.id)?'checked':'')+'><span>'+escapeHtml(c.name)+'（生成「转瞬」卡）</span></label>').join(''):'<span class="muted">效果卡库目前没有已启用的卡片。</span>');
 }
 function syncAssignmentSplitCardPanel(){
  const section=$("assignPlayerSplitCardSection"),hasSlash=!!document.querySelector('[data-assign-awakening-skill="AW-003"]:checked');
