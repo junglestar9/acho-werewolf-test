@@ -564,7 +564,7 @@ Deno.serve(async req=>{
     target.originalRole="villager";
     target.faction="good";
     target.factionAlias=null;
-    for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","roleActionSkill"])delete target[key];
+    for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill","copiedSkillUsed","stolenRoleSkillUsed","borrowedSkill","borrowedSkillLock"])delete target[key];
     target.privateState=targetPs;
     upsertOpeningPlayerUpdate({player_id:target.id,role:"villager",private_state:targetPs});
     const targetPayload={playerId:target.id,playerSeat:target.seat,playerName:target.name,fromRole:targetRole,fromRoleName:NAMES[targetRole]||targetRole,toRole:"villager",toRoleName:"平民",faction:"good",awakeningSkillsPreserved:true,effectCardsPreserved:true};
