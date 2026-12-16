@@ -415,6 +415,25 @@ Deno.serve(async req=>{
      revealEvents.push({audience:"host",event_type:"awakening_mirror_resolved",payload:{skillCode:"AW-001",playerId:row.id,playerSeat:row.seat,playerName:row.display_name,...mirrorPayload,outcome:copiedRole?"success":"failed"}});
     }else if(choice.enabled===true&&choice.copiedRole){const mirrorOwner=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));if(!isWolfFactionMember(mirrorOwner))copiedRoles.push(String(choice.copiedRole));}
    }
+   // AW-002 / AW-004 / AW-006：开局 60 秒内未作决定，统一记录自动放弃，不触发技能。
+   for(const row of (dbps||[])){
+    if(row.is_alive===false)continue;
+    const openingEnginePlayer=(e.players||[]).find((p:any)=>String(p.id)===String(row.id));
+    const ps=structuredClone(openingEnginePlayer?.privateState||row.private_state||{});
+    const assigned=Array.isArray(ps.awakeningSkills)?ps.awakeningSkills:[];
+    const choices={...(ps.awakeningSkillChoices||{})};
+    let changed=false;
+    for(const skillCode of ["AW-002","AW-004","AW-006"]){
+     if(!assigned.some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()===skillCode))continue;
+     if(choices[skillCode])continue;
+     choices[skillCode]={enabled:false,decision:"skip",skillCode,decidedAt:new Date().toISOString(),autoSkipped:true,targetPlayerId:null,targetSeat:null,targetName:null};
+     changed=true;
+    }
+    if(changed){
+     ps.awakeningSkillChoices=choices;
+     saveOpeningPrivateState(row.id,ps);
+    }
+   }
    // AW-005 沉默：60 秒内未点击启用，默认放弃；只有主动启用时才随机指定目标。
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
