@@ -2773,7 +2773,7 @@ function renderAssignmentSplitCards(selectedId=""){
  const root=$("assignPlayerSplitCards"),available=(window.__effectCardCatalog||[]).filter(c=>c.enabled!==false);
  if(!available.length){window.__draftAwakeningSplitCardId="";root.innerHTML='<span class="muted">效果卡库目前没有已启用的卡片，暂时无法预设斩击的第二张卡。</span>';return}
  if(!available.some(c=>String(c.id)===String(selectedId))){selectedId="";window.__draftAwakeningSplitCardId="";}
- root.innerHTML='<div class="muted" style="margin-bottom:8px">主持人预先指定斩击生成的第二张卡；玩家启用斩击后，才会获得这张「转瞬」卡。无需另外分配原卡。</div>'+available.map(c=>'<label class="assignment-choice-button"><input type="radio" name="assignPlayerSplitCard" data-assign-split-card="'+escapeHtml(c.id)+'" '+(String(selectedId)===String(c.id)?'checked':'')+'><span>'+escapeHtml(c.name)+'（生成「转瞬」卡）</span></label>').join('');
+ root.innerHTML='<div class="muted" style="margin-bottom:8px">主持人可预先指定斩击生成的第二张卡；不指定也可以分配斩击，玩家仍可启用，但不会生成「转瞬」卡。无需另外分配原卡。</div>'+available.map(c=>'<label class="assignment-choice-button"><input type="radio" name="assignPlayerSplitCard" data-assign-split-card="'+escapeHtml(c.id)+'" '+(String(selectedId)===String(c.id)?'checked':'')+'><span>'+escapeHtml(c.name)+'（生成「转瞬」卡）</span></label>').join('');
 }
 function syncAssignmentSplitCardPanel(){
  const section=$("assignPlayerSplitCardSection"),hasSlash=!!document.querySelector('[data-assign-awakening-skill="AW-003"]:checked');
@@ -3222,8 +3222,9 @@ function renderPlayerInventory(d){
     }else if(targetSkills.has(code)){
      controls='<select class="player-target-select" data-skill-target="'+index+'"><option value="">选择目标玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"更换目标 / 确认":"启用技能")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">不启用</button></div>';
     }else{
-     const note=code==="AW-003"?"启用后，获得主持人预先指定的独立「转瞬」卡。":code==="AW-006"?"首次被淘汰时免除本次淘汰，触发后本局失效。触发过程不会向玩家显示提示。":"";
-     controls=(note?'<small>'+escapeText(note)+'</small>':'')+(code==="AW-003"&&enabled?'<small>斩击已启用；已生成主持人预设的「转瞬」卡。启用后不可撤销。</small>':'<div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"已启用":"启用")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">'+(enabled?"取消启用":"不启用")+'</button></div>');
+     const note=code==="AW-003"?"主持人可预设一张分裂卡；若未预设，启用斩击也不会生成「转瞬」卡。":code==="AW-006"?"首次被淘汰时免除本次淘汰，触发后本局失效。触发过程不会向玩家显示提示。":"";
+     const slashStatus=choice.splitApplied===true?"斩击已启用；已生成独立「转瞬」卡。启用后不可撤销。": "斩击已启用；本局未预设分裂卡，因此不会生成「转瞬」卡。启用后不可撤销。";
+     controls=(note?'<small>'+escapeText(note)+'</small>':'')+(code==="AW-003"&&enabled?'<small>'+escapeText(slashStatus)+'</small>':'<div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"已启用":"启用")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">'+(enabled?"取消启用":"不启用")+'</button></div>');
     }
    }
   const skillRules=skill.rules_json&&typeof skill.rules_json==="object"?skill.rules_json:{};
