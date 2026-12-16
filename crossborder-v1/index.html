@@ -3205,7 +3205,7 @@ function renderPlayerInventory(d){
  if(effectBox&&!cards.length)effectBox.innerHTML='<div class="player-inventory-empty">未分配效果卡</div>';
  const yihuaTargetAreaRoot=$("playerYihuaTargetArea");if(yihuaTargetAreaRoot)yihuaTargetAreaRoot.innerHTML="";
  const escapeText=value=>esc(String(value??""));
- const targetSkills=new Set(["AW-001","AW-004","AW-005"]);
+ const targetSkills=new Set(["AW-001","AW-004"]);
  if(skillBox)skillBox.innerHTML=skills.map((skill,index)=>{
   const code=String(skill.code||skill.skill_code||"").toUpperCase();
   const choice=awakeningChoices[code]||{};
@@ -3218,7 +3218,7 @@ function renderPlayerInventory(d){
     if(code==="AW-005"&&enabled){
      controls='<small>沉默已生效，目标为 '+Number(choice.targetSeat||0)+' 号。本局不可撤销或更改目标。</small>';
     }else if(code==="AW-005"){
-     controls='<small>点击一名其他存活玩家即可立即启用沉默。点击「不选择」或 60 秒内未选择，均视为放弃。</small><select class="player-target-select" data-skill-target="'+index+'" data-skill-auto-target="'+index+'"><option value="">选择目标玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" class="alt" data-skill-skip="'+index+'">不选择</button></div>';
+     controls='<small>点击「启用」后，系统会随机选择一名其他存活玩家作为沉默目标；你不需要自行选择目标。点击「不启用」或 60 秒内未决定，均视为放弃。</small><div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">启用</button><button type="button" class="alt" data-skill-skip="'+index+'">不启用</button></div>';
     }else if(targetSkills.has(code)){
      controls='<select class="player-target-select" data-skill-target="'+index+'"><option value="">选择目标玩家</option>'+targetOptions+'</select><div class="player-card-actions"><button type="button" data-skill-enable="'+index+'">'+(enabled?"更换目标 / 确认":"启用技能")+'</button><button type="button" class="alt" data-skill-skip="'+index+'">不启用</button></div>';
     }else{
