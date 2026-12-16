@@ -630,7 +630,7 @@ Deno.serve(async req=>{
    const openingPrivateStateByPlayer=new Map(openingPlayerUpdates.map((x:any)=>[x.player_id,x.private_state]));
    e.players=(e.players||[]).map((p:any)=>{const row=(dbps||[]).find((x:any)=>x.id===p.id);const ps=structuredClone(openingPrivateStateByPlayer.get(p.id)||row?.private_state||p.privateState||{});return {...p,privateState:ps,copiedRole:ps.copiedRole||p.copiedRole||null};});
    if(factionVictory)clearTransientAwakeningSplitCards(e,dbps,openingPlayerUpdates,openingHostState);
-   const scentHunter=(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
+   const scentHunter=(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role==="hunter"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.role)==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
    const livingWolvesForQueue=(e.players||[]).filter((p:any)=>alive(p)&&isWolfFactionMember(p));
    e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?livingWolvesForQueue.length>0&&(livingWolvesForQueue.length===1||livingWolvesForQueue.some((p:any)=>p.factionAlias!=="反水者")):(e.players||[]).some((p:any)=>alive(p)&&((!isWolfFactionMember(p)&&p.role===role&&(role!=="witch"||p.awakeningSkillChoices?.["AW-002"]?.enabled!==true))||p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role))||copiedRoles.includes(role));
    if(scentHunter)e.nightQueue.push("hunter_scent");
@@ -699,7 +699,7 @@ Deno.serve(async req=>{
     privateState.effectCards=nextCards;
     privateState.usedEffectCards=usedCards;
     actor.privateState=privateState;actor.effectCards=nextCards;actor.alive=false;actor.eliminatedRound=Number(e.round||1);
-    if(actor.role==="witch"&&privateState.awakeningSkillChoices?.["AW-002"]?.enabled===true){actor.awakeningScentDeathRound=Number(e.round||1);privateState.awakeningScentDeathRound=Number(e.round||1);actor.privateState=privateState;}
+    if(actor.role==="witch"&&String(actor.awakeningBaseRole||privateState.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.role)==="witch"&&privateState.awakeningSkillChoices?.["AW-002"]?.enabled===true){actor.awakeningScentDeathRound=Number(e.round||1);privateState.awakeningScentDeathRound=Number(e.round||1);actor.privateState=privateState;}
     e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:actor.id,sourceSeat:actor.seat,sourceName:actor.name,sourceRole,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,createdRound:Number(e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
     const hs=structuredClone(r.host_state||{});
     hs.players=(players||[]).map((p:any)=>({...p,alive:alive(p),roleName:NAMES[p.role]}));
@@ -998,7 +998,7 @@ Deno.serve(async req=>{
       }
      }
     }else if(role==="hunter_scent"){
-     const scentBots=bots.filter((bot:any)=>bot.role==="hunter"&&(bot.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&bot.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true&&live.some((p:any)=>p.id===bot.id));
+     const scentBots=bots.filter((bot:any)=>bot.role==="hunter"&&String(bot.private_state?.awakeningBaseRole||bot.role)==="hunter"&&(bot.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&bot.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true&&live.some((p:any)=>p.id===bot.id));
      for(const bot of scentBots)await submitBot(bot,"hunter_scent_pass");
     }
    }
@@ -1084,7 +1084,7 @@ Deno.serve(async req=>{
   const addPrivate=(type:string,payload:any)=>events.push({audience:"player_private",recipient_player_id:actor.id,event_type:type,payload});
   if(action==="hunter_scent_shot"||action==="hunter_scent_pass"){
    if(r.status!=="in_game"||r.phase!=="night"||e.activeRole!=="hunter_scent")return out({error:"not_hunter_scent_turn"},409);
-   if(actor.role!=="hunter"||!alive(actor)||actorIsWolf)return out({error:"not_allowed"},403);
+   if(actor.role!=="hunter"||String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.role)!=="hunter"||!alive(actor)||actorIsWolf)return out({error:"not_allowed"},403);
    const assigned=(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002");
    const choice=actorRow.private_state?.awakeningSkillChoices?.["AW-002"]||{};
    if(!assigned||choice.enabled!==true)return out({error:"awakening_scent_not_enabled"},403);
@@ -1120,7 +1120,7 @@ Deno.serve(async req=>{
   const usingStolenPotion=(stolenRoleSkill==="witch"||copiedRole==="witch")&&!!stolenPotion&&stolenPotion.type===stolenPotionAction;
   const selectStolenPotionAction=action==="witch_select_stolen_potion";
   if((copiedRole==="witch"||stolenRoleSkill==="witch")&&!nativeRole&&stolenPotionAction&&!usingStolenPotion)return out({error:"尚未选择该药剂，或该药剂已经使用"},403);
-  const awakeningScentSeer=actor.role==="seer"&&!actorIsWolf&&(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
+  const awakeningScentSeer=actor.role==="seer"&&String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.role)==="seer"&&!actorIsWolf&&(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
   const actorIsSilenced=[...(Array.isArray(e.awakeningSilences)?e.awakeningSilences:[]),...(e.awakeningSilence?.enabled?[e.awakeningSilence]:[])].some((item:any)=>item?.enabled&&String(item.targetPlayerId)===String(actor.id));
   if(["seer_check","witch_save","witch_poison","witch_select_stolen_potion","witch_steal_potion"].includes(action)&&actorIsSilenced&&!(action==="seer_check"&&awakeningScentSeer))return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用神职技能。"},403);
   if(actorIsWolf&&["seer_check","witch_save","witch_poison","witch_steal_potion","witch_select_stolen_potion"].includes(action)&&!stolenRoleAllowed)return out({error:"faction_skill_not_allowed",message:"当前属于狼人阵营，不能执行原职业神职技能；移花接木取得的技能仍可使用。"},403);
@@ -1161,7 +1161,7 @@ Deno.serve(async req=>{
   if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
   const effectiveAction=action==="wolf_vote"&&e.wolfRunoff?"wolf_runoff_vote":action;
   const scentSeerEnabled=awakeningScentSeer;
-  const scentWitchDisabled=actor.role==="witch"&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
+  const scentWitchDisabled=actor.role==="witch"&&String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.role)==="witch"&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
   if(scentWitchDisabled&&["witch_pass","witch_save","witch_poison"].includes(action))return out({error:"寻香魅影掌药师已失去解药和毒药，不执行普通掌药师行动。"},403);
   const priorAction=actions.find((a:any)=>a.playerId===actor.id&&a.type===effectiveAction);
   const priorSeerChecks=actions.filter((a:any)=>a.playerId===actor.id&&a.type==="seer_check");
