@@ -113,7 +113,8 @@ Deno.serve(async req=>{
   const enginePlayer=preEnginePlayer;
   const targetPlayersById=playerIndex;for(const p of publicState.players||[]){if(!targetPlayersById.has(String(p.id)))targetPlayersById.set(String(p.id),p);}
   const enginePrivateState=enginePlayer.privateState||{};
-  const identityRole=String(storedPrivateState.originalRole||enginePrivateState.originalRole||enginePlayer.originalRole||role||"");\n  const awakeningBaseRole=String(storedPrivateState.awakeningBaseRole||enginePrivateState.awakeningBaseRole||enginePlayer.awakeningBaseRole||identityRole||role||"");
+  const identityRole=String(storedPrivateState.originalRole||enginePrivateState.originalRole||enginePlayer.originalRole||role||"");
+  const awakeningBaseRole=String(storedPrivateState.awakeningBaseRole||enginePrivateState.awakeningBaseRole||enginePlayer.awakeningBaseRole||identityRole||role||"");
   const awakeningChoices=storedPrivateState.awakeningSkillChoices||enginePrivateState.awakeningSkillChoices||{};
   const mirrorChoice=awakeningChoices["AW-001"]||{};
   const copiedRole=mirrorChoice.enabled===true?String(storedPrivateState.copiedRole||mirrorChoice.copiedRole||enginePrivateState.copiedRole||enginePlayer.copiedRole||""):"";
