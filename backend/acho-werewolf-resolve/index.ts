@@ -128,6 +128,14 @@ Deno.serve(async req=>{
    let source=sourcePlayerId?players.find((p:any)=>String(p.id)===String(sourcePlayerId)&&alive(p)):null;
    if(!target||deaths.some(d=>d.id===target.id))return;
    if(tryBuxin(target,attackType,sourcePlayerId))return;
+   // 寻香狙击者必定殉身，但其攻击仍可被目标的「反弹」抵消；反弹不重复添加狙击者死亡。
+   if(source&&deaths.some(x=>String(x.id)===String(source.id)&&x.attackType==="scent_shooter_sacrifice")){
+    if(consumeRebound(target,attackType,source)){
+     effectEvents.push({audience:"screen",event_type:"effect_card_rebound",payload:{fromSeat:target.seat,toSeat:source.seat,attackType}});
+     publicEvents.push("反弹生效，攻击已反向传递");
+     return;
+    }
+   }
    let currentReason=reason;
    while(source&&alive(source)&&!deaths.some(x=>String(x.id)===String(source.id))){
     if(tryBuxin(target,attackType,source.id))return;
