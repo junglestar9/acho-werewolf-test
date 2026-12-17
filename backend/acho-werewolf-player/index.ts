@@ -718,24 +718,26 @@ Deno.serve(async req=>{
     usedCards.push({...card,usedCount:1,usedAt:new Date().toISOString(),usedUsageId:usageId,targetSeat:target.seat,targetName:target.name});
     privateState.effectCards=nextCards;
     privateState.usedEffectCards=usedCards;
-    actor.privateState=privateState;actor.effectCards=nextCards;actor.alive=false;actor.eliminatedRound=Number(e.round||1);
-    if(actor.role==="witch"&&String(actor.awakeningBaseRole||privateState.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.role)==="witch"&&privateState.awakeningSkillChoices?.["AW-002"]?.enabled===true){actor.awakeningScentDeathRound=Number(e.round||1);privateState.awakeningScentDeathRound=Number(e.round||1);actor.privateState=privateState;}
+    actor.privateState=privateState;actor.effectCards=nextCards;
     e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:actor.id,sourceSeat:actor.seat,sourceName:actor.name,sourceRole,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,createdRound:Number(e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
+    const deathRequestId=crypto.randomUUID();
+    e.pendingYizhiLegacyDeath={requestId:deathRequestId,playerId:actor.id,reason:"使用遗志",round:Number(e.round||1),createdAt:new Date().toISOString()};
     const hs=structuredClone(r.host_state||{});
     hs.players=(players||[]).map((p:any)=>({...p,alive:alive(p),roleName:NAMES[p.role]}));
     const publicState={...(r.public_state||{}),players:(players||[]).map((p:any)=>({id:p.id,seat:p.seat,name:p.name,alive:alive(p),online:p.online}))};
     const events=[
      {audience:"host",event_type:"effect_card_used",payload:{usageId,cardId,cardName:card.name||"遗志",cardCode:"YIZHI",playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,effect:"legacy_pending",targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,sourceRole,sourceRoleName:NAMES[sourceRole],outcome:"success",activation:"next_night"}},
-     {audience:"host",event_type:"player_eliminated",payload:{playerId:actor.id,seat:actor.seat,name:actor.name,reason:"使用遗志",round:Number(e.round||1)}},
-     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name||"遗志",effect:"legacy_pending",targetSeat:target.seat,targetName:target.name,sourceRole,activation:"next_night",message:"legacy_queued"}},
-     {audience:"screen",event_type:"player_eliminated",payload:{seat:actor.seat,name:actor.name,reason:"使用遗志"}}
+     {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name||"遗志",effect:"legacy_pending",targetSeat:target.seat,targetName:target.name,sourceRole,activation:"next_night",message:"legacy_queued"}}
     ];
     const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
      p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hs,p_status:r.status,p_phase:r.phase,
-     p_player_updates:[{player_id:actor.id,is_alive:false,private_state:privateState}],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+     p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
     });
     if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
-    return out({ok:true,authorized:true,executed:true,queued:true,cardId,cardName:card.name||"遗志",usageId,targetSeat:target.seat,targetName:target.name,sourceRole,sourceRoleName:NAMES[sourceRole],activation:"next_night",used:settlement?.usageCount??used+1,limit:2,version:settlement?.version,message:"legacy_queued"});
+    const deathResponse=await fetch(String(Deno.env.get("SUPABASE_URL"))+"/functions/v1/acho-werewolf-day",{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":"Bearer "+Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!},body:JSON.stringify({roomCode:code,token,action:"resolve_yizhi_legacy_death",requestId:deathRequestId})});
+    const deathPayload=await deathResponse.json().catch(()=>({error:"invalid_yizhi_death_response"}));
+    if(!deathResponse.ok)return out({error:"yizhi_death_resolution_pending",detail:deathPayload.error||"day_resolution_failed",requestId:deathRequestId,version:settlement?.version},502);
+    return out({ok:true,authorized:true,executed:true,queued:true,cardId,cardName:card.name||"遗志",usageId,targetSeat:target.seat,targetName:target.name,sourceRole,sourceRoleName:NAMES[sourceRole],activation:"next_night",deathProcessed:deathPayload.deathProcessed===true,guardPending:deathPayload.guardPending===true,phase:deathPayload.phase,used:settlement?.usageCount??used+1,limit:2,version:deathPayload.version??settlement?.version,message:"legacy_queued"});
    }
    // SHENFA: direct night elimination. It bypasses Buxin, reflection, guard/flame and target death passives.
    if(cardCode==="SHENFA"||String(card.name||"")==="神罚"){
