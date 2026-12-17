@@ -154,9 +154,9 @@ Deno.serve(async req=>{
   const updates:any[]=[],events:any[]=[];
   let result:any={ok:true};
   if(action==="resolve_yizhi_legacy_death"){
-   if(!host)return out({error:"host_only"},403);
    const pending=e.pendingYizhiLegacyDeath,requestId=String(b.requestId||"");
    if(!pending||!requestId||requestId!==pending.requestId)return out({error:"yizhi_death_request_mismatch"},409);
+   if(!host&&(!actor||String(actor.id)!==String(pending.playerId)))return out({error:"host_or_yizhi_owner_only"},403);
    const victim=players.find((p:any)=>String(p.id)===String(pending.playerId));
    if(!victim||!alive(victim))return out({error:"yizhi_death_target_unavailable"},409);
    const priorGuard=(e.awakeningGuardResolutions||{})[String(victim.id)];
