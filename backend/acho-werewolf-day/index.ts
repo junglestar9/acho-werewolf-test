@@ -32,9 +32,8 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
  const defenseSource=sourcePlayerId?(e.players||[]).find((x:any)=>String(x.id)===String(sourcePlayerId)&&alive(x)):null;
  const firstDefense=Number(defenseState.effectCardsUsed||0)<2?defenseCards.find((c:any)=>{
   const code=String(c.cardCode||"").toUpperCase();
-  if(defenseState.effectCardChoices?.[String(c.id)]?.decision!=="use")return false;
   if((code==="BUXIN"||String(c.name||"")==="不信")&&attackType==="sniper")return true;
-  if((code==="FANTAN"||String(c.name||"")==="反弹")&&defenseSource)return true;
+  if((code==="FANTAN"||String(c.name||"")==="反弹")&&defenseState.effectCardChoices?.[String(c.id)]?.decision==="use"&&defenseSource)return true;
   return false;
  }):null;
  const firstDefenseCode=String(firstDefense?.cardCode||"").toUpperCase();
@@ -42,8 +41,8 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
   const privateState=structuredClone(p.privateState||{});
   {
    const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
-   const index=cards.findIndex((c:any)=>(String(c.cardCode||"").toUpperCase()==="BUXIN"||String(c.name||"")==="不信")&&privateState.effectCardChoices?.[String(c.id)]?.decision==="use");
-   if(index>=0&&privateState.effectCardChoices?.[String(cards[index]?.id)]?.decision==="use"&&Number(privateState.effectCardsUsed||0)<2){
+   const index=cards.findIndex((c:any)=>(String(c.cardCode||"").toUpperCase()==="BUXIN"||String(c.name||"")==="不信"));
+   if(index>=0&&Number(privateState.effectCardsUsed||0)<2){
     const [card]=cards.splice(index,1),usedAt=new Date().toISOString(),usageId=crypto.randomUUID();
     const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards.slice():[];
     usedCards.push({...card,usedCount:1,usedAt,usedUsageId:usageId,triggerType:"sniper"});
