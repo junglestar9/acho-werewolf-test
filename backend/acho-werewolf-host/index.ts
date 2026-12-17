@@ -759,6 +759,30 @@ Deno.serve(async req=>{
    if(!response.ok)return out({error:"yizhi_death_resolution_pending",detail:payload.error||"day_resolution_failed"},502);
    yizhiDeathResult=payload;v=payload.version??v;phase=payload.phase??phase;
   }
+  let awakeningResumeResult:any=null;
+  if(!e.pendingYizhiLegacyDeath&&["resolve_awakening_guard","confirm_awakening_flame"].includes(action)){
+   let resumeSource="",resumeAction="",resumeRequestId="";
+   if(action==="confirm_awakening_flame"){
+    const resolution=(e.awakeningFlameResolutions||{})[String(b.playerId||"")]||Object.values(e.awakeningFlameResolutions||{}).find((x:any)=>x?.requestId===String(b.requestId||""));
+    resumeSource=String((resolution as any)?.source||"");
+    resumeRequestId=String((resolution as any)?.requestId||"");
+    resumeAction=resumeSource==="day"?"resume_awakening_flame":"resolve_night";
+   }else{
+    const resolution=Object.values(e.awakeningGuardResolutions||{}).find((x:any)=>String(x?.decidedAt||"")!=="");
+    resumeSource=String((resolution as any)?.source||"");
+    resumeAction=resumeSource==="day"?"resume_awakening_guard":"resolve_night";
+    resumeRequestId=String((resolution as any)?.requestId||"");
+   }
+   if(resumeSource==="day"||resumeSource==="night"){
+    const slug=resumeSource==="day"?"acho-werewolf-day":"acho-werewolf-resolve";
+    const body:any={roomCode:code,token,role:"host"};
+    if(resumeSource==="day"){body.action=resumeAction;if(resumeRequestId)body.requestId=resumeRequestId;}
+    const response=await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/${slug}`,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify(body)});
+    const payload=await response.json().catch(()=>({error:"invalid_awakening_resume_response"}));
+    if(!response.ok)return out({error:"awakening_resume_pending",detail:payload.error||"resume_failed"},502);
+    awakeningResumeResult=payload;v=payload.version??v;phase=payload.phase??phase;
+   }
+  }
   let testBotOpeningActions:any[]=[];
   let testBotEffectCardActions:any[]=[];
   if(action==="start_game"&&e.testModeEnabled===true){
@@ -857,6 +881,6 @@ Deno.serve(async req=>{
    if((remainingChats||0)>0)throw new Error("wolf_chat_clear_verification_failed");
    chatCleared=true;
   }
-  return out({...result,...(yizhiDeathResult?{yizhiDeathResult}:{}),version:v,phase,screenScene:hs.screenScene,chatCleared,chatDeletedCount,...(testBotOpeningActions.length?{testBotOpeningActions}:{}),...(testBotEffectCardActions.length?{testBotEffectCardActions}:{}),...(testBotVotes.length?{testBotVotes}:{})});
+  return out({...result,...(yizhiDeathResult?{yizhiDeathResult}:{}),...(awakeningResumeResult?{awakeningResumeResult}:{}),version:v,phase,screenScene:hs.screenScene,chatCleared,chatDeletedCount,...(testBotOpeningActions.length?{testBotOpeningActions}:{}),...(testBotEffectCardActions.length?{testBotEffectCardActions}:{}),...(testBotVotes.length?{testBotVotes}:{})});
  }catch(err){console.error("acho-werewolf-host",err);return out({error:"internal_error"},500);}
 });
