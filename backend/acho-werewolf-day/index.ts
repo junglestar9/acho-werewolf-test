@@ -81,7 +81,7 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
  if(!actual||!alive(actual))return false;
  const actualReason=actual.id===p.id?reason:"守护失败，守护者替目标承受死亡";
  const flameChoice=actual.awakeningSkillChoices?.["AW-006"]||actual.privateState?.awakeningSkillChoices?.["AW-006"]||{};
- if(!skipAwakeningFlame&&flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actual.id)]!==true){
+ if((!skipAwakeningFlame||actual.id!==p.id)&&flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actual.id)]!==true){
   const pending={requestId:crypto.randomUUID(),playerId:actual.id,seat:actual.seat,name:actual.name,reason:actualReason,source:"day",round:Number(e.round||1),phase:e.phase,createdAt:new Date().toISOString()};
   e.pendingAwakeningFlame=pending;e.pendingDayDeath={targetPlayerId:actual.id,reason:actualReason,source:"day",resumePhase:e.phase==="hunter"?(e.resumePhase||"day"):"day",flameRebirth:true};
   return false;
