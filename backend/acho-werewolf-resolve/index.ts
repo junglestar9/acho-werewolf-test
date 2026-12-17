@@ -142,7 +142,7 @@ Deno.serve(async req=>{
    let target=players.find((p:any)=>String(p.id)===String(targetId)&&alive(p));
    let source=sourcePlayerId?players.find((p:any)=>String(p.id)===String(sourcePlayerId)&&alive(p)):null;
    if(!target||deaths.some(d=>d.id===target.id))return;
-   // 同时启用不信与反弹时，按发牌顺序优先处理第一张符合本次攻击条件的卡。
+   // 同时持有不信并启用反弹时，按发牌顺序优先处理第一张符合本次攻击条件的卡。
    const firstDefense=applyFirstAssignedDefense(target,attackType,source);
    if(firstDefense==="immune")return;
    // 寻香狙击者必定殉身；若目标反弹，狙击者原本的殉身不重复结算。
@@ -172,7 +172,8 @@ Deno.serve(async req=>{
     }
    }
    deaths.push({id:target.id,reason:currentReason,sourcePlayerId:source?.id||null,attackType});
-  };  if(wolfTied)e.publicEvents=[...(e.publicEvents||[]),e.wolfRunoff?"夜枭第二轮袭击仍平票，今晚无人被袭击":"夜枭袭击投票平票，今晚无人被袭击"].slice(-30);
+  };
+  if(wolfTied)e.publicEvents=[...(e.publicEvents||[]),e.wolfRunoff?"夜枭第二轮袭击仍平票，今晚无人被袭击":"夜枭袭击投票平票，今晚无人被袭击"].slice(-30);
   if(wolfTargetId&&!save)addAttack(wolfTargetId,"昨夜出局","knife",wolfAttackSourceId);
   if(poison?.targetPlayerId)addAttack(poison.targetPlayerId,"昨夜中毒出局","poison",poison.playerId||null);
   const scentShots=actions.filter((a:any)=>a.type==="hunter_scent_shot");
