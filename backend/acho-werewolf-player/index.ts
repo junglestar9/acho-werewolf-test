@@ -93,9 +93,10 @@ Deno.serve(async req=>{
       if(cardError)throw cardError;
       splitCard=card;
      }
-     const choiceId=splitId||"启用";
-     const choiceName=splitCard?"启用斩击，生成「"+String(splitCard.name||"效果卡")+"（转瞬）」":"启用斩击（本局没有预设卡）";
-     tasks.push({...common,status:slashUsedByOther?"locked":common.status,unavailable:slashUsedByOther,kind:"slash_card",choice:enabled?choiceId:null,legalChoices:slashUsedByOther?[]:[{id:choiceId,name:choiceName}]});
+     const choiceId=splitId||"";
+     const choiceName=splitCard?"启用斩击，生成「"+String(splitCard.name||"效果卡")+"（转瞬）」":"主持人尚未预设转瞬卡";
+     const unavailable=slashUsedByOther||!splitCard;
+     tasks.push({...common,status:unavailable?"locked":common.status,unavailable,kind:"slash_card",choice:enabled&&splitCard?choiceId:null,legalChoices:unavailable?[]:[{id:choiceId,name:choiceName}]});
     }
     if(code==="AW-005")tasks.push({...common,kind:"silence_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",name:"启用沉默"}]});
     if(code==="AW-006")tasks.push({...common,kind:"flame_activation",choice:enabled?"启用":null,legalChoices:[{id:"启用",name:"启用烈焰重生"}]});
@@ -110,8 +111,11 @@ Deno.serve(async req=>{
    if(enabled&&["AW-001","AW-004"].includes(skillCode))b.targetSeat=Number(choice);
    if(enabled&&skillCode==="AW-003"){
      const splitId=String(actorRow.private_state?.awakeningSplitCardId||"");
-     if(splitId&&choice!==splitId&&choice!=="启用")return out({error:"opening_split_card_mismatch"},409);
-     if(!splitId&&choice!=="启用")return out({error:"opening_split_card_mismatch"},409);
+     if(!splitId)return out({error:"斩击尚未预设转瞬卡，不能启用。"},409);
+     const {data:splitCard,error:splitCardError}=await db.from("acho_effect_cards").select("id,enabled").eq("id",splitId).eq("enabled",true).maybeSingle();
+     if(splitCardError)throw splitCardError;
+     if(!splitCard)return out({error:"斩击预设卡已失效，不能启用。"},409);
+     if(choice!==splitId)return out({error:"opening_split_card_mismatch"},409);
     }
    if(enabled&&skillCode==="AW-005"&&choice!=="启用")return out({error:"invalid_opening_choice"},400);
    if(enabled&&skillCode==="AW-006"&&choice!=="启用")return out({error:"invalid_opening_choice"},400);
@@ -199,6 +203,12 @@ Deno.serve(async req=>{
    }
    if(skillCode==="AW-003"){
     const splitCardId=String(privateState.awakeningSplitCardId||"");
+    if(b.enabled){
+     if(!splitCardId)return out({error:"斩击尚未预设转瞬卡，不能启用。"},409);
+     const {data:availableSplitCard,error:availableSplitError}=await db.from("acho_effect_cards").select("id").eq("id",splitCardId).eq("enabled",true).maybeSingle();
+     if(availableSplitError)throw availableSplitError;
+     if(!availableSplitCard)return out({error:"斩击预设卡已失效，不能启用。"},409);
+    }
     const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
     const previousSplit=previousChoice||{};
     const slashUsedByOther=(e.awakeningSlashUsed===true&&previousSplit.enabled!==true)||players.some((p:any)=>String(p.id)!==String(actor.id)&&(p.awakeningSkillChoices?.["AW-003"]?.enabled===true||p.privateState?.awakeningSkillChoices?.["AW-003"]?.enabled===true));
@@ -466,16 +476,7 @@ Deno.serve(async req=>{
     choices[String(yihua.id)]={...choice,yihuaResolved:true,targetRole:targetRole||null,stolenRoleSkill,copyFailed:!stolenRoleSkill,failedReason:alreadyUsed>=2?"effect_card_game_limit_reached":!target?"target_unavailable":null,resolvedAt:new Date().toISOString()};
     ps.effectCardChoices=choices;
     if(stolenRoleSkill)ps.stolenRoleSkill=stolenRoleSkill;else delete ps.stolenRoleSkill;
-    if(stolenRoleSkill==="hunter"&&target){
-     const targetRow=(dbps||[]).find((x:any)=>String(x.id)===String(target.id));
-     const targetExisting=openingPlayerUpdates.find((x:any)=>String(x.player_id)===String(target.id));
-     const targetPs=structuredClone(targetExisting?.private_state||targetRow?.private_state||target.privateState||{});
-     targetPs.borrowedSkillLock={role:"hunter",round:1,source:"YIHUA"};
-     target.privateState={...(target.privateState||{}),borrowedSkillLock:targetPs.borrowedSkillLock};
-     target.borrowedSkillLock=targetPs.borrowedSkillLock;
-     saveOpeningPrivateState(target.id,targetPs);
-    }
-    // 移花接木取得游侠技能时，原游侠保留自己的反击权，双方均可按原规则触发。
+    // 移花接木选中游侠时，偷取者与原游侠双方都保留反击权，不给原游侠写入技能锁。
     ps.effectCards=cards.filter((c:any)=>String(c.id)!==String(yihua.id));
     const usedCards=Array.isArray(ps.usedEffectCards)?ps.usedEffectCards.slice():[];
     usedCards.push({...yihua,usedCount:1,usedAt:new Date().toISOString(),openingResolved:true});
