@@ -123,14 +123,32 @@ Deno.serve(async req=>{
    );
    return true;
   };
+  const applyFirstAssignedDefense=(target:any,attackType:string,source:any)=>{
+   const ps=target?.privateState||{},cards=Array.isArray(ps.effectCards)?ps.effectCards:[];
+   if(Number(ps.effectCardsUsed||0)>=2)return "none";
+   const first=cards.find((card:any)=>{
+    const code=String(card.cardCode||"").toUpperCase();
+    if(ps.effectCardChoices?.[String(card.id)]?.decision!=="use")return false;
+    if(code==="BUXIN"||String(card.name||"")==="不信")return ["knife","poison","sniper"].includes(attackType);
+    if(code==="FANTAN"||String(card.name||"")==="反弹")return !!source&&alive(source);
+    return false;
+   });
+   if(!first)return "none";
+   const code=String(first.cardCode||"").toUpperCase();
+   if(code==="BUXIN"||String(first.name||"")==="不信")return tryBuxin(target,attackType,source?.id||null)?"immune":"none";
+   if(code==="FANTAN"||String(first.name||"")==="反弹")return consumeRebound(target,attackType,source)?"rebound":"none";
+   return "none";
+  };
   const addAttack=(targetId:string,reason:string,attackType:string,sourcePlayerId:string|null=null)=>{
    let target=players.find((p:any)=>String(p.id)===String(targetId)&&alive(p));
    let source=sourcePlayerId?players.find((p:any)=>String(p.id)===String(sourcePlayerId)&&alive(p)):null;
    if(!target||deaths.some(d=>d.id===target.id))return;
-   if(tryBuxin(target,attackType,sourcePlayerId))return;
-   // 寻香狙击者必定殉身，但其攻击仍可被目标的「反弹」抵消；反弹不重复添加狙击者死亡。
+   // 同时启用不信与反弹时，按发牌顺序优先处理第一张符合本次攻击条件的卡。
+   const firstDefense=applyFirstAssignedDefense(target,attackType,source);
+   if(firstDefense==="immune")return;
+   // 寻香狙击者必定殉身；若目标反弹，狙击者原本的殉身不重复结算。
    if(source&&deaths.some(x=>String(x.id)===String(source.id)&&x.attackType==="scent_shooter_sacrifice")){
-    if(consumeRebound(target,attackType,source)){
+    if(firstDefense==="rebound"){
      effectEvents.push({audience:"screen",event_type:"effect_card_rebound",payload:{fromSeat:target.seat,toSeat:source.seat,attackType}});
      publicEvents.push("反弹生效，攻击已反向传递");
      return;
@@ -138,8 +156,14 @@ Deno.serve(async req=>{
    }
    let currentReason=reason;
    while(source&&alive(source)&&!deaths.some(x=>String(x.id)===String(source.id))){
-    if(tryBuxin(target,attackType,source.id))return;
-    if(!consumeRebound(target,attackType,source))break;
+    let defense="none";
+    if(firstDefense==="rebound"&&target.id===String(targetId)){
+     defense="rebound";
+    }else{
+     defense=applyFirstAssignedDefense(target,attackType,source);
+    }
+    if(defense==="immune")return;
+    if(defense!=="rebound")break;
     effectEvents.push({audience:"screen",event_type:"effect_card_rebound",payload:{fromSeat:target.seat,toSeat:source.seat,attackType}});
     publicEvents.push("反弹生效，攻击已反向传递");
     const previous=target;target=source;source=previous;
