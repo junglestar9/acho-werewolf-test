@@ -380,7 +380,7 @@ Deno.serve(async req=>{
    if(!latest||Number(latest.round)!==Number(e.round||1))return out({error:"day_vote_not_resolved"},409);
    finishAfterDeaths(e,players,"night");
    if(e.phase==="night"&&Array.isArray(e.pendingLegacy)&&e.pendingLegacy.length){
-    const pending=e.pendingLegacy.slice(),remaining:any[]=[];
+    const pending=e.pendingLegacy.slice(),remaining:any[]=[];let legacyApplied=false;
     for(const item of pending){
      const target=players.find((p:any)=>String(p.id)===String(item.targetPlayerId));
      const inheritedRole=String(item.sourceRole||"");
@@ -390,18 +390,25 @@ Deno.serve(async req=>{
      for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","copiedSkillUsed","stolenRoleSkillUsed","borrowedSkill","borrowedSkillLock"])delete target[key];
      ps.role=inheritedRole;ps.originalRole=inheritedRole;ps.faction=inheritedRole==="wolf"?"wolf":"good";ps.factionAlias=null;
      for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","stolenPotion","copiedSkillUsed","stolenRoleSkillUsed","witchHistory","seerHistory","lastVoyeurResult"])delete ps[key];
-     target.privateState=ps;
+     target.privateState=ps;legacyApplied=true;
      updates.push({player_id:target.id,role:inheritedRole,private_state:ps});
      events.push({audience:"host",event_type:"legacy_inheritance_applied",payload:{playerId:target.id,seat:target.seat,name:target.name,role:inheritedRole,roleName:roleName[inheritedRole],fromPlayerId:item.sourcePlayerId,fromSeat:item.sourceSeat,fromName:item.sourceName,round:e.round}});
      events.push({audience:"player_private",recipient_player_id:target.id,event_type:"legacy_inheritance_applied",payload:{role:inheritedRole,roleName:roleName[inheritedRole],round:e.round,message:"legacy_inheritance_applied"}});
      events.push({audience:"screen",event_type:"legacy_inheritance_applied",payload:{seat:target.seat,name:target.name,roleName:roleName[inheritedRole],round:e.round}});
     }
     e.pendingLegacy=remaining;
+    if(legacyApplied){const inheritanceWin=victory(players,e.rules);if(inheritanceWin){e.status="ended";e.phase="ended";e.winner=inheritanceWin.winner;e.winReason=inheritanceWin.reason;}}
    }
    e.dayFlow=null;
-   events.push({audience:"host",event_type:"next_night_started",payload:{round:e.round,nightQueue:e.nightQueue}});
-   events.push({audience:"screen",event_type:"night_started",payload:{round:e.round}});
-   result={...result,phase:e.phase,round:e.round,nightQueue:e.nightQueue||[],winner:e.winner||null};
+   if(e.status==="ended"){
+    events.push({audience:"host",event_type:"game_victory",payload:{winner:e.winner,reason:e.winReason,round:e.round}});
+    events.push({audience:"screen",event_type:"game_victory",payload:{winner:e.winner,reason:e.winReason}});
+    result={...result,phase:e.phase,winner:e.winner,winReason:e.winReason};
+   }else{
+    events.push({audience:"host",event_type:"next_night_started",payload:{round:e.round,nightQueue:e.nightQueue}});
+    events.push({audience:"screen",event_type:"night_started",payload:{round:e.round}});
+    result={...result,phase:e.phase,round:e.round,nightQueue:e.nightQueue||[],winner:e.winner||null};
+   }
   }else if(action==="force_skip_hunters"){
    if(!host)return out({error:"host_only"},403);
    if(e.phase!=="hunter"||!Array.isArray(e.pendingHunters)||!e.pendingHunters.length)return out({error:"no_pending_hunter_action"},409);
