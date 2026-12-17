@@ -105,9 +105,13 @@ function finishAfterDeaths(e:any,players:any[],resume:string){
    const deathRound=Number(p.awakeningScentDeathRound||0);
    const choice=p.awakeningSkillChoices?.["AW-002"]||p.privateState?.awakeningSkillChoices?.["AW-002"]||{};
    const baseRole=String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role||"");
-   if(baseRole==="witch"&&choice.enabled===true&&deathRound>0&&e.round>=deathRound+4&&p.alive===false){
-    p.alive=true;p.is_alive=true;delete p.awakeningScentDeathRound;revived.push(p.id);
-    (e.publicEvents??=[]).push({text:"余香归来",seat:p.seat,name:p.name});
+   if(baseRole==="witch"&&choice.enabled===true&&deathRound>0&&e.round>=deathRound+4){
+    // 到达原定归来轮次时，无论玩家是否已被复活卡救活，都必须清除旧的死亡轮次记录。
+    delete p.awakeningScentDeathRound;
+    if(p.alive===false){
+     p.alive=true;p.is_alive=true;revived.push(p.id);
+     (e.publicEvents??=[]).push({text:"余香归来",seat:p.seat,name:p.name});
+    }
    }
   }
   e.pendingScentRevivalUpdates=[...(e.pendingScentRevivalUpdates||[]),...revived];
