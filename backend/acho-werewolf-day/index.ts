@@ -97,11 +97,29 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
 function finishAfterDeaths(e:any,players:any[],resume:string){
  if(e.pendingAwakeningGuard||e.pendingAwakeningFlame||e.pendingDayDeath)return null;
  if(e.pendingHunters.length){e.resumePhase=resume;e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;return null;}
+ // AW-002「余香归来」必须在胜负判定前结算，避免玩家本应复活却先被判定结束游戏。
+ if(resume==="night"){
+  e.round=(e.round||1)+1;
+  const revived:any[]=[];
+  for(const p of players){
+   const deathRound=Number(p.awakeningScentDeathRound||0);
+   const choice=p.awakeningSkillChoices?.["AW-002"]||p.privateState?.awakeningSkillChoices?.["AW-002"]||{};
+   const baseRole=String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role||"");
+   if(baseRole==="witch"&&choice.enabled===true&&deathRound>0&&e.round>=deathRound+4&&p.alive===false){
+    p.alive=true;p.is_alive=true;delete p.awakeningScentDeathRound;revived.push(p.id);
+    (e.publicEvents??=[]).push({text:"余香归来",seat:p.seat,name:p.name});
+   }
+  }
+  e.pendingScentRevivalUpdates=[...(e.pendingScentRevivalUpdates||[]),...revived];
+ }
  const win=victory(players,e.rules);
  if(win){e.status="ended";e.phase="ended";e.winner=win.winner;e.winReason=win.reason;return win;}
  e.phase=resume;
- if(resume==="night"){e.round=(e.round||1)+1;const revived:any[]=[];for(const p of players){const deathRound=Number(p.awakeningScentDeathRound||0);if(String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="witch"&&(p.awakeningSkillChoices?.["AW-002"]||p.privateState?.awakeningSkillChoices?.["AW-002"])?.enabled===true&&deathRound>0&&e.round>=deathRound+4&&p.alive===false){p.alive=true;delete p.awakeningScentDeathRound;revived.push(p.id);(e.publicEvents??=[]).push({text:"余香归来",seat:p.seat,name:p.name});}}e.pendingScentRevivalUpdates=[...(e.pendingScentRevivalUpdates||[]),...revived];e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];e.nightQueue=["wolf","witch","seer"].filter(role=>role==="wolf"?(()=>{const living=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));return living.length>0&&(living.some((p:any)=>p.factionAlias!=="反水者")||living.length===1);})():players.some((p:any)=>alive(p)&&(((!isWolfFactionMember(p)&&p.role===role&&!(role==="witch"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))||p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role)||( !isWolfFactionMember(p)&&p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true)))));
-   if(players.some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role==="hunter"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.role)==="hunter"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))e.nightQueue.push("hunter_scent");}
+ if(resume==="night"){
+  e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];
+  e.nightQueue=["wolf","witch","seer"].filter(role=>role==="wolf"?(()=>{const living=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));return living.length>0&&(living.some((p:any)=>p.factionAlias!=="反水者")||living.length===1);})():players.some((p:any)=>alive(p)&&(((!isWolfFactionMember(p)&&p.role===role&&!(role==="witch"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))||p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role)||( !isWolfFactionMember(p)&&p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true)))));
+  if(players.some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role==="hunter"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.role)==="hunter"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))e.nightQueue.push("hunter_scent");
+ }
  return null;
 }
 Deno.serve(async req=>{
