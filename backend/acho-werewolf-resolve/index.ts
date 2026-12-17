@@ -154,24 +154,25 @@ Deno.serve(async req=>{
     }
    }
    let currentReason=reason;
-   while(source&&alive(source)&&!deaths.some(x=>String(x.id)===String(source.id))){
-    let defense="none";
-    if(firstDefense==="rebound"&&target.id===String(targetId)){
-     defense="rebound";
-    }else{
-     defense=applyFirstAssignedDefense(target,attackType,source);
-    }
-    if(defense==="immune")return;
-    if(defense!=="rebound")break;
+   if(firstDefense==="rebound"){
     effectEvents.push({audience:"screen",event_type:"effect_card_rebound",payload:{fromSeat:target.seat,toSeat:source.seat,attackType}});
     publicEvents.push("反弹生效，攻击已反向传递");
     const previous=target;target=source;source=previous;
     if(deaths.some(x=>x.id===target.id))return;
     currentReason="被反弹攻击击中出局";
+    while(source&&alive(source)&&!deaths.some(x=>String(x.id)===String(source.id))){
+     const defense=applyFirstAssignedDefense(target,attackType,source);
+     if(defense==="immune")return;
+     if(defense!=="rebound")break;
+     effectEvents.push({audience:"screen",event_type:"effect_card_rebound",payload:{fromSeat:target.seat,toSeat:source.seat,attackType}});
+     publicEvents.push("反弹生效，攻击已反向传递");
+     const previousTarget=target;target=source;source=previousTarget;
+     if(deaths.some(x=>x.id===target.id))return;
+     currentReason="被反弹攻击击中出局";
+    }
    }
    deaths.push({id:target.id,reason:currentReason,sourcePlayerId:source?.id||null,attackType});
-  };
-  if(wolfTied)e.publicEvents=[...(e.publicEvents||[]),e.wolfRunoff?"夜枭第二轮袭击仍平票，今晚无人被袭击":"夜枭袭击投票平票，今晚无人被袭击"].slice(-30);
+  };  if(wolfTied)e.publicEvents=[...(e.publicEvents||[]),e.wolfRunoff?"夜枭第二轮袭击仍平票，今晚无人被袭击":"夜枭袭击投票平票，今晚无人被袭击"].slice(-30);
   if(wolfTargetId&&!save)addAttack(wolfTargetId,"昨夜出局","knife",wolfAttackSourceId);
   if(poison?.targetPlayerId)addAttack(poison.targetPlayerId,"昨夜中毒出局","poison",poison.playerId||null);
   const scentShots=actions.filter((a:any)=>a.type==="hunter_scent_shot");
