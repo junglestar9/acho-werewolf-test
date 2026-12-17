@@ -26,7 +26,7 @@ const roleName:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌
 function victory(players:any[],rules:any){
  return evaluateFactionVictory(players,rules);
 }
-function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],events:any[]=[],sourcePlayerId:string|null=null){
+function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],events:any[]=[],sourcePlayerId:string|null=null,skipAwakeningFlame=false){
  if(!p||!alive(p))return false;
  if(attackType==="sniper"){
   const privateState=structuredClone(p.privateState||{});
@@ -81,7 +81,7 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
  if(!actual||!alive(actual))return false;
  const actualReason=actual.id===p.id?reason:"守护失败，守护者替目标承受死亡";
  const flameChoice=actual.awakeningSkillChoices?.["AW-006"]||actual.privateState?.awakeningSkillChoices?.["AW-006"]||{};
- if(actual.id===p.id&&flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actual.id)]!==true){
+ if(!skipAwakeningFlame&&actual.id===p.id&&flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actual.id)]!==true){
   const pending={requestId:crypto.randomUUID(),playerId:actual.id,seat:actual.seat,name:actual.name,reason:actualReason,source:"day",round:Number(e.round||1),phase:e.phase,createdAt:new Date().toISOString()};
   e.pendingAwakeningFlame=pending;e.pendingDayDeath={targetPlayerId:actual.id,reason:actualReason,source:"day",resumePhase:e.phase==="hunter"?(e.resumePhase||"day"):"day",flameRebirth:true};
   return false;
@@ -150,10 +150,33 @@ Deno.serve(async req=>{
   }
   if(e.pendingAwakeningGuard&&action!=="resume_awakening_guard")return out({error:"awakening_guard_pending",message:"守护裁定尚未完成。"},409);
   if(e.pendingAwakeningFlame&&action!=="resume_awakening_flame")return out({error:"awakening_flame_pending",message:"烈焰重生确认尚未完成。"},409);
-  if(e.pendingDayDeath&&!["resume_awakening_guard","resume_awakening_flame"].includes(action))return out({error:"awakening_guard_pending",message:"淘汰裁定尚未完成，当前结算已暂停。"},409);
+  if(e.pendingDayDeath&&!["resume_awakening_guard","resume_awakening_flame","resolve_yizhi_legacy_death"].includes(action))return out({error:"awakening_guard_pending",message:"淘汰裁定尚未完成，当前结算已暂停。"},409);
   const updates:any[]=[],events:any[]=[];
   let result:any={ok:true};
-  if(action==="resume_awakening_guard"){
+  if(action==="resolve_yizhi_legacy_death"){
+   if(!host)return out({error:"host_only"},403);
+   const pending=e.pendingYizhiLegacyDeath,requestId=String(b.requestId||"");
+   if(!pending||!requestId||requestId!==pending.requestId)return out({error:"yizhi_death_request_mismatch"},409);
+   const victim=players.find((p:any)=>String(p.id)===String(pending.playerId));
+   if(!victim||!alive(victim))return out({error:"yizhi_death_target_unavailable"},409);
+   const priorGuard=(e.awakeningGuardResolutions||{})[String(victim.id)];
+   const expectedDeadId=priorGuard?.decision==="failure"?String(priorGuard.guardianPlayerId):String(victim.id);
+   // The legacy effect is already queued. Guard success saves the holder; guard failure transfers the death to the guardian.
+   e.pendingDayDeath=null;e.pendingAwakeningGuard=null;
+   const died=die(e,victim,String(pending.reason||"使用遗志"),"",updates,events,null,true);
+   if(e.pendingAwakeningGuard){
+    result={...result,phase:e.phase,guardPending:true,playerSeat:victim.seat};
+   }else{
+    e.pendingYizhiLegacyDeath=null;
+    const dead=players.find((p:any)=>String(p.id)===expectedDeadId&&!alive(p));
+    if(dead){
+     events.push({audience:"host",event_type:"player_eliminated",payload:{playerId:dead.id,seat:dead.seat,name:dead.name,reason:dead.id===victim.id?String(pending.reason||"使用遗志"):"守护失败，守护者替目标承受死亡",round:Number(pending.round||e.round||1)}});
+     events.push({audience:"screen",event_type:"player_eliminated",payload:{seat:dead.seat,name:dead.name,reason:dead.id===victim.id?String(pending.reason||"使用遗志"):"守护失败，守护者替目标承受死亡"}});
+    }
+    const win=finishAfterDeaths(e,players,"day");
+    result={...result,phase:e.phase,playerEliminated:!alive(victim),playerSeat:victim.seat,deathProcessed:!!died,winner:win?.winner||null};
+   }
+  }else if(action==="resume_awakening_guard"){
    if(!host)return out({error:"host_only"},403);
    const pending=e.pendingDayDeath;
    if(!pending||e.pendingAwakeningGuard)return out({error:"no_day_guard_resolution_pending"},409);
