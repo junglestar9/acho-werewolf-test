@@ -89,7 +89,7 @@ Deno.serve(async req=>{
    if(!target||!alive(target))return false;
    const privateState=structuredClone(target.privateState||{});
    const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
-   const index=cards.findIndex((c:any)=>(String(c.cardCode||"").toUpperCase()==="BUXIN"||String(c.name||"")==="不信")&&privateState.effectCardChoices?.[String(c.id)]?.decision==="use");
+   const index=cards.findIndex((c:any)=>(String(c.cardCode||"").toUpperCase()==="BUXIN"||String(c.name||"")==="不信"));
    if(index<0)return false;
    const usageCount=Number(privateState.effectCardsUsed||0);
    if(usageCount>=2)return false;
@@ -128,9 +128,8 @@ Deno.serve(async req=>{
    if(Number(ps.effectCardsUsed||0)>=2)return "none";
    const first=cards.find((card:any)=>{
     const code=String(card.cardCode||"").toUpperCase();
-    if(ps.effectCardChoices?.[String(card.id)]?.decision!=="use")return false;
     if(code==="BUXIN"||String(card.name||"")==="不信")return ["knife","poison","sniper"].includes(attackType);
-    if(code==="FANTAN"||String(card.name||"")==="反弹")return !!source&&alive(source)&&(!deaths.some((x:any)=>String(x.id)===String(source.id))||deaths.some((x:any)=>String(x.id)===String(source.id)&&x.attackType==="scent_shooter_sacrifice"));
+    if(code==="FANTAN"||String(card.name||"")==="反弹")return ps.effectCardChoices?.[String(card.id)]?.decision==="use"&&!!source&&alive(source)&&(!deaths.some((x:any)=>String(x.id)===String(source.id))||deaths.some((x:any)=>String(x.id)===String(source.id)&&x.attackType==="scent_shooter_sacrifice"));
     return false;
    });
    if(!first)return "none";
