@@ -81,7 +81,7 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
  if(!actual||!alive(actual))return false;
  const actualReason=actual.id===p.id?reason:"守护失败，守护者替目标承受死亡";
  const flameChoice=actual.awakeningSkillChoices?.["AW-006"]||actual.privateState?.awakeningSkillChoices?.["AW-006"]||{};
- if(!skipAwakeningFlame&&actual.id===p.id&&flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actual.id)]!==true){
+ if(!skipAwakeningFlame&&flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actual.id)]!==true){
   const pending={requestId:crypto.randomUUID(),playerId:actual.id,seat:actual.seat,name:actual.name,reason:actualReason,source:"day",round:Number(e.round||1),phase:e.phase,createdAt:new Date().toISOString()};
   e.pendingAwakeningFlame=pending;e.pendingDayDeath={targetPlayerId:actual.id,reason:actualReason,source:"day",resumePhase:e.phase==="hunter"?(e.resumePhase||"day"):"day",flameRebirth:true};
   return false;
@@ -182,26 +182,25 @@ Deno.serve(async req=>{
    if(!pending||e.pendingAwakeningGuard)return out({error:"no_day_guard_resolution_pending"},409);
    const resolution=(e.awakeningGuardResolutions||{})[pending.targetPlayerId];
    if(!resolution||!["success","failure"].includes(resolution.decision))return out({error:"day_guard_decision_missing"},409);
-   delete e.awakeningGuardResolutions[pending.targetPlayerId];
    const target=players.find((p:any)=>p.id===pending.targetPlayerId);
-   const actual=resolution.decision==="failure"?players.find((p:any)=>p.id===resolution.guardianPlayerId):null;
-   if(resolution.decision==="failure"){
-    if(!actual||!alive(actual))return out({error:"guardian_unavailable"},409);
-    actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;invalidatePendingLegacy(e,actual);updates.push({player_id:actual.id,is_alive:false});
-    (e.publicEvents??=[]).push({text:"守护失败"});
-    const hunterSkillLocked=actual.privateState?.borrowedSkillLock?.role==="hunter"&&Number(actual.privateState?.borrowedSkillLock?.round)===Number(e.round||1)&&(actual.privateState?.borrowedSkillLock?.source!=="YIHUA"||e.phase==="night");
-    if(!hunterSkillLocked&&(actual.role==="hunter"||actual.copiedRole==="hunter"||actual.stolenRoleSkill==="hunter"||actual.privateState?.stolenRoleSkill==="hunter"))e.pendingHunters.push(actual.seat);
-   }else{
-    (e.publicEvents??=[]).push({text:"守护成功"});
-   }
+   if(!target||!alive(target))return out({error:"guard_target_unavailable"},409);
+   const guardian=resolution.decision==="failure"?players.find((p:any)=>p.id===resolution.guardianPlayerId):null;
+   if(resolution.decision==="failure"&&(!guardian||!alive(guardian)))return out({error:"guardian_unavailable"},409);
+   (e.publicEvents??=[]).push({text:resolution.decision==="failure"?"守护失败":"守护成功"});
+   // Re-enter the shared death pipeline so the substitute guardian receives AW-006 and AW-002 passives too.
    e.pendingDayDeath=null;
-   const resume=String(pending.resumePhase||"day");
-   let win=null;
-   if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
-   else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,resume);}
-   events.push({audience:"host",event_type:"awakening_guard_day_resumed",payload:{decision:resolution.decision,phase:e.phase}});
-   events.push({audience:"screen",event_type:"day_death_resolved",payload:{phase:e.phase}});
-   result={...result,resumed:true,phase:e.phase,winner:win?.winner||null};
+   const died=die(e,target,String(pending.reason||"守护目标遭到淘汰"),"",updates,events,null);
+   if(e.pendingAwakeningFlame){
+    result={...result,resumed:false,flamePending:true,phase:e.phase,playerSeat:e.pendingAwakeningFlame.seat};
+   }else{
+    const resume=String(pending.resumePhase||"day");
+    let win=null;
+    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
+    else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,resume);}
+    events.push({audience:"host",event_type:"awakening_guard_day_resumed",payload:{decision:resolution.decision,phase:e.phase,deathProcessed:!!died}});
+    events.push({audience:"screen",event_type:"day_death_resolved",payload:{phase:e.phase}});
+    result={...result,resumed:true,phase:e.phase,winner:win?.winner||null,deathProcessed:!!died};
+   }
   }else if(action==="resume_awakening_flame"){
    if(!host)return out({error:"host_only"},403);
    const pending=e.pendingDayDeath;
