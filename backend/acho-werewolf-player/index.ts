@@ -586,8 +586,8 @@ Deno.serve(async req=>{
     const targetRow=(dbps||[]).find((p:any)=>String(p.id)===String(target.id));
     const targetExistingUpdate=openingPlayerUpdates.find((item:any)=>item.player_id===target.id);
     const targetPs=structuredClone(targetExistingUpdate?.private_state||targetRow?.private_state||target.privateState||{});
-    // 保留觉醒技能与效果卡，只清除所有职业来源的技能与药剂。
-    for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill"])delete targetPs[key];
+    // 保留觉醒技能、效果卡及万镜授予的独立复制技能/药剂；只清除目标原职业与移花接木等职业来源能力。
+    for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill"])delete targetPs[key];
     targetPs.role="villager";
     targetPs.originalRole="villager";
     targetPs.faction="good";
@@ -596,12 +596,12 @@ Deno.serve(async req=>{
     target.originalRole="villager";
     target.faction="good";
     target.factionAlias=null;
-    for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","copiedRoleSkill","copiedRole","stolenPotion","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill","copiedSkillUsed","stolenRoleSkillUsed","borrowedSkill","borrowedSkillLock"])delete target[key];
+    for(const key of ["nativeRoleSkill","roleSkill","stolenRoleSkill","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill","stolenRoleSkillUsed","borrowedSkill","borrowedSkillLock"])delete target[key];
     target.privateState=targetPs;
     upsertOpeningPlayerUpdate({player_id:target.id,role:"villager",private_state:targetPs});
     const targetPayload={playerId:target.id,playerSeat:target.seat,playerName:target.name,fromRole:targetRole,fromRoleName:NAMES[targetRole]||targetRole,toRole:"villager",toRoleName:"平民",faction:"good",awakeningSkillsPreserved:true,effectCardsPreserved:true};
     revealEvents.push({audience:"host",event_type:"player_role_downgraded",payload:targetPayload});
-    revealEvents.push({audience:"player_private",recipient_player_id:target.id,event_type:"player_role_downgraded",payload:{toRole:"villager",toRoleName:"平民",faction:"good",message:"你已被点石成渣，职业身份变为平民；觉醒技能与效果卡保留。"}});
+    revealEvents.push({audience:"player_private",recipient_player_id:target.id,event_type:"player_role_downgraded",payload:{toRole:"villager",toRoleName:"平民",faction:"good",message:"你已被点石成渣，职业身份变为平民；觉醒技能、效果卡及万镜复制的职业技能与药剂保留。"}});
    }
    openingHostState.players=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
    // AW-003：仅在持有者于开局60秒内启用后，生成主持人预设的独立「转瞬」效果卡。
