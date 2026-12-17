@@ -130,7 +130,7 @@ Deno.serve(async req=>{
     const code=String(card.cardCode||"").toUpperCase();
     if(ps.effectCardChoices?.[String(card.id)]?.decision!=="use")return false;
     if(code==="BUXIN"||String(card.name||"")==="不信")return ["knife","poison","sniper"].includes(attackType);
-    if(code==="FANTAN"||String(card.name||"")==="反弹")return !!source&&alive(source);
+    if(code==="FANTAN"||String(card.name||"")==="反弹")return !!source&&alive(source)&&(!deaths.some((x:any)=>String(x.id)===String(source.id))||deaths.some((x:any)=>String(x.id)===String(source.id)&&x.attackType==="scent_shooter_sacrifice"));
     return false;
    });
    if(!first)return "none";
