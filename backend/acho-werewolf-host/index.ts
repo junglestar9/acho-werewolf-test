@@ -134,10 +134,6 @@ Deno.serve(async req=>{
     updates.push({player_id:player.id,is_alive:true,private_state:privateState});
     yizhiSpecialUsage={playerId:player.id,usageId:pending.usageId};
     hostEvent("effect_card_used",{usageId:pending.usageId,cardId:pending.cardId,cardName:pending.cardName||"遗志",cardCode:"YIZHI",playerId:player.id,playerSeat:player.seat,playerName:player.name,effect:"legacy_pending",targetPlayerId:target.id,targetSeat:target.seat,targetName:target.display_name||target.name,sourceRole,sourceRoleName:NAMES[sourceRole],outcome:"success",activation:"next_night",adjudicationDecision:decision});
-    if(decision==="legacy_only"){
-     hostEvent("player_eliminated",{playerId:player.id,seat:player.seat,name:player.name,reason:"使用遗志",round:Number(pending.round||e.round||1)});
-     screenEvent("player_eliminated",{seat:player.seat,name:player.name,reason:"使用遗志"});
-    }
     events.push({audience:"player_private",recipient_player_id:player.id,event_type:"effect_card_executed",payload:{usageId:pending.usageId,cardId:pending.cardId,cardName:pending.cardName||"遗志",effect:"legacy_pending",targetSeat:target.seat,targetName:target.display_name||target.name,sourceRole,activation:"next_night",message:"legacy_queued"}});
    }
    if(decision!=="legacy_only"){
