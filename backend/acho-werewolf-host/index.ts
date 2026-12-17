@@ -70,10 +70,14 @@ Deno.serve(async req=>{
   const hostEvent=(type:string,payload:any={})=>events.push({audience:"host",event_type:type,payload});
   const screenEvent=(type:string,payload:any={})=>events.push({audience:"screen",event_type:type,payload});
   const privateRoleEvents=(assigned:any[])=>assigned.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"role_assigned",payload:{role:p.role,roleName:NAMES[p.role]}}));
+  if(e.pendingYizhiLegacyDeath&&action!=="resume_yizhi_legacy_death"&&action!=="resolve_awakening_guard")return out({error:"yizhi_death_pending"},409);
   if(e.pendingAwakeningGuard&&action!=="resolve_awakening_guard")return out({error:"awakening_guard_pending"},409);
   if(e.pendingAwakeningFlame&&!["confirm_awakening_flame","resolve_yizhi_flame_adjudication"].includes(action))return out({error:"awakening_flame_pending"},409);
   if(e.pendingDayDeath&&!["resolve_awakening_guard","confirm_awakening_flame"].includes(action))return out({error:"awakening_resolution_pending"},409);
-  if(action==="resolve_effect_card_approval"){
+  if(action==="resume_yizhi_legacy_death"){
+   if(status!=="in_game"||!e.pendingYizhiLegacyDeath)return out({error:"yizhi_death_not_pending"},409);
+   result={...result,yizhiDeathResumed:true};
+  }else if(action==="resolve_effect_card_approval"){
    const requestId=String(b.requestId||"");
    if(typeof b.allowEffect!=="boolean"||!requestId)return out({error:"invalid_effect_card_decision"},400);
    if(status!=="in_game"||phase!=="opening"||e.paused||Date.now()>=Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_closed"},409);
@@ -124,12 +128,10 @@ Deno.serve(async req=>{
     e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:player.id,sourceSeat:player.seat,sourceName:player.name,sourceRole,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.display_name||target.name,createdRound:Number(pending.round||e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
     player.effectCards=nextCards;player.privateState=privateState;player.effectCardsUsed=Number(privateState.effectCardsUsed||0);
     if(decision==="legacy_only"){
-     player.alive=false;player.eliminatedRound=Number(pending.round||e.round||1);
-     if(player.role==="witch"&&String(player.awakeningBaseRole||privateState.awakeningBaseRole||player.role)==="witch"&&player.faction!=="wolf"&&privateState.awakeningSkillChoices?.["AW-002"]?.enabled===true){player.awakeningScentDeathRound=Number(pending.round||e.round||1);privateState.awakeningScentDeathRound=Number(pending.round||e.round||1);}
-     playerRow.is_alive=false;
+     e.pendingYizhiLegacyDeath={requestId,playerId:player.id,reason:"使用遗志",round:Number(pending.round||e.round||1),createdAt:new Date().toISOString()};
     }
     playerRow.private_state=privateState;
-    updates.push({player_id:player.id,is_alive:decision==="legacy_only"?false:true,private_state:privateState});
+    updates.push({player_id:player.id,is_alive:true,private_state:privateState});
     yizhiSpecialUsage={playerId:player.id,usageId:pending.usageId};
     hostEvent("effect_card_used",{usageId:pending.usageId,cardId:pending.cardId,cardName:pending.cardName||"遗志",cardCode:"YIZHI",playerId:player.id,playerSeat:player.seat,playerName:player.name,effect:"legacy_pending",targetPlayerId:target.id,targetSeat:target.seat,targetName:target.display_name||target.name,sourceRole,sourceRoleName:NAMES[sourceRole],outcome:"success",activation:"next_night",adjudicationDecision:decision});
     if(decision==="legacy_only"){
@@ -754,6 +756,13 @@ Deno.serve(async req=>{
    if(ce){if(ce.code==="40001")return out({error:"state_conflict_retry"},409);throw ce;}
    v=committedVersion;
   }
+  let yizhiDeathResult:any=null;
+  if(e.pendingYizhiLegacyDeath&&["resolve_yizhi_flame_adjudication","resolve_awakening_guard","resume_yizhi_legacy_death"].includes(action)){
+   const response=await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-day`,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify({roomCode:code,token,role:"host",action:"resolve_yizhi_legacy_death",requestId:e.pendingYizhiLegacyDeath.requestId})});
+   const payload=await response.json().catch(()=>({error:"invalid_yizhi_death_response"}));
+   if(!response.ok)return out({error:"yizhi_death_resolution_pending",detail:payload.error||"day_resolution_failed"},502);
+   yizhiDeathResult=payload;v=payload.version??v;phase=payload.phase??phase;
+  }
   let testBotOpeningActions:any[]=[];
   let testBotEffectCardActions:any[]=[];
   if(action==="start_game"&&e.testModeEnabled===true){
@@ -852,6 +861,6 @@ Deno.serve(async req=>{
    if((remainingChats||0)>0)throw new Error("wolf_chat_clear_verification_failed");
    chatCleared=true;
   }
-  return out({...result,version:v,phase,screenScene:hs.screenScene,chatCleared,chatDeletedCount,...(testBotOpeningActions.length?{testBotOpeningActions}:{}),...(testBotEffectCardActions.length?{testBotEffectCardActions}:{}),...(testBotVotes.length?{testBotVotes}:{})});
+  return out({...result,...(yizhiDeathResult?{yizhiDeathResult}:{}),version:v,phase,screenScene:hs.screenScene,chatCleared,chatDeletedCount,...(testBotOpeningActions.length?{testBotOpeningActions}:{}),...(testBotEffectCardActions.length?{testBotEffectCardActions}:{}),...(testBotVotes.length?{testBotVotes}:{})});
  }catch(err){console.error("acho-werewolf-host",err);return out({error:"internal_error"},500);}
 });
