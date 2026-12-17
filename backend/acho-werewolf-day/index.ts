@@ -28,7 +28,17 @@ function victory(players:any[],rules:any){
 }
 function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],events:any[]=[],sourcePlayerId:string|null=null,skipAwakeningFlame=false){
  if(!p||!alive(p))return false;
- if(attackType==="sniper"){
+ const defenseState=p.privateState||{},defenseCards=Array.isArray(defenseState.effectCards)?defenseState.effectCards:[];
+ const defenseSource=sourcePlayerId?(e.players||[]).find((x:any)=>String(x.id)===String(sourcePlayerId)&&alive(x)):null;
+ const firstDefense=Number(defenseState.effectCardsUsed||0)<2?defenseCards.find((c:any)=>{
+  const code=String(c.cardCode||"").toUpperCase();
+  if(defenseState.effectCardChoices?.[String(c.id)]?.decision!=="use")return false;
+  if((code==="BUXIN"||String(c.name||"")==="不信")&&attackType==="sniper")return true;
+  if((code==="FANTAN"||String(c.name||"")==="反弹")&&defenseSource)return true;
+  return false;
+ }):null;
+ const firstDefenseCode=String(firstDefense?.cardCode||"").toUpperCase();
+ if(attackType==="sniper"&&(firstDefenseCode==="BUXIN"||String(firstDefense?.name||"")==="不信")){
   const privateState=structuredClone(p.privateState||{});
   {
    const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:[];
@@ -49,7 +59,7 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
    }
   }
  }
- if(sourcePlayerId){
+ if(sourcePlayerId&&(firstDefenseCode==="FANTAN"||String(firstDefense?.name||"")==="反弹")){
   const source=(e.players||[]).find((x:any)=>String(x.id)===String(sourcePlayerId)&&alive(x));
   const ps=structuredClone(p.privateState||{}),cards=Array.isArray(ps.effectCards)?ps.effectCards.slice():[];
   const used=Number(ps.effectCardsUsed||0),index=cards.findIndex((c:any)=>(String(c.cardCode||"").toUpperCase()==="FANTAN"||String(c.name||"")==="反弹")&&ps.effectCardChoices?.[String(c.id)]?.decision==="use");
