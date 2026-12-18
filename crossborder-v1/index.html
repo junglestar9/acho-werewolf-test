@@ -915,6 +915,12 @@ input::placeholder,textarea::placeholder {
 #screen .screen-center-panel .screen-moon{z-index:1;color:#f5d58c!important;text-shadow:0 0 8px #e9bd61,0 0 22px rgba(239,199,105,.8)!important;font-size:clamp(34px,4.2vw,62px)!important;line-height:1}
 #screen .screen-center-panel #sceneMessage{z-index:1;position:relative;width:100%;max-width:82%;padding:clamp(8px,1.1vw,16px) 8px!important;border-top:1px solid rgba(239,202,119,.88)!important;border-bottom:1px solid rgba(239,202,119,.88)!important;background:linear-gradient(90deg,transparent,rgba(8,21,50,.76) 18%,rgba(8,21,50,.76) 82%,transparent)!important;color:#f5dc9d!important;text-align:center!important;text-shadow:0 0 9px rgba(236,195,103,.55)!important}
 @media(max-width:760px){#screen .screen-center-panel{width:46%!important;min-height:30%!important;padding:22px!important}#screen .screen-center-panel::before{border-width:1px}#screen .screen-center-panel #sceneMessage{max-width:90%!important;font-size:12px!important}}
+
+/* Simplified central magic circle: remove moon and star ornaments */
+#screen .screen-center-panel{gap:0!important}
+#screen .screen-center-panel .screen-moon{display:none!important}
+#screen .screen-center-panel::after{content:none!important;display:none!important}
+#screen .screen-center-panel #sceneMessage{margin:0!important;max-width:76%!important;border-top:1px solid rgba(239,202,119,.72)!important;border-bottom:1px solid rgba(239,202,119,.72)!important;background:linear-gradient(90deg,transparent,rgba(8,21,50,.82) 18%,rgba(8,21,50,.82) 82%,transparent)!important}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
