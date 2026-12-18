@@ -3628,13 +3628,8 @@ async function renderCustomPlayerAvatarTile(avatar,customAvatar=''){
  const uploadTile=picker.querySelector('.player-avatar-upload');if(!uploadTile)return;
  const isImage=value=>typeof value==='string'&&/^data:image\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(value);
  const selectedValid=isImage(avatar),storedCustomValid=isImage(customAvatar);
- const choices=[['avatarNeutral','neutral'],['avatarMale','male'],['avatarFemale','female']];
- let selectedId='';
- if(selectedValid){
-  if(!royalAvatarChoicesPromise)royalAvatarChoicesPromise=Promise.all(choices.map(async([id,gender])=>[id,await royalAvatarData(gender)]));
-  try{const defaults=await royalAvatarChoicesPromise;const match=defaults.find(([,data])=>data===avatar);selectedId=match?.[0]||'playerAvatarCustom'}catch(e){selectedId='playerAvatarCustom'}
- }
- const displayCustomAvatar=storedCustomValid?customAvatar:(selectedId==='playerAvatarCustom'?avatar:'');
+ const selectedId=selectedValid?'playerAvatarCustom':'';
+ const displayCustomAvatar=storedCustomValid?customAvatar:(selectedValid?avatar:'');
  const customValid=isImage(displayCustomAvatar);
  let customTile=picker.querySelector('.player-avatar-custom-choice');
  if(customValid){
