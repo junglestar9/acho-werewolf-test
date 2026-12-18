@@ -991,6 +991,59 @@ input::placeholder,textarea::placeholder {
  #screen .screen-center-panel{padding:44px 0!important;min-height:150px!important}
  #screen .screen-center-panel::before,#screen .screen-center-panel::after{font-size:20px!important}
 }
+
+/* Premium filigree announcement ornaments: drawn paths, not text glyphs */
+#screen .screen-center-panel{
+ width:clamp(340px,46%,680px)!important;
+ min-height:clamp(170px,25%,260px)!important;
+ padding:clamp(48px,5vw,66px) 0!important;
+ gap:0!important;
+}
+#screen .screen-center-panel::before,
+#screen .screen-center-panel::after{
+ content:""!important;
+ position:absolute!important;
+ left:50%!important;
+ width:min(100%,620px)!important;
+ height:42px!important;
+ display:block!important;
+ transform:translateX(-50%)!important;
+ border:0!important;
+ border-radius:0!important;
+ background-color:transparent!important;
+ background-repeat:no-repeat!important;
+ background-position:center!important;
+ background-size:100% 100%!important;
+ box-shadow:none!important;
+ color:transparent!important;
+ text-shadow:none!important;
+ letter-spacing:normal!important;
+}
+#screen .screen-center-panel::before{
+ top:0!important;bottom:auto!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 72'%3E%3Cg fill='none' stroke='%23e8d9b9' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 36H250 Q278 36 296 18 Q308 7 320 7 Q332 7 344 18 Q362 36 390 36H622'/%3E%3Cpath d='M18 36 Q55 36 76 18 Q91 5 106 15 Q118 24 108 33 Q99 40 90 32 Q84 26 91 21 M622 36 Q585 36 564 18 Q549 5 534 15 Q522 24 532 33 Q541 40 550 32 Q556 26 549 21'/%3E%3Cpath d='M250 36 Q270 36 281 51 Q291 64 304 54 Q313 47 307 40 M390 36 Q370 36 359 51 Q349 64 336 54 Q327 47 333 40'/%3E%3Cpath d='M320 2 L327 14 L340 20 L327 26 L320 39 L313 26 L300 20 L313 14Z'/%3E%3Cpath d='M320 13 L325 20 L320 27 L315 20Z'/%3E%3Cpath d='M24 30l-7 6 7 6 M616 30l7 6-7 6'/%3E%3C/g%3E%3C/svg%3E")!important;
+}
+#screen .screen-center-panel::after{
+ top:auto!important;bottom:0!important;
+ transform:translateX(-50%) scaleY(-1)!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 72'%3E%3Cg fill='none' stroke='%23e8d9b9' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 36H250 Q278 36 296 18 Q308 7 320 7 Q332 7 344 18 Q362 36 390 36H622'/%3E%3Cpath d='M18 36 Q55 36 76 18 Q91 5 106 15 Q118 24 108 33 Q99 40 90 32 Q84 26 91 21 M622 36 Q585 36 564 18 Q549 5 534 15 Q522 24 532 33 Q541 40 550 32 Q556 26 549 21'/%3E%3Cpath d='M250 36 Q270 36 281 51 Q291 64 304 54 Q313 47 307 40 M390 36 Q370 36 359 51 Q349 64 336 54 Q327 47 333 40'/%3E%3Cpath d='M320 2 L327 14 L340 20 L327 26 L320 39 L313 26 L300 20 L313 14Z'/%3E%3Cpath d='M320 13 L325 20 L320 27 L315 20Z'/%3E%3Cpath d='M24 30l-7 6 7 6 M616 30l7 6-7 6'/%3E%3C/g%3E%3C/svg%3E")!important;
+}
+#screen .screen-center-panel #sceneMessage{
+ padding:clamp(12px,1.4vw,20px) 0!important;
+ background:transparent!important;
+ color:#f3e8d2!important;
+ -webkit-text-stroke:0!important;
+ text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 16px rgba(225,211,185,.25)!important;
+ font-size:clamp(22px,2.5vw,38px)!important;
+ letter-spacing:.06em!important;
+}
+#screen .screen-center-panel #sceneMessage::before,
+#screen .screen-center-panel #sceneMessage::after{display:none!important;content:none!important}
+@media(max-width:760px){
+ #screen .screen-center-panel{width:70%!important;min-height:145px!important;padding:40px 0!important}
+ #screen .screen-center-panel::before,#screen .screen-center-panel::after{height:30px!important}
+ #screen .screen-center-panel #sceneMessage{font-size:18px!important}
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
