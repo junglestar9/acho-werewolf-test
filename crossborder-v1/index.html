@@ -1143,6 +1143,29 @@ input::placeholder,textarea::placeholder {
  #screen .screen-center-panel #sceneMessage{font-size:clamp(18px,5vw,26px)!important}
 }
 
+
+/* Current phase moved to the upper-right header; remove the redundant forecast panel. */
+#screen .screen-phase-top{display:flex;align-items:center;gap:12px;margin-left:auto;padding:8px 18px;border:1px solid #c6a45e;border-radius:30px;background:rgba(7,17,42,.88);color:#f6dda5;box-shadow:0 4px 18px #0006}
+#screen .screen-phase-top span{font-size:clamp(11px,1vw,15px);color:#cbb887;white-space:nowrap;letter-spacing:.08em}
+#screen .screen-phase-top strong{font-size:clamp(14px,1.35vw,20px);font-weight:800;color:#ffe3a0;white-space:nowrap}
+#screen .screen-right{display:none!important}
+#screen .screen-layout{grid-template-columns:minmax(170px,14%) minmax(0,1fr)!important}
+@media(max-width:760px){#screen .screen-layout{grid-template-columns:minmax(0,1fr)!important}#screen .screen-phase-top{gap:7px;padding:6px 10px}#screen .screen-phase-top strong{white-space:normal;text-align:right}}
+
+
+/* 9–14 players: keep the same circular seat rhythm, but reduce plaques so adjacent seats never collide. */
+#screen #screenPlayers.roster-medium .screen-player{width:clamp(88px,6.6vw,112px)!important;min-height:0!important;height:auto!important;padding:0 2px 2px!important;gap:0!important}
+#screen #screenPlayers.roster-medium .screen-player .screen-avatar{width:clamp(54px,4.5vw,72px)!important;height:clamp(54px,4.5vw,72px)!important}
+#screen #screenPlayers.roster-medium .screen-player .screen-seat{left:0!important;top:clamp(58px,4.9vw,78px)!important;width:clamp(28px,2.2vw,36px)!important;height:clamp(28px,2.2vw,36px)!important;font-size:clamp(12px,1vw,16px)!important}
+#screen #screenPlayers.roster-medium .screen-player .screen-name{min-height:clamp(27px,2vw,34px)!important;margin:clamp(-9px,-.55vw,-5px) auto 0!important;padding:3px 5px 3px 20px!important;font-size:clamp(10px,.9vw,14px)!important;border-radius:20px!important}
+#screen #screenPlayers.roster-medium .screen-player .screen-alive{margin:1px auto 0!important;font-size:clamp(8px,.7vw,11px)!important}
+@media(max-width:760px){
+ #screen #screenPlayers.roster-medium .screen-player{width:clamp(64px,14vw,88px)!important}
+ #screen #screenPlayers.roster-medium .screen-player .screen-avatar{width:clamp(42px,9vw,56px)!important;height:clamp(42px,9vw,56px)!important}
+ #screen #screenPlayers.roster-medium .screen-player .screen-seat{top:clamp(44px,9.5vw,62px)!important;width:24px!important;height:24px!important;font-size:11px!important}
+ #screen #screenPlayers.roster-medium .screen-player .screen-name{min-height:24px!important;font-size:10px!important;padding-left:16px!important}
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
@@ -2672,24 +2695,3 @@ $("conflictRuleSave").onclick=async()=>{
  window.addEventListener('storage',e=>{if(e.key===ACTIVE||e.key===KEY)render()});render();const active=localStorage.getItem(ACTIVE);if(active){const p=read().find(x=>x.id===active);if(p)apply(p)}
 })();
 </script></html>
-/* Current phase moved to the upper-right header; remove the redundant forecast panel. */
-#screen .screen-phase-top{display:flex;align-items:center;gap:12px;margin-left:auto;padding:8px 18px;border:1px solid #c6a45e;border-radius:30px;background:rgba(7,17,42,.88);color:#f6dda5;box-shadow:0 4px 18px #0006}
-#screen .screen-phase-top span{font-size:clamp(11px,1vw,15px);color:#cbb887;white-space:nowrap;letter-spacing:.08em}
-#screen .screen-phase-top strong{font-size:clamp(14px,1.35vw,20px);font-weight:800;color:#ffe3a0;white-space:nowrap}
-#screen .screen-right{display:none!important}
-#screen .screen-layout{grid-template-columns:minmax(170px,14%) minmax(0,1fr)!important}
-@media(max-width:760px){#screen .screen-layout{grid-template-columns:minmax(0,1fr)!important}#screen .screen-phase-top{gap:7px;padding:6px 10px}#screen .screen-phase-top strong{white-space:normal;text-align:right}}
-
-
-/* 9–14 players: keep the same circular seat rhythm, but reduce plaques so adjacent seats never collide. */
-#screen #screenPlayers.roster-medium .screen-player{width:clamp(88px,6.6vw,112px)!important;min-height:0!important;height:auto!important;padding:0 2px 2px!important;gap:0!important}
-#screen #screenPlayers.roster-medium .screen-player .screen-avatar{width:clamp(54px,4.5vw,72px)!important;height:clamp(54px,4.5vw,72px)!important}
-#screen #screenPlayers.roster-medium .screen-player .screen-seat{left:0!important;top:clamp(58px,4.9vw,78px)!important;width:clamp(28px,2.2vw,36px)!important;height:clamp(28px,2.2vw,36px)!important;font-size:clamp(12px,1vw,16px)!important}
-#screen #screenPlayers.roster-medium .screen-player .screen-name{min-height:clamp(27px,2vw,34px)!important;margin:clamp(-9px,-.55vw,-5px) auto 0!important;padding:3px 5px 3px 20px!important;font-size:clamp(10px,.9vw,14px)!important;border-radius:20px!important}
-#screen #screenPlayers.roster-medium .screen-player .screen-alive{margin:1px auto 0!important;font-size:clamp(8px,.7vw,11px)!important}
-@media(max-width:760px){
- #screen #screenPlayers.roster-medium .screen-player{width:clamp(64px,14vw,88px)!important}
- #screen #screenPlayers.roster-medium .screen-player .screen-avatar{width:clamp(42px,9vw,56px)!important;height:clamp(42px,9vw,56px)!important}
- #screen #screenPlayers.roster-medium .screen-player .screen-seat{top:clamp(44px,9.5vw,62px)!important;width:24px!important;height:24px!important;font-size:11px!important}
- #screen #screenPlayers.roster-medium .screen-player .screen-name{min-height:24px!important;font-size:10px!important;padding-left:16px!important}
-}
