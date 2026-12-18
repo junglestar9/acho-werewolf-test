@@ -1068,6 +1068,21 @@ input::placeholder,textarea::placeholder {
 #screen .screen-center-panel #sceneMessage{padding:12px 0!important;background:transparent!important;color:#f3e8d7!important;-webkit-text-stroke:0!important;text-shadow:0 2px 9px #000c,0 0 14px #e9dfc944!important;font-size:clamp(23px,2.8vw,40px)!important;letter-spacing:.08em!important}
 #screen .screen-center-panel #sceneMessage::before,#screen .screen-center-panel #sceneMessage::after{display:none!important;content:none!important}
 @media(max-width:760px){#screen .screen-center-panel{width:76%!important;min-height:170px!important;padding:52px 0!important}#screen .screen-center-panel::before,#screen .screen-center-panel::after{height:55px!important}#screen .screen-center-panel #sceneMessage{font-size:19px!important}}
+
+/* Final polish: narrower, lighter filigree with a quieter central crest */
+#screen .screen-center-panel::before,
+#screen .screen-center-panel::after{
+ width:88%!important;
+ height:66px!important;
+ background-size:100% 100%!important;
+ opacity:.88!important;
+ filter:drop-shadow(0 0 2px rgba(235,220,195,.22))!important;
+}
+#screen .screen-center-panel{padding:clamp(59px,6.3vw,78px) 0!important}
+@media(max-width:760px){
+ #screen .screen-center-panel::before,
+ #screen .screen-center-panel::after{width:88%!important;height:50px!important}
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
