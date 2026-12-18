@@ -923,6 +923,9 @@ input::placeholder,textarea::placeholder {
 #screen .screen-center-panel .screen-moon{display:none!important}
 #screen .screen-center-panel::after{content:none!important;display:none!important}
 #screen .screen-center-panel #sceneMessage{margin:0!important;max-width:76%!important;border-top:1px solid rgba(239,202,119,.72)!important;border-bottom:1px solid rgba(239,202,119,.72)!important;background:linear-gradient(90deg,transparent,rgba(8,21,50,.82) 18%,rgba(8,21,50,.82) 82%,transparent)!important}
+
+/* Remove the moon and stars attached to the outer table ring */
+#screen .screen-table-ring::before{content:none!important;display:none!important}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
