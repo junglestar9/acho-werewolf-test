@@ -917,6 +917,8 @@ input::placeholder,textarea::placeholder {
 @media(max-width:760px){#screen .screen-center-panel{width:46%!important;min-height:30%!important;padding:22px!important}#screen .screen-center-panel::before{border-width:1px}#screen .screen-center-panel #sceneMessage{max-width:90%!important;font-size:12px!important}}
 
 /* Simplified central magic circle: remove moon and star ornaments */
+/* Remove the separate top-center moon and star decoration on the projection frame */
+#screen:not(.hidden)::after{content:none!important;display:none!important}
 #screen .screen-center-panel{gap:0!important}
 #screen .screen-center-panel .screen-moon{display:none!important}
 #screen .screen-center-panel::after{content:none!important;display:none!important}
