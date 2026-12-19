@@ -2719,6 +2719,18 @@ document.getElementById('playerCardRuleModal')?.addEventListener('click',e=>{if(
 </script></main>
 <script>
 const $=id=>document.getElementById(id);
+ // Capture real pointer clicks at document level before page-level handlers can swallow them.
+ if(!window.__achoPresetDocumentClickFix){
+  window.__achoPresetDocumentClickFix=true;
+  document.addEventListener('click',event=>{
+   const button=event.target?.closest?.('#screenPresetList button[data-use],#screenPresetList button[data-edit],#screenPresetList button[data-copy],#screenPresetList button[data-delete]');
+   if(!button)return;
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   const handler=button.onclick;
+   if(typeof handler==='function')handler.call(button,event);
+  },true);
+ }
 (function(){
  document.addEventListener('click',async function(e){
   var btn=e.target&&e.target.closest?e.target.closest('#restoreHost'):null;
