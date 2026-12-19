@@ -2697,23 +2697,12 @@ input::placeholder,textarea::placeholder {
 <style id="circular-projection-refine">
 /* Refined circular projection: quiet blue orbit, no heavy gold ring or moon ornament */
 #screen .screen-table-ring{
-  width:68%!important;height:68%!important;
-  border:1px solid rgba(132,166,224,.34)!important;
-  border-radius:50%!important;
-  background:transparent!important;
-  box-shadow:none!important;
+  display:none!important;
 }
-#screen .screen-table-ring:before{
-  content:""!important;inset:5%!important;
-  border:1px dashed rgba(154,179,220,.22)!important;
-  border-radius:50%!important;padding:0!important;
-  opacity:1!important;
-}
+#screen .screen-table-ring:before,
 #screen .screen-table-ring:after{
-  content:""!important;position:absolute;inset:14%;
-  border:1px solid rgba(104,145,207,.13);border-radius:50%;
-  box-shadow:none;
-  pointer-events:none;
+  display:none!important;
+  content:none!important;
 }
 #screen .screen-moon{display:none!important}
 #screen .screen-center-panel{
