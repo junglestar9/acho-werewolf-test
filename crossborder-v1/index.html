@@ -2719,6 +2719,25 @@ document.getElementById('playerCardRuleModal')?.addEventListener('click',e=>{if(
 </script></main>
 <script>
 const $=id=>document.getElementById(id);
+ // Some browser environments deliver pointer/mouse down+up on preset buttons
+ // but omit the synthesized click. Use primary pointerup as a guarded fallback.
+ if(!window.__achoPresetPointerFallback){
+  window.__achoPresetPointerFallback=true;
+  document.addEventListener('pointerup',event=>{
+   if(event.button!==0||event.isPrimary===false)return;
+   const button=event.target?.closest?.('#screenPresetList button[data-use],#screenPresetList button[data-edit],#screenPresetList button[data-copy],#screenPresetList button[data-delete]');
+   if(!button||button.disabled||typeof button.onclick!=='function')return;
+   button.__achoPointerHandledAt=Date.now();
+   try{button.onclick.call(button,event)}catch(error){console.error('预设按钮操作失败',error)}
+   setTimeout(()=>{if(button.__achoPointerHandledAt&&Date.now()-button.__achoPointerHandledAt>300)delete button.__achoPointerHandledAt},350);
+  },true);
+  document.addEventListener('click',event=>{
+   const button=event.target?.closest?.('#screenPresetList button[data-use],#screenPresetList button[data-edit],#screenPresetList button[data-copy],#screenPresetList button[data-delete]');
+   if(!button||!button.__achoPointerHandledAt)return;
+   delete button.__achoPointerHandledAt;
+   event.preventDefault();event.stopImmediatePropagation();
+  },true);
+ }
 (function(){
  document.addEventListener('click',async function(e){
   var btn=e.target&&e.target.closest?e.target.closest('#restoreHost'):null;
