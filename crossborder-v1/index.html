@@ -2832,7 +2832,7 @@ input::placeholder,textarea::placeholder {
  const sendDraft=()=>{if(!frame?.contentWindow)return;frame.contentWindow.postMessage({type:'acho-screen-preview-preset',preset:draftPreset},location.origin)};
  if(frame){
   frame.onload=()=>{frame.dataset.ready='1';sendDraft()};
-  const screenUrl=s?.code&&s?.screen?location.origin+location.pathname+'#view=screen&room='+encodeURIComponent(s.code)+'&t='+encodeURIComponent(s.screen):'';
+  let previewSession=null;try{previewSession=JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||sessionStorage.getItem('acho_ww_session_v1')||'null')}catch(sessionReadError){previewSession=null}const previewRoom=previewSession?.code||'',previewTopic=previewSession?.screen||'';const screenUrl=previewSession?.mode==='host'&&previewRoom&&previewTopic?location.origin+location.pathname+'#view=screen&room='+encodeURIComponent(previewRoom)+'&t='+encodeURIComponent(previewTopic):'';
   if(screenUrl&&frame.dataset.screenUrl!==screenUrl){frame.dataset.screenUrl=screenUrl;frame.src=screenUrl}
   else if(frame.dataset.ready==='1')sendDraft();
  }
