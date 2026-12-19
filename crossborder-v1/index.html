@@ -2693,4 +2693,57 @@ input::placeholder,textarea::placeholder {
 })();
 </script>
 <style id="player-silence-hidden-fix">#player .player-status-chip.hidden{display:none!important}</style>
+
+<style id="circular-projection-refine">
+/* Refined circular projection: quiet blue orbit, no heavy gold ring or moon ornament */
+#screen .screen-table-ring{
+  width:68%!important;height:68%!important;
+  border:1px solid rgba(132,166,224,.34)!important;
+  border-radius:50%!important;
+  background:radial-gradient(circle,rgba(36,65,117,.10) 0 48%,rgba(23,45,86,.05) 64%,transparent 72%)!important;
+  box-shadow:0 0 0 7px rgba(93,128,190,.045),0 0 34px rgba(76,116,190,.16),inset 0 0 34px rgba(90,130,196,.08)!important;
+}
+#screen .screen-table-ring:before{
+  content:""!important;inset:5%!important;
+  border:1px dashed rgba(154,179,220,.22)!important;
+  border-radius:50%!important;padding:0!important;
+  opacity:1!important;
+}
+#screen .screen-table-ring:after{
+  content:""!important;position:absolute;inset:14%;
+  border:1px solid rgba(104,145,207,.13);border-radius:50%;
+  box-shadow:0 0 24px rgba(78,119,188,.08);
+  pointer-events:none;
+}
+#screen .screen-moon{display:none!important}
+#screen .screen-center-panel{
+  width:34%!important;min-height:26%!important;
+  padding:clamp(12px,1.5vw,22px)!important;
+  border:1px solid rgba(139,169,218,.28);
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(9,22,49,.78),rgba(19,37,72,.64));
+  box-shadow:0 14px 40px rgba(0,0,0,.22),inset 0 1px rgba(218,231,255,.06);
+  backdrop-filter:blur(8px);
+}
+#screen #sceneMessage{
+  border:0!important;border-radius:14px!important;
+  background:transparent!important;box-shadow:none!important;
+  color:#e8efff!important;text-shadow:0 2px 14px rgba(0,0,0,.38);
+  letter-spacing:.04em;
+}
+#screen #screenPlayers .screen-player{
+  border:1px solid rgba(155,180,222,.55)!important;
+  background:linear-gradient(155deg,rgba(27,49,86,.97),rgba(7,20,46,.98))!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.42),0 0 18px rgba(86,126,194,.16)!important;
+}
+#screen #screenPlayers .screen-player.is-speaking{
+  border-color:#f0d18a!important;
+  box-shadow:0 0 0 2px rgba(240,209,138,.22),0 0 24px rgba(240,209,138,.30)!important;
+}
+@media(max-width:760px){
+ #screen .screen-center-panel{width:38%!important;min-height:24%!important;padding:8px!important}
+ #screen .screen-table-ring{width:66%!important;height:66%!important}
+}
+</style>
+
 </html>
