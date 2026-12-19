@@ -2822,9 +2822,9 @@ input::placeholder,textarea::placeholder {
  function syncPresetPreview(){
  const stage=$('screenPresetLiveStage'),frame=$('screenPresetProjectionFrame'),mode=document.querySelector('[data-preview-mode].active')?.dataset.previewMode||'unified',layout=$('screenPresetLayout').value,circleOnly=layout==='circle'&&editing!=='system-default-gothic';
  stage.dataset.layout=layout;
- const liveScreen=$('screen'),snapshot=window.__achoPresetPreviewSnapshot||{},publicState=snapshot.publicState||{},hostPlayers=Array.isArray(snapshot.hostPlayers)?snapshot.hostPlayers:[],publicPlayers=Array.isArray(publicState.players)?publicState.players:[],hostBySeat=new Map(hostPlayers.map(x=>[Number(x.seat),x])),roster=(publicPlayers.length?publicPlayers:hostPlayers).map(x=>({...x,...(hostBySeat.get(Number(x.seat))||{})}));
+ const liveScreen=$('screen'),snapshot=window.__achoPresetPreviewSnapshot||{},publicState=snapshot.publicState||{},hostPlayers=Array.isArray(snapshot.hostPlayers)?snapshot.hostPlayers:[],publicPlayers=Array.isArray(publicState.players)?publicState.players:[],hostBySeat=new Map(hostPlayers.map(hostPlayer=>[Number(hostPlayer.seat),hostPlayer])),roster=(publicPlayers.length?publicPlayers:hostPlayers).map(roomPlayer=>({...roomPlayer,...(hostBySeat.get(Number(roomPlayer.seat))||{})}));
  if(frame&&liveScreen){
-  const styles=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\\n');
+  const styles=[...document.querySelectorAll('style')].map(styleNode=>styleNode.textContent).join('\\n');
   const screen=liveScreen.cloneNode(true);screen.classList.remove('hidden');
   screen.style.cssText='display:flex!important;position:relative!important;width:100%!important;height:100%!important;min-height:100%!important;max-height:100%!important;margin:0!important;padding:8px!important;overflow:hidden!important;box-sizing:border-box!important;';
   screen.querySelector('#screenPresetWarning')?.remove();screen.querySelector('#screenState')?.remove();
@@ -2835,13 +2835,13 @@ input::placeholder,textarea::placeholder {
    players.innerHTML='';players.classList.remove('roster-compact','roster-medium','roster-open');
    players.classList.toggle('roster-compact',roster.length>=15);players.classList.toggle('roster-medium',roster.length>=9&&roster.length<15);players.classList.toggle('roster-open',roster.length<9);
    const count=Math.max(roster.length,1);
-   players.innerHTML=roster.map((x,i)=>{
-    const angle=-Math.PI/2+i*2*Math.PI/count,seatX=50+43*Math.cos(angle),seatY=50+43*Math.sin(angle);
-    const candidates=[x.avatar,x.customAvatar,x.custom_avatar,x.avatarUrl,x.avatar_url,x.profileAvatar,x.profile_avatar].map(v=>typeof v==='string'?v:(v&&typeof v==='object'?(v.dataUrl||v.data_url||v.url||v.src||''):''));
+   players.innerHTML=roster.map((player,index)=>{
+    const angle=-Math.PI/2+index*2*Math.PI/count,seatX=50+43*Math.cos(angle),seatY=50+43*Math.sin(angle);
+    const candidates=[player.avatar,player.customAvatar,player.custom_avatar,player.avatarUrl,player.avatar_url,player.profileAvatar,player.profile_avatar].map(v=>typeof v==='string'?v:(v&&typeof v==='object'?(v.dataUrl||v.data_url||v.url||v.src||''):''));
     const saved=candidates.find(v=>typeof v==='string'&&(v.startsWith('data:image/')||v.startsWith('https://')||v.startsWith('http://')||v.startsWith('./')||v.startsWith('../')||v.startsWith('/')))||'';
     const avatar=saved||window.__activeScreenDefaultAvatar||'./assets/default-player.png';
-    const alive=x.alive!==false;
-    return '<div class="screen-player '+(alive?'':'is-dead')+'" style="--seat-x:'+seatX+'%;--seat-y:'+seatY+'%"><div class="screen-avatar"><img alt="玩家头像" src="'+avatar+'""></div><div class="screen-name-row"><span class="screen-seat">'+Number(x.seat||i+1)+'</span><div class="screen-name">'+esc(x.name||'玩家')+'</div></div><div class="screen-alive">'+(alive?'存活':'已出局')+'</div></div>';
+    const isAlive=player.alive!==false;
+    return '<div class="screen-player '+(isAlive?'':'is-dead')+'" style="--seat-x:'+seatX+'%;--seat-y:'+seatY+'%"><div class="screen-avatar"><img alt="玩家头像" src="'+avatar+'""></div><div class="screen-name-row"><span class="screen-seat">'+Number(player.seat||index+1)+'</span><div class="screen-name">'+esc(player.name||'玩家')+'</div></div><div class="screen-alive">'+(isAlive?'存活':'已出局')+'</div></div>';
    }).join('');
   }
   const chosenBg=editing==='system-default-gothic'?'./狼人之夜：月下哥特村庄.png':(previewData[mode]||'');
@@ -2852,7 +2852,7 @@ input::placeholder,textarea::placeholder {
  const modeLabel={unified:'统一背景',day:'白天背景',night:'黑夜背景'}[mode];
  $('screenPresetPreviewCaption').textContent=circleOnly?'当前预览：环形座位排列（沿用系统默认视觉样式）':'当前预览：'+modeLabel+' · '+({cards:'卡牌布局',circle:'环形布局',sides:'左右布局'}[layout]||'卡牌布局')+' · 同步玩家 '+roster.length+' 人';
  const bgSection=$('screenPresetBackgroundMode')?.closest('.preset-editor-section'),avatarSection=$('screenPresetDefaultAvatar')?.closest('.preset-editor-section');
- [bgSection,avatarSection].forEach(x=>{if(x)x.classList.toggle('hidden',circleOnly)});
+ [bgSection,avatarSection].forEach(sectionNode=>{if(sectionNode)sectionNode.classList.toggle('hidden',circleOnly)});
 }
  const previewData={unified:'',day:'',night:''};let defaultAvatarData='';const systemDefaultAvatar='./assets/default-player.png';function syncDefaultAvatarPreview(){const img=$('screenPresetDefaultAvatarPreview');if(img)img.src=defaultAvatarData||systemDefaultAvatar;$('screenPresetDefaultAvatarRemove').disabled=!defaultAvatarData}
  function open(p){editing=p?.id||null;$('screenPresetEditorTitle').textContent=p?'编辑预设':'新增预设';$('screenPresetName').value=p?.name||'';$('screenPresetLayout').value=p?.layout||'cards';document.querySelectorAll('input[name="presetLayoutChoice"]').forEach(x=>x.checked=x.value===(p?.layout||'cards'));$('screenPresetBackgroundMode').value=p?.backgroundMode||'unified';$('screenPresetBg').value='';$('screenPresetDayBg').value='';$('screenPresetNightBg').value='';previewData.unified=p?.background||(p?.id==='system-default-gothic'?'./狼人之夜：月下哥特村庄.png':'');previewData.day=p?.dayBackground||(p?.id==='system-default-gothic'?'./狼人之夜：月下哥特村庄.png':'');previewData.night=p?.nightBackground||(p?.id==='system-default-gothic'?'./狼人之夜：月下哥特村庄.png':'');defaultAvatarData=p?.defaultAvatar||'';$('screenPresetDefaultAvatar').value='';syncDefaultAvatarPreview();document.querySelectorAll('[data-preview-mode]').forEach((b,i)=>b.classList.toggle('active',i===0));syncPresetPreview();$('screenPresetEditor').showModal()}
