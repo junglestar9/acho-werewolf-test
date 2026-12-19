@@ -2958,18 +2958,18 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
 
 
 <style id="projection-center-ornament-final-size">
-/* Final override: restore the wide top/bottom ornament frame without changing the message layout */
+/* Balanced ornament width: shorter centered filigree, with the message kept on one line */
 #screen .screen-center-panel{
-  width:min(92%,900px)!important;
-  max-width:900px!important;
+  width:min(68%,660px)!important;
+  max-width:660px!important;
   min-height:clamp(118px,30%,210px)!important;
   padding:clamp(42px,5vw,68px) 0!important;
   box-sizing:border-box!important;
 }
 #screen .screen-center-panel::before,
 #screen .screen-center-panel::after{
-  width:100%!important;
-  max-width:900px!important;
+  width:88%!important;
+  max-width:580px!important;
   height:clamp(30px,5vw,54px)!important;
   background-size:100% 100%!important;
 }
@@ -2981,8 +2981,8 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
   overflow-wrap:normal!important;
 }
 @media(max-width:760px){
-  #screen .screen-center-panel{width:92%!important;padding:38px 0!important}
+  #screen .screen-center-panel{width:76%!important;padding:38px 0!important}
   #screen .screen-center-panel::before,
-  #screen .screen-center-panel::after{height:30px!important}
+  #screen .screen-center-panel::after{width:92%!important;height:30px!important}
 }
 </style>
