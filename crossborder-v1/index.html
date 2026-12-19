@@ -2823,4 +2823,43 @@ input::placeholder,textarea::placeholder {
 #screen .screen-side.screen-left{display:none!important}
 </style>
 
+
+<style id="projection-stage-viewport-alignment">
+/* Keep the table stage vertically centered below the header, and keep header contents inside viewport */
+#screen .screen-layout{
+  position:relative!important;
+  display:block!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+#screen .screen-table-stage{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  width:100%!important;
+  height:66vh!important;
+  max-height:66vh!important;
+  min-height:0!important;
+  margin:0!important;
+}
+#screen .screen-header{
+  position:relative!important;
+  left:auto!important;
+  right:auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  flex:0 0 46px!important;
+  margin:0!important;
+  padding:0 14px!important;
+  overflow:visible!important;
+}
+#screen .screen-brand{flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important}
+#screen .screen-phase-top{flex:0 0 auto!important;max-width:48%!important;margin-left:auto!important}
+</style>
+
 </html>
