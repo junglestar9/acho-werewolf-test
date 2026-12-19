@@ -193,7 +193,9 @@ body:has(#screen:not(.hidden)) main{height:100vh!important;min-height:100vh!impo
 #screen .screen-seat{font-size:9px!important;padding:1px 4px!important}
 #screen .screen-name{font-size:clamp(10px,.85vw,13px)!important}
 #screen .screen-alive{font-size:clamp(8px,.7vw,10px)!important}
-#screen .screen-center-panel{width:min(76%,760px)!important;min-height:30%!important}\n#screen #sceneMessage{width:100%!important;max-width:100%!important;white-space:nowrap!important;overflow:visible!important;word-break:keep-all!important;overflow-wrap:normal!important;font-size:clamp(14px,2.1vw,28px)!important;letter-spacing:.08em!important;line-height:1.25!important;padding-left:0!important;padding-right:0!important}
+#screen .screen-center-panel{width:92%!important;min-height:30%!important}
+#screen .screen-center-panel::before,#screen .screen-center-panel::after{width:100%!important;max-width:900px!important}
+#screen #sceneMessage{width:100%!important;max-width:100%!important;white-space:nowrap!important;overflow:visible!important;word-break:keep-all!important;overflow-wrap:normal!important;font-size:clamp(14px,2.1vw,28px)!important;letter-spacing:.08em!important;line-height:1.25!important;padding-left:0!important;padding-right:0!important}
 
 /* Cardless player seats: glowing numbered medallions with text labels */
 #screen .screen-player{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:clamp(74px,6vw,104px)!important;min-height:0!important;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;filter:none!important}
