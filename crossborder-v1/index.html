@@ -2841,7 +2841,7 @@ input::placeholder,textarea::placeholder {
     const saved=candidates.find(v=>typeof v==='string'&&(v.startsWith('data:image/')||v.startsWith('https://')||v.startsWith('http://')||v.startsWith('./')||v.startsWith('../')||v.startsWith('/')))||'';
     const avatar=saved||window.__activeScreenDefaultAvatar||'./assets/default-player.png';
     const alive=x.alive!==false;
-    return '<div class="screen-player '+(alive?'':'is-dead')+'" style="--seat-x:'+seatX+'%;--seat-y:'+seatY+'%"><div class="screen-avatar"><img alt="玩家头像" src="'+avatar+'" onerror="this.onerror=null;this.src=\\'./assets/default-player.png\\'"></div><div class="screen-name-row"><span class="screen-seat">'+Number(x.seat||i+1)+'</span><div class="screen-name">'+esc(x.name||'玩家')+'</div></div><div class="screen-alive">'+(alive?'存活':'已出局')+'</div></div>';
+    return '<div class="screen-player '+(alive?'':'is-dead')+'" style="--seat-x:'+seatX+'%;--seat-y:'+seatY+'%"><div class="screen-avatar"><img alt="玩家头像" src="'+avatar+'""></div><div class="screen-name-row"><span class="screen-seat">'+Number(x.seat||i+1)+'</span><div class="screen-name">'+esc(x.name||'玩家')+'</div></div><div class="screen-alive">'+(alive?'存活':'已出局')+'</div></div>';
    }).join('');
   }
   const chosenBg=editing==='system-default-gothic'?'./狼人之夜：月下哥特村庄.png':(previewData[mode]||'');
