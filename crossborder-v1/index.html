@@ -1157,6 +1157,31 @@ input::placeholder,textarea::placeholder {
 
 
 
+
+/* Exact lobby centerpiece in preset preview: match the real projection message and ornament */
+#screenPresetLiveStage .preset-stage-title,
+#screenPresetLiveStage .preset-stage-moon{display:none!important}
+#screenPresetLiveStage .preset-stage-banner{display:none!important}
+#screenPresetLiveStage .preset-stage-center-message{
+ position:absolute!important;z-index:3!important;left:50%!important;top:50%!important;
+ transform:translate(-50%,-50%)!important;width:min(68%,660px)!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:42px 0!important;box-sizing:border-box!important;
+ color:#f4e8c8!important;font-family:"Noto Serif SC","Songti SC",serif!important;
+ font-size:clamp(20px,2.4vw,30px)!important;font-weight:800!important;
+ letter-spacing:.08em!important;line-height:1.25!important;white-space:nowrap!important;
+ text-shadow:0 2px 12px #000!important;
+}
+#screenPresetLiveStage .preset-stage-center-message::before,
+#screenPresetLiveStage .preset-stage-center-message::after{
+ content:""!important;position:absolute!important;left:50%!important;
+ width:100%!important;height:30px!important;transform:translateX(-50%)!important;
+ background-repeat:no-repeat!important;background-position:center!important;background-size:100% 100%!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 42'%3E%3Cg fill='none' stroke='%23c9bd98' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21H424 M476 21H895'/%3E%3Cpath d='M424 21 Q438 21 448 10 Q460 1 450 13 Q450 21 462 21 Q472 21 476 21'/%3E%3Cpath d='M450 2 L457 14 L469 21 L457 28 L450 40 L443 28 L431 21 L443 14Z'/%3E%3Cpath d='M450 10 Q440 17 450 24 Q460 17 450 10Z'/%3E%3C/g%3E%3C/svg%3E")!important;
+}
+#screenPresetLiveStage .preset-stage-center-message::before{top:0!important}
+#screenPresetLiveStage .preset-stage-center-message::after{bottom:0!important;transform:translateX(-50%) scaleY(-1)!important}
+
 /* Make the editor preview reflect the approved gothic projection theme */
 #screenPresetLiveStage{
  background-color:#101d36!important;
@@ -1288,7 +1313,7 @@ input::placeholder,textarea::placeholder {
 </aside>
 <section class="preset-live-preview"><div class="preset-live-preview-head"><h4>▣ 投屏效果实时预览</h4><span>预览为示意效果，实际显示随游戏阶段变化</span></div>
 <div class="preset-preview-tabs"><button type="button" data-preview-mode="unified" class="active">统一背景预览</button><button type="button" data-preview-mode="day">白天背景预览</button><button type="button" data-preview-mode="night">黑夜背景预览</button></div>
-<div id="screenPresetLiveStage" class="preset-live-stage" data-layout="cards"><div class="preset-stage-overlay"></div><div class="preset-stage-title">狼声夜宴</div><div class="preset-stage-moon">☾</div><div class="preset-stage-players"><div class="preset-stage-player"><i>1</i><b>1号</b></div><div class="preset-stage-player"><i>2</i><b>2号</b></div><div class="preset-stage-player"><i>3</i><b>3号</b></div><div class="preset-stage-player"><i>4</i><b>4号</b></div><div class="preset-stage-player"><i>5</i><b>5号</b></div><div class="preset-stage-player"><i>6</i><b>6号</b></div><div class="preset-stage-player"><i>7</i><b>7号</b></div><div class="preset-stage-player"><i>8</i><b>8号</b></div></div><div class="preset-stage-banner">✦ 月下秘境 ✦</div></div>
+<div id="screenPresetLiveStage" class="preset-live-stage" data-layout="cards"><div class="preset-stage-overlay"></div><div class="preset-stage-title">狼声夜宴</div><div class="preset-stage-moon">☾</div><div class="preset-stage-players"><div class="preset-stage-player"><i>1</i><b>1号</b></div><div class="preset-stage-player"><i>2</i><b>2号</b></div><div class="preset-stage-player"><i>3</i><b>3号</b></div><div class="preset-stage-player"><i>4</i><b>4号</b></div><div class="preset-stage-player"><i>5</i><b>5号</b></div><div class="preset-stage-player"><i>6</i><b>6号</b></div><div class="preset-stage-player"><i>7</i><b>7号</b></div><div class="preset-stage-player"><i>8</i><b>8号</b></div></div><div class="preset-stage-center-message">等待玩家入场</div></div>
 <div class="preset-stage-caption" id="screenPresetPreviewCaption">当前预览：统一背景 · 卡牌布局</div>
 </section>
 </div>
