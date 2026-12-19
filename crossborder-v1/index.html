@@ -2746,4 +2746,56 @@ input::placeholder,textarea::placeholder {
 }
 </style>
 
+
+<style id="circular-seat-plaque-refine">
+/* Unified seat plaque: number and player name read as one elegant nameplate */
+#screen #screenPlayers .screen-player{
+  width:clamp(116px,8.8vw,158px)!important;
+  padding:0 3px 2px!important;
+}
+#screen #screenPlayers .screen-player .screen-avatar{
+  width:clamp(76px,6.1vw,106px)!important;
+  height:clamp(76px,6.1vw,106px)!important;
+  border:2px solid rgba(239,207,133,.95)!important;
+  box-shadow:0 0 0 2px rgba(7,18,42,.9),0 0 15px rgba(111,157,225,.38)!important;
+}
+#screen #screenPlayers .screen-player .screen-seat{
+  left:2px!important;
+  top:clamp(83px,6.85vw,119px)!important;
+  width:clamp(27px,2.05vw,36px)!important;
+  height:clamp(27px,2.05vw,36px)!important;
+  border:1px solid #e9d39d!important;
+  background:linear-gradient(145deg,#243c63,#101d39)!important;
+  color:#f7e7bd!important;
+  font-size:clamp(12px,1vw,17px)!important;
+  box-shadow:0 2px 7px #0009!important;
+}
+#screen #screenPlayers .screen-player .screen-name{
+  min-height:clamp(28px,2.15vw,38px)!important;
+  margin:clamp(-9px,-.55vw,-5px) auto 0!important;
+  padding:3px 8px 3px 30px!important;
+  border:1px solid rgba(223,195,132,.78)!important;
+  border-radius:18px!important;
+  background:linear-gradient(180deg,rgba(24,43,76,.97),rgba(7,17,37,.97))!important;
+  color:#f3ead5!important;
+  font-size:clamp(11px,1vw,16px)!important;
+  font-weight:700!important;
+  letter-spacing:.015em!important;
+  box-shadow:0 3px 10px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08)!important;
+}
+#screen #screenPlayers .screen-player .screen-alive{
+  margin-top:2px!important;
+  color:#9ddfc1!important;
+  font-size:clamp(9px,.72vw,12px)!important;
+  font-weight:700!important;
+  text-shadow:0 1px 4px #001!important;
+}
+@media(max-width:760px){
+ #screen #screenPlayers .screen-player{width:clamp(76px,18vw,112px)!important}
+ #screen #screenPlayers .screen-player .screen-avatar{width:clamp(48px,11vw,72px)!important;height:clamp(48px,11vw,72px)!important}
+ #screen #screenPlayers .screen-player .screen-seat{top:clamp(53px,12vw,80px)!important;width:25px!important;height:25px!important;font-size:11px!important}
+ #screen #screenPlayers .screen-player .screen-name{min-height:25px!important;padding-left:24px!important;font-size:10px!important}
+}
+</style>
+
 </html>
