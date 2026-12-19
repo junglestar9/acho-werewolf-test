@@ -307,7 +307,7 @@ Deno.serve(async req=>{
    const events=[
     {audience:"host",event_type:"awakening_skill_activation_changed",payload:{skillCode,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,enabled:!!b.enabled,targetPlayerId:target?.id||null,targetSeat:target?.seat||null,targetName:target?.name||null}},
     {audience:"player_private",recipient_player_id:actor.id,event_type:"awakening_skill_activation_saved",payload:{skillCode,enabled:!!b.enabled,targetSeat:target?.seat||null,targetName:target?.name||null,duration:skillCode==="AW-005"&&b.enabled?"until_game_end":null}},
-    ...(skillCode==="AW-005"&&b.enabled&&target?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_silenced",payload:{duration:"until_game_end",message:"你已被沉默：本局结束前不能使用神职技能，但仍可使用效果卡和其他觉醒技能。"}}]:[]),
+    ...(skillCode==="AW-005"&&b.enabled&&target?[{audience:"player_private",recipient_player_id:target.id,event_type:"awakening_silenced",payload:{duration:"until_game_end",message:"你已被指定为沉默目标；沉默效果将在首夜开始后生效，本局结束前不能使用原职业神职技能，但仍可使用效果卡和其他觉醒技能。"}}]:[]),
  
  
    ];
