@@ -2731,14 +2731,14 @@ input::placeholder,textarea::placeholder {
   color:#e8efff!important;text-shadow:0 2px 14px rgba(0,0,0,.38);
   letter-spacing:.04em;
 }
+/* Keep player seats as portrait medallions, never rectangular cards */
 #screen #screenPlayers .screen-player{
-  border:1px solid rgba(155,180,222,.55)!important;
-  background:linear-gradient(155deg,rgba(27,49,86,.97),rgba(7,20,46,.98))!important;
-  box-shadow:0 8px 24px rgba(0,0,0,.42),0 0 18px rgba(86,126,194,.16)!important;
+  border:0!important;background:transparent!important;
+  box-shadow:none!important;border-radius:0!important;
 }
-#screen #screenPlayers .screen-player.is-speaking{
+#screen #screenPlayers .screen-player.is-speaking .screen-avatar{
   border-color:#f0d18a!important;
-  box-shadow:0 0 0 2px rgba(240,209,138,.22),0 0 24px rgba(240,209,138,.30)!important;
+  box-shadow:0 0 0 3px rgba(240,209,138,.24),0 0 24px rgba(240,209,138,.42)!important;
 }
 @media(max-width:760px){
  #screen .screen-center-panel{width:38%!important;min-height:24%!important;padding:8px!important}
