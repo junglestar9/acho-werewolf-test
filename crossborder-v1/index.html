@@ -1241,6 +1241,24 @@ input::placeholder,textarea::placeholder {
 }
 
 
+
+/* Final spacing refinement: keep the centerpiece clear of the left/right seats */
+#screenPresetLiveStage::before,
+#screenPresetLiveStage::after{content:none!important;display:none!important}
+#screenPresetLiveStage .preset-stage-center-message{
+ top:53%!important;
+ width:min(58%,500px)!important;
+ min-height:clamp(88px,15%,124px)!important;
+ padding:30px 0!important;
+}
+#screenPresetLiveStage .preset-stage-center-message::before,
+#screenPresetLiveStage .preset-stage-center-message::after{
+ width:88%!important;
+ height:24px!important;
+}
+#screenPresetLiveStage .preset-stage-center-message::before{top:0!important}
+#screenPresetLiveStage .preset-stage-center-message::after{bottom:0!important}
+
 /* Final authoritative preset preview: mirror the actual waiting-room projection */
 #screenPresetLiveStage{
  position:relative!important;
