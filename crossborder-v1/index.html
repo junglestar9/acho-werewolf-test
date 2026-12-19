@@ -2955,3 +2955,34 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
 <style id="host-player-action-modal-close-fix">#playerActionModal[aria-hidden="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
 
 <style id="host-player-action-modal-hard-hide">#playerActionModal[hidden],#playerActionModal[aria-hidden="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
+
+
+<style id="projection-center-ornament-final-size">
+/* Final override: restore the wide top/bottom ornament frame without changing the message layout */
+#screen .screen-center-panel{
+  width:min(92%,900px)!important;
+  max-width:900px!important;
+  min-height:clamp(118px,30%,210px)!important;
+  padding:clamp(42px,5vw,68px) 0!important;
+  box-sizing:border-box!important;
+}
+#screen .screen-center-panel::before,
+#screen .screen-center-panel::after{
+  width:100%!important;
+  max-width:900px!important;
+  height:clamp(30px,5vw,54px)!important;
+  background-size:100% 100%!important;
+}
+#screen .screen-center-panel #sceneMessage{
+  width:100%!important;
+  max-width:100%!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+}
+@media(max-width:760px){
+  #screen .screen-center-panel{width:92%!important;padding:38px 0!important}
+  #screen .screen-center-panel::before,
+  #screen .screen-center-panel::after{height:30px!important}
+}
+</style>
