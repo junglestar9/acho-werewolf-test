@@ -2924,7 +2924,8 @@ input::placeholder,textarea::placeholder {
 
 <style id="projection-danmaku-classic-no-tail">
 /* Selected style 1: classic, clean, tail-free navy plaque */
-#screen .screen-danmaku-bubble{
+/* Danmaku bubbles are appended directly to body, not nested inside #screen */
+body .screen-danmaku-bubble{
   min-width:54px!important;
   max-width:190px!important;
   padding:8px 16px!important;
@@ -2940,7 +2941,7 @@ input::placeholder,textarea::placeholder {
   white-space:normal!important;
   box-shadow:0 4px 13px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.1)!important;
 }
-#screen .screen-danmaku-bubble:after{display:none!important;content:none!important}
+body .screen-danmaku-bubble:after{display:none!important;content:none!important}
 </style>
 
 </html>
