@@ -2948,9 +2948,10 @@ input::placeholder,textarea::placeholder {
  const sendDraft=()=>{if(!frame?.contentWindow)return;frame.contentWindow.postMessage({type:'acho-screen-preview-preset',preset:draftPreset},location.origin);};
  if(frame){
   frame.onload=()=>{frame.dataset.ready='1';sendDraft()};
-  let previewSession=null;try{previewSession=JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||sessionStorage.getItem('acho_ww_session_v1')||'null')}catch(sessionReadError){previewSession=null}const previewRoom=previewSession?.code||'',previewTopic=previewSession?.screen||'';const screenUrl=previewSession?.mode==='host'&&previewRoom&&previewTopic?location.origin+location.pathname+'#view=screen&room='+encodeURIComponent(previewRoom)+'&t='+encodeURIComponent(previewTopic):'';
+  let previewSession=null;try{previewSession=(typeof s!=='undefined'&&s?.mode==='host'&&s?.code&&s?.screen)?s:JSON.parse(sessionStorage.getItem('acho_ww_session_v1')||'null')||JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||'null')}catch(sessionReadError){previewSession=null}const previewRoom=previewSession?.code||'',previewTopic=previewSession?.screen||'';const screenUrl=previewSession?.mode==='host'&&previewRoom&&previewTopic?location.origin+location.pathname+'#view=screen&room='+encodeURIComponent(previewRoom)+'&t='+encodeURIComponent(previewTopic):'';
   if(screenUrl&&frame.dataset.screenUrl!==screenUrl){frame.dataset.screenUrl=screenUrl;frame.src=screenUrl}
   else if(frame.dataset.ready==='1')sendDraft();
+  if(!screenUrl){frame.srcdoc='<html><body style="margin:0;height:100vh;display:grid;place-items:center;background:#07142b;color:#f1d38f;font:16px Microsoft YaHei,sans-serif;text-align:center"><div>尚未取得当前房间的投屏凭证<br><small style="color:#b7c6dc">请重新进入主持房间后打开投屏设计工作室</small></div></body></html>';}
  }
  const modeLabel={unified:'统一背景',day:'白天背景',night:'黑夜背景'}[mode];
  $('screenPresetPreviewCaption').textContent='实时同步实际投屏 · '+modeLabel+' · '+({cards:'卡牌布局',circle:'环形布局',sides:'左右布局'}[layout]||'卡牌布局');
