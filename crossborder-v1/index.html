@@ -3173,3 +3173,24 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
 <style id="projection-background-mode-conditional">[data-background-fields][hidden]{display:none!important}</style>
 
 <style id="projection-preview-mode-conditional">#screenPresetPreviewTabs [hidden]{display:none!important}</style>
+
+<style id="projection-bottom-grid-preview-fix">
+/* Bottom two-column square layout: override the legacy circular preview positioning. */
+#screenPresetLiveStage[data-layout="bottomGrid"] .preset-stage-players{
+ position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:3%!important;
+ transform:translateX(-50%)!important;width:min(78%,520px)!important;height:auto!important;
+ max-height:48%!important;aspect-ratio:auto!important;display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;
+ gap:8px 14px!important;align-content:end!important;justify-items:center!important;
+ margin:0!important;padding:0!important;
+}
+#screenPresetLiveStage[data-layout="bottomGrid"] .preset-stage-player{
+ position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;
+ transform:none!important;width:100%!important;max-width:76px!important;min-width:0!important;
+ aspect-ratio:1/1!important;height:auto!important;min-height:0!important;
+ display:flex!important;justify-content:center!important;align-items:center!important;
+}
+#screenPresetLiveStage[data-layout="bottomGrid"] .preset-stage-player i{
+ width:clamp(30px,3vw,42px)!important;height:clamp(30px,3vw,42px)!important;
+}
+</style>
