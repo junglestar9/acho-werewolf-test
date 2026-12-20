@@ -3150,6 +3150,24 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
 .preset-visual-placeholder h5{margin:0 0 6px;color:#f0d18e}
 @media(max-width:1100px){.preset-studio-workspace{grid-template-columns:minmax(220px,.8fr) minmax(360px,1.6fr)!important}}
 </style>
+<style id="projection-studio-layout-tab-final">
+.preset-studio-settings [data-studio-panel]{display:none!important}
+.preset-studio-settings[data-active-tab="layout"] [data-studio-panel="layout"],
+.preset-studio-settings[data-active-tab="visual"] [data-studio-panel="visual"],
+.preset-studio-settings[data-active-tab="advanced"] [data-studio-panel="advanced"]{display:block!important}
+</style>
+<script id="projection-studio-layout-template-actions">
+document.querySelectorAll('#screenPresetLayoutLibrary [data-layout-template]').forEach(button=>button.addEventListener('click',()=>{
+ const select=document.getElementById('screenPresetLayout');if(!select)return;
+ select.value=button.dataset.layoutTemplate;
+ document.querySelectorAll('input[name="presetLayoutChoice"]').forEach(input=>input.checked=input.value===select.value);
+ document.querySelectorAll('#screenPresetLayoutLibrary [data-layout-template]').forEach(item=>item.classList.toggle('active',item===button));
+ select.dispatchEvent(new Event('change',{bubbles:true}));
+}));
+document.getElementById('screenPresetAddLayout')?.addEventListener('click',()=>{
+ alert('新增自定义布局的拖动编辑器尚在开发中；目前可以先选择现有布局作为设计起点。');
+});
+</script>
 </html>
 
 <style id="host-player-action-modal-hard-hide">#playerActionModal[hidden],#playerActionModal[aria-hidden="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
