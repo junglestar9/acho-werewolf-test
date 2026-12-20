@@ -66,9 +66,9 @@ Deno.serve(async req=>{
    if(!currentPlayer)return out({error:"invalid_player_token"},403);
    return out({ok:true,avatarUpdated:true,version:currentRoom?.version??null,me:{id:currentPlayer.id,seat:currentPlayer.seat,name:currentPlayer.display_name,alive:currentPlayer.is_alive,avatar:currentPlayer.private_state?.avatar||null,customAvatar:currentPlayer.private_state?.customAvatar||null}});
   }
-  const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=players.find((p:any)=>p.id===actorRow.id);
+  const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=internalForce?null:players.find((p:any)=>p.id===actorRow.id);
   if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);actor.factionAlias=actor.factionAlias||actor.privateState?.factionAlias||null;}
-  if(!actor)return out({error:"player_state_missing"},409);
+  if(!actor&&!internalForce)return out({error:"player_state_missing"},409);
   if(e.pendingAwakeningGuard||e.pendingAwakeningFlame||e.pendingDayDeath)return out({error:"awakening_resolution_pending"},409);
   if(action==="get_opening_operations"){
    const deadline=Number(e.openingOperationsDeadline||0),serverNow=Date.now();
