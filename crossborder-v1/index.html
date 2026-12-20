@@ -1286,6 +1286,21 @@ input::placeholder,textarea::placeholder {
 #screenPresetLiveStage .preset-stage-players{z-index:3!important}
 
 
+/* Reference-aligned right tabs, preset thumbnails and fixed action footer */
+.preset-studio-setting-tabs{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:3px 0 10px;background:linear-gradient(#0b1b32 85%,transparent)}
+.preset-studio-setting-tabs button{margin:0;padding:10px 4px;border:1px solid #536b8e;border-radius:9px;background:linear-gradient(#192d49,#0c1b31);color:#dce6f4;font-size:13px;font-weight:700}
+.preset-studio-setting-tabs button.active{border-color:#f0c96b;background:linear-gradient(#ffe18a,#d99d36);color:#38270e;box-shadow:0 0 13px #e6bd6255}
+.preset-settings-panel{display:none;gap:10px;align-content:start}.preset-settings-panel.active{display:grid}
+.preset-display-options{display:grid;gap:10px}.preset-display-options label{display:flex!important;align-items:center;gap:9px;font-size:13px!important}.preset-display-options input{width:17px;height:17px;accent-color:#dcae4d}
+.preset-studio-list article{position:relative;min-height:88px;padding-left:104px!important}.preset-studio-list article:before{content:"";position:absolute;left:10px;top:10px;bottom:10px;width:82px;border:1px solid #8d754e;border-radius:8px;background-color:#0c1a30;background-image:linear-gradient(135deg,#203c64,#07142a);background-repeat:no-repeat;background-position:center;background-size:cover}
+.preset-studio-list article[data-layout="cards"]:before{background-image:linear-gradient(90deg,transparent 15%,#b8c9dd 15% 25%,transparent 25% 35%,#b8c9dd 35% 45%,transparent 45% 55%,#b8c9dd 55% 65%,transparent 65%),linear-gradient(#203c64,#07142a)}
+.preset-studio-list article[data-layout="circle"]:before{background-image:radial-gradient(circle at 50% 50%,transparent 0 18px,#d8bb7a 19px 20px,transparent 21px),radial-gradient(circle at 50% 10%,#b9c9df 0 4px,transparent 5px),radial-gradient(circle at 78% 22%,#b9c9df 0 4px,transparent 5px),radial-gradient(circle at 90% 50%,#b9c9df 0 4px,transparent 5px),radial-gradient(circle at 78% 78%,#b9c9df 0 4px,transparent 5px),radial-gradient(circle at 50% 90%,#b9c9df 0 4px,transparent 5px),radial-gradient(circle at 22% 78%,#b9c9df 0 4px,transparent 5px),radial-gradient(circle at 10% 50%,#b9c9df 0 4px,transparent 5px),radial-gradient(circle at 22% 22%,#b9c9df 0 4px,transparent 5px),linear-gradient(#203c64,#07142a)}
+.preset-studio-list article[data-layout="sides"]:before{background-image:linear-gradient(#b9c9df 0 0),linear-gradient(#b9c9df 0 0),linear-gradient(#b9c9df 0 0),linear-gradient(#b9c9df 0 0),linear-gradient(#b9c9df 0 0),linear-gradient(#b9c9df 0 0),linear-gradient(#203c64,#07142a);background-size:24px 7px,24px 7px,24px 7px,24px 7px,24px 7px,24px 7px,100% 100%;background-position:8px 15px,8px 32px,8px 49px,49px 15px,49px 32px,49px 49px,0 0}
+.preset-studio-actions{height:auto;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.preset-studio-tip{max-width:390px;color:#e6d19d;font-size:12px;line-height:1.5}
+.preset-studio-footer-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.preset-studio-footer-actions button{min-width:132px!important;margin:0}
+.preset-studio-footer-actions #screenPresetConfirmUse{min-width:190px!important}
 /* Three-column projection design studio matching the approved mockup */
 #screenPresetEditor.preset-studio-dialog{width:min(1680px,calc(100% - 18px));max-width:1680px;height:min(94vh,1040px);max-height:96vh;overflow:hidden;border-radius:18px}
 .preset-studio-dialog .preset-studio-top{min-height:72px;justify-content:flex-start;padding:10px 76px 10px 26px}
@@ -1361,14 +1376,18 @@ input::placeholder,textarea::placeholder {
 
 </section>
 <aside class="preset-live-settings preset-studio-settings">
-<section class="preset-editor-section preset-basic"><h4>✦ 基础设置</h4>
-<label>预设名称<input id="screenPresetName" maxlength="40" placeholder="例如：森林秘境"></label>
-<div class="preset-layout-picker"><span>布局类型</span><div class="preset-layout-options">
+<div class="preset-studio-setting-tabs" role="tablist" aria-label="投屏设置分类"><button type="button" class="active" data-preset-settings-tab="basic">基础设置</button><button type="button" data-preset-settings-tab="visual">视觉设置</button><button type="button" data-preset-settings-tab="advanced">高级设置</button></div>
+<div class="preset-settings-panel active" data-preset-settings-panel="basic">
+<section class="preset-editor-section preset-basic"><h4>▦ 布局类型</h4>
+<div class="preset-layout-picker"><div class="preset-layout-options">
 <label><input type="radio" name="presetLayoutChoice" value="cards" checked><span class="layout-glyph">▦<br><small>卡牌布局</small></span></label>
 <label><input type="radio" name="presetLayoutChoice" value="circle"><span class="layout-glyph">◌<br><small>环形布局</small></span></label>
 <label><input type="radio" name="presetLayoutChoice" value="sides"><span class="layout-glyph">▤<br><small>左右布局</small></span></label>
 </div><select id="screenPresetLayout" class="preset-layout-value" aria-label="布局类型"><option value="cards">卡牌布局</option><option value="circle">环形布局</option><option value="sides">左右布局</option></select></div>
 </section>
+<section class="preset-editor-section"><h4>◉ 显示选项</h4><div class="preset-display-options"><label><input id="presetShowAvatar" type="checkbox" checked> 显示玩家头像</label><label><input id="presetShowName" type="checkbox" checked> 显示玩家昵称</label><label><input id="presetShowSeat" type="checkbox" checked> 显示玩家号码</label><label><input id="presetShowEliminated" type="checkbox"> 显示出局标记</label><label><input id="presetShowPublicRole" type="checkbox"> 显示角色公开信息</label></div></section>
+</div>
+<div class="preset-settings-panel" data-preset-settings-panel="visual">
 <section class="preset-editor-section"><h4>▧ 背景设置</h4>
 <label>背景模式<select id="screenPresetBackgroundMode"><option value="unified">统一背景</option><option value="daynight">白天 / 黑夜背景</option></select></label>
 <div class="preset-file-row"><label>统一背景图片<input id="screenPresetBg" type="file" accept="image/*"></label></div>
@@ -1376,13 +1395,18 @@ input::placeholder,textarea::placeholder {
 <div class="preset-file-row"><label>黑夜背景图片<input id="screenPresetNightBg" type="file" accept="image/*"></label></div>
 <p class="preset-editor-note">图片仅保存在本地，导出预设时会一并打包。单张建议不超过 3 MB。</p>
 </section>
+<section class="preset-editor-section"><h4>✧ 视觉细节</h4><label>预设名称<input id="screenPresetName" maxlength="40" placeholder="例如：森林秘境"></label><p class="preset-editor-note">背景、头像与座位装饰会同步到投屏预览。</p></section>
+</div>
+<div class="preset-settings-panel" data-preset-settings-panel="advanced">
 <section class="preset-editor-section preset-default-avatar-section"><h4>◎ 玩家默认头像</h4>
 <p class="preset-editor-note" style="text-align:left;margin:0 0 10px">玩家未上传个人头像时使用此头像；自定义头像优先显示。</p>
 <div class="preset-default-avatar-row"><img id="screenPresetDefaultAvatarPreview" alt="默认玩家头像预览"><div class="preset-default-avatar-controls"><input id="screenPresetDefaultAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"><small>支持 PNG、JPG、WebP、GIF、AVIF，最大 3 MB。随预设导出，不上传服务器。</small><button id="screenPresetDefaultAvatarRemove" type="button" class="alt">恢复系统默认头像</button></div></div>
 </section>
+<section class="preset-editor-section"><h4>⚙ 高级显示</h4><p class="preset-editor-note">开局后将锁定当前预设。修改仅在下一局开始前生效。</p></section>
+</div>
 </aside>
 </div>
-<div class="preset-editor-actions preset-studio-actions"><button id="screenPresetCancel" type="button" class="alt">关闭</button><button id="screenPresetSave" type="button">▣ 保存预设</button><button id="screenPresetConfirmUse" type="button">✓ 确认使用</button></div>
+<div class="preset-editor-actions preset-studio-actions"><div class="preset-studio-tip">ⓘ 投屏预设仅可在游戏开始前选择与调整，游戏开始后将锁定当前预设。</div><div class="preset-studio-footer-actions"><button id="screenPresetRestore" type="button" class="alt">↶ 恢复默认</button><button id="screenPresetFullscreen" type="button" class="alt">⛶ 预览全屏</button><button id="screenPresetCancel" type="button" class="alt">▣ 保存预设</button><button id="screenPresetConfirmUse" type="button">✓ 确认使用</button></div></div>
 </dialog>
 </div><div id="hostPageMainTail"><h3>规则设置</h3><div class="grid"><label>胜利方式 <select id="victoryMode"><option value="parity">屠城平衡</option><option value="edge">屠边</option><option value="city">屠城</option></select></label></div><button id="saveRules">保存规则</button></div><div id="hostPageEffectCards" class="hidden"><section class="phase-controls"><h3>🃏 全局效果卡库</h3><p class="muted">所有房间共用这套卡牌资料。这里负责管理卡牌，玩家分配在玩家列表中进行。</p><div class="role-action-buttons effect-card-toolbar"><button id="effectCardNew" type="button">＋ 新增效果卡</button><button id="effectCardReload" type="button" class="alt">刷新卡库</button></div><dialog id="effectCardDialog" class="effect-card-dialog"><div class="effect-card-dialog-head"><h3 id="effectCardDialogTitle">新增效果卡</h3><button id="effectCardDialogClose" type="button" class="alt">关闭</button></div><div class="effect-card-basic-grid"><label>卡牌编号<input id="effectCardCode" maxlength="24" placeholder="例如 EC001"></label><label>卡牌名称<input id="effectCardName" maxlength="40" placeholder="输入卡牌名称"></label></div><div class="effect-card-image-upload"><div class="effect-card-image-main"><label for="effectCardImageFile">卡牌图片</label><input id="effectCardImageFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="effectCardImage" type="hidden"><p id="effectCardImageStatus" class="muted">上传 JPG、PNG 或 WebP 图片，最大 5 MB</p></div><div class="effect-card-image-preview-wrap"><img id="effectCardImagePreview" class="hidden" alt="卡牌图片预览"><button id="effectCardImageRemove" type="button" class="alt hidden">移除图片</button></div></div><label>效果说明<textarea id="effectCardText" rows="4" maxlength="2000" placeholder="填写这张卡牌的效果说明"></textarea></label><label>使用条件<textarea id="effectCardCondition" rows="3" maxlength="500" placeholder="填写使用条件，没有可留空"></textarea></label><div class="effect-card-options"><label><input id="effectCardAllowDuplicate" type="checkbox"> 允许重复获得</label><label><input id="effectCardEnabled" type="checkbox" checked> 启用此卡</label></div><div class="role-action-buttons effect-card-dialog-actions"><button id="effectCardSave" type="button">保存新增</button><button id="effectCardCancel" type="button" class="alt">取消</button></div></dialog><p id="effectCardStatus" class="muted">读取效果卡库后显示卡牌列表。</p><div id="effectCardList" class="phase-controls"><p class="muted">尚未载入卡牌。</p></div></section></div><div id="hostPageAwakeningLegacy" class="hidden"><section class="phase-controls" style="margin-top:14px">
 <h3>📜 本局觉醒记录</h3>
