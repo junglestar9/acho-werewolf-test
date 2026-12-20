@@ -27,8 +27,10 @@ Deno.serve(async req=>{
  if(req.method!=="POST")return out({error:"method_not_allowed"},405);
  try{
   let dbps:any[]=[];
-  const b=await req.json(),code=String(b.roomCode||"").trim(),token=String(b.playerToken||"");
-  if(!/^\d{6}$/.test(code)||!token)return out({error:"invalid_input"},400);
+  const b=await req.json(),code=String(b.roomCode||"").trim(),token=String(b.playerToken||""),action=String(b.action||"");
+  const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const internalForce=action==="finish_opening_operations"&&b.force===true&&req.headers.get("authorization")===`Bearer ${serviceKey}`;
+  if(!/^\d{6}$/.test(code)||(!token&&!internalForce))return out({error:"invalid_input"},400);
   const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code).maybeSingle();
   if(re)throw re;if(!r||(r.status!=="in_game"&&new Date(r.expires_at).getTime()<=Date.now()))return out({error:"room_not_found_or_expired"},404);
   if(r.status==="waiting"){
@@ -38,9 +40,8 @@ Deno.serve(async req=>{
   const {data:loadedPlayers,error:pe}=await db.from("ww_players").select("id,seat,display_name,role,is_alive,is_online,private_state,token_hash").eq("room_id",r.id);
   if(pe)throw pe;
   dbps=loadedPlayers||[];
-  const th=await hash(token),actorRow=(dbps||[]).find((p:any)=>eq(p.token_hash,th));
-  if(!actorRow)return out({error:"invalid_player_token"},403);
-  let action=String(b.action||"");
+  const th=token?await hash(token):"",actorRow=(dbps||[]).find((p:any)=>token&&eq(p.token_hash,th));
+  if(!actorRow&&!internalForce)return out({error:"invalid_player_token"},403);
   // Avatar is a profile setting, not a game action: allow it while paused or after elimination.
   if(action==="update_avatar"){
    const avatar=String(b.avatar||"");
@@ -319,7 +320,7 @@ Deno.serve(async req=>{
   if(action==="finish_opening_operations"){
    if(r.status!=="in_game"||r.phase!=="opening")return out({ok:true,alreadyFinished:true,phase:r.phase});
    if(e.paused)return out({error:"game_paused"},409);
-   if(Date.now()<Number(e.openingOperationsDeadline||0))return out({error:"opening_operations_not_expired"},409);
+   if(Date.now()<Number(e.openingOperationsDeadline||0)&&!internalForce)return out({error:"opening_operations_not_expired"},409);
    // Resolve queued FANSHUI only after the 60-second opening window closes.
    let openingExpectedVersion=Number(r.version||0);
    const openingFactionEvents:any[]=[];
