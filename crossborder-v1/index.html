@@ -1370,7 +1370,7 @@ input::placeholder,textarea::placeholder {
 <label><input type="radio" name="presetLayoutChoice" value="sides"><span class="layout-glyph">▤<br><small>左右布局</small></span></label>
 </div><select id="screenPresetLayout" class="preset-layout-value" aria-label="布局类型"><option value="cards">卡牌布局</option><option value="circle">环形布局</option><option value="sides">左右布局</option></select></div>
 </section>
-<section class="preset-editor-section" data-studio-panel="visual"><h4>▧ 背景设置</h4>
+<section class="preset-editor-section preset-background-section" data-studio-panel="basic"><h4>▧ 背景设置</h4>
 <label>背景模式<select id="screenPresetBackgroundMode"><option value="unified">统一背景</option><option value="daynight">白天 / 黑夜背景</option></select></label>
 <div class="preset-file-row"><label>统一背景图片<input id="screenPresetBg" type="file" accept="image/*"></label></div>
 <div class="preset-file-row"><label>白天背景图片<input id="screenPresetDayBg" type="file" accept="image/*"></label></div>
@@ -3153,4 +3153,17 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
  .preset-studio-settings{display:flex!important}
  .preset-studio-actions{height:auto!important;flex-wrap:wrap!important}
 }
+</style>
+
+<style id="projection-studio-basic-controls-refine">
+/* Keep the key setup controls together on the first settings tab. */
+.preset-studio-settings[data-active-tab="basic"]{align-content:start!important}
+.preset-studio-settings [data-studio-panel="basic"]{display:block!important}
+.preset-studio-settings [data-studio-panel="visual"],
+.preset-studio-settings [data-studio-panel="advanced"]{display:none!important}
+.preset-studio-settings[data-active-tab="visual"] [data-studio-panel="visual"],
+.preset-studio-settings[data-active-tab="advanced"] [data-studio-panel="advanced"]{display:block!important}
+.preset-studio-settings .preset-background-section{margin-top:0!important}
+.preset-studio-settings .preset-background-section .preset-file-row{display:grid;grid-template-columns:1fr;gap:6px}
+.preset-studio-settings .preset-background-section input[type=file]{width:100%;box-sizing:border-box}
 </style>
