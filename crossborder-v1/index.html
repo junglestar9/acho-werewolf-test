@@ -1351,14 +1351,20 @@ input::placeholder,textarea::placeholder {
 
 <section class="phase-controls" id="compactScreenSettings">
   <h3>🖥️ 投屏设置</h3>
-  <p class="muted">固定环形布局。背景与视觉预设保存在本设备；默认玩家头像会同步到服务器，供其他投屏设备使用。</p>
+  <p class="muted">选择环形或卡牌布局。布局、背景与视觉预设保存在本设备；默认玩家头像会同步到服务器，供其他投屏设备使用。</p>
   <button type="button" id="openCompactScreenSettings">打开投屏设置</button>
   <span id="compactScreenSettingsStatus" class="muted">当前使用本地投屏预设</span>
 </section>
 </div>
 <dialog id="compactScreenSettingsDialog" class="effect-card-dialog" style="width:min(680px,calc(100% - 24px));max-height:90vh;overflow:auto;background:#101b30;color:#f5e6c2;border:1px solid #b99555;border-radius:16px;padding:22px">
   <h3 style="margin-top:0">投屏设置</h3>
-  <p class="muted">布局固定为环形，不提供布局切换。图片单张不得超过 5 MB。</p>
+  <p class="muted">可切换环形或卡牌布局。图片单张不得超过 5 MB。</p>
+  <label style="display:block;margin:12px 0">玩家布局
+    <select id="compactScreenLayout" style="display:block;width:100%">
+      <option value="circle">环形布局</option>
+      <option value="cards">卡牌布局</option>
+    </select>
+  </label>
   <label style="display:block;margin:12px 0">背景模式
     <select id="compactScreenBgMode" style="display:block;width:100%">
       <option value="unified">统一背景</option>
@@ -1373,7 +1379,7 @@ input::placeholder,textarea::placeholder {
     <label style="display:block">黑夜背景图片 <input id="compactNightBgFile" type="file" accept="image/*"></label>
   </div>
   <div id="compactPreviewWrap" style="margin:16px 0;padding:12px;border:1px solid #53627a;border-radius:12px;background:#0b1425">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h4 style="margin:0">实时预览</h4><span class="muted" style="font-size:12px">环形布局 · 示例 8 人</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h4 style="margin:0">实时预览</h4><span id="compactPreviewLayoutLabel" class="muted" style="font-size:12px">环形布局 · 示例 8 人</span></div>
     <div id="compactPreviewStage" style="position:relative;isolation:isolate;overflow:hidden;margin-top:10px;width:100%;aspect-ratio:16/9;min-height:220px;border-radius:10px;background:radial-gradient(ellipse at center,#1b3150,#080f1d 75%);background-size:cover;background-position:center">
       <div id="compactPreviewCenter" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 22px;border:2px solid #e8c779;border-radius:12px;background:#101b30;color:#fff1d1;text-align:center;min-width:105px"><strong>狼声夜宴</strong><div style="font-size:11px;margin-top:4px">第 1 轮 · 夜晚</div></div>
       <div id="compactPreviewSeats"></div>
@@ -3287,16 +3293,17 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
  function read(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
  function active(){const a=read();return a.find(x=>x.id===ID)||{id:ID,name:'系统默认预设',layout:'circle',backgroundMode:'unified',background:null,dayBackground:null,nightBackground:null,visual:{...defaults},systemDefault:true}}
  function updateMode(){const day=$('compactScreenBgMode').value==='daynight';$('compactUnifiedBg').style.display=day?'none':'block';$('compactDayNightBg').style.display=day?'block':'none';renderPreview()}
- function previewPreset(){const p=window.__compactPreviewDraft||active(),v={...defaults,...(p.visual||{})};return {...p,visual:{...v,seatBorder:$('compactSeatBorder').value,avatarBorder:$('compactAvatarBorder').value,infoBorder:$('compactInfoBorder').value,seatFill:$('compactSeatFill').value,text:$('compactTextColor').value,alive:$('compactAliveColor').value,dead:$('compactDeadColor').value},backgroundMode:$('compactScreenBgMode').value}}
+ function previewPreset(){const p=window.__compactPreviewDraft||active(),v={...defaults,...(p.visual||{})};return {...p,layout:$('compactScreenLayout').value,visual:{...v,seatBorder:$('compactSeatBorder').value,avatarBorder:$('compactAvatarBorder').value,infoBorder:$('compactInfoBorder').value,seatFill:$('compactSeatFill').value,text:$('compactTextColor').value,alive:$('compactAliveColor').value,dead:$('compactDeadColor').value},backgroundMode:$('compactScreenBgMode').value}}
  function renderPreview(){
   const p=previewPreset(),v=p.visual,stage=$('compactPreviewStage'),center=$('compactPreviewCenter'),seats=$('compactPreviewSeats');if(!stage||!seats)return;
   const bg=p.backgroundMode==='daynight'?p.dayBackground:p.background;
   stage.style.backgroundImage=bg?'linear-gradient(#07101a55,#07101a55),url("'+bg+'")':'radial-gradient(ellipse at center,#1b3150,#080f1d 75%)';
   center.style.borderColor=v.infoBorder;center.style.color=v.text;
   seats.innerHTML='';
-  const coords=[[50,8],[76,18],[88,50],[76,82],[50,92],[24,82],[12,50],[24,18]];
-  coords.forEach((xy,i)=>{const dead=i===5,el=document.createElement('div');el.style.cssText='position:absolute;left:'+xy[0]+'%;top:'+xy[1]+'%;transform:translate(-50%,-50%);width:clamp(58px,12%,86px);padding:5px 3px;border:2px solid '+v.seatBorder+';border-radius:9px;background:'+v.seatFill+';color:'+v.text+';text-align:center;box-sizing:border-box;font-size:clamp(9px,1.5vw,12px);box-shadow:0 2px 9px #0008';
-   const av=document.createElement('div');av.style.cssText='width:clamp(22px,4vw,34px);height:clamp(22px,4vw,34px);margin:0 auto 3px;border-radius:50%;border:2px solid '+v.avatarBorder+';background:linear-gradient(145deg,#263e60,#0a1425);';
+  const cardLayout=p.layout==='cards',coords=cardLayout?[[12.5,25],[37.5,25],[62.5,25],[87.5,25],[12.5,75],[37.5,75],[62.5,75],[87.5,75]]:[[50,8],[76,18],[88,50],[76,82],[50,92],[24,82],[12,50],[24,18]];
+  const layoutLabel=$('compactPreviewLayoutLabel');if(layoutLabel)layoutLabel.textContent=(cardLayout?'卡牌布局':'环形布局')+' · 示例 8 人';
+  coords.forEach((xy,i)=>{const dead=i===5,el=document.createElement('div');el.style.cssText='position:absolute;left:'+xy[0]+'%;top:'+xy[1]+'%;transform:translate(-50%,-50%);width:'+(cardLayout?'21%':'clamp(58px,12%,86px)')+';height:'+(cardLayout?'42%':'auto')+';padding:5px 3px;border:2px solid '+v.seatBorder+';border-radius:9px;background:'+v.seatFill+';color:'+v.text+';text-align:center;box-sizing:border-box;font-size:clamp(9px,1.5vw,12px);box-shadow:0 2px 9px #0008;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px';
+   const av=document.createElement('div');av.style.cssText='width:clamp(22px,4vw,34px);height:clamp(22px,4vw,34px);flex:0 0 auto;margin:0 auto 3px;border-radius:'+(cardLayout?'7px':'50%')+';border:2px solid '+v.avatarBorder+';background:linear-gradient(145deg,#263e60,#0a1425);'
    const name=document.createElement('div');name.textContent=(i+1)+'号玩家';name.style.cssText='white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
    const status=document.createElement('div');status.textContent=dead?'已出局':'存活';status.style.color=dead?v.dead:v.alive;status.style.fontSize='10px';
    el.append(av,name,status);seats.append(el);
@@ -3304,12 +3311,13 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
   const avatar=$('compactPreviewAvatar');avatar.src=avatarDirty&&typeof avatarData==='string'&&avatarData?avatarData:(window.__serverScreenDefaultAvatar||'');avatar.style.display=avatar.src?'block':'block';avatar.style.borderColor=v.avatarBorder;
  }
  function fileData(file){return new Promise((resolve,reject)=>{if(!file)return resolve(null);if(file.size>5*1024*1024)return reject(Error('单张图片不能超过 5 MB'));const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('图片读取失败'));r.readAsDataURL(file)})}
- function setControls(p){const v={...defaults,...(p.visual||{})};$('compactScreenBgMode').value=p.backgroundMode||'unified';$('compactSeatBorder').value=v.seatBorder;$('compactAvatarBorder').value=v.avatarBorder;$('compactInfoBorder').value=v.infoBorder;$('compactSeatFill').value=v.seatFill;$('compactTextColor').value=v.text;$('compactAliveColor').value=v.alive;$('compactDeadColor').value=v.dead;updateMode();renderPreview()}
+ function setControls(p){const v={...defaults,...(p.visual||{})};$('compactScreenLayout').value=['circle','cards'].includes(p.layout)?p.layout:'circle';$('compactScreenBgMode').value=p.backgroundMode||'unified';$('compactSeatBorder').value=v.seatBorder;$('compactAvatarBorder').value=v.avatarBorder;$('compactInfoBorder').value=v.infoBorder;$('compactSeatFill').value=v.seatFill;$('compactTextColor').value=v.text;$('compactAliveColor').value=v.alive;$('compactDeadColor').value=v.dead;updateMode();renderPreview()}
  async function checkLock(){try{if(typeof s==='undefined'||s.mode!=='host'||!s.code||!s.host)return false;const d=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host});const p=d.publicState||{};return p.status!=='waiting'}catch(e){return false}}
  async function open(){setControls(active());avatarData=null;avatarDirty=false;$('compactDefaultAvatarFile').value='';$('compactAvatarStatus').textContent=window.__serverScreenDefaultAvatar?'已设置服务器默认头像':'使用系统默认头像';locked=await checkLock();$('compactSettingsLockHint').textContent=locked?'本局已经开始，投屏设置已锁定。请在下一局开始前修改。':'开局后将自动锁定本套投屏设置。';$('saveCompactScreenSettings').disabled=locked;$('compactRemoveAvatar').disabled=locked;$('compactScreenSettingsDialog').showModal()}
  $('openCompactScreenSettings').onclick=open;
  $('closeCompactScreenSettings').onclick=()=>$('compactScreenSettingsDialog').close();
  $('compactScreenBgMode').onchange=updateMode;
+ $('compactScreenLayout').onchange=renderPreview;
  ['compactSeatBorder','compactAvatarBorder','compactInfoBorder','compactSeatFill','compactTextColor','compactAliveColor','compactDeadColor'].forEach(id=>$(id).addEventListener('input',renderPreview));
  ['compactBgFile','compactDayBgFile','compactNightBgFile'].forEach(id=>$(id).addEventListener('change',async e=>{try{const data=await fileData(e.target.files?.[0]);const p=active();if(data!==null){if(id==='compactBgFile')p.background=data;else if(id==='compactDayBgFile')p.dayBackground=data;else p.nightBackground=data;}window.__compactPreviewDraft=p;renderPreview()}catch(err){e.target.value='';alert(err.message)}}));
  $('compactDefaultAvatarFile').onchange=async e=>{try{avatarData=await fileData(e.target.files?.[0]);avatarDirty=!!avatarData;$('compactAvatarStatus').textContent=avatarDirty?'已选择新头像，保存时同步服务器':'';renderPreview()}catch(err){e.target.value='';alert(err.message)}};
@@ -3320,6 +3328,7 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
    if(await checkLock())throw Error('游戏已经开始，本局投屏设置已锁定');
    const p=active(),mode=$('compactScreenBgMode').value;
    const bg=await fileData($('compactBgFile').files[0]),day=await fileData($('compactDayBgFile').files[0]),night=await fileData($('compactNightBgFile').files[0]);
+   p.layout=$('compactScreenLayout').value==='cards'?'cards':'circle';
    p.backgroundMode=mode;
    if(mode==='unified'){if(bg!==null)p.background=bg;p.dayBackground=null;p.nightBackground=null}
    else{if(day!==null)p.dayBackground=day;if(night!==null)p.nightBackground=night;p.background=null}
@@ -3327,7 +3336,7 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
    const all=read().filter(x=>x.id!==ID);all.unshift(p);localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem(ACTIVE,ID);
    if(avatarDirty){if(typeof s==='undefined'||s.mode!=='host'||!s.host)throw Error('请先连接主持端，再同步默认头像');const result=await host('set_screen_default_avatar',{avatar:avatarData||''});window.__serverScreenDefaultAvatar=result.avatarUrl||'';window.__activeScreenDefaultAvatar=window.__serverScreenDefaultAvatar}
    if(window.__applyServerScreenPreset)window.__applyServerScreenPreset(ID,p.layout,mode);
-   $('compactScreenSettingsStatus').textContent='已保存到本设备。默认头像已同步服务器。';$('compactScreenSettingsDialog').close();
+   $('compactScreenSettingsStatus').textContent='已保存 '+(p.layout==='cards'?'卡牌':'环形')+' 布局到本设备。默认头像已同步服务器。';$('compactScreenSettingsDialog').close();
   }catch(e){alert(e.message||'保存失败')}
   finally{btn.disabled=locked}
  };
