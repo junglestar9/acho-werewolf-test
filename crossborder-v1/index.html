@@ -1372,14 +1372,15 @@ input::placeholder,textarea::placeholder {
     </select>
   </label>
   <div id="compactUnifiedBg" style="margin:12px 0">
-    <label>统一背景图片 <input id="compactBgFile" type="file" accept="image/*"></label>
+    <label>统一背景图片 <input id="compactBgFile" type="file" accept="image/*"></label><div class="compact-bg-manager"><img id="compactUnifiedBgThumb" alt="统一背景缩略图" hidden><span id="compactUnifiedBgStatus" class="muted">尚未设置背景</span><button type="button" id="compactRemoveUnifiedBg" class="alt" hidden>移除背景</button></div>
   </div>
   <div id="compactDayNightBg" style="display:none;margin:12px 0">
-    <label style="display:block">白天背景图片 <input id="compactDayBgFile" type="file" accept="image/*"></label>
-    <label style="display:block">黑夜背景图片 <input id="compactNightBgFile" type="file" accept="image/*"></label>
+    <label style="display:block">白天背景图片 <input id="compactDayBgFile" type="file" accept="image/*"></label><div class="compact-bg-manager"><img id="compactDayBgThumb" alt="白天背景缩略图" hidden><span id="compactDayBgStatus" class="muted">尚未设置白天背景</span><button type="button" id="compactRemoveDayBg" class="alt" hidden>移除白天背景</button></div>
+    <label style="display:block">黑夜背景图片 <input id="compactNightBgFile" type="file" accept="image/*"></label><div class="compact-bg-manager"><img id="compactNightBgThumb" alt="黑夜背景缩略图" hidden><span id="compactNightBgStatus" class="muted">尚未设置黑夜背景</span><button type="button" id="compactRemoveNightBg" class="alt" hidden>移除黑夜背景</button></div>
   </div>
   <div id="compactPreviewWrap" style="margin:16px 0;padding:12px;border:1px solid #53627a;border-radius:12px;background:#0b1425">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h4 style="margin:0">实时预览</h4><span id="compactPreviewSceneLabel" class="muted" style="font-size:12px">统一背景</span><span id="compactPreviewLayoutLabel" class="muted" style="font-size:12px">环形布局 · 示例 8 人</span></div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px">预览人数 <select id="compactPreviewCount" style="width:auto;min-width:90px"><option value="6">6 人</option><option value="7">7 人</option><option value="8">8 人</option><option value="9">9 人</option><option value="10">10 人</option><option value="11">11 人</option><option value="12">12 人</option><option value="13">13 人</option><option value="14">14 人</option><option value="15">15 人</option><option value="16">16 人</option><option value="17">17 人</option><option value="18">18 人</option><option value="19">19 人</option><option value="20">20 人</option></select></label>
     <div id="compactPreviewSceneSwitch" style="display:none;gap:8px;margin-top:10px">
       <button type="button" id="compactPreviewDay" class="alt" style="flex:1;margin:0">☀️ 白天预览</button>
       <button type="button" id="compactPreviewNight" class="alt" style="flex:1;margin:0">🌙 黑夜预览</button>
@@ -3277,6 +3278,7 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
 .preset-studio-settings .preset-background-section{margin-top:0!important}
 .preset-studio-settings .preset-background-section .preset-file-row{display:grid;grid-template-columns:1fr;gap:6px}
 .preset-studio-settings .preset-background-section input[type=file]{width:100%;box-sizing:border-box}
+.compact-bg-manager{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}.compact-bg-manager img{width:104px;height:58px;object-fit:cover;border:1px solid #53627a;border-radius:7px;background:#0b1425}.compact-bg-manager button{margin:0;padding:5px 9px;font-size:12px}
 </style>
 
 <style id="projection-background-mode-conditional">[data-background-fields][hidden]{display:none!important}</style>
@@ -3294,6 +3296,7 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
  const $=id=>document.getElementById(id);
  const defaults={seatBorder:'#e8c779',avatarBorder:'#e8c779',infoBorder:'#e8c779',seatFill:'#10264a',text:'#fff1d1',alive:'#9ddfc1',dead:'#d2d2d7',seatWidth:1.5,avatarWidth:2,infoWidth:1.5};
  let avatarData=null,avatarDirty=false,locked=false,previewScene='day';
+ const imageMaxBytes=5*1024*1024;
  function read(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
  function active(){const a=read();return a.find(x=>x.id===ID)||{id:ID,name:'系统默认预设',layout:'circle',backgroundMode:'unified',background:null,dayBackground:null,nightBackground:null,visual:{...defaults},systemDefault:true}}
  function updateMode(){const day=$('compactScreenBgMode').value==='daynight';$('compactUnifiedBg').style.display=day?'none':'block';$('compactDayNightBg').style.display=day?'block':'none';$('compactPreviewSceneSwitch').style.display=day?'flex':'none';if(day){$('compactPreviewDay').classList.toggle('active',previewScene==='day');$('compactPreviewNight').classList.toggle('active',previewScene==='night')}renderPreview()}
@@ -3302,6 +3305,7 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
   const p=previewPreset(),v=p.visual,stage=$('compactPreviewStage'),center=$('compactPreviewCenter'),seats=$('compactPreviewSeats');
   if(!stage||!seats||!center)return;
   const bg=p.backgroundMode==='daynight'?(previewScene==='night'?p.nightBackground:p.dayBackground):p.background;
+  updateBackgroundControls(p);
   stage.style.backgroundImage=bg?'linear-gradient(rgba(5,12,30,.22),rgba(5,12,30,.38)),url("'+bg+'")':'radial-gradient(ellipse at center,#1b3150,#080f1d 75%)';
   stage.style.backgroundSize='cover';stage.style.backgroundPosition='center';
   center.style.borderColor=v.infoBorder;center.style.color=v.text;
@@ -3314,7 +3318,7 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
   const sceneLabel=$('compactPreviewSceneLabel');
   if(sceneLabel)sceneLabel.textContent=p.backgroundMode==='daynight'?(previewScene==='day'?'白天场景':'黑夜场景'):'统一背景';
   const layoutLabel=$('compactPreviewLayoutLabel');
-  if(layoutLabel)layoutLabel.textContent=(cardLayout?'卡牌布局':'环形布局')+' · 示例 8 人';
+  if(layoutLabel)layoutLabel.textContent=(cardLayout?'卡牌布局':'环形布局')+' · 示例 '+Math.max(6,Math.min(20,Number($('compactPreviewCount')?.value||8)||8))+' 人';
   seats.style.position='absolute';seats.style.inset='0';seats.style.width='100%';seats.style.height='100%';seats.style.boxSizing='border-box';
   if(cardLayout){
    seats.style.display='grid';seats.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';seats.style.gridTemplateRows='repeat(2,minmax(0,1fr))';
@@ -3323,7 +3327,8 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
    seats.style.display='block';seats.style.padding='0';
   }
   const defaultAvatar=avatarDirty&&typeof avatarData==='string'&&avatarData?avatarData:(window.__serverScreenDefaultAvatar||'./assets/default-player.png');
-  for(let i=0;i<8;i++){
+  const previewCount=Math.max(6,Math.min(20,Number($('compactPreviewCount')?.value||8)||8));
+  for(let i=0;i<previewCount;i++){
    const dead=i===5,el=document.createElement('div'),av=document.createElement('div'),img=document.createElement('img'),seat=document.createElement('span'),name=document.createElement('div'),status=document.createElement('div');
    el.className='compact-preview-player'+(dead?' is-dead':'');
    el.style.cssText='box-sizing:border-box;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.55vw,6px);padding:clamp(4px,.8vw,8px);border:1.5px solid '+(dead?v.dead:v.seatBorder)+';border-radius:'+(cardLayout?'9px':'12px')+';background:'+(dead?'linear-gradient(155deg,rgba(63,66,77,.94),rgba(29,33,43,.97))':v.seatFill)+';color:'+v.text+';box-shadow:0 5px 14px rgba(0,0,0,.35);overflow:hidden;'+(cardLayout?'width:100%;height:100%;':'position:absolute;left:'+(50+43*Math.cos(-Math.PI/2+i*2*Math.PI/8))+'%;top:'+(50+43*Math.sin(-Math.PI/2+i*2*Math.PI/8))+'%;transform:translate(-50%,-50%);width:clamp(56px,13%,82px);height:clamp(72px,25%,100px);');
@@ -3339,7 +3344,7 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
   const avatar=$('compactPreviewAvatar');
   if(avatar){avatar.src=defaultAvatar;avatar.style.display='block';avatar.style.borderColor=v.avatarBorder}
  }
- function fileData(file){return new Promise((resolve,reject)=>{if(!file)return resolve(null);if(file.size>5*1024*1024)return reject(Error('单张图片不能超过 5 MB'));const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('图片读取失败'));r.readAsDataURL(file)})}
+ function fileData(file){return new Promise(async(resolve,reject)=>{if(!file)return resolve(null);if(file.size>imageMaxBytes)return reject(Error('单张图片不能超过 5 MB'));if(!/^image\\//i.test(file.type||''))return reject(Error('请选择图片文件'));const readOriginal=()=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('图片读取失败'));r.readAsDataURL(file)};if(/image\\/(gif|svg\\+xml)/i.test(file.type||'')||typeof createImageBitmap!=='function'){readOriginal();return}let bitmap;try{bitmap=await createImageBitmap(file);let scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height)),w=Math.max(1,Math.round(bitmap.width*scale)),h=Math.max(1,Math.round(bitmap.height*scale)),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;let ctx=canvas.getContext('2d');if(!ctx)throw Error('图片压缩初始化失败');ctx.drawImage(bitmap,0,0,w,h);bitmap.close?.();let blob=await new Promise(r=>canvas.toBlob(r,'image/webp',.78));if(!blob)throw Error('图片压缩失败');if(blob.size>1200*1024){const scale2=Math.min(1,1280/Math.max(w,h));const w2=Math.max(1,Math.round(w*scale2)),h2=Math.max(1,Math.round(h*scale2)),c2=document.createElement('canvas');c2.width=w2;c2.height=h2;c2.getContext('2d').drawImage(canvas,0,0,w2,h2);blob=await new Promise(r=>c2.toBlob(r,'image/webp',.68));}if(!blob||blob.size>1500*1024)throw Error('图片压缩后仍过大，请换用尺寸较小的图片');const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('压缩图片读取失败'));r.readAsDataURL(blob)}catch(e){bitmap?.close?.();reject(e)}})}
  function setControls(p){const v={...defaults,...(p.visual||{})};$('compactScreenLayout').value=['circle','cards'].includes(p.layout)?p.layout:'circle';$('compactScreenBgMode').value=p.backgroundMode||'unified';$('compactSeatBorder').value=v.seatBorder;$('compactAvatarBorder').value=v.avatarBorder;$('compactInfoBorder').value=v.infoBorder;$('compactSeatFill').value=v.seatFill;$('compactTextColor').value=v.text;$('compactAliveColor').value=v.alive;$('compactDeadColor').value=v.dead;updateMode();renderPreview()}
  async function checkLock(){try{if(typeof s==='undefined'||s.mode!=='host'||!s.code||!s.host)return false;const d=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host});const p=d.publicState||{};return p.status!=='waiting'}catch(e){return false}}
  async function open(){window.__compactPreviewDraft=JSON.parse(JSON.stringify(active()));previewScene='day';['compactBgFile','compactDayBgFile','compactNightBgFile'].forEach(id=>$(id).value='');setControls(window.__compactPreviewDraft);avatarData=null;avatarDirty=false;$('compactDefaultAvatarFile').value='';$('compactAvatarStatus').textContent=window.__serverScreenDefaultAvatar?'已设置服务器默认头像':'使用系统默认头像';locked=await checkLock();$('compactSettingsLockHint').textContent=locked?'本局已经开始，投屏设置已锁定。请在下一局开始前修改。':'开局后将自动锁定本套投屏设置。';$('saveCompactScreenSettings').disabled=locked;$('compactRemoveAvatar').disabled=locked;$('compactScreenSettingsDialog').showModal()}
@@ -3347,8 +3352,10 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
  $('closeCompactScreenSettings').onclick=()=>{window.__compactPreviewDraft=null;$('compactScreenSettingsDialog').close()};
  $('compactScreenBgMode').onchange=updateMode;
  $('compactScreenLayout').onchange=renderPreview;
+ $('compactPreviewCount').onchange=renderPreview;
  $('compactPreviewDay').onclick=()=>{previewScene='day';updateMode()};
  $('compactPreviewNight').onclick=()=>{previewScene='night';updateMode()};
+ [['compactRemoveUnifiedBg','background','compactBgFile'],['compactRemoveDayBg','dayBackground','compactDayBgFile'],['compactRemoveNightBg','nightBackground','compactNightBgFile']].forEach(([button,key,input])=>$(button).onclick=()=>{const p=window.__compactPreviewDraft||(window.__compactPreviewDraft=JSON.parse(JSON.stringify(active())));p[key]=null;$(input).value='';renderPreview()});
  ['compactSeatBorder','compactAvatarBorder','compactInfoBorder','compactSeatFill','compactTextColor','compactAliveColor','compactDeadColor'].forEach(id=>$(id).addEventListener('input',renderPreview));
  ['compactBgFile','compactDayBgFile','compactNightBgFile'].forEach(id=>$(id).addEventListener('change',async e=>{try{const data=await fileData(e.target.files?.[0]);const p=window.__compactPreviewDraft||(window.__compactPreviewDraft=JSON.parse(JSON.stringify(active())));if(data!==null){if(id==='compactBgFile')p.background=data;else if(id==='compactDayBgFile')p.dayBackground=data;else p.nightBackground=data;}renderPreview()}catch(err){e.target.value='';alert(err.message)}}));
  $('compactDefaultAvatarFile').onchange=async e=>{try{avatarData=await fileData(e.target.files?.[0]);avatarDirty=!!avatarData;$('compactAvatarStatus').textContent=avatarDirty?'已选择新头像，保存时同步服务器':'';renderPreview()}catch(err){e.target.value='';alert(err.message)}};
@@ -3372,6 +3379,7 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
   finally{btn.disabled=locked}
  };
  if($('compactScreenSettingsDialog'))setControls(active());
+ function updateBackgroundControls(p){[['background','compactUnifiedBgThumb','compactUnifiedBgStatus','compactRemoveUnifiedBg','统一背景'],['dayBackground','compactDayBgThumb','compactDayBgStatus','compactRemoveDayBg','白天背景'],['nightBackground','compactNightBgThumb','compactNightBgStatus','compactRemoveNightBg','黑夜背景']].forEach(([key,imgId,statusId,removeId,label])=>{const src=p&&p[key],img=$(imgId),status=$(statusId),remove=$(removeId);if(!img||!status||!remove)return;img.hidden=!src;if(src){img.src=src;status.textContent=label+'已设置';remove.hidden=false}else{img.removeAttribute('src');status.textContent='尚未设置'+label;remove.hidden=true}})}
 })();
 </script>
 
