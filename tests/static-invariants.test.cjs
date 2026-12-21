@@ -90,3 +90,17 @@ test('projection settings fail closed when room state cannot be verified', () =>
   assert.match(html, /无法连接服务器确认本局状态，投屏设置暂时锁定/);
   assert.match(html, /catch\(e\)\{window\.__compactSettingsLockReason=.*return true\}/);
 });
+
+test('color controls drive the live projection preview', () => {
+  for (const id of ['compactSeatBorder', 'compactAvatarBorder', 'compactInfoBorder',
+    'compactSeatFill', 'compactTextColor', 'compactAliveColor', 'compactDeadColor']) {
+    assert.ok(html.includes(id), id + ' should be wired to preview');
+  }
+  assert.match(html, /compactSeatBorder[^}]*renderPreview/);
+  assert.match(html, /center\.style\.borderColor=v\.infoBorder/);
+});
+
+test('real projection selects day and night backgrounds from the active scene', () => {
+  assert.match(html, /screen\.classList\.contains\('stage-night'\)\?p\.nightBackground:p\.dayBackground/);
+  assert.match(html, /__applyServerScreenPreset\(p\.activeScreenPresetId\|\|''/);
+});
