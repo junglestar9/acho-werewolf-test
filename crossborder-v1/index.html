@@ -2918,6 +2918,7 @@ root.querySelectorAll('[data-export-one]').forEach(b=>b.onclick=()=>{const p=rea
 root.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const id=b.dataset.delete;if(id==='system-default-gothic'){alert('系统默认预设不可删除。');return}if(id===localStorage.getItem(ACTIVE)){alert('请先切换到其他预设，再删除当前预设。');return}if(!confirm('确定删除这个预设吗？'))return;write(read().filter(x=>x.id!==id));render()});
 } function setPreview(id,value){const img=$(id),note=img?.nextElementSibling;if(!img)return;img.src=value||'';img.style.display=value?'block':'none';if(note)note.textContent=value?'已载入预览':'尚未选择图片'}
  function syncPresetPreview(){
+ const stage=$('screenPresetLiveStage');
  const frame=$('screenPresetProjectionFrame');
  const mode=document.querySelector('[data-preview-mode].active')?.dataset.previewMode||'unified';
  const layout=$('screenPresetLayout').value||'circle';
