@@ -205,3 +205,25 @@ test('20-seat bot allocation never selects a locked or out-of-range seat', () =>
   used.delete(17);
   assert.equal(firstFreeSeat(used, new Set([18, 19, 20]), 20), 17);
 });
+
+test('day speech, discussion, and voting durations match the agreed game rules', () => {
+  assert.match(host, /deadline:speakerSeats\.length\?now\+20000:0/);
+  assert.match(host, /speakerDuration:20000/);
+  assert.match(host, /flow\.deadline=now\+300000/);
+  assert.match(host, /flow\.deadline=Date\.now\(\)\+20000;e\.phase="voting"/);
+  assert.match(host, /flow\.stage==="discussion"[\s\S]{0,220}flow\.deadline=now\+20000/);
+});
+
+test('day test mode skips bot speeches and manual day mode blocks automatic ticks', () => {
+  assert.match(host, /e\.testModeEnabled===true\?allAlive\.filter\(\(p:any\)=>p\.isBot\):\[\]/);
+  assert.match(host, /skippedBotSeats:skippedBots\.map/);
+  assert.match(host, /if\(e\.dayMode==="manual"\)return out\(\{error:"manual_day_mode"\},409\)/);
+  assert.match(host, /if\(Date\.now\(\)<Number\(flow\.deadline\|\|0\)\)return out\(\{error:"day_flow_not_expired"\},409\)/);
+});
+
+test('personal speech timeout advances only the active living speaker', () => {
+  assert.match(day, /action==="speech_timeout"/);
+  assert.match(day, /Number\(flow\.currentSeat\)!==Number\(actor\.seat\)/);
+  assert.match(day, /Date\.now\(\)<Number\(flow\.deadline\|\|0\)/);
+  assert.match(day, /flow\.deadline=Date\.now\(\)\+20000;flow\.speakerDuration=20000/);
+});
