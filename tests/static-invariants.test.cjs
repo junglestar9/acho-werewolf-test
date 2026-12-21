@@ -132,3 +132,15 @@ test('IndexedDB failures are reported without silently opening an empty preset',
   assert.match(html, /读取本地投屏背景失败：/);
   assert.match(html, /catch\(e\)\{alert\('读取本地投屏背景失败：'/);
 });
+
+test('card preview follows the live projection responsive column breakpoints and element order', () => {
+  assert.match(html, /window\.innerWidth<=460\?2:window\.innerWidth<=650\?3:window\.innerWidth<=900\?4:5/);
+  assert.match(html, /nameRow\.append\(seat,name\);el\.append\(av,nameRow,status\)/);
+  assert.match(html, /clamp\(42px,5vw,76px\)/);
+});
+
+test('circle preview uses the live projection seat and avatar scale rules', () => {
+  assert.match(html, /clamp\(116px,8\.8vw,158px\)/);
+  assert.match(html, /clamp\(76px,6\.1vw,106px\)/);
+  assert.match(html, /50\+43\*Math\.cos\(-Math\.PI\/2\+i\*2\*Math\.PI\/previewCount\)/);
+});
