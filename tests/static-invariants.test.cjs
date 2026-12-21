@@ -255,3 +255,10 @@ test('Legacy inheritance applies the recorded profession and faction, not role-d
   assert.match(day, /target\.role=inheritedRole;target\.faction=inheritedFaction;target\.factionAlias=inheritedFactionAlias\|\|null/);
   assert.match(day, /ps\.role=inheritedRole;ps\.originalRole=inheritedRole;ps\.faction=inheritedFaction;ps\.factionAlias=inheritedFactionAlias\|\|null/);
 });
+
+test('IndexedDB image replacement uses unique keys and deletes old blobs only after localStorage commit', () => {
+  assert.match(html, /function idFor\(id,field\)\{return String\(id\)\+'\:'\+field\+'\:'\+crypto\.randomUUID\(\)\}/);
+  assert.match(html, /p\.__idbDeleteKeys=deleteKeys/);
+  assert.match(html, /delete storedPreset\.__idbDeleteKeys/);
+  assert.match(html, /localStorage\.setItem\(ACTIVE,ID\)\}catch\(storageError\)[\s\S]{0,600}for\(const key of deleteImageKeys\)/);
+});
