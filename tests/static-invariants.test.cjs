@@ -127,3 +127,8 @@ test('screen rendering awaits hydrated local preset images', () => {
   assert.match(html, /await window\.__applyServerScreenPreset\(p\.activeScreenPresetId/);
   assert.match(html, /await window\.__applyServerScreenPreset\(ID,p\.layout,mode\)/);
 });
+
+test('IndexedDB failures are reported without silently opening an empty preset', () => {
+  assert.match(html, /读取本地投屏背景失败：/);
+  assert.match(html, /catch\(e\)\{alert\('读取本地投屏背景失败：'/);
+});
