@@ -8,6 +8,7 @@ const html = fs.readFileSync(path.join(root, 'crossborder-v1/index.html'), 'utf8
 const host = fs.readFileSync(path.join(root, 'backend/acho-werewolf-host/index.ts'), 'utf8');
 const day = fs.readFileSync(path.join(root, 'backend/acho-werewolf-day/index.ts'), 'utf8');
 const state = fs.readFileSync(path.join(root, 'backend/acho-werewolf-state/index.ts'), 'utf8');
+const player = fs.readFileSync(path.join(root, 'backend/acho-werewolf-player/index.ts'), 'utf8');
 
 test('all inline browser scripts parse', () => {
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -167,4 +168,21 @@ test('test bot timeout automation only runs in enabled test mode after the role 
   assert.match(block, /e\.testModeEnabled!==true/);
   assert.match(block, /Date\.now\(\)<Number\(deadline\)/);
   assert.match(block, /role==="wolf"\?"wolf_turn_timeout"/);
+});
+
+test('all active backend labels use 掌药者 consistently', () => {
+  for (const source of [host, day, player, state]) {
+    assert.doesNotMatch(source, /掌药师/);
+  }
+  assert.match(host, /witch:"掌药者"/);
+});
+
+test('test bot seat allocator skips occupied and locked seats within room capacity', () => {
+  const match = host.match(/function firstFreeSeat\(used,locked,maxPlayers\)\{[^\n]*\}/);
+  assert.ok(match, 'shared seat allocator must exist');
+  const firstFreeSeat = new Function(match[0] + '; return firstFreeSeat;')();
+  assert.equal(firstFreeSeat(new Set([1, 3]), new Set([2]), 4), 4);
+  assert.equal(firstFreeSeat(new Set([1, 3]), new Set([2, 4]), 4), 0);
+  assert.equal(firstFreeSeat(new Set([2, 3]), new Set([1]), 4), 4);
+  assert.equal(firstFreeSeat(new Set([1, 2]), new Set(), 4), 3);
 });
