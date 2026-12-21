@@ -109,6 +109,21 @@ function finishAfterDeaths(e:any,players:any[],resume:string){
  // AW-002「余香归来」必须在胜负判定前结算，避免玩家本应复活却先被判定结束游戏。
  if(resume==="night"){
   e.round=(e.round||1)+1;
+  if(Number(e.round)>3){
+   const expiredAt=new Date().toISOString(),expired:any[]=[];
+   for(const p of players){
+    const privateState=structuredClone(p.privateState||{});
+    const cards=Array.isArray(privateState.effectCards)?privateState.effectCards:(Array.isArray(p.effectCards)?p.effectCards:[]);
+    const abandoned=cards.filter((card:any)=>String(card.cardCode||"").toUpperCase()==="FUHUO"||String(card.name||"")==="复活");
+    if(!abandoned.length)continue;
+    const remaining=cards.filter((card:any)=>!(String(card.cardCode||"").toUpperCase()==="FUHUO"||String(card.name||"")==="复活"));
+    privateState.effectCards=remaining;
+    privateState.expiredEffectCards=[...(Array.isArray(privateState.expiredEffectCards)?privateState.expiredEffectCards:[]),...abandoned.map((card:any)=>({...card,expiredAt,expireReason:"revive_window_expired"}))];
+    p.privateState=privateState;p.effectCards=remaining;
+    expired.push({playerId:p.id,seat:p.seat,cardIds:abandoned.map((card:any)=>String(card.id||""))});
+   }
+   e.pendingReviveCardExpiryUpdates=[...(e.pendingReviveCardExpiryUpdates||[]),...expired];
+  }
   const revived:any[]=[];
   for(const p of players){
    const deathRound=Number(p.awakeningScentDeathRound||0);
@@ -484,6 +499,18 @@ Deno.serve(async req=>{
    result={...result,submitted:true};
   }else return out({error:"unsupported_action"},400);
 
+  for(const item of (e.pendingReviveCardExpiryUpdates||[])){
+   const player=players.find((p:any)=>String(p.id)===String(item.playerId));
+   if(!player)continue;
+   const existing=updates.find((u:any)=>String(u.player_id)===String(player.id));
+   if(existing)existing.private_state=player.privateState||{};
+   else updates.push({player_id:player.id,private_state:player.privateState||{}});
+   events.push(
+    {audience:"host",event_type:"effect_card_expired",payload:{playerId:player.id,seat:player.seat,cardIds:item.cardIds,cardName:"复活",reason:"第三天入夜前未使用，自动放弃"}},
+    {audience:"player_private",recipient_player_id:player.id,event_type:"effect_card_expired",payload:{cardIds:item.cardIds,cardName:"复活",reason:"第三天入夜前未使用，自动放弃"}}
+   );
+  }
+  e.pendingReviveCardExpiryUpdates=[];
   for(const id of (e.pendingScentRevivalUpdates||[])){if(!updates.some((u:any)=>String(u.player_id)===String(id)))updates.push({player_id:id,is_alive:true});}e.pendingScentRevivalUpdates=[];
   e.status=e.status||r.status;
   const status=e.status,phase=e.phase;
