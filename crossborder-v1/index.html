@@ -1377,7 +1377,7 @@ input::placeholder,textarea::placeholder {
 <div class="preset-file-row" data-background-fields="unified"><label>统一背景图片<input id="screenPresetBg" type="file" accept="image/*"></label></div>
 <div class="preset-file-row" data-background-fields="daynight"><label>白天背景图片<input id="screenPresetDayBg" type="file" accept="image/*"></label></div>
 <div class="preset-file-row" data-background-fields="daynight"><label>黑夜背景图片<input id="screenPresetNightBg" type="file" accept="image/*"></label></div>
-<p class="preset-editor-note">图片仅保存在本地，导出预设时会一并打包。单张建议不超过 3 MB。</p>
+<p class="preset-editor-note">图片仅保存在本地，导出预设时会一并打包。单张最高限制 5 MB。</p>
 <div class="preset-visual-editor" id="screenPresetVisualEditor">
 <h4>▣ 边框与颜色</h4>
 <div class="preset-visual-grid">
@@ -1395,7 +1395,7 @@ input::placeholder,textarea::placeholder {
 <label>头像圆框图片<input type="file" id="presetAvatarFrameImage" accept="image/png,image/jpeg,image/webp"></label><div class="preset-frame-preview"><img id="presetAvatarFramePreview" alt="头像边框预览"><button type="button" class="alt" id="presetAvatarFrameRemove">移除</button></div>
 <label>游戏信息框边框图片<input type="file" id="presetInfoFrameImage" accept="image/png,image/jpeg,image/webp"></label><div class="preset-frame-preview"><img id="presetInfoFramePreview" alt="信息框边框预览"><button type="button" class="alt" id="presetInfoFrameRemove">移除</button></div>
 </div>
-<p class="preset-editor-note">支持 PNG 透明边框、JPG、WebP，单张最大 3 MB。上传后会即时套用并随预设保存、导出。</p>
+<p class="preset-editor-note">支持 PNG 透明边框、JPG、WebP，单张最高 5 MB。上传后会即时套用并随预设保存、导出。</p>
 <div class="preset-visual-grid preset-border-widths">
 <label>座位边框粗细 <output id="presetSeatBorderWidthValue">1.5px</output><input type="range" id="presetSeatBorderWidth" min="0" max="5" step=".5" value="1.5"></label>
 <label>头像边框粗细 <output id="presetAvatarBorderWidthValue">2px</output><input type="range" id="presetAvatarBorderWidth" min="0" max="5" step=".5" value="2"></label>
@@ -1406,7 +1406,7 @@ input::placeholder,textarea::placeholder {
 </section>
 <section class="preset-editor-section preset-default-avatar-section" data-studio-panel="advanced"><h4>◎ 玩家默认头像</h4>
 <p class="preset-editor-note" style="text-align:left;margin:0 0 10px">玩家未上传个人头像时使用此头像；自定义头像优先显示。</p>
-<div class="preset-default-avatar-row"><img id="screenPresetDefaultAvatarPreview" alt="默认玩家头像预览"><div class="preset-default-avatar-controls"><input id="screenPresetDefaultAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"><small>支持 PNG、JPG、WebP、GIF、AVIF，最大 3 MB。随预设导出，不上传服务器。</small><button id="screenPresetDefaultAvatarRemove" type="button" class="alt">恢复系统默认头像</button></div></div>
+<div class="preset-default-avatar-row"><img id="screenPresetDefaultAvatarPreview" alt="默认玩家头像预览"><div class="preset-default-avatar-controls"><input id="screenPresetDefaultAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"><small>支持 PNG、JPG、WebP、GIF、AVIF，最大 5 MB。随预设导出，不上传服务器。</small><button id="screenPresetDefaultAvatarRemove" type="button" class="alt">恢复系统默认头像</button></div></div>
 </section>
 </aside>
 </div>
@@ -2953,7 +2953,7 @@ root.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const id=b.data
  
  let defaultAvatarData='';const systemDefaultAvatar='./assets/default-player.png';function syncDefaultAvatarPreview(){const img=$('screenPresetDefaultAvatarPreview');if(img)img.src=defaultAvatarData||systemDefaultAvatar;$('screenPresetDefaultAvatarRemove').disabled=!defaultAvatarData}
  function open(p){editing=p?.id||null;$('screenPresetEditorTitle').textContent=p?'编辑预设':'新建空白预设';$('screenPresetName').value=p?.name||'';$('screenPresetLayout').value=p?.layout||'';document.querySelectorAll('input[name="presetLayoutChoice"]').forEach(x=>x.checked=!!p?.layout&&x.value===p.layout);$('screenPresetBackgroundMode').value=p?.backgroundMode||'unified';$('screenPresetBg').value='';$('screenPresetDayBg').value='';$('screenPresetNightBg').value='';previewData.unified=p?.background||'';previewData.day=p?.dayBackground||'';previewData.night=p?.nightBackground||'';defaultAvatarData=p?.defaultAvatar||'';visualData={...DEFAULT_VISUAL,...(p?.visual||{})};syncVisualControls();syncFrameImageControls();$('screenPresetDefaultAvatar').value='';syncDefaultAvatarPreview();document.querySelectorAll('[data-preview-mode]').forEach((b,i)=>b.classList.toggle('active',i===0));syncPresetPreview();if(!$('screenPresetEditor').open)$('screenPresetEditor').showModal()}
- const fileData=f=>new Promise((resolve,reject)=>{if(!f)return resolve(null);if(f.size>3*1024*1024)return reject(Error('单张背景图片不能超过 3 MB'));const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(f)});
+ const fileData=f=>new Promise((resolve,reject)=>{if(!f)return resolve(null);if(f.size>5*1024*1024)return reject(Error('单张图片不能超过 5 MB'));const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(f)});
  ['screenPresetBg','screenPresetDayBg','screenPresetNightBg'].forEach((id,index)=>$(id).addEventListener('change',async e=>{const file=e.target.files?.[0],key=['unified','day','night'][index];if(!file){previewData[key]='';syncPresetPreview();return}try{previewData[key]=await fileData(file);syncPresetPreview()}catch(err){e.target.value='';alert(err.message||'图片读取失败')}}));
  $('screenPresetDefaultAvatar').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(!/^image\/(png|jpeg|webp|gif|avif)$/i.test(file.type))throw Error('默认头像仅支持 PNG、JPG、WebP、GIF 或 AVIF 图片');defaultAvatarData=await fileData(file);syncDefaultAvatarPreview()}catch(err){e.target.value='';alert(err.message||'默认头像读取失败')}});
  $('screenPresetDefaultAvatarRemove').addEventListener('click',()=>{defaultAvatarData='';$('screenPresetDefaultAvatar').value='';syncDefaultAvatarPreview()});
