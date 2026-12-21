@@ -268,3 +268,10 @@ test('revive card cannot target a player who has already been revived', () => {
   assert.match(player, /target\.alive=false;target\.is_alive=false/);
   assert.doesNotMatch(player, /target\.is_alive!==false&&target\.alive!==false&&!historyConfirmsElimination/);
 });
+
+test('烈焰重生 consumes its one chance after either successful or failed 遗志 adjudication', () => {
+  assert.match(host, /\["flame_keep_card","flame_consume_card","legacy_only"\]\.includes\(decision\)/);
+  assert.match(host, /const confirmedAt=new Date\(\)\.toISOString\(\);\s*e\.awakeningFlameUsed=\{\.\.\.\(e\.awakeningFlameUsed\|\|\{\}\),\[String\(player\.id\)\]:true\}/);
+  assert.match(host, /applied:decision!=="legacy_only",adjudicationDecision:decision/);
+  assert.doesNotMatch(host, /if\(decision!=="legacy_only"\)\{[\s\S]{0,700}awakeningFlameUsed/);
+});
