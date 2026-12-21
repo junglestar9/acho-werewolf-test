@@ -144,3 +144,27 @@ test('circle preview uses the live projection seat and avatar scale rules', () =
   assert.match(html, /clamp\(76px,6\.1vw,106px\)/);
   assert.match(html, /50\+43\*Math\.cos\(-Math\.PI\/2\+i\*2\*Math\.PI\/previewCount\)/);
 });
+
+test('room capacity is constrained to 4 through 20 players', () => {
+  assert.match(host, /max<4\|\|max>20/);
+  assert.match(host, /players\.length<4\|\|players\.length>r\.max_players/);
+  assert.match(host, /role_count_must_match_players/);
+});
+
+test('test bots use the first free unlocked seat and preserve manual human roles', () => {
+  const botStart = host.indexOf('action==="add_test_bot"');
+  const botEnd = host.indexOf('action==="remove_test_bot"', botStart);
+  const block = host.slice(botStart, botEnd);
+  assert.match(block, /for\(let candidate=1;candidate<=Number\(r\.max_players\);candidate\+\+\)\{if\(!used\.has\(candidate\)&&!locked\.has\(candidate\)\)\{seat=candidate;break\}\}/);
+  assert.match(block, /if\(e\.manualRoleMode===true\)\{e\.manualAssignments=e\.manualAssignments\|\|\{\};e\.manualAssignments\[String\(seat\)\]="villager";\}/);
+  assert.match(block, /e\.roleConfig\.villager=Math\.max\(0,players\.length-special\)/);
+});
+
+test('test bot timeout automation only runs in enabled test mode after the role deadline', () => {
+  const botStart = host.indexOf('action==="advance_test_bot_role_timeout"');
+  const botEnd = host.indexOf('action==="skip_hunter_scent_timeout"', botStart);
+  const block = host.slice(botStart, botEnd);
+  assert.match(block, /e\.testModeEnabled!==true/);
+  assert.match(block, /Date\.now\(\)<Number\(deadline\)/);
+  assert.match(block, /role==="wolf"\?"wolf_turn_timeout"/);
+});
