@@ -116,6 +116,8 @@ Deno.serve(async req=>{
    if(!card)return out({error:"effect_card_not_owned"},409);
    const consume=decision!=="flame_keep_card";
    const sourceRole=String(pending.sourceRole||player.role||"");
+   const sourceFaction=String(pending.sourceFaction||(isWolfFactionMember(player)?"wolf":"good"));
+   const sourceFactionAlias=String(pending.sourceFactionAlias||player.factionAlias||"");
    if(consume&&Number(privateState.effectCardsUsed||0)>=2)return out({error:"effect_card_game_limit_reached"},409);
    const target=players.find((x:any)=>String(x.id)===String(pending.targetPlayerId)&&x.is_alive!==false);
    if(consume&&!target)return out({error:"legacy_target_not_alive"},409);
@@ -126,7 +128,7 @@ Deno.serve(async req=>{
     const usedCards=Array.isArray(privateState.usedEffectCards)?privateState.usedEffectCards.slice():[];
     usedCards.push({...card,usedCount:1,usedAt:new Date().toISOString(),usedUsageId:pending.usageId,targetSeat:target.seat,targetName:target.display_name||target.name});
     privateState.effectCards=nextCards;privateState.usedEffectCards=usedCards;privateState.effectCardsUsed=Number(privateState.effectCardsUsed||0)+1;
-    e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:player.id,sourceSeat:player.seat,sourceName:player.name,sourceRole,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.display_name||target.name,createdRound:Number(pending.round||e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
+    e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:player.id,sourceSeat:player.seat,sourceName:player.name,sourceRole,sourceFaction,sourceFactionAlias,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.display_name||target.name,createdRound:Number(pending.round||e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
     player.effectCards=nextCards;player.privateState=privateState;player.effectCardsUsed=Number(privateState.effectCardsUsed||0);
     if(decision==="legacy_only"){
      e.pendingYizhiLegacyDeath={requestId,playerId:player.id,reason:"使用遗志",round:Number(pending.round||e.round||1),createdAt:new Date().toISOString()};
