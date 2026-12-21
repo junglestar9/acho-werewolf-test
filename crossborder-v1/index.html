@@ -3339,3 +3339,10 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
 })();
 </script>
 
+
+<style id="host-screen-preset-page-isolation">
+/* Keep the projection settings page isolated from every other host module. */
+#hostPageScreenPreset.hidden{display:none!important;visibility:hidden!important;}
+#hostPageScreenPreset:not(.hidden){display:block!important;visibility:visible!important;}
+#hostPageScreenPreset #compactScreenSettings{display:block!important;}
+</style>
