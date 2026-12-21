@@ -2927,7 +2927,7 @@ root.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const id=b.data
  if(frame){
   frame.style.display='block';
   stage.querySelector('.preset-empty-state')?.remove();
-  let hostSession=s?.mode==='host'&&s.code&&s.screen?s:null;if(!hostSession){try{hostSession=JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||sessionStorage.getItem('acho_ww_session_v1')||'null')}catch(e){}}const hasRoom=hostSession?.mode==='host'&&hostSession.code&&hostSession.screen;const previewUrl=location.origin+location.pathname+location.search+'#view=screen&room='+encodeURIComponent(hasRoom?hostSession.code:'')+'&t='+encodeURIComponent(hasRoom?hostSession.screen:'')+'&presetPreview=1';
+  let hostSession=null;try{const savedHost=JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||'null');const currentSession=JSON.parse(sessionStorage.getItem('acho_ww_session_v1')||'null');hostSession=savedHost?.mode==='host'&&savedHost.code&&savedHost.host?savedHost:(currentSession?.mode==='host'&&currentSession.code&&currentSession.host?currentSession:null)}catch(e){}const hasRoom=!!(hostSession&&hostSession.code&&hostSession.screen);const previewUrl=location.origin+location.pathname+location.search+'#view=screen&room='+encodeURIComponent(hasRoom?hostSession.code:'')+'&t='+encodeURIComponent(hasRoom?hostSession.screen:'')+'&presetPreview=1';
   if(frame.dataset.screenUrl!==previewUrl||frame.srcdoc){
    frame.onload=()=>{frame.dataset.ready='1';sendDraft()};
    frame.dataset.screenUrl=previewUrl;
