@@ -461,7 +461,7 @@ Deno.serve(async req=>{
    if(players.length>=r.max_players)return out({error:"room_full"},409);
    if(players.some((p:any)=>p.display_name===name))return out({error:"player_name_taken"},409);
    const used=new Set(players.map((p:any)=>Number(p.seat))),locked=new Set<number>(e.lockedSeats);
-   const seat=Math.max(0,...used)+1;
+   let seat=0;for(let candidate=1;candidate<=Number(r.max_players);candidate++){if(!used.has(candidate)&&!locked.has(candidate)){seat=candidate;break}}
    if(!seat)return out({error:"no_available_seat"},409);
    e.roleConfig=e.roleConfig||roleConfigFor(players.length);const special=Number(e.roleConfig.wolf||0)+Number(e.roleConfig.witch||0)+Number(e.roleConfig.hunter||0)+Number(e.roleConfig.seer||0);
    const hiddenToken=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
