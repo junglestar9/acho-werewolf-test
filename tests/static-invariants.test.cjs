@@ -186,3 +186,22 @@ test('test bot seat allocator skips occupied and locked seats within room capaci
   assert.equal(firstFreeSeat(new Set([2, 3]), new Set([1]), 4), 4);
   assert.equal(firstFreeSeat(new Set([1, 2]), new Set(), 4), 3);
 });
+
+test('removing a test bot keeps manual role mode and remaps human assignments', () => {
+  const removeStart = host.indexOf('action==="remove_test_bot"');
+  const removeEnd = host.indexOf('action==="lock_seat"', removeStart);
+  const block = host.slice(removeStart, removeEnd);
+  assert.match(block, /nextAssignments\[String\(newSeat\)\]=e\.manualAssignments\[String\(oldSeat\)\]/);
+  assert.match(block, /e\.manualAssignments=nextAssignments/);
+  assert.doesNotMatch(block, /e\.manualRoleMode=false/);
+});
+
+test('20-seat bot allocation never selects a locked or out-of-range seat', () => {
+  const match = host.match(/function firstFreeSeat\(used,locked,maxPlayers\)\{[^\n]*\}/);
+  assert.ok(match, 'shared seat allocator must exist');
+  const firstFreeSeat = new Function(match[0] + '; return firstFreeSeat;')();
+  const used = new Set(Array.from({ length: 19 }, (_, i) => i + 1));
+  assert.equal(firstFreeSeat(used, new Set([20]), 20), 0);
+  used.delete(17);
+  assert.equal(firstFreeSeat(used, new Set([18, 19, 20]), 20), 17);
+});
