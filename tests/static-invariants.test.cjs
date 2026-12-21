@@ -262,3 +262,9 @@ test('IndexedDB image replacement uses unique keys and deletes old blobs only af
   assert.match(html, /delete storedPreset\.__idbDeleteKeys/);
   assert.match(html, /localStorage\.setItem\(ACTIVE,ID\)\}catch\(storageError\)[\s\S]{0,600}for\(const key of deleteImageKeys\)/);
 });
+
+test('revive card cannot target a player who has already been revived', () => {
+  assert.match(player, /if\(target\.is_alive!==false&&target\.alive!==false\)return out\(\{error:"revive_target_not_eliminated"\},409\)/);
+  assert.match(player, /target\.alive=false;target\.is_alive=false/);
+  assert.doesNotMatch(player, /target\.is_alive!==false&&target\.alive!==false&&!historyConfirmsElimination/);
+});
