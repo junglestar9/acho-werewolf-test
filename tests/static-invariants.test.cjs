@@ -78,3 +78,15 @@ test('finished-game event history is retained and scoped to the next game start'
   assert.match(host, /e\.actions=\[\];e\.actionLog=\[\];e\.seerHistory=\[\];e\.witchHistory=\[\]/);
   assert.match(state, /gameStartMs[\s\S]{0,180}q=q\.gte\("created_at",new Date\(gameStartMs\)\.toISOString\(\)\)/);
 });
+
+test('circular seats scale down at high player counts and card number plates stay in their row', () => {
+  assert.match(html, /data-player-count=String\(count\)/);
+  assert.match(html, /--screen-circle-seat-scale/);
+  assert.match(html, /data-screen-layout="circle"[^}]*var\(--screen-circle-seat-scale,1\)/);
+  assert.match(html, /data-screen-layout="cards"[^}]*screen-seat\{position:relative/);
+});
+
+test('projection settings fail closed when room state cannot be verified', () => {
+  assert.match(html, /无法连接服务器确认本局状态，投屏设置暂时锁定/);
+  assert.match(html, /catch\(e\)\{window\.__compactSettingsLockReason=.*return true\}/);
+});
