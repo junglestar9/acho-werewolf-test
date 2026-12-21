@@ -2900,11 +2900,15 @@ input::placeholder,textarea::placeholder {
  if(layout==='bottomGrid'){style.textContent=visualRule+frameImageRules+bgStyle+stageRule+'#screen .screen-table-ring{display:none!important}#screen #screenPlayers{display:grid!important;position:absolute!important;left:0!important;right:0!important;top:48%!important;bottom:0!important;width:100%!important;height:52%!important;min-height:0!important;max-width:none!important;margin:0!important;padding:clamp(8px,1.5vw,20px)!important;box-sizing:border-box!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;grid-auto-flow:row!important;align-content:end!important;justify-content:center!important;justify-items:center!important;align-items:center!important;gap:clamp(6px,1vw,14px)!important;overflow:auto!important}#screen #screenPlayers .screen-player{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:min(100%,clamp(76px,10vw,132px))!important;max-width:100%!important;aspect-ratio:1/1!important;min-height:0!important;height:auto!important;box-sizing:border-box!important}';return}
  style.textContent=visualRule+frameImageRules+bgStyle+stageRule+'#screen .screen-table-ring{display:none!important}#screen #screenPlayers{display:grid!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;margin:0!important;padding:clamp(12px,2vw,24px)!important;box-sizing:border-box!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;align-content:center!important;justify-content:center!important;justify-items:center!important;align-items:center!important;gap:clamp(8px,1.2vw,18px)!important;overflow:auto!important}#screen #screenPlayers .screen-player{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:clamp(82px,9.2vw,142px)!important;max-width:100%!important;min-height:clamp(92px,10vw,150px)!important;box-sizing:border-box!important}';}
  window.__applyServerScreenPreset=function(id,layout,backgroundMode){
-  let presets=[];try{const raw=localStorage.getItem('acho_ww_custom_screen_presets_v1');presets=raw?JSON.parse(raw):[]}catch(e){}
-  const preset=Array.isArray(presets)?presets.find(x=>x&&x.id===id):null;
+  let presets=[],activeId='';
+  try{const raw=localStorage.getItem('acho_ww_custom_screen_presets_v1');presets=raw?JSON.parse(raw):[]}catch(e){}
+  try{activeId=localStorage.getItem('acho_ww_active_screen_preset_v1')||''}catch(e){}
+  // 投屏由主持端在同一浏览器打开，两个窗口共享 localStorage。
+  // 房间状态尚未存 activeScreenPresetId 时，优先读取主持端刚保存的本地预设。
+  const targetId=id||activeId||'system-default-gothic';
+  const preset=Array.isArray(presets)?presets.find(x=>x&&x.id===targetId):null;
   if(!preset){apply(SYSTEM_DEFAULT);return {ok:false,missing:true}}
   preset.layout='circle';
-  if(backgroundMode)preset.backgroundMode=backgroundMode;
   apply(preset);
   return {ok:true,missing:false};
  };
