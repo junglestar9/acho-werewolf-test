@@ -3259,3 +3259,44 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
  width:clamp(30px,3vw,42px)!important;height:clamp(30px,3vw,42px)!important;
 }
 </style>
+
+
+<script id="compact-screen-settings-script">
+(function(){
+ const KEY='acho_ww_custom_screen_presets_v1',ACTIVE='acho_ww_active_screen_preset_v1',ID='system-default-gothic';
+ const $=id=>document.getElementById(id);
+ const defaults={seatBorder:'#e8c779',avatarBorder:'#e8c779',infoBorder:'#e8c779',seatFill:'#10264a',text:'#fff1d1',alive:'#9ddfc1',dead:'#d2d2d7',seatWidth:1.5,avatarWidth:2,infoWidth:1.5};
+ let avatarData=null,avatarDirty=false,locked=false;
+ function read(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+ function active(){const a=read();return a.find(x=>x.id===ID)||{id:ID,name:'系统默认预设',layout:'circle',backgroundMode:'unified',background:null,dayBackground:null,nightBackground:null,visual:{...defaults},systemDefault:true}}
+ function updateMode(){const day=$('compactScreenBgMode').value==='daynight';$('compactUnifiedBg').style.display=day?'none':'block';$('compactDayNightBg').style.display=day?'block':'none'}
+ function fileData(file){return new Promise((resolve,reject)=>{if(!file)return resolve(null);if(file.size>5*1024*1024)return reject(Error('单张图片不能超过 5 MB'));const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('图片读取失败'));r.readAsDataURL(file)})}
+ function setControls(p){const v={...defaults,...(p.visual||{})};$('compactScreenBgMode').value=p.backgroundMode||'unified';$('compactSeatBorder').value=v.seatBorder;$('compactAvatarBorder').value=v.avatarBorder;$('compactInfoBorder').value=v.infoBorder;$('compactSeatFill').value=v.seatFill;$('compactTextColor').value=v.text;$('compactAliveColor').value=v.alive;$('compactDeadColor').value=v.dead;updateMode()}
+ async function checkLock(){try{if(typeof s==='undefined'||s.mode!=='host'||!s.code||!s.host)return false;const d=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host});const p=d.publicState||{};return p.status!=='waiting'}catch(e){return false}}
+ async function open(){setControls(active());avatarData=null;avatarDirty=false;$('compactDefaultAvatarFile').value='';$('compactAvatarStatus').textContent=window.__serverScreenDefaultAvatar?'已设置服务器默认头像':'使用系统默认头像';locked=await checkLock();$('compactSettingsLockHint').textContent=locked?'本局已经开始，投屏设置已锁定。请在下一局开始前修改。':'开局后将自动锁定本套投屏设置。';$('saveCompactScreenSettings').disabled=locked;$('compactRemoveAvatar').disabled=locked;$('compactScreenSettingsDialog').showModal()}
+ $('openCompactScreenSettings').onclick=open;
+ $('closeCompactScreenSettings').onclick=()=>$('compactScreenSettingsDialog').close();
+ $('compactScreenBgMode').onchange=updateMode;
+ $('compactDefaultAvatarFile').onchange=async e=>{try{avatarData=await fileData(e.target.files?.[0]);avatarDirty=!!avatarData;$('compactAvatarStatus').textContent=avatarDirty?'已选择新头像，保存时同步服务器':''}catch(err){e.target.value='';alert(err.message)}};
+ $('compactRemoveAvatar').onclick=()=>{avatarData='';avatarDirty=true;$('compactDefaultAvatarFile').value='';$('compactAvatarStatus').textContent='保存后恢复系统默认头像'};
+ $('saveCompactScreenSettings').onclick=async()=>{
+  const btn=$('saveCompactScreenSettings');btn.disabled=true;
+  try{
+   if(await checkLock())throw Error('游戏已经开始，本局投屏设置已锁定');
+   const p=active(),mode=$('compactScreenBgMode').value;
+   const bg=await fileData($('compactBgFile').files[0]),day=await fileData($('compactDayBgFile').files[0]),night=await fileData($('compactNightBgFile').files[0]);
+   p.layout='circle';p.backgroundMode=mode;
+   if(mode==='unified'){if(bg!==null)p.background=bg;p.dayBackground=null;p.nightBackground=null}
+   else{if(day!==null)p.dayBackground=day;if(night!==null)p.nightBackground=night;p.background=null}
+   p.visual={...defaults,seatBorder:$('compactSeatBorder').value,avatarBorder:$('compactAvatarBorder').value,infoBorder:$('compactInfoBorder').value,seatFill:$('compactSeatFill').value,text:$('compactTextColor').value,alive:$('compactAliveColor').value,dead:$('compactDeadColor').value};
+   const all=read().filter(x=>x.id!==ID);all.unshift(p);localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem(ACTIVE,ID);
+   if(avatarDirty){if(typeof s==='undefined'||s.mode!=='host'||!s.host)throw Error('请先连接主持端，再同步默认头像');const result=await host('set_screen_default_avatar',{avatar:avatarData||''});window.__serverScreenDefaultAvatar=result.avatarUrl||'';window.__activeScreenDefaultAvatar=window.__serverScreenDefaultAvatar}
+   if(window.__applyServerScreenPreset)window.__applyServerScreenPreset(ID,'circle',mode);
+   $('compactScreenSettingsStatus').textContent='已保存到本设备。默认头像已同步服务器。';$('compactScreenSettingsDialog').close();
+  }catch(e){alert(e.message||'保存失败')}
+  finally{btn.disabled=locked}
+ };
+ if($('compactScreenSettingsDialog'))setControls(active());
+})();
+</script>
+
