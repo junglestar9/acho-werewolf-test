@@ -227,3 +227,10 @@ test('personal speech timeout advances only the active living speaker', () => {
   assert.match(day, /Date\.now\(\)<Number\(flow\.deadline\|\|0\)/);
   assert.match(day, /flow\.deadline=Date\.now\(\)\+20000;flow\.speakerDuration=20000/);
 });
+
+test('revive card can only be chosen on night three for players eliminated in rounds one or two', () => {
+  assert.match(player, /if\(currentRound!==3\|\|r\.phase!=="night"\|\|e\.phase!=="night"\)/);
+  assert.match(player, /requiredRounds:\[3\]/);
+  assert.match(player, /historyConfirmsElimination=eliminatedRound===1\|\|eliminatedRound===2/);
+  assert.doesNotMatch(player, /requiredRounds:\[2,3\]/);
+});
