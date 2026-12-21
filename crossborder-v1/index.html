@@ -3338,24 +3338,25 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
   if(layoutLabel)layoutLabel.textContent=(cardLayout?'卡牌布局':'环形布局')+' · 示例 '+Math.max(6,Math.min(20,Number($('compactPreviewCount')?.value||8)||8))+' 人';
   seats.style.position='absolute';seats.style.inset='0';seats.style.width='100%';seats.style.height='100%';seats.style.boxSizing='border-box';
   if(cardLayout){
-   seats.style.display='grid';seats.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';seats.style.gridTemplateRows='repeat('+Math.ceil(previewCount/5)+',minmax(0,1fr))';
+   const previewColumns=window.innerWidth<=460?2:window.innerWidth<=650?3:window.innerWidth<=900?4:5;seats.style.display='grid';seats.style.gridTemplateColumns='repeat('+previewColumns+',minmax(0,1fr))';seats.style.gridTemplateRows='repeat('+Math.ceil(previewCount/previewColumns)+',minmax(0,1fr))';
    seats.style.gap='clamp(4px,1vw,9px)';seats.style.padding='clamp(7px,1.5vw,14px)';seats.style.alignContent='stretch';seats.style.justifyContent='stretch';
   }else{
    seats.style.display='block';seats.style.padding='0';
   }
   const defaultAvatar=avatarDirty&&typeof avatarData==='string'&&avatarData?avatarData:(window.__serverScreenDefaultAvatar||'./assets/default-player.png');
   for(let i=0;i<previewCount;i++){
-   const dead=i===5,el=document.createElement('div'),av=document.createElement('div'),img=document.createElement('img'),seat=document.createElement('span'),name=document.createElement('div'),status=document.createElement('div');
+   const dead=i===5,el=document.createElement('div'),av=document.createElement('div'),img=document.createElement('img'),seat=document.createElement('span'),name=document.createElement('div'),nameRow=document.createElement('div'),status=document.createElement('div');
    el.className='compact-preview-player'+(dead?' is-dead':'');
-   el.style.cssText='box-sizing:border-box;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.55vw,6px);padding:clamp(4px,.8vw,8px);border:1.5px solid '+(dead?v.dead:v.seatBorder)+';border-radius:'+(cardLayout?'9px':'12px')+';background:'+(dead?'linear-gradient(155deg,rgba(63,66,77,.94),rgba(29,33,43,.97))':v.seatFill)+';color:'+v.text+';box-shadow:0 5px 14px rgba(0,0,0,.35);overflow:hidden;'+(cardLayout?'width:100%;height:100%;':'position:absolute;left:'+(50+43*Math.cos(-Math.PI/2+i*2*Math.PI/previewCount))+'%;top:'+(50+43*Math.sin(-Math.PI/2+i*2*Math.PI/previewCount))+'%;transform:translate(-50%,-50%);width:calc(clamp(82px,19%,118px)*'+previewScale+');height:calc(clamp(100px,23%,140px)*'+previewScale+');');
-   av.style.cssText='position:relative;flex:0 0 auto;width:'+(cardLayout?'clamp(20px,20%,34px)':'clamp(40px,12.7%,76px)')+';height:'+(cardLayout?'clamp(20px,20%,34px)':'clamp(40px,12.7%,76px)')+';border:2px solid '+(dead?v.dead:v.avatarBorder)+';border-radius:'+(cardLayout?'7px':'50%')+';overflow:hidden;background:linear-gradient(145deg,#263e60,#0a1425);';
+   el.style.cssText='box-sizing:border-box;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:'+(cardLayout?'flex-start':'center')+';gap:clamp(4px,.8vh,10px);padding:'+(cardLayout?'clamp(8px,.8vw,13px) 6px':'clamp(7px,.8vw,12px)')+';border:1.5px solid '+(dead?v.dead:v.seatBorder)+';border-radius:'+(cardLayout?'12px':'12px')+';background:'+(dead?'linear-gradient(155deg,rgba(63,66,77,.94),rgba(29,33,43,.97))':v.seatFill)+';color:'+v.text+';box-shadow:0 5px 14px rgba(0,0,0,.35);overflow:hidden;'+(cardLayout?'width:100%;height:100%;':'position:absolute;left:'+(50+43*Math.cos(-Math.PI/2+i*2*Math.PI/previewCount))+'%;top:'+(50+43*Math.sin(-Math.PI/2+i*2*Math.PI/previewCount))+'%;transform:translate(-50%,-50%);width:calc(clamp(116px,8.8vw,158px)*'+previewScale+');min-height:calc(clamp(92px,10vw,150px)*'+previewScale+');');
+   av.style.cssText='position:relative;flex:0 0 auto;width:'+(cardLayout?'clamp(42px,5vw,76px)':'calc(clamp(76px,6.1vw,106px)*'+previewScale+')')+';height:'+(cardLayout?'clamp(42px,5vw,76px)':'calc(clamp(76px,6.1vw,106px)*'+previewScale+')')+';border:2px solid '+(dead?v.dead:v.avatarBorder)+';border-radius:'+(cardLayout?'9px':'50%')+';overflow:hidden;background:linear-gradient(145deg,#263e60,#0a1425);';
    img.alt='';img.src=defaultAvatar;img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
    img.onerror=()=>{img.style.display='none'};
    av.appendChild(img);
-   seat.textContent=(i+1)+'号';seat.style.cssText='font-size:clamp(8px,.9vw,11px);font-weight:800;line-height:1.2;color:'+v.text;
-   name.textContent='玩家'+(i+1);name.style.cssText='width:100%;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(8px,.95vw,12px);font-weight:700;color:'+v.text;
-   status.textContent=dead?'已出局':'存活';status.style.cssText='font-size:clamp(7px,.75vw,10px);font-weight:700;color:'+(dead?v.dead:v.alive);
-   el.append(seat,av,name,status);seats.appendChild(el);
+   seat.textContent=(i+1)+'号';seat.style.cssText='font-size:clamp(9px,.9vw,12px);font-weight:800;line-height:1.2;color:'+v.text;
+   name.textContent='玩家'+(i+1);name.style.cssText='width:100%;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(10px,.9vw,14px);font-weight:700;color:'+v.text;
+   status.textContent=dead?'已出局':'存活';status.style.cssText='font-size:clamp(9px,.72vw,12px);font-weight:700;color:'+(dead?v.dead:v.alive);
+   if(cardLayout){nameRow.style.cssText='position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;max-width:100%;min-width:0';seat.style.cssText+=';display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:50%;background:#e4c17a;color:#27202a;font-size:11px';name.style.cssText+=';min-height:27px;padding:5px 4px;border-radius:8px;background:rgba(7,19,42,.7)';nameRow.append(seat,name);el.append(av,nameRow,status)}else{seat.style.cssText+=';position:absolute;top:7px;left:8px;padding:3px 7px;border-radius:16px;background:#e4c17a;color:#27202a';el.append(seat,av,name,status)}
+   seats.appendChild(el);
   }
   const avatar=$('compactPreviewAvatar');
   if(avatar){avatar.src=defaultAvatar;avatar.style.display='block';avatar.style.borderColor=v.avatarBorder}
