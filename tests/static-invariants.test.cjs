@@ -10,26 +10,26 @@ const day = fs.readFileSync(path.join(root, 'backend/acho-werewolf-day/index.ts'
 const state = fs.readFileSync(path.join(root, 'backend/acho-werewolf-state/index.ts'), 'utf8');
 
 test('all inline browser scripts parse', () => {
-  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-    .filter(([, attrs, body]) => body.trim() && !/\\bsrc\\s*=/.test(attrs)
-      && !/\\btype\\s*=\\s*["']application\\/(?:ld\\+json|json)/i.test(attrs));
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(([, attrs, body]) => body.trim() && !/\bsrc\s*=/.test(attrs)
+      && !/\btype\s*=\s*["']application\/(?:ld\+json|json)/i.test(attrs));
   assert.ok(scripts.length >= 4, 'expected the page inline scripts to be present');
   for (const [, , source] of scripts) assert.doesNotThrow(() => new Function(source));
 });
 
 test('projection layout choices remain limited to circle and cards', () => {
-  const select = html.match(/<select id="compactScreenLayout">([\\s\\S]*?)<\\/select>/);
+  const select = html.match(/<select id="compactScreenLayout">([\s\S]*?)<\/select>/);
   assert.ok(select, 'projection layout selector must exist');
   assert.deepEqual([...select[1].matchAll(/<option value="([^"]+)"/g)].map(x => x[1]), ['circle', 'cards']);
 });
 
 test('projection preview supports 6 through 20 players and recalculates both layouts', () => {
-  const select = html.match(/<select id="compactPreviewCount"[\\s\\S]*?<\\/select>/);
+  const select = html.match(/<select id="compactPreviewCount"[\s\S]*?<\/select>/);
   assert.ok(select, 'preview player count selector must exist');
-  const counts = [...select[0].matchAll(/<option value="(\\d+)"/g)].map(x => Number(x[1]));
+  const counts = [...select[0].matchAll(/<option value="(\d+)"/g)].map(x => Number(x[1]));
   assert.deepEqual(counts, Array.from({ length: 15 }, (_, i) => i + 6));
-  assert.match(html, /i\\*2\\*Math\\.PI\\/previewCount/);
-  assert.match(html, /Math\\.ceil\\(previewCount\\/5\\)/);
+  assert.match(html, /i\*2\*Math\.PI\/previewCount/);
+  assert.match(html, /Math\.ceil\(previewCount\/5\)/);
 });
 
 test('background manager supports thumbnails and independent removal', () => {
@@ -37,36 +37,36 @@ test('background manager supports thumbnails and independent removal', () => {
     'compactRemoveUnifiedBg', 'compactRemoveDayBg', 'compactRemoveNightBg']) {
     assert.ok(html.includes('id="' + id + '"'), id + ' should exist');
   }
-  assert.match(html, /p\\[key\\]=null/);
-  assert.match(html, /function updateBackgroundControls\\(p\\)/);
+  assert.match(html, /p\[key\]=null/);
+  assert.match(html, /function updateBackgroundControls\(p\)/);
 });
 
 test('uploaded images retain the 5 MB limit and are compressed where supported', () => {
-  assert.match(html, /imageMaxBytes=5\\*1024\\*1024/);
-  assert.match(html, /canvas\\.toBlob\\(r,'image\\/webp',\\.78\\)/);
-  assert.match(html, /blob\\.size>1500\\*1024/);
+  assert.match(html, /imageMaxBytes=5\*1024\*1024/);
+  assert.match(html, /canvas\.toBlob\(r,'image\/webp',\.78\)/);
+  assert.match(html, /blob\.size>1500\*1024/);
   assert.match(html, /QuotaExceededError/);
 });
 
 test('projection settings remain locked after a game starts', () => {
-  assert.match(html, /if\\(await checkLock\\(\\)\\)throw Error\\('游戏已经开始，本局投屏设置已锁定'\\)/);
+  assert.match(html, /if\(await checkLock\(\)\)throw Error\('游戏已经开始，本局投屏设置已锁定'\)/);
 });
 
 test('vote submission supports abstain, changing a vote, and deadline enforcement', () => {
-  assert.match(day, /const abstain=b\\.abstain===true/);
-  assert.match(day, /actions\\.filter\\(\\(a:any\\)=>!\\(a\\.playerId===actor\\.id&&a\\.kind===expected\\)\\)/);
-  assert.match(day, /Date\\.now\\(\\)>=Number\\(e\\.dayFlow\\.deadline\\|\\|0\\)/);
-  assert.match(day, /for\\(const p of eligible\\)if\\(!seen\\.has\\(p\\.id\\)\\)submissions\\.push\\(\\{kind,playerId:p\\.id,target:null,abstain:true\\}\\)/);
+  assert.match(day, /const abstain=b\.abstain===true/);
+  assert.match(day, /actions\.filter\(\(a:any\)=>!\(a\.playerId===actor\.id&&a\.kind===expected\)\)/);
+  assert.match(day, /Date\.now\(\)>=Number\(e\.dayFlow\.deadline\|\|0\)/);
+  assert.match(day, /for\(const p of eligible\)if\(!seen\.has\(p\.id\)\)submissions\.push\(\{kind,playerId:p\.id,target:null,abstain:true\}\)/);
 });
 
 test('normal vote and runoff timers remain 20 and 10 seconds', () => {
-  assert.match(day, /deadline:voteNow\\+\\(isRunoff\\?10000:20000\\)/);
-  assert.match(day, /deadline:runoffNow\\+10000/);
+  assert.match(day, /deadline:voteNow\+\(isRunoff\?10000:20000\)/);
+  assert.match(day, /deadline:runoffNow\+10000/);
 });
 
 test('night progression validates expected step and timeout state', () => {
-  assert.match(host, /expectedStep!==Number\\(e\\.nightStep\\?\\?-1\\)/);
-  assert.match(host, /Date\\.now\\(\\)<deadline/);
+  assert.match(host, /expectedStep!==Number\(e\.nightStep\?\?-1\)/);
+  assert.match(host, /Date\.now\(\)<deadline/);
   assert.match(host, /role_turn_timeout_fallback/);
 });
 
@@ -74,7 +74,7 @@ test('finished-game event history is retained and scoped to the next game start'
   const endStart = host.indexOf('action==="end_game"');
   assert.ok(endStart >= 0, 'end_game action must exist');
   const endBlock = host.slice(endStart, endStart + 3200);
-  assert.doesNotMatch(endBlock, /ww_events["']?\\)\\.delete/);
-  assert.match(host, /e\\.actions=\\[\\];e\\.actionLog=\\[\\];e\\.seerHistory=\\[\\];e\\.witchHistory=\\[\\]/);
-  assert.match(state, /gameStartMs[\\s\\S]{0,180}q=q\\.gte\\("created_at",new Date\\(gameStartMs\\)\\.toISOString\\(\\)\\)/);
+  assert.doesNotMatch(endBlock, /ww_events["']?\)\.delete/);
+  assert.match(host, /e\.actions=\[\];e\.actionLog=\[\];e\.seerHistory=\[\];e\.witchHistory=\[\]/);
+  assert.match(state, /gameStartMs[\s\S]{0,180}q=q\.gte\("created_at",new Date\(gameStartMs\)\.toISOString\(\)\)/);
 });
