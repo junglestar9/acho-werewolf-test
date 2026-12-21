@@ -108,7 +108,7 @@ test('real projection selects day and night backgrounds from the active scene', 
 test('projection background images are stored in IndexedDB, not Base64 localStorage', () => {
   assert.match(html, /indexedDB\.open\(DB_NAME,1\)/);
   assert.match(html, /createObjectStore\(STORE\)/);
-  assert.match(html, /objectStore\(STORE\)\.put\(\{blob,type,updatedAt:Date\.now\(\)\}/);
+  assert.match(html, /objectStore\(STORE\)\.put\(\{blob,type:blob\.type,updatedAt:Date\.now\(\)\}/);
   assert.match(html, /__idbImage/);
   assert.match(html, /URL\.createObjectURL\(record\.blob\)/);
   assert.match(html, /URL\.revokeObjectURL\(url\)/);
