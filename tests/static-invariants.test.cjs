@@ -49,7 +49,7 @@ test('uploaded images retain the 5 MB limit and are compressed where supported',
 });
 
 test('projection settings remain locked after a game starts', () => {
-  assert.match(html, /if\(await checkLock\(\)\)throw Error\('游戏已经开始，本局投屏设置已锁定'\)/);
+  assert.match(html, /if\(await checkLock\(\)\)\{locked=true;btn.disabled=true;throw Error\(/);
 });
 
 test('vote submission supports abstain, changing a vote, and deadline enforcement', () => {
@@ -80,7 +80,7 @@ test('finished-game event history is retained and scoped to the next game start'
 });
 
 test('circular seats scale down at high player counts and card number plates stay in their row', () => {
-  assert.match(html, /data-player-count=String\(count\)/);
+  assert.match(html, /dataset\.playerCount=String\(count\)/);
   assert.match(html, /--screen-circle-seat-scale/);
   assert.match(html, /data-screen-layout="circle"[^}]*var\(--screen-circle-seat-scale,1\)/);
   assert.match(html, /data-screen-layout="cards"[^}]*screen-seat\{position:relative/);
