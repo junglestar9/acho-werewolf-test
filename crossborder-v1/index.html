@@ -1349,7 +1349,56 @@ input::placeholder,textarea::placeholder {
 <section class="phase-controls" id="hostDanmakuControls"><h3>💬 弹幕管理</h3><p class="muted">控制本房间投屏弹幕。暂停或关闭时会清除当前排队和屏幕上的气泡。</p><div class="grid"><button id="hostDanmakuToggle" type="button">关闭弹幕</button><button id="hostDanmakuPause" class="alt" type="button">暂停显示</button><button id="hostDanmakuClear" type="button" class="alt">清空弹幕</button></div><p id="hostDanmakuStatus" class="muted">弹幕：开启 · 显示：正常</p></section>
 
 
-</div><div id="hostPageMainTail"><h3>规则设置</h3><div class="grid"><label>胜利方式 <select id="victoryMode"><option value="parity">屠城平衡</option><option value="edge">屠边</option><option value="city">屠城</option></select></label></div><button id="saveRules">保存规则</button></div><div id="hostPageEffectCards" class="hidden"><section class="phase-controls"><h3>🃏 全局效果卡库</h3><p class="muted">所有房间共用这套卡牌资料。这里负责管理卡牌，玩家分配在玩家列表中进行。</p><div class="role-action-buttons effect-card-toolbar"><button id="effectCardNew" type="button">＋ 新增效果卡</button><button id="effectCardReload" type="button" class="alt">刷新卡库</button></div><dialog id="effectCardDialog" class="effect-card-dialog"><div class="effect-card-dialog-head"><h3 id="effectCardDialogTitle">新增效果卡</h3><button id="effectCardDialogClose" type="button" class="alt">关闭</button></div><div class="effect-card-basic-grid"><label>卡牌编号<input id="effectCardCode" maxlength="24" placeholder="例如 EC001"></label><label>卡牌名称<input id="effectCardName" maxlength="40" placeholder="输入卡牌名称"></label></div><div class="effect-card-image-upload"><div class="effect-card-image-main"><label for="effectCardImageFile">卡牌图片</label><input id="effectCardImageFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="effectCardImage" type="hidden"><p id="effectCardImageStatus" class="muted">上传 JPG、PNG 或 WebP 图片，最大 5 MB</p></div><div class="effect-card-image-preview-wrap"><img id="effectCardImagePreview" class="hidden" alt="卡牌图片预览"><button id="effectCardImageRemove" type="button" class="alt hidden">移除图片</button></div></div><label>效果说明<textarea id="effectCardText" rows="4" maxlength="2000" placeholder="填写这张卡牌的效果说明"></textarea></label><label>使用条件<textarea id="effectCardCondition" rows="3" maxlength="500" placeholder="填写使用条件，没有可留空"></textarea></label><div class="effect-card-options"><label><input id="effectCardAllowDuplicate" type="checkbox"> 允许重复获得</label><label><input id="effectCardEnabled" type="checkbox" checked> 启用此卡</label></div><div class="role-action-buttons effect-card-dialog-actions"><button id="effectCardSave" type="button">保存新增</button><button id="effectCardCancel" type="button" class="alt">取消</button></div></dialog><p id="effectCardStatus" class="muted">读取效果卡库后显示卡牌列表。</p><div id="effectCardList" class="phase-controls"><p class="muted">尚未载入卡牌。</p></div></section></div><div id="hostPageAwakeningLegacy" class="hidden"><section class="phase-controls" style="margin-top:14px">
+</div>
+<section class="phase-controls" id="compactScreenSettings">
+  <h3>🖥️ 投屏设置</h3>
+  <p class="muted">固定环形布局。背景与视觉预设保存在本设备；默认玩家头像会同步到服务器，供其他投屏设备使用。</p>
+  <button type="button" id="openCompactScreenSettings">打开投屏设置</button>
+  <span id="compactScreenSettingsStatus" class="muted">当前使用本地投屏预设</span>
+</section>
+<dialog id="compactScreenSettingsDialog" class="effect-card-dialog" style="width:min(680px,calc(100% - 24px));max-height:90vh;overflow:auto;background:#101b30;color:#f5e6c2;border:1px solid #b99555;border-radius:16px;padding:22px">
+  <h3 style="margin-top:0">投屏设置</h3>
+  <p class="muted">布局固定为环形，不提供布局切换。图片单张不得超过 5 MB。</p>
+  <label style="display:block;margin:12px 0">背景模式
+    <select id="compactScreenBgMode" style="display:block;width:100%">
+      <option value="unified">统一背景</option>
+      <option value="daynight">白天 / 黑夜分别设置</option>
+    </select>
+  </label>
+  <div id="compactUnifiedBg" style="margin:12px 0">
+    <label>统一背景图片 <input id="compactBgFile" type="file" accept="image/*"></label>
+  </div>
+  <div id="compactDayNightBg" style="display:none;margin:12px 0">
+    <label style="display:block">白天背景图片 <input id="compactDayBgFile" type="file" accept="image/*"></label>
+    <label style="display:block">黑夜背景图片 <input id="compactNightBgFile" type="file" accept="image/*"></label>
+  </div>
+  <div style="border-top:1px solid #46536b;margin-top:18px;padding-top:14px">
+    <h4>默认玩家头像</h4>
+    <p class="muted">保存后同步到服务器，其他投屏设备也能显示。</p>
+    <input id="compactDefaultAvatarFile" type="file" accept="image/*">
+    <button type="button" class="alt" id="compactRemoveAvatar">恢复系统默认头像</button>
+    <span id="compactAvatarStatus" class="muted"></span>
+  </div>
+  <div style="border-top:1px solid #46536b;margin-top:18px;padding-top:14px">
+    <h4>基本视觉设置</h4>
+    <div class="grid">
+      <label>座位边框 <input id="compactSeatBorder" type="color" value="#e8c779"></label>
+      <label>头像边框 <input id="compactAvatarBorder" type="color" value="#e8c779"></label>
+      <label>信息框边框 <input id="compactInfoBorder" type="color" value="#e8c779"></label>
+      <label>座位底色 <input id="compactSeatFill" type="color" value="#10264a"></label>
+      <label>文字颜色 <input id="compactTextColor" type="color" value="#fff1d1"></label>
+      <label>存活状态 <input id="compactAliveColor" type="color" value="#9ddfc1"></label>
+      <label>出局状态 <input id="compactDeadColor" type="color" value="#d2d2d7"></label>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px">
+    <button type="button" class="alt" id="closeCompactScreenSettings">取消</button>
+    <button type="button" id="saveCompactScreenSettings">保存设置</button>
+  </div>
+  <p id="compactSettingsLockHint" class="muted"></p>
+</dialog>
+
+<div id="hostPageMainTail"><h3>规则设置</h3><div class="grid"><label>胜利方式 <select id="victoryMode"><option value="parity">屠城平衡</option><option value="edge">屠边</option><option value="city">屠城</option></select></label></div><button id="saveRules">保存规则</button></div><div id="hostPageEffectCards" class="hidden"><section class="phase-controls"><h3>🃏 全局效果卡库</h3><p class="muted">所有房间共用这套卡牌资料。这里负责管理卡牌，玩家分配在玩家列表中进行。</p><div class="role-action-buttons effect-card-toolbar"><button id="effectCardNew" type="button">＋ 新增效果卡</button><button id="effectCardReload" type="button" class="alt">刷新卡库</button></div><dialog id="effectCardDialog" class="effect-card-dialog"><div class="effect-card-dialog-head"><h3 id="effectCardDialogTitle">新增效果卡</h3><button id="effectCardDialogClose" type="button" class="alt">关闭</button></div><div class="effect-card-basic-grid"><label>卡牌编号<input id="effectCardCode" maxlength="24" placeholder="例如 EC001"></label><label>卡牌名称<input id="effectCardName" maxlength="40" placeholder="输入卡牌名称"></label></div><div class="effect-card-image-upload"><div class="effect-card-image-main"><label for="effectCardImageFile">卡牌图片</label><input id="effectCardImageFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="effectCardImage" type="hidden"><p id="effectCardImageStatus" class="muted">上传 JPG、PNG 或 WebP 图片，最大 5 MB</p></div><div class="effect-card-image-preview-wrap"><img id="effectCardImagePreview" class="hidden" alt="卡牌图片预览"><button id="effectCardImageRemove" type="button" class="alt hidden">移除图片</button></div></div><label>效果说明<textarea id="effectCardText" rows="4" maxlength="2000" placeholder="填写这张卡牌的效果说明"></textarea></label><label>使用条件<textarea id="effectCardCondition" rows="3" maxlength="500" placeholder="填写使用条件，没有可留空"></textarea></label><div class="effect-card-options"><label><input id="effectCardAllowDuplicate" type="checkbox"> 允许重复获得</label><label><input id="effectCardEnabled" type="checkbox" checked> 启用此卡</label></div><div class="role-action-buttons effect-card-dialog-actions"><button id="effectCardSave" type="button">保存新增</button><button id="effectCardCancel" type="button" class="alt">取消</button></div></dialog><p id="effectCardStatus" class="muted">读取效果卡库后显示卡牌列表。</p><div id="effectCardList" class="phase-controls"><p class="muted">尚未载入卡牌。</p></div></section></div><div id="hostPageAwakeningLegacy" class="hidden"><section class="phase-controls" style="margin-top:14px">
 <h3>📜 本局觉醒记录</h3>
 <div id="awGrantList"><p class="muted">尚未读取觉醒记录。</p></div>
 </section>
