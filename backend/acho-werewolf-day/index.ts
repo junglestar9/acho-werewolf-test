@@ -22,7 +22,7 @@ function clearTransientAwakeningSplitCards(e:any, rows:any[], updates:any[], hos
 }
 
 function invalidatePendingLegacy(e:any,p:any){const pending=Array.isArray(e.pendingLegacy)?e.pendingLegacy:[];const invalidated=pending.filter((item:any)=>String(item.targetPlayerId)===String(p?.id));if(!invalidated.length)return; e.pendingLegacy=pending.filter((item:any)=>String(item.targetPlayerId)!==String(p?.id));e.legacyHistory=Array.isArray(e.legacyHistory)?e.legacyHistory:[];for(const item of invalidated)e.legacyHistory.push({...item,status:"invalidated_target_eliminated",invalidatedAt:new Date().toISOString(),invalidatedRound:Number(e.round||1)});}
-const roleName:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药师",hunter:"游侠",seer:"言灵师"};
+const roleName:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师"};
 function victory(players:any[],rules:any){
  return evaluateFactionVictory(players,rules);
 }
