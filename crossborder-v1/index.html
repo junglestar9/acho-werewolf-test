@@ -3304,6 +3304,8 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
  function renderPreview(){
   const p=previewPreset(),v=p.visual,stage=$('compactPreviewStage'),center=$('compactPreviewCenter'),seats=$('compactPreviewSeats');
   if(!stage||!seats||!center)return;
+  const cardLayout=p.layout==='cards',previewCount=Math.max(6,Math.min(20,Number($('compactPreviewCount')?.value||8)||8));
+  stage.style.aspectRatio=cardLayout?'16 / 9':'1 / 1';stage.style.minHeight=cardLayout?'220px':'min(68vh,520px)';
   const bg=p.backgroundMode==='daynight'?(previewScene==='night'?p.nightBackground:p.dayBackground):p.background;
   updateBackgroundControls(p);
   stage.style.backgroundImage=bg?'linear-gradient(rgba(5,12,30,.22),rgba(5,12,30,.38)),url("'+bg+'")':'radial-gradient(ellipse at center,#1b3150,#080f1d 75%)';
@@ -3321,13 +3323,12 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
   if(layoutLabel)layoutLabel.textContent=(cardLayout?'卡牌布局':'环形布局')+' · 示例 '+Math.max(6,Math.min(20,Number($('compactPreviewCount')?.value||8)||8))+' 人';
   seats.style.position='absolute';seats.style.inset='0';seats.style.width='100%';seats.style.height='100%';seats.style.boxSizing='border-box';
   if(cardLayout){
-   seats.style.display='grid';seats.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';seats.style.gridTemplateRows='repeat(2,minmax(0,1fr))';
+   seats.style.display='grid';seats.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';seats.style.gridTemplateRows='repeat('+Math.ceil(previewCount/5)+',minmax(0,1fr))';
    seats.style.gap='clamp(4px,1vw,9px)';seats.style.padding='clamp(7px,1.5vw,14px)';seats.style.alignContent='stretch';seats.style.justifyContent='stretch';
   }else{
    seats.style.display='block';seats.style.padding='0';
   }
   const defaultAvatar=avatarDirty&&typeof avatarData==='string'&&avatarData?avatarData:(window.__serverScreenDefaultAvatar||'./assets/default-player.png');
-  const previewCount=Math.max(6,Math.min(20,Number($('compactPreviewCount')?.value||8)||8));
   for(let i=0;i<previewCount;i++){
    const dead=i===5,el=document.createElement('div'),av=document.createElement('div'),img=document.createElement('img'),seat=document.createElement('span'),name=document.createElement('div'),status=document.createElement('div');
    el.className='compact-preview-player'+(dead?' is-dead':'');
@@ -3347,7 +3348,7 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
  function fileData(file){return new Promise(async(resolve,reject)=>{if(!file)return resolve(null);if(file.size>imageMaxBytes)return reject(Error('单张图片不能超过 5 MB'));if(!/^image\\//i.test(file.type||''))return reject(Error('请选择图片文件'));const readOriginal=()=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('图片读取失败'));r.readAsDataURL(file)};if(/image\\/(gif|svg\\+xml)/i.test(file.type||'')||typeof createImageBitmap!=='function'){readOriginal();return}let bitmap;try{bitmap=await createImageBitmap(file);let scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height)),w=Math.max(1,Math.round(bitmap.width*scale)),h=Math.max(1,Math.round(bitmap.height*scale)),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;let ctx=canvas.getContext('2d');if(!ctx)throw Error('图片压缩初始化失败');ctx.drawImage(bitmap,0,0,w,h);bitmap.close?.();let blob=await new Promise(r=>canvas.toBlob(r,'image/webp',.78));if(!blob)throw Error('图片压缩失败');if(blob.size>1200*1024){const scale2=Math.min(1,1280/Math.max(w,h));const w2=Math.max(1,Math.round(w*scale2)),h2=Math.max(1,Math.round(h*scale2)),c2=document.createElement('canvas');c2.width=w2;c2.height=h2;c2.getContext('2d').drawImage(canvas,0,0,w2,h2);blob=await new Promise(r=>c2.toBlob(r,'image/webp',.68));}if(!blob||blob.size>1500*1024)throw Error('图片压缩后仍过大，请换用尺寸较小的图片');const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('压缩图片读取失败'));r.readAsDataURL(blob)}catch(e){bitmap?.close?.();reject(e)}})}
  function setControls(p){const v={...defaults,...(p.visual||{})};$('compactScreenLayout').value=['circle','cards'].includes(p.layout)?p.layout:'circle';$('compactScreenBgMode').value=p.backgroundMode||'unified';$('compactSeatBorder').value=v.seatBorder;$('compactAvatarBorder').value=v.avatarBorder;$('compactInfoBorder').value=v.infoBorder;$('compactSeatFill').value=v.seatFill;$('compactTextColor').value=v.text;$('compactAliveColor').value=v.alive;$('compactDeadColor').value=v.dead;updateMode();renderPreview()}
  async function checkLock(){try{if(typeof s==='undefined'||s.mode!=='host'||!s.code||!s.host)return false;const d=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host});const p=d.publicState||{};return p.status!=='waiting'}catch(e){return false}}
- async function open(){window.__compactPreviewDraft=JSON.parse(JSON.stringify(active()));previewScene='day';['compactBgFile','compactDayBgFile','compactNightBgFile'].forEach(id=>$(id).value='');setControls(window.__compactPreviewDraft);avatarData=null;avatarDirty=false;$('compactDefaultAvatarFile').value='';$('compactAvatarStatus').textContent=window.__serverScreenDefaultAvatar?'已设置服务器默认头像':'使用系统默认头像';locked=await checkLock();$('compactSettingsLockHint').textContent=locked?'本局已经开始，投屏设置已锁定。请在下一局开始前修改。':'开局后将自动锁定本套投屏设置。';$('saveCompactScreenSettings').disabled=locked;$('compactRemoveAvatar').disabled=locked;$('compactScreenSettingsDialog').showModal()}
+ async function open(){window.__compactPreviewDraft=JSON.parse(JSON.stringify(active()));previewScene='day';$('compactPreviewCount').value='8';['compactBgFile','compactDayBgFile','compactNightBgFile'].forEach(id=>$(id).value='');setControls(window.__compactPreviewDraft);avatarData=null;avatarDirty=false;$('compactDefaultAvatarFile').value='';$('compactAvatarStatus').textContent=window.__serverScreenDefaultAvatar?'已设置服务器默认头像':'使用系统默认头像';locked=await checkLock();$('compactSettingsLockHint').textContent=locked?'本局已经开始，投屏设置已锁定。请在下一局开始前修改。':'开局后将自动锁定本套投屏设置。';$('saveCompactScreenSettings').disabled=locked;$('compactRemoveAvatar').disabled=locked;$('compactScreenSettingsDialog').showModal()}
  $('openCompactScreenSettings').onclick=open;
  $('closeCompactScreenSettings').onclick=()=>{window.__compactPreviewDraft=null;$('compactScreenSettingsDialog').close()};
  $('compactScreenBgMode').onchange=updateMode;
@@ -3374,7 +3375,7 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
    const all=read().filter(x=>x.id!==ID);all.unshift(p);localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem(ACTIVE,ID);
    if(avatarDirty){if(typeof s==='undefined'||s.mode!=='host'||!s.host)throw Error('请先连接主持端，再同步默认头像');const result=await host('set_screen_default_avatar',{avatar:avatarData||''});window.__serverScreenDefaultAvatar=result.avatarUrl||'';window.__activeScreenDefaultAvatar=window.__serverScreenDefaultAvatar}
    if(window.__applyServerScreenPreset)window.__applyServerScreenPreset(ID,p.layout,mode);
-   $('compactScreenSettingsStatus').textContent='已保存 '+(p.layout==='cards'?'卡牌':'环形')+' 布局到本设备。默认头像已同步服务器。';$('compactScreenSettingsDialog').close();
+   $('compactScreenSettingsStatus').textContent='已保存 '+(p.layout==='cards'?'卡牌':'环形')+' 布局到本设备。'+(avatarDirty?'默认头像已同步服务器。':'默认头像保持原设置。');$('compactScreenSettingsDialog').close();
   }catch(e){alert(e.message||'保存失败')}
   finally{btn.disabled=locked}
  };
