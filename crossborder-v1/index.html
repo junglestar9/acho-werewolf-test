@@ -1956,6 +1956,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function buildScreenPlayerMarkup(roster,{speakingSeat=0,topVoteSeats=new Set(),voteRows=[],defaultAvatar=window.__activeScreenDefaultAvatar}={}) {
  const voteBySeat=new Map(voteRows.map(v=>[Number(v.seat),v]));
  const count=Math.max(roster.length,1),half=Math.ceil(count/2);
+ const screenRoot=document.getElementById('screen');if(screenRoot){const scale=count>=18?.68:count>=16?.72:count>=14?.78:count>=12?.84:count>=10?.9:1;screenRoot.dataset.playerCount=String(count);screenRoot.style.setProperty('--screen-circle-seat-scale',String(scale));}
  return roster.map((x,i)=>{
   const v=voteBySeat.get(Number(x.seat));
   const voteLine=voteRows.length?'<div class="screen-vote-target">'+(v?(v.abstain?'投给：弃票':v.target?'投给：'+Number(v.target)+'号':'投票记录不可用'):'未参与本轮')+'</div>':'';
@@ -3304,7 +3305,7 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
  function renderPreview(){
   const p=previewPreset(),v=p.visual,stage=$('compactPreviewStage'),center=$('compactPreviewCenter'),seats=$('compactPreviewSeats');
   if(!stage||!seats||!center)return;
-  const cardLayout=p.layout==='cards',previewCount=Math.max(6,Math.min(20,Number($('compactPreviewCount')?.value||8)||8));
+  const cardLayout=p.layout==='cards',previewCount=Math.max(6,Math.min(20,Number($('compactPreviewCount')?.value||8)||8));const previewScale=previewCount>=18?.68:previewCount>=16?.72:previewCount>=14?.78:previewCount>=12?.84:previewCount>=10?.9:1;
   stage.style.aspectRatio=cardLayout?'16 / 9':'1 / 1';stage.style.minHeight=cardLayout?'220px':'min(68vh,520px)';
   const bg=p.backgroundMode==='daynight'?(previewScene==='night'?p.nightBackground:p.dayBackground):p.background;
   updateBackgroundControls(p);
@@ -3331,8 +3332,8 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
   for(let i=0;i<previewCount;i++){
    const dead=i===5,el=document.createElement('div'),av=document.createElement('div'),img=document.createElement('img'),seat=document.createElement('span'),name=document.createElement('div'),status=document.createElement('div');
    el.className='compact-preview-player'+(dead?' is-dead':'');
-   el.style.cssText='box-sizing:border-box;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.55vw,6px);padding:clamp(4px,.8vw,8px);border:1.5px solid '+(dead?v.dead:v.seatBorder)+';border-radius:'+(cardLayout?'9px':'12px')+';background:'+(dead?'linear-gradient(155deg,rgba(63,66,77,.94),rgba(29,33,43,.97))':v.seatFill)+';color:'+v.text+';box-shadow:0 5px 14px rgba(0,0,0,.35);overflow:hidden;'+(cardLayout?'width:100%;height:100%;':'position:absolute;left:'+(50+43*Math.cos(-Math.PI/2+i*2*Math.PI/previewCount))+'%;top:'+(50+43*Math.sin(-Math.PI/2+i*2*Math.PI/previewCount))+'%;transform:translate(-50%,-50%);width:clamp(56px,13%,82px);height:clamp(72px,25%,100px);');
-   av.style.cssText='position:relative;flex:0 0 auto;width:'+(cardLayout?'clamp(24px,4.4vw,42px)':'clamp(28px,6.4vw,48px)')+';height:'+(cardLayout?'clamp(24px,4.4vw,42px)':'clamp(28px,6.4vw,48px)')+';border:2px solid '+(dead?v.dead:v.avatarBorder)+';border-radius:'+(cardLayout?'7px':'50%')+';overflow:hidden;background:linear-gradient(145deg,#263e60,#0a1425);';
+   el.style.cssText='box-sizing:border-box;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.55vw,6px);padding:clamp(4px,.8vw,8px);border:1.5px solid '+(dead?v.dead:v.seatBorder)+';border-radius:'+(cardLayout?'9px':'12px')+';background:'+(dead?'linear-gradient(155deg,rgba(63,66,77,.94),rgba(29,33,43,.97))':v.seatFill)+';color:'+v.text+';box-shadow:0 5px 14px rgba(0,0,0,.35);overflow:hidden;'+(cardLayout?'width:100%;height:100%;':'position:absolute;left:'+(50+43*Math.cos(-Math.PI/2+i*2*Math.PI/previewCount))+'%;top:'+(50+43*Math.sin(-Math.PI/2+i*2*Math.PI/previewCount))+'%;transform:translate(-50%,-50%);width:calc(clamp(82px,19%,118px)*'+previewScale+');height:calc(clamp(100px,23%,140px)*'+previewScale+');');
+   av.style.cssText='position:relative;flex:0 0 auto;width:'+(cardLayout?'clamp(20px,20%,34px)':'clamp(40px,12.7%,76px)')+';height:'+(cardLayout?'clamp(20px,20%,34px)':'clamp(40px,12.7%,76px)')+';border:2px solid '+(dead?v.dead:v.avatarBorder)+';border-radius:'+(cardLayout?'7px':'50%')+';overflow:hidden;background:linear-gradient(145deg,#263e60,#0a1425);';
    img.alt='';img.src=defaultAvatar;img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
    img.onerror=()=>{img.style.display='none'};
    av.appendChild(img);
@@ -3389,4 +3390,12 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
 #hostPageScreenPreset.hidden{display:none!important;visibility:hidden!important;}
 #hostPageScreenPreset:not(.hidden){display:block!important;visibility:visible!important;}
 #hostPageScreenPreset #compactScreenSettings{display:block!important;}
+</style>
+<style id="projection-player-count-and-card-seat-fix">
+#screen[data-screen-layout="circle"] #screenPlayers .screen-player{width:calc(clamp(116px,8.8vw,158px)*var(--screen-circle-seat-scale,1))!important}
+#screen[data-screen-layout="circle"] #screenPlayers .screen-player .screen-avatar{width:calc(clamp(76px,6.1vw,106px)*var(--screen-circle-seat-scale,1))!important;height:calc(clamp(76px,6.1vw,106px)*var(--screen-circle-seat-scale,1))!important}
+#screen[data-screen-layout="circle"] #screenPlayers .screen-player .screen-seat{top:calc(clamp(83px,6.85vw,119px)*var(--screen-circle-seat-scale,1))!important;width:calc(clamp(27px,2.05vw,36px)*var(--screen-circle-seat-scale,1))!important;height:calc(clamp(27px,2.05vw,36px)*var(--screen-circle-seat-scale,1))!important}
+#screen[data-screen-layout="cards"] #screenPlayers .screen-player .screen-name-row .screen-seat{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;order:1!important;flex:0 0 27px!important;width:27px!important;min-width:27px!important;height:27px!important;min-height:27px!important;margin:0!important}
+#screen[data-screen-layout="cards"] #screenPlayers .screen-player .screen-name-row .screen-name{min-height:27px!important;margin:0!important;padding:5px 4px!important;border-radius:8px!important;white-space:nowrap!important}
+#screen[data-screen-layout="cards"] #screenPlayers .screen-player .screen-avatar{width:clamp(42px,5vw,76px)!important;height:clamp(42px,5vw,76px)!important}
 </style>
