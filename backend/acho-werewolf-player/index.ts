@@ -812,8 +812,9 @@ Deno.serve(async req=>{
     // Legacy sacrifices are logged as player_eliminated events, not in nightHistory/dayVoteHistory.
     if(!eliminatedRound){const {data:timeline,error:timelineError}=await db.from("ww_events").select("event_type,payload,created_at").eq("room_id",r.id).in("event_type",["player_eliminated","night_started"]).order("created_at",{ascending:true});if(timelineError)throw timelineError;const rows=timeline||[];const at=rows.findIndex((x:any)=>x.event_type==="player_eliminated"&&(String(x.payload?.playerId||"")===String(target.id)||Number(x.payload?.seat||0)===Number(target.seat)));if(at>=0){const event=rows[at],nextNight=rows.slice(at+1).find((x:any)=>x.event_type==="night_started");const eventRound=Number(event.payload?.round||0);const nextRound=Number(nextNight?.payload?.round||0);eliminatedRound=eventRound||(nextRound?Math.max(1,nextRound-1):currentRound);}}
     const historyConfirmsElimination=eliminatedRound===1||eliminatedRound===2;
-    if(target.is_alive!==false&&target.alive!==false&&!historyConfirmsElimination)return out({error:"revive_target_not_eliminated"},409);
-    if(historyConfirmsElimination){target.alive=false;target.eliminatedRound=eliminatedRound;}
+    if(target.is_alive!==false&&target.alive!==false)return out({error:"revive_target_not_eliminated"},409);
+    target.alive=false;target.is_alive=false;
+    if(historyConfirmsElimination)target.eliminatedRound=eliminatedRound;
     if(!eliminatedRound){const seat=Number(target.seat),rounds:number[]=[];for(const h of (e.nightHistory||[])){if((h.deathResults||[]).some((d:any)=>Number(d.target?.seat)===seat))rounds.push(Number(h.round||0));}for(const h of (e.dayVoteHistory||[])){if((h.eliminated||[]).some((d:any)=>Number(d.seat)===seat)||Number(h.eliminatedSeat)===seat)rounds.push(Number(h.round||0));}const valid=rounds.filter((n:number)=>n>0);eliminatedRound=valid.length?Math.min(...valid):0;}
     if(!historyConfirmsElimination&&eliminatedRound!==1&&eliminatedRound!==2)return out({error:"revive_target_round_not_eligible",targetSeat,eliminatedRound},409);
     const pendingRevives=Array.isArray(e.pendingRevives)?e.pendingRevives.slice():[];
