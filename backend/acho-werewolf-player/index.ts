@@ -797,7 +797,7 @@ Deno.serve(async req=>{
    if(cardCode==="FUHUO"){
     if(e.paused)return out({error:"game_paused"},409);
     const currentRound=Number(e.round||1);
-    if(currentRound!==3||r.phase!=="night"||e.phase!=="night")return out({error:"revive_phase_not_allowed",round:currentRound,phase:e.phase||r.phase,requiredRounds:[3],requiredPhase:"night"},409);
+    if(currentRound>3||r.phase==="opening"||e.phase==="opening")return out({error:"revive_phase_not_allowed",round:currentRound,phase:e.phase||r.phase,requiredRounds:[1,2,3],requiredPhase:"any_except_opening"},409);
     const targetSeat=Number(b.targetSeat||0);
     if(!Number.isInteger(targetSeat)||targetSeat<=0)return out({error:"revive_target_required"},400);
     const target=players.find((p:any)=>Number(p.seat)===targetSeat);
