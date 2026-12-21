@@ -18,7 +18,7 @@ test('all inline browser scripts parse', () => {
 });
 
 test('projection layout choices remain limited to circle and cards', () => {
-  const select = html.match(/<select id="compactScreenLayout">([\s\S]*?)<\/select>/);
+  const select = html.match(/<select id="compactScreenLayout"[^>]*>([\s\S]*?)<\/select>/);
   assert.ok(select, 'projection layout selector must exist');
   assert.deepEqual([...select[1].matchAll(/<option value="([^"]+)"/g)].map(x => x[1]), ['circle', 'cards']);
 });
