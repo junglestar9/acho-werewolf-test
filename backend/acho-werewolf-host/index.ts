@@ -495,7 +495,7 @@ Deno.serve(async req=>{
    e.manualAssignments=nextAssignments;e.effectCardAssignments=nextCardAssignments;const nextAwakeningAssignments:Record<string,string[]>={};for(let i=0;i<remaining.length;i++){const oldSeat=oldRemaining[i].seat,newSeat=Number(remaining[i].seat);if(Array.isArray(e.awakeningSkillAssignments?.[String(oldSeat)]))nextAwakeningAssignments[String(newSeat)]=e.awakeningSkillAssignments[String(oldSeat)];}e.awakeningSkillAssignments=nextAwakeningAssignments;const nextSplitAssignments:Record<string,string>={};for(let i=0;i<remaining.length;i++){const oldSeat=oldRemaining[i].seat,newSeat=Number(remaining[i].seat);if(e.awakeningSplitCardAssignments?.[String(oldSeat)])nextSplitAssignments[String(newSeat)]=String(e.awakeningSplitCardAssignments[String(oldSeat)]);}e.awakeningSplitCardAssignments=nextSplitAssignments;
    players.splice(0,players.length,...remaining);
    e.players=remaining.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null}));
-   e.roleConfig.villager=players.length-special;e.manualRoleMode=false;
+   e.roleConfig.villager=players.length-special;
    hostEvent("test_bot_removed",{seat,name:bot.display_name,playersRenumbered:true});
   }else if(action==="lock_seat"||action==="unlock_seat"){
    if(status!=="waiting")return out({error:"seat_management_only_before_game"},409);
