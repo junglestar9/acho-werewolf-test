@@ -242,3 +242,16 @@ test('unused revive cards are discarded automatically when round four begins', (
   assert.match(day, /effect_card_expired/);
   assert.match(day, /第三天入夜前未使用，自动放弃/);
 });
+
+test('Legacy records the holder current faction and alias at use time', () => {
+  assert.match(player, /const sourceFaction=isWolfFactionMember\(actor\)\?"wolf":"good"/);
+  assert.match(player, /sourceRole,sourceFaction,sourceFactionAlias,targetPlayerId/);
+  assert.match(host, /pending\.sourceFaction\|\|\(isWolfFactionMember\(player\)\?"wolf":"good"\)/);
+  assert.match(host, /sourceRole,sourceFaction,sourceFactionAlias,targetPlayerId/);
+});
+
+test('Legacy inheritance applies the recorded profession and faction, not role-derived alignment', () => {
+  assert.match(day, /const inheritedFaction=String\(item\.sourceFaction\|\|\(inheritedRole==="wolf"\?"wolf":"good"\)\)/);
+  assert.match(day, /target\.role=inheritedRole;target\.faction=inheritedFaction;target\.factionAlias=inheritedFactionAlias\|\|null/);
+  assert.match(day, /ps\.role=inheritedRole;ps\.originalRole=inheritedRole;ps\.faction=inheritedFaction;ps\.factionAlias=inheritedFactionAlias\|\|null/);
+});
