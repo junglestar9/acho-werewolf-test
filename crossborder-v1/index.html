@@ -1489,7 +1489,7 @@ const URL='https://yukyfbxyhpkoaxrgvxfs.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsIn
 
 let s={mode:'',code:'',host:'',screen:'',player:'',me:null},timer=null,busy=false,refreshPending=false,joinBusy=false,hostPlayerCount=0,hostHydrated=false;
 let manualRoleDraft={};
-let realtimeClient=null,realtimeChannel=null,realtimeRoomCode='',realtimeReady=false,realtimeAudienceChannel=null,realtimeAudienceTopic='';
+let realtimeClient=null,realtimeChannel=null,realtimeRoomCode='',realtimeReady=false,realtimeAudienceChannel=null,realtimeAudienceTopic='',realtimePlayerTopicCacheKey='',realtimePlayerTopicCache='';
 function ensureRoomRealtime(){
  if(!s.code||!window.supabase?.createClient)return;
  if(s.mode==='host')loadHostDanmakuState();
@@ -1519,8 +1519,12 @@ async function ensureAudienceRealtime(topic){
 }
 async function getPlayerRealtimeTopic(){
  if(!s.player||!crypto?.subtle)return '';
+ const cacheKey=String(s.code||'')+':'+s.player;
+ if(cacheKey===realtimePlayerTopicCacheKey&&realtimePlayerTopicCache)return realtimePlayerTopicCache;
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.player));
- return 'wwp_'+Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+ realtimePlayerTopicCacheKey=cacheKey;
+ realtimePlayerTopicCache='wwp_'+Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+ return realtimePlayerTopicCache;
 }
 let screenDanmakuQueue=[],screenDanmakuActive=0,screenDanmakuSeen=new Set(),screenDanmakuRoomStatus='',screenDanmakuEnabled=true,screenDanmakuPaused=false,lastPlayerDanmakuAt=0,screenDanmakuSeats=new Set(),screenDanmakuGeneration=0,screenDanmakuRenderObserver=null;
 function clearScreenDanmaku(){screenDanmakuGeneration++;screenDanmakuRenderObserver?.disconnect();screenDanmakuRenderObserver=null;screenDanmakuQueue=[];document.querySelectorAll('.screen-danmaku-bubble').forEach(el=>el.remove());screenDanmakuActive=0;screenDanmakuSeats.clear()}
