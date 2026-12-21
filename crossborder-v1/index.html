@@ -2910,7 +2910,7 @@ input::placeholder,textarea::placeholder {
  const $=id=>document.getElementById(id);
  const SYSTEM_DEFAULT={id:'system-default-gothic',name:'系统默认预设',layout:'circle',backgroundMode:'unified',background:null,dayBackground:null,nightBackground:null,defaultAvatar:null,systemDefault:true};
  const DEFAULT_VISUAL={seatBorder:'#e8c779',avatarBorder:'#e8c779',infoBorder:'#e8c779',seatFill:'#10264a',text:'#fff1d1',alive:'#9ddfc1',dead:'#d2d2d7',seatWidth:1.5,avatarWidth:2,infoWidth:1.5,seatFrameImage:'',avatarFrameImage:'',infoFrameImage:''};
- function apply(p){const screen=$('screen');if(!screen)return;const layout='circle';screen.dataset.screenLayout=layout;window.__activeScreenDefaultAvatar=(p?.previewDraft===true?p?.defaultAvatar:(window.__serverScreenDefaultAvatar||p?.defaultAvatar))||'';screen.classList.remove('preset-one','preset-two','preset-three','preset-four');screen.dataset.customPreset=p?.id||'';let style=document.getElementById('customScreenPresetStyle');if(!style){style=document.createElement('style');style.id='customScreenPresetStyle';document.head.appendChild(style)}if(!p){style.textContent='';return}const bg=p.backgroundMode==='daynight'?(screen.classList.contains('stage-night')?p.nightBackground:p.dayBackground):p.background;const bgStyle=bg?'#screen[data-custom-preset="'+CSS.escape(p.id)+'"]{background-image:url("'+bg+'")!important;background-size:cover!important;background-position:center!important}':'';const v={...DEFAULT_VISUAL,...(p.visual||{})};
+ function apply(p,layoutFallback='circle'){const screen=$('screen');if(!screen)return;const allowedLayouts=['circle','cards','sides','bottomGrid'];const requestedLayout=String(p?.layout||'');const layout=allowedLayouts.includes(requestedLayout)?requestedLayout:(allowedLayouts.includes(String(layoutFallback||''))?String(layoutFallback):'circle');screen.dataset.screenLayout=layout;window.__activeScreenDefaultAvatar=(p?.previewDraft===true?p?.defaultAvatar:(window.__serverScreenDefaultAvatar||p?.defaultAvatar))||'';screen.classList.remove('preset-one','preset-two','preset-three','preset-four');screen.dataset.customPreset=p?.id||'';let style=document.getElementById('customScreenPresetStyle');if(!style){style=document.createElement('style');style.id='customScreenPresetStyle';document.head.appendChild(style)}if(!p){style.textContent='';return}const bg=p.backgroundMode==='daynight'?(screen.classList.contains('stage-night')?p.nightBackground:p.dayBackground):p.background;const bgStyle=bg?'#screen[data-custom-preset="'+CSS.escape(p.id)+'"]{background-image:url("'+bg+'")!important;background-size:cover!important;background-position:center!important}':'';const v={...DEFAULT_VISUAL,...(p.visual||{})};
  const visualRule='#screen #screenPlayers .screen-player{border-color:'+v.seatBorder+'!important;border-width:'+v.seatWidth+'px!important;background:'+v.seatFill+'!important;color:'+v.text+'!important}#screen #screenPlayers .screen-player .screen-avatar{border-color:'+v.avatarBorder+'!important;border-width:'+v.avatarWidth+'px!important}#screen .screen-center-panel,#screen #sceneMessage,#screen #screenEvents{border-color:'+v.infoBorder+'!important;border-width:'+v.infoWidth+'px!important}#screen #screenPlayers .screen-player .screen-name,#screen #screenPlayers .screen-player .screen-name-row .screen-name{color:'+v.text+'!important}#screen #screenPlayers .screen-player .screen-alive{color:'+v.alive+'!important}#screen #screenPlayers .screen-player.is-dead .screen-alive{color:'+v.dead+'!important}';
  const frameRule=(selector,src)=>src?selector+'{border-style:solid!important;border-image-source:url("'+src+'")!important;border-image-slice:30 fill!important;border-image-width:18px!important;border-image-repeat:stretch!important}':'';
  const frameImageRules=frameRule('#screen #screenPlayers .screen-player',v.seatFrameImage)+frameRule('#screen #screenPlayers .screen-player .screen-avatar',v.avatarFrameImage)+frameRule('#screen .screen-center-panel,#screen #sceneMessage,#screen #screenEvents',v.infoFrameImage);
@@ -2928,8 +2928,8 @@ input::placeholder,textarea::placeholder {
   const targetId=id||activeId||'system-default-gothic';
   const preset=Array.isArray(presets)?presets.find(x=>x&&x.id===targetId):null;
   if(!preset){apply(SYSTEM_DEFAULT);return {ok:false,missing:true}}
-  preset.layout='circle';
-  apply(preset);
+  
+  apply(preset,layout);
   return {ok:true,missing:false};
  };
  apply(SYSTEM_DEFAULT);
@@ -3344,13 +3344,13 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
    if(await checkLock())throw Error('游戏已经开始，本局投屏设置已锁定');
    const p=active(),mode=$('compactScreenBgMode').value;
    const bg=await fileData($('compactBgFile').files[0]),day=await fileData($('compactDayBgFile').files[0]),night=await fileData($('compactNightBgFile').files[0]);
-   p.layout='circle';p.backgroundMode=mode;
+   p.backgroundMode=mode;
    if(mode==='unified'){if(bg!==null)p.background=bg;p.dayBackground=null;p.nightBackground=null}
    else{if(day!==null)p.dayBackground=day;if(night!==null)p.nightBackground=night;p.background=null}
    p.visual={...defaults,seatBorder:$('compactSeatBorder').value,avatarBorder:$('compactAvatarBorder').value,infoBorder:$('compactInfoBorder').value,seatFill:$('compactSeatFill').value,text:$('compactTextColor').value,alive:$('compactAliveColor').value,dead:$('compactDeadColor').value};
    const all=read().filter(x=>x.id!==ID);all.unshift(p);localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem(ACTIVE,ID);
    if(avatarDirty){if(typeof s==='undefined'||s.mode!=='host'||!s.host)throw Error('请先连接主持端，再同步默认头像');const result=await host('set_screen_default_avatar',{avatar:avatarData||''});window.__serverScreenDefaultAvatar=result.avatarUrl||'';window.__activeScreenDefaultAvatar=window.__serverScreenDefaultAvatar}
-   if(window.__applyServerScreenPreset)window.__applyServerScreenPreset(ID,'circle',mode);
+   if(window.__applyServerScreenPreset)window.__applyServerScreenPreset(ID,p.layout,mode);
    $('compactScreenSettingsStatus').textContent='已保存到本设备。默认头像已同步服务器。';$('compactScreenSettingsDialog').close();
   }catch(e){alert(e.message||'保存失败')}
   finally{btn.disabled=locked}
