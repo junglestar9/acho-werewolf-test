@@ -21,7 +21,7 @@ function clearTransientAwakeningSplitCards(e:any, rows:any[], updates:any[], hos
  }
 }
 
-const NAMES:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药师",hunter:"游侠",seer:"言灵师",hunter_scent:"寻香魅影狙击"};
+const NAMES:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师",hunter_scent:"寻香魅影狙击"};
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return out({error:"method_not_allowed"},405);
@@ -262,7 +262,7 @@ Deno.serve(async req=>{
     if(skillCode==="AW-001"){
      targetRole=(isWolfFactionMember(target)||target.privateState?.faction==="wolf"||target.factionAlias==="反水者")?"wolf":String(target.awakeningBaseRole||target.privateState?.awakeningBaseRole||target.originalRole||target.privateState?.originalRole||target.role||"");
      copiedRole=["seer","witch","hunter"].includes(targetRole)?targetRole:null;
-     // 万镜复制掌药师只取得行动资格，不在开局选择药剂或提前占用原掌药师药剂。
+     // 万镜复制掌药者只取得行动资格，不在开局选择药剂或提前占用原掌药者药剂。
     }
    }else if(b.enabled&&skillCode==="AW-005"){
     const candidates=players.filter((p:any)=>alive(p)&&p.id!==actor.id);
@@ -1093,7 +1093,7 @@ Deno.serve(async req=>{
   if(r.status!=="in_game"||r.phase!=="night")return out({error:"not_night_phase"},409);
   const targetSeat=Number(b.targetSeat),target=players.find((p:any)=>alive(p)&&p.seat===targetSeat);
   const actions=Array.isArray(e.actions)?e.actions:[];
-  // 本夜狼人唯一袭击目标在掌药师行动时已确定：该玩家不能再被毒药选中。
+  // 本夜狼人唯一袭击目标在掌药者行动时已确定：该玩家不能再被毒药选中。
   const wolfVoteType=(e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote"));
   const currentWolfVotes=actions.filter((a:any)=>a.type===wolfVoteType&&players.some((p:any)=>p.id===a.playerId&&alive(p)&&isWolfFactionMember(p)));
   const currentWolfCounts:Record<string,number>={};
@@ -1170,7 +1170,7 @@ Deno.serve(async req=>{
    return out({ok:true,passed:true,nightComplete:e.nightComplete,activeRole:e.activeRole,version:v});
   }
   if(selectStolenPotionAction){
-   if(!(stolenRoleSkill==="witch"||copiedRole==="witch")||!firstNight||e.activeRole!=="witch"||!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline)||actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison"||a.type==="witch_pass")))return out({error:"掌药师10秒选择时间已结束"},409);
+   if(!(stolenRoleSkill==="witch"||copiedRole==="witch")||!firstNight||e.activeRole!=="witch"||!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline)||actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison"||a.type==="witch_pass")))return out({error:"掌药者10秒选择时间已结束"},409);
    const potionType=String(b.potionType||"");
    if(!["save","poison"].includes(potionType))return out({error:"请选择解药或毒药"},400);
    privateState.stolenPotion={...(privateState.stolenPotion||{}),type:potionType,used:false,selectedAt:new Date().toISOString(),source:copiedRole==="witch"?"万镜复制":"移花接木",expiresAt:"game_end"};
@@ -1187,7 +1187,7 @@ Deno.serve(async req=>{
   const effectiveAction=action==="wolf_vote"&&e.wolfRunoff?"wolf_runoff_vote":action;
   const scentSeerEnabled=awakeningScentSeer;
   const scentWitchDisabled=actor.role==="witch"&&String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.role)==="witch"&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
-  if(scentWitchDisabled&&["witch_pass","witch_save","witch_poison"].includes(action))return out({error:"寻香魅影掌药师已失去解药和毒药，不执行普通掌药师行动。"},403);
+  if(scentWitchDisabled&&["witch_pass","witch_save","witch_poison"].includes(action))return out({error:"寻香魅影掌药者已失去解药和毒药，不执行普通掌药者行动。"},403);
   const priorAction=actions.find((a:any)=>a.playerId===actor.id&&a.type===effectiveAction);
   const priorSeerChecks=actions.filter((a:any)=>a.playerId===actor.id&&a.type==="seer_check");
   if(priorAction&&action!=="wolf_vote"&&!(action==="seer_check"&&scentSeerEnabled&&priorSeerChecks.length===0))return out({error:"action_already_submitted"},409);
