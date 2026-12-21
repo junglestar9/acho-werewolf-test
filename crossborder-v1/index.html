@@ -3295,20 +3295,43 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
  function updateMode(){const day=$('compactScreenBgMode').value==='daynight';$('compactUnifiedBg').style.display=day?'none':'block';$('compactDayNightBg').style.display=day?'block':'none';renderPreview()}
  function previewPreset(){const p=window.__compactPreviewDraft||active(),v={...defaults,...(p.visual||{})};return {...p,layout:$('compactScreenLayout').value,visual:{...v,seatBorder:$('compactSeatBorder').value,avatarBorder:$('compactAvatarBorder').value,infoBorder:$('compactInfoBorder').value,seatFill:$('compactSeatFill').value,text:$('compactTextColor').value,alive:$('compactAliveColor').value,dead:$('compactDeadColor').value},backgroundMode:$('compactScreenBgMode').value}}
  function renderPreview(){
-  const p=previewPreset(),v=p.visual,stage=$('compactPreviewStage'),center=$('compactPreviewCenter'),seats=$('compactPreviewSeats');if(!stage||!seats)return;
+  const p=previewPreset(),v=p.visual,stage=$('compactPreviewStage'),center=$('compactPreviewCenter'),seats=$('compactPreviewSeats');
+  if(!stage||!seats||!center)return;
   const bg=p.backgroundMode==='daynight'?p.dayBackground:p.background;
-  stage.style.backgroundImage=bg?'linear-gradient(#07101a55,#07101a55),url("'+bg+'")':'radial-gradient(ellipse at center,#1b3150,#080f1d 75%)';
+  stage.style.backgroundImage=bg?'linear-gradient(rgba(5,12,30,.22),rgba(5,12,30,.38)),url("'+bg+'")':'radial-gradient(ellipse at center,#1b3150,#080f1d 75%)';
+  stage.style.backgroundSize='cover';stage.style.backgroundPosition='center';
   center.style.borderColor=v.infoBorder;center.style.color=v.text;
+  center.style.background='linear-gradient(145deg,rgba(9,22,49,.88),rgba(19,37,72,.82))';
+  center.style.boxShadow='0 10px 28px rgba(0,0,0,.28)';
+  center.style.padding='clamp(7px,1.5vw,14px) clamp(12px,2vw,22px)';
+  center.style.maxWidth='38%';center.style.minWidth='0';center.style.zIndex='2';
   seats.innerHTML='';
-  const cardLayout=p.layout==='cards',coords=cardLayout?[[12.5,25],[37.5,25],[62.5,25],[87.5,25],[12.5,75],[37.5,75],[62.5,75],[87.5,75]]:[[50,8],[76,18],[88,50],[76,82],[50,92],[24,82],[12,50],[24,18]];
-  const layoutLabel=$('compactPreviewLayoutLabel');if(layoutLabel)layoutLabel.textContent=(cardLayout?'卡牌布局':'环形布局')+' · 示例 8 人';
-  coords.forEach((xy,i)=>{const dead=i===5,el=document.createElement('div');el.style.cssText='position:absolute;left:'+xy[0]+'%;top:'+xy[1]+'%;transform:translate(-50%,-50%);width:'+(cardLayout?'21%':'clamp(58px,12%,86px)')+';height:'+(cardLayout?'42%':'auto')+';padding:5px 3px;border:2px solid '+v.seatBorder+';border-radius:9px;background:'+v.seatFill+';color:'+v.text+';text-align:center;box-sizing:border-box;font-size:clamp(9px,1.5vw,12px);box-shadow:0 2px 9px #0008;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px';
-   const av=document.createElement('div');av.style.cssText='width:clamp(22px,4vw,34px);height:clamp(22px,4vw,34px);flex:0 0 auto;margin:0 auto 3px;border-radius:'+(cardLayout?'7px':'50%')+';border:2px solid '+v.avatarBorder+';background:linear-gradient(145deg,#263e60,#0a1425);'
-   const name=document.createElement('div');name.textContent=(i+1)+'号玩家';name.style.cssText='white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-   const status=document.createElement('div');status.textContent=dead?'已出局':'存活';status.style.color=dead?v.dead:v.alive;status.style.fontSize='10px';
-   el.append(av,name,status);seats.append(el);
-  });
-  const avatar=$('compactPreviewAvatar');avatar.src=avatarDirty&&typeof avatarData==='string'&&avatarData?avatarData:(window.__serverScreenDefaultAvatar||'');avatar.style.display=avatar.src?'block':'block';avatar.style.borderColor=v.avatarBorder;
+  const cardLayout=p.layout==='cards';
+  const layoutLabel=$('compactPreviewLayoutLabel');
+  if(layoutLabel)layoutLabel.textContent=(cardLayout?'卡牌布局':'环形布局')+' · 示例 8 人';
+  seats.style.position='absolute';seats.style.inset='0';seats.style.width='100%';seats.style.height='100%';seats.style.boxSizing='border-box';
+  if(cardLayout){
+   seats.style.display='grid';seats.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';seats.style.gridTemplateRows='repeat(2,minmax(0,1fr))';
+   seats.style.gap='clamp(4px,1vw,9px)';seats.style.padding='clamp(7px,1.5vw,14px)';seats.style.alignContent='stretch';seats.style.justifyContent='stretch';
+  }else{
+   seats.style.display='block';seats.style.padding='0';
+  }
+  const defaultAvatar=avatarDirty&&typeof avatarData==='string'&&avatarData?avatarData:(window.__serverScreenDefaultAvatar||'./assets/default-player.png');
+  for(let i=0;i<8;i++){
+   const dead=i===5,el=document.createElement('div'),av=document.createElement('div'),img=document.createElement('img'),seat=document.createElement('span'),name=document.createElement('div'),status=document.createElement('div');
+   el.className='compact-preview-player'+(dead?' is-dead':'');
+   el.style.cssText='box-sizing:border-box;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.55vw,6px);padding:clamp(4px,.8vw,8px);border:1.5px solid '+(dead?v.dead:v.seatBorder)+';border-radius:'+(cardLayout?'9px':'12px')+';background:'+(dead?'linear-gradient(155deg,rgba(63,66,77,.94),rgba(29,33,43,.97))':v.seatFill)+';color:'+v.text+';box-shadow:0 5px 14px rgba(0,0,0,.35);overflow:hidden;'+(cardLayout?'width:100%;height:100%;':'position:absolute;left:'+(50+43*Math.cos(-Math.PI/2+i*2*Math.PI/8))+'%;top:'+(50+43*Math.sin(-Math.PI/2+i*2*Math.PI/8))+'%;transform:translate(-50%,-50%);width:clamp(56px,13%,82px);height:clamp(72px,25%,100px);');
+   av.style.cssText='position:relative;flex:0 0 auto;width:'+(cardLayout?'clamp(24px,4.4vw,42px)':'clamp(28px,6.4vw,48px)')+';height:'+(cardLayout?'clamp(24px,4.4vw,42px)':'clamp(28px,6.4vw,48px)')+';border:2px solid '+(dead?v.dead:v.avatarBorder)+';border-radius:'+(cardLayout?'7px':'50%')+';overflow:hidden;background:linear-gradient(145deg,#263e60,#0a1425);';
+   img.alt='';img.src=defaultAvatar;img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+   img.onerror=()=>{img.style.display='none'};
+   av.appendChild(img);
+   seat.textContent=(i+1)+'号';seat.style.cssText='font-size:clamp(8px,.9vw,11px);font-weight:800;line-height:1.2;color:'+v.text;
+   name.textContent='玩家'+(i+1);name.style.cssText='width:100%;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(8px,.95vw,12px);font-weight:700;color:'+v.text;
+   status.textContent=dead?'已出局':'存活';status.style.cssText='font-size:clamp(7px,.75vw,10px);font-weight:700;color:'+(dead?v.dead:v.alive);
+   el.append(seat,av,name,status);seats.appendChild(el);
+  }
+  const avatar=$('compactPreviewAvatar');
+  if(avatar){avatar.src=defaultAvatar;avatar.style.display='block';avatar.style.borderColor=v.avatarBorder}
  }
  function fileData(file){return new Promise((resolve,reject)=>{if(!file)return resolve(null);if(file.size>5*1024*1024)return reject(Error('单张图片不能超过 5 MB'));const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('图片读取失败'));r.readAsDataURL(file)})}
  function setControls(p){const v={...defaults,...(p.visual||{})};$('compactScreenLayout').value=['circle','cards'].includes(p.layout)?p.layout:'circle';$('compactScreenBgMode').value=p.backgroundMode||'unified';$('compactSeatBorder').value=v.seatBorder;$('compactAvatarBorder').value=v.avatarBorder;$('compactInfoBorder').value=v.infoBorder;$('compactSeatFill').value=v.seatFill;$('compactTextColor').value=v.text;$('compactAliveColor').value=v.alive;$('compactDeadColor').value=v.dead;updateMode();renderPreview()}
