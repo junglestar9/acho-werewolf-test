@@ -228,9 +228,17 @@ test('personal speech timeout advances only the active living speaker', () => {
   assert.match(day, /flow\.deadline=Date\.now\(\)\+20000;flow\.speakerDuration=20000/);
 });
 
-test('revive card can only be chosen on night three for players eliminated in rounds one or two', () => {
-  assert.match(player, /if\(currentRound!==3\|\|r\.phase!=="night"\|\|e\.phase!=="night"\)/);
-  assert.match(player, /requiredRounds:\[3\]/);
+test('revive card can be used at any non-opening phase in rounds one through three', () => {
+  assert.match(player, /if\(currentRound>3\|\|r\.phase==="opening"\|\|e\.phase==="opening"\)/);
+  assert.match(player, /requiredRounds:\[1,2,3\]/);
   assert.match(player, /historyConfirmsElimination=eliminatedRound===1\|\|eliminatedRound===2/);
-  assert.doesNotMatch(player, /requiredRounds:\[2,3\]/);
+  assert.doesNotMatch(player, /requiredPhase:"night"/);
+});
+
+test('unused revive cards are discarded automatically when round four begins', () => {
+  assert.match(day, /if\(Number\(e\.round\)>3\)/);
+  assert.match(day, /expireReason:"revive_window_expired"/);
+  assert.match(day, /pendingReviveCardExpiryUpdates/);
+  assert.match(day, /effect_card_expired/);
+  assert.match(day, /第三天入夜前未使用，自动放弃/);
 });
