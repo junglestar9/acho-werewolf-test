@@ -699,10 +699,12 @@ Deno.serve(async req=>{
     if(flameChoice.enabled===true&&e.awakeningFlameUsed?.[actor.id]!==true){
      if(e.pendingAwakeningFlame)return out({error:"awakening_flame_pending"},409);
      const sourceRole=String(actor.role||privateState.role||"");
+    const sourceFaction=isWolfFactionMember(actor)?"wolf":"good";
+    const sourceFactionAlias=String(actor.factionAlias||privateState.factionAlias||"");
      if(!["villager","wolf","witch","hunter","seer"].includes(sourceRole))return out({error:"legacy_source_role_invalid"},409);
      const pendingLegacy=Array.isArray(e.pendingLegacy)?e.pendingLegacy.slice():[];
      if(pendingLegacy.some((item:any)=>String(item.sourcePlayerId)===String(actor.id)||String(item.targetPlayerId)===String(target.id)))return out({error:"legacy_already_pending"},409);
-     const pending={requestId:crypto.randomUUID(),adjudicationType:"yizhi_flame",playerId:actor.id,seat:actor.seat,name:actor.name,reason:"使用遗志",source:"effect_card",round:Number(e.round||1),phase:r.phase,cardId,cardName:card.name||"遗志",usageId,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,sourceRole,createdAt:new Date().toISOString()};
+     const pending={requestId:crypto.randomUUID(),adjudicationType:"yizhi_flame",playerId:actor.id,seat:actor.seat,name:actor.name,reason:"使用遗志",source:"effect_card",round:Number(e.round||1),phase:r.phase,cardId,cardName:card.name||"遗志",usageId,sourceFaction,sourceFactionAlias,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,sourceRole,createdAt:new Date().toISOString()};
      e.pendingAwakeningFlame=pending;
      const hs=structuredClone(r.host_state||{});hs.players=(players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));hs.pendingAwakeningFlame=pending;
      const {data:flameVersion,error:flameError}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:[{audience:"host",event_type:"awakening_flame_rebirth_pending",payload:{requestId:pending.requestId,playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,reason:pending.reason,source:pending.source,round:pending.round,cardName:pending.cardName}}]});
@@ -711,6 +713,8 @@ Deno.serve(async req=>{
     }
     if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
     const sourceRole=String(actor.role||privateState.role||"");
+    const sourceFaction=isWolfFactionMember(actor)?"wolf":"good";
+    const sourceFactionAlias=String(actor.factionAlias||privateState.factionAlias||"");
     if(!["villager","wolf","witch","hunter","seer"].includes(sourceRole))return out({error:"legacy_source_role_invalid"},409);
     const pendingLegacy=Array.isArray(e.pendingLegacy)?e.pendingLegacy.slice():[];
     if(pendingLegacy.some((item:any)=>String(item.sourcePlayerId)===String(actor.id)||String(item.targetPlayerId)===String(target.id)))return out({error:"legacy_already_pending"},409);
@@ -720,7 +724,7 @@ Deno.serve(async req=>{
     privateState.effectCards=nextCards;
     privateState.usedEffectCards=usedCards;
     actor.privateState=privateState;actor.effectCards=nextCards;
-    e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:actor.id,sourceSeat:actor.seat,sourceName:actor.name,sourceRole,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,createdRound:Number(e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
+    e.pendingLegacy=[...pendingLegacy,{sourcePlayerId:actor.id,sourceSeat:actor.seat,sourceName:actor.name,sourceRole,sourceFaction,sourceFactionAlias,targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,createdRound:Number(e.round||1),createdAt:new Date().toISOString(),status:"pending_next_night"}];
     const deathRequestId=crypto.randomUUID();
     e.pendingYizhiLegacyDeath={requestId:deathRequestId,playerId:actor.id,reason:"使用遗志",round:Number(e.round||1),createdAt:new Date().toISOString()};
     const hs=structuredClone(r.host_state||{});
