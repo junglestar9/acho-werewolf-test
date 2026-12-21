@@ -29,7 +29,7 @@ test('projection preview supports 6 through 20 players and recalculates both lay
   const counts = [...select[0].matchAll(/<option value="(\d+)"/g)].map(x => Number(x[1]));
   assert.deepEqual(counts, Array.from({ length: 15 }, (_, i) => i + 6));
   assert.match(html, /i\*2\*Math\.PI\/previewCount/);
-  assert.match(html, /Math\.ceil\(previewCount\/5\)/);
+  assert.match(html, /Math\.ceil\(previewCount\/previewColumns\)/);
 });
 
 test('background manager supports thumbnails and independent removal', () => {
