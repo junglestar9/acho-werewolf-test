@@ -104,3 +104,26 @@ test('real projection selects day and night backgrounds from the active scene', 
   assert.match(html, /screen\.classList\.contains\('stage-night'\)\?p\.nightBackground:p\.dayBackground/);
   assert.match(html, /__applyServerScreenPreset\(p\.activeScreenPresetId\|\|''/);
 });
+
+test('projection background images are stored in IndexedDB, not Base64 localStorage', () => {
+  assert.match(html, /indexedDB\.open\(DB_NAME,1\)/);
+  assert.match(html, /createObjectStore\(STORE\)/);
+  assert.match(html, /objectStore\(STORE\)\.put\(\{blob,type,updatedAt:Date\.now\(\)\}/);
+  assert.match(html, /__idbImage/);
+  assert.match(html, /URL\.createObjectURL\(record\.blob\)/);
+  assert.match(html, /URL\.revokeObjectURL\(url\)/);
+});
+
+test('legacy Base64 backgrounds migrate automatically to IndexedDB references', () => {
+  assert.match(html, /value\.startsWith\('data:image\/'\)/);
+  assert.match(html, /const key=await put\(p\.id\|\|'system-default-gothic',field,value\)/);
+  assert.match(html, /localStorage\.setItem\(KEY,JSON\.stringify\(all\.map/);
+  assert.match(html, /await window\.__screenPresetImageStore\.hydrate\(active\(\)\)/);
+});
+
+test('screen rendering awaits hydrated local preset images', () => {
+  assert.match(html, /window\.__applyServerScreenPreset=async function/);
+  assert.match(html, /await window\.__screenPresetImageStore\.hydrate\(preset\)/);
+  assert.match(html, /await window\.__applyServerScreenPreset\(p\.activeScreenPresetId/);
+  assert.match(html, /await window\.__applyServerScreenPreset\(ID,p\.layout,mode\)/);
+});
