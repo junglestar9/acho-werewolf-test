@@ -3371,7 +3371,7 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
    if(mode==='unified'){if(bg!==null)p.background=bg;p.dayBackground=null;p.nightBackground=null}
    else{if(day!==null)p.dayBackground=day;if(night!==null)p.nightBackground=night;p.background=null}
    p.visual={...defaults,seatBorder:$('compactSeatBorder').value,avatarBorder:$('compactAvatarBorder').value,infoBorder:$('compactInfoBorder').value,seatFill:$('compactSeatFill').value,text:$('compactTextColor').value,alive:$('compactAliveColor').value,dead:$('compactDeadColor').value};
-   const all=read().filter(x=>x.id!==ID);all.unshift(p);localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem(ACTIVE,ID);
+   const all=read().filter(x=>x.id!==ID);all.unshift(p);try{localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem(ACTIVE,ID)}catch(storageError){if(storageError&&(['QuotaExceededError','NS_ERROR_DOM_QUOTA_REACHED'].includes(storageError.name)||storageError.code===22||storageError.code===1014))throw Error('本设备浏览器存储空间不足。请移除不再使用的背景图片，或换用更小的图片后再保存。');throw storageError}
    if(avatarDirty){if(typeof s==='undefined'||s.mode!=='host'||!s.host)throw Error('请先连接主持端，再同步默认头像');const result=await host('set_screen_default_avatar',{avatar:avatarData||''});window.__serverScreenDefaultAvatar=result.avatarUrl||'';window.__activeScreenDefaultAvatar=window.__serverScreenDefaultAvatar}
    if(window.__applyServerScreenPreset)window.__applyServerScreenPreset(ID,p.layout,mode);
    $('compactScreenSettingsStatus').textContent='已保存 '+(p.layout==='cards'?'卡牌':'环形')+' 布局到本设备。'+(avatarDirty?'默认头像已同步服务器。':'默认头像保持原设置。');$('compactScreenSettingsDialog').close();
