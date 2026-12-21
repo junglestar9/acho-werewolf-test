@@ -1372,6 +1372,14 @@ input::placeholder,textarea::placeholder {
     <label style="display:block">白天背景图片 <input id="compactDayBgFile" type="file" accept="image/*"></label>
     <label style="display:block">黑夜背景图片 <input id="compactNightBgFile" type="file" accept="image/*"></label>
   </div>
+  <div id="compactPreviewWrap" style="margin:16px 0;padding:12px;border:1px solid #53627a;border-radius:12px;background:#0b1425">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h4 style="margin:0">实时预览</h4><span class="muted" style="font-size:12px">环形布局 · 示例 8 人</span></div>
+    <div id="compactPreviewStage" style="position:relative;isolation:isolate;overflow:hidden;margin-top:10px;width:100%;aspect-ratio:16/9;min-height:220px;border-radius:10px;background:radial-gradient(ellipse at center,#1b3150,#080f1d 75%);background-size:cover;background-position:center">
+      <div id="compactPreviewCenter" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 22px;border:2px solid #e8c779;border-radius:12px;background:#101b30;color:#fff1d1;text-align:center;min-width:105px"><strong>狼声夜宴</strong><div style="font-size:11px;margin-top:4px">第 1 轮 · 夜晚</div></div>
+      <div id="compactPreviewSeats"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:9px;margin-top:10px"><img id="compactPreviewAvatar" alt="默认头像预览" style="width:42px;height:42px;border-radius:50%;border:2px solid #e8c779;object-fit:cover;background:#172746" /><span class="muted" style="font-size:12px">默认玩家头像预览</span></div>
+  </div>
   <div style="border-top:1px solid #46536b;margin-top:18px;padding-top:14px">
     <h4>默认玩家头像</h4>
     <p class="muted">保存后同步到服务器，其他投屏设备也能显示。</p>
@@ -3269,16 +3277,34 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
  let avatarData=null,avatarDirty=false,locked=false;
  function read(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
  function active(){const a=read();return a.find(x=>x.id===ID)||{id:ID,name:'系统默认预设',layout:'circle',backgroundMode:'unified',background:null,dayBackground:null,nightBackground:null,visual:{...defaults},systemDefault:true}}
- function updateMode(){const day=$('compactScreenBgMode').value==='daynight';$('compactUnifiedBg').style.display=day?'none':'block';$('compactDayNightBg').style.display=day?'block':'none'}
+ function updateMode(){const day=$('compactScreenBgMode').value==='daynight';$('compactUnifiedBg').style.display=day?'none':'block';$('compactDayNightBg').style.display=day?'block':'none';renderPreview()}
+ function previewPreset(){const p=window.__compactPreviewDraft||active(),v={...defaults,...(p.visual||{})};return {...p,visual:{...v,seatBorder:$('compactSeatBorder').value,avatarBorder:$('compactAvatarBorder').value,infoBorder:$('compactInfoBorder').value,seatFill:$('compactSeatFill').value,text:$('compactTextColor').value,alive:$('compactAliveColor').value,dead:$('compactDeadColor').value},backgroundMode:$('compactScreenBgMode').value}}
+ function renderPreview(){
+  const p=previewPreset(),v=p.visual,stage=$('compactPreviewStage'),center=$('compactPreviewCenter'),seats=$('compactPreviewSeats');if(!stage||!seats)return;
+  const bg=p.backgroundMode==='daynight'?p.dayBackground:p.background;
+  stage.style.backgroundImage=bg?'linear-gradient(#07101a55,#07101a55),url("'+bg+'")':'radial-gradient(ellipse at center,#1b3150,#080f1d 75%)';
+  center.style.borderColor=v.infoBorder;center.style.color=v.text;
+  seats.innerHTML='';
+  const coords=[[50,8],[76,18],[88,50],[76,82],[50,92],[24,82],[12,50],[24,18]];
+  coords.forEach((xy,i)=>{const dead=i===5,el=document.createElement('div');el.style.cssText='position:absolute;left:'+xy[0]+'%;top:'+xy[1]+'%;transform:translate(-50%,-50%);width:clamp(58px,12%,86px);padding:5px 3px;border:2px solid '+v.seatBorder+';border-radius:9px;background:'+v.seatFill+';color:'+v.text+';text-align:center;box-sizing:border-box;font-size:clamp(9px,1.5vw,12px);box-shadow:0 2px 9px #0008';
+   const av=document.createElement('div');av.style.cssText='width:clamp(22px,4vw,34px);height:clamp(22px,4vw,34px);margin:0 auto 3px;border-radius:50%;border:2px solid '+v.avatarBorder+';background:linear-gradient(145deg,#263e60,#0a1425);';
+   const name=document.createElement('div');name.textContent=(i+1)+'号玩家';name.style.cssText='white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+   const status=document.createElement('div');status.textContent=dead?'已出局':'存活';status.style.color=dead?v.dead:v.alive;status.style.fontSize='10px';
+   el.append(av,name,status);seats.append(el);
+  });
+  const avatar=$('compactPreviewAvatar');avatar.src=avatarDirty&&typeof avatarData==='string'&&avatarData?avatarData:(window.__serverScreenDefaultAvatar||'');avatar.style.display=avatar.src?'block':'block';avatar.style.borderColor=v.avatarBorder;
+ }
  function fileData(file){return new Promise((resolve,reject)=>{if(!file)return resolve(null);if(file.size>5*1024*1024)return reject(Error('单张图片不能超过 5 MB'));const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('图片读取失败'));r.readAsDataURL(file)})}
- function setControls(p){const v={...defaults,...(p.visual||{})};$('compactScreenBgMode').value=p.backgroundMode||'unified';$('compactSeatBorder').value=v.seatBorder;$('compactAvatarBorder').value=v.avatarBorder;$('compactInfoBorder').value=v.infoBorder;$('compactSeatFill').value=v.seatFill;$('compactTextColor').value=v.text;$('compactAliveColor').value=v.alive;$('compactDeadColor').value=v.dead;updateMode()}
+ function setControls(p){const v={...defaults,...(p.visual||{})};$('compactScreenBgMode').value=p.backgroundMode||'unified';$('compactSeatBorder').value=v.seatBorder;$('compactAvatarBorder').value=v.avatarBorder;$('compactInfoBorder').value=v.infoBorder;$('compactSeatFill').value=v.seatFill;$('compactTextColor').value=v.text;$('compactAliveColor').value=v.alive;$('compactDeadColor').value=v.dead;updateMode();renderPreview()}
  async function checkLock(){try{if(typeof s==='undefined'||s.mode!=='host'||!s.code||!s.host)return false;const d=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host});const p=d.publicState||{};return p.status!=='waiting'}catch(e){return false}}
  async function open(){setControls(active());avatarData=null;avatarDirty=false;$('compactDefaultAvatarFile').value='';$('compactAvatarStatus').textContent=window.__serverScreenDefaultAvatar?'已设置服务器默认头像':'使用系统默认头像';locked=await checkLock();$('compactSettingsLockHint').textContent=locked?'本局已经开始，投屏设置已锁定。请在下一局开始前修改。':'开局后将自动锁定本套投屏设置。';$('saveCompactScreenSettings').disabled=locked;$('compactRemoveAvatar').disabled=locked;$('compactScreenSettingsDialog').showModal()}
  $('openCompactScreenSettings').onclick=open;
  $('closeCompactScreenSettings').onclick=()=>$('compactScreenSettingsDialog').close();
  $('compactScreenBgMode').onchange=updateMode;
- $('compactDefaultAvatarFile').onchange=async e=>{try{avatarData=await fileData(e.target.files?.[0]);avatarDirty=!!avatarData;$('compactAvatarStatus').textContent=avatarDirty?'已选择新头像，保存时同步服务器':''}catch(err){e.target.value='';alert(err.message)}};
- $('compactRemoveAvatar').onclick=()=>{avatarData='';avatarDirty=true;$('compactDefaultAvatarFile').value='';$('compactAvatarStatus').textContent='保存后恢复系统默认头像'};
+ ['compactSeatBorder','compactAvatarBorder','compactInfoBorder','compactSeatFill','compactTextColor','compactAliveColor','compactDeadColor'].forEach(id=>$(id).addEventListener('input',renderPreview));
+ ['compactBgFile','compactDayBgFile','compactNightBgFile'].forEach(id=>$(id).addEventListener('change',async e=>{try{const data=await fileData(e.target.files?.[0]);const p=active();if(data!==null){if(id==='compactBgFile')p.background=data;else if(id==='compactDayBgFile')p.dayBackground=data;else p.nightBackground=data;}window.__compactPreviewDraft=p;renderPreview()}catch(err){e.target.value='';alert(err.message)}}));
+ $('compactDefaultAvatarFile').onchange=async e=>{try{avatarData=await fileData(e.target.files?.[0]);avatarDirty=!!avatarData;$('compactAvatarStatus').textContent=avatarDirty?'已选择新头像，保存时同步服务器':'';renderPreview()}catch(err){e.target.value='';alert(err.message)}};
+ $('compactRemoveAvatar').onclick=()=>{avatarData='';avatarDirty=true;$('compactDefaultAvatarFile').value='';$('compactAvatarStatus').textContent='保存后恢复系统默认头像';renderPreview()};
  $('saveCompactScreenSettings').onclick=async()=>{
   const btn=$('saveCompactScreenSettings');btn.disabled=true;
   try{
