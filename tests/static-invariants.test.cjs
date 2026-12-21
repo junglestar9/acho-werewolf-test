@@ -156,7 +156,7 @@ test('test bots use the first free unlocked seat and preserve manual human roles
   const botStart = host.indexOf('action==="add_test_bot"');
   const botEnd = host.indexOf('action==="remove_test_bot"', botStart);
   const block = host.slice(botStart, botEnd);
-  assert.match(block, /for\(let candidate=1;candidate<=Number\(r\.max_players\);candidate\+\+\)\{if\(!used\.has\(candidate\)&&!locked\.has\(candidate\)\)\{seat=candidate;break\}\}/);
+  assert.match(block, /const seat=firstFreeSeat\(used,locked,r\.max_players\)/);
   assert.match(block, /if\(e\.manualRoleMode===true\)\{e\.manualAssignments=e\.manualAssignments\|\|\{\};e\.manualAssignments\[String\(seat\)\]="villager";\}/);
   assert.match(block, /e\.roleConfig\.villager=Math\.max\(0,players\.length-special\)/);
 });
