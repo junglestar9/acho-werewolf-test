@@ -9,6 +9,7 @@ const host = fs.readFileSync(path.join(root, 'backend/acho-werewolf-host/index.t
 const day = fs.readFileSync(path.join(root, 'backend/acho-werewolf-day/index.ts'), 'utf8');
 const state = fs.readFileSync(path.join(root, 'backend/acho-werewolf-state/index.ts'), 'utf8');
 const player = fs.readFileSync(path.join(root, 'backend/acho-werewolf-player/index.ts'), 'utf8');
+const resolve = fs.readFileSync(path.join(root, 'backend/acho-werewolf-resolve/index.ts'), 'utf8');
 
 test('all inline browser scripts parse', () => {
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -267,6 +268,14 @@ test('revive card cannot target a player who has already been revived', () => {
   assert.match(player, /if\(target\.is_alive!==false&&target\.alive!==false\)return out\(\{error:"revive_target_not_eliminated"\},409\)/);
   assert.match(player, /target\.alive=false;target\.is_alive=false/);
   assert.doesNotMatch(player, /target\.is_alive!==false&&target\.alive!==false&&!historyConfirmsElimination/);
+});
+
+test('不信 covers knife, poison, and sniper attacks in night resolution and respects assigned-card priority', () => {
+  assert.match(resolve, /if\(code===\"BUXIN\"\|\|String\(card\.name\|\|\"\"\)==\"不信\"\)return \[\"knife\",\"poison\",\"sniper\"\]\.includes\(attackType\)/);
+  assert.match(resolve, /const first=cards\.find\(/);
+  assert.match(resolve, /if\(Number\(ps\.effectCardsUsed\|\|0\)>=2\)return \"none\"/);
+  assert.match(resolve, /privateState\.effectCardsUsed=usageCount\+1/);
+  assert.match(resolve, /同時持有不信并启用反弹时，按发牌顺序优先处理第一张符合本次攻击条件的卡/);
 });
 
 test('烈焰重生 consumes its one chance after either successful or failed 遗志 adjudication', () => {
