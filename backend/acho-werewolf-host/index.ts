@@ -641,9 +641,9 @@ Deno.serve(async req=>{
     if(row.private_state?.isTestBot!==true||!row.private_state?.testBotToken||row.is_alive===false)return false;
     const copied=String(row.private_state?.copiedRole||"");
     if(role==="wolf")return row.role==="wolf"&&wolfVoters.some((p:any)=>p.id===row.id);
-    if(role==="seer")return row.role==="seer"||(copied==="seer"&&row.private_state?.copiedSkillUsed!==true);
+    if(role==="seer")return row.role==="seer"||(String(row.private_state?.awakeningBaseRole||row.role)==="seer"&&(row.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&row.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true)||(copied==="seer"&&row.private_state?.copiedSkillUsed!==true);
     if(role==="witch")return row.role==="witch"||(copied==="witch"&&row.private_state?.stolenPotion?.used!==true);
-    if(role==="hunter_scent")return row.role==="hunter"&&String(row.private_state?.awakeningBaseRole||row.role)==="hunter"&&row.private_state?.faction!=="wolf"&&(row.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&row.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
+    if(role==="hunter_scent")return String(row.private_state?.awakeningBaseRole||row.role)==="hunter"&&row.private_state?.faction!=="wolf"&&(row.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&row.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
     return false;
    });
    if(!bot)return out({error:"test_bot_role_not_active"},409);
@@ -655,7 +655,7 @@ Deno.serve(async req=>{
   }else if(action==="skip_hunter_scent_timeout"){
    if(status!=="in_game"||phase!=="night"||e.activeRole!=="hunter_scent"||!e.roleTurnDeadline)return out({error:"hunter_scent_not_active"},409);
    if(Date.now()<Number(e.roleTurnDeadline))return out({error:"hunter_scent_not_expired"},409);
-   const hunters=(e.players||[]).filter((p:any)=>p.alive!==false&&p.faction!=="wolf"&&p.role==="hunter"&&String(p.awakeningBaseRole||p.role)==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
+   const hunters=(e.players||[]).filter((p:any)=>p.alive!==false&&p.faction!=="wolf"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
    const actions=Array.isArray(e.actions)?e.actions:[];
    const skipped:any[]=[];
    for(const hunter of hunters){
@@ -717,8 +717,8 @@ Deno.serve(async req=>{
    if(phase!=="night")return out({error:"not_night_phase"},409);
    const role=String(b.role||"");
    if(!["wolf","seer","witch","hunter_scent"].includes(role))return out({error:"invalid_night_role"},400);
-   if(role==="hunter_scent"){if(!(e.players||[]).some((p:any)=>p.alive&&p.faction!=="wolf"&&p.role==="hunter"&&String(p.awakeningBaseRole||p.role)==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))return out({error:"role_not_in_game"},409);}
-   else if(!(e.players||[]).some((p:any)=>p.alive&&(p.role===role||(p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true)))))return out({error:"role_not_in_game"},409);
+   if(role==="hunter_scent"){if(!(e.players||[]).some((p:any)=>p.alive&&p.faction!=="wolf"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))return out({error:"role_not_in_game"},409);}
+   else if(!(e.players||[]).some((p:any)=>p.alive&&(p.role===role||(role==="seer"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="seer"&&!isWolfFactionMember(p)&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true)||(p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true)))))return out({error:"role_not_in_game"},409);
    const queue=Array.isArray(e.nightQueue)?e.nightQueue:[];
    const index=queue.indexOf(role);
    if(index<0)return out({error:"role_not_in_night_queue"},409);
