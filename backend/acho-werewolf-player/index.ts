@@ -651,9 +651,9 @@ Deno.serve(async req=>{
    const openingPrivateStateByPlayer=new Map(openingPlayerUpdates.map((x:any)=>[x.player_id,x.private_state]));
    e.players=(e.players||[]).map((p:any)=>{const row=(dbps||[]).find((x:any)=>x.id===p.id);const ps=structuredClone(openingPrivateStateByPlayer.get(p.id)||row?.private_state||p.privateState||{});return {...p,privateState:ps,copiedRole:ps.copiedRole||p.copiedRole||null};});
    if(factionVictory)clearTransientAwakeningSplitCards(e,dbps,openingPlayerUpdates,openingHostState);
-   const scentHunter=(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role==="hunter"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.role)==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
+   const scentHunter=(e.players||[]).some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="hunter"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
    const livingWolvesForQueue=(e.players||[]).filter((p:any)=>alive(p)&&isWolfFactionMember(p));
-   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?livingWolvesForQueue.length>0&&(livingWolvesForQueue.length===1||livingWolvesForQueue.some((p:any)=>p.factionAlias!=="反水者")):(e.players||[]).some((p:any)=>alive(p)&&((!isWolfFactionMember(p)&&p.role===role&&(role!=="witch"||p.awakeningSkillChoices?.["AW-002"]?.enabled!==true))||p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role))||copiedRoles.includes(role));
+   e.nightQueue=["wolf","witch","seer"].filter((role:string)=>role==="wolf"?livingWolvesForQueue.length>0&&(livingWolvesForQueue.length===1||livingWolvesForQueue.some((p:any)=>p.factionAlias!=="反水者")):(e.players||[]).some((p:any)=>alive(p)&&((!isWolfFactionMember(p)&&(p.role===role||(role==="seer"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="seer"&&(p.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))&&(role!=="witch"||p.awakeningSkillChoices?.["AW-002"]?.enabled!==true))||p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role))||copiedRoles.includes(role));
    if(scentHunter)e.nightQueue.push("hunter_scent");
    const expiredApprovals=Array.isArray(e.pendingEffectCardApprovals)?e.pendingEffectCardApprovals:[];
    e.pendingEffectCardApprovals=[];
@@ -982,17 +982,20 @@ Deno.serve(async req=>{
     }else if(role==="seer"){
      const seerBots=bots.filter((bot:any)=>{
       const row=live.find((p:any)=>p.id===bot.id);
-      return !!row&&!isWolfFactionMember(row)&&(row.role==="seer"||(row.copiedRole==="seer"&&bot.private_state?.copiedSkillUsed!==true));
+      return !!row&&!isWolfFactionMember(row)&&(row.role==="seer"||(String(bot.private_state?.awakeningBaseRole||row.originalRole||row.role)==="seer"&&(bot.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&bot.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true)||(row.copiedRole==="seer"&&bot.private_state?.copiedSkillUsed!==true));
      });
      for(const bot of seerBots){
       const candidates=live.filter((p:any)=>p.id!==bot.id);
       const scent=String(bot.private_state?.awakeningBaseRole||bot.role)==="seer"&&(bot.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&bot.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
       const count=scent?Math.min(2,candidates.length):Math.min(1,candidates.length);
+      const selected:any[]=[];
       for(let i=0;i<count;i++){
        const index=crypto.getRandomValues(new Uint32Array(1))[0]%candidates.length;
-       const target=candidates.splice(index,1)[0];
-       await submitBot(bot,"seer_check",Number(target.seat));
+       selected.push(candidates.splice(index,1)[0]);
       }
+      if(scent){
+       if(selected.length===2)await submitBot(bot,"seer_check",null,{targetSeats:selected.map((target:any)=>Number(target.seat))});
+      }else if(selected[0])await submitBot(bot,"seer_check",Number(selected[0].seat));
      }
     }else if(role==="witch"){
      const witchBots=bots.filter((bot:any)=>{
@@ -1026,7 +1029,7 @@ Deno.serve(async req=>{
       }
      }
     }else if(role==="hunter_scent"){
-     const scentBots=bots.filter((bot:any)=>bot.role==="hunter"&&String(bot.private_state?.awakeningBaseRole||bot.role)==="hunter"&&(bot.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&bot.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true&&live.some((p:any)=>p.id===bot.id));
+     const scentBots=bots.filter((bot:any)=>String(bot.private_state?.awakeningBaseRole||bot.role)==="hunter"&&(bot.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&bot.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true&&live.some((p:any)=>p.id===bot.id));
      for(const bot of scentBots)await submitBot(bot,"hunter_scent_pass");
     }
    }
@@ -1112,7 +1115,7 @@ Deno.serve(async req=>{
   const addPrivate=(type:string,payload:any)=>events.push({audience:"player_private",recipient_player_id:actor.id,event_type:type,payload});
   if(action==="hunter_scent_shot"||action==="hunter_scent_pass"){
    if(r.status!=="in_game"||r.phase!=="night"||e.activeRole!=="hunter_scent")return out({error:"not_hunter_scent_turn"},409);
-   if(actor.role!=="hunter"||String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.role)!=="hunter"||!alive(actor)||actorIsWolf)return out({error:"not_allowed"},403);
+   if(String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.originalRole||actor.role)!=="hunter"||!alive(actor)||actorIsWolf)return out({error:"not_allowed"},403);
    const assigned=(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002");
    const choice=actorRow.private_state?.awakeningSkillChoices?.["AW-002"]||{};
    if(!assigned||choice.enabled!==true)return out({error:"awakening_scent_not_enabled"},403);
@@ -1148,7 +1151,7 @@ Deno.serve(async req=>{
   const usingStolenPotion=(stolenRoleSkill==="witch"||copiedRole==="witch")&&!!stolenPotion&&stolenPotion.type===stolenPotionAction;
   const selectStolenPotionAction=action==="witch_select_stolen_potion";
   if((copiedRole==="witch"||stolenRoleSkill==="witch")&&!nativeRole&&stolenPotionAction&&!usingStolenPotion)return out({error:"尚未选择该药剂，或该药剂已经使用"},403);
-  const awakeningScentSeer=actor.role==="seer"&&String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.role)==="seer"&&!actorIsWolf&&(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
+  const awakeningScentSeer=String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.originalRole||actor.role)==="seer&&!actorIsWolf&&(actorRow.private_state?.awakeningSkills||[]).some((x:any)=>String(x.code||x.skill_code||"").toUpperCase()==="AW-002")&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;
   const actorIsSilenced=e.openingOperationsCompleted===true&&[...(Array.isArray(e.awakeningSilences)?e.awakeningSilences:[]),...(e.awakeningSilence?.enabled?[e.awakeningSilence]:[])].some((item:any)=>item?.enabled&&String(item.targetPlayerId)===String(actor.id));
   const awakeningBaseRole=String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.originalRole||actor.role||"");
   const silenceBlocksNativeAction=actorIsSilenced&&nativeRole&&String(actor.role||"")===awakeningBaseRole;
