@@ -566,47 +566,7 @@ Deno.serve(async req=>{
    const bag:string[]=[];for(const role of ROLES)for(let i=0;i<Number(cfg[role]||0);i++)bag.push(role);
    for(let i=bag.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[bag[i],bag[j]]=[bag[j],bag[i]];}
    if(e.manualRoleMode&&players.some((p:any)=>!ROLES.includes(e.manualAssignments?.[String(p.seat)])))return out({error:"manual_role_missing"},409);
-   const cardAssignments=e.effectCardAssignments||{};
-   const awakeningAssignments=e.awakeningSkillAssignments||{};
-   const splitCardAssignments=e.awakeningSplitCardAssignments||{};
-   if(Object.values(splitCardAssignments).filter((id:any)=>String(id||"").trim()).length>1)return out({error:"awakening_split_once_per_game",limit:1},409);
-   const mirrorOwnerSeats=Object.entries(awakeningAssignments).filter(([,codes])=>Array.isArray(codes)&&(codes as any[]).some((code:any)=>String(code).toUpperCase()==="AW-001")).map(([seat])=>seat);
-   if(mirrorOwnerSeats.length>1)return out({error:"awakening_mirror_once_per_game",limit:1,seats:mirrorOwnerSeats},409);
-   const guardianOwnerSeats=Object.entries(awakeningAssignments).filter(([,codes])=>Array.isArray(codes)&&(codes as any[]).some((code:any)=>String(code).toUpperCase()==="AW-004")).map(([seat])=>seat);
-   if(guardianOwnerSeats.length>1)return out({error:"awakening_guard_once_per_game",message:"守护每局只能分配给一名玩家。",limit:1,seats:guardianOwnerSeats},409);
-   const assignedSkillCodes=[...new Set(Object.values(awakeningAssignments).flat().map((x:any)=>String(x)))];
-   let awakeningByCode:Record<string,any>={};
-   if(assignedSkillCodes.length){
-    const {data:skills,error:skillsError}=await db.from("acho_awakening_skills").select("skill_code,name,description,rules_json,enabled").in("skill_code",assignedSkillCodes);
-    if(skillsError)throw skillsError;
-    for(const skill of skills||[])if(skill.enabled===true)awakeningByCode[String(skill.skill_code)]={code:skill.skill_code,name:skill.name,description:skill.description||"",rules:skill.rules_json||{}};
-    const unavailable=assignedSkillCodes.filter((code:string)=>!awakeningByCode[code]);
-    if(unavailable.length)return out({error:"assigned_awakening_skill_missing_or_disabled",skillCodes:unavailable},409);
-   }
-   const assignedIds=[...new Set(Object.values(cardAssignments).flat().map((x:any)=>String(x)))];
-   let cardById:Record<string,any>={};
-   if(assignedIds.length){
-    const {data:cards,error:cardsError}=await db.from("acho_effect_cards").select("id,card_code,name,image_url,effect_text,usage_condition,usage_limit,enabled").in("id",assignedIds);
-    if(cardsError)throw cardsError;
-    for(const card of cards||[])if(card.enabled===true)cardById[String(card.id)]=card;
-    const unavailable=assignedIds.filter((id:string)=>!cardById[id]);
-    if(unavailable.length)return out({error:"assigned_effect_card_missing_or_disabled",cardIds:unavailable},409);
-   }
-   // 斩击允许不预设分裂卡；玩家仍可启用，启用后仅记录未生成转瞬卡。
-   const splitAssignments=Object.entries(splitCardAssignments).filter(([,id]:any)=>String(id||"").trim());
-   for(const [seat] of splitAssignments){
-    const hasSlash=(awakeningAssignments[String(seat)]||[]).some((code:string)=>String(code).toUpperCase()==="AW-003");
-    if(!hasSlash)return out({error:"awakening_split_requires_aw003",seat:Number(seat)},409);
-    if(!players.some((p:any)=>String(p.seat)===String(seat)))return out({error:"awakening_split_player_not_found",seat:Number(seat)},409);
-   }
-   const splitCardIds=[...new Set(splitAssignments.map(([,id]:any)=>String(id)))];
-   if(splitCardIds.length){
-    const {data:splitCards,error:splitCardsError}=await db.from("acho_effect_cards").select("id,enabled").in("id",splitCardIds);
-    if(splitCardsError)throw splitCardsError;
-    const enabledSplitIds=new Set((splitCards||[]).filter((card:any)=>card.enabled===true).map((card:any)=>String(card.id)));
-    const unavailableSplitIds=splitCardIds.filter((id:string)=>!enabledSplitIds.has(id));
-    if(unavailableSplitIds.length)return out({error:"awakening_split_card_missing_or_disabled",cardIds:unavailableSplitIds},409);
-   }
+   // 觉醒与效果模块暂时停用：本局不读取分配，也不向玩家发放相关内容。
    const ep=players.map((p:any,i:number)=>{
     const effectCards:any[]=[];
     const role=e.manualRoleMode?e.manualAssignments[String(p.seat)]:bag[i];const awakeningSkills:any[]=[];const awakeningSplitCardId=null;return {id:p.id,seat:p.seat,name:p.display_name,role,originalRole:role,awakeningBaseRole:role,alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null,faction:role==="wolf"?"wolf":"good",factionAlias:null,effectCards,effectCardsUsed:0,awakeningSkills,awakeningSplitCardId,awakeningSkillChoices:{}};
