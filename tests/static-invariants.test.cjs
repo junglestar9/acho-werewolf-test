@@ -31,6 +31,8 @@ test('projection presets are limited to castle and circular layouts', () => {
 test('cloud projection preset manager uses the persisted host session and selected preset layout', () => {
   assert.match(html, /acho_ww_host_session_v1/);
   assert.match(html, /roomCode:session\.code,hostToken:session\.host/);
+  assert.match(html, /SUPABASE_URL='https:\/\/yukyfbxyhpkoaxrgvxfs\.supabase\.co'/);
+  assert.match(html, /fetch\(SUPABASE_URL\+'\/functions\/v1\/acho-screen-presets'/);
   assert.match(html, /const layout=row\.preset\?\.layout==='plaque'\?'plaque':'circle'/);
   assert.match(html, /__applyServerScreenPreset\(p\.id,p\.layout,mode\)/);
   assert.doesNotMatch(html, /compactScreenLayout/);
@@ -142,7 +144,7 @@ test('screen rendering loads shared cloud presets before applying them', () => {
   assert.match(html, /const preset=\{\.\.\.row\.preset,id:row\.id,name:row\.name\}/);
   assert.match(html, /apply\(preset,layout\)/);
   assert.match(html, /await window\.__applyServerScreenPreset\(p\.activeScreenPresetId/);
-  assert.match(html, /await window\.__applyServerScreenPreset\(ID,p\.layout,mode\)/);
+  assert.match(html, /__applyServerScreenPreset\(p\.id,p\.layout,mode\)/);
 });
 
 test('IndexedDB failures are reported without silently opening an empty preset', () => {
