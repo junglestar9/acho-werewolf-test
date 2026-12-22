@@ -1157,7 +1157,7 @@ Deno.serve(async req=>{
   const silenceBlocksNativeAction=actorIsSilenced&&nativeRole&&String(actor.role||"")===awakeningBaseRole;
   if(["seer_check","witch_save","witch_poison","witch_select_stolen_potion","witch_steal_potion"].includes(action)&&silenceBlocksNativeAction&&!(action==="seer_check"&&awakeningScentSeer))return out({error:"awakening_silenced",message:"你已被沉默，本局结束前不能使用原职业神职技能。"},403);
   if(actorIsWolf&&["seer_check","witch_save","witch_poison","witch_steal_potion","witch_select_stolen_potion"].includes(action)&&!stolenRoleAllowed)return out({error:"faction_skill_not_allowed",message:"当前属于狼人阵营，不能执行原职业神职技能；移花接木取得的技能仍可使用。"},403);
-  if(!nativeRole&&!copiedRoleAllowed&&!stolenRoleAllowed&&!usingStolenPotion&&!(action==="witch_select_stolen_potion"&&copiedRole==="witch")&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
+  if(!nativeRole&&!copiedRoleAllowed&&!stolenRoleAllowed&&!usingStolenPotion&&!(action==="witch_select_stolen_potion"&&copiedRole==="witch")&&!(action==="seer_check"&&awakeningScentSeer)&&!(action==="wolf_vote"&&actorIsWolf))return out({error:"role_not_allowed"},403);
   if(action==="witch_pass"){
    if((copiedRole==="witch"||stolenRoleSkill==="witch")&&firstNight&&!privateState.stolenPotion?.type)return out({error:"请先选择解药或毒药，再决定本夜是否使用。"},409);
    if(e.activeRole!=="witch"||!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);
