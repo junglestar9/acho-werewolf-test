@@ -1353,10 +1353,10 @@ input::placeholder,textarea::placeholder {
 
 
 <section class="phase-controls" id="compactScreenSettings">
-  <h3>🖥️ 投屏设置</h3>
-  <p class="muted">管理全局云端投屏预设。主持端可新增、编辑、删除和应用；投屏端只读取当前房间选定的预设。</p>
-  <div class="grid"><label>当前预设 <select id="cloudScreenPresetSelect" style="width:100%"><option value="">正在读取云端预设…</option></select></label><button type="button" id="newCloudScreenPreset" class="alt">＋ 新建预设</button></div>
-  <div class="grid"><button type="button" id="openCompactScreenSettings">编辑选中预设</button><button type="button" id="deleteCloudScreenPreset" class="alt">删除选中预设</button></div>
+  <h3>🖥️ 投屏预设</h3>
+  <p class="muted">选择并应用云端已有预设。预设内容由预设工作室统一管理，主持端不提供新增、编辑或删除功能。</p>
+  <label>选择投屏预设 <select id="cloudScreenPresetSelect" style="width:100%"><option value="">正在读取云端预设…</option></select></label>
+  <button type="button" id="applyCloudScreenPreset">应用到当前房间</button>
   <span id="compactScreenSettingsStatus" class="muted">云端预设库</span>
 </section>
 </div>
@@ -3373,10 +3373,8 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
  async function checkLock(){try{if(typeof s==='undefined'||s.mode!=='host'||!s.code||!s.host)return false;const d=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host});const p=d.publicState||{};window.__compactSettingsLockReason=null;return p.status!=='waiting'}catch(e){window.__compactSettingsLockReason='无法连接服务器确认本局状态，投屏设置暂时锁定。恢复连接后请重新打开设置。';return true}}
  async function open(){try{await refreshCloudPresetList($('cloudScreenPresetSelect').value||'');editingPresetId=$('cloudScreenPresetSelect').value||ID;const cloudRow=cloudPresets.find(x=>x.id===editingPresetId);window.__compactPreviewDraft=cloudRow?{...cloudRow.preset,id:cloudRow.id,name:cloudRow.name}:await window.__screenPresetImageStore.hydrate(active());$('cloudScreenPresetName').value=window.__compactPreviewDraft.name||'新预设';previewScene='day';$('compactPreviewCount').value='8';['compactBgFile','compactDayBgFile','compactNightBgFile'].forEach(id=>$(id).value='');setControls(window.__compactPreviewDraft);avatarData=null;avatarDirty=false;$('compactDefaultAvatarFile').value='';$('compactAvatarStatus').textContent=window.__serverScreenDefaultAvatar?'已设置服务器默认头像':'使用系统默认头像';locked=await checkLock();$('compactSettingsLockHint').textContent=locked?(window.__compactSettingsLockReason||'本局已经开始，投屏设置已锁定。请在下一局开始前修改。'):'开局后将自动锁定本套投屏设置。';$('saveCompactScreenSettings').disabled=locked;$('compactRemoveAvatar').disabled=locked;$('compactScreenSettingsDialog').showModal()}catch(e){alert('读取本地投屏背景失败：'+(e.message||'请检查浏览器存储权限'))}}
  async function refreshCloudPresetList(selectedId=''){const select=$('cloudScreenPresetSelect');if(!select)return;const data=await cloudPreset('list');cloudPresets=data.presets||[];select.innerHTML='';cloudPresets.forEach(row=>{const option=document.createElement('option');option.value=row.id;option.textContent=row.name;select.appendChild(option)});if(!cloudPresets.length){const option=document.createElement('option');option.value='';option.textContent='暂无云端预设';select.appendChild(option)}const wanted=selectedId||select.value;if(wanted&&cloudPresets.some(x=>x.id===wanted))select.value=wanted;else if(cloudPresets.length)select.selectedIndex=0}
- $('openCompactScreenSettings').onclick=open;
  $('cloudScreenPresetSelect').onchange=()=>{editingPresetId=$('cloudScreenPresetSelect').value};
- $('newCloudScreenPreset').onclick=async()=>{try{const base=window.__compactPreviewDraft||active(),id='screen-preset-'+crypto.randomUUID(),copy=JSON.parse(JSON.stringify(base));copy.id=id;copy.name='新预设';await cloudPreset('save',{id,name:copy.name,preset:copy});await refreshCloudPresetList(id);editingPresetId=id;open()}catch(e){alert('新建预设失败：'+e.message)}};
- $('deleteCloudScreenPreset').onclick=async()=>{const id=$('cloudScreenPresetSelect').value;if(!id)return alert('请先选择预设');if(id===ID)return alert('系统默认预设不能删除');if(!confirm('确定删除这个云端预设？'))return;try{await cloudPreset('delete',{id});await refreshCloudPresetList();$('compactScreenSettingsStatus').textContent='预设已从云端删除'}catch(e){alert('删除失败：'+e.message)}};
+ $('applyCloudScreenPreset').onclick=async()=>{const id=$('cloudScreenPresetSelect').value;if(!id)return alert('请先选择投屏预设');try{if(await checkLock())return alert(window.__compactSettingsLockReason||'本局已开始，不能更换投屏预设');const row=cloudPresets.find(x=>x.id===id);if(!row)return alert('预设列表已更新，请重新选择');const layout=row.preset?.layout||'cards';const mode=row.preset?.backgroundMode||'unified';await host('set_screen_presentation',{presetId:id,layout:layout==='plaque'?'cards':layout,backgroundMode:mode});const result=await window.__applyServerScreenPreset(id,layout,mode);if(!result?.ok)throw new Error(result?.error||'投屏端应用失败');$('compactScreenSettingsStatus').textContent='已应用：'+row.name}catch(e){alert('应用预设失败：'+e.message)}};
  refreshCloudPresetList().catch(e=>{$('compactScreenSettingsStatus').textContent='云端预设读取失败：'+e.message});
  $('closeCompactScreenSettings').onclick=()=>{window.__compactPreviewDraft=null;$('compactScreenSettingsDialog').close()};
  $('compactScreenBgMode').onchange=updateMode;
