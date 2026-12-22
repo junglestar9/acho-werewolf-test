@@ -2601,7 +2601,7 @@ input::placeholder,textarea::placeholder {
 (()=>{
  const $=id=>document.getElementById(id), root=$('psPreview'); if(!root||root.dataset.ready)return;root.dataset.ready='1';
  const KEY='acho_projection_studio_v1', DB='acho_projection_assets_v1';
- const defaults={bgMode:'unified',seatGap:10,showRound:true,showPhase:true,showTimer:true,showDanmaku:true,danmakuSize:18,danmakuSpeed:'normal',layout:{avatar:{x:12,y:50},number:{x:27,y:50},name:{x:57,y:50},status:{x:88,y:50}}};
+ const defaults={bgMode:'unified',seatGap:10,showRound:true,showPhase:true,showTimer:true,showDanmaku:true,danmakuSize:18,danmakuSpeed:'normal',layout:{avatar:{x:48,y:34},number:{x:25,y:19},name:{x:48,y:68},status:{x:48,y:79}}};
  let settings={...defaults,layout:{...defaults.layout}}, plateUrl='';
  function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore('images');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
  async function putAsset(key,file){const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction('images','readwrite');tx.objectStore('images').put(file,key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
@@ -2643,7 +2643,7 @@ input::placeholder,textarea::placeholder {
  $('psReset').addEventListener('click',async()=>{settings={...defaults,layout:{...defaults.layout}};apply();root.classList.remove('night-mode','dawn-mode');root.style.backgroundImage='';await Promise.all(['unified','day','night','plate'].map(delAsset));['psUnifiedFile','psDayFile','psNightFile','psPlateFile'].forEach(id=>$(id).value='');try{localStorage.removeItem(KEY)}catch(_){}status('已恢复默认设置。')});
  function demo(kind){const overlay=$('psTransitionOverlay');overlay.className='ps-transition-overlay';void overlay.offsetWidth;overlay.classList.add(kind);root.classList.toggle('night-mode',kind==='night');root.classList.toggle('dawn-mode',kind==='dawn');setTimeout(()=>{overlay.className='ps-transition-overlay'},3100)}
  $('psNightDemo').addEventListener('click',()=>demo('night'));$('psDawnDemo').addEventListener('click',()=>demo('dawn'));
- try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);settings={...defaults,...parsed,layout:{...defaults.layout,...(parsed.layout||{})}}}}catch(_){}apply();loadBg();
+ try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);const oldLayout={avatar:{x:12,y:50},number:{x:27,y:50},name:{x:57,y:50},status:{x:88,y:50}};const sameOld=Object.keys(oldLayout).every(k=>parsed.layout&&Number(parsed.layout[k]?.x)===oldLayout[k].x&&Number(parsed.layout[k]?.y)===oldLayout[k].y);settings={...defaults,...parsed,layout:sameOld?{...defaults.layout}:{...defaults.layout,...(parsed.layout||{})}}}}catch(_){}apply();loadBg();
 })();
 </script>
 </html>
