@@ -28,6 +28,14 @@ test('projection presets are limited to castle and circular layouts', () => {
   assert.match(html, /screen-preset-ring/);
 });
 
+test('cloud projection preset manager uses the persisted host session and selected preset layout', () => {
+  assert.match(html, /acho_ww_host_session_v1/);
+  assert.match(html, /roomCode:session\.code,hostToken:session\.host/);
+  assert.match(html, /const layout=row\.preset\?\.layout==='plaque'\?'plaque':'circle'/);
+  assert.match(html, /__applyServerScreenPreset\(p\.id,p\.layout,mode\)/);
+  assert.doesNotMatch(html, /compactScreenLayout/);
+});
+
 test('projection preview supports 6 through 20 players with circular seating', () => {
   const select = html.match(/<select id="compactPreviewCount"[\s\S]*?<\/select>/);
   assert.ok(select, 'preview player count selector must exist');
