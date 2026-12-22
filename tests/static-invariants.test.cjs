@@ -26,7 +26,7 @@ test('all inline browser scripts parse', () => {
 
 
 test('projection rebuild keeps a safe empty shell and preserves the normal launch and room features', () => {
-  assert.match(html, /<div id="screen" class="panel hidden" aria-label="投屏端重建中"><\\/div>/);
+  assert.match(html, /<div id="screen" class="panel hidden" aria-label="投屏端重建中"><\/div>/);
   assert.doesNotMatch(html, /data-host-page="screenPreset"|hostPageScreenPreset|compactScreenSettingsDialog|screenPresetEditor|syncPresetPreview|buildScreenPlayerMarkup|applyScreenPreset|screenPresetList|presetPreview|__achoPresetPreviewMode/);
   assert.match(html, /id="openScreen"/);
   assert.match(html, /q\.get\('view'\)==='screen'&&q\.get\('room'\)&&q\.get\('t'\)/);
