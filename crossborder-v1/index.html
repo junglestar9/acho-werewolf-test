@@ -1691,7 +1691,7 @@ $('effectCardList').onclick=async event=>{
 let __editingAwakeningSkillId=null;
 async function awakeningSkillApi(action,extra={}){
  if(s.mode!=='host'||!s.code||!s.host)throw Error('请先进入主持端房间');
- const response=await fetch(URL+'/functions/v1/acho-awakening-skill-library',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({roomCode:s.code,hostToken:s.host,action,...extra}),cache:'no-store'});
+ const response=await fetch(URL+'/functions/v1/acho-awakening-skill-library',{method:'POST',headers:{'Content-Type':'application/json','apikey':window.__ACHO_SCREEN_PRESET_SUPABASE_KEY},body:JSON.stringify({roomCode:s.code,hostToken:s.host,action,...extra}),cache:'no-store'});
  let data={};try{data=await response.json()}catch(_e){throw Error('觉醒技能库服务器响应无法解析')}
  if(!response.ok||data.error)throw Error(data.error||('HTTP '+response.status));
  return data;
