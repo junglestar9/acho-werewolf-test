@@ -1050,7 +1050,7 @@ input::placeholder,textarea::placeholder{
     <p class="muted">图片最大 5 MB。未上传时使用默认暗色背景。</p>
    </div>
    <div class="projection-setting-group"><h4>长桌布局</h4><p class="muted">当前固定使用长桌布局。铭牌按上传图片原始比例自动适配。</p><label>座位间距 <input id="psSeatGap" type="range" min="4" max="22" value="10"></label><p class="muted">要调整头像、号码、名字或状态的位置，请开启下方「编辑元素位置」，再直接拖动画面中的元素。</p><button id="psEditLayout" type="button" class="alt">编辑元素位置</button></div>
-   <div class="projection-setting-group"><h4>玩家铭牌</h4><label>自定义铭牌图片 <input id="psPlateFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传的图片作为玩家铭牌底图，最大 5 MB。</p><button id="psPlateRemove" type="button" class="alt">移除自定义铭牌</button><label>铭牌大小 <input id="psPlateSize" type="range" min="80" max="120" value="100"></label></div>
+   <div class="projection-setting-group"><h4>玩家铭牌</h4><label>自定义铭牌图片 <input id="psPlateFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传图片保留原始比例，自动适配座位，不裁切、不变形。单张最大 5 MB。</p><button id="psPlateRemove" type="button" class="alt">移除自定义铭牌</button></div>
    <div class="projection-setting-group"><h4>铭牌元素</h4><p class="muted">头像、号码、名字、状态均可在预览中独立拖动定位。拖动位置会应用到所有玩家铭牌。</p><p id="psLayoutHint" class="muted">目前为预览模式。</p></div>
    <div class="projection-setting-group"><h4>游戏信息</h4><label><input id="psShowRound" type="checkbox" checked> 显示轮数</label><label><input id="psShowPhase" type="checkbox" checked> 显示白天 / 黑夜与阶段</label><label><input id="psShowTimer" type="checkbox" checked> 显示倒计时</label></div>
    <div class="projection-setting-group"><h4>弹幕</h4><label><input id="psShowDanmaku" type="checkbox" checked> 显示弹幕</label><label>弹幕大小 <input id="psDanmakuSize" type="range" min="12" max="26" value="18"></label><label>弹幕速度 <select id="psDanmakuSpeed"><option value="slow">慢</option><option value="normal" selected>正常</option><option value="fast">快</option></select></label></div>
@@ -2590,7 +2590,7 @@ input::placeholder,textarea::placeholder {
 (()=>{
  const $=id=>document.getElementById(id), root=$('psPreview'); if(!root||root.dataset.ready)return;root.dataset.ready='1';
  const KEY='acho_projection_studio_v1', DB='acho_projection_assets_v1';
- const defaults={bgMode:'unified',seatGap:10,showRound:true,showPhase:true,showTimer:true,showDanmaku:true,danmakuSize:18,danmakuSpeed:'normal',layout:{avatar:{x:12,y:50},number:{x:12,y:50},name:{x:55,y:50},status:{x:88,y:50}}};
+ const defaults={bgMode:'unified',seatGap:10,showRound:true,showPhase:true,showTimer:true,showDanmaku:true,danmakuSize:18,danmakuSpeed:'normal',layout:{avatar:{x:12,y:50},number:{x:27,y:50},name:{x:57,y:50},status:{x:88,y:50}}};
  let settings={...defaults,layout:{...defaults.layout}}, plateUrl='';
  function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore('images');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
  async function putAsset(key,file){const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction('images','readwrite');tx.objectStore('images').put(file,key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
@@ -2610,7 +2610,7 @@ input::placeholder,textarea::placeholder {
   const mode=settings.bgMode;let blob=await getAsset(mode==='unified'?'unified':'day');if(mode==='daynight'&&!blob)blob=await getAsset('night');
   if(blob){if(root.dataset.bgUrl)URL.revokeObjectURL(root.dataset.bgUrl);const url=URL.createObjectURL(blob);root.dataset.bgUrl=url;root.style.backgroundImage='url("'+url+'")';root.classList.add('has-custom-bg')}else{root.style.backgroundImage='';root.classList.remove('has-custom-bg')}
   const plate=await getAsset('plate');if(plateUrl)URL.revokeObjectURL(plateUrl);plateUrl=plate?URL.createObjectURL(plate):'';
-  document.querySelectorAll('.ps-seat').forEach(seat=>{const img=seat.querySelector('.ps-seat-plate');if(plateUrl){img.src=plateUrl;img.style.display='block';const ratio=plate.type?null:null;const probe=new Image();probe.onload=()=>{seat.style.setProperty('--ps-plate-ratio',(probe.naturalWidth/probe.naturalHeight).toFixed(4)+' / 1')};probe.src=plateUrl}else{img.removeAttribute('src');img.style.display='none';seat.style.setProperty('--ps-plate-ratio','2.5 / 1')}});
+  document.querySelectorAll('.ps-seat').forEach(seat=>{const img=seat.querySelector('.ps-seat-plate');if(plateUrl){img.src=plateUrl;img.style.display='block';const probe=new Image();probe.onload=()=>{seat.style.setProperty('--ps-plate-ratio',(probe.naturalWidth/probe.naturalHeight).toFixed(4)+' / 1')};probe.src=plateUrl}else{img.removeAttribute('src');img.style.display='none';seat.style.setProperty('--ps-plate-ratio','2.5 / 1')}});
  }
  async function save(){try{localStorage.setItem(KEY,JSON.stringify(settings));status('设置已保存在当前浏览器，没有上传服务器。')}catch(e){status('保存失败：浏览器本地空间不足。')}}
  function bind(id,key,type='value'){const el=$(id);el.addEventListener('input',()=>{settings[key]=type==='checked'?el.checked:type==='number'?Number(el.value):el.value;apply()});el.addEventListener('change',()=>{settings[key]=type==='checked'?el.checked:type==='number'?Number(el.value):el.value;apply()})}
