@@ -275,3 +275,9 @@ test('烈焰重生 consumes its one chance after either successful or failed 遗
   assert.match(host, /applied:decision!=="legacy_only",adjudicationDecision:decision/);
   assert.doesNotMatch(host, /if\(decision!=="legacy_only"\)\{[\s\S]{0,700}awakeningFlameUsed/);
 });
+
+test('寻香魅影 clears its scheduled return record even if 复活卡 revived the player earlier', () => {
+  assert.match(day, /e\.round>=deathRound\+4/);
+  assert.match(day, /delete p\.awakeningScentDeathRound;\s*if\(p\.alive===false\)/);
+  assert.match(day, /e\.pendingScentRevivalUpdates=\[\.\.\.\(e\.pendingScentRevivalUpdates\|\|\[\]\),\.\.\.revived\]/);
+});
