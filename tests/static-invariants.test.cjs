@@ -46,7 +46,7 @@ test('projection preview supports 6 through 20 players with circular and two-row
   assert.deepEqual(counts, Array.from({ length: 15 }, (_, i) => i + 6));
   assert.match(html, /i\*2\*Math\.PI\/previewCount/);
   assert.match(html, /const previewColumns=Math\.ceil\(previewCount\/2\)/);
-  assert.match(html, /gridTemplateRows='repeat\(2,minmax\(0,1fr\)'\)/);
+  assert.match(html, /gridTemplateRows='repeat\(2,minmax\(0,1fr\)\)'/);
   assert.match(html, /previewGrid=plaqueLayout/);
 });
 
