@@ -125,9 +125,11 @@ test('legacy Base64 backgrounds migrate automatically to IndexedDB references', 
   assert.match(html, /await window\.__screenPresetImageStore\.hydrate\(active\(\)\)/);
 });
 
-test('screen rendering awaits hydrated local preset images', () => {
+test('screen rendering loads shared cloud presets before applying them', () => {
   assert.match(html, /window\.__applyServerScreenPreset=async function/);
-  assert.match(html, /await window\.__screenPresetImageStore\.hydrate\(preset\)/);
+  assert.match(html, /action:'list'/);
+  assert.match(html, /const preset=\{\.\.\.row\.preset,id:row\.id,name:row\.name\}/);
+  assert.match(html, /apply\(preset,layout\)/);
   assert.match(html, /await window\.__applyServerScreenPreset\(p\.activeScreenPresetId/);
   assert.match(html, /await window\.__applyServerScreenPreset\(ID,p\.layout,mode\)/);
 });
