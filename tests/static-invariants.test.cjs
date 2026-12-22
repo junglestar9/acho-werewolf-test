@@ -15,61 +15,24 @@ test('all inline browser scripts parse', () => {
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
     .filter(([, attrs, body]) => body.trim() && !/\bsrc\s*=/.test(attrs)
       && !/\btype\s*=\s*["']application\/(?:ld\+json|json)/i.test(attrs));
-  assert.ok(scripts.length >= 4, 'expected the page inline scripts to be present');
+  assert.ok(scripts.length >= 1, 'expected the remaining page inline scripts to be present');
   for (const [, , source] of scripts) assert.doesNotThrow(() => new Function(source));
 });
 
-test('projection presets are limited to castle and circular layouts', () => {
-  assert.doesNotMatch(html, /id="compactScreenLayout"/);
-  assert.match(html, /const layout=p\?\.layout==='plaque'\?'plaque':'circle'/);
-  assert.match(html, /name:'环形预设',layout:'circle'/);
-  assert.match(html, /p\.layout==='plaque'/);
-  assert.match(html, /row\.preset\?\.layout==='plaque'\?'plaque':'circle'/);
-  assert.match(html, /async function refreshCloudPresetList/);
-  assert.match(html, /cloudPresets=data\.presets\|\|\[\]/);
-});
 
-test('cloud projection preset manager uses the persisted host session and selected preset layout', () => {
-  assert.match(html, /acho_ww_host_session_v1/);
-  assert.match(html, /roomCode:session\.code,hostToken:session\.host/);
-  assert.match(html, /SUPABASE_URL='https:\/\/yukyfbxyhpkoaxrgvxfs\.supabase\.co'/);
-  assert.match(html, /fetch\(window\.__ACHO_SCREEN_PRESET_SUPABASE_URL\+'\/functions\/v1\/acho-screen-presets'/);
-  assert.match(html, /const layout=row\.preset\?\.layout==='plaque'\?'plaque':'circle'/);
-  assert.match(html, /__applyServerScreenPreset\(p\.id,p\.layout,mode\)/);
-  assert.doesNotMatch(html, /compactScreenLayout/);
-});
 
-test('projection preview supports 6 through 20 players with circular and two-row plaque layouts', () => {
-  const select = html.match(/<select id="compactPreviewCount"[\s\S]*?<\/select>/);
-  assert.ok(select, 'preview player count selector must exist');
-  const counts = [...select[0].matchAll(/<option value="(\d+)"/g)].map(x => Number(x[1]));
-  assert.deepEqual(counts, Array.from({ length: 15 }, (_, i) => i + 6));
-  assert.match(html, /i\*2\*Math\.PI\/previewCount/);
-  assert.match(html, /const previewColumns=Math\.ceil\(previewCount\/2\)/);
-  assert.match(html, /gridTemplateRows='repeat\(2,minmax\(0,1fr\)\)'/);
-  assert.match(html, /previewGrid=plaqueLayout/);
-});
 
-test('background manager supports thumbnails and independent removal', () => {
-  for (const id of ['compactUnifiedBgThumb', 'compactDayBgThumb', 'compactNightBgThumb',
-    'compactRemoveUnifiedBg', 'compactRemoveDayBg', 'compactRemoveNightBg']) {
-    assert.ok(html.includes('id="' + id + '"'), id + ' should exist');
-  }
-  assert.match(html, /p\[key\]=null/);
-  assert.match(html, /function updateBackgroundControls\(p\)/);
-});
 
-test('uploaded images retain the 5 MB limit and are compressed where supported', () => {
-  assert.match(html, /imageMaxBytes=5\*1024\*1024/);
-  assert.match(html, /canvas\.toBlob\(r,'image\/webp',\.78\)/);
-  assert.match(html, /blob\.size>1500\*1024/);
-  assert.match(html, /const imageMaxBytes=5\*1024\*1024/);
-  assert.match(html, /if\(file\.size>imageMaxBytes\)/);
-  assert.match(html, /cloudPreset\('upload_image',\{id:p\.id,field,dataUrl:value\}\)/);
-});
 
-test('projection settings remain locked after a game starts', () => {
-  assert.match(html, /if\(await checkLock\(\)\)\{locked=true;btn.disabled=true;throw Error\(/);
+
+test('projection rebuild keeps a safe empty shell and preserves the normal launch and room features', () => {
+  assert.match(html, /<div id="screen" class="panel hidden" aria-label="投屏端重建中"><\\/div>/);
+  assert.doesNotMatch(html, /data-host-page="screenPreset"|hostPageScreenPreset|compactScreenSettingsDialog|screenPresetEditor|syncPresetPreview|buildScreenPlayerMarkup|applyScreenPreset|screenPresetList|presetPreview|__achoPresetPreviewMode/);
+  assert.match(html, /id="openScreen"/);
+  assert.match(html, /q\.get\('view'\)==='screen'&&q\.get\('room'\)&&q\.get\('t'\)/);
+  assert.match(html, /async function sendPlayerDanmaku\(\)/);
+  assert.match(html, /function sendDanmakuControl\(/);
+  assert.match(html, /room_danmaku/);
 });
 
 test('vote submission supports abstain, changing a vote, and deadline enforcement', () => {
@@ -99,74 +62,15 @@ test('finished-game event history is retained and scoped to the next game start'
   assert.match(state, /gameStartMs[\s\S]{0,180}q=q\.gte\("created_at",new Date\(gameStartMs\)\.toISOString\(\)\)/);
 });
 
-test('circular seats scale down at high player counts and card number plates stay in their row', () => {
-  assert.match(html, /dataset\.playerCount=String\(count\)/);
-  assert.match(html, /--screen-circle-seat-scale/);
-  assert.match(html, /data-screen-layout="circle"[^}]*var\(--screen-circle-seat-scale,1\)/);
-  assert.match(html, /data-screen-layout="cards"[^}]*screen-seat\{position:relative/);
-});
 
-test('projection settings fail closed when room state cannot be verified', () => {
-  assert.match(html, /无法连接服务器确认本局状态，投屏设置暂时锁定/);
-  assert.match(html, /catch\(e\)\{window\.__compactSettingsLockReason=.*return true\}/);
-});
 
-test('color controls drive the live projection preview', () => {
-  for (const id of ['compactSeatBorder', 'compactAvatarBorder', 'compactInfoBorder',
-    'compactSeatFill', 'compactTextColor', 'compactAliveColor', 'compactDeadColor']) {
-    assert.ok(html.includes(id), id + ' should be wired to preview');
-  }
-  assert.match(html, /compactSeatBorder[^}]*renderPreview/);
-  assert.match(html, /center\.style\.borderColor=v\.infoBorder/);
-});
 
-test('real projection selects day and night backgrounds from the active scene', () => {
-  assert.match(html, /screen\.classList\.contains\('stage-night'\)\?p\.nightBackground:p\.dayBackground/);
-  assert.match(html, /__applyServerScreenPreset\(p\.activeScreenPresetId\|\|''/);
-});
 
-test('projection background images are stored in IndexedDB, not Base64 localStorage', () => {
-  assert.match(html, /indexedDB\.open\(DB_NAME,1\)/);
-  assert.match(html, /createObjectStore\(STORE\)/);
-  assert.match(html, /objectStore\(STORE\)\.put\(\{blob,type:blob\.type,updatedAt:Date\.now\(\)\}/);
-  assert.match(html, /__idbImage/);
-  assert.match(html, /URL\.createObjectURL\(record\.blob\)/);
-  assert.match(html, /URL\.revokeObjectURL\(url\)/);
-});
 
-test('legacy Base64 backgrounds migrate automatically to IndexedDB references', () => {
-  assert.match(html, /value\.startsWith\('data:image\/'\)/);
-  assert.match(html, /const key=await put\(p\.id\|\|'system-default-gothic',field,value\)/);
-  assert.match(html, /localStorage\.setItem\(KEY,JSON\.stringify\(all\.map/);
-  assert.match(html, /await window\.__screenPresetImageStore\.hydrate\(active\(\)\)/);
-});
 
-test('screen rendering loads shared cloud presets before applying them', () => {
-  assert.match(html, /window\.__applyServerScreenPreset=async function/);
-  assert.match(html, /action:'list'/);
-  assert.match(html, /const preset=\{\.\.\.row\.preset,id:row\.id,name:row\.name\}/);
-  assert.match(html, /apply\(preset,layout\)/);
-  assert.match(html, /await window\.__applyServerScreenPreset\(p\.activeScreenPresetId/);
-  assert.match(html, /__applyServerScreenPreset\(p\.id,p\.layout,mode\)/);
-});
 
-test('IndexedDB failures are reported without silently opening an empty preset', () => {
-  assert.match(html, /读取本地投屏背景失败：/);
-  assert.match(html, /catch\(e\)\{alert\('读取本地投屏背景失败：'/);
-});
 
-test('plaque preview uses the dedicated frame image and keeps seat labels with player names', () => {
-  assert.match(html, /plaqueLayout\?'.*assets\/plaque\/file_00000000684482078a0ca2a7ed5df020\.png/);
-  assert.match(html, /nameRow\.append\(seat,name\);el\.append\(av,nameRow,status\)/);
-  assert.match(html, /previewGrid\?'clamp\(42px,5vw,76px\)'/);
-  assert.match(html, /top:'\+\(plaqueLayout\?'76%'/);
-});
 
-test('circle preview uses the live projection seat and avatar scale rules', () => {
-  assert.match(html, /clamp\(116px,8\.8vw,158px\)/);
-  assert.match(html, /clamp\(76px,6\.1vw,106px\)/);
-  assert.match(html, /50\+43\*Math\.cos\(-Math\.PI\/2\+i\*2\*Math\.PI\/previewCount\)/);
-});
 
 test('room capacity is constrained to 4 through 20 players', () => {
   assert.match(host, /max<4\|\|max>20/);
@@ -278,12 +182,6 @@ test('Legacy inheritance applies the recorded profession and faction, not role-d
   assert.match(day, /ps\.role=inheritedRole;ps\.originalRole=inheritedRole;ps\.faction=inheritedFaction;ps\.factionAlias=inheritedFactionAlias\|\|null/);
 });
 
-test('projection preset images upload to shared server storage', () => {
-  assert.match(html, /async function uploadPresetImages\(p\)/);
-  assert.match(html, /cloudPreset\('upload_image',\{id:p\.id,field,dataUrl:value\}\)/);
-  assert.match(html, /p\[field\]=result\.url/);
-  assert.match(html, /visual\[field\]=result\.url/);
-});
 
 test('revive card cannot target a player who has already been revived', () => {
   assert.match(player, /if\(target\.is_alive!==false&&target\.alive!==false\)return out\(\{error:"revive_target_not_eliminated"\},409\)/);
