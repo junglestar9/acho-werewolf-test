@@ -47,7 +47,9 @@ test('uploaded images retain the 5 MB limit and are compressed where supported',
   assert.match(html, /imageMaxBytes=5\*1024\*1024/);
   assert.match(html, /canvas\.toBlob\(r,'image\/webp',\.78\)/);
   assert.match(html, /blob\.size>1500\*1024/);
-  assert.match(html, /QuotaExceededError/);
+  assert.match(html, /const imageMaxBytes=5\*1024\*1024/);
+  assert.match(html, /if\(file\.size>imageMaxBytes\)/);
+  assert.match(html, /cloudPreset\('upload_image',\{id:p\.id,field,dataUrl:value\}\)/);
 });
 
 test('projection settings remain locked after a game starts', () => {
@@ -257,11 +259,11 @@ test('Legacy inheritance applies the recorded profession and faction, not role-d
   assert.match(day, /ps\.role=inheritedRole;ps\.originalRole=inheritedRole;ps\.faction=inheritedFaction;ps\.factionAlias=inheritedFactionAlias\|\|null/);
 });
 
-test('IndexedDB image replacement uses unique keys and deletes old blobs only after localStorage commit', () => {
-  assert.match(html, /function idFor\(id,field\)\{return String\(id\)\+'\:'\+field\+'\:'\+crypto\.randomUUID\(\)\}/);
-  assert.match(html, /p\.__idbDeleteKeys=deleteKeys/);
-  assert.match(html, /delete storedPreset\.__idbDeleteKeys/);
-  assert.match(html, /localStorage\.setItem\(ACTIVE,ID\)\}catch\(storageError\)[\s\S]{0,600}for\(const key of deleteImageKeys\)/);
+test('projection preset images upload to shared server storage', () => {
+  assert.match(html, /async function uploadPresetImages\(p\)/);
+  assert.match(html, /cloudPreset\('upload_image',\{id:p\.id,field,dataUrl:value\}\)/);
+  assert.match(html, /p\[field\]=result\.url/);
+  assert.match(html, /visual\[field\]=result\.url/);
 });
 
 test('revive card cannot target a player who has already been revived', () => {
@@ -283,7 +285,7 @@ test('寻香魅影 follows the holder original profession after role changes', (
   assert.doesNotMatch(player, /const awakeningScentSeer=actor\.role===/);
   assert.ok(player.includes('targetSeats:selected.map'));
   assert.ok(player.includes('role==="seer"&&String(p.awakeningBaseRole'));
-  assert.ok(player.includes('String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.originalRole||actor.role)==="hunter"'));
+  assert.ok(player.includes('String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.originalRole||actor.role)!=="hunter"'));
   assert.ok(host.includes('if(role==="hunter_scent")return String(row.private_state?.awakeningBaseRole'));
   assert.ok(host.includes('role==="seer"&&String(p.awakeningBaseRole'));
   assert.ok(day.includes('role==="seer"&&String(p.awakeningBaseRole'));
