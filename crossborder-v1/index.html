@@ -1349,85 +1349,8 @@ input::placeholder,textarea::placeholder {
 </dialog>
 <p id="awakeningSkillStatus" class="muted">正在连接觉醒技能库…</p>
 <div id="awakeningSkillList" class="phase-controls"><p class="muted">尚未载入觉醒技能。</p></div>
-</section></div><div id="hostPageMain"><h3>身份配置</h3><div id="autoRoleTools" class="role-tools"><label>房间人数上限 <input id="totalPlayers" type="number" value="8" min="4" max="20" step="1"></label><button type="button" id="autoModeBtn" class="alt">恢复自动分配</button></div><div id="autoRoleGrid" class="grid role-grid"><label>🐺 夜枭 <input id="wolf" type="number" value="1" min="0"></label><label>🔮 言灵师 <input id="seer" type="number" value="1" min="0"></label><label>🧪 掌药者 <input id="witch" type="number" value="1" min="0"></label><label>🏹 游侠 <input id="hunter" type="number" value="0" min="0"></label><label>👤 平民 <input id="villager" type="number" value="5" min="0"></label></div><div class="role-action-buttons"><button id="saveRoleConfig">保存身份配置</button><button id="autoRoles" class="alt">一键分配</button></div><p id="roleModeHelp" class="muted">身份人数合计必须等于当前已加入玩家数；房间人数上限不代表当前玩家数。至少 4 名玩家才能开始游戏。</p><section id="hostPlayerList" class="phase-controls"><h3>玩家列表 <span id="playerCount" class="player-count">0 / 20 人</span></h3><div class="grid"><button id="addTestBot" class="alt" type="button">＋ 添加测试人机</button><span class="muted">仅等待状态可添加；人机不登录、不自动行动。</span></div><div id="players"></div></section></div><div id="hostPageFlow" class="hidden"><section id="hostOpeningControls" class="phase-controls hidden" style="border-color:#8b6a2e;background:linear-gradient(110deg,#332d23,#202a3c)"><h3>⏳ 开局操作阶段</h3><p class="muted">可提前结束60秒开局操作。未操作玩家将按倒数自然结束时的原规则处理。</p><button id="forceEndOpening" type="button">强制结束开局操作</button></section><div class="phase-controls night-controls"><h3>🌙 夜间控制</h3><div class="night-role-jump-buttons"><button id="jumpWolf" type="button" class="night-role-jump">夜枭袭击中</button><button id="jumpWitch" type="button" class="night-role-jump">掌药者行动中</button><button id="jumpSeer" type="button" class="night-role-jump">言灵师查验中</button><button id="jumpHunter" type="button" class="night-role-jump">游侠反击中</button><button id="resolveNightUnified" type="button" class="night-role-jump night-role-force">强制结算</button></div></div><div class="phase-controls day-controls" id="hostDayControls"><h3>☀️ 白天控制</h3><button id="startDaySpeech" type="button">开始发言</button><button id="startDayDiscussion" type="button">开始公讨</button><button id="vote">开始投票</button><button id="resolveUnified" type="button">结算入夜</button></div><div class="phase-controls night-summary"><h3>🌙 今晚行动总结</h3><div id="nightSummary" class="summary-content">等待夜间行动...</div></div><section id="hostWolfChat" class="phase-controls night-controls hidden"><h3>🐺 夜枭密聊</h3><div id="hostWolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="hostWolfChatInput" maxlength="300" placeholder="以主持人身份发送消息"><button id="hostWolfChatSend">发送给夜枭</button></div></section></div><div id="hostPageSummary" class="hidden"><div class="host-tabs summary-subtabs"><button type="button" class="host-tab active" data-summary-tab="votes">📚 游戏历史记录</button><button type="button" class="host-tab" data-summary-tab="awakening">✨ 技能使用记录</button><button type="button" class="host-tab" data-summary-tab="effects">🃏 效果卡使用记录</button></div><div id="hostSummaryVotes"><div class="phase-controls day-controls"><h3>☀️ 白天投票总结</h3><div id="dayVoteSummary" class="summary-content">等待白天投票...</div></div><div class="phase-controls night-history-panel"><h3>🌙 夜晚行动总结</h3><div id="nightHistorySummary" class="summary-content">等待第一夜记录...</div></div></div><div id="hostPageUsageRecords" class="hidden"><section class="phase-controls"><h3 id="usageRecordsTitle">✨ 技能使用记录</h3><p class="muted">仅主持人可查看。记录按服务器时间排列。</p><div style="display:flex;justify-content:flex-end;margin:8px 0"><button id="clearUsageRecords" type="button" class="alt">🗑️ 一键清空使用记录</button></div><div id="hostAwakeningUsageRecords"><p class="muted">暂无技能使用记录。</p></div><div id="hostEffectUsageRecords" class="hidden"><p class="muted">暂无效果卡使用记录。</p></div><div class="phase-controls" style="margin-top:12px"><h3>⚖️ 冲突裁定记录</h3><div id="hostConflictUsageRecords"><p class="muted">暂无冲突裁定记录。</p></div></div></section></div></div><div id="hostPageScreenPreset" class="hidden">
-<section class="phase-controls" id="hostDanmakuControls"><h3>💬 弹幕管理</h3><p class="muted">控制本房间投屏弹幕。暂停或关闭时会清除当前排队和屏幕上的气泡。</p><div class="grid"><button id="hostDanmakuToggle" type="button">关闭弹幕</button><button id="hostDanmakuPause" class="alt" type="button">暂停显示</button><button id="hostDanmakuClear" type="button" class="alt">清空弹幕</button></div><p id="hostDanmakuStatus" class="muted">弹幕：开启 · 显示：正常</p></section>
+</section></div><div id="hostPageMain"><h3>身份配置</h3><div id="autoRoleTools" class="role-tools"><label>房间人数上限 <input id="totalPlayers" type="number" value="8" min="4" max="20" step="1"></label><button type="button" id="autoModeBtn" class="alt">恢复自动分配</button></div><div id="autoRoleGrid" class="grid role-grid"><label>🐺 夜枭 <input id="wolf" type="number" value="1" min="0"></label><label>🔮 言灵师 <input id="seer" type="number" value="1" min="0"></label><label>🧪 掌药者 <input id="witch" type="number" value="1" min="0"></label><label>🏹 游侠 <input id="hunter" type="number" value="0" min="0"></label><label>👤 平民 <input id="villager" type="number" value="5" min="0"></label></div><div class="role-action-buttons"><button id="saveRoleConfig">保存身份配置</button><button id="autoRoles" class="alt">一键分配</button></div><p id="roleModeHelp" class="muted">身份人数合计必须等于当前已加入玩家数；房间人数上限不代表当前玩家数。至少 4 名玩家才能开始游戏。</p><section id="hostPlayerList" class="phase-controls"><h3>玩家列表 <span id="playerCount" class="player-count">0 / 20 人</span></h3><div class="grid"><button id="addTestBot" class="alt" type="button">＋ 添加测试人机</button><span class="muted">仅等待状态可添加；人机不登录、不自动行动。</span></div><div id="players"></div></section></div><div id="hostPageFlow" class="hidden"><section id="hostOpeningControls" class="phase-controls hidden" style="border-color:#8b6a2e;background:linear-gradient(110deg,#332d23,#202a3c)"><h3>⏳ 开局操作阶段</h3><p class="muted">可提前结束60秒开局操作。未操作玩家将按倒数自然结束时的原规则处理。</p><button id="forceEndOpening" type="button">强制结束开局操作</button></section><div class="phase-controls night-controls"><h3>🌙 夜间控制</h3><div class="night-role-jump-buttons"><button id="jumpWolf" type="button" class="night-role-jump">夜枭袭击中</button><button id="jumpWitch" type="button" class="night-role-jump">掌药者行动中</button><button id="jumpSeer" type="button" class="night-role-jump">言灵师查验中</button><button id="jumpHunter" type="button" class="night-role-jump">游侠反击中</button><button id="resolveNightUnified" type="button" class="night-role-jump night-role-force">强制结算</button></div></div><div class="phase-controls day-controls" id="hostDayControls"><h3>☀️ 白天控制</h3><button id="startDaySpeech" type="button">开始发言</button><button id="startDayDiscussion" type="button">开始公讨</button><button id="vote">开始投票</button><button id="resolveUnified" type="button">结算入夜</button></div><div class="phase-controls night-summary"><h3>🌙 今晚行动总结</h3><div id="nightSummary" class="summary-content">等待夜间行动...</div></div><section id="hostWolfChat" class="phase-controls night-controls hidden"><h3>🐺 夜枭密聊</h3><div id="hostWolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="hostWolfChatInput" maxlength="300" placeholder="以主持人身份发送消息"><button id="hostWolfChatSend">发送给夜枭</button></div></section></div><div id="hostPageSummary" class="hidden"><div class="host-tabs summary-subtabs"><button type="button" class="host-tab active" data-summary-tab="votes">📚 游戏历史记录</button><button type="button" class="host-tab" data-summary-tab="awakening">✨ 技能使用记录</button><button type="button" class="host-tab" data-summary-tab="effects">🃏 效果卡使用记录</button></div><div id="hostSummaryVotes"><div class="phase-controls day-controls"><h3>☀️ 白天投票总结</h3><div id="dayVoteSummary" class="summary-content">等待白天投票...</div></div><div class="phase-controls night-history-panel"><h3>🌙 夜晚行动总结</h3><div id="nightHistorySummary" class="summary-content">等待第一夜记录...</div></div></div><div id="hostPageUsageRecords" class="hidden"><section class="phase-controls"><h3 id="usageRecordsTitle">✨ 技能使用记录</h3><p class="muted">仅主持人可查看。记录按服务器时间排列。</p><div style="display:flex;justify-content:flex-end;margin:8px 0"><button id="clearUsageRecords" type="button" class="alt">🗑️ 一键清空使用记录</button></div><div id="hostAwakeningUsageRecords"><p class="muted">暂无技能使用记录。</p></div><div id="hostEffectUsageRecords" class="hidden"><p class="muted">暂无效果卡使用记录。</p></div><div class="phase-controls" style="margin-top:12px"><h3>⚖️ 冲突裁定记录</h3><div id="hostConflictUsageRecords"><p class="muted">暂无冲突裁定记录。</p></div></div></section></div></div><div id="hostPageScreenPreset" class="hidden"></div>
 
-
-<section class="phase-controls" id="compactScreenSettings">
-  <h3>🖥️ 投屏预设</h3>
-  <p class="muted">管理云端投屏预设，上传背景与视觉素材，预览并保存后供所有房间读取。</p>
-  <button type="button" id="openScreenPresetStudio">打开投屏预设工作室</button>
-  <label>选择投屏预设 <select id="cloudScreenPresetSelect" style="width:100%"><option value="">正在读取云端预设…</option></select></label>
-  <button type="button" id="applyCloudScreenPreset">应用到当前房间</button>
-  <span id="compactScreenSettingsStatus" class="muted">云端预设库</span>
-</section>
-</div>
-<dialog id="compactScreenSettingsDialog" class="effect-card-dialog" style="width:min(680px,calc(100% - 24px));max-height:90vh;overflow:auto;background:#101b30;color:#f5e6c2;border:1px solid #b99555;border-radius:16px;padding:22px">
-  <h3 style="margin-top:0">投屏预设编辑</h3>
-  <label style="display:block;margin:12px 0">预设名称 <input id="cloudScreenPresetName" maxlength="80" placeholder="输入预设名称"></label>
-  <p class="muted">编辑当前选中的云端预设。图片单张不得超过 5 MB。</p>
-  <p class="muted">当前预设采用环形座位布局。其他布局已移除，布局作为预设本身的一部分。</p>
-  <label style="display:block;margin:12px 0">背景模式
-    <select id="compactScreenBgMode" style="display:block;width:100%">
-      <option value="unified">统一背景</option>
-      <option value="daynight">白天 / 黑夜分别设置</option>
-    </select>
-  </label>
-  <div id="compactUnifiedBg" style="margin:12px 0">
-    <label>统一背景图片 <input id="compactBgFile" type="file" accept="image/*"></label><div class="compact-bg-manager"><img id="compactUnifiedBgThumb" alt="统一背景缩略图" hidden><span id="compactUnifiedBgStatus" class="muted">尚未设置背景</span><button type="button" id="compactRemoveUnifiedBg" class="alt" hidden>移除背景</button></div>
-  </div>
-  <div id="compactDayNightBg" style="display:none;margin:12px 0">
-    <label style="display:block">白天背景图片 <input id="compactDayBgFile" type="file" accept="image/*"></label><div class="compact-bg-manager"><img id="compactDayBgThumb" alt="白天背景缩略图" hidden><span id="compactDayBgStatus" class="muted">尚未设置白天背景</span><button type="button" id="compactRemoveDayBg" class="alt" hidden>移除白天背景</button></div>
-    <label style="display:block">黑夜背景图片 <input id="compactNightBgFile" type="file" accept="image/*"></label><div class="compact-bg-manager"><img id="compactNightBgThumb" alt="黑夜背景缩略图" hidden><span id="compactNightBgStatus" class="muted">尚未设置黑夜背景</span><button type="button" id="compactRemoveNightBg" class="alt" hidden>移除黑夜背景</button></div>
-  </div>
-  <div id="compactPlaqueAssets" style="border-top:1px solid #46536b;margin-top:16px;padding-top:14px">
-    <h4>玩家铭牌与装饰图片</h4>
-    <p class="muted">可分别上传玩家座位铭牌、头像边框和中央信息框图片。单张不超过 5 MB，保存时自动上传到共用云端素材库。</p>
-    <label style="display:block;margin:10px 0">玩家铭牌图片 <input id="compactSeatFrameFile" type="file" accept="image/*"></label>
-    <div class="compact-bg-manager"><img id="compactSeatFrameThumb" alt="玩家铭牌预览" hidden><span id="compactSeatFrameStatus" class="muted">尚未设置玩家铭牌</span><button type="button" class="alt" id="compactRemoveSeatFrame" hidden>移除铭牌</button></div>
-    <label style="display:block;margin:10px 0">头像边框图片 <input id="compactAvatarFrameFile" type="file" accept="image/*"></label>
-    <div class="compact-bg-manager"><img id="compactAvatarFrameThumb" alt="头像边框预览" hidden><span id="compactAvatarFrameStatus" class="muted">尚未设置头像边框</span><button type="button" class="alt" id="compactRemoveAvatarFrame" hidden>移除边框</button></div>
-    <label style="display:block;margin:10px 0">中央信息框图片 <input id="compactInfoFrameFile" type="file" accept="image/*"></label>
-    <div class="compact-bg-manager"><img id="compactInfoFrameThumb" alt="中央信息框预览" hidden><span id="compactInfoFrameStatus" class="muted">尚未设置中央信息框</span><button type="button" class="alt" id="compactRemoveInfoFrame" hidden>移除图片</button></div>
-  </div>
-  <div id="compactPreviewWrap" style="margin:16px 0;padding:12px;border:1px solid #53627a;border-radius:12px;background:#0b1425">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h4 style="margin:0">实时预览</h4><span id="compactPreviewSceneLabel" class="muted" style="font-size:12px">统一背景</span><span id="compactPreviewLayoutLabel" class="muted" style="font-size:12px">环形布局 · 示例 8 人</span></div>
-    <label style="display:flex;align-items:center;gap:8px;margin-top:10px">预览人数 <select id="compactPreviewCount" style="width:auto;min-width:90px"><option value="6">6 人</option><option value="7">7 人</option><option value="8">8 人</option><option value="9">9 人</option><option value="10">10 人</option><option value="11">11 人</option><option value="12">12 人</option><option value="13">13 人</option><option value="14">14 人</option><option value="15">15 人</option><option value="16">16 人</option><option value="17">17 人</option><option value="18">18 人</option><option value="19">19 人</option><option value="20">20 人</option></select></label>
-    <div id="compactPreviewSceneSwitch" style="display:none;gap:8px;margin-top:10px">
-      <button type="button" id="compactPreviewDay" class="alt" style="flex:1;margin:0">☀️ 白天预览</button>
-      <button type="button" id="compactPreviewNight" class="alt" style="flex:1;margin:0">🌙 黑夜预览</button>
-    </div>
-    <div id="compactPreviewStage" style="position:relative;isolation:isolate;overflow:hidden;margin-top:10px;width:100%;aspect-ratio:16/9;min-height:220px;border-radius:10px;background:radial-gradient(ellipse at center,#1b3150,#080f1d 75%);background-size:cover;background-position:center">
-      <div id="compactPreviewCenter" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 22px;border:2px solid #e8c779;border-radius:12px;background:#101b30;color:#fff1d1;text-align:center;min-width:105px"><strong>狼声夜宴</strong><div style="font-size:11px;margin-top:4px">第 1 轮 · 夜晚</div></div>
-      <div id="compactPreviewSeats"></div>
-    </div>
-    <div style="display:flex;align-items:center;gap:9px;margin-top:10px"><img id="compactPreviewAvatar" alt="默认头像预览" style="width:42px;height:42px;border-radius:50%;border:2px solid #e8c779;object-fit:cover;background:#172746" /><span class="muted" style="font-size:12px">默认玩家头像预览</span></div>
-  </div>
-  <div style="border-top:1px solid #46536b;margin-top:18px;padding-top:14px">
-    <h4>默认玩家头像</h4>
-    <p class="muted">保存后同步到服务器，其他投屏设备也能显示。</p>
-    <input id="compactDefaultAvatarFile" type="file" accept="image/*">
-    <button type="button" class="alt" id="compactRemoveAvatar">恢复系统默认头像</button>
-    <span id="compactAvatarStatus" class="muted"></span>
-  </div>
-  <div style="border-top:1px solid #46536b;margin-top:18px;padding-top:14px">
-    <h4>基本视觉设置</h4>
-    <div class="grid">
-      <label>座位边框 <input id="compactSeatBorder" type="color" value="#e8c779"></label>
-      <label>头像边框 <input id="compactAvatarBorder" type="color" value="#e8c779"></label>
-      <label>信息框边框 <input id="compactInfoBorder" type="color" value="#e8c779"></label>
-      <label>座位底色 <input id="compactSeatFill" type="color" value="#10264a"></label>
-      <label>文字颜色 <input id="compactTextColor" type="color" value="#fff1d1"></label>
-      <label>存活状态 <input id="compactAliveColor" type="color" value="#9ddfc1"></label>
-      <label>出局状态 <input id="compactDeadColor" type="color" value="#d2d2d7"></label>
-    </div>
-  </div>
-  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px">
-    <button type="button" class="alt" id="closeCompactScreenSettings">取消</button>
-    <button type="button" id="saveCompactScreenSettings">保存设置</button>
-  </div>
-  <p id="compactSettingsLockHint" class="muted"></p>
-</dialog>
 
 <div id="hostPageMainTail"><h3>规则设置</h3><div class="grid"><label>胜利方式 <select id="victoryMode"><option value="parity">屠城平衡</option><option value="edge">屠边</option><option value="city">屠城</option></select></label></div><button id="saveRules">保存规则</button></div><div id="hostPageEffectCards" class="hidden"><section class="phase-controls"><h3>🃏 全局效果卡库</h3><p class="muted">所有房间共用这套卡牌资料。这里负责管理卡牌，玩家分配在玩家列表中进行。</p><div class="role-action-buttons effect-card-toolbar"><button id="effectCardNew" type="button">＋ 新增效果卡</button><button id="effectCardReload" type="button" class="alt">刷新卡库</button></div><dialog id="effectCardDialog" class="effect-card-dialog"><div class="effect-card-dialog-head"><h3 id="effectCardDialogTitle">新增效果卡</h3><button id="effectCardDialogClose" type="button" class="alt">关闭</button></div><div class="effect-card-basic-grid"><label>卡牌编号<input id="effectCardCode" maxlength="24" placeholder="例如 EC001"></label><label>卡牌名称<input id="effectCardName" maxlength="40" placeholder="输入卡牌名称"></label></div><div class="effect-card-image-upload"><div class="effect-card-image-main"><label for="effectCardImageFile">卡牌图片</label><input id="effectCardImageFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="effectCardImage" type="hidden"><p id="effectCardImageStatus" class="muted">上传 JPG、PNG 或 WebP 图片，最大 5 MB</p></div><div class="effect-card-image-preview-wrap"><img id="effectCardImagePreview" class="hidden" alt="卡牌图片预览"><button id="effectCardImageRemove" type="button" class="alt hidden">移除图片</button></div></div><label>效果说明<textarea id="effectCardText" rows="4" maxlength="2000" placeholder="填写这张卡牌的效果说明"></textarea></label><label>使用条件<textarea id="effectCardCondition" rows="3" maxlength="500" placeholder="填写使用条件，没有可留空"></textarea></label><div class="effect-card-options"><label><input id="effectCardAllowDuplicate" type="checkbox"> 允许重复获得</label><label><input id="effectCardEnabled" type="checkbox" checked> 启用此卡</label></div><div class="role-action-buttons effect-card-dialog-actions"><button id="effectCardSave" type="button">保存新增</button><button id="effectCardCancel" type="button" class="alt">取消</button></div></dialog><p id="effectCardStatus" class="muted">读取效果卡库后显示卡牌列表。</p><div id="effectCardList" class="phase-controls"><p class="muted">尚未载入卡牌。</p></div></section></div><div id="hostPageAwakeningLegacy" class="hidden"><section class="phase-controls" style="margin-top:14px">
 <h3>📜 本局觉醒记录</h3>
@@ -1495,7 +1418,7 @@ input::placeholder,textarea::placeholder {
   <div class="player-rule-dialog"><button id="playerCardRuleClose" type="button" class="alt">关闭</button><h3 id="playerCardRuleTitle"></h3><div id="playerCardRuleBody"></div></div>
 </div>
 </div>
-<div id="screen" class="panel hidden"><div id="screenPresetWarning" role="status" aria-live="polite"></div><header class="screen-header"><div class="screen-brand">☾ <strong>狼声夜宴</strong></div><div class="screen-phase-top"><span>当前阶段</span><strong id="screenPhase">等待开始</strong></div><span id="screenRound" hidden>狼声夜宴</span></header><div class="screen-layout"><aside class="screen-side screen-left"><h3>游戏信息</h3><div class="screen-stat"><span>玩家人数</span><strong id="screenPlayerCount">0人</strong></div><div class="screen-stat"><span>存活人数</span><strong id="screenAliveCount">0人</strong></div><div class="screen-stat"><span>出局人数</span><strong id="screenDeadCount">0人</strong></div><div class="screen-stat"><span>当前轮次</span><strong id="screenRoundCount">-</strong></div></aside><section class="screen-table-stage"><div class="screen-table-ring"></div><div id="screenPlayers"></div><div class="screen-center-panel"><div class="screen-moon">☾</div><h1 id="sceneTitle" style="display:none!important;visibility:hidden!important">狼声夜宴</h1><h2 id="sceneMessage"></h2></div></section></div><pre id="screenState"></pre></div>
+<div id="screen" class="panel hidden" aria-label="投屏端重建中"></div>
 <div id="playerActionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-card"><h2 id="playerActionTitle">玩家操作</h2><p id="playerActionDescription" class="muted"></p><label id="playerActionNameWrap" class="hidden">新玩家昵称<input id="playerActionName" maxlength="16" placeholder="请输入新玩家昵称"></label><label id="playerActionSeatWrap" class="hidden">目标号码<input id="playerActionSeat" type="number" min="1" max="20" step="1"></label><div class="modal-actions"><button id="playerActionConfirm" type="button">确认</button><button id="playerActionCancel" class="alt" type="button">取消</button></div></div></div>
 <div id="victoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victoryModalTitle"><div class="modal-card" style="text-align:center"><div style="font-size:42px;margin-bottom:8px">🏆</div><h2 id="victoryModalTitle">本局胜利</h2><p id="victoryModalMessage" style="font-size:20px;font-weight:900;color:#e8c875"></p><p id="victoryModalReason" class="muted"></p><div class="modal-actions"><button id="victoryModalClose" type="button">确定</button></div></div></div>
 <div id="endGameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="endGameTitle"><div class="modal-card"><h2 id="endGameTitle">结束当前对局？</h2><p>房间和玩家座位会保留，身份会清除；本局历史记录会保留到下一局开始。</p><p class="muted">结束后可重新配置身份，再开始下一局。</p><div class="modal-actions"><button id="endGameConfirm" type="button">确认结束本局</button><button id="endGameCancel" class="alt" type="button">取消</button></div></div></div>
@@ -2015,8 +1938,7 @@ try{
   }
  }
 
- if(s.mode==='screen'){let d=await api('state',{mode:'screen',roomCode:s.code,screenTopic:s.screen}),p=d.publicState||{};ensureAudienceRealtime(s.screen);window.__achoGameActive=p.status==='in_game';if(screenDanmakuRoomStatus&&screenDanmakuRoomStatus!==p.status&&(p.status==='waiting'||p.status==='ended')){screenDanmakuQueue=[];document.querySelectorAll('.screen-danmaku-bubble').forEach(el=>el.remove());screenDanmakuActive=0;}screenDanmakuRoomStatus=p.status;applyScreenPreset();const isRoyalBall=$('screen').classList.contains('preset-one');$('sceneTitle').textContent='狼声夜宴';const lobbyWaiting=p.status!=='in_game'&&p.status!=='ended',lobbyFull=(p.players||[]).length>=Number(p.maxPlayers||20),screenFlow=p.dayFlow||{},screenSpeaker=screenFlow.stage==='speech'?(p.players||[]).find(x=>Number(x.seat)===Number(screenFlow.currentSeat)):null,screenMessage=screenFlow.stage==='speech'&&screenSpeaker?(Number(screenFlow.currentSeat)+'号玩家，'+String(screenSpeaker.name||'玩家')+'，开始发言'):p.screenMessage||'';$('sceneMessage').textContent=p.status==='ended'?(p.winReason||((isDarkFactionWinner(p.winner)?'夜枭阵营':'平民阵营')+'获胜！')):p.phase==='opening'?'最后准备时间，夜幕即将降临。':lobbyWaiting?(lobbyFull?'人数已满，等待开局':'等待玩家入场'):screenMessage;const sceneId=String(p.screenScene||''),sceneText=[sceneId,p.screenTitle,p.screenMessage].filter(Boolean).join(' '),stageClass=p.status==='ended'?'stage-victory':p.status!=='in_game'?'stage-lobby':sceneId==='night'?'stage-night':['voting','runoff','results'].includes(sceneId)?'stage-vote':['day','speech','elimination'].includes(sceneId)?'stage-dawn':/(天黑|夜晚|黑夜|夜幕)/.test(sceneText)?'stage-night':/(天亮|黎明|白天|清晨)/.test(sceneText)?'stage-dawn':/(投票|放逐|表决)/.test(sceneText)?'stage-vote':'';['stage-lobby','stage-night','stage-dawn','stage-vote','stage-victory','victory-wolves','victory-villagers'].forEach(k=>$('screen').classList.toggle(k,k===stageClass||k==='victory-wolves'&&p.status==='ended'&&isDarkFactionWinner(p.winner)||k==='victory-villagers'&&p.status==='ended'&&!isDarkFactionWinner(p.winner)));window.__serverScreenDefaultAvatar=p.screenDefaultAvatar||'';window.__activeScreenDefaultAvatar=window.__serverScreenDefaultAvatar;const presetSync=window.__applyServerScreenPreset?await window.__applyServerScreenPreset(p.activeScreenPresetId||'',p.screenLayout||'cards',p.screenBackgroundMode||'unified'):{ok:false};const presetWarning=$('screenPresetWarning');if(presetWarning){const warningText=presetSync.error?'古堡预设读取/应用失败：'+String(presetSync.error).slice(0,180):presetSync.missing?'当前房间尚未设置有效的云端投屏预设。':'';presetWarning.textContent=warningText;presetWarning.classList.toggle('is-visible',!!warningText);}const sceneKey=String(p.activeScreenPresetId||'')+'|'+String(p.screenScene||'')+'|'+stageClass+'|'+String(p.screenAnimationNonce||0);if($('screen').dataset.sceneKey!==sceneKey){$('screen').dataset.sceneKey=sceneKey;$('screen').classList.remove('scene-transition');void $('screen').offsetWidth;$('screen').classList.add('scene-transition');}const roster=(p.players||[]),alive=roster.filter(x=>x.alive).length,dead=roster.length-alive;$('screenPlayerCount').textContent=roster.length+'人';$('screenAliveCount').textContent=alive+'人';$('screenDeadCount').textContent=dead+'人';$('screenRoundCount').textContent=p.round?'第'+p.round+'轮':'进行中';if(isRoyalBall){const bannerFlow=p.dayFlow||{},dayNo=Math.max(1,Number(p.dayCount??p.day??p.round??1)||1),sceneName=String(p.screenScene||''),sceneLabel=[sceneName,p.screenTitle,p.screenMessage].filter(Boolean).join(' ');let bannerText='天亮了';if(p.status!=='in_game'&&p.status!=='ended'){bannerText=(p.players||[]).length>=Number(p.maxPlayers||20)?'等待游戏开始':'等候玩家入场'}else if(p.status==='ended'){bannerText='游戏结束'}else if(bannerFlow.stage==='speech'||sceneName==='speech'||/开始发言|玩家发言/.test(sceneLabel)){bannerText='开始发言'}else if(bannerFlow.stage==='discussion'||sceneName==='discussion'||/开始讨论|公讨/.test(sceneLabel)){bannerText='开始讨论'}else if(['voting','runoff'].includes(bannerFlow.stage)||['voting','runoff','results'].includes(sceneName)||['voting','runoff'].includes(p.phase)||/开始投票|投票/.test(sceneLabel)){bannerText='开始投票'}else if(sceneName==='day'||sceneName==='dawn'||p.phase==='day'||/天亮|黎明|白天/.test(sceneLabel)){bannerText='天亮了'}else if(sceneName==='night'||p.phase==='night'||/天黑|夜晚|黑夜/.test(sceneLabel)){bannerText='天黑了'}$('screenRound').textContent=p.status!=='in_game'&&p.status!=='ended'?bannerText:p.status==='ended'?bannerText:'第'+dayNo+'天，'+bannerText}else{$('screenRound').textContent=p.round?'第'+p.round+'轮 · 狼声夜宴':'狼声夜宴'}$('screenPhase').textContent=p.status==='waiting'?((p.players||[]).length>=Number(p.maxPlayers||20)?'人数已满，等待开局':'等待玩家入场'):p.status==='ended'?'本局已结束':(p.screenTitle||p.screenScene||'游戏进行中');const voteRows=Array.isArray(p.voteReveal)?p.voteReveal:[],voteBySeat=new Map(voteRows.map(v=>[Number(v.seat),v])),voteSig=voteRows.map(v=>[v.seat,v.target,v.abstain].join(':')).join('|'),dayFlow=p.dayFlow||{},speechHint=[p.screenMessage,p.screenTitle,p.screenScene].filter(Boolean).join(' '),speakerMatch=speechHint.match(/(?:轮到|当前由)\s*(\d{1,2})\s*号(?:玩家)?(?:开始|正在)?发言|(\d{1,2})\s*号玩家[，,、]\s*(?:开始|正在)发言/),hintedSpeaker=speakerMatch?(speakerMatch[1]||speakerMatch[2]):'',speakingSeat=dayFlow.stage==='speech'?Number(dayFlow.currentSeat||0):(p.phase==='day'&&hintedSpeaker?Number(hintedSpeaker):0),voteCounts=new Map();voteRows.forEach(v=>{if(!v.abstain&&v.target)voteCounts.set(Number(v.target),(voteCounts.get(Number(v.target))||0)+1)});const maxVisibleVotes=voteRows.length?Math.max(0,...voteCounts.values()):0,topVoteSeats=new Set(maxVisibleVotes?[...voteCounts].filter(([,n])=>n===maxVisibleVotes).map(([seat])=>seat):[]);const rosterCount=roster.length,playersLayer=$('screenPlayers');playersLayer.classList.toggle('roster-compact',rosterCount>=15);playersLayer.classList.toggle('roster-medium',rosterCount>=9&&rosterCount<15);playersLayer.classList.toggle('roster-open',rosterCount<9);playersLayer.style.setProperty('--screen-seat-rows',String(Math.max(1,Math.ceil(rosterCount/2))));const isPlaqueLayout=$('screen').dataset.screenLayout==='plaque';playersLayer.style.setProperty('grid-template-rows',isPlaqueLayout?'repeat(2,minmax(0,1fr))':'repeat('+Math.max(1,Math.ceil(rosterCount/2))+',minmax(0,1fr))','important');playersLayer.style.setProperty('grid-template-columns',isPlaqueLayout?'repeat('+Math.max(1,Math.ceil(rosterCount/2))+',minmax(0,1fr))':'minmax(0,31%) minmax(0,31%)','important');playersLayer.style.setProperty('grid-auto-flow','row','important');const sig=roster.map(x=>[x.seat,x.name,x.alive,x.avatar||'',x.customAvatar||x.custom_avatar||'',x.avatarUrl||x.avatar_url||'',x.profileAvatar||x.profile_avatar||'',Number(x.seat)===speakingSeat,topVoteSeats.has(Number(x.seat))].join(':')).join('|')+'#'+voteSig+'#'+String(dayFlow.stage||'')+':'+speakingSeat+'#preset:'+String(p.activeScreenPresetId||'')+'#defaultAvatar:'+String(p.screenDefaultAvatar||'');if(playersLayer.dataset.signature!==sig){playersLayer.dataset.signature=sig;playersLayer.innerHTML=buildScreenPlayerMarkup(roster,{speakingSeat,topVoteSeats,voteRows})}$('screenState').textContent=''}
- }catch(e){if(window.__achoPresetPreviewMode){window.__achoPollingStopped=true;refreshQueued=false;if(timer)clearInterval(timer);const message=e.httpStatus===404?'房间不存在或投屏凭证已失效':e.message==='invalid_screen_token'?'投屏凭证无效，请从主持端重新打开预览':('连接房间失败：'+(e.message||String(e)));$('sceneMessage').textContent=message;$('screenPhase').textContent='预览连接异常';$('screenPlayers').innerHTML='';$('screenPlayerCount').textContent='0人';$('screenAliveCount').textContent='0人';$('screenDeadCount').textContent='0人';return}if(e.httpStatus===404&&['host','player','screen'].includes(s.mode)){window.__achoPollingStopped=true;refreshQueued=false;clearSession();say('房间已过期或不存在，已停止自动同步。请返回大厅重新创建或加入房间。');return}if(e.message==='invalid_host_token'||e.message==='invalid_player_token'||e.message==='invalid_screen_token'){window.__achoPollingStopped=true;refreshQueued=false;if(timer)clearInterval(timer);}if(s.mode==='host'){const info=$('hostInfo');if(info)info.textContent='房间 '+(s.code||'')+' · 同步暂时失败：'+(e&&e.message?e.message:String(e))+(window.__achoPollingStopped?'，自动同步已暂停，请重新验证凭证':'，系统会自动重试');}if(e.message==='invalid_host_token'){say('主持凭证验证失败，房间 '+(s.code||'')+'。自动同步已暂停，请重新验证主持凭证。安全诊断：'+(e.diagnostic?JSON.stringify(e.diagnostic):'无诊断数据')+'。请勿重复创建。')}else if(e.message==='invalid_player_token'){const oldCode=s.code||'',oldName=s.me?.name||'';try{localStorage.removeItem('acho_ww_player_session_v1');sessionStorage.removeItem('acho_ww_session_v1')}catch(storageError){}s={mode:'',code:'',host:'',screen:'',player:'',me:null};show('home');$('code').value=oldCode;$('name').value=oldName;say('你已被请离或离开房间，原玩家资料已清除。重新加入将作为新玩家。')}else if(e.message==='invalid_screen_token'){say('投屏凭证验证失败，自动同步已暂停，请重新验证投屏凭证。')}else say('刷新失败：'+e.message)}finally{busy=false;if(refreshQueued&&!window.__achoPollingStopped){refreshQueued=false;Promise.resolve().then(()=>refresh())}}}
+ if(s.mode==='screen'){/* 投屏端已清空，等待全新重建。 */}if(window.__achoPresetPreviewMode){window.__achoPollingStopped=true;refreshQueued=false;if(timer)clearInterval(timer);const message=e.httpStatus===404?'房间不存在或投屏凭证已失效':e.message==='invalid_screen_token'?'投屏凭证无效，请从主持端重新打开预览':('连接房间失败：'+(e.message||String(e)));$('sceneMessage').textContent=message;$('screenPhase').textContent='预览连接异常';$('screenPlayers').innerHTML='';$('screenPlayerCount').textContent='0人';$('screenAliveCount').textContent='0人';$('screenDeadCount').textContent='0人';return}if(e.httpStatus===404&&['host','player','screen'].includes(s.mode)){window.__achoPollingStopped=true;refreshQueued=false;clearSession();say('房间已过期或不存在，已停止自动同步。请返回大厅重新创建或加入房间。');return}if(e.message==='invalid_host_token'||e.message==='invalid_player_token'||e.message==='invalid_screen_token'){window.__achoPollingStopped=true;refreshQueued=false;if(timer)clearInterval(timer);}if(s.mode==='host'){const info=$('hostInfo');if(info)info.textContent='房间 '+(s.code||'')+' · 同步暂时失败：'+(e&&e.message?e.message:String(e))+(window.__achoPollingStopped?'，自动同步已暂停，请重新验证凭证':'，系统会自动重试');}if(e.message==='invalid_host_token'){say('主持凭证验证失败，房间 '+(s.code||'')+'。自动同步已暂停，请重新验证主持凭证。安全诊断：'+(e.diagnostic?JSON.stringify(e.diagnostic):'无诊断数据')+'。请勿重复创建。')}else if(e.message==='invalid_player_token'){const oldCode=s.code||'',oldName=s.me?.name||'';try{localStorage.removeItem('acho_ww_player_session_v1');sessionStorage.removeItem('acho_ww_session_v1')}catch(storageError){}s={mode:'',code:'',host:'',screen:'',player:'',me:null};show('home');$('code').value=oldCode;$('name').value=oldName;say('你已被请离或离开房间，原玩家资料已清除。重新加入将作为新玩家。')}else if(e.message==='invalid_screen_token'){say('投屏凭证验证失败，自动同步已暂停，请重新验证投屏凭证。')}else say('刷新失败：'+e.message)}finally{busy=false;if(refreshQueued&&!window.__achoPollingStopped){refreshQueued=false;Promise.resolve().then(()=>refresh())}}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function act(action,extra={}){try{await api('player',{roomCode:s.code,playerToken:s.player,action,...extra});say('操作已提交：'+action);refresh()}catch(e){say('操作失败：'+e.message)}}
 function bindPlayerDanmaku(){const input=document.getElementById('playerDanmakuInput'),count=document.getElementById('playerDanmakuCount'),button=document.getElementById('playerDanmakuSend');if(!input||!button||input.dataset.bound==='1')return;input.dataset.bound='1';input.addEventListener('input',()=>{if(count)count.textContent=Array.from(input.value).length+'/5'});button.addEventListener('click',sendPlayerDanmaku);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendPlayerDanmaku()}})}
@@ -2934,515 +2856,65 @@ input::placeholder,textarea::placeholder {
 }
 </style>
 
-<script id="screen-preset-image-store">
-(function(){
- const DB_NAME='acho_screen_preset_assets_v1',STORE='images',KEY='acho_ww_custom_screen_presets_v1';
- const cache=new Map(),fields=['background','dayBackground','nightBackground'];
- function openDb(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window))return reject(Error('当前浏览器不支持 IndexedDB'));const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('打开图片数据库失败'))})}
- function idFor(id,field){return String(id)+':'+field+':'+crypto.randomUUID()}
- async function put(id,field,data){const blob=data instanceof Blob?data:await(await fetch(data)).blob();if(!blob.type||!blob.type.startsWith('image/'))throw Error('背景图片格式无效');const db=await openDb();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({blob,type:blob.type,updatedAt:Date.now()},idFor(id,field));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('保存背景图片失败'));tx.onabort=()=>reject(tx.error||Error('保存背景图片失败'))});db.close();return idFor(id,field)}
- async function getUrl(key){if(cache.has(key))return cache.get(key);const db=await openDb();const record=await new Promise((resolve,reject)=>{const req=db.transaction(STORE,'readonly').objectStore(STORE).get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('读取背景图片失败'))});db.close();if(!record||!record.blob)return null;const url=URL.createObjectURL(record.blob);cache.set(key,url);return url}
- async function remove(key){if(!key)return;const db=await openDb();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('移除背景图片失败'))});db.close();const url=cache.get(key);if(url)URL.revokeObjectURL(url);cache.delete(key)}
- async function hydrate(preset){const p=JSON.parse(JSON.stringify(preset||{}));p.__idbRefs={};let migrated=false;for(const field of fields){const value=p[field];if(typeof value==='string'&&value.startsWith('data:image/')){const key=await put(p.id||'system-default-gothic',field,value);p[field]={__idbImage:key};migrated=true}const ref=p[field]&&typeof p[field]==='object'?p[field].__idbImage:null;if(ref){p.__idbRefs[field]=ref;p[field]=await getUrl(ref);if(!p[field])p[field]=null}}if(migrated){try{const all=JSON.parse(localStorage.getItem(KEY)||'[]');const index=Array.isArray(all)?all.findIndex(x=>x&&x.id===p.id):-1;if(index>=0){const stored={...p};delete stored.__idbRefs;localStorage.setItem(KEY,JSON.stringify(all.map((x,i)=>i===index?stored:x)))}}catch(e){throw Error('图片已迁移，但更新本地预设索引失败：'+(e.message||e))}}return p}
- async function persist(preset){const p={...preset},refs=p.__idbRefs||{},deleteKeys=[];for(const field of fields){const value=p[field];let key=null;if(typeof value==='string'&&value.startsWith('data:image/'))key=await put(p.id||'system-default-gothic',field,value);else if(typeof value==='string'&&value.startsWith('blob:'))key=refs[field]||await put(p.id||'system-default-gothic',field,value);else if(value&&typeof value==='object'&&value.__idbImage)key=value.__idbImage;if(key){p[field]={__idbImage:key};if(refs[field]&&refs[field]!==key)deleteKeys.push(refs[field])}else{p[field]=null;if(refs[field])deleteKeys.push(refs[field])}}delete p.__idbRefs;p.__idbDeleteKeys=deleteKeys;return p}
- window.__screenPresetImageStore={hydrate,persist,remove,fields};
-})();
-</script>
-<script>
-(function(){
-window.__ACHO_SCREEN_PRESET_SUPABASE_URL='https://yukyfbxyhpkoaxrgvxfs.supabase.co';
-window.__ACHO_SCREEN_PRESET_SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1a3lmYnh5aHBrb2F4cmd2eGZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNDgwNzYsImV4cCI6MjExMjgyNDA3Nn0.5lenwEZEjq2XKXaKibOSxW7vsUn4lT6Z15SaMPVmfBk';
- const $=id=>document.getElementById(id);
- const SYSTEM_DEFAULT={id:'system-default-gothic',name:'系统默认预设',layout:'circle',backgroundMode:'unified',background:null,dayBackground:null,nightBackground:null,defaultAvatar:null,systemDefault:true};
- const DEFAULT_VISUAL={seatBorder:'#e8c779',avatarBorder:'#e8c779',infoBorder:'#e8c779',seatFill:'#10264a',text:'#fff1d1',alive:'#9ddfc1',dead:'#d2d2d7',seatWidth:1.5,avatarWidth:2,infoWidth:1.5,seatFrameImage:'',avatarFrameImage:'',infoFrameImage:''};
- function apply(p,layoutFallback='circle'){const screen=$('screen');if(!screen)return;const layout=p?.layout==='plaque'?'plaque':'circle';screen.dataset.screenLayout=layout;window.__activeScreenDefaultAvatar=(p?.previewDraft===true?p?.defaultAvatar:(window.__serverScreenDefaultAvatar||p?.defaultAvatar))||'';screen.classList.remove('preset-one','preset-two','preset-three','preset-four');screen.dataset.customPreset=p?.id||'';let style=document.getElementById('customScreenPresetStyle');if(!style){style=document.createElement('style');style.id='customScreenPresetStyle';document.head.appendChild(style)}if(!p){style.textContent='';return}const bg=p.backgroundMode==='daynight'?(screen.classList.contains('stage-night')?p.nightBackground:p.dayBackground):p.background;const bgStyle=bg?'#screen[data-custom-preset="'+CSS.escape(p.id)+'"]{background-image:url("'+bg+'")!important;background-size:cover!important;background-position:center!important}':'';const v={...DEFAULT_VISUAL,...(p.visual||{})};
- const visualRule='#screen #screenPlayers .screen-player{border-color:'+v.seatBorder+'!important;border-width:'+v.seatWidth+'px!important;background:'+v.seatFill+'!important;color:'+v.text+'!important}#screen #screenPlayers .screen-player .screen-avatar{border-color:'+v.avatarBorder+'!important;border-width:'+v.avatarWidth+'px!important}#screen .screen-center-panel,#screen #sceneMessage,#screen #screenEvents{border-color:'+v.infoBorder+'!important;border-width:'+v.infoWidth+'px!important}#screen #screenPlayers .screen-player .screen-name,#screen #screenPlayers .screen-player .screen-name-row .screen-name{color:'+v.text+'!important}#screen #screenPlayers .screen-player .screen-alive{color:'+v.alive+'!important}#screen #screenPlayers .screen-player.is-dead .screen-alive{color:'+v.dead+'!important}';
- const frameRule=(selector,src)=>src?selector+'{border-style:solid!important;border-image-source:url("'+src+'")!important;border-image-slice:30 fill!important;border-image-width:18px!important;border-image-repeat:stretch!important}':'';
- const frameImageRules=frameRule('#screen #screenPlayers .screen-player',v.seatFrameImage)+frameRule('#screen #screenPlayers .screen-player .screen-avatar',v.avatarFrameImage)+frameRule('#screen .screen-center-panel,#screen #sceneMessage,#screen #screenEvents',v.infoFrameImage);
- const stageRule='#screen .screen-table-stage{position:relative!important;isolation:isolate!important;min-height:65vh!important;overflow:visible!important}';if(layout==='circle'){style.textContent=visualRule+frameImageRules+bgStyle+stageRule+'#screen #screenPlayers{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important}#screen #screenPlayers .screen-player{position:absolute!important;left:var(--seat-x)!important;top:var(--seat-y)!important;transform:translate(-50%,-50%)!important;width:clamp(82px,9.2vw,142px)!important;max-width:none!important;min-height:clamp(92px,10vw,150px)!important;box-sizing:border-box!important}#screen .screen-table-ring{display:block!important}';return}
- if(layout==='plaque'){style.textContent=visualRule+frameImageRules+bgStyle+stageRule+'#screen .screen-layout{display:block!important;grid-template-columns:minmax(0,1fr)!important}#screen .screen-side{display:none!important}#screen .screen-table-stage{width:100%!important;max-width:none!important;min-height:72vh!important}#screen .screen-center-panel{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:5!important;width:min(40%,520px)!important;max-width:40%!important;min-height:100px!important;padding:clamp(12px,1.6vw,22px)!important;border:1px solid rgba(198,165,107,.75)!important;border-radius:14px!important;background:linear-gradient(145deg,rgba(9,22,49,.96),rgba(19,37,72,.94))!important;box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 0 18px rgba(198,165,107,.12)!important;box-sizing:border-box!important}#screen .screen-center-panel .screen-moon{display:none!important}#screen .screen-center-panel h1,#screen .screen-center-panel h2{color:#f2e8d2!important;text-align:center!important}#screen .screen-table-ring{display:none!important}#screen #screenPlayers{display:grid!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;margin:0!important;padding:clamp(12px,1.6vw,24px)!important;box-sizing:border-box!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;gap:clamp(8px,1vw,15px)!important;overflow:auto!important}#screen #screenPlayers .screen-player{position:relative!important;left:auto!important;top:auto!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;width:100%!important;max-width:clamp(104px,10vw,166px)!important;justify-self:center!important;height:100%!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent url(\"'+(v.seatFrameImage||'./assets/plaque/file_00000000684482078a0ca2a7ed5df020.png')+'\") center/100% 100% no-repeat!important;box-shadow:none!important;animation:none!important;box-sizing:border-box!important;overflow:visible!important;isolation:isolate!important}#screen #screenPlayers .screen-player:before{content:none!important}#screen #screenPlayers .screen-player:after{content:none!important}#screen #screenPlayers .screen-player .screen-avatar{position:relative!important;z-index:1!important;order:1!important;flex:0 0 auto!important;width:clamp(44px,4vw,68px)!important;height:clamp(44px,4vw,68px)!important;margin:22% auto 0!important;border:2px solid #c6a56b!important;border-radius:50%!important;box-shadow:0 0 0 3px rgba(8,14,17,.8),0 0 14px rgba(129,158,137,.2)!important;overflow:hidden!important}#screen #screenPlayers .screen-player .screen-name-row{position:relative!important;z-index:1!important;order:2!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:84%!important;margin:0 auto!important;position:absolute!important;top:76%!important;left:8%!important}#screen #screenPlayers .screen-player .screen-seat{position:relative!important;inset:auto!important;order:1!important;flex:0 0 20px!important;width:20px!important;height:20px!important;min-height:20px!important;margin:0!important;border:1px solid #9cae9b!important;border-radius:50%!important;background:#30443b!important;color:#e4e9d8!important;display:grid!important;place-items:center!important}#screen #screenPlayers .screen-player .screen-name{position:relative!important;z-index:1!important;order:2!important;min-width:0!important;width:calc(100% - 26px)!important;min-height:24px!important;margin:0!important;padding:3px 4px!important;border:0!important;border-radius:3px!important;background:rgba(18,37,36,.92)!important;color:#f2e8d2!important;font-size:clamp(10px,.9vw,14px)!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}#screen #screenPlayers .screen-player .screen-alive{position:relative!important;z-index:1!important;order:3!important;position:absolute!important;top:88%!important;left:0!important;width:100%!important;margin:0!important;color:#b8d6bf!important;font-size:clamp(9px,.72vw,12px)!important}#screen #screenPlayers .screen-player.is-speaking{border-color:#e2c47b!important;box-shadow:inset 0 0 0 3px rgba(226,196,123,.28),0 0 22px rgba(226,196,123,.25),0 7px 18px #0009!important}#screen #screenPlayers .screen-player.is-speaking .screen-avatar{border-color:#f0d18a!important;box-shadow:0 0 0 3px rgba(240,209,138,.25),0 0 24px rgba(240,209,138,.45)!important}#screen #screenPlayers .screen-player.is-dead{filter:grayscale(.8);opacity:.62}@keyframes plaqueFrameGlow{0%,75%,100%{border-color:#718b7b;box-shadow:inset 0 0 0 3px #0b1215,inset 0 0 18px #829b8a22,0 7px 18px #0009}88%{border-color:#c4b27b;box-shadow:inset 0 0 0 3px #0b1215,inset 0 0 20px #a8c4a944,0 0 18px #9bb39b55,0 7px 18px #0009}}@keyframes plaqueMist{from{transform:translate3d(-2%,0,0);opacity:.55}to{transform:translate3d(2%,1%,0);opacity:.95}}@keyframes plaqueCloth{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}@media(max-width:900px){#screen #screenPlayers .screen-player{max-width:clamp(82px,12vw,136px)!important}}@media(max-width:650px){#screen #screenPlayers .screen-player{max-width:clamp(74px,15vw,112px)!important}}@media(prefers-reduced-motion:reduce){#screen #screenPlayers .screen-player,#screen #screenPlayers .screen-player:before,#screen #screenPlayers .screen-player:after{animation:none!important}}';return}
- if(layout==='cards'){style.textContent=visualRule+frameImageRules+bgStyle+stageRule+'#screen .screen-table-ring{display:none!important}#screen #screenPlayers{display:grid!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;margin:0!important;padding:clamp(12px,1.6vw,24px)!important;box-sizing:border-box!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;grid-auto-flow:row!important;align-content:stretch!important;justify-content:stretch!important;justify-items:stretch!important;align-items:stretch!important;gap:clamp(8px,1vw,15px)!important;overflow:auto!important}#screen #screenPlayers .screen-player{position:relative!important;left:auto!important;top:auto!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:clamp(5px,.8vh,10px)!important;width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;padding:clamp(8px,.8vw,13px) 6px!important;border:1.5px solid #d8b66a!important;border-radius:12px!important;background:linear-gradient(160deg,rgba(24,43,72,.98),rgba(7,19,42,.98))!important;box-shadow:0 7px 18px #0007,inset 0 0 16px #dcb65a18!important;box-sizing:border-box!important;overflow:hidden!important}#screen #screenPlayers .screen-player .screen-avatar{position:relative!important;order:1!important;flex:0 0 auto!important;width:clamp(42px,5vw,76px)!important;height:clamp(42px,5vw,76px)!important;max-width:78%!important;aspect-ratio:1/1!important;margin:clamp(4px,.6vh,9px) auto 2px!important;border:2px solid #e8c779!important;border-radius:9px!important;box-shadow:0 0 0 3px #e8c77920,0 5px 16px #0008!important}#screen #screenPlayers .screen-player .screen-name-row{position:relative!important;order:2!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:100%!important;max-width:100%!important;margin:0!important;white-space:normal!important}#screen #screenPlayers .screen-player .screen-name-row .screen-seat{position:relative!important;inset:auto!important;order:1!important;flex:0 0 27px!important;width:27px!important;min-width:27px!important;height:27px!important;min-height:27px!important;margin:0!important}#screen #screenPlayers .screen-player .screen-name-row .screen-name{position:relative!important;order:2!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:27px!important;padding:5px 4px!important;font-size:clamp(10px,.9vw,14px)!important;white-space:nowrap!important}#screen #screenPlayers .screen-player .screen-alive{position:relative!important;order:3!important;width:100%!important;margin:2px auto 0!important;font-size:clamp(9px,.72vw,12px)!important;text-align:center!important}@media(max-width:900px){#screen #screenPlayers{grid-template-columns:repeat(4,minmax(0,1fr))!important}}@media(max-width:650px){#screen #screenPlayers{grid-template-columns:repeat(3,minmax(0,1fr))!important}}@media(max-width:460px){#screen #screenPlayers{grid-template-columns:repeat(2,minmax(0,1fr))!important}}';return}
- style.textContent=visualRule+frameImageRules+bgStyle+stageRule+'#screen .screen-table-ring{display:none!important}#screen #screenPlayers{display:grid!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;margin:0!important;padding:clamp(12px,2vw,24px)!important;box-sizing:border-box!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;align-content:center!important;justify-content:center!important;justify-items:center!important;align-items:center!important;gap:clamp(8px,1.2vw,18px)!important;overflow:auto!important}#screen #screenPlayers .screen-player{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:clamp(82px,9.2vw,142px)!important;max-width:100%!important;min-height:clamp(92px,10vw,150px)!important;box-sizing:border-box!important}';}
- window.__applyServerScreenPreset=async function(id,layout,backgroundMode){
-  const targetId=id||'screen-preset-ring';
-  try{
-   const response=await fetch(window.__ACHO_SCREEN_PRESET_SUPABASE_URL+'/functions/v1/acho-screen-presets',{method:'POST',headers:{'Content-Type':'application/json','apikey':window.__ACHO_SCREEN_PRESET_SUPABASE_KEY},body:JSON.stringify({action:'list'}),cache:'no-store'});
-   const data=await response.json();if(!response.ok||data.error)throw Error(data.error||'预设读取失败');
-   const row=(data.presets||[]).find(x=>x.id===targetId);
-   if(!row){apply(SYSTEM_DEFAULT);return {ok:false,missing:true}}
-   const preset={...row.preset,id:row.id,name:row.name};
-   apply(preset,layout);return {ok:true,missing:false,preset};
-  }catch(error){console.error('云端投屏预设读取/应用失败',error);return {ok:false,error:String(error?.message||error||'preset_load_failed')}}
- };
- apply(SYSTEM_DEFAULT);
-})();
-</script>
+
+<script>window.__applyServerScreenPreset=async()=>({ok:false,missing:true,error:"投屏端正在重建"});</script>
 <style id="player-silence-hidden-fix">#player .player-status-chip.hidden{display:none!important}</style>
 
-<style id="circular-projection-refine">
-/* Refined circular projection: quiet blue orbit, no heavy gold ring or moon ornament */
-#screen .screen-table-ring{
-  display:none!important;
-}
-#screen .screen-table-ring:before,
-#screen .screen-table-ring:after{
-  display:none!important;
-  content:none!important;
-}
-#screen .screen-moon{display:none!important}
-#screen .screen-center-panel{
-  width:34%!important;min-height:26%!important;
-  padding:clamp(12px,1.5vw,22px)!important;
-  border:1px solid rgba(139,169,218,.28);
-  border-radius:22px;
-  background:linear-gradient(145deg,rgba(9,22,49,.78),rgba(19,37,72,.64));
-  box-shadow:0 14px 40px rgba(0,0,0,.22),inset 0 1px rgba(218,231,255,.06);
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-}
-#screen #sceneMessage{
-  border:0!important;border-radius:14px!important;
-  background:transparent!important;box-shadow:none!important;
-  color:#e8efff!important;text-shadow:0 2px 14px rgba(0,0,0,.38);
-  letter-spacing:.04em;
-}
-/* Keep player seats as portrait medallions, never rectangular cards */
-#screen #screenPlayers .screen-player{
-  border:0!important;background:transparent!important;
-  box-shadow:none!important;border-radius:0!important;
-}
-#screen #screenPlayers .screen-player.is-speaking .screen-avatar{
-  border-color:#f0d18a!important;
-  box-shadow:0 0 0 3px rgba(240,209,138,.24),0 0 24px rgba(240,209,138,.42)!important;
-}
-@media(max-width:760px){
- #screen .screen-center-panel{width:38%!important;min-height:24%!important;padding:8px!important}
- #screen .screen-table-ring{width:66%!important;height:66%!important}
-}
-</style>
-
-
-<style id="circular-seat-plaque-refine">
-/* Unified seat plaque: number and player name read as one elegant nameplate */
-#screen #screenPlayers .screen-player{
-  width:clamp(116px,8.8vw,158px)!important;
-  padding:0 3px 2px!important;
-}
-#screen #screenPlayers .screen-player .screen-avatar{
-  width:clamp(76px,6.1vw,106px)!important;
-  height:clamp(76px,6.1vw,106px)!important;
-  border:2px solid rgba(239,207,133,.95)!important;
-  box-shadow:0 0 0 2px rgba(7,18,42,.9),0 0 15px rgba(111,157,225,.38)!important;
-}
-#screen #screenPlayers .screen-player .screen-seat{
-  left:2px!important;
-  top:clamp(83px,6.85vw,119px)!important;
-  width:clamp(27px,2.05vw,36px)!important;
-  height:clamp(27px,2.05vw,36px)!important;
-  border:1px solid #e9d39d!important;
-  background:linear-gradient(145deg,#243c63,#101d39)!important;
-  color:#f7e7bd!important;
-  font-size:clamp(12px,1vw,17px)!important;
-  box-shadow:0 2px 7px #0009!important;
-}
-#screen #screenPlayers .screen-player .screen-name{
-  min-height:clamp(28px,2.15vw,38px)!important;
-  margin:clamp(-9px,-.55vw,-5px) auto 0!important;
-  padding:3px 8px 3px 30px!important;
-  border:1px solid rgba(223,195,132,.78)!important;
-  border-radius:18px!important;
-  background:linear-gradient(180deg,rgba(24,43,76,.97),rgba(7,17,37,.97))!important;
-  color:#f3ead5!important;
-  font-size:clamp(11px,1vw,16px)!important;
-  font-weight:700!important;
-  letter-spacing:.015em!important;
-  box-shadow:0 3px 10px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08)!important;
-}
-#screen #screenPlayers .screen-player .screen-alive{
-  margin-top:2px!important;
-  color:#9ddfc1!important;
-  font-size:clamp(9px,.72vw,12px)!important;
-  font-weight:700!important;
-  text-shadow:0 1px 4px #001!important;
-}
-@media(max-width:760px){
- #screen #screenPlayers .screen-player{width:clamp(76px,18vw,112px)!important}
- #screen #screenPlayers .screen-player .screen-avatar{width:clamp(48px,11vw,72px)!important;height:clamp(48px,11vw,72px)!important}
- #screen #screenPlayers .screen-player .screen-seat{top:clamp(53px,12vw,80px)!important;width:25px!important;height:25px!important;font-size:11px!important}
- #screen #screenPlayers .screen-player .screen-name{min-height:25px!important;padding-left:24px!important;font-size:10px!important}
-}
-</style>
-
-
-
-<style id="projection-hide-game-info">
-/* Clean broadcast view: remove the left game information panel */
-#screen .screen-side.screen-left{display:none!important}
-</style>
-
-
-<style id="projection-stage-viewport-alignment">
-/* Keep the table stage vertically centered below the header, and keep header contents inside viewport */
-#screen .screen-layout{
-  position:relative!important;
-  display:block!important;
-  flex:1 1 auto!important;
-  width:100%!important;
-  min-height:0!important;
-  overflow:visible!important;
-}
-#screen .screen-table-stage{
-  position:absolute!important;
-  left:50%!important;
-  top:50%!important;
-  transform:translate(-50%,-50%)!important;
-  width:100%!important;
-  height:66vh!important;
-  max-height:66vh!important;
-  min-height:0!important;
-  margin:0!important;
-}
-#screen .screen-header{
-  position:relative!important;
-  left:auto!important;
-  right:auto!important;
-  width:100%!important;
-  max-width:100%!important;
-  min-width:0!important;
-  box-sizing:border-box!important;
-  flex:0 0 46px!important;
-  margin:0!important;
-  padding:0 14px!important;
-  overflow:visible!important;
-}
-#screen .screen-brand{flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important}
-#screen .screen-phase-top{flex:0 0 auto!important;max-width:48%!important;margin-left:auto!important}
-</style>
-
-
-<style id="projection-square-stage-for-round-seats">
-/* Use a square coordinate stage so equal X/Y percentages produce a true circle */
-#screen .screen-table-stage{
-  width:min(82vh,90vw)!important;
-  height:min(82vh,90vw)!important;
-  max-width:min(82vh,90vw)!important;
-  max-height:min(82vh,90vw)!important;
-  aspect-ratio:1/1!important;
-}
-</style>
-
-
-
-
-<style id="projection-danmaku-classic-no-tail">
-/* Selected style 1: classic, clean, tail-free navy plaque */
-/* Danmaku bubbles are appended directly to body, not nested inside #screen */
-body .screen-danmaku-bubble{
-  min-width:54px!important;
-  max-width:190px!important;
-  padding:8px 16px!important;
-  border:1.5px solid rgba(232,195,112,.98)!important;
-  border-radius:999px!important;
-  background:linear-gradient(180deg,rgba(20,39,72,.98),rgba(7,18,40,.98))!important;
-  color:#f7e8c4!important;
-  font-family:"Noto Serif SC","Songti SC","SimSun",serif!important;
-  font-size:clamp(13px,1.15vw,17px)!important;
-  font-weight:700!important;
-  line-height:1.35!important;
-  letter-spacing:.03em!important;
-  white-space:normal!important;
-  box-shadow:0 4px 13px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.1)!important;
-}
-body .screen-danmaku-bubble:after{display:none!important;content:none!important}
-</style>
 
 
 
 
 
-<style id="projection-studio-distinct-layout-preview">
-/* Studio mock preview is separate from the projection iframe. */
-#screenPresetLiveStage[data-layout="cards"] .preset-stage-players{position:relative!important;left:auto!important;top:auto!important;transform:none!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(112px,1fr)!important;width:100%!important;max-width:680px!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;gap:10px!important;align-content:center!important;justify-items:stretch!important;margin:auto!important;padding:12px!important}
-#screenPresetLiveStage[data-layout="cards"] .preset-stage-player{position:relative!important;left:auto!important;top:auto!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;min-width:0!important;min-height:112px!important;padding:9px 5px!important;border:1.5px solid #d8b66a!important;border-radius:10px!important;background:linear-gradient(160deg,rgba(24,43,72,.98),rgba(7,19,42,.98))!important;box-shadow:0 5px 14px #0007!important;box-sizing:border-box!important}
-#screenPresetLiveStage[data-layout="cards"] .preset-stage-player i{width:clamp(34px,4vw,52px)!important;height:clamp(34px,4vw,52px)!important;border-radius:8px!important}
-#screenPresetLiveStage[data-layout="cards"] .preset-stage-player b{max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-@media(max-width:900px){#screenPresetLiveStage[data-layout="cards"] .preset-stage-players{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
-@media(max-width:650px){#screenPresetLiveStage[data-layout="cards"] .preset-stage-players{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-@media(max-width:460px){#screenPresetLiveStage[data-layout="cards"] .preset-stage-players{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-</style>
-<style id="projection-studio-preset-layout-refresh">
-.preset-studio-workspace{grid-template-columns:minmax(250px,.78fr) minmax(430px,1.8fr) minmax(320px,1fr)!important}
-.preset-studio-presets .preset-editor-section{height:100%;overflow:auto}
-.preset-list-card{position:relative;margin:9px 0;padding:11px 12px;border:1px solid #536783;border-radius:12px;background:linear-gradient(145deg,#172a45,#0d1a30);box-shadow:0 5px 14px #0003}
-.preset-list-card.is-editing{border-color:#e8c36d;box-shadow:0 0 0 1px #e8c36d44}
-.preset-list-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.preset-list-card-head strong{color:#f3dfb2}
-.preset-more{width:34px;height:30px;margin:0;padding:0;border:1px solid #6a7890;border-radius:8px;background:#243650;color:#f4d58e;font-size:22px;line-height:1}
-.preset-card-actions{display:flex;gap:7px}
-.preset-card-actions button{flex:1;margin:0;padding:7px 9px;font-size:13px}
-.preset-card-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px;padding-top:9px;border-top:1px solid #43536d}
-.preset-card-menu[hidden]{display:none!important}
-.preset-card-menu button{margin:0;padding:7px 6px;background:#263a56;border:1px solid #536783;color:#e9e4d8;font-size:12px}
-.preset-settings-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
-.preset-settings-tabs button{font-size:13px!important}
-.preset-layout-tools{margin-top:16px;padding-top:12px;border-top:1px solid #40516d}
-.preset-layout-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
-.preset-layout-library button{margin:0;padding:10px 6px;background:#172b47;border:1px solid #596d8b;color:#f0dfb9}
-.preset-layout-library button.active{border-color:#f0ca75;background:#594725;color:#fff0c7}
-.preset-empty-state{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#d9c18c;font-size:clamp(15px,1.5vw,22px);background:radial-gradient(ellipse at center,#1c3150,#09162b)}
-#screenPresetLiveStage{position:relative}
-.preset-visual-placeholder{margin-top:14px;padding:12px;border:1px solid #536783;border-radius:10px;background:#101e34}
-.preset-visual-placeholder h5{margin:0 0 6px;color:#f0d18e}
-@media(max-width:1100px){.preset-studio-workspace{grid-template-columns:minmax(220px,.8fr) minmax(360px,1.6fr)!important}}
-</style>
-<style id="projection-studio-layout-tab-final">
-.preset-studio-settings [data-studio-panel]{display:none!important}
-.preset-studio-settings[data-active-tab="layout"] [data-studio-panel="layout"],
-.preset-studio-settings[data-active-tab="visual"] [data-studio-panel="visual"],
-.preset-studio-settings[data-active-tab="advanced"] [data-studio-panel="advanced"]{display:block!important}
-</style>
-<style id="projection-studio-single-layout">.preset-layout-options-single{grid-template-columns:minmax(0,1fr)!important}.preset-layout-options-single label{max-width:160px}</style>
 
-<style id="projection-studio-visual-editor">
-.preset-visual-editor{margin-top:14px;padding:13px;border:1px solid #536783;border-radius:12px;background:linear-gradient(145deg,#142844,#0c1a30)}
-.preset-visual-editor h4{margin:0 0 10px;color:#f0d18e;font-size:14px}
-.preset-visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.preset-visual-grid label{display:flex;flex-direction:column;gap:5px;min-width:0;color:#e8e2d5;font-size:12px}
-.preset-visual-grid input[type=color]{width:100%;height:34px;padding:2px;border:1px solid #61728e;border-radius:7px;background:#0b1730}
-.preset-visual-grid input[type=range]{width:100%;accent-color:#d9b66c}
-.preset-visual-grid output{color:#f0d18e;font-variant-numeric:tabular-nums}
-.preset-border-widths{margin-top:12px}
-.preset-visual-editor .preset-editor-note{margin-bottom:0}
-.preset-frame-upload-grid{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:9px 12px;align-items:center;margin:8px 0}
-.preset-frame-upload-grid>label{font-size:12px;color:#e8e2d5;min-width:0}
-.preset-frame-upload-grid input[type=file]{display:block;width:100%;max-width:100%;margin-top:5px;font-size:11px}
-.preset-frame-preview{display:flex;align-items:center;gap:5px;min-width:0}
-.preset-frame-preview img{width:62px;height:48px;object-fit:contain;border:1px dashed #60728e;border-radius:6px;background:#09162b}
-.preset-frame-preview img:not([src]),.preset-frame-preview img[src=""]{visibility:hidden}
-.preset-frame-preview button{padding:5px 7px;margin:0;font-size:10px}
-@media(max-width:460px){.preset-visual-grid{grid-template-columns:1fr 1fr}}
-</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </html>
 
 <style id="host-player-action-modal-hard-hide">#playerActionModal[hidden],#playerActionModal[aria-hidden="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
 
 
-<style id="projection-center-ornament-final-size">
-/* Balanced ornament width: shorter centered filigree, with the message kept on one line */
-#screen .screen-center-panel{
-  width:min(68%,660px)!important;
-  max-width:660px!important;
-  min-height:clamp(118px,30%,210px)!important;
-  padding:clamp(42px,5vw,68px) 0!important;
-  box-sizing:border-box!important;
-}
-#screen .screen-center-panel::before,
-#screen .screen-center-panel::after{
-  width:88%!important;
-  max-width:580px!important;
-  height:clamp(30px,5vw,54px)!important;
-  background-size:100% 100%!important;
-}
-#screen .screen-center-panel #sceneMessage{
-  width:100%!important;
-  max-width:100%!important;
-  white-space:nowrap!important;
-  word-break:keep-all!important;
-  overflow-wrap:normal!important;
-}
-@media(max-width:760px){
-  #screen .screen-center-panel{width:76%!important;padding:38px 0!important}
-  #screen .screen-center-panel::before,
-  #screen .screen-center-panel::after{width:92%!important;height:30px!important}
-}
-</style>
 
 
 
 
-<style id="projection-studio-first-pass">
-/* Studio refresh: keep the host navigation visible and give the editor the full working canvas. */
-#screenPresetEditor.preset-studio-dialog{
- position:fixed!important;inset:82px 10px 10px!important;
- width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;
- margin:0!important;border-radius:16px!important;overflow:hidden!important;
-}
-#screenPresetEditor.preset-studio-dialog::backdrop{background:transparent!important;backdrop-filter:none!important}
-.preset-studio-dialog .preset-studio-top{min-height:72px!important;padding:9px 68px 9px 24px!important}
-.preset-studio-workspace{
- grid-template-columns:minmax(280px,.86fr) minmax(500px,2fr) minmax(340px,1.04fr)!important;
- gap:14px!important;padding:12px 14px 8px!important;
-}
-.preset-studio-presets>.preset-editor-section{height:100%;box-sizing:border-box}
-.preset-studio-preview{display:flex;flex-direction:column;gap:10px;padding:12px!important}
-.preset-studio-preview .preset-live-stage{flex:1;min-height:240px!important;aspect-ratio:auto!important}
-.preset-studio-settings{display:flex!important;flex-direction:column;gap:12px!important;overflow:auto!important}
-.preset-settings-tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;border:1px solid #536b8e;border-radius:12px;background:#0a1730}
-.preset-settings-tabs button{margin:0!important;padding:10px 5px!important;border:1px solid #566985!important;border-radius:9px!important;background:linear-gradient(180deg,#1b2d49,#101e35)!important;color:#e8e2d5!important;font-size:14px!important;font-weight:700}
-.preset-settings-tabs button.active{border-color:#f0ca75!important;background:linear-gradient(180deg,#ffe39a,#dba13b)!important;color:#33230d!important;box-shadow:0 0 14px #e8bd6755}
-.preset-studio-settings [data-studio-panel]{display:none}
-.preset-studio-settings[data-active-tab="basic"] [data-studio-panel="basic"],
-.preset-studio-settings[data-active-tab="visual"] [data-studio-panel="visual"],
-.preset-studio-settings[data-active-tab="advanced"] [data-studio-panel="advanced"]{display:block}
-.preset-studio-actions{background:linear-gradient(90deg,#0b1730,#172b4b,#0b1730)!important}
-.preset-studio-actions #screenPresetConfirmUse{min-width:190px!important;font-size:18px!important;border-radius:28px!important}
-.preset-studio-launch{display:block!important}
-@media(max-width:1100px){
- #screenPresetEditor.preset-studio-dialog{inset:76px 6px 6px!important}
- .preset-studio-workspace{grid-template-columns:minmax(220px,.8fr) minmax(360px,1.6fr)!important}
- .preset-studio-settings{grid-column:1/-1;display:grid!important;grid-template-columns:1fr!important}
-}
-@media(max-width:720px){
- #screenPresetEditor.preset-studio-dialog{inset:58px 4px 4px!important}
- .preset-studio-workspace{display:flex!important;flex-direction:column!important;overflow:auto!important}
- .preset-studio-settings{display:flex!important}
- .preset-studio-actions{height:auto!important;flex-wrap:wrap!important}
-}
-</style>
-
-<style id="projection-studio-basic-controls-refine">
-/* Keep the key setup controls together on the first settings tab. */
-.preset-studio-settings[data-active-tab="basic"]{align-content:start!important}
-.preset-studio-settings [data-studio-panel="basic"]{display:block!important}
-.preset-studio-settings [data-studio-panel="visual"],
-.preset-studio-settings [data-studio-panel="advanced"]{display:none!important}
-.preset-studio-settings[data-active-tab="visual"] [data-studio-panel="visual"],
-.preset-studio-settings[data-active-tab="advanced"] [data-studio-panel="advanced"]{display:block!important}
-.preset-studio-settings .preset-background-section{margin-top:0!important}
-.preset-studio-settings .preset-background-section .preset-file-row{display:grid;grid-template-columns:1fr;gap:6px}
-.preset-studio-settings .preset-background-section input[type=file]{width:100%;box-sizing:border-box}
-.compact-bg-manager{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}.compact-bg-manager img{width:104px;height:58px;object-fit:cover;border:1px solid #53627a;border-radius:7px;background:#0b1425}.compact-bg-manager button{margin:0;padding:5px 9px;font-size:12px}
-</style>
-
-<style id="projection-background-mode-conditional">[data-background-fields][hidden]{display:none!important}</style>
-
-<style id="projection-preview-mode-conditional">#screenPresetPreviewTabs [hidden]{display:none!important}</style>
-
-<style id="projection-bottom-grid-preview-fix">
-/* Bottom two-column square layout: override the legacy circular preview positioning. */
-</style>
 
 
-<script id="compact-screen-settings-script">
-(function(){
- const KEY='acho_ww_custom_screen_presets_v1',ACTIVE='acho_ww_active_screen_preset_v1',ID='system-default-gothic',SUPABASE_URL='https://yukyfbxyhpkoaxrgvxfs.supabase.co';
- const $=id=>document.getElementById(id);
- const defaults={seatBorder:'#e8c779',avatarBorder:'#e8c779',infoBorder:'#e8c779',seatFill:'#10264a',text:'#fff1d1',alive:'#9ddfc1',dead:'#d2d2d7',seatWidth:1.5,avatarWidth:2,infoWidth:1.5};
- let avatarData=null,avatarDirty=false,locked=false,previewScene='day',editingPresetId=ID,cloudPresets=[];
- const imageMaxBytes=5*1024*1024;
- function read(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
- function safeHostSession(){try{return JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||sessionStorage.getItem('acho_ww_session_v1')||'null')||{}}catch(e){return {}}}
- async function cloudPreset(action,extra={}){let session=null;try{session=JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||sessionStorage.getItem('acho_ww_session_v1')||'null')}catch(e){}if(session?.mode!=='host'||!session.code||!session.host)throw Error('只有已验证的主持端可以管理投屏预设');const endpoint='https://yukyfbxyhpkoaxrgvxfs.supabase.co/functions/v1/acho-screen-presets';const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':window.__ACHO_SCREEN_PRESET_SUPABASE_KEY},body:JSON.stringify({action,roomCode:session.code,hostToken:session.host,...extra}),cache:'no-store'});const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(e){throw Error('预设服务器响应格式异常（HTTP '+response.status+'）：'+raw.slice(0,120))}if(!response.ok||data.error)throw Error(data.error||('HTTP '+response.status));return data}
- async function uploadPresetImages(p){for(const field of ['background','dayBackground','nightBackground']){const value=p[field];if(typeof value==='string'&&value.startsWith('data:image/')){const result=await cloudPreset('upload_image',{id:p.id,field,dataUrl:value});p[field]=result.url}}
-  const visual=p.visual&&typeof p.visual==='object'?p.visual:{};for(const field of ['seatFrameImage','avatarFrameImage','infoFrameImage']){const value=visual[field];if(typeof value==='string'&&value.startsWith('data:image/')){const result=await cloudPreset('upload_image',{id:p.id,field,dataUrl:value});visual[field]=result.url}}p.visual=visual;return p}
-
- function active(){const a=read();return a.find(x=>x.id==='screen-preset-ring')||{id:'screen-preset-ring',name:'环形预设',layout:'circle',backgroundMode:'unified',background:null,dayBackground:null,nightBackground:null,visual:{...defaults}}}
- function updateMode(){const day=$('compactScreenBgMode').value==='daynight';$('compactUnifiedBg').style.display=day?'none':'block';$('compactDayNightBg').style.display=day?'block':'none';$('compactPreviewSceneSwitch').style.display=day?'flex':'none';if(day){$('compactPreviewDay').classList.toggle('active',previewScene==='day');$('compactPreviewNight').classList.toggle('active',previewScene==='night')}renderPreview()}
- function previewPreset(){const p=window.__compactPreviewDraft||active(),v={...defaults,...(p.visual||{})};return {...p,layout:p.layout==='plaque'?'plaque':'circle',visual:{...v,seatBorder:$('compactSeatBorder').value,avatarBorder:$('compactAvatarBorder').value,infoBorder:$('compactInfoBorder').value,seatFill:$('compactSeatFill').value,text:$('compactTextColor').value,alive:$('compactAliveColor').value,dead:$('compactDeadColor').value},backgroundMode:$('compactScreenBgMode').value}}
- function renderPreview(){
-  const p=previewPreset(),v=p.visual,stage=$('compactPreviewStage'),center=$('compactPreviewCenter'),seats=$('compactPreviewSeats');
-  if(!stage||!seats||!center)return;
-  const cardLayout=false,plaqueLayout=p.layout==='plaque',previewGrid=plaqueLayout,previewCount=Math.max(6,Math.min(20,Number($('compactPreviewCount')?.value||8)||8));const previewScale=previewCount>=18?.68:previewCount>=16?.72:previewCount>=14?.78:previewCount>=12?.84:previewCount>=10?.9:1;
-  stage.style.aspectRatio=previewGrid?'16 / 9':'1 / 1';stage.style.minHeight=previewGrid?'220px':'min(68vh,520px)';
-  const bg=p.backgroundMode==='daynight'?(previewScene==='night'?p.nightBackground:p.dayBackground):p.background;
-  updateBackgroundControls(p);
-  stage.style.backgroundImage=bg?'linear-gradient(rgba(5,12,30,.22),rgba(5,12,30,.38)),url("'+bg+'")':'radial-gradient(ellipse at center,#1b3150,#080f1d 75%)';
-  stage.style.backgroundSize='cover';stage.style.backgroundPosition='center';
-  center.style.borderColor=v.infoBorder;center.style.color=v.text;
-  center.style.background='linear-gradient(145deg,rgba(9,22,49,.88),rgba(19,37,72,.82))';
-  center.style.boxShadow='0 10px 28px rgba(0,0,0,.28)';
-  center.style.padding='clamp(7px,1.5vw,14px) clamp(12px,2vw,22px)';
-  center.style.maxWidth=plaqueLayout?'42%':'38%';center.style.minWidth='0';center.style.zIndex='2';center.style.display='flex';center.style.alignItems='center';center.style.justifyContent='center';if(plaqueLayout){center.style.border='1px solid '+v.infoBorder;center.style.borderRadius='14px';center.style.background='linear-gradient(145deg,rgba(9,22,49,.94),rgba(19,37,72,.9))';center.style.boxShadow='0 10px 28px rgba(0,0,0,.42)';}
-  seats.innerHTML='';
-  const sceneLabel=$('compactPreviewSceneLabel');
-  if(sceneLabel)sceneLabel.textContent=p.backgroundMode==='daynight'?(previewScene==='day'?'白天场景':'黑夜场景'):'统一背景';
-  const layoutLabel=$('compactPreviewLayoutLabel');
-  if(layoutLabel)layoutLabel.textContent=(plaqueLayout?'古堡铭牌布局':cardLayout?'卡牌布局':'环形布局')+' · 示例 '+Math.max(6,Math.min(20,Number($('compactPreviewCount')?.value||8)||8))+' 人';
-  seats.style.position='absolute';seats.style.inset='0';seats.style.width='100%';seats.style.height='100%';seats.style.boxSizing='border-box';
-  if(previewGrid){
-   const previewColumns=Math.ceil(previewCount/2);seats.style.display='grid';seats.style.gridTemplateColumns='repeat('+previewColumns+',minmax(0,1fr))';seats.style.gridTemplateRows='repeat(2,minmax(0,1fr))';seats.style.gridAutoFlow='row';
-   seats.style.gap='clamp(4px,1vw,9px)';seats.style.padding='clamp(7px,1.5vw,14px)';seats.style.alignContent='stretch';seats.style.justifyContent='stretch';
-  }else{
-   seats.style.display='block';seats.style.padding='0';
-  }
-  const defaultAvatar=avatarDirty&&typeof avatarData==='string'&&avatarData?avatarData:(window.__serverScreenDefaultAvatar||'./assets/default-player.png');
-  for(let i=0;i<previewCount;i++){
-   const dead=i===5,el=document.createElement('div'),av=document.createElement('div'),img=document.createElement('img'),seat=document.createElement('span'),name=document.createElement('div'),nameRow=document.createElement('div'),status=document.createElement('div');
-   el.className='compact-preview-player'+(dead?' is-dead':'')+(plaqueLayout?' compact-preview-plaque':'');
-   el.style.cssText='box-sizing:border-box;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:'+(previewGrid?'flex-start':'center')+';gap:clamp(4px,.8vh,10px);padding:'+(previewGrid?'clamp(8px,.8vw,13px) 6px':'clamp(7px,.8vw,12px)')+';border:1.5px solid '+(dead?v.dead:v.seatBorder)+';border-radius:'+(cardLayout?'12px':'12px')+';background:'+(dead?'linear-gradient(155deg,rgba(63,66,77,.94),rgba(29,33,43,.97))':v.seatFill)+';color:'+v.text+';box-shadow:0 5px 14px rgba(0,0,0,.35);overflow:hidden;'+(previewGrid?'width:100%;height:100%;border:0;border-radius:0;background:'+(plaqueLayout?'transparent url(\"'+(v.seatFrameImage||'./assets/plaque/file_00000000684482078a0ca2a7ed5df020.png')+'\") center/100% 100% no-repeat':'transparent')+';box-shadow:none;':'position:absolute;left:'+(50+43*Math.cos(-Math.PI/2+i*2*Math.PI/previewCount))+'%;top:'+(50+43*Math.sin(-Math.PI/2+i*2*Math.PI/previewCount))+'%;transform:translate(-50%,-50%);width:calc(clamp(116px,8.8vw,158px)*'+previewScale+');min-height:calc(clamp(92px,10vw,150px)*'+previewScale+');');
-   av.style.cssText='position:relative;flex:0 0 auto;width:'+(plaqueLayout?'clamp(38px,4vw,62px)':previewGrid?'clamp(42px,5vw,76px)':'calc(clamp(76px,6.1vw,106px)*'+previewScale+')')+';height:'+(plaqueLayout?'clamp(38px,4vw,62px)':previewGrid?'clamp(42px,5vw,76px)':'calc(clamp(76px,6.1vw,106px)*'+previewScale+')')+';border:2px solid '+(dead?v.dead:v.avatarBorder)+';border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#263e60,#0a1425);'+(plaqueLayout?'margin-top:22%;':'');
-   img.alt='';img.src=defaultAvatar;img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
-   img.onerror=()=>{img.style.display='none'};
-   av.appendChild(img);
-   seat.textContent=(i+1)+'号';seat.style.cssText='font-size:clamp(9px,.9vw,12px);font-weight:800;line-height:1.2;color:'+v.text;
-   name.textContent='玩家'+(i+1);name.style.cssText='width:100%;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(10px,.9vw,14px);font-weight:700;color:'+v.text;
-   status.textContent=dead?'已出局':'存活';status.style.cssText='font-size:clamp(9px,.72vw,12px);font-weight:700;color:'+(dead?v.dead:v.alive);
-   if(previewGrid){nameRow.style.cssText='position:absolute;top:'+(plaqueLayout?'76%':'auto')+';left:'+(plaqueLayout?'8%':'0')+';display:flex;flex-direction:'+(plaqueLayout?'row':'column')+';align-items:center;justify-content:center;gap:5px;width:'+(plaqueLayout?'84%':'100%')+';max-width:100%;min-width:0';seat.style.cssText+=';display:grid;place-items:center;flex:0 0 '+(plaqueLayout?'20px':'27px')+';width:'+(plaqueLayout?'20px':'27px')+';height:'+(plaqueLayout?'20px':'27px')+';border-radius:50%;background:#30443b;color:#f2e8d2;font-size:11px';name.style.cssText+=';min-height:'+(plaqueLayout?'24px':'27px')+';padding:3px 4px;border-radius:3px;background:'+(plaqueLayout?'rgba(18,37,36,.92)':'rgba(7,19,42,.7)');nameRow.append(seat,name);el.append(av,nameRow,status);if(plaqueLayout){status.style.cssText+=';position:absolute;top:88%;left:0;width:100%;text-align:center'}}else{seat.style.cssText+=';position:absolute;top:7px;left:8px;padding:3px 7px;border-radius:16px;background:#e4c17a;color:#27202a';el.append(seat,av,name,status)}
-   seats.appendChild(el);
-  }
-  const avatar=$('compactPreviewAvatar');
-  if(avatar){avatar.src=defaultAvatar;avatar.style.display='block';avatar.style.borderColor=v.avatarBorder}
- }
- function fileData(file){return new Promise(async(resolve,reject)=>{if(!file)return resolve(null);if(file.size>imageMaxBytes)return reject(Error('单张图片不能超过 5 MB'));if(!/^image\//i.test(file.type||''))return reject(Error('请选择图片文件'));const readOriginal=()=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('图片读取失败'));r.readAsDataURL(file)};if(/image\/(gif|svg\+xml)/i.test(file.type||'')||typeof createImageBitmap!=='function'){readOriginal();return}let bitmap;try{bitmap=await createImageBitmap(file);let scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height)),w=Math.max(1,Math.round(bitmap.width*scale)),h=Math.max(1,Math.round(bitmap.height*scale)),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;let ctx=canvas.getContext('2d');if(!ctx)throw Error('图片压缩初始化失败');ctx.drawImage(bitmap,0,0,w,h);bitmap.close?.();let blob=await new Promise(r=>canvas.toBlob(r,'image/webp',.78));if(!blob)throw Error('图片压缩失败');if(blob.size>1200*1024){const scale2=Math.min(1,1280/Math.max(w,h));const w2=Math.max(1,Math.round(w*scale2)),h2=Math.max(1,Math.round(h*scale2)),c2=document.createElement('canvas');c2.width=w2;c2.height=h2;c2.getContext('2d').drawImage(canvas,0,0,w2,h2);blob=await new Promise(r=>c2.toBlob(r,'image/webp',.68));}if(!blob||blob.size>1500*1024)throw Error('图片压缩后仍过大，请换用尺寸较小的图片');const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('压缩图片读取失败'));r.readAsDataURL(blob)}catch(e){bitmap?.close?.();reject(e)}})}
- function setControls(p){const v={...defaults,...(p.visual||{})};$('compactScreenBgMode').value=p.backgroundMode||'unified';$('compactSeatBorder').value=v.seatBorder;$('compactAvatarBorder').value=v.avatarBorder;$('compactInfoBorder').value=v.infoBorder;$('compactSeatFill').value=v.seatFill;$('compactTextColor').value=v.text;$('compactAliveColor').value=v.alive;$('compactDeadColor').value=v.dead;updateMode();renderPreview()}
- async function checkLock(){try{const session=safeHostSession();if(!session.code||!session.host)return false;const d=await window.__achoApi('state',{mode:'host',roomCode:session.code,hostToken:session.host});const p=d.publicState||{};window.__compactSettingsLockReason=null;return p.status!=='waiting'}catch(e){window.__compactSettingsLockReason='无法连接服务器确认本局状态，投屏设置暂时锁定。恢复连接后请重新打开设置。';return true}}
- async function open(){try{await refreshCloudPresetList($('cloudScreenPresetSelect').value||'');editingPresetId=$('cloudScreenPresetSelect').value||ID;const cloudRow=cloudPresets.find(x=>x.id===editingPresetId);window.__compactPreviewDraft=cloudRow?{...cloudRow.preset,id:cloudRow.id,name:cloudRow.name}:await window.__screenPresetImageStore.hydrate(active());$('cloudScreenPresetName').value=window.__compactPreviewDraft.name||'新预设';previewScene='day';$('compactPreviewCount').value='8';['compactBgFile','compactDayBgFile','compactNightBgFile'].forEach(id=>$(id).value='');setControls(window.__compactPreviewDraft);plaqueImageFields.forEach(x=>updatePlaqueImagePreview(x[1]));avatarData=null;avatarDirty=false;$('compactDefaultAvatarFile').value='';$('compactAvatarStatus').textContent=window.__serverScreenDefaultAvatar?'已设置服务器默认头像':'使用系统默认头像';locked=await checkLock();$('compactSettingsLockHint').textContent=locked?(window.__compactSettingsLockReason||'本局已经开始，投屏设置已锁定。请在下一局开始前修改。'):'开局后将自动锁定本套投屏设置。';$('saveCompactScreenSettings').disabled=locked;$('compactRemoveAvatar').disabled=locked;$('compactScreenSettingsDialog').showModal()}catch(e){alert('读取本地投屏背景失败：'+(e.message||'请检查浏览器存储权限'))}}
- async function refreshCloudPresetList(selectedId=''){const select=$('cloudScreenPresetSelect');if(!select)return;const data=await cloudPreset('list');cloudPresets=data.presets||[];select.innerHTML='';cloudPresets.forEach(row=>{const option=document.createElement('option');option.value=row.id;option.textContent=row.name;select.appendChild(option)});if(!cloudPresets.length){const option=document.createElement('option');option.value='';option.textContent='暂无云端预设';select.appendChild(option)}const wanted=selectedId||select.value;if(wanted&&cloudPresets.some(x=>x.id===wanted))select.value=wanted;else if(cloudPresets.length)select.selectedIndex=0}
- $('openScreenPresetStudio').onclick=()=>open();
- $('cloudScreenPresetSelect').onchange=()=>{editingPresetId=$('cloudScreenPresetSelect').value};
- $('applyCloudScreenPreset').onclick=async()=>{const id=$('cloudScreenPresetSelect').value;if(!id)return alert('请先选择投屏预设');try{if(await checkLock())return alert(window.__compactSettingsLockReason||'本局已开始，不能更换投屏预设');const row=cloudPresets.find(x=>x.id===id);if(!row)return alert('预设列表已更新，请重新选择');const layout=row.preset?.layout==='plaque'?'plaque':'circle';const mode=row.preset?.backgroundMode||'unified';if(typeof window.__achoHostAction!=='function')throw new Error('主持端接口尚未初始化，请刷新页面后重试');await window.__achoHostAction('set_screen_presentation',{presetId:id,layout:layout==='plaque'?'cards':layout,backgroundMode:mode});const session=safeHostSession();const verify=await window.__achoApi('state',{mode:'host',roomCode:session.code,hostToken:session.host});const savedId=String(verify?.hostState?.activeScreenPresetId||'');if(savedId!==id)throw new Error('服务器尚未确认预设切换，请稍后重试');try{localStorage.setItem(ACTIVE,id)}catch(storageError){}$('compactScreenSettingsStatus').textContent='已应用并获服务器确认：'+row.name+'；投屏端正在刷新样式';}catch(e){alert('应用预设失败：'+e.message)}};
- refreshCloudPresetList().catch(e=>{$('compactScreenSettingsStatus').textContent='云端预设读取失败：'+e.message});
- $('closeCompactScreenSettings').onclick=()=>{window.__compactPreviewDraft=null;$('compactScreenSettingsDialog').close()};
- $('compactScreenBgMode').onchange=updateMode;
- 
- $('compactPreviewCount').onchange=renderPreview;
- $('compactPreviewDay').onclick=()=>{previewScene='day';updateMode()};
- $('compactPreviewNight').onclick=()=>{previewScene='night';updateMode()};
- [['compactRemoveUnifiedBg','background','compactBgFile'],['compactRemoveDayBg','dayBackground','compactDayBgFile'],['compactRemoveNightBg','nightBackground','compactNightBgFile']].forEach(([button,key,input])=>$(button).onclick=()=>{const p=window.__compactPreviewDraft||(window.__compactPreviewDraft=JSON.parse(JSON.stringify(active())));p[key]=null;$(input).value='';renderPreview()});
- ['compactSeatBorder','compactAvatarBorder','compactInfoBorder','compactSeatFill','compactTextColor','compactAliveColor','compactDeadColor'].forEach(id=>$(id).addEventListener('input',renderPreview));
- ['compactBgFile','compactDayBgFile','compactNightBgFile'].forEach(id=>$(id).addEventListener('change',async e=>{try{const data=await fileData(e.target.files?.[0]);const p=window.__compactPreviewDraft||(window.__compactPreviewDraft=JSON.parse(JSON.stringify(active())));if(data!==null){if(id==='compactBgFile')p.background=data;else if(id==='compactDayBgFile')p.dayBackground=data;else p.nightBackground=data;}renderPreview()}catch(err){e.target.value='';alert(err.message)}}));
- const plaqueImageFields=[['compactSeatFrameFile','seatFrameImage','compactSeatFrameThumb','compactSeatFrameStatus','compactRemoveSeatFrame','玩家铭牌'],['compactAvatarFrameFile','avatarFrameImage','compactAvatarFrameThumb','compactAvatarFrameStatus','compactRemoveAvatarFrame','头像边框'],['compactInfoFrameFile','infoFrameImage','compactInfoFrameThumb','compactInfoFrameStatus','compactRemoveInfoFrame','中央信息框']];
- function updatePlaqueImagePreview(field){const p=window.__compactPreviewDraft||active(),v=p.visual||{},item=plaqueImageFields.find(x=>x[1]===field);if(!item)return;const [input,key,imgId,statusId,removeId,label]=item,src=v[key],img=$(imgId);img.hidden=!src;if(src){img.src=src;$(statusId).textContent=label+'已设置';$(removeId).hidden=false}else{img.removeAttribute('src');$(statusId).textContent='尚未设置'+label;$(removeId).hidden=true}}
- plaqueImageFields.forEach(([input,key,imgId,statusId,removeId,label])=>{$(input).addEventListener('change',async e=>{try{const data=await fileData(e.target.files?.[0]);const p=window.__compactPreviewDraft||(window.__compactPreviewDraft=JSON.parse(JSON.stringify(active())));p.visual=p.visual||{};if(data!==null)p.visual[key]=data;updatePlaqueImagePreview(key)}catch(err){e.target.value='';alert(err.message)}});$(removeId).onclick=()=>{const p=window.__compactPreviewDraft||(window.__compactPreviewDraft=JSON.parse(JSON.stringify(active())));p.visual=p.visual||{};p.visual[key]=null;$(input).value='';updatePlaqueImagePreview(key)}});
- $('compactDefaultAvatarFile').onchange=async e=>{try{avatarData=await fileData(e.target.files?.[0]);avatarDirty=!!avatarData;$('compactAvatarStatus').textContent=avatarDirty?'已选择新头像，保存时同步服务器':'';renderPreview()}catch(err){e.target.value='';alert(err.message)}};
- $('compactRemoveAvatar').onclick=()=>{avatarData='';avatarDirty=true;$('compactDefaultAvatarFile').value='';$('compactAvatarStatus').textContent='保存后恢复系统默认头像';renderPreview()};
- $('saveCompactScreenSettings').onclick=async()=>{
-  const btn=$('saveCompactScreenSettings');btn.disabled=true;
-  try{
-   if(await checkLock()){locked=true;btn.disabled=true;throw Error(window.__compactSettingsLockReason||'游戏已经开始，本局投屏设置已锁定');}
-   const p=window.__compactPreviewDraft||(window.__compactPreviewDraft=JSON.parse(JSON.stringify(active()))),mode=$('compactScreenBgMode').value;
-   const bg=await fileData($('compactBgFile').files[0]),day=await fileData($('compactDayBgFile').files[0]),night=await fileData($('compactNightBgFile').files[0]);
-   p.layout=p.layout==='plaque'?'plaque':'circle';
-   p.backgroundMode=mode;
-   if(mode==='unified'){if(bg!==null)p.background=bg;p.dayBackground=null;p.nightBackground=null}
-   else{if(day!==null)p.dayBackground=day;if(night!==null)p.nightBackground=night;p.background=null}
-   p.visual={...(p.visual||{}),...defaults,seatBorder:$('compactSeatBorder').value,avatarBorder:$('compactAvatarBorder').value,infoBorder:$('compactInfoBorder').value,seatFill:$('compactSeatFill').value,text:$('compactTextColor').value,alive:$('compactAliveColor').value,dead:$('compactDeadColor').value};
-   p.id=editingPresetId||('screen-preset-'+crypto.randomUUID());p.name=$('cloudScreenPresetName').value.trim()||'未命名预设';const cloudPresetData=await uploadPresetImages({...p,visual:{...(p.visual||{})}});await cloudPreset('save',{id:p.id,name:p.name,preset:cloudPresetData});editingPresetId=p.id;if(typeof window.__achoHostAction!=='function')throw Error('主持端操作接口未就绪，请刷新页面后重试');await window.__achoHostAction('set_screen_presentation',{presetId:p.id,layout:p.layout==='plaque'?'cards':p.layout,backgroundMode:mode});try{localStorage.setItem(ACTIVE,p.id)}catch(storageError){}await refreshCloudPresetList(p.id);
-   if(avatarDirty){if(typeof s==='undefined'||s.mode!=='host'||!s.host)throw Error('请先连接主持端，再同步默认头像');if(typeof window.__achoHostAction!=='function')throw Error('主持端操作接口未就绪，请刷新页面后重试');const result=await window.__achoHostAction('set_screen_default_avatar',{avatar:avatarData||''});window.__serverScreenDefaultAvatar=result.avatarUrl||'';window.__activeScreenDefaultAvatar=window.__serverScreenDefaultAvatar}
-   if(window.__applyServerScreenPreset)await window.__applyServerScreenPreset(p.id,p.layout,mode);
-   $('compactScreenSettingsStatus').textContent='已保存到云端预设库，所有房间均可读取。'+(avatarDirty?'默认头像已同步服务器。':'默认头像保持原设置。');$('compactScreenSettingsDialog').close();
-  }catch(e){alert(e.message||'保存失败')}
-  finally{btn.disabled=locked}
- };
- if($('compactScreenSettingsDialog'))setControls(active());
- function updateBackgroundControls(p){[['background','compactUnifiedBgThumb','compactUnifiedBgStatus','compactRemoveUnifiedBg','统一背景'],['dayBackground','compactDayBgThumb','compactDayBgStatus','compactRemoveDayBg','白天背景'],['nightBackground','compactNightBgThumb','compactNightBgStatus','compactRemoveNightBg','黑夜背景']].forEach(([key,imgId,statusId,removeId,label])=>{const src=p&&p[key],img=$(imgId),status=$(statusId),remove=$(removeId);if(!img||!status||!remove)return;img.hidden=!src;if(src){img.src=src;status.textContent=label+'已设置';remove.hidden=false}else{img.removeAttribute('src');status.textContent='尚未设置'+label;remove.hidden=true}})}
-})();
-</script>
 
 
-<style id="host-screen-preset-page-isolation">
-/* Keep the projection settings page isolated from every other host module. */
-#hostPageScreenPreset.hidden{display:none!important;visibility:hidden!important;}
-#hostPageScreenPreset:not(.hidden){display:block!important;visibility:visible!important;}
-#hostPageScreenPreset #compactScreenSettings{display:block!important;}
-</style>
-<style id="projection-player-count-and-card-seat-fix">
-#screen[data-screen-layout="circle"] #screenPlayers .screen-player{width:calc(clamp(116px,8.8vw,158px)*var(--screen-circle-seat-scale,1))!important}
-#screen[data-screen-layout="circle"] #screenPlayers .screen-player .screen-avatar{width:calc(clamp(76px,6.1vw,106px)*var(--screen-circle-seat-scale,1))!important;height:calc(clamp(76px,6.1vw,106px)*var(--screen-circle-seat-scale,1))!important}
-#screen[data-screen-layout="circle"] #screenPlayers .screen-player .screen-seat{top:calc(clamp(83px,6.85vw,119px)*var(--screen-circle-seat-scale,1))!important;width:calc(clamp(27px,2.05vw,36px)*var(--screen-circle-seat-scale,1))!important;height:calc(clamp(27px,2.05vw,36px)*var(--screen-circle-seat-scale,1))!important}
-#screen[data-screen-layout="cards"] #screenPlayers .screen-player .screen-name-row .screen-seat{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;order:1!important;flex:0 0 27px!important;width:27px!important;min-width:27px!important;height:27px!important;min-height:27px!important;margin:0!important}
-#screen[data-screen-layout="cards"] #screenPlayers .screen-player .screen-name-row .screen-name{min-height:27px!important;margin:0!important;padding:5px 4px!important;border-radius:8px!important;white-space:nowrap!important}
-#screen[data-screen-layout="cards"] #screenPlayers .screen-player .screen-avatar{width:clamp(42px,5vw,76px)!important;height:clamp(42px,5vw,76px)!important}
-</style>
 
-<style id="compact-plaque-preview-style">#compactPreviewSeats .compact-preview-plaque{position:relative!important;border:1px solid #718b7b!important;border-radius:9px!important;background:linear-gradient(155deg,#283735,#101b20)!important;box-shadow:inset 0 0 0 3px #0b1215,inset 0 0 18px #829b8a22,0 7px 18px #0009!important;isolation:isolate;animation:compactPlaqueMist 9s ease-in-out infinite alternate}#compactPreviewSeats .compact-preview-plaque:before{content:"";position:absolute;inset:0;z-index:0;background:repeating-linear-gradient(116deg,transparent 0 22px,#aab9a51a 23px 24px,transparent 25px 40px);pointer-events:none}#compactPreviewSeats .compact-preview-plaque:after{content:"";position:absolute;right:-2px;top:0;width:24px;height:36px;background:linear-gradient(135deg,#90272d,#54121a);clip-path:polygon(0 0,100% 0,88% 100%,48% 78%,0 100%);transform-origin:top center;animation:compactPlaqueCloth 4.5s ease-in-out infinite}#compactPreviewSeats .compact-preview-plaque>*{position:relative;z-index:1}#compactPreviewSeats .compact-preview-plaque>div:first-child{border-radius:6px!important;border-color:#9bad99!important}#compactPreviewSeats .compact-preview-plaque>div:nth-child(2)>div:last-child{border:1px solid #829888;border-radius:4px;background:#192a28;padding:5px!important}@keyframes compactPlaqueMist{to{filter:brightness(1.12)}}@keyframes compactPlaqueCloth{50%{transform:rotate(3deg)}}@media(prefers-reduced-motion:reduce){#compactPreviewSeats .compact-preview-plaque,#compactPreviewSeats .compact-preview-plaque:after{animation:none!important}}</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
