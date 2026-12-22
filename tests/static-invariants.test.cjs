@@ -24,8 +24,9 @@ test('projection presets are limited to castle and circular layouts', () => {
   assert.match(html, /const layout=p\?\.layout==='plaque'\?'plaque':'circle'/);
   assert.match(html, /name:'环形预设',layout:'circle'/);
   assert.match(html, /p\.layout==='plaque'/);
-  assert.match(html, /screen-preset-castle/);
-  assert.match(html, /screen-preset-ring/);
+  assert.match(html, /row\.preset\?\.layout==='plaque'\?'plaque':'circle'/);
+  assert.match(html, /async function refreshCloudPresetList/);
+  assert.match(html, /cloudPresets=data\.presets\|\|\[\]/);
 });
 
 test('cloud projection preset manager uses the persisted host session and selected preset layout', () => {
