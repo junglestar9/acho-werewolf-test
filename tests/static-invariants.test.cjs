@@ -19,13 +19,13 @@ test('all inline browser scripts parse', () => {
   for (const [, , source] of scripts) assert.doesNotThrow(() => new Function(source));
 });
 
-test('projection layout choices remain limited to circle and cards', () => {
-  const select = html.match(/<select id="compactScreenLayout"[^>]*>([\s\S]*?)<\/select>/);
-  assert.ok(select, 'projection layout selector must exist');
-  assert.deepEqual([...select[1].matchAll(/<option value="([^"]+)"/g)].map(x => x[1]), ['circle', 'cards']);
+test('circular seating is the only projection preset layout', () => {
+  assert.doesNotMatch(html, /id="compactScreenLayout"/);
+  assert.match(html, /const layout='circle'/);
+  assert.match(html, /const layout='circle';screen\.dataset\.screenLayout=layout/);
 });
 
-test('projection preview supports 6 through 20 players and recalculates both layouts', () => {
+test('projection preview supports 6 through 20 players with circular seating', () => {
   const select = html.match(/<select id="compactPreviewCount"[\s\S]*?<\/select>/);
   assert.ok(select, 'preview player count selector must exist');
   const counts = [...select[0].matchAll(/<option value="(\d+)"/g)].map(x => Number(x[1]));
