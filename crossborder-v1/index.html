@@ -1621,7 +1621,7 @@ async function refreshEffectCardsHost(force=false){
 let __editingEffectCardId=null;
 async function effectCardApi(action,extra={}) {
  if(s.mode!=='host'||!s.code||!s.host)throw Error('请先进入主持端房间');
- const response=await fetch(URL+'/functions/v1/acho-effect-card-library',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({roomCode:s.code,hostToken:s.host,action,...extra}),cache:'no-store'});
+ const response=await fetch(URL+'/functions/v1/acho-effect-card-library',{method:'POST',headers:{'Content-Type':'application/json','apikey':window.__ACHO_SCREEN_PRESET_SUPABASE_KEY},body:JSON.stringify({roomCode:s.code,hostToken:s.host,action,...extra}),cache:'no-store'});
  let data={};try{data=await response.json()}catch(_e){throw Error('效果卡库服务器响应无法解析')}
  if(!response.ok||data.error)throw Error(data.error||('HTTP '+response.status));
  return data;
@@ -2938,8 +2938,8 @@ input::placeholder,textarea::placeholder {
 })();
 </script>
 <script>
-(function(){
- const SUPABASE_URL='https://yukyfbxyhpkoaxrgvxfs.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1a3lmYnh5aHBrb2F4cmd2eGZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNDgwNzYsImV4cCI6MjExMjgyNDA3Nn0.5lenwEZEjq2XKXaKibOSxW7vsUn4lT6Z15SaMPVmfBk';
+window.__ACHO_SCREEN_PRESET_SUPABASE_URL='https://yukyfbxyhpkoaxrgvxfs.supabase.co';
+window.__ACHO_SCREEN_PRESET_SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1a3lmYnh5aHBrb2F4cmd2eGZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNDgwNzYsImV4cCI6MjExMjgyNDA3Nn0.5lenwEZEjq2XKXaKibOSxW7vsUn4lT6Z15SaMPVmfBk';
  const $=id=>document.getElementById(id);
  const SYSTEM_DEFAULT={id:'system-default-gothic',name:'系统默认预设',layout:'circle',backgroundMode:'unified',background:null,dayBackground:null,nightBackground:null,defaultAvatar:null,systemDefault:true};
  const DEFAULT_VISUAL={seatBorder:'#e8c779',avatarBorder:'#e8c779',infoBorder:'#e8c779',seatFill:'#10264a',text:'#fff1d1',alive:'#9ddfc1',dead:'#d2d2d7',seatWidth:1.5,avatarWidth:2,infoWidth:1.5,seatFrameImage:'',avatarFrameImage:'',infoFrameImage:''};
@@ -2954,7 +2954,7 @@ input::placeholder,textarea::placeholder {
  window.__applyServerScreenPreset=async function(id,layout,backgroundMode){
   const targetId=id||'screen-preset-ring';
   try{
-   const response=await fetch(SUPABASE_URL+'/functions/v1/acho-screen-presets',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({action:'list'}),cache:'no-store'});
+   const response=await fetch(window.__ACHO_SCREEN_PRESET_SUPABASE_URL+'/functions/v1/acho-screen-presets',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({action:'list'}),cache:'no-store'});
    const data=await response.json();if(!response.ok||data.error)throw Error(data.error||'预设读取失败');
    const row=(data.presets||[]).find(x=>x.id===targetId);
    if(!row){apply(SYSTEM_DEFAULT);return {ok:false,missing:true}}
