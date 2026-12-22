@@ -19,10 +19,13 @@ test('all inline browser scripts parse', () => {
   for (const [, , source] of scripts) assert.doesNotThrow(() => new Function(source));
 });
 
-test('circular seating is the only projection preset layout', () => {
+test('projection presets are limited to castle and circular layouts', () => {
   assert.doesNotMatch(html, /id="compactScreenLayout"/);
-  assert.match(html, /const layout='circle'/);
-  assert.match(html, /const layout='circle';screen\.dataset\.screenLayout=layout/);
+  assert.match(html, /const layout=p\?\.layout==='plaque'\?'plaque':'circle'/);
+  assert.match(html, /name:'环形预设',layout:'circle'/);
+  assert.match(html, /p\.layout==='plaque'/);
+  assert.match(html, /screen-preset-castle/);
+  assert.match(html, /screen-preset-ring/);
 });
 
 test('projection preview supports 6 through 20 players with circular seating', () => {
