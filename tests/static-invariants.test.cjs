@@ -271,7 +271,7 @@ test('revive card cannot target a player who has already been revived', () => {
 });
 
 test('不信 covers knife, poison, and sniper attacks in night resolution and respects assigned-card priority', () => {
-  assert.match(resolve, /if\(code===\"BUXIN\"\|\|String\(card\.name\|\|\"\"\)==\"不信\"\)return \[\"knife\",\"poison\",\"sniper\"\]\.includes\(attackType\)/);
+  assert.match(resolve, /if\(code===\"BUXIN\"\|\|String\(card\.name\|\|\"\"\)===\"不信\"\)return \[\"knife\",\"poison\",\"sniper\"\]\.includes\(attackType\)/);
   assert.match(resolve, /const first=cards\.find\(/);
   assert.match(resolve, /if\(Number\(ps\.effectCardsUsed\|\|0\)>=2\)return \"none\"/);
   assert.match(resolve, /privateState\.effectCardsUsed=usageCount\+1/);
