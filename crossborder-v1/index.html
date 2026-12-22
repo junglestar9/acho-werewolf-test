@@ -2634,9 +2634,9 @@ input::placeholder,textarea::placeholder {
  function syncPlateEditorLayout(){document.querySelectorAll('#psPlateEditorStage .ps-editor-item').forEach(el=>{const p=settings.layout[el.dataset.part]||{x:50,y:50};el.style.setProperty('--x',p.x+'%');el.style.setProperty('--y',p.y+'%')})}
  function openPlateEditor(){if(!plateUrl)return;const img=$('psPlateEditorImage'),stage=$('psPlateEditorStage');img.src=plateUrl;img.onload=()=>{if(img.naturalWidth&&img.naturalHeight)stage.style.aspectRatio=img.naturalWidth+' / '+img.naturalHeight};syncPlateEditorLayout();const d=$('psPlateEditorDialog');if(!d.open)d.showModal()}
  $('psPlateEditorClose').addEventListener('click',()=>{$('psPlateEditorDialog').close()});
- $('psPlateEditorApply').addEventListener('click',async()=>{syncPlateEditorLayout();await save();$('psPlateEditorDialog').close();status('铭牌排版已应用到所有玩家，并保存在当前浏览器。')});
+ $('psPlateEditorApply').addEventListener('click',async()=>{syncPlateEditorLayout();applyLayout();await save();$('psPlateEditorDialog').close();status('铭牌排版已应用到所有玩家，并保存在当前浏览器。')});
  $('psPlateEditorStage').addEventListener('pointerdown',e=>{const item=e.target.closest('.ps-editor-item');if(!item)return;e.preventDefault();const stage=$('psPlateEditorStage'),r=stage.getBoundingClientRect();editorDrag={part:item.dataset.part,stage,pointerId:e.pointerId};item.setPointerCapture?.(e.pointerId)});
- $('psPlateEditorStage').addEventListener('pointermove',e=>{if(!editorDrag)return;const r=editorDrag.stage.getBoundingClientRect();const x=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));const y=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));settings.layout[editorDrag.part]={x:Number(x.toFixed(1)),y:Number(y.toFixed(1))};syncPlateEditorLayout();applyLayout()});
+ $('psPlateEditorStage').addEventListener('pointermove',e=>{if(!editorDrag)return;const r=editorDrag.stage.getBoundingClientRect();const x=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));const y=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));settings.layout[editorDrag.part]={x:Number(x.toFixed(1)),y:Number(y.toFixed(1))};syncPlateEditorLayout()});
  $('psPlateEditorStage').addEventListener('pointerup',()=>{editorDrag=null});
  $('psPlateEditorStage').addEventListener('pointercancel',()=>{editorDrag=null});
  $('psSave').addEventListener('click',save);
