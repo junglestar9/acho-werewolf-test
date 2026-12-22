@@ -39,13 +39,15 @@ test('cloud projection preset manager uses the persisted host session and select
   assert.doesNotMatch(html, /compactScreenLayout/);
 });
 
-test('projection preview supports 6 through 20 players with circular seating', () => {
+test('projection preview supports 6 through 20 players with circular and two-row plaque layouts', () => {
   const select = html.match(/<select id="compactPreviewCount"[\s\S]*?<\/select>/);
   assert.ok(select, 'preview player count selector must exist');
   const counts = [...select[0].matchAll(/<option value="(\d+)"/g)].map(x => Number(x[1]));
   assert.deepEqual(counts, Array.from({ length: 15 }, (_, i) => i + 6));
   assert.match(html, /i\*2\*Math\.PI\/previewCount/);
-  assert.match(html, /Math\.ceil\(previewCount\/previewColumns\)/);
+  assert.match(html, /const previewColumns=Math\.ceil\(previewCount\/2\)/);
+  assert.match(html, /gridTemplateRows='repeat\(2,minmax\(0,1fr\)'\)/);
+  assert.match(html, /previewGrid=plaqueLayout/);
 });
 
 test('background manager supports thumbnails and independent removal', () => {
@@ -153,10 +155,11 @@ test('IndexedDB failures are reported without silently opening an empty preset',
   assert.match(html, /catch\(e\)\{alert\('读取本地投屏背景失败：'/);
 });
 
-test('card preview follows the live projection responsive column breakpoints and element order', () => {
-  assert.match(html, /window\.innerWidth<=460\?2:window\.innerWidth<=650\?3:window\.innerWidth<=900\?4:5/);
+test('plaque preview uses the dedicated frame image and keeps seat labels with player names', () => {
+  assert.match(html, /plaqueLayout\?'.*assets\/plaque\/file_00000000684482078a0ca2a7ed5df020\.png/);
   assert.match(html, /nameRow\.append\(seat,name\);el\.append\(av,nameRow,status\)/);
-  assert.match(html, /clamp\(42px,5vw,76px\)/);
+  assert.match(html, /previewGrid\?'clamp\(42px,5vw,76px\)'/);
+  assert.match(html, /top:'\+\(plaqueLayout\?'76%'/);
 });
 
 test('circle preview uses the live projection seat and avatar scale rules', () => {
