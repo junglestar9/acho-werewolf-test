@@ -2599,7 +2599,7 @@ input::placeholder,textarea::placeholder {
  const $=id=>document.getElementById(id), root=$('psPreview'); if(!root||root.dataset.ready)return;root.dataset.ready='1';
  const KEY='acho_projection_studio_v1', DB='acho_projection_assets_v1';
  const defaults={bgMode:'unified',seatGap:10,showRound:true,showPhase:true,showTimer:true,showDanmaku:true,danmakuSize:18,danmakuSpeed:'normal',avatarSize:24,numberSize:22,layout:{avatar:{x:48,y:34},number:{x:25,y:19},name:{x:48,y:68},status:{x:48,y:79}}};
- let settings={...defaults,layout:{...defaults.layout}}, plateUrl='';
+ let settings={...defaults,layout:{...defaults.layout}}, plateUrl='',plateRatio='2.5 / 1';
  function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore('images');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
  async function putAsset(key,file){const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction('images','readwrite');tx.objectStore('images').put(file,key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
  async function getAsset(key){try{const db=await openDb();return await new Promise((resolve,reject)=>{const req=db.transaction('images').objectStore('images').get(key);req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)}})}catch(_){return null}}
@@ -2627,14 +2627,16 @@ input::placeholder,textarea::placeholder {
    return '<div class="ps-seat '+(i===0?'ps-seat-master':'')+(alive?'':' is-out')+'"><img class="ps-seat-plate" alt=""><span class="ps-layout-item ps-avatar" data-part="avatar">'+avatarHtml+'</span><b class="ps-layout-item ps-number" data-part="number">'+safe(String(p.seat??i+1).padStart(2,'0'))+'</b><i class="ps-layout-item ps-name" data-part="name">'+safe(p.name||'玩家')+'</i><small class="ps-layout-item ps-status" data-part="status">'+safe(status)+'</small></div>';
   }).join('');
   applyLayout();
-  if(plateUrl)loadBg();
+  host.querySelectorAll('.ps-seat').forEach(seat=>{const img=seat.querySelector('.ps-seat-plate');if(plateUrl){img.src=plateUrl;img.style.display='block';seat.style.setProperty('--ps-plate-ratio',plateRatio)}else{img.removeAttribute('src');img.style.display='none';seat.style.setProperty('--ps-plate-ratio','2.5 / 1')}});
+
  };
  function applyLayout(){document.querySelectorAll('#psPreviewSeats .ps-layout-item').forEach(el=>{const p=settings.layout[el.dataset.part]||{x:50,y:50};el.style.setProperty('--x',p.x+'%');el.style.setProperty('--y',p.y+'%')});document.querySelectorAll('#psPreviewSeats .ps-avatar').forEach(el=>el.style.width=settings.avatarSize+'%');document.querySelectorAll('#psPreviewSeats .ps-number').forEach(el=>el.style.width=settings.numberSize+'%')}
  async function loadBg(){
   const mode=settings.bgMode;let blob=await getAsset(mode==='unified'?'unified':'day');if(mode==='daynight'&&!blob)blob=await getAsset('night');
   if(blob){if(root.dataset.bgUrl)URL.revokeObjectURL(root.dataset.bgUrl);const url=URL.createObjectURL(blob);root.dataset.bgUrl=url;root.style.backgroundImage='url("'+url+'")';root.classList.add('has-custom-bg')}else{root.style.backgroundImage='';root.classList.remove('has-custom-bg')}
   const plate=await getAsset('plate');if(plateUrl)URL.revokeObjectURL(plateUrl);plateUrl=plate?URL.createObjectURL(plate):'';
-  document.querySelectorAll('.ps-seat').forEach(seat=>{const img=seat.querySelector('.ps-seat-plate');if(plateUrl){img.src=plateUrl;img.style.display='block';const probe=new Image();probe.onload=()=>{seat.style.setProperty('--ps-plate-ratio',(probe.naturalWidth/probe.naturalHeight).toFixed(4)+' / 1')};probe.src=plateUrl}else{img.removeAttribute('src');img.style.display='none';seat.style.setProperty('--ps-plate-ratio','2.5 / 1')}});
+  if(plateUrl){const probe=new Image();probe.onload=()=>{plateRatio=(probe.naturalWidth/probe.naturalHeight).toFixed(4)+' / 1';document.querySelectorAll('#psPreviewSeats .ps-seat').forEach(seat=>seat.style.setProperty('--ps-plate-ratio',plateRatio))};probe.src=plateUrl}
+  document.querySelectorAll('#psPreviewSeats .ps-seat').forEach(seat=>{const img=seat.querySelector('.ps-seat-plate');if(plateUrl){img.src=plateUrl;img.style.display='block';seat.style.setProperty('--ps-plate-ratio',plateRatio)}else{img.removeAttribute('src');img.style.display='none';seat.style.setProperty('--ps-plate-ratio','2.5 / 1')}});
  }
  async function save(){try{localStorage.setItem(KEY,JSON.stringify(settings));status('设置已保存在当前浏览器，没有上传服务器。')}catch(e){status('保存失败：浏览器本地空间不足。')}}
  function bind(id,key,type='value'){const el=$(id);el.addEventListener('input',()=>{settings[key]=type==='checked'?el.checked:type==='number'?Number(el.value):el.value;apply()});el.addEventListener('change',()=>{settings[key]=type==='checked'?el.checked:type==='number'?Number(el.value):el.value;apply()})}
