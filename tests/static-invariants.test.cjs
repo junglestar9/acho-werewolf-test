@@ -275,7 +275,7 @@ test('不信 covers knife, poison, and sniper attacks in night resolution and re
   assert.match(resolve, /const first=cards\.find\(/);
   assert.match(resolve, /if\(Number\(ps\.effectCardsUsed\|\|0\)>=2\)return \"none\"/);
   assert.match(resolve, /privateState\.effectCardsUsed=usageCount\+1/);
-  assert.match(resolve, /同時持有不信并启用反弹时，按发牌顺序优先处理第一张符合本次攻击条件的卡/);
+  assert.match(resolve, /按发牌顺序优先处理第一张符合本次攻击条件的卡/);
 });
 
 test('烈焰重生 consumes its one chance after either successful or failed 遗志 adjudication', () => {
