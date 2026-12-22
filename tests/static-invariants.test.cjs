@@ -278,6 +278,18 @@ test('不信 covers knife, poison, and sniper attacks in night resolution and re
   assert.match(resolve, /按发牌顺序优先处理第一张符合本次攻击条件的卡/);
 });
 
+test('寻香魅影 follows the holder original profession after role changes', () => {
+  assert.ok(player.includes('const awakeningScentSeer=String(actor.awakeningBaseRole'));
+  assert.doesNotMatch(player, /const awakeningScentSeer=actor\.role===/);
+  assert.ok(player.includes('targetSeats:selected.map'));
+  assert.ok(player.includes('role==="seer"&&String(p.awakeningBaseRole'));
+  assert.ok(player.includes('String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.originalRole||actor.role)==="hunter"'));
+  assert.ok(host.includes('if(role==="hunter_scent")return String(row.private_state?.awakeningBaseRole'));
+  assert.ok(host.includes('role==="seer"&&String(p.awakeningBaseRole'));
+  assert.ok(day.includes('role==="seer"&&String(p.awakeningBaseRole'));
+  assert.ok(day.includes('!isWolfFactionMember(p)&&String(p.awakeningBaseRole'));
+});
+
 test('烈焰重生 consumes its one chance after either successful or failed 遗志 adjudication', () => {
   assert.match(host, /\["flame_keep_card","flame_consume_card","legacy_only"\]\.includes\(decision\)/);
   assert.match(host, /const confirmedAt=new Date\(\)\.toISOString\(\);\s*e\.awakeningFlameUsed=\{\.\.\.\(e\.awakeningFlameUsed\|\|\{\}\),\[String\(player\.id\)\]:true\}/);
