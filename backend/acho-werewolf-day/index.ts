@@ -145,8 +145,8 @@ function finishAfterDeaths(e:any,players:any[],resume:string){
  e.phase=resume;
  if(resume==="night"){
   e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];
-  e.nightQueue=["wolf","witch","seer"].filter(role=>role==="wolf"?(()=>{const living=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));return living.length>0&&(living.some((p:any)=>p.factionAlias!=="反水者")||living.length===1);})():players.some((p:any)=>alive(p)&&(((!isWolfFactionMember(p)&&p.role===role&&!(role==="witch"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))||p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role)||( !isWolfFactionMember(p)&&p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true)))));
-  if(players.some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&p.role==="hunter"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.role)==="hunter"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))e.nightQueue.push("hunter_scent");
+  e.nightQueue=["wolf","witch","seer"].filter(role=>role==="wolf"?(()=>{const living=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));return living.length>0&&(living.some((p:any)=>p.factionAlias!=="反水者")||living.length===1);})():players.some((p:any)=>alive(p)&&(((!isWolfFactionMember(p)&&(p.role===role||(role==="seer"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="seer"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))&&!(role==="witch"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))||p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role)||( !isWolfFactionMember(p)&&p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true)))));
+  if(players.some((p:any)=>alive(p)&&!isWolfFactionMember(p)&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="hunter"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))e.nightQueue.push("hunter_scent");
  }
  return null;
 }
