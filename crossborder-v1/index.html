@@ -2,7 +2,7 @@
 <html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23131a2b%27/%3E%3Cpath d=%27M32 7 39 24 57 32 39 40 32 57 25 40 7 32 25 24Z%27 fill=%27%23d8b56b%27/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <title>狼声夜宴 · 跨境联机测试</title>
 <style>
-/* Hide retired projection studio from the host interface. */
+
 
 
 @import url('https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap');
@@ -20,13 +20,6 @@
 .role-grid input{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:4px 0 0}
 @media(max-width:620px){.role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.role-tools{grid-template-columns:minmax(0,1fr)}.role-tools button{width:100%}}.muted{color:#9eabc0}pre{white-space:pre-wrap;overflow-wrap:anywhere}.seat{padding:8px;background:#293449;border-radius:8px;margin:5px}.seat{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.seat-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-left:auto}.seat-actions button{flex:0 0 auto;margin:2px}.dead{opacity:.45;text-decoration:line-through}
 
-/* Animated public projection */
-
-
-
-
-
-#screenPlayers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:clamp(12px,2vw,24px);width:100%;max-width:1400px;margin:24px auto 32px}
 
 
 
@@ -37,25 +30,21 @@
 
 
 
-#screenEvents{font-size:clamp(16px,2vw,24px);color:#f1d69a;min-height:1.5em;line-height:1.7}
-#screenState{display:none}
+
+
+
+
+
+
+
+
+
 #playerDanmaku{margin:10px 0;padding:12px;border:1px solid rgba(180,150,220,.28);border-radius:14px;background:rgba(28,24,44,.72)}#playerDanmaku .danmaku-row{display:flex;gap:8px;align-items:center}#playerDanmaku input{min-width:0;flex:1}#playerDanmakuCount{min-width:30px;text-align:right;color:#cbbce8;font-variant-numeric:tabular-nums} 
 
 
 
 
 @keyframes messageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:600px){#screenPlayers{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){}
-/* Acho moonlit-gold elimination projection theme */
-
-
-
-
-
-
-
-#screenPlayers{position:relative;grid-template-columns:repeat(auto-fit,minmax(min(190px,42vw),1fr));gap:clamp(12px,2vw,26px);max-width:1500px;margin:0 auto clamp(26px,4vw,48px)}
 
 
 
@@ -65,9 +54,20 @@
 
 
 
-#screenEvents{position:relative;width:min(100%,1120px);margin:0 auto;padding:clamp(14px,2vw,24px) clamp(18px,3vw,36px);border:2px solid #f1ce78;border-radius:28px;background:linear-gradient(100deg,rgba(10,25,61,.98),rgba(24,44,92,.98),rgba(10,25,61,.98));box-shadow:0 0 0 5px rgba(240,199,100,.09),0 0 35px #d6a94b38;text-align:center;color:#ffdc8a;font-size:clamp(19px,2.7vw,36px);font-weight:800;line-height:1.5}
 
-@media(max-width:650px){#screenPlayers{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .control-list{padding:0;overflow:hidden;border-color:#8b6a2e}.control-list>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:800;color:#f1d69a;background:linear-gradient(110deg,#332d23,#202a3c)}.control-list>summary::-webkit-details-marker{display:none}.control-list>summary::after{content:"＋";float:right;color:#e7cc91}.control-list[open]>summary::after{content:"－"}.control-list-content{padding:2px 12px 12px}.control-list-content>.phase-controls{margin:12px 0}.control-list-content>h3{margin:16px 0 8px}.host-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.host-tab{background:#273247;border:1px solid #52617a;color:#dce5f5}.host-tab.active{background:linear-gradient(110deg,#8b6a2e,#6d5429);color:#fff2cf;border:1px solid #d0a85c}.role-mode-buttons button{min-width:130px}.role-mode-buttons button.active{background:linear-gradient(110deg,#8b6a2e,#6d5429);color:#fff2cf;border:1px solid #d0a85c;box-shadow:0 0 0 1px #d0a85c55}#hostPageFlow{padding-top:2px}#hostRecoveryCredentialPanel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 16px;padding:12px 14px;border:1px solid #d0a85c;border-radius:12px;background:linear-gradient(110deg,#332d23,#202a3c)}#hostRecoveryCredentialPanel[hidden]{display:none!important}#hostRecoveryCredentialValue{flex:1 1 280px;min-width:0;user-select:all;font-family:ui-monospace,monospace;letter-spacing:.04em;overflow-wrap:anywhere;color:#ffe6ac}#hostRecoveryCredentialPanel .muted{flex-basis:100%;margin:0;font-size:12px}
 .room-banner{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:12px 0 18px;padding:14px 18px;border:1px solid #8b6a2e;border-radius:12px;background:linear-gradient(110deg,#3b3021,#222b3c)}
@@ -76,7 +76,7 @@
 #gameSessionControls button:disabled{background:#39465e!important;color:#aeb9ca!important;cursor:not-allowed;opacity:.72}
 #gameSessionControls button:not(:disabled):hover{background:#a17a36!important}
 .summary-panels-row{display:block!important}.summary-panels-row>.phase-controls{min-width:0;margin:18px 0}.summary-panels-row .summary-content{min-width:0;overflow-wrap:anywhere}@media(max-width:700px){.summary-panels-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.summary-panels-row>.phase-controls{padding:9px 8px}.summary-panels-row>.phase-controls h3{font-size:15px}}.night-history-panel{border-color:#596782;background:linear-gradient(110deg,#202b40,#202a3c)}.night-history-panel .summary-line{background:#151c2a;border:1px solid #3e4960}.night-record-card{padding:12px 14px!important}.night-record-title{display:block;margin-bottom:9px;color:#f0d18e!important;font-size:15px}.night-record-rows{display:grid;gap:7px}.night-record-row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:start;line-height:1.55}.night-record-row>b{color:#aebbd0;white-space:nowrap}.night-record-row>span{min-width:0;overflow-wrap:anywhere;color:#eef1f8}@media(max-width:520px){.night-record-row{grid-template-columns:78px minmax(0,1fr);gap:7px}}.night-record-separator{grid-column:1/-1;height:1px;background:linear-gradient(90deg,transparent,#68758d 12%,#68758d 88%,transparent);margin:3px 0}.night-detail-line{display:grid;gap:10px;align-items:start;padding:2px 0;line-height:1.5}.night-vote-line{grid-template-columns:minmax(0,max-content) 28px minmax(0,max-content);width:fit-content;max-width:100%;justify-content:start;column-gap:8px}.night-vote-line i{font-style:normal;color:#d0a85c;text-align:center}.night-vote-line span{min-width:0;overflow-wrap:anywhere}.night-count-line{grid-template-columns:minmax(110px,180px) auto;justify-content:start}.night-count-line span:last-child{text-align:left}.night-record-row>span:has(.night-detail-line){display:grid;gap:2px}.night-detail-line span{overflow-wrap:anywhere}.night-seer-line{display:block;line-height:1.55}.night-seer-line>span{min-width:0;overflow-wrap:anywhere}.player-role-status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 16px}.player-role-status #role{margin:0;font-size:24px}.player-status-chip{display:inline-flex;align-items:center;padding:5px 12px;border:1px solid #3b9b70;border-radius:20px;background:#173b31;color:#8ff0b7;font-size:14px;font-weight:800}.player-status-chip.is-out{border-color:#a65d65;background:#40252d;color:#ffb2b7}.day-vote-card{padding:12px 14px;margin:10px 0;border:1px solid #46536b;border-radius:12px;background:linear-gradient(145deg,#202a3c,#171f2e)}.day-vote-title{font-size:15px;font-weight:850;color:#f1d69a;padding-bottom:9px;border-bottom:1px solid #46536b;margin-bottom:9px}.day-vote-section{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid #344056;align-items:start}.day-vote-section:last-child{border-bottom:0}.day-vote-label{color:#aebbd0;font-weight:750}.day-vote-values{min-width:0;overflow-wrap:anywhere;line-height:1.75}.day-vote-ballot{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 14px}.day-vote-item{white-space:normal}.day-vote-counts{display:flex;flex-wrap:wrap;gap:6px}.day-vote-count{padding:3px 9px;border-radius:7px;background:#303d54;color:#f4e2b5;white-space:nowrap}.day-vote-result{color:#ffd78b;font-weight:800}@media(max-width:480px){.day-vote-section{grid-template-columns:68px minmax(0,1fr)}.day-vote-ballot{grid-template-columns:1fr}}.acho-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}.acho-topbar h1{margin-bottom:4px}.acho-topbar p{margin-top:0}.credential-top-button{white-space:nowrap;flex-shrink:0}@media(max-width:520px){.acho-topbar{align-items:flex-start;flex-direction:column;gap:8px}.credential-top-button{align-self:flex-end}}
-/* Projection-only background image: leave host and player views unchanged */
+
 
 
 
@@ -86,7 +86,7 @@
 
 /* The table stage is a section and inherits global section card styling. Clear that card. */
 
-/* Remove inherited panel fill and old radial fills from projection canvas */
+
 
 /* Fit the complete broadcast composition inside the viewport */
 
@@ -101,12 +101,7 @@
 
 
 
-@media(max-width:760px){
- 
- 
- 
- 
-}
+
 /* Acho round-table broadcast layout */
 
 
@@ -123,7 +118,6 @@
 
 
 
-#screenPlayers{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;display:block;pointer-events:none}
 
 
 
@@ -132,9 +126,10 @@
 
 
 
-#screenState{display:none!important}
-@media(max-width:900px){}
-@media(max-width:620px){}
+
+
+
+
 
 /* Final viewport-safe round-table sizing overrides */
 
@@ -155,13 +150,6 @@
 
 
 
-@media(max-width:760px){
- 
- 
- 
-}
-
-/* 16:9 livestream mode: remove the app chrome above the projection */
 
 
 
@@ -179,10 +167,10 @@
 
 
 
-@media(max-aspect-ratio:4/3){
- 
- 
-}
+
+
+
+
 
 /* Keep circular seats outside the central message and within the 16:9 stage */
 
@@ -219,33 +207,30 @@
 
 
 .preset-card-two{background:linear-gradient(145deg,#30213d,#0b1731);border-color:#e3b96c}.preset-card-two strong span{font-size:11px;color:#8ef0bc;margin-left:6px}
-@media(max-width:760px){
-}
-@media(prefers-reduced-motion:reduce){}
-@media(max-width:760px){
-}
 
 
-/* Preset two cinematic stage transitions and restrained ambient lighting */
+
+
+
+
 @keyframes wolfSceneReveal{0%{opacity:.45;filter:brightness(.62) saturate(.72);transform:scale(.992)}55%{opacity:1;filter:brightness(1.12) saturate(1.08);transform:scale(1.002)}100%{opacity:1;filter:brightness(1) saturate(1);transform:scale(1)}}
 @keyframes wolfTableGlimmer{0%,100%{box-shadow:0 0 0 8px #d6a34e22,0 0 34px #f2bd5b40,inset 0 0 28px #d6a34e2b}50%{box-shadow:0 0 0 9px #e8bd5a30,0 0 48px #f2bd5b75,inset 0 0 38px #d6a34e45}}
 @keyframes wolfThroneBreath{0%,100%{filter:brightness(1);box-shadow:inset 0 0 0 2px rgba(255,224,153,.18),inset 0 -12px 15px rgba(0,0,0,.4),-7px 8px 0 -4px #a8753c,7px 8px 0 -4px #a8753c,0 0 0 4px rgba(213,166,76,.2),0 12px 22px #000c}50%{filter:brightness(1.08);box-shadow:inset 0 0 0 2px rgba(255,224,153,.24),inset 0 -12px 15px rgba(0,0,0,.4),-7px 8px 0 -4px #b98648,7px 8px 0 -4px #b98648,0 0 0 5px rgba(213,166,76,.28),0 12px 26px #000c}}
-@media(prefers-reduced-motion:reduce){
-}
-@media(prefers-reduced-motion:reduce){}
+
+
 
 
 /* Live player-seat cues are driven only by already-public room state */
 @keyframes wolfSpeakingPulse{0%,100%{box-shadow:0 0 0 4px rgba(213,166,76,.2),0 0 18px rgba(255,209,113,.3),0 12px 22px #000c;filter:brightness(1.04)}50%{box-shadow:0 0 0 7px rgba(255,218,126,.46),0 0 34px rgba(255,203,91,.9),0 12px 26px #000c;filter:brightness(1.24)}}
 @keyframes wolfVoteRevealPulse{0%,100%{outline-color:rgba(255,220,139,.55);filter:brightness(1.04)}50%{outline-color:rgba(255,220,139,1);filter:brightness(1.22)}}
-@media(prefers-reduced-motion:reduce){}
+
 
 
 /* Elimination and public vote reveal choreography */
 @keyframes wolfThroneFadeOut{0%{opacity:1;filter:brightness(1.15) grayscale(0);transform:scale(1)}35%{opacity:.9;filter:brightness(1.5) grayscale(.25);transform:scale(1.035)}100%{opacity:.48;filter:brightness(.62) grayscale(1);transform:scale(.96)}}
 @keyframes wolfVoteChipReveal{0%{opacity:0;transform:translateY(10px) scale(.88);filter:brightness(1.8)}65%{opacity:1;transform:translateY(-2px) scale(1.04)}100%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}}
 @keyframes wolfWinSeal{0%{opacity:0;transform:translate(-50%,-42%) scale(.65) rotate(-8deg)}70%{opacity:1;transform:translate(-50%,-52%) scale(1.08) rotate(2deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
-@media(prefers-reduced-motion:reduce){}
+
 
 
 /* Cinematic moonrise, dawn rays and spectral throne exit accent */
@@ -253,59 +238,37 @@
 @keyframes wolfMoonHalo{0%,100%{opacity:.48;filter:blur(1px);transform:scale(.94)}50%{opacity:.95;filter:blur(5px);transform:scale(1.08)}}
 @keyframes wolfDawnRay{0%{opacity:0;transform:translateY(-14px) scaleY(.7)}100%{opacity:.55;transform:translateY(0) scaleY(1)}}
 @keyframes wolfSpiritLift{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}35%{opacity:.9}100%{opacity:0;transform:translate(-50%,-42px) scale(1.25)}}
-@media(prefers-reduced-motion:reduce){}
-@media(max-width:760px){
-}
 
 
-/* Preset two: fixed 16:9 broadcast canvas on every device, including portrait phones */
-@media(max-width:760px){
-}
-@media(max-width:760px){
-}
-@media(max-width:760px){
-}
-@media(max-width:760px){
-}
-@media(max-width:760px){
-}
-@media(max-width:760px){
-}
-@media(max-width:760px){
-}
 
 
-/* Hard isolation: host/player views must never render the public projection canvas. */
-@media(max-width:760px){
-}
-@media(max-width:700px){
-}
-@media(max-width:760px){
-}
-@media(max-width:700px){
-}
-@media(max-width:700px){
-}
-@media(max-width:700px){
-}
-@media(max-width:700px){
-}
-@media(max-width:700px){
-}
-@media(max-width:700px){
-}
-@media(max-width:700px){
-}
-@media(max-width:760px){}
-/* MOBILE PORTRAIT PROJECTION — Royal Ballroom preset one only.
-   Desktop and landscape projection retain the existing 16:9 layout. */
-@media (max-width:700px) and (orientation:portrait){
-}
-@media(max-width:700px){
-}
-@media(prefers-reduced-motion:reduce){}
-@media(max-width:700px){
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 /* 预设说明只显示当前选中的卡片；未选中的卡片仍可点击切换 */
@@ -316,12 +279,10 @@
 
 
 
-/* Final override: announcement text palette across projection presets */
 
-@media(max-width:760px){
-}
-@media(max-width:760px){
-}
+
+
+
 
 .player-assign-card{max-width:680px;width:min(680px,94vw);max-height:88vh;overflow:auto}
 .player-assign-layout{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;min-height:245px;margin:14px 0}
@@ -824,7 +785,7 @@ input::placeholder,textarea::placeholder{
 }
 
 
-/* Moonlit-gold custom screen preset editor */
+
 
 
 
@@ -834,11 +795,11 @@ input::placeholder,textarea::placeholder{
 .preset-basic-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.preset-background-mode{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr);gap:18px}.preset-background-files{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}.preset-preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.preset-preview-card{display:flex;flex-direction:column;gap:8px;min-width:0;text-align:center;color:#f5e7c8}.preset-preview-card span{font-size:15px;font-weight:700}.preset-preview-card img{display:block;width:100%;height:142px;object-fit:cover;border:2px solid #d6ad60;border-radius:12px;background:linear-gradient(135deg,#13294b,#071225);box-shadow:0 5px 18px #0008}.preset-preview-card img:not([src]),.preset-preview-card img[src=""]{visibility:hidden}.preset-preview-card small{color:#aebbd0;font-size:12px}
 @media(max-width:680px){.preset-basic-grid,.preset-background-mode,.preset-background-files{grid-template-columns:1fr;gap:12px}.preset-preview-grid{grid-template-columns:1fr}.preset-preview-card img{height:160px}}
 
-/* Live projection preview editor, moonlit forest theme */
+
 
 
 .preset-layout-picker{margin-top:12px}.preset-layout-picker>span{display:block;margin-bottom:7px;color:#f4e6c9;font-size:14px}.preset-layout-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.preset-layout-options label{position:relative;cursor:pointer}.preset-layout-options input{position:absolute;opacity:0;pointer-events:none}.layout-glyph{display:grid;place-items:center;min-height:76px;border:1px solid #536b8e;border-radius:9px;background:#0b1b33;color:#dbe6f7;font-size:24px;text-align:center}.layout-glyph small{font-size:12px}.preset-layout-options input:checked+.layout-glyph{border:2px solid #f2ca6d;background:linear-gradient(145deg,#604a27,#182b48);color:#ffe7a6;box-shadow:0 0 14px #e9bd5a55}.preset-layout-value{display:none!important}.preset-file-row{margin-top:9px;padding:8px;border:1px solid #3e587b;border-radius:8px;background:#0a1a31}.preset-preview-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.preset-preview-tabs button{margin:0;padding:9px 6px;border:1px solid #647999;border-radius:9px;background:linear-gradient(#334866,#1a2c49);color:#e9edf5;font-size:13px}.preset-preview-tabs button.active{border-color:#f1ca6a;background:linear-gradient(#ffe18a,#d99d36);color:#34230d;font-weight:800;box-shadow:0 0 15px #e7bd5b66}.preset-stage-overlay{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#04152c44,#06152c88),radial-gradient(circle at 50% 48%,transparent,#020a1b88)}.preset-stage-title{color:#ffe6a0;text-align:center;font-size:clamp(22px,2.7vw,36px);font-weight:900;text-shadow:0 2px 12px #000}.preset-stage-moon{position:absolute;right:7%;top:12%;color:#fff0c3;font-size:clamp(42px,6vw,78px);text-shadow:0 0 26px #e8d18b}.preset-stage-players{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;align-items:center;justify-items:center;margin:auto;width:min(100%,680px);padding:18px 0}.preset-stage-player{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;color:#fff}.preset-stage-player i{display:grid;place-items:center;width:clamp(38px,4vw,58px);height:clamp(38px,4vw,58px);border:2px solid #f2cf78;border-radius:50%;background:radial-gradient(circle at 35% 25%,#7389b3,#1a3159 72%);color:#fff0c4;font-style:normal;font-size:19px;font-weight:900;box-shadow:0 0 0 4px #e6c77720,0 0 16px #f1c96a55}.preset-stage-player b{padding:2px 9px;border:1px solid #d9b76e;border-radius:14px;background:#07162dd9;color:#ffe8ad;font-size:12px}.preset-stage-banner{align-self:center;padding:8px 28px;border:1px solid #d8b66a;border-radius:30px;background:#081a32c9;color:#ffe5a0;font-weight:800;letter-spacing:.15em}.preset-stage-caption{padding:9px 4px 0;text-align:center;color:#c3d0e3;font-size:12px}
-@media(max-width:820px){}
+
 @media(max-width:520px){.preset-preview-tabs button{font-size:11px}.preset-stage-players{gap:10px 4px}.preset-stage-player i{width:36px;height:36px;font-size:15px}}
 
 /* Dynamic centered circular seating: 1号固定正上方，顺时针均匀排布，最多兼容20席 */
@@ -852,9 +813,9 @@ input::placeholder,textarea::placeholder{
 
 
 
-@media(max-width:760px){}
 
-/* Per-preset fallback avatar uploader */
+
+
 .preset-default-avatar-row{display:flex;align-items:center;gap:14px;min-width:0}.preset-default-avatar-row>img{display:block;width:92px;height:92px;flex:0 0 92px;object-fit:cover;object-position:center;border:2px solid #d8b66a;border-radius:50%;background:radial-gradient(circle at 35% 25%,#7086ad,#172a4a);box-shadow:0 0 0 5px #e8c87a18,0 5px 16px #0008}.preset-default-avatar-controls{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}.preset-default-avatar-controls input{width:100%;min-width:0;color:#dce6f5;font-size:12px}.preset-default-avatar-controls small{color:#b9c8dc;font-size:11px;line-height:1.5}.preset-default-avatar-controls button{padding:7px 12px;font-size:12px}@media(max-width:520px){.preset-default-avatar-row>img{width:72px;height:72px;flex-basis:72px}}
 
 /* Correct seat content order: portrait first, seat number below portrait */
@@ -863,7 +824,7 @@ input::placeholder,textarea::placeholder{
 
 
 
-@media(max-width:760px){}
+
 
 /* Match the approved 15-seat portrait plaque reference: large portrait, overlapping number medallion, name plaque */
 
@@ -873,7 +834,7 @@ input::placeholder,textarea::placeholder{
 
 
 
-@media(max-width:760px){}
+
 
 /* Reference-matched large avatar + overlapping gold number medallion + wide nameplate */
 
@@ -882,7 +843,7 @@ input::placeholder,textarea::placeholder{
 
 
 
-@media(max-width:760px){}
+
 
 /* Canonical player identity row: avatar above, seat number left of nickname */
 
@@ -893,9 +854,8 @@ input::placeholder,textarea::placeholder{
 
 
 
-@media(max-width:760px){}
+
  
-/* New projection centerpiece: elegant filigree, no rings or radial rays */
 
 
 
@@ -906,12 +866,8 @@ input::placeholder,textarea::placeholder{
 
 
 
-@media(max-width:760px){
- 
- 
- 
- 
-}
+
+
 
 /* Remove the old oval table outline entirely; seat positions remain independent */
 
@@ -923,10 +879,7 @@ input::placeholder,textarea::placeholder{
 
 
 
-@media(max-width:760px){
- 
- 
-}
+
 
 /* Premium filigree announcement ornaments: drawn paths, not text glyphs */
 
@@ -935,11 +888,7 @@ input::placeholder,textarea::placeholder{
 
 
 
-@media(max-width:760px){
- 
- 
- 
-}
+
 
 /* Stronger, more ornate filigree to match the selected preview */
 
@@ -954,14 +903,12 @@ input::placeholder,textarea::placeholder{
 
 
 
-@media(max-width:760px){}
+
 
 /* Final polish: narrower, lighter filigree with a quieter central crest */
 
 
-@media(max-width:760px){
- 
-}
+
 
 /* Waiting-room centerpiece: fine horizontal rules and a small centered crest */
 
@@ -971,11 +918,7 @@ input::placeholder,textarea::placeholder{
 
 
 
-@media(max-width:760px){
- 
- 
- 
-}
+
 
 
 /* Current phase moved to the upper-right header; remove the redundant forecast panel. */
@@ -984,21 +927,6 @@ input::placeholder,textarea::placeholder{
 
 
 
-@media(max-width:760px){}
-
-
-
-
-
-/* Exact lobby centerpiece in preset preview: match the real projection message and ornament */
-
-
-
-
-
-
-
-/* Make the editor preview reflect the approved gothic projection theme */
 
 
 
@@ -1011,10 +939,22 @@ input::placeholder,textarea::placeholder{
 
 
 
-@media(max-width:760px){
- 
- 
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1025,18 +965,6 @@ input::placeholder,textarea::placeholder{
 
 
 
-/* Final authoritative preset preview: mirror the actual waiting-room projection */
-
-
-
-
-
-
-
-
-
-
-/* Three-column projection design studio matching the approved mockup */
 
 
 
@@ -1050,8 +978,20 @@ input::placeholder,textarea::placeholder{
 
 
 
-@media(max-width:1100px){}
-@media(max-width:720px){}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Temporarily hide player awakening and effect inventory */
 #player #playerInventory{display:none!important}
