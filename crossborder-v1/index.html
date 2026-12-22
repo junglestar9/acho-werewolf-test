@@ -2947,7 +2947,7 @@ input::placeholder,textarea::placeholder {
  window.__applyServerScreenPreset=async function(id,layout,backgroundMode){
   const targetId=id||'screen-preset-ring';
   try{
-   const response=await fetch(URL+'/functions/v1/acho-screen-presets',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({action:'list'}),cache:'no-store'});
+   const response=await fetch(SUPABASE_URL+'/functions/v1/acho-screen-presets',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({action:'list'}),cache:'no-store'});
    const data=await response.json();if(!response.ok||data.error)throw Error(data.error||'预设读取失败');
    const row=(data.presets||[]).find(x=>x.id===targetId);
    if(!row){apply(SYSTEM_DEFAULT);return {ok:false,missing:true}}
@@ -3306,7 +3306,7 @@ body .screen-danmaku-bubble:after{display:none!important;content:none!important}
 
 <script id="compact-screen-settings-script">
 (function(){
- const KEY='acho_ww_custom_screen_presets_v1',ACTIVE='acho_ww_active_screen_preset_v1',ID='system-default-gothic';
+ const KEY='acho_ww_custom_screen_presets_v1',ACTIVE='acho_ww_active_screen_preset_v1',ID='system-default-gothic',SUPABASE_URL='https://yukyfbxyhpkoaxrgvxfs.supabase.co';
  const $=id=>document.getElementById(id);
  const defaults={seatBorder:'#e8c779',avatarBorder:'#e8c779',infoBorder:'#e8c779',seatFill:'#10264a',text:'#fff1d1',alive:'#9ddfc1',dead:'#d2d2d7',seatWidth:1.5,avatarWidth:2,infoWidth:1.5};
  let avatarData=null,avatarDirty=false,locked=false,previewScene='day',editingPresetId=ID,cloudPresets=[];
