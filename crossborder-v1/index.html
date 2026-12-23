@@ -2620,8 +2620,10 @@ input::placeholder,textarea::placeholder {
   const list=Array.isArray(players)?players.slice().sort((a,b)=>Number(a.seat||0)-Number(b.seat||0)):[];
   if(!list.length){host.innerHTML='<div class="ps-preview-empty">当前房间暂无玩家</div>';host.style.gridTemplateRows='1fr';host.style.gridTemplateColumns='1fr';return}
   const safe=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  host.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
-  host.style.gridTemplateRows='repeat('+Math.ceil(list.length/4)+',auto)';
+  const columns=Math.ceil(list.length/2);
+  host.style.gridTemplateColumns='repeat('+columns+',minmax(0,1fr))';
+  host.style.gridTemplateRows=list.length>1?'repeat(2,minmax(0,1fr))':'1fr';
+  host.style.gridAutoFlow='row';
   host.innerHTML=list.map((p,i)=>{
    const avatar=typeof p.avatar==='string'?p.avatar:(typeof p.customAvatar==='string'?p.customAvatar:'');
    const avatarHtml=/^(data:image\/(?:webp|png|jpe?g|gif|avif);base64,|https?:\/\/)/i.test(avatar)?'<img src="'+safe(avatar)+'" alt="">':'头像';
