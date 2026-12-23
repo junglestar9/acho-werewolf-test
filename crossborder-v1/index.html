@@ -2610,7 +2610,7 @@ input::placeholder,textarea::placeholder {
   root.style.setProperty('--ps-gap',settings.seatGap+'px');
   $('psPreviewRound').style.display=settings.showRound?'':'none';$('psPreviewPhase').style.display=settings.showPhase?'':'none';$('psPreviewTimer').style.display=settings.showTimer?'':'none';$('psPreviewDanmaku').style.display=settings.showDanmaku?'':'none';
   $('psPreviewSeats').style.gap=settings.seatGap+'px';
-  $('psUnifiedUpload').classList.toggle('hidden',settings.bgMode!=='unified');$('psDayNightUpload').classList.toggle('hidden',settings.bgMode!=='daynight');
+  $('psUnifiedUpload').style.display=settings.bgMode==='unified'?'block':'none';$('psDayNightUpload').style.display=settings.bgMode==='daynight'?'block':'none';$('psUnifiedUpload').classList.toggle('hidden',settings.bgMode!=='unified');$('psDayNightUpload').classList.toggle('hidden',settings.bgMode!=='daynight');
   $('psBgMode').value=settings.bgMode;$('psSeatGap').value=settings.seatGap;$('psShowRound').checked=settings.showRound;$('psShowPhase').checked=settings.showPhase;$('psShowTimer').checked=settings.showTimer;$('psShowDanmaku').checked=settings.showDanmaku;$('psDanmakuSize').value=settings.danmakuSize;$('psDanmakuSpeed').value=settings.danmakuSpeed;
   applyLayout();
  }
