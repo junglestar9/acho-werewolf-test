@@ -1039,11 +1039,11 @@ input::placeholder,textarea::placeholder{
    <div class="projection-setting-group"><h4>背景</h4>
     <label>背景模式<select id="psBgMode"><option value="unified">统一背景</option><option value="daynight">白天 / 黑夜分别设置</option></select></label>
     <div id="psUnifiedUpload"><label>背景图片<input id="psUnifiedFile" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
-    <div id="psDayNightUpload" class="hidden"><label>白天背景<input id="psDayFile" type="file" accept="image/png,image/jpeg,image/webp"></label><label>黑夜背景<input id="psNightFile" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+    <div id="psDayNightUpload" class="hidden"><label>白天背景图片<input id="psDayFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="psDayFileStatus" class="muted">尚未上传白天背景</p><label>黑夜背景图片<input id="psNightFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="psNightFileStatus" class="muted">尚未上传黑夜背景</p></div>
     <p class="muted">图片最大 5 MB。未上传时使用默认暗色背景。</p>
    </div>
    <div class="projection-setting-group"><h4>长桌布局</h4><p class="muted">当前固定使用长桌布局。铭牌按上传图片原始比例自动适配。</p><label>座位间距 <input id="psSeatGap" type="range" min="4" max="22" value="10"></label></div>
-   <div class="projection-setting-group"><h4>玩家铭牌</h4><label>自定义铭牌图片 <input id="psPlateFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传图片保留原始比例，自动适配座位，不裁切、不变形。单张最大 5 MB。</p><button id="psPlateRemove" type="button" class="alt">移除自定义铭牌</button></div>
+   <div class="projection-setting-group"><h4>玩家铭牌</h4><label>自定义铭牌图片 <input id="psPlateFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传图片保留原始比例，自动适配座位，不裁切、不变形。单张最大 5 MB。</p><div id="psPlateActions" class="projection-studio-actions hidden"><button id="psPlateEdit" type="button" class="alt">编辑铭牌</button><button id="psPlateRemove" type="button" class="alt">移除铭牌</button></div><p id="psPlateStatus" class="muted">尚未上传自定义铭牌。</p></div>
    <div class="projection-setting-group"><h4>铭牌元素位置</h4><p class="muted">上传铭牌后会自动打开编辑窗口。直接拖动头像、号码、名字和状态，完成后统一应用到所有玩家。</p></div>
    <div class="projection-setting-group"><h4>游戏信息</h4><label><input id="psShowRound" type="checkbox" checked> 显示轮数</label><label><input id="psShowPhase" type="checkbox" checked> 显示白天 / 黑夜与阶段</label><label><input id="psShowTimer" type="checkbox" checked> 显示倒计时</label></div>
    <div class="projection-setting-group"><h4>弹幕</h4><label><input id="psShowDanmaku" type="checkbox" checked> 显示弹幕</label><label>弹幕大小 <input id="psDanmakuSize" type="range" min="12" max="26" value="18"></label><label>弹幕速度 <select id="psDanmakuSpeed"><option value="slow">慢</option><option value="normal" selected>正常</option><option value="fast">快</option></select></label></div>
@@ -2635,6 +2635,9 @@ input::placeholder,textarea::placeholder {
  function applyLayout(){root.style.setProperty('--ps-name-size',settings.nameSize+'');root.style.setProperty('--ps-status-size',settings.statusSize+'');document.querySelectorAll('#psPreviewSeats .ps-layout-item').forEach(el=>{const p=settings.layout[el.dataset.part]||{x:50,y:50};el.style.setProperty('--x',p.x+'%');el.style.setProperty('--y',p.y+'%')});document.querySelectorAll('#psPreviewSeats .ps-avatar').forEach(el=>el.style.width=settings.avatarSize+'%');document.querySelectorAll('#psPreviewSeats .ps-number').forEach(el=>el.style.width=settings.numberSize+'%')}
  async function loadBg(){
   const mode=settings.bgMode;let blob=await getAsset(mode==='unified'?'unified':'day');if(mode==='daynight'&&!blob)blob=await getAsset('night');
+  const dayAsset=await getAsset('day'),nightAsset=await getAsset('night'),plateAsset=await getAsset('plate');
+  $('psDayFileStatus').textContent=dayAsset?'白天背景已上传':'尚未上传白天背景';$('psNightFileStatus').textContent=nightAsset?'黑夜背景已上传':'尚未上传黑夜背景';
+  $('psPlateActions').classList.toggle('hidden',!plateAsset);$('psPlateStatus').textContent=plateAsset?'已上传铭牌，可编辑或移除。':'尚未上传自定义铭牌。';
   if(blob){if(root.dataset.bgUrl)URL.revokeObjectURL(root.dataset.bgUrl);const url=URL.createObjectURL(blob);root.dataset.bgUrl=url;root.style.backgroundImage='url("'+url+'")';root.classList.add('has-custom-bg')}else{root.style.backgroundImage='';root.classList.remove('has-custom-bg')}
   const plate=await getAsset('plate');if(plateUrl)URL.revokeObjectURL(plateUrl);plateUrl=plate?URL.createObjectURL(plate):'';
   if(plateUrl){const probe=new Image();probe.onload=()=>{plateRatio=(probe.naturalWidth/probe.naturalHeight).toFixed(4)+' / 1';document.querySelectorAll('#psPreviewSeats .ps-seat').forEach(seat=>seat.style.setProperty('--ps-plate-ratio',plateRatio))};probe.src=plateUrl}
@@ -2646,6 +2649,7 @@ input::placeholder,textarea::placeholder {
  $('psBgMode').addEventListener('change',async e=>{settings.bgMode=e.target.value;apply();await loadBg()});
  bind('psSeatGap','seatGap','number');bind('psShowRound','showRound','checked');bind('psShowPhase','showPhase','checked');bind('psShowTimer','showTimer','checked');bind('psShowDanmaku','showDanmaku','checked');bind('psDanmakuSize','danmakuSize','number');bind('psDanmakuSpeed','danmakuSpeed');
  handleFile('psUnifiedFile','unified');handleFile('psDayFile','day');handleFile('psNightFile','night');handleFile('psPlateFile','plate');
+ $('psPlateEdit').addEventListener('click',openPlateEditor);
  $('psPlateRemove').addEventListener('click',async()=>{await delAsset('plate');$('psPlateFile').value='';await loadBg();status('已移除自定义铭牌图片。')});
  let editorDrag=null;
  function syncPlateEditorLayout(){document.querySelectorAll('#psPlateEditorStage .ps-editor-item').forEach(el=>{const p=settings.layout[el.dataset.part]||{x:50,y:50};el.style.setProperty('--x',p.x+'%');el.style.setProperty('--y',p.y+'%')});$('psPlateEditorStage').style.setProperty('--ps-editor-avatar-size',settings.avatarSize+'%');$('psPlateEditorStage').style.setProperty('--ps-editor-number-size',settings.numberSize+'%');$('psPlateEditorStage').style.setProperty('--ps-name-size',settings.nameSize+'');$('psPlateEditorStage').style.setProperty('--ps-status-size',settings.statusSize+'');$('psEditorAvatarSize').value=settings.avatarSize;$('psEditorNumberSize').value=settings.numberSize;$('psEditorNameSize').value=settings.nameSize;$('psEditorStatusSize').value=settings.statusSize}
