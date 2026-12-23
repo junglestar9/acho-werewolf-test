@@ -2606,11 +2606,12 @@ input::placeholder,textarea::placeholder {
  async function getAsset(key){try{const db=await openDb();return await new Promise((resolve,reject)=>{const req=db.transaction('images').objectStore('images').get(key);req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)}})}catch(_){return null}}
  async function delAsset(key){try{const db=await openDb();await new Promise(resolve=>{const tx=db.transaction('images','readwrite');tx.objectStore('images').delete(key);tx.oncomplete=resolve;tx.onerror=resolve});db.close()}catch(_){}}
  function status(t){const el=$('psStatus');if(el)el.textContent=t}
+ function setProjectionBackgroundUploadMode(mode){const unified=$('psUnifiedUpload'),separate=$('psDayNightUpload');if(!unified||!separate)return;const split=mode==='daynight';unified.classList.toggle('hidden',split);separate.classList.toggle('hidden',!split);unified.style.display=split?'none':'block';separate.style.display=split?'block':'none';unified.setAttribute('aria-hidden',split?'true':'false');separate.setAttribute('aria-hidden',split?'false':'true');}
  function apply(){
   root.style.setProperty('--ps-gap',settings.seatGap+'px');
   $('psPreviewRound').style.display=settings.showRound?'':'none';$('psPreviewPhase').style.display=settings.showPhase?'':'none';$('psPreviewTimer').style.display=settings.showTimer?'':'none';$('psPreviewDanmaku').style.display=settings.showDanmaku?'':'none';
   $('psPreviewSeats').style.gap=settings.seatGap+'px';
-  const unifiedUpload=$('psUnifiedUpload'),dayNightUpload=$('psDayNightUpload');unifiedUpload.classList.remove('hidden');dayNightUpload.classList.remove('hidden');unifiedUpload.style.setProperty('display',settings.bgMode==='unified'?'block':'none','important');dayNightUpload.style.setProperty('display',settings.bgMode==='daynight'?'block':'none','important');
+  setProjectionBackgroundUploadMode(settings.bgMode);
   $('psBgMode').value=settings.bgMode;$('psSeatGap').value=settings.seatGap;$('psShowRound').checked=settings.showRound;$('psShowPhase').checked=settings.showPhase;$('psShowTimer').checked=settings.showTimer;$('psShowDanmaku').checked=settings.showDanmaku;$('psDanmakuSize').value=settings.danmakuSize;$('psDanmakuSpeed').value=settings.danmakuSpeed;
   applyLayout();
  }
@@ -2647,7 +2648,7 @@ input::placeholder,textarea::placeholder {
  async function save(){try{localStorage.setItem(KEY,JSON.stringify(settings));status('设置已保存在当前浏览器，没有上传服务器。')}catch(e){status('保存失败：浏览器本地空间不足。')}}
  function bind(id,key,type='value'){const el=$(id);const update=()=>{settings[key]=type==='checked'?el.checked:type==='number'?Number(el.value):el.value;apply();save()};el.addEventListener('input',update);el.addEventListener('change',update)}
  async function handleFile(id,key){$(id).addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(file.size>5*1024*1024){status('图片超过 5 MB，请选择较小的图片。');e.target.value='';return}if(!/^image\/(png|jpeg|webp)$/.test(file.type)){status('只支持 JPG、PNG 或 WebP 图片。');e.target.value='';return}try{await putAsset(key,file);await loadBg();if(key==='plate'){status('铭牌图片已载入，请直接调整元素位置。');openPlateEditor()}else status('背景图片已保存在本机。')}catch(err){status('图片保存失败，请检查浏览器本地存储空间。')}})}
- $('psBgMode').addEventListener('change',async e=>{settings.bgMode=e.target.value;apply();await loadBg();await save()});
+ $('psBgMode').addEventListener('change',async e=>{settings.bgMode=e.target.value;setProjectionBackgroundUploadMode(e.target.value);apply();await loadBg();await save()});
  bind('psSeatGap','seatGap','number');bind('psShowRound','showRound','checked');bind('psShowPhase','showPhase','checked');bind('psShowTimer','showTimer','checked');bind('psShowDanmaku','showDanmaku','checked');bind('psDanmakuSize','danmakuSize','number');bind('psDanmakuSpeed','danmakuSpeed');
  handleFile('psUnifiedFile','unified');handleFile('psDayFile','day');handleFile('psNightFile','night');handleFile('psPlateFile','plate');
  $('psPlateEdit').addEventListener('click',openPlateEditor);
