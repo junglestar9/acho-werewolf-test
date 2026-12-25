@@ -1031,7 +1031,7 @@ input::placeholder,textarea::placeholder{
      <div class="ps-preview-empty">进入主持端房间后，这里会显示真实玩家。</div>
     </div></div>
 
-    <div class="ps-preview-danmaku" id="psPreviewDanmaku">天黑请闭眼</div><div class="ps-transition-overlay" id="psTransitionOverlay"></div>
+    <div class="ps-preview-danmaku" id="psPreviewDanmaku" aria-hidden="true"></div><div class="ps-transition-overlay" id="psTransitionOverlay"></div>
    </div>
    <div class="projection-transition-box"><div><strong>昼夜转场预览</strong><p class="muted">黑夜由上向下覆盖，黎明由下向上升起。默认 3 秒。</p></div><div class="projection-transition-buttons"><button id="psNightDemo" type="button" class="alt">预览黑夜降临</button><button id="psDawnDemo" type="button" class="alt">预览黎明到来</button></div></div>
 
@@ -2615,7 +2615,7 @@ input::placeholder,textarea::placeholder {
  function apply(){
   root.style.setProperty('--ps-gap',settings.seatGap+'px');
   updateSeatGroupGeometry();
-  $('psPreviewRound').style.display=settings.showRound?'':'none';$('psPreviewPhase').style.display=settings.showPhase?'':'none';$('psPreviewTimer').style.display=settings.showTimer?'':'none';$('psPreviewDanmaku').style.display=settings.showDanmaku?'':'none';
+  $('psPreviewRound').style.display=settings.showRound?'':'none';$('psPreviewPhase').style.display=settings.showPhase?'':'none';$('psPreviewTimer').style.display=settings.showTimer?'':'none';const previewDanmaku=$('psPreviewDanmaku');previewDanmaku.style.display=settings.showDanmaku&&previewDanmaku.textContent.trim()?'':'none';
   $('psPreviewSeats').style.gap=settings.seatGap+'px';
   setProjectionBackgroundUploadMode(settings.bgMode);$('psPreviewTimeWrap').classList.toggle('hidden',settings.bgMode!=='daynight');$('psPreviewTime').value=settings.previewTime||'day';root.style.setProperty('--ps-danmaku',settings.danmakuSize+'px');root.style.setProperty('--ps-danmaku-duration',settings.danmakuSpeed==='slow'?'12s':settings.danmakuSpeed==='fast'?'5s':'8s');
   $('psBgMode').value=settings.bgMode;$('psPreviewTime').value=settings.previewTime||'day';$('psSeatGap').value=settings.seatGap;$('psShowRound').checked=settings.showRound;$('psShowPhase').checked=settings.showPhase;$('psShowTimer').checked=settings.showTimer;$('psShowDanmaku').checked=settings.showDanmaku;$('psDanmakuSize').value=settings.danmakuSize;$('psDanmakuSpeed').value=settings.danmakuSpeed;
