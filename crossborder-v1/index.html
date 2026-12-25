@@ -2631,10 +2631,8 @@ input::placeholder,textarea::placeholder {
   const columns=Math.max(1,Math.ceil(count/2));
   const available=Math.max(1,(host.parentElement?.clientWidth||root.clientWidth)*0.97);
   const gap=Number(settings.seatGap)||10;
-  const scale=1-((gap-10)/40)*0.30;
   const gapsWidth=Math.max(0,columns-1)*gap;
-  const maxSeatWidth=Math.max(1,(available-gapsWidth)/columns);
-  const seatWidth=maxSeatWidth*scale;
+  const seatWidth=Math.max(1,(available-gapsWidth)/columns);
   const groupWidth=columns*seatWidth+gapsWidth;
   host.style.width=groupWidth.toFixed(1)+'px';
   host.style.gridTemplateColumns='repeat('+columns+','+seatWidth.toFixed(1)+'px)';
