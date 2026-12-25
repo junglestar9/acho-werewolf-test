@@ -2473,6 +2473,43 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
 
 document.getElementById('playerCardRuleClose')?.addEventListener('click',()=>document.getElementById('playerCardRuleModal')?.classList.add('hidden'));
 document.getElementById('playerCardRuleModal')?.addEventListener('click',e=>{if(e.target===document.getElementById('playerCardRuleModal'))e.currentTarget.classList.add('hidden')});
+/* Global conflict-rule library */
+let __editingConflictRuleId=null;
+async function conflictRuleApi(action,extra={}){
+ if(s.mode!=="host"||!s.code||!s.host)throw Error("请先进入主持端房间");
+ const response=await fetch(URL+"/functions/v1/acho-conflict-rule-manager",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify({roomCode:s.code,hostToken:s.host,action,...extra}),cache:"no-store"});
+ let data={};try{data=await response.json()}catch(_e){throw Error("冲突管理服务器响应无法解析")}
+ if(!response.ok||data.error)throw Error(data.error||("HTTP "+response.status));return data;
+}
+function resetConflictRuleForm(){__editingConflictRuleId=null;$("conflictRuleType").value="skill_skill";$("conflictRuleResolution").value="first_distributed";$("conflictRuleA").value="";$("conflictRuleB").value="";$("conflictRuleNote").value="";$("conflictRuleDialogTitle").textContent="编辑冲突记录";$("conflictRuleSave").textContent="保存修改";}
+function fillConflictRuleForm(rule){__editingConflictRuleId=rule.id;$("conflictRuleType").value=rule.conflict_type;$("conflictRuleResolution").value=rule.resolution;$("conflictRuleA").value=rule.item_a;$("conflictRuleB").value=rule.item_b;$("conflictRuleNote").value=rule.priority_note||"";$("conflictRuleDialogTitle").textContent="编辑冲突记录";$("conflictRuleSave").textContent="保存修改";}
+const conflictTypeLabel={skill_skill:"技能与技能",card_card:"卡牌与卡牌",card_skill:"卡牌与技能"};
+const conflictResolutionLabel={first_distributed:"先派发的优先",host_choice:"交由主持人选择",item_a:"第一项优先",item_b:"第二项优先",both_cancel:"双方都不生效",both_apply:"双方都生效"};
+function renderConflictRules(rules){
+ const root=$("conflictRuleList");if(!root)return;
+ if(!rules.length){root.innerHTML='<p class="muted">暂无冲突记录。新冲突会在结算时由系统自动发现并提示主持人确认。</p>';return;}
+ root.innerHTML=rules.map(rule=>'<article class="phase-controls" style="margin:0;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><strong>'+escapeHtml(rule.item_a)+' × '+escapeHtml(rule.item_b)+'</strong><div class="muted" style="margin-top:5px">'+escapeHtml(conflictResolutionLabel[rule.resolution]||rule.resolution)+(rule.enabled?'':' · 已停用')+'</div></div><div class="role-action-buttons"><button type="button" data-conflict-edit="'+rule.id+'">编辑</button><button type="button" class="alt" data-conflict-toggle="'+rule.id+'" data-enabled="'+rule.enabled+'">'+(rule.enabled?'停用':'启用')+'</button><button type="button" class="alt danger" data-conflict-delete="'+rule.id+'">删除</button></div></div></article>').join("");
+ root.querySelectorAll("[data-conflict-edit]").forEach(btn=>btn.onclick=()=>{const rule=rules.find(x=>x.id===btn.dataset.conflictEdit);if(rule){fillConflictRuleForm(rule);$("conflictRuleDialog").showModal();}});
+ root.querySelectorAll("[data-conflict-toggle]").forEach(btn=>btn.onclick=async()=>{try{await conflictRuleApi("set_enabled",{id:btn.dataset.conflictToggle,enabled:btn.dataset.enabled!=="true"});await loadConflictRules();}catch(e){say("修改状态失败："+e.message);}});
+ root.querySelectorAll("[data-conflict-delete]").forEach(btn=>btn.onclick=async()=>{if(!confirm("确定删除这条冲突记录吗？"))return;try{await conflictRuleApi("delete",{id:btn.dataset.conflictDelete});await loadConflictRules();say("冲突记录已删除");}catch(e){say("删除失败："+e.message);}});
+}
+async function loadConflictRules(){
+ const status=$("conflictRuleStatus");if(!status||s.mode!=="host")return;
+ status.textContent="正在读取全局冲突记录…";
+ try{const data=await conflictRuleApi("list");renderConflictRules(data.rules||[]);status.textContent="共 "+(data.rules||[]).length+" 条全局冲突记录，所有房间共用。";}
+ catch(e){status.textContent="读取失败："+e.message;}
+}
+$("conflictRuleClose").onclick=()=>$("conflictRuleDialog").close();
+$("conflictRuleCancel").onclick=()=>$("conflictRuleDialog").close();
+$("conflictRuleSave").onclick=async()=>{
+ const btn=$("conflictRuleSave");btn.disabled=true;
+ try{const rule={conflict_type:$("conflictRuleType").value,item_a:$("conflictRuleA").value,item_b:$("conflictRuleB").value,resolution:$("conflictRuleResolution").value,priority_note:$("conflictRuleNote").value};
+ if(!__editingConflictRuleId)throw Error("请从已有冲突记录中选择编辑");await conflictRuleApi("update",{id:__editingConflictRuleId,rule});
+ $("conflictRuleDialog").close();resetConflictRuleForm();await loadConflictRules();say("冲突记录已保存");
+ }catch(e){say("保存失败："+(e.message==="conflict_rule_exists"?"相同组合已存在，请编辑原记录。":e.message));}
+ finally{btn.disabled=false;}
+};
+
 })();
 </script></main>
 <script>
@@ -2512,42 +2549,6 @@ document.getElementById('playerCardRuleModal')?.addEventListener('click',e=>{if(
  },true);
 })();
 
-/* Global conflict-rule library */
-let __editingConflictRuleId=null;
-async function conflictRuleApi(action,extra={}){
- if(s.mode!=="host"||!s.code||!s.host)throw Error("请先进入主持端房间");
- const response=await fetch(URL+"/functions/v1/acho-conflict-rule-manager",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify({roomCode:s.code,hostToken:s.host,action,...extra}),cache:"no-store"});
- let data={};try{data=await response.json()}catch(_e){throw Error("冲突管理服务器响应无法解析")}
- if(!response.ok||data.error)throw Error(data.error||("HTTP "+response.status));return data;
-}
-function resetConflictRuleForm(){__editingConflictRuleId=null;$("conflictRuleType").value="skill_skill";$("conflictRuleResolution").value="first_distributed";$("conflictRuleA").value="";$("conflictRuleB").value="";$("conflictRuleNote").value="";$("conflictRuleDialogTitle").textContent="编辑冲突记录";$("conflictRuleSave").textContent="保存修改";}
-function fillConflictRuleForm(rule){__editingConflictRuleId=rule.id;$("conflictRuleType").value=rule.conflict_type;$("conflictRuleResolution").value=rule.resolution;$("conflictRuleA").value=rule.item_a;$("conflictRuleB").value=rule.item_b;$("conflictRuleNote").value=rule.priority_note||"";$("conflictRuleDialogTitle").textContent="编辑冲突记录";$("conflictRuleSave").textContent="保存修改";}
-const conflictTypeLabel={skill_skill:"技能与技能",card_card:"卡牌与卡牌",card_skill:"卡牌与技能"};
-const conflictResolutionLabel={first_distributed:"先派发的优先",host_choice:"交由主持人选择",item_a:"第一项优先",item_b:"第二项优先",both_cancel:"双方都不生效",both_apply:"双方都生效"};
-function renderConflictRules(rules){
- const root=$("conflictRuleList");if(!root)return;
- if(!rules.length){root.innerHTML='<p class="muted">暂无冲突记录。新冲突会在结算时由系统自动发现并提示主持人确认。</p>';return;}
- root.innerHTML=rules.map(rule=>'<article class="phase-controls" style="margin:0;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><strong>'+escapeHtml(rule.item_a)+' × '+escapeHtml(rule.item_b)+'</strong><div class="muted" style="margin-top:5px">'+escapeHtml(conflictResolutionLabel[rule.resolution]||rule.resolution)+(rule.enabled?'':' · 已停用')+'</div></div><div class="role-action-buttons"><button type="button" data-conflict-edit="'+rule.id+'">编辑</button><button type="button" class="alt" data-conflict-toggle="'+rule.id+'" data-enabled="'+rule.enabled+'">'+(rule.enabled?'停用':'启用')+'</button><button type="button" class="alt danger" data-conflict-delete="'+rule.id+'">删除</button></div></div></article>').join("");
- root.querySelectorAll("[data-conflict-edit]").forEach(btn=>btn.onclick=()=>{const rule=rules.find(x=>x.id===btn.dataset.conflictEdit);if(rule){fillConflictRuleForm(rule);$("conflictRuleDialog").showModal();}});
- root.querySelectorAll("[data-conflict-toggle]").forEach(btn=>btn.onclick=async()=>{try{await conflictRuleApi("set_enabled",{id:btn.dataset.conflictToggle,enabled:btn.dataset.enabled!=="true"});await loadConflictRules();}catch(e){say("修改状态失败："+e.message);}});
- root.querySelectorAll("[data-conflict-delete]").forEach(btn=>btn.onclick=async()=>{if(!confirm("确定删除这条冲突记录吗？"))return;try{await conflictRuleApi("delete",{id:btn.dataset.conflictDelete});await loadConflictRules();say("冲突记录已删除");}catch(e){say("删除失败："+e.message);}});
-}
-async function loadConflictRules(){
- const status=$("conflictRuleStatus");if(!status||s.mode!=="host")return;
- status.textContent="正在读取全局冲突记录…";
- try{const data=await conflictRuleApi("list");renderConflictRules(data.rules||[]);status.textContent="共 "+(data.rules||[]).length+" 条全局冲突记录，所有房间共用。";}
- catch(e){status.textContent="读取失败："+e.message;}
-}
-$("conflictRuleClose").onclick=()=>$("conflictRuleDialog").close();
-$("conflictRuleCancel").onclick=()=>$("conflictRuleDialog").close();
-$("conflictRuleSave").onclick=async()=>{
- const btn=$("conflictRuleSave");btn.disabled=true;
- try{const rule={conflict_type:$("conflictRuleType").value,item_a:$("conflictRuleA").value,item_b:$("conflictRuleB").value,resolution:$("conflictRuleResolution").value,priority_note:$("conflictRuleNote").value};
- if(!__editingConflictRuleId)throw Error("请从已有冲突记录中选择编辑");await conflictRuleApi("update",{id:__editingConflictRuleId,rule});
- $("conflictRuleDialog").close();resetConflictRuleForm();await loadConflictRules();say("冲突记录已保存");
- }catch(e){say("保存失败："+(e.message==="conflict_rule_exists"?"相同组合已存在，请编辑原记录。":e.message));}
- finally{btn.disabled=false;}
-};
 </script>
 
 
