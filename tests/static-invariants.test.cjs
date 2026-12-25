@@ -25,8 +25,15 @@ test('all inline browser scripts parse', () => {
 
 
 
-test('projection rebuild keeps a safe empty shell and preserves the normal launch and room features', () => {
-  assert.match(html, /<div id="screen" class="panel hidden" aria-label="投屏端重建中"><\/div>/);
+test('live projection uses the screen-scoped public state and shared projection renderer', () => {
+  assert.match(html, /<div id="screen" class="panel hidden" aria-label="实时游戏投屏"><\/div>/);
+  assert.match(html, /api\('state',\{mode:'screen',roomCode:s\.code,screenTopic:s\.screen\}\)/);
+  assert.match(html, /function renderLiveScreenState\(state\)/);
+  assert.match(html, /window\.renderProjectionRoomPlayers\(players\)/);
+  assert.match(html, /window\.setProjectionScreenPhase\(state\.phase\)/);
+  assert.match(state, /if\(mode==="screen"\)/);
+  assert.match(state, /const topic=String\(b\.screenTopic\|\|""\)/);
+  assert.match(state, /state\.players=publicPlayers/);
   assert.doesNotMatch(html, /data-host-page="screenPreset"|hostPageScreenPreset|compactScreenSettingsDialog|screenPresetEditor|syncPresetPreview|buildScreenPlayerMarkup|applyScreenPreset|screenPresetList|presetPreview|__achoPresetPreviewMode/);
   assert.match(html, /id="openScreen"/);
   assert.match(html, /q\.get\('view'\)==='screen'&&q\.get\('room'\)&&q\.get\('t'\)/);
