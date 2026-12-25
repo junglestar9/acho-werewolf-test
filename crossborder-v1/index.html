@@ -2613,7 +2613,7 @@ input::placeholder,textarea::placeholder {
  function status(t){const el=$('psStatus');if(el)el.textContent=t}
  function setProjectionBackgroundUploadMode(mode){const unified=$('psUnifiedUpload'),separate=$('psDayNightUpload');if(!unified||!separate)return;const split=mode==='daynight';unified.classList.toggle('hidden',split);separate.classList.toggle('hidden',!split);unified.style.display=split?'none':'block';separate.style.display=split?'block':'none';unified.setAttribute('aria-hidden',split?'true':'false');separate.setAttribute('aria-hidden',split?'false':'true');}
  function apply(){
-  const seatScale=0.70+((settings.seatGap-10)/40)*0.45;
+  const seatScale=1-((settings.seatGap-10)/40)*0.30;
   root.style.setProperty('--ps-seat-width',(95*seatScale).toFixed(2)+'%');
   root.style.setProperty('--ps-gap',settings.seatGap+'px');
   $('psPreviewRound').style.display=settings.showRound?'':'none';$('psPreviewPhase').style.display=settings.showPhase?'':'none';$('psPreviewTimer').style.display=settings.showTimer?'':'none';$('psPreviewDanmaku').style.display=settings.showDanmaku?'':'none';
