@@ -1033,7 +1033,7 @@ input::placeholder,textarea::placeholder{
 
     <div class="ps-preview-danmaku" id="psPreviewDanmaku" aria-hidden="true"></div><div class="ps-transition-overlay" id="psTransitionOverlay"></div>
    </div>
-   <div class="projection-transition-box"><div><strong>昼夜转场预览</strong><p class="muted">使用已上传的白天与黑夜背景图交叉淡化，约 5 秒完成。</p></div><div class="projection-transition-buttons"><button id="psNightDemo" type="button" class="alt">预览黑夜降临</button><button id="psDawnDemo" type="button" class="alt">预览黎明到来</button></div></div>
+   <div class="projection-transition-box"><div><strong>昼夜转场预览</strong><p class="muted">使用已上传的白天与黑夜背景图交叉淡化，约 5 秒完成。</p></div><div id="psTransitionButtons" class="projection-transition-buttons hidden"><button id="psNightDemo" type="button" class="alt">预览黑夜降临</button><button id="psDawnDemo" type="button" class="alt">预览黎明到来</button></div></div>
 
   <aside class="projection-settings">
    <div class="projection-setting-group"><h4>背景</h4>
@@ -2627,7 +2627,7 @@ input::placeholder,textarea::placeholder {
   updateSeatGroupGeometry();
   $('psPreviewRound').style.display=settings.showRound?'':'none';$('psPreviewPhase').style.display=settings.showPhase?'':'none';$('psPreviewTimer').style.display=settings.showTimer?'':'none';const previewDanmaku=$('psPreviewDanmaku');previewDanmaku.style.display=settings.showDanmaku&&previewDanmaku.textContent.trim()?'':'none';
   $('psPreviewSeats').style.gap=settings.seatGap+'px';
-  setProjectionBackgroundUploadMode(settings.bgMode);$('psPreviewTimeWrap').classList.toggle('hidden',settings.bgMode!=='daynight');$('psPreviewTime').value=settings.previewTime||'day';root.style.setProperty('--ps-danmaku',settings.danmakuSize+'px');root.style.setProperty('--ps-danmaku-duration',settings.danmakuSpeed==='slow'?'12s':settings.danmakuSpeed==='fast'?'5s':'8s');
+  setProjectionBackgroundUploadMode(settings.bgMode);$('psPreviewTimeWrap').classList.toggle('hidden',settings.bgMode!=='daynight'||!root.dataset.dayNightReady);$('psPreviewTime').value=settings.previewTime||'day';root.style.setProperty('--ps-danmaku',settings.danmakuSize+'px');root.style.setProperty('--ps-danmaku-duration',settings.danmakuSpeed==='slow'?'12s':settings.danmakuSpeed==='fast'?'5s':'8s');
   $('psBgMode').value=settings.bgMode;$('psPreviewTime').value=settings.previewTime||'day';$('psSeatGap').value=settings.seatGap;$('psShowRound').checked=settings.showRound;$('psShowPhase').checked=settings.showPhase;$('psShowTimer').checked=settings.showTimer;$('psShowDanmaku').checked=settings.showDanmaku;$('psDanmakuSize').value=settings.danmakuSize;$('psDanmakuSpeed').value=settings.danmakuSpeed;
   applyLayout();
  }
@@ -2665,7 +2665,7 @@ input::placeholder,textarea::placeholder {
  async function loadBg(){
   const mode=settings.bgMode;let blob=await getAsset(mode==='unified'?'unified':(settings.previewTime==='night'?'night':'day'));
   const dayAsset=await getAsset('day'),nightAsset=await getAsset('night'),plateAsset=await getAsset('plate'),defaultAvatarAsset=await getAsset('defaultAvatar');
-  $('psDayFileStatus').textContent=dayAsset?'白天背景已上传':'尚未上传白天背景';$('psNightFileStatus').textContent=nightAsset?'黑夜背景已上传':'尚未上传黑夜背景';$('psDefaultAvatarStatus').textContent=defaultAvatarAsset?'已设置默认头像':'尚未设置默认头像。';
+  const dayNightReady=!!(dayAsset&&nightAsset);root.dataset.dayNightReady=dayNightReady?'1':'';$('psPreviewTimeWrap').classList.toggle('hidden',mode!=='daynight'||!dayNightReady);$('psTransitionButtons').classList.toggle('hidden',mode!=='daynight'||!dayNightReady);$('psDayFileStatus').textContent=dayAsset?'白天背景已上传':'尚未上传白天背景';$('psNightFileStatus').textContent=nightAsset?'黑夜背景已上传':'尚未上传黑夜背景';$('psDefaultAvatarStatus').textContent=defaultAvatarAsset?'已设置默认头像':'尚未设置默认头像。';
   if(defaultAvatarUrl)URL.revokeObjectURL(defaultAvatarUrl);defaultAvatarUrl=defaultAvatarAsset?URL.createObjectURL(defaultAvatarAsset):'';
   $('psPlateActions').classList.toggle('hidden',!plateAsset);$('psPlateStatus').textContent=plateAsset?'已上传铭牌，可编辑或移除。':'尚未上传自定义铭牌。';
   if(blob){if(root.dataset.bgUrl)URL.revokeObjectURL(root.dataset.bgUrl);const url=URL.createObjectURL(blob);root.dataset.bgUrl=url;root.style.backgroundImage='url("'+url+'")';root.classList.add('has-custom-bg')}else{root.style.backgroundImage='';root.classList.remove('has-custom-bg')}
