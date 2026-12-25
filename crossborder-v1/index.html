@@ -2685,7 +2685,7 @@ input::placeholder,textarea::placeholder {
   const mode=settings.bgMode;let blob=await getAsset(mode==='unified'?'unified':(settings.previewTime==='night'?'night':'day'));
   const dayAsset=await getAsset('day'),nightAsset=await getAsset('night'),plateAsset=await getAsset('plate');
   const avatarEntries=await listDefaultAvatarAssets();defaultAvatarUrls.forEach(url=>URL.revokeObjectURL(url));defaultAvatarUrls=avatarEntries.map(entry=>URL.createObjectURL(entry.blob));defaultAvatarUrl=defaultAvatarUrls[0]||'';renderDefaultAvatarGallery(avatarEntries);
-  const dayNightReady=!!(dayAsset&&nightAsset);root.dataset.dayNightReady=dayNightReady?'1':'';$('psTransitionControls').classList.toggle('hidden',mode!=='daynight'||!dayNightReady);$('psTransitionButtons').classList.toggle('hidden',mode!=='daynight'||!dayNightReady);
+  const dayNightReady=!!(dayAsset&&nightAsset);$('psDayFileStatus').textContent=dayAsset?'已上传白天背景。':'尚未上传白天背景';$('psNightFileStatus').textContent=nightAsset?'已上传黑夜背景。':'尚未上传黑夜背景';root.dataset.dayNightReady=dayNightReady?'1':'';$('psTransitionControls').classList.toggle('hidden',mode!=='daynight'||!dayNightReady);$('psTransitionButtons').classList.toggle('hidden',mode!=='daynight'||!dayNightReady);
   $('psPlateActions').classList.toggle('hidden',!plateAsset);$('psPlateStatus').textContent=plateAsset?'已上传铭牌，可编辑或移除。':'尚未上传自定义铭牌。';
   if(blob){if(root.dataset.bgUrl)URL.revokeObjectURL(root.dataset.bgUrl);const url=URL.createObjectURL(blob);root.dataset.bgUrl=url;root.style.backgroundImage='url("'+url+'")';root.classList.add('has-custom-bg')}else{root.style.backgroundImage='';root.classList.remove('has-custom-bg')}
   const plate=await getAsset('plate');if(plateUrl)URL.revokeObjectURL(plateUrl);plateUrl=plate?URL.createObjectURL(plate):'';
