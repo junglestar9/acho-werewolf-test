@@ -1066,8 +1066,8 @@ input::placeholder,textarea::placeholder{
   <div class="projection-editor-size-controls">
   <label>头像大小 <input id="psEditorAvatarSize" type="range" min="8" max="55" step="1"></label>
   <label>号码大小 <input id="psEditorNumberSize" type="range" min="8" max="40" step="1"></label>
-  <label>名字大小 <input id="psEditorNameSize" type="range" min="2" max="6" step="0.2"></label>
-  <label>状态大小 <input id="psEditorStatusSize" type="range" min="1.5" max="4.5" step="0.1"></label>
+  <label>名字大小 <input id="psEditorNameSize" type="range" min="3" max="8" step="0.2"></label>
+  <label>状态大小 <input id="psEditorStatusSize" type="range" min="2" max="6.5" step="0.1"></label>
  </div>
 
  </div>
@@ -2604,7 +2604,7 @@ input::placeholder,textarea::placeholder {
 (()=>{
  const $=id=>document.getElementById(id), root=$('psPreview'); if(!root||root.dataset.ready)return;root.dataset.ready='1';
  const KEY='acho_projection_studio_v1', DB='acho_projection_assets_v1';
- const defaults={bgMode:'unified',previewTime:'day',seatGap:4,showRound:true,showPhase:true,showTimer:true,showDanmaku:true,danmakuSize:18,danmakuSpeed:'normal',avatarSize:30,numberSize:22,nameSize:3.2,statusSize:2.4,layout:{avatar:{x:48,y:34},number:{x:25,y:19},name:{x:48,y:68},status:{x:48,y:79}}};
+ const defaults={bgMode:'unified',previewTime:'day',seatGap:4,showRound:true,showPhase:true,showTimer:true,showDanmaku:true,danmakuSize:18,danmakuSpeed:'normal',avatarSize:30,numberSize:22,nameSize:5.8,statusSize:4.4,layout:{avatar:{x:48,y:34},number:{x:25,y:19},name:{x:48,y:68},status:{x:48,y:79}}};
  let settings={...defaults,layout:{...defaults.layout}}, plateUrl='',plateRatio='2.5 / 1';
  function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore('images');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
  async function putAsset(key,file){const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction('images','readwrite');tx.objectStore('images').put(file,key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
@@ -2672,7 +2672,7 @@ input::placeholder,textarea::placeholder {
  $('psReset').addEventListener('click',async()=>{settings={...defaults,layout:{...defaults.layout}};apply();root.classList.remove('night-mode','dawn-mode');await Promise.all(['unified','day','night','plate'].map(delAsset));['psUnifiedFile','psDayFile','psNightFile','psPlateFile'].forEach(id=>$(id).value='');try{localStorage.removeItem(KEY)}catch(_){}await loadBg();apply();status('已恢复默认设置，背景与铭牌已清除。')});
  function demo(kind){const overlay=$('psTransitionOverlay');overlay.className='ps-transition-overlay';void overlay.offsetWidth;overlay.classList.add(kind);root.classList.toggle('night-mode',kind==='night');root.classList.toggle('dawn-mode',kind==='dawn');setTimeout(()=>{overlay.className='ps-transition-overlay'},3100)}
  $('psNightDemo').addEventListener('click',()=>demo('night'));$('psDawnDemo').addEventListener('click',()=>demo('dawn'));
- try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);const oldLayout={avatar:{x:12,y:50},number:{x:27,y:50},name:{x:57,y:50},status:{x:88,y:50}};const sameOld=Object.keys(oldLayout).every(k=>parsed.layout&&Number(parsed.layout[k]?.x)===oldLayout[k].x&&Number(parsed.layout[k]?.y)===oldLayout[k].y);settings={...defaults,...parsed,avatarSize:parsed.avatarSize!=null&&parsed.avatarSize<10?parsed.avatarSize/22*100:(parsed.avatarSize??defaults.avatarSize),numberSize:parsed.numberSize!=null&&parsed.numberSize<10?parsed.numberSize/22*100:(parsed.numberSize??defaults.numberSize),layout:sameOld?{...defaults.layout}:{...defaults.layout,...(parsed.layout||{})}}}}catch(_){}apply();loadBg();
+ try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);if(Number(parsed.nameSize)===3.2)parsed.nameSize=5.8;if(Number(parsed.statusSize)===2.4)parsed.statusSize=4.4;const oldLayout={avatar:{x:12,y:50},number:{x:27,y:50},name:{x:57,y:50},status:{x:88,y:50}};const sameOld=Object.keys(oldLayout).every(k=>parsed.layout&&Number(parsed.layout[k]?.x)===oldLayout[k].x&&Number(parsed.layout[k]?.y)===oldLayout[k].y);settings={...defaults,...parsed,avatarSize:parsed.avatarSize!=null&&parsed.avatarSize<10?parsed.avatarSize/22*100:(parsed.avatarSize??defaults.avatarSize),numberSize:parsed.numberSize!=null&&parsed.numberSize<10?parsed.numberSize/22*100:(parsed.numberSize??defaults.numberSize),layout:sameOld?{...defaults.layout}:{...defaults.layout,...(parsed.layout||{})}}}}catch(_){}apply();loadBg();
 })();
 </script>
 </html>
