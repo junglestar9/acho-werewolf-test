@@ -2625,7 +2625,8 @@ input::placeholder,textarea::placeholder {
  }
  function renderDefaultAvatarGallery(entries){
   const gallery=$('psDefaultAvatarGallery'),statusEl=$('psDefaultAvatarStatus');if(!gallery)return;
-  gallery.innerHTML=entries.map((entry,index)=>'<div class="ps-default-avatar-item"><img src="'+URL.createObjectURL(entry.blob)+'" alt=""><small>默认头像 '+(index+1)+'</small><button type="button" class="alt" data-avatar-key="'+String(entry.key).replace(/[^a-zA-Z0-9_]/g,'')+'">删除</button></div>').join('');
+  (gallery.__avatarUrls||[]).forEach(url=>URL.revokeObjectURL(url));gallery.__avatarUrls=[];
+  gallery.innerHTML=entries.map((entry,index)=>{const url=URL.createObjectURL(entry.blob);gallery.__avatarUrls.push(url);return '<div class="ps-default-avatar-item"><img src="'+url+'" alt=""><small>默认头像 '+(index+1)+'</small><button type="button" class="alt" data-avatar-key="'+String(entry.key).replace(/[^a-zA-Z0-9_]/g,'')+'">删除</button></div>'}).join('');
   gallery.querySelectorAll('[data-avatar-key]').forEach(button=>button.addEventListener('click',async()=>{await delAsset(button.dataset.avatarKey);await loadBg();window.renderProjectionRoomPlayers(window.__projectionStudioPlayers||[]);status('已删除这张默认头像。')}));
   if(statusEl)statusEl.textContent=entries.length?'已设置 '+entries.length+' 张默认头像':'尚未设置默认头像。';
  }
