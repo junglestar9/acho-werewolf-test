@@ -1047,8 +1047,10 @@ input::placeholder,textarea::placeholder{
    <div class="projection-setting-group"><h4>玩家铭牌</h4><label>自定义铭牌图片 <input id="psPlateFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传图片保留原始比例，自动适配座位，不裁切、不变形。单张最大 5 MB。</p><div id="psPlateActions" class="projection-studio-actions hidden"><button id="psPlateEdit" type="button" class="alt">编辑铭牌</button><button id="psPlateRemove" type="button" class="alt">移除铭牌</button></div><p id="psPlateStatus" class="muted">尚未上传自定义铭牌。</p></div>
    <div class="projection-setting-group"><h4>游戏信息</h4><label><input id="psShowRound" type="checkbox" checked> 显示轮数</label><label><input id="psShowPhase" type="checkbox" checked> 显示白天 / 黑夜与阶段</label><label><input id="psShowTimer" type="checkbox" checked> 显示倒计时</label><label><input id="psShowStatus" type="checkbox" checked> 显示玩家状态</label></div>
    <div class="projection-setting-group"><h4>弹幕</h4><label><input id="psShowDanmaku" type="checkbox" checked> 显示弹幕</label><label>弹幕大小 <input id="psDanmakuSize" type="range" min="12" max="26" value="18"></label><label>弹幕速度 <select id="psDanmakuSpeed"><option value="slow">慢</option><option value="normal" selected>正常</option><option value="fast">快</option></select></label></div>
-   <div class="projection-studio-actions"><button id="psSave" type="button">保存设置</button><button id="psReset" class="alt" type="button">恢复默认</button></div>
-   <div class="projection-setting-group" id="psCloudSyncGroup"><h4>☁️ 云端预设同步</h4><p class="muted">将当前布局、背景、铭牌及默认头像同步到新加坡服务器，其他设备可读取恢复。</p><div class="projection-studio-actions"><button id="psCloudRefresh" type="button" class="alt">读取云端列表</button></div><label>云端预设<select id="psCloudPresetSelect"><option value="">请先读取云端预设</option></select></label><button id="psCloudLoad" type="button" class="alt">载入选中预设</button><p id="psCloudStatus" class="muted" aria-live="polite">尚未同步。</p></div>
+   <div class="projection-studio-actions"><button id="psSave" type="button">保存设置</button><button id="psReset" class="alt" type="button">恢复默认</button><button id="psCloudRefresh" class="alt" type="button">读取云端列表</button></div>
+   <label>云端预设<select id="psCloudPresetSelect"><option value="">请先读取云端预设</option></select></label>
+   <button id="psCloudLoad" class="alt" type="button">载入选中预设</button>
+   <p id="psCloudStatus" class="muted" aria-live="polite">尚未同步。</p>
    <p id="psStatus" class="muted" aria-live="polite">设置保存在当前浏览器；需要时可手动同步到服务器。</p>
   </aside>
  </div>
