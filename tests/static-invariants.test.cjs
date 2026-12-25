@@ -113,13 +113,14 @@ test('test bot seat allocator skips occupied and locked seats within room capaci
   assert.equal(firstFreeSeat(new Set([1, 2]), new Set(), 4), 3);
 });
 
-test('removing a test bot keeps manual role mode and remaps human assignments', () => {
+test('removing a test bot uses one atomic database mutation and does not recommit stale room state', () => {
   const removeStart = host.indexOf('action==="remove_test_bot"');
   const removeEnd = host.indexOf('action==="lock_seat"', removeStart);
   const block = host.slice(removeStart, removeEnd);
-  assert.match(block, /nextAssignments\[String\(newSeat\)\]=e\.manualAssignments\[String\(oldSeat\)\]/);
-  assert.match(block, /e\.manualAssignments=nextAssignments/);
-  assert.doesNotMatch(block, /e\.manualRoleMode=false/);
+  assert.match(block, /db\\.rpc\\("ww_kick_and_compact_players"/);
+  assert.match(block, /return out\\(\\{ok:true,removed:true,seat,name:bot\\.display_name,playersRenumbered:true,version:updatedRoom\\.version\\}\\)/);
+  assert.doesNotMatch(block, /ww_commit_game_state/);
+  assert.doesNotMatch(block, /e\\.manualRoleMode=false/);
 });
 
 test('20-seat bot allocation never selects a locked or out-of-range seat', () => {
