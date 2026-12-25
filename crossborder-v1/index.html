@@ -2613,8 +2613,6 @@ input::placeholder,textarea::placeholder {
  function status(t){const el=$('psStatus');if(el)el.textContent=t}
  function setProjectionBackgroundUploadMode(mode){const unified=$('psUnifiedUpload'),separate=$('psDayNightUpload');if(!unified||!separate)return;const split=mode==='daynight';unified.classList.toggle('hidden',split);separate.classList.toggle('hidden',!split);unified.style.display=split?'none':'block';separate.style.display=split?'block':'none';unified.setAttribute('aria-hidden',split?'true':'false');separate.setAttribute('aria-hidden',split?'false':'true');}
  function apply(){
-  const seatScale=1-((settings.seatGap-10)/40)*0.30;
-  root.style.setProperty('--ps-seat-width',(95*seatScale).toFixed(2)+'%');
   root.style.setProperty('--ps-gap',settings.seatGap+'px');
   updateSeatGroupGeometry();
   $('psPreviewRound').style.display=settings.showRound?'':'none';$('psPreviewPhase').style.display=settings.showPhase?'':'none';$('psPreviewTimer').style.display=settings.showTimer?'':'none';$('psPreviewDanmaku').style.display=settings.showDanmaku?'':'none';
@@ -2630,9 +2628,12 @@ input::placeholder,textarea::placeholder {
   if(!count){host.style.width='97%';host.style.gridTemplateColumns='1fr';return}
   const columns=Math.max(1,Math.ceil(count/2));
   const available=Math.max(1,(host.parentElement?.clientWidth||root.clientWidth)*0.97);
-  const gap=Number(settings.seatGap)||10;
+  const gap=Math.max(10,Math.min(50,Number(settings.seatGap)||10));
   const gapsWidth=Math.max(0,columns-1)*gap;
-  const seatWidth=Math.max(1,(available-gapsWidth)/columns);
+  const baseSeatWidth=Math.max(1,(available-gapsWidth)/columns);
+  const gapProgress=(gap-10)/40;
+  const seatScale=1-(gapProgress*0.30);
+  const seatWidth=Math.max(1,baseSeatWidth*seatScale);
   const groupWidth=columns*seatWidth+gapsWidth;
   host.style.width=groupWidth.toFixed(1)+'px';
   host.style.gridTemplateColumns='repeat('+columns+','+seatWidth.toFixed(1)+'px)';
