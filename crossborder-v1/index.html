@@ -2623,15 +2623,20 @@ input::placeholder,textarea::placeholder {
   $('psBgMode').value=settings.bgMode;$('psPreviewTime').value=settings.previewTime||'day';$('psSeatGap').value=settings.seatGap;$('psShowRound').checked=settings.showRound;$('psShowPhase').checked=settings.showPhase;$('psShowTimer').checked=settings.showTimer;$('psShowDanmaku').checked=settings.showDanmaku;$('psDanmakuSize').value=settings.danmakuSize;$('psDanmakuSpeed').value=settings.danmakuSpeed;
   applyLayout();
  }
- function updateSeatGroupGeometry(){
+ window.addEventListener('resize',updateSeatGroupGeometry);\n function updateSeatGroupGeometry(){
   const host=$('psPreviewSeats');if(!host)return;
   const count=host.querySelectorAll('.ps-seat').length;
-  if(!count){host.style.setProperty('--ps-seat-group-width','97%');return}
+  if(!count){host.style.width='97%';host.style.gridTemplateColumns='1fr';return}
   const columns=Math.max(1,Math.ceil(count/2));
-  const scale=1-((settings.seatGap-10)/40)*0.30;
-  const gapPercent=(Math.max(0,columns-1)*settings.seatGap/Math.max(1,host.parentElement?.clientWidth||root.clientWidth))*100;
-  const groupWidth=Math.min(97,columns*25*scale+gapPercent);
-  host.style.setProperty('--ps-seat-group-width',groupWidth.toFixed(2)+'%');
+  const available=Math.max(1,(host.parentElement?.clientWidth||root.clientWidth)*0.97);
+  const gap=Number(settings.seatGap)||10;
+  const scale=1-((gap-10)/40)*0.30;
+  const idealSeatWidth=(available/(columns*1.35))*scale;
+  const seatWidth=Math.max(18,Math.min(idealSeatWidth,(available-Math.max(0,columns-1)*gap)/columns));
+  const groupWidth=columns*seatWidth+Math.max(0,columns-1)*gap;
+  host.style.width=groupWidth.toFixed(1)+'px';
+  host.style.gridTemplateColumns='repeat('+columns+','+seatWidth.toFixed(1)+'px)';
+  host.style.columnGap=gap+'px';
  }
  window.renderProjectionRoomPlayers=function(players){
   const host=$('psPreviewSeats');if(!host)return;
