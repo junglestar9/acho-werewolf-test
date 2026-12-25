@@ -34,6 +34,8 @@ test('live projection uses the screen-scoped public state and shared projection 
   assert.match(state, /if\(mode==="screen"\)/);
   assert.match(state, /const topic=String\(b\.screenTopic\|\|""\)/);
   assert.match(state, /state\.players=publicPlayers/);
+  assert.match(state, /countdownDeadline:gamePhase===\"opening\"/);
+  assert.match(html, /state\.countdownDeadline\|\|state\.openingOperationsDeadline/);
   assert.doesNotMatch(html, /data-host-page="screenPreset"|hostPageScreenPreset|compactScreenSettingsDialog|screenPresetEditor|syncPresetPreview|buildScreenPlayerMarkup|applyScreenPreset|screenPresetList|presetPreview|__achoPresetPreviewMode/);
   assert.match(html, /id="openScreen"/);
   assert.match(html, /q\.get\('view'\)==='screen'&&q\.get\('room'\)&&q\.get\('t'\)/);
