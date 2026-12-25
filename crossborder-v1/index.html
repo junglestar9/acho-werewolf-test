@@ -1025,7 +1025,7 @@ input::placeholder,textarea::placeholder{
   <div class="projection-preview-column">
    <div class="projection-preview-toolbar"><strong>画面预览</strong><span>示意预览 · 非实时游戏数据</span></div>
    <div id="psPreview" class="projection-preview">
-    <div class="ps-sky-glow"></div><img class="ps-table-title-image" src="assets/wolf-night-feast-title.png" alt="狼声夜宴">
+    <div class="ps-sky-glow"></div><div class="ps-table-title">狼声夜宴</div>
     <div class="ps-info-panel"><span id="psPreviewRound">第 1 轮</span><span id="psPreviewPhase">白天 · 自由讨论</span><strong id="psPreviewTimer">05:00</strong></div>
     <div class="ps-table-surface"><div class="ps-seats" id="psPreviewSeats">
      <div class="ps-preview-empty">进入主持端房间后，这里会显示真实玩家。</div>
@@ -2737,7 +2737,6 @@ input::placeholder,textarea::placeholder {
  try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);if(parsed.seatGap!=null)parsed.seatGap=Math.max(10,Math.min(50,Number(parsed.seatGap)||22));if(Number(parsed.nameSize)===3.2)parsed.nameSize=5.8;if(Number(parsed.statusSize)===2.4)parsed.statusSize=4.4;const oldLayout={avatar:{x:12,y:50},number:{x:27,y:50},name:{x:57,y:50},status:{x:88,y:50}};const sameOld=Object.keys(oldLayout).every(k=>parsed.layout&&Number(parsed.layout[k]?.x)===oldLayout[k].x&&Number(parsed.layout[k]?.y)===oldLayout[k].y);settings={...defaults,...parsed,avatarSize:parsed.avatarSize!=null&&parsed.avatarSize<10?parsed.avatarSize/22*100:(parsed.avatarSize??defaults.avatarSize),numberSize:parsed.numberSize!=null&&parsed.numberSize<10?parsed.numberSize/22*100:(parsed.numberSize??defaults.numberSize),layout:sameOld?{...defaults.layout}:{...defaults.layout,...(parsed.layout||{})}}}}catch(_){}apply();loadBg();
 })();
 </script>
-<style id="projection-gothic-title-image">#psPreview .ps-table-title-image{position:absolute;top:7%;left:50%;transform:translate(-50%,-50%);display:block;width:clamp(190px,24cqw,340px);max-width:70%;height:auto;object-fit:contain;z-index:3;pointer-events:none}</style>
 </html>
 
 <style id="host-player-action-modal-hard-hide">#playerActionModal[hidden],#playerActionModal[aria-hidden="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
