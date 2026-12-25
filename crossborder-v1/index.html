@@ -1107,7 +1107,7 @@ input::placeholder,textarea::placeholder{
   <div class="player-section-heading"><h3>您的身份</h3><span id="playerCurrentStatus" class="player-status-chip">存活</span><span id="playerSilenceNotice" class="player-status-chip hidden" role="status">沉默中：本局不能使用神职技能</span></div>
   <div class="player-identity-layout">
     <div class="player-role-card"><span>当前身份</span><strong id="role">等待分配身份</strong><small id="playerIdentityAssetStatus" class="muted"></small></div>
-    <div id="playerAvatarBox" class="player-avatar-box"><div class="player-avatar-picker"><label class="player-avatar-choice player-avatar-upload" title="上传自定义头像"><span aria-hidden="true">＋</span><input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" aria-label="上传自定义头像"></label></div><span class="muted" style="font-size:12px">可上传自定义头像；未上传时使用系统默认金色剪影。</span></div>
+    <div id="playerAvatarBox" class="player-avatar-box"><div class="player-avatar-picker"><label class="player-avatar-choice player-avatar-upload" title="上传自定义头像"><span aria-hidden="true">＋</span><input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" aria-label="上传自定义头像"></label></div><span class="muted" style="font-size:12px">可上传自定义头像；未上传时显示空白头像框。</span></div>
   </div>
 </section>
 <div id="playerAvatarPreviewModal" class="avatar-preview-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="avatarPreviewTitle">
@@ -2631,7 +2631,7 @@ input::placeholder,textarea::placeholder {
   host.style.gridAutoFlow='row';
   host.innerHTML=list.map((p,i)=>{
    const avatar=typeof p.avatar==='string'?p.avatar:(typeof p.customAvatar==='string'?p.customAvatar:'');
-   const avatarHtml=/^(data:image\/(?:webp|png|jpe?g|gif|avif);base64,|https?:\/\/)/i.test(avatar)?'<img src="'+safe(avatar)+'" alt="">':'头像';
+   const avatarHtml=/^(data:image\/(?:webp|png|jpe?g|gif|avif);base64,|https?:\/\/)/i.test(avatar)?'<img src="'+safe(avatar)+'" alt="">':'';
    const alive=p.alive!==false,status=p.status|| (alive?'存活':'出局');
    return '<div class="ps-seat '+(i===0?'ps-seat-master':'')+(alive?'':' is-out')+'"><img class="ps-seat-plate" alt=""><span class="ps-layout-item ps-avatar" data-part="avatar">'+avatarHtml+'</span><b class="ps-layout-item ps-number" data-part="number">'+safe(String(p.seat??i+1).padStart(2,'0'))+'</b><i class="ps-layout-item ps-name" data-part="name">'+safe(p.name||'玩家')+'</i><small class="ps-layout-item ps-status" data-part="status">'+safe(status)+'</small></div>';
   }).join('');
