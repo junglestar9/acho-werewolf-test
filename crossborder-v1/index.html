@@ -1668,7 +1668,7 @@ function renderLiveScreenState(state){
  const flow=state.dayFlow||{},stageNames={speech:'个人发言',discussion:'自由讨论',voting:'投票'};
  const phaseText=state.screenTitle||((phaseNames[state.phase]||state.phase||'等待开局')+(stageNames[flow.stage]?' · '+stageNames[flow.stage]:''));
  if(phaseEl)phaseEl.textContent=phaseText;
- const deadline=Number(state.openingOperationsDeadline||flow.deadline||0);
+ const deadline=Number(state.countdownDeadline||state.openingOperationsDeadline||flow.deadline||0);
  window.__achoScreenDeadline=deadline>0?deadline:0;
  window.__achoScreenPaused=state.paused===true;
  updateLiveScreenCountdown();
