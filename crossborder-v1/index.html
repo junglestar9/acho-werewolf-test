@@ -1038,7 +1038,7 @@ input::placeholder,textarea::placeholder{
   <aside class="projection-settings">
    <div class="projection-setting-group"><h4>背景</h4>
     <label>背景模式<select id="psBgMode"><option value="unified">统一背景</option><option value="daynight">白天 / 黑夜分别设置</option></select></label>
-    <div id="psUnifiedUpload"><label>背景图片<input id="psUnifiedFile" type="file" accept="image/png,image/jpeg,image/webp"></label></div><div id="psPreviewTimeWrap" class="hidden"><label>预览昼夜<select id="psPreviewTime"><option value="day">白天预览</option><option value="night">黑夜预览</option></select></label></div>
+    <div id="psUnifiedUpload"><label>背景图片<input id="psUnifiedFile" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
     <div id="psDayNightUpload" class="hidden"><label>白天背景图片<input id="psDayFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="psDayFileStatus" class="muted">尚未上传白天背景</p><label>黑夜背景图片<input id="psNightFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="psNightFileStatus" class="muted">尚未上传黑夜背景</p><div id="psTransitionControls" class="hidden" style="margin-top:12px;padding:12px;border:1px solid #46536b;border-radius:9px;background:#151e2d"><strong>昼夜预览与转场</strong><label style="margin-top:8px">当前预览<select id="psPreviewTime"><option value="day">白天</option><option value="night">黑夜</option></select></label><div id="psTransitionButtons" class="projection-transition-buttons hidden" style="margin-top:8px"><button id="psNightDemo" type="button" class="alt">预览黑夜降临</button><button id="psDawnDemo" type="button" class="alt">预览黎明到来</button></div><p class="muted">两张背景都上传后，可在这里预览背景切换效果，约 5 秒完成。</p></div></div>
     <p class="muted">图片最大 5 MB。未上传时使用默认暗色背景。</p>
    </div>
@@ -2627,7 +2627,7 @@ input::placeholder,textarea::placeholder {
   updateSeatGroupGeometry();
   $('psPreviewRound').style.display=settings.showRound?'':'none';$('psPreviewPhase').style.display=settings.showPhase?'':'none';$('psPreviewTimer').style.display=settings.showTimer?'':'none';const previewDanmaku=$('psPreviewDanmaku');previewDanmaku.style.display=settings.showDanmaku&&previewDanmaku.textContent.trim()?'':'none';
   $('psPreviewSeats').style.gap=settings.seatGap+'px';
-  setProjectionBackgroundUploadMode(settings.bgMode);$('psPreviewTimeWrap').classList.toggle('hidden',settings.bgMode!=='daynight'||!root.dataset.dayNightReady);$('psPreviewTime').value=settings.previewTime||'day';root.style.setProperty('--ps-danmaku',settings.danmakuSize+'px');root.style.setProperty('--ps-danmaku-duration',settings.danmakuSpeed==='slow'?'12s':settings.danmakuSpeed==='fast'?'5s':'8s');
+  setProjectionBackgroundUploadMode(settings.bgMode);$('psPreviewTime').value=settings.previewTime||'day';root.style.setProperty('--ps-danmaku',settings.danmakuSize+'px');root.style.setProperty('--ps-danmaku-duration',settings.danmakuSpeed==='slow'?'12s':settings.danmakuSpeed==='fast'?'5s':'8s');
   $('psBgMode').value=settings.bgMode;$('psPreviewTime').value=settings.previewTime||'day';$('psSeatGap').value=settings.seatGap;$('psShowRound').checked=settings.showRound;$('psShowPhase').checked=settings.showPhase;$('psShowTimer').checked=settings.showTimer;$('psShowDanmaku').checked=settings.showDanmaku;$('psDanmakuSize').value=settings.danmakuSize;$('psDanmakuSpeed').value=settings.danmakuSpeed;
   applyLayout();
  }
@@ -2665,7 +2665,7 @@ input::placeholder,textarea::placeholder {
  async function loadBg(){
   const mode=settings.bgMode;let blob=await getAsset(mode==='unified'?'unified':(settings.previewTime==='night'?'night':'day'));
   const dayAsset=await getAsset('day'),nightAsset=await getAsset('night'),plateAsset=await getAsset('plate'),defaultAvatarAsset=await getAsset('defaultAvatar');
-  const dayNightReady=!!(dayAsset&&nightAsset);root.dataset.dayNightReady=dayNightReady?'1':'';$('psPreviewTimeWrap').classList.toggle('hidden',mode!=='daynight'||!dayNightReady);$('psTransitionControls').classList.toggle('hidden',mode!=='daynight'||!dayNightReady);$('psTransitionButtons').classList.toggle('hidden',mode!=='daynight'||!dayNightReady);$('psDayFileStatus').textContent=dayAsset?'白天背景已上传':'尚未上传白天背景';$('psNightFileStatus').textContent=nightAsset?'黑夜背景已上传':'尚未上传黑夜背景';$('psDefaultAvatarStatus').textContent=defaultAvatarAsset?'已设置默认头像':'尚未设置默认头像。';
+  const dayNightReady=!!(dayAsset&&nightAsset);root.dataset.dayNightReady=dayNightReady?'1':'';$('psTransitionControls').classList.toggle('hidden',mode!=='daynight'||!dayNightReady);$('psTransitionButtons').classList.toggle('hidden',mode!=='daynight'||!dayNightReady);$('psDayFileStatus').textContent=dayAsset?'白天背景已上传':'尚未上传白天背景';$('psNightFileStatus').textContent=nightAsset?'黑夜背景已上传':'尚未上传黑夜背景';$('psDefaultAvatarStatus').textContent=defaultAvatarAsset?'已设置默认头像':'尚未设置默认头像。';
   if(defaultAvatarUrl)URL.revokeObjectURL(defaultAvatarUrl);defaultAvatarUrl=defaultAvatarAsset?URL.createObjectURL(defaultAvatarAsset):'';
   $('psPlateActions').classList.toggle('hidden',!plateAsset);$('psPlateStatus').textContent=plateAsset?'已上传铭牌，可编辑或移除。':'尚未上传自定义铭牌。';
   if(blob){if(root.dataset.bgUrl)URL.revokeObjectURL(root.dataset.bgUrl);const url=URL.createObjectURL(blob);root.dataset.bgUrl=url;root.style.backgroundImage='url("'+url+'")';root.classList.add('has-custom-bg')}else{root.style.backgroundImage='';root.classList.remove('has-custom-bg')}
