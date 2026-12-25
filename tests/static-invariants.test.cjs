@@ -117,10 +117,10 @@ test('removing a test bot uses one atomic database mutation and does not recommi
   const removeStart = host.indexOf('action==="remove_test_bot"');
   const removeEnd = host.indexOf('action==="lock_seat"', removeStart);
   const block = host.slice(removeStart, removeEnd);
-  assert.match(block, /db\\.rpc\\("ww_kick_and_compact_players"/);
-  assert.match(block, /return out\\(\\{ok:true,removed:true,seat,name:bot\\.display_name,playersRenumbered:true,version:updatedRoom\\.version\\}\\)/);
+  assert.match(block, /db\.rpc\("ww_kick_and_compact_players"/);
+  assert.match(block, /return out\(\{ok:true,removed:true,seat,name:bot\.display_name,playersRenumbered:true,version:updatedRoom\.version\}\)/);
   assert.doesNotMatch(block, /ww_commit_game_state/);
-  assert.doesNotMatch(block, /e\\.manualRoleMode=false/);
+  assert.doesNotMatch(block, /e\.manualRoleMode=false/);
 });
 
 test('20-seat bot allocation never selects a locked or out-of-range seat', () => {
