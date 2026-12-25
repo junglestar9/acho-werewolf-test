@@ -479,24 +479,18 @@ Deno.serve(async req=>{
    if(status!=="waiting")return out({error:"bots_only_before_game"},409);
    const seat=Number(b.seat),bot=players.find((p:any)=>p.seat===seat&&p.private_state?.isTestBot);
    if(!bot)return out({error:"test_bot_not_found"},404);
-   const special=Number(e.roleConfig?.wolf||0)+Number(e.roleConfig?.witch||0)+Number(e.roleConfig?.hunter||0)+Number(e.roleConfig?.seer||0);if(special>players.length-1)return out({error:"role_config_exceeds_player_count"},409);
-   const oldRemaining=players.filter((p:any)=>p.id!==bot.id).sort((a:any,b:any)=>a.seat-b.seat);
-   const {error:compactError}=await db.rpc("ww_kick_and_compact_players",{p_room_id:r.id,p_player_id:bot.id});if(compactError)throw compactError;
-   const {data:renumberedPlayers,error:renumberReadError}=await db.from("ww_players").select("id,seat,display_name,is_alive,is_online,role,private_state,token_hash").eq("room_id",r.id).order("seat");
-   if(renumberReadError)throw renumberReadError;
-   const remaining=renumberedPlayers||[];
-   if(remaining.length!==oldRemaining.length||remaining.some((p:any,i:number)=>Number(p.seat)!==i+1))throw new Error("player_renumber_verification_failed");
-   const nextAssignments:Record<string,string>={},nextCardAssignments:Record<string,string[]>={};
-   for(let i=0;i<remaining.length;i++){
-    const oldSeat=oldRemaining[i].seat,newSeat=Number(remaining[i].seat);
-    if(e.manualAssignments?.[String(oldSeat)])nextAssignments[String(newSeat)]=e.manualAssignments[String(oldSeat)];
-    if(Array.isArray(e.effectCardAssignments?.[String(oldSeat)]))nextCardAssignments[String(newSeat)]=e.effectCardAssignments[String(oldSeat)];
+   // Atomic DB routine owns deletion, compaction, stale-reference cleanup, role counts,
+   // host event logging, and the single room-version increment. Do not commit stale state again.
+   const {error:compactError}=await db.rpc("ww_kick_and_compact_players",{p_room_id:r.id,p_player_id:bot.id});
+   if(compactError){
+    const message=String(compactError.message||"");
+    if(message.includes("BOTS_ONLY_BEFORE_GAME"))return out({error:"bots_only_before_game"},409);
+    if(message.includes("TEST_BOT_NOT_FOUND")||message.includes("PLAYER_NOT_FOUND"))return out({error:"test_bot_not_found"},404);
+    throw compactError;
    }
-   e.manualAssignments=nextAssignments;e.effectCardAssignments=nextCardAssignments;const nextAwakeningAssignments:Record<string,string[]>={};for(let i=0;i<remaining.length;i++){const oldSeat=oldRemaining[i].seat,newSeat=Number(remaining[i].seat);if(Array.isArray(e.awakeningSkillAssignments?.[String(oldSeat)]))nextAwakeningAssignments[String(newSeat)]=e.awakeningSkillAssignments[String(oldSeat)];}e.awakeningSkillAssignments=nextAwakeningAssignments;const nextSplitAssignments:Record<string,string>={};for(let i=0;i<remaining.length;i++){const oldSeat=oldRemaining[i].seat,newSeat=Number(remaining[i].seat);if(e.awakeningSplitCardAssignments?.[String(oldSeat)])nextSplitAssignments[String(newSeat)]=String(e.awakeningSplitCardAssignments[String(oldSeat)]);}e.awakeningSplitCardAssignments=nextSplitAssignments;
-   players.splice(0,players.length,...remaining);
-   e.players=remaining.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null}));
-   e.roleConfig.villager=players.length-special;
-   hostEvent("test_bot_removed",{seat,name:bot.display_name,playersRenumbered:true});
+   const {data:updatedRoom,error:versionError}=await db.from("ww_rooms").select("version").eq("id",r.id).single();
+   if(versionError)throw versionError;
+   return out({ok:true,removed:true,seat,name:bot.display_name,playersRenumbered:true,version:updatedRoom.version});
   }else if(action==="lock_seat"||action==="unlock_seat"){
    if(status!=="waiting")return out({error:"seat_management_only_before_game"},409);
    const seat=Number(b.seat);if(!Number.isInteger(seat)||seat<1||seat>r.max_players)return out({error:"invalid_seat"},400);
