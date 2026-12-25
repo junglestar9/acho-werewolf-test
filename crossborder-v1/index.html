@@ -2825,6 +2825,15 @@ input::placeholder,textarea::placeholder {
 #psPreview .ps-info-panel>span{font-size:clamp(10px,1.05cqw,15px);color:#e8e1d5;text-shadow:0 1px 4px #000}
 #psPreview .ps-info-panel strong{font-size:clamp(15px,1.65cqw,23px);color:#d8ad62;text-shadow:0 1px 5px #000}
 </style>
+<style id="projection-info-panel-size-lock">
+/* Keep the central plaque from collapsing when its text metrics differ between preview and live screen. */
+#psPreview .ps-info-panel {
+  box-sizing: border-box !important;
+  min-width: clamp(260px, 22cqw, 360px) !important;
+  justify-content: space-evenly !important;
+}
+</style>
+
 
 <style id="host-player-action-modal-hard-hide">#playerActionModal[hidden],#playerActionModal[aria-hidden="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
 
