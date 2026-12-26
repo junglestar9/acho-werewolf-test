@@ -308,7 +308,7 @@ test('unused projection studio legacy selectors stay removed', () => {
   for (const obsolete of ['projection-transition-box', 'ps-table-edge', 'projection-edit-layout-button']) {
     assert.equal(html.includes(obsolete), false, obsolete + ' should not remain');
   }
-  assert.match(html, /\.projection-studio-head/);
+  assert.match(html, /\.projection-studio-head,\.projection-preview-toolbar\{display:flex;align-items:center;justify-content:space-between;gap:12px\}/);
   assert.match(html, /\.projection-preview-toolbar/);
   assert.match(html, /\.projection-preview/);
 });
