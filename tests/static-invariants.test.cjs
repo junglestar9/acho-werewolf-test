@@ -248,8 +248,8 @@ test('starting day voting retries version conflicts only while discussion remain
 
 
 test('unused legacy gold avatar generators stay removed', () => {
-  assert.doesNotMatch(html, /function royalSilhouetteData\\(/);
-  assert.doesNotMatch(html, /function royalProjectionSilhouette\\(/);
+  assert.equal(html.includes('function royalSilhouetteData('), false);
+  assert.equal(html.includes('function royalProjectionSilhouette('), false);
 });
 
 test('player state reuses one auxiliary roster query for avatars and conditional private lookups', () => {
