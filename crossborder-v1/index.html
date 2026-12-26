@@ -485,9 +485,6 @@
 #player .player-opening-timer>div:first-child{justify-content:center!important;flex-direction:column}
 #player .player-opening-timer>div:first-child>strong:first-child{letter-spacing:.04em}
 
-#player .player-opening-timer>div:first-child{justify-content:center!important;flex-direction:column}
-#player .player-opening-timer>div:first-child>strong:first-child{letter-spacing:.04em}
-
 #player .player-card-choice{font-size:12px;color:#d8c18e}
 
 #player .player-inventory-card small{display:block;margin-top:5px;color:#c9c2b7;font-size:12px}
@@ -746,7 +743,7 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
 #identityRevealModal .identity-reveal-back{z-index:2}
 
 #identityAssetPreview{width:120px;aspect-ratio:2/3;object-fit:cover;border:1px solid #9a7b49;border-radius:10px}#identityAssetList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}.identity-asset-item{padding:10px;background:#111827;border:1px solid #39465e;border-radius:10px}.identity-asset-item img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:7px}.identity-asset-item small{display:block;color:#aeb8ca;overflow-wrap:anywhere}
-#identityRevealModal .identity-reveal-back{background:#100d0a url('./card-back.webp') center/100% 100% no-repeat}#identityRevealModal .identity-reveal-front{background:#100d0a}#identityRevealModal .identity-reveal-front img{width:100%;height:100%;object-fit:fill;position:absolute;inset:0;border-radius:12px}#identityRevealModal .identity-reveal-front.has-art{padding:0;gap:0}#identityRevealModal .identity-reveal-front.has-art .identity-reveal-caption,#identityRevealModal .identity-reveal-front.has-art .identity-reveal-emblem,#identityRevealModal .identity-reveal-front.has-art .identity-reveal-role{display:none}
+#identityRevealModal .identity-reveal-front{background:#100d0a}#identityRevealModal .identity-reveal-front img{width:100%;height:100%;object-fit:fill;position:absolute;inset:0;border-radius:12px}#identityRevealModal .identity-reveal-front.has-art{padding:0;gap:0}#identityRevealModal .identity-reveal-front.has-art .identity-reveal-caption,#identityRevealModal .identity-reveal-front.has-art .identity-reveal-emblem,#identityRevealModal .identity-reveal-front.has-art .identity-reveal-role{display:none}
  .identity-upload-simple{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0}.identity-upload-simple label{display:flex;flex-direction:column;gap:6px;min-width:190px;flex:1}.identity-upload-simple select,.identity-upload-simple input{width:100%;min-height:40px}#identityAssetFile{max-width:100%}#identityAssetSave{min-width:110px}
 #identityAssetList.identity-asset-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch;width:100%}
 #identityAssetList .identity-asset-card{display:flex!important;flex-direction:row!important;align-items:center!important;gap:9px!important;min-width:0;min-height:0!important;height:auto!important;padding:9px!important;margin:0!important;border:1px solid rgba(180,150,100,.35);border-radius:10px;background:#172235;box-sizing:border-box}
@@ -2998,7 +2995,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 .ps-preset-actions button{min-height:40px;padding:8px 10px;font-size:12px}
 .ps-preset-manager>#psCloudStatus{margin:12px 0 0;color:#aebbd0;font-size:12px}
 @media(max-width:760px){.projection-settings{grid-template-columns:1fr}.ps-accordion[open]{grid-column:span 1}.ps-preset-controls{grid-template-columns:1fr}.ps-preset-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important}}
-@media(max-width:520px){.projection-preview{min-height:0!important}.projection-preview-toolbar{align-items:flex-start;flex-direction:column;gap:3px}.ps-accordion>summary{min-height:60px;padding:10px 12px}.ps-preset-manager{padding:13px}}
+@media(max-width:520px){.projection-preview{min-height:0!important}.projection-preview-toolbar{align-items:flex-start;flex-direction:column;gap:3px}.ps-accordion>summary{min-height:60px;padding:10px 12px}}
 
 /* 预设管理优化：选择器独占一行，操作按钮采用清晰的双列布局 */
 .ps-preset-manager{padding:18px 20px 15px;border-color:#59677d;background:linear-gradient(145deg,#1b2940 0%,#141f31 100%);box-shadow:inset 0 1px #ffffff0b,0 8px 20px #05091444}
