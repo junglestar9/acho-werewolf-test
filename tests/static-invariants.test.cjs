@@ -275,3 +275,12 @@ test('Realtime refresh bursts are coalesced and active-game polling is a slower 
   assert.match(html, /const interval=window\.__achoGameActive\?3000:5000/);
   assert.match(html, /\.on\('broadcast',\{event:'\*'\},\(\)=>queueRealtimeRefresh\(\)\)/);
 });
+
+test('confirmed duplicate CSS declarations stay deduplicated', () => {
+  const timerA = '#player .player-opening-timer>div:first-child{justify-content:center!important;flex-direction:column}';
+  const timerB = '#player .player-opening-timer>div:first-child>strong:first-child{letter-spacing:.04em}';
+  assert.equal(html.split(timerA).length - 1, 1);
+  assert.equal(html.split(timerB).length - 1, 1);
+  assert.equal(html.split("#identityRevealModal .identity-reveal-back{background:#100d0a url('./card-back.webp') center/100% 100% no-repeat}").length - 1, 1);
+  assert.equal(html.split('.ps-preset-manager{padding:13px}').length - 1, 1);
+});
