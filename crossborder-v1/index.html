@@ -2704,17 +2704,17 @@ input::placeholder,textarea::placeholder {
 #psPlateEditorStage{isolation:isolate}
 #psPreviewSeats .ps-seat>.ps-seat-background,
 #psPlateEditorStage>#psPlateEditorBackground{z-index:1!important}
+/* Layer order: plaque background, player portrait, decorative plaque frame, then text. */
+#psPreviewSeats .ps-seat>.ps-avatar,
+#psPlateEditorStage>.ps-avatar{z-index:2!important}
 #psPreviewSeats .ps-seat>.ps-seat-plate,
 #psPlateEditorStage>#psPlateEditorImage{z-index:3!important}
-/* Portrait must sit above the plaque artwork so its opaque center cannot hide it. */
-#psPreviewSeats .ps-seat>.ps-avatar,
-#psPlateEditorStage>.ps-avatar{z-index:4!important}
 #psPreviewSeats .ps-seat>.ps-number,
-#psPlateEditorStage>.ps-number{z-index:5!important}
+#psPlateEditorStage>.ps-number{z-index:4!important}
 #psPreviewSeats .ps-seat>.ps-name,
 #psPreviewSeats .ps-seat>.ps-status,
 #psPlateEditorStage>.ps-name,
-#psPlateEditorStage>.ps-status{z-index:6!important}
+#psPlateEditorStage>.ps-status{z-index:5!important}
 /* Ensure seat wrappers and image layers never draw a debug frame. */ #psPreviewSeats .ps-seat,#psPreviewSeats .ps-seat img{outline:0!important;border:0!important;box-shadow:none!important;background-color:transparent}</style>
 
 <script id="projection-studio-v1-script">
