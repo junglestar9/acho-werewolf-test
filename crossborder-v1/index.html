@@ -812,7 +812,6 @@ body:has(#screen.preset-two:not(.hidden)) main{
 #player .player-card-actions button{flex:1;min-width:100px;padding:9px 10px;font-size:13px}
 #player .player-card-actions button[disabled],#player .player-target-select[disabled]{opacity:.45;cursor:not-allowed}
 #player .player-target-select{width:100%;margin-top:10px;padding:10px;border:1px solid #847454;border-radius:9px;background:#171722;color:#f5ead7}
-#player .player-opening-timer{margin:8px 0 12px;padding:11px 13px;border:1px solid #a8894d;border-radius:10px;background:#302719;color:#ffe2a0;font-weight:800;text-align:center}
 #player .player-card-choice{font-size:12px;color:#d8c18e}
 
 #player .player-inventory-card small{display:block;margin-top:5px;color:#c9c2b7;font-size:12px}
@@ -865,7 +864,7 @@ body:has(#screen.preset-two:not(.hidden)) main{
   </section>
 </div>
 <section class="player-action-section">
-  <div class="player-section-heading"><h3>操作区</h3><span id="playerActionPhase" class="player-inventory-meta">根据当前游戏阶段显示</span></div><div id="playerOpeningTimer" class="player-opening-timer" hidden></div>
+  <div class="player-section-heading"><h3>操作区</h3><span id="playerActionPhase" class="player-inventory-meta">根据当前游戏阶段显示</span></div>
   <div id="actions"></div>
 </section>
 <section id="wolfChatPanel" class="hidden"><h3>🐺 噬夜者密聊</h3><p class="muted">本局全程开放，只有存活的噬夜者可以查看和发送。</p><div id="wolfChatMessages" style="max-height:260px;overflow:auto;background:#111827;border:1px solid #46536b;border-radius:10px;padding:10px;margin:10px 0"></div><div class="grid"><input id="wolfChatInput" maxlength="300" placeholder="输入密聊内容（最多300字）"><button id="wolfChatSend">发送</button></div></section>
@@ -1134,21 +1133,12 @@ function renderPlayerInventory(d){
  const armed=privateState.effectCardArmed||{};
  const pendingCards=privateState.pendingOpeningEffectCards||{};
  const roster=Array.isArray(d.publicState?.players)?d.publicState.players:[];
- const opening=phase==="opening"&&!d.paused&&Number(d.openingOperationsDeadline||0)>serverNow();
- const timer=$("playerOpeningTimer");
- if(timer){
-  timer.hidden=phase!=="opening";
-  if(phase==="opening"){
-   const left=Math.max(0,Math.ceil((Number(d.openingOperationsDeadline||0)-serverNow())/1000));
-   timer.textContent=d.paused?"⏸ 开局选择已暂停":"开局选择剩余："+left+" 秒";
-   timer.style.opacity=d.paused?".6":"1";
-  }else timer.textContent="";
- }
+ const opening=false;
  const awakeningSection=$("playerAwakeningSection"),effectSection=$("playerEffectSection"),inventory=$("playerInventory");
  if(!awakeningSection||!effectSection||!inventory)return;
- awakeningSection.hidden=skills.length===0;
- effectSection.hidden=cards.length===0;
- inventory.style.display=skills.length||cards.length?"grid":"none";
+ awakeningSection.hidden=true;
+ effectSection.hidden=true;
+ inventory.style.display="none";
  const skillBox=$("playerAwakeningCards"),effectBox=$("playerEffectCards");
  const escapeText=value=>esc(String(value??""));
  const targetSkills=new Set(["AW-001","AW-004"]);
@@ -1188,7 +1178,7 @@ function renderPlayerInventory(d){
  }).join("");
  const usage=$("playerEffectUsage");
  if(usage)usage.textContent="本局已使用 "+Number(me.effectCardsUsed||0)+"/2";
- const phaseLabel={waiting:"等待开始",opening:"开局选择",night:"夜晚行动",day:"白天",voting:"投票",runoff:"二次投票",hunter:"游侠行动",ended:"本局结束"};
+ const phaseLabel={waiting:"等待开始",night:"夜晚行动",day:"白天",voting:"投票",runoff:"二次投票",hunter:"游侠行动",ended:"本局结束"};
  const phaseEl=$("playerActionPhase");
  if(phaseEl)phaseEl.textContent=phaseLabel[phase]||"当前阶段";
  const modal=$("playerCardRuleModal"),title=$("playerCardRuleTitle"),body=$("playerCardRuleBody");
@@ -1251,17 +1241,7 @@ function renderPlayerInventory(d){
  };
  effectBox?.querySelectorAll("[data-effect-use]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectUse),true)));
  effectBox?.querySelectorAll("[data-effect-skip]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectSkip),false)));
- if(window.__playerOpeningTimer)clearInterval(window.__playerOpeningTimer);
- if(phase==="opening"&&Number(d.openingOperationsDeadline||0)>0){
-  const deadline=Number(d.openingOperationsDeadline);
-  window.__playerOpeningTimer=setInterval(()=>{
-   const el=$("playerOpeningTimer");
-   if(!el||!document.getElementById("player")||document.getElementById("player").classList.contains("hidden")){clearInterval(window.__playerOpeningTimer);return}
-   const left=Math.max(0,Math.ceil((deadline-serverNow())/1000));
-   el.textContent=d.paused?"⏸ 开局选择已暂停":"开局选择剩余："+left+" 秒";
-   if(left===0)el.textContent="开局选择时间已结束，等待进入第一夜";
-  },250);
- }else if(window.__playerOpeningTimer){clearInterval(window.__playerOpeningTimer);window.__playerOpeningTimer=null}
+ if(window.__playerOpeningTimer){clearInterval(window.__playerOpeningTimer);window.__playerOpeningTimer=null}
 }
 
 function royalSilhouetteData(gender){
