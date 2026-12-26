@@ -107,7 +107,7 @@ function hasNightRole(players:any[],role:string){
  return players.some((p:any)=>{
   if(isWolfFactionMember(p))return false;
   const baseRole=String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role||"");
-  const nativeRole=p.role===role||(role==="seer"&&baseRole==="seer"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
+  const nativeRole=p.role===role||(role==="seer"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="seer"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
   const stolenRole=p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role;
   const copiedRole=p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true);
   return (nativeRole&&!(role==="witch"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))||stolenRole||copiedRole;
