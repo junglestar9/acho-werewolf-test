@@ -2363,6 +2363,7 @@ async function deleteCustomPlayerAvatar(){
  customAvatarDeleteArmed=false;
  const picker=$('playerAvatarBox')?.querySelector('.player-avatar-picker');
  const selectedCustom=s.me?.avatar===customAvatar;
+ let selectedDefaultUrl='';try{selectedDefaultUrl=localStorage.getItem(playerAvatarSelectionStorageKey())||''}catch(_){}
  const shared=Array.isArray(window.__achoSharedDefaultAvatars)?window.__achoSharedDefaultAvatars:[];
  let nextAvatar=selectedCustom?'':String(s.me?.avatar||'');
  if(selectedCustom&&shared.length){
@@ -2372,8 +2373,12 @@ async function deleteCustomPlayerAvatar(){
  try{
   await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar:nextAvatar,clearCustomAvatar:true});
   if(s.me){s.me.avatar=nextAvatar;s.me.customAvatar=null}
-  try{localStorage.removeItem(playerAvatarSelectionStorageKey())}catch(_){}
-  if(selectedCustom&&shared.length){try{localStorage.setItem(playerAvatarSelectionStorageKey(),shared[0])}catch(_){}}
+  try{
+   if(selectedCustom&&shared.length)localStorage.setItem(playerAvatarSelectionStorageKey(),shared[0]);
+   else if(!selectedCustom&&/^data:image\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(nextAvatar))localStorage.setItem(playerAvatarSelectionStorageKey(),selectedDefaultUrl||'__no_custom_avatar__');
+   else localStorage.removeItem(playerAvatarSelectionStorageKey());
+  }catch(_){}
+  if(button){button.textContent='×';button.setAttribute('aria-disabled','false')}
   notifyRoomWakeup('players_changed');say('自定义头像已删除，玩家列表与投屏端将同步更新');await refresh();
  }catch(error){say('删除自定义头像失败：'+error.message);if(button){button.setAttribute('aria-disabled','false');button.textContent='×'}}
 }
