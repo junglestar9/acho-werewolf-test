@@ -40,7 +40,7 @@ test('live projection uses the screen-scoped public state and shared projection 
   assert.match(html, /id="openScreen"/);
   assert.match(html, /q\.get\('view'\)==='screen'&&q\.get\('room'\)&&q\.get\('t'\)/);
   assert.match(html, /async function sendPlayerDanmaku\(\)/);
-  assert.match(html, /function sendDanmakuControl\(/);
+  assert.doesNotMatch(html, /function sendDanmakuControl\(|room_danmaku_control|hostDanmakuToggle|hostDanmakuPause|关闭弹幕|暂停显示/);
   assert.match(html, /room_danmaku/);
 });
 
