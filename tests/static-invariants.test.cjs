@@ -282,7 +282,7 @@ test('confirmed duplicate CSS declarations stay deduplicated', () => {
   assert.equal(html.split(timerA).length - 1, 1);
   assert.equal(html.split(timerB).length - 1, 1);
   assert.equal(html.split("#identityRevealModal .identity-reveal-back{background:#100d0a url('./card-back.webp') center/100% 100% no-repeat}").length - 1, 1);
-  assert.equal(html.split('.ps-preset-manager{padding:13px}').length - 1, 1);
+  assert.equal(html.includes('.ps-preset-manager'), false);
 });
 
 test('obsolete endgame layout and superseded player identity layout CSS stay removed', () => {
@@ -290,7 +290,7 @@ test('obsolete endgame layout and superseded player identity layout CSS stay rem
   assert.equal(html.includes('#player .player-identity-layout{grid-template-columns:minmax(130px,.55fr) minmax(0,1.45fr);gap:14px;align-items:stretch}'), false);
   assert.equal(html.includes('@media(max-width:640px){#player .player-identity-layout{grid-template-columns:minmax(0,1fr)}#player .player-role-card.has-custom-art{width:100%;max-width:none;min-height:0!important;height:auto;aspect-ratio:2/3;margin:0 auto}}'), false);
   assert.equal(html.includes('#player .player-identity-layout{grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:16px;align-items:start}'), true);
-  assert.equal(html.includes('#psPreview .acho-eg-results{grid-template-columns:minmax(0,1fr) minmax(0,2.7fr) minmax(0,1fr);'), true);
+  assert.match(html, /#psPreview \.acho-eg-results\{[^}]*grid-template-columns:minmax\(0,1fr\) minmax\(0,2\.7fr\) minmax\(0,1fr\)/);
 });
 
 test('obsolete preset-manager CSS classes stay removed while live preset controls remain styled', () => {
