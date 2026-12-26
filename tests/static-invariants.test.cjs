@@ -247,7 +247,14 @@ test('starting day voting retries version conflicts only while discussion remain
 });
 
 
-test('player state reuses one auxiliary roster query for avatars and conditional private lookups', () => {\n  assert.match(state, /const playerAuxSelect=needsRoomPlayerDetails\\?/);\n  assert.match(state, /select\\(playerAuxSelect\\)\\.eq\\(\\\"room_id\\\",r\\.id\\)/);\n  assert.match(state, /new Map\\(\\(dbps\\|\\|\\[\\]\\)\\.map/);\n  assert.doesNotMatch(state, /playerAvatarRows|playerAvatarError/);\n});\n\ntest('player state skips legacy event timeline reads when current engine history covers every eliminated player', () => {
+test('player state reuses one auxiliary roster query for avatars and conditional private lookups', () => {
+  assert.match(state, /const playerAuxSelect=needsRoomPlayerDetails\?/);
+  assert.match(state, /select\(playerAuxSelect\)\.eq\("room_id",r\.id\)/);
+  assert.match(state, /new Map\(\(dbps\|\|\[\]\)\.map/);
+  assert.doesNotMatch(state, /playerAvatarRows|playerAvatarError/);
+});
+
+test('player state skips legacy event timeline reads when current engine history covers every eliminated player', () => {
   assert.match(state, /const engineHistorySeats=new Set<number>\(\)/);
   assert.match(state, /const needsLegacyTimeline=\(e\.players\|\|\[\]\)\.some/);
   assert.match(state, /if\(needsLegacyTimeline&&\(r\.status===\"in_game\"\|\|r\.status===\"ended\"\)/);
