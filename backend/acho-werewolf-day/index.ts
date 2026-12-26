@@ -408,7 +408,13 @@ Deno.serve(async req=>{
    const ballotRows=submissions.map((v:any)=>({voter:voterLabel(v.playerId),abstain:!!v.abstain,target:v.abstain?null:(()=>{const p=players.find((x:any)=>x.seat===Number(v.target));return p?{seat:p.seat,name:p.name}:null;})()}));
    const countRows=Object.entries(counts).map(([seat,count])=>{const p=players.find((x:any)=>x.seat===Number(seat));return{target:p?{seat:p.seat,name:p.name}:{seat:Number(seat),name:"未知玩家"},votes:count};});
    e.dayVoteHistory.push({round:e.round||1,ballot:phase==="runoff"?"第二轮复投":"第一轮投票",at:Date.now(),votes:ballotRows,counts:countRows,abstentions:ballotRows.filter((v:any)=>v.abstain).map((v:any)=>v.voter),tiedSeats:tied.length>1?tied.map(Number):[],resultPhase:e.phase,runoffStarted:e.phase==="runoff",eliminated:deaths.map((p:any)=>({seat:p.seat,name:p.name})),outcome:String(result.phase||e.phase),eliminatedSeat:result.eliminatedSeat??null});
-   events.push({audience:"host",event_type:"vote_resolved",payload:{phase:e.phase,result,eliminated:deaths.map((p:any)=>({seat:p.seat,name:p.name})),voteReveal:e.lastVoteResults}});
+   const eliminatedPlayers=deaths.map((p:any)=>({seat:Number(p.seat),name:p.name}));
+   events.push({audience:"host",event_type:"vote_resolved",payload:{phase:e.phase,result,eliminated:eliminatedPlayers,voteReveal:e.lastVoteResults}});
+   // 投票放逐结果必须同步给投屏端；仅更新房间玩家状态不足以触发投屏的出局展示。
+   for(const dead of deaths){
+    events.push({audience:"screen",event_type:"player_eliminated",payload:{seat:Number(dead.seat),name:dead.name,reason:"被投票放逐",round:Number(e.round||1),source:"day_vote"}});
+   }
+   events.push({audience:"screen",event_type:"vote_resolved",payload:{phase:e.phase,eliminated:eliminatedPlayers,round:Number(e.round||1)}});
   }else if(action==="start_next_night"){
    if(!host)return out({error:"host_only"},403);
    if(e.phase!=="day")return out({error:"not_day_phase"},409);
