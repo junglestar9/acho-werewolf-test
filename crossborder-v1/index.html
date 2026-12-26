@@ -2351,6 +2351,28 @@ function royalProjectionSilhouette(){
 let pendingPlayerAvatar='';
 function closePlayerAvatarPreview(){pendingPlayerAvatar='';$('playerAvatarPreviewModal').classList.add('hidden');$('playerAvatarPreviewImage').removeAttribute('src');$('playerAvatarFile').value=''}
 
+let customAvatarDeleteArmed=false;
+async function deleteCustomPlayerAvatar(){
+ const customAvatar=s.me?.customAvatar;
+ if(typeof customAvatar!=='string'||!/^data:image\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(customAvatar)){say('没有可删除的自定义头像');return}
+ if(!customAvatarDeleteArmed){customAvatarDeleteArmed=true;say('再次点击“删除自定义头像”即可确认');setTimeout(()=>{customAvatarDeleteArmed=false},3500);return}
+ customAvatarDeleteArmed=false;
+ const picker=$('playerAvatarBox')?.querySelector('.player-avatar-picker');
+ const selectedCustom=s.me?.avatar===customAvatar;
+ const shared=Array.isArray(window.__achoSharedDefaultAvatars)?window.__achoSharedDefaultAvatars:[];
+ let nextAvatar=selectedCustom?'':String(s.me?.avatar||'');
+ if(selectedCustom&&shared.length){
+  try{const response=await fetch(shared[0],{cache:'force-cache'});if(!response.ok)throw Error('默认头像读取失败');const blob=await response.blob();nextAvatar=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(Error('默认头像读取失败'));reader.readAsDataURL(blob)})}catch(error){say('删除前无法载入默认头像：'+error.message);return}
+ }
+ const button=picker?.querySelector('.player-avatar-custom-delete');if(button){button.disabled=true;button.textContent='删除中…'}
+ try{
+  await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar:nextAvatar,clearCustomAvatar:true});
+  if(s.me){s.me.avatar=nextAvatar;s.me.customAvatar=null}
+  try{localStorage.removeItem(playerAvatarSelectionStorageKey())}catch(_){}
+  if(selectedCustom&&shared.length){try{localStorage.setItem(playerAvatarSelectionStorageKey(),shared[0])}catch(_){}}
+  notifyRoomWakeup('players_changed');say('自定义头像已删除，玩家列表与投屏端将同步更新');await refresh();
+ }catch(error){say('删除自定义头像失败：'+error.message);if(button){button.disabled=false;button.textContent='删除自定义头像'}}
+}
 async function selectCustomPlayerAvatar(tile){
  const avatar=s.me?.customAvatar;
  if(typeof avatar!=='string'||!/^data:image\/(?:webp|png|jpe?g|gif|avif);base64,/i.test(avatar)){say('没有找到已保存的自定义头像，请重新上传');return}
@@ -2397,7 +2419,8 @@ async function renderCustomPlayerAvatarTile(avatar,customAvatar='',sharedAvatars
   if(!customTile){customTile=document.createElement('button');customTile.type='button';customTile.className='player-avatar-choice player-avatar-custom-choice';customTile.title='切换回自定义头像';customTile.setAttribute('aria-label','切换回自定义头像');const img=document.createElement('img');img.className='player-avatar-custom-image';img.alt='已上传的自定义头像';customTile.appendChild(img);picker.insertBefore(customTile,uploadTile)}
   const image=customTile.querySelector('img');if(image&&image.src!==displayCustomAvatar)image.src=displayCustomAvatar;
   customTile.onclick=()=>selectCustomPlayerAvatar(customTile);customTile.classList.toggle('is-selected',customIsSelected);customTile.setAttribute('aria-pressed',customIsSelected?'true':'false');
- }else if(customTile){customTile.remove();customTile=null}
+  let deleteTile=picker.querySelector('.player-avatar-custom-delete');if(!deleteTile){deleteTile=document.createElement('button');deleteTile.type='button';deleteTile.className='player-avatar-custom-delete';deleteTile.textContent='删除自定义头像';deleteTile.style.cssText='font-size:11px;padding:5px 8px;min-height:30px;';picker.insertBefore(deleteTile,uploadTile)}deleteTile.onclick=deleteCustomPlayerAvatar;deleteTile.disabled=false;deleteTile.textContent='删除自定义头像';
+ }else{picker.querySelector('.player-avatar-custom-delete')?.remove();if(customTile){customTile.remove();customTile=null}}
  uploadTile.title='上传自定义头像';uploadTile.setAttribute('aria-label','上传自定义头像');
  uploadTile.classList.remove('is-selected');uploadTile.setAttribute('aria-pressed','false');
 }
