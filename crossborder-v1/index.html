@@ -2854,6 +2854,10 @@ input::placeholder,textarea::placeholder {
 /* 白天流程只点亮当前步骤，其他步骤始终熄暗 */
 #hostDayControls.phase-buttons-active button:not(.is-current){background:#252d3b!important;color:#778397!important;border:1px solid #3a4557!important;opacity:.68!important;filter:grayscale(.65)!important;box-shadow:none!important;}
 #hostDayControls.phase-buttons-active button.is-current:not(:disabled){background:linear-gradient(110deg,#8b6a2e,#6d5429)!important;color:#fff2cf!important;border:1px solid #d0a85c!important;opacity:1!important;filter:none!important;box-shadow:0 0 10px rgba(208,168,92,.28)!important;}
+
+/* 非当前白天步骤不仅变暗，也彻底禁止鼠标/触屏点击 */
+#hostDayControls.phase-buttons-active button:not(.is-current),#hostDayControls.phase-buttons-inactive button{pointer-events:none!important;cursor:not-allowed!important;}
+#hostDayControls button:disabled{pointer-events:none!important;}
 </style>
 
 
