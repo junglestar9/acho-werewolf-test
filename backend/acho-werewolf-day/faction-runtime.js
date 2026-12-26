@@ -53,13 +53,13 @@ export function evaluateFactionVictory(players, rules = {}) {
 
   // Priority: once the wolf faction is completely eliminated, the good side wins.
   if (counts.wolves === 0) {
-    return { winner: "光明阵营", reason: "所有狼人均已出局，平民与神职阵营获胜！" };
+    return { winner: "光明阵营", reason: "所有狼人均已出局，光明阵营获胜！" };
   }
   if (gods === 0) {
-    return { winner: "黑暗阵营", reason: "所有神职均已出局，狼人阵营获胜！" };
+    return { winner: "黑暗阵营", reason: "所有神职均已出局，黑暗阵营获胜！" };
   }
   if (villagers === 0) {
-    return { winner: "黑暗阵营", reason: "所有平民均已出局，狼人阵营获胜！" };
+    return { winner: "黑暗阵营", reason: "所有平民均已出局，黑暗阵营获胜！" };
   }
   return null;
 }
