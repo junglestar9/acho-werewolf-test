@@ -3116,9 +3116,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 (()=> {
  const root=()=>document.getElementById('psPreview');
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const roleNames={wolf:'狼人',seer:'预言家',witch:'掌药者',hunter:'猎人',villager:'平民',夜枭:'狼人',言灵师:'预言家'};
+ const roleNames={wolf:'夜枭',seer:'言灵师',witch:'掌药者',hunter:'游侠',villager:'平民',夜枭:'夜枭',言灵师:'言灵师'};
  const roleOf=p=>{const raw=p.roleName||p.identityName||p.professionName||p.role||p.identity||p.profession||p.roleCode||'';return roleNames[String(raw)]||String(raw||'身份待揭晓')};
  const darkWinner=w=>['狼人阵营','黑暗阵营','夜枭阵营','夜枭','狼人','狼人胜利'].includes(String(w||'').trim());
+ const wolfPlayer=p=>{const faction=String(p.faction||p.factionName||p.factionAlias||p.team||'');const role=String(p.role||p.roleCode||p.identity||'');return darkWinner(faction)||['wolf','夜枭','狼人','狼人'].includes(role)};
  const avatarFor=p=>{const seat=Number(p.seat||0);const node=[...(document.querySelectorAll('#psPreviewSeats .ps-seat')||[])].find(x=>Number(x.querySelector('.ps-number')?.textContent||0)===seat);return node?.querySelector('.ps-avatar img')?.src||p.avatar||p.customAvatar||''};
  const renderPlayers=(players)=>players.slice().sort((a,b)=>Number(a.seat||0)-Number(b.seat||0)).map(p=>{
   const alive=p.alive!==false,avatar=avatarFor(p),name=p.name||('玩家 '+p.seat);
@@ -3140,11 +3141,11 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const mvp=state.mvp||state.mvpPlayer||state.bestPlayer||state.mostValuablePlayer||null;
   const mvpName=typeof mvp==='string'?mvp:(mvp?.name||mvp?.playerName||'');
   const mvpSeat=typeof mvp==='object'?(mvp?.seat||''):'';
-  const mvpLabel=mvpName?(mvpSeat?mvpSeat+'号 · ':'')+mvpName:'本局表现记录暂未提供';
+  const mvpLabel=mvpName?(mvpSeat?mvpSeat+'号 · ':'')+mvpName:'暂未评选';
   const reason=state.winReason||state.endReason||'本局对局结束';
-  const left=players.filter(p=>wolf?darkWinner(p.faction||p.factionName||p.team):!darkWinner(p.faction||p.factionName||p.team));
-  const right=players.filter(p=>!left.includes(p));
-  const teamMarkup=(list)=>renderPlayers(list.length?list:players);
+  const wolves=players.filter(wolfPlayer),villagers=players.filter(p=>!wolfPlayer(p));
+  const left=wolf?wolves:villagers,right=wolf?villagers:wolves;
+  const teamMarkup=(list)=>list.length?renderPlayers(list):'<div class="acho-eg-reason">该阵营没有可显示的玩家资料</div>';
   const roleRevealAvailable=players.some(p=>p.role||p.roleName||p.identity||p.identityName||p.profession||p.professionName||p.roleCode);
   scene.innerHTML='<div class="acho-eg-intro"><div class="acho-eg-intro-mark">'+(wolf?'♜':'✧')+'</div><div class="acho-eg-intro-title">'+(wolf?'狼人阵营胜利':'好人阵营胜利')+'</div><div class="acho-eg-intro-sub">THE FINAL RECKONING</div></div>'+
    '<div class="acho-eg-results"><header class="acho-eg-heading"><div class="acho-eg-kicker">THE NIGHT HAS PASSED · 狼声夜宴</div><div class="acho-eg-title '+(wolf?'wolf':'')+'">'+(wolf?'狼人阵营胜利':'好人阵营胜利')+'</div><div class="acho-eg-rule"></div></header>'+
