@@ -45,7 +45,7 @@ Deno.serve(async req=>{
   // Avatar is a profile setting, not a game action: allow it while paused or after elimination.
   if(action==="update_avatar"){
    const avatar=String(b.avatar||"");
-   const customAvatar=b.saveCustomAvatar===true?avatar:String(b.customAvatar||actorRow.private_state?.customAvatar||"");
+   const customAvatar=b.clearCustomAvatar===true?"":(b.saveCustomAvatar===true?avatar:String(b.customAvatar||actorRow.private_state?.customAvatar||""));
    if(avatar && (!/^data:image\/(jpeg|png|webp);base64,/.test(avatar)||avatar.length>140000))return out({error:"invalid_avatar"},400);
    if(customAvatar && (!/^data:image\/(jpeg|png|webp);base64,/.test(customAvatar)||customAvatar.length>140000))return out({error:"invalid_avatar"},400);
    const {data:updated,error:ue}=await db.rpc("ww_update_player_avatar",{
