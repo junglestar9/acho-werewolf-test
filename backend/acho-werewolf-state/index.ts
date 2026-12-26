@@ -43,8 +43,8 @@ Deno.serve(async req=>{
    // Use the committed engine player state as the source of truth for elimination display.
    const enginePlayers=Array.isArray(r.engine_state?.players)?r.engine_state.players:[];
    const enginePlayersById=new Map(enginePlayers.map((p:any)=>[p.id,p]));
-   const publicPlayers=(ps||[]).map((p:any)=>{const ep=enginePlayersById.get(p.id);return {...pub(p),online:isPlayerOnline(p),alive:ep?ep.alive!==false:p.is_alive!==false};});
-   if(["lobby","night","day","speech","discussion","voting","results","elimination"].includes(scene))state.players=publicPlayers;
+   const publicPlayers=(ps||[]).map((p:any)=>{const ep=enginePlayersById.get(p.id);return {...pub(p),...(scene==="victory"?{role:p.role||null}:{}),online:isPlayerOnline(p),alive:ep?ep.alive!==false:p.is_alive!==false};});
+   if(["lobby","night","day","speech","discussion","voting","results","elimination","victory"].includes(scene))state.players=publicPlayers;
    if(["day","results","elimination"].includes(scene))state.events=scene==="elimination"?[(hs.daySpeakerMessage||"请存活玩家开始发言")]:scene==="day"?(hs.daySpeakerMessage?[hs.daySpeakerMessage]:["请存活玩家开始发言"]):(r.engine_state?.publicEvents||[]).slice(-5);
    if(scene==="voting"||scene==="results"){
     const kind=r.phase==="runoff"?"runoff_vote":"vote",acts=r.engine_state?.actions||[];
