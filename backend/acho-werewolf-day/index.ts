@@ -103,6 +103,16 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
  (e.publicEvents??=[]).push({text:actualReason,seat:actual.seat,name:actual.name});
  return true;
 }
+function hasNightRole(players:any[],role:string){
+ return players.some((p:any)=>{
+  if(isWolfFactionMember(p))return false;
+  const baseRole=String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role||"");
+  const nativeRole=p.role===role||(role==="seer"&&baseRole==="seer"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
+  const stolenRole=p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role;
+  const copiedRole=p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true);
+  return (nativeRole&&!(role==="witch"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))||stolenRole||copiedRole;
+ });
+}
 function finishAfterDeaths(e:any,players:any[],resume:string){
  if(e.pendingAwakeningGuard||e.pendingAwakeningFlame||e.pendingDayDeath)return null;
  if(e.pendingHunters.length){e.resumePhase=resume;e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;return null;}
@@ -145,7 +155,7 @@ function finishAfterDeaths(e:any,players:any[],resume:string){
  e.phase=resume;
  if(resume==="night"){
   e.nightStep=-1;e.activeRole=null;e.nightComplete=false;e.actions=[];
-  e.nightQueue=["wolf","witch","seer"].filter(role=>role==="wolf"?(()=>{const living=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));return living.length>0&&(living.some((p:any)=>p.factionAlias!=="反水者")||living.length===1);})():players.some((p:any)=>(((!isWolfFactionMember(p)&&(p.role===role||(role==="seer"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="seer"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))&&!(role==="witch"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))||p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role)||( !isWolfFactionMember(p)&&p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true))));
+  e.nightQueue=["wolf","witch","seer"].filter(role=>role==="wolf"?(()=>{const living=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));return living.length>0&&(living.some((p:any)=>p.factionAlias!=="反水者")||living.length===1);})():hasNightRole(players,role));
   if(players.some((p:any)=>!isWolfFactionMember(p)&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="hunter"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))e.nightQueue.push("hunter_scent");
  }
  return null;
