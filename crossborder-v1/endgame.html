@@ -29,6 +29,7 @@ body{overflow:hidden;background:#111;color:#f4eee5}
 .status{float:right;color:#e7d9c6;font-size:11px}
 .center{display:grid;grid-template-rows:auto auto;gap:18px;align-items:center;text-align:center;min-width:0}
 .hero-art{width:min(100%,1200px);height:auto;max-height:500px;object-fit:contain;filter:drop-shadow(0 8px 16px #000c)}
+.hero-art.light-title{width:min(120%,1440px);max-height:600px;transform:scale(1.18);transform-origin:center}
 .hero-fallback{display:none;font-size:clamp(44px,7vw,100px);font-weight:900;letter-spacing:.12em;color:#f0e8dc;text-shadow:0 4px 0 #29232a,0 10px 24px #000}
 #mvp{width:min(92%,500px);margin:0 auto;padding:8px 14px;border:1px solid #c9b99e;background:linear-gradient(110deg,#18191dE8,#332c2aE8);display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;box-shadow:0 7px 22px #0009}
 .mvp-avatar{width:58px;height:58px;border-radius:50%;border:2px solid #d4c4a8;background:#25262a;display:grid;place-items:center;font-size:22px}
@@ -79,7 +80,7 @@ function renderAchoEndgame(data={}){
  const side=dark?'dark':'light',root=document.getElementById('endgame');root.dataset.winner=side;
  document.getElementById('scene').className='scene '+side;
  const title=dark?'黑暗阵营胜利':'光明阵营胜利';
- const art=document.getElementById('heroArt');art.src=dark?'assets/黑暗阵营胜利：狼群徽章徽标.png':'assets/光明阵营胜利：月下城堡徽章.png';art.alt=title;
+ const art=document.getElementById('heroArt');art.className=dark?'hero-art dark-title':'hero-art light-title';art.src=dark?'assets/黑暗阵营胜利：狼群徽章徽标.png':'assets/光明阵营胜利：月下城堡徽章.png';art.alt=title;
  document.getElementById('heroFallback').textContent=title;
  art.onerror=()=>{art.style.display='none';document.getElementById('heroFallback').style.display='block'};
  art.onload=()=>{art.style.display='block';document.getElementById('heroFallback').style.display='none'};
