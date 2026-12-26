@@ -2662,7 +2662,7 @@ input::placeholder,textarea::placeholder {
 #psPlateEditorStage>.ps-avatar{z-index:2!important}
 #psPreviewSeats .ps-seat>.ps-seat-plate,
 #psPlateEditorStage>#psPlateEditorImage{z-index:3!important}
-</style>
+/* Ensure seat wrappers and image layers never draw a debug frame. */ #psPreviewSeats .ps-seat,#psPreviewSeats .ps-seat img{outline:0!important;border:0!important;box-shadow:none!important;background-color:transparent}</style>
 
 <script id="projection-studio-v1-script">
 (()=>{
@@ -2730,7 +2730,7 @@ input::placeholder,textarea::placeholder {
   host.innerHTML='<div class="ps-seat-row is-top-row">'+firstRow.map(seatMarkup).join('')+'</div>'+(secondRow.length?'<div class="ps-seat-row is-bottom-row">'+secondRow.map((p,i)=>seatMarkup(p,i+columns)).join('')+'</div>':'');
   applyLayout();
   updateSeatGroupGeometry();
-  host.querySelectorAll('.ps-seat').forEach(seat=>{const img=seat.querySelector('.ps-seat-plate');if(plateUrl){img.src=plateUrl;img.style.display='block';seat.style.setProperty('--ps-plate-ratio',plateRatio)}else{img.removeAttribute('src');img.style.display='none';seat.style.setProperty('--ps-plate-ratio','2.5 / 1')}});
+  host.querySelectorAll('.ps-seat').forEach(seat=>{const img=seat.querySelector('.ps-seat-plate'),bg=seat.querySelector('.ps-seat-background');if(plateUrl){img.src=plateUrl;img.style.display='block';seat.style.setProperty('--ps-plate-ratio',plateRatio)}else{img.removeAttribute('src');img.style.display='none';seat.style.setProperty('--ps-plate-ratio','2.5 / 1')}if(bg&&window.__psPlateBgUrl){bg.src=window.__psPlateBgUrl;bg.style.display='block'}else if(bg){bg.removeAttribute('src');bg.style.display='none'}});
 
  };
  function applyLayout(){root.style.setProperty('--ps-name-size',settings.nameSize+'');root.style.setProperty('--ps-status-size',settings.statusSize+'');document.querySelectorAll('#psPreviewSeats .ps-layout-item').forEach(el=>{const p=settings.layout[el.dataset.part]||{x:50,y:50};el.style.setProperty('--x',p.x+'%');el.style.setProperty('--y',p.y+'%')});document.querySelectorAll('#psPreviewSeats .ps-avatar').forEach(el=>el.style.width=settings.avatarSize+'%');document.querySelectorAll('#psPreviewSeats .ps-number').forEach(el=>el.style.width=settings.numberSize+'%');document.querySelectorAll('#psPreviewSeats .ps-status').forEach(el=>el.style.display=settings.showStatus===false?'none':'')}
