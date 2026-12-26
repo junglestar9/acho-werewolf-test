@@ -1661,7 +1661,8 @@ function updateLiveScreenCountdown(){
 function renderLiveScreenState(state){
  const root=mountLiveScreenPreview();if(!root)return;
  const players=Array.isArray(state.players)?state.players:[];
- window.__achoActiveSpeakerSeat=state.phase==='day'&&state.dayFlow?.stage==='speech'?Number(state.dayFlow.currentSeat||0):0;\n if(typeof window.renderProjectionRoomPlayers==='function')window.renderProjectionRoomPlayers(players);
+ window.__achoActiveSpeakerSeat=state.phase==='day'&&state.dayFlow?.stage==='speech'?Number(state.dayFlow.currentSeat||0):0;
+ if(typeof window.renderProjectionRoomPlayers==='function')window.renderProjectionRoomPlayers(players);
  const roundEl=$('psPreviewRound'),phaseEl=$('psPreviewPhase');
  if(roundEl)roundEl.textContent=Number(state.round)>0?'第 '+Number(state.round)+' 轮':'等待开局';
  const phaseNames={opening:'开局准备',night:'黑夜',day:'白天',hunter:'游侠反击',voting:'投票',runoff:'再次投票'};
