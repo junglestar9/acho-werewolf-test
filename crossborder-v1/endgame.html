@@ -25,7 +25,7 @@ body{overflow:hidden;background:#111;color:#f4eee5}
 .player-info{grid-column:2;min-width:0;text-align:left;font-family:"Noto Serif SC","Songti SC",serif}
 .player-name{font-weight:800;font-size:clamp(12px,1vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f3e8d7;text-shadow:0 2px 4px #000}
 .player-role{display:inline-block;width:max-content;max-width:100%;margin-top:5px;padding:3px 9px;border:0;border-radius:3px;background:linear-gradient(90deg,rgba(112,10,20,.96),rgba(112,10,20,.48));color:#fff0e8;font-size:clamp(9px,.72vw,11px);font-weight:800}
-.status{display:none}
+.status,.player-status,.alive-status{display:none!important}
 .center{display:grid;grid-template-rows:auto auto;gap:18px;align-items:center;text-align:center;min-width:0}
 .hero-art{width:min(100%,1200px);height:auto;max-height:500px;object-fit:contain;filter:drop-shadow(0 8px 16px #000c)}
 .hero-art.light-title{width:min(120%,1440px);max-height:600px;transform:translateX(-9%) scale(1.062);transform-origin:center}
@@ -92,10 +92,6 @@ function renderAchoEndgame(data={}){
  art.onerror=()=>{art.style.display='none';document.getElementById('heroFallback').style.display='block'};
  art.onload=()=>{art.style.display='block';document.getElementById('heroFallback').style.display='none'};
  document.getElementById('winningFaction').textContent=dark?'黑暗':'光明';
- document.getElementById('lightResult').className='faction '+(dark?'lost':'won');
- document.getElementById('darkResult').className='faction '+(dark?'won':'lost');
- document.getElementById('lightResult').textContent=dark?'✧ 光明阵营：失败 ✕':'✧ 光明阵营：胜利 ✓';
- document.getElementById('darkResult').textContent=dark?'☾ 黑暗阵营：胜利 ✓':'☾ 黑暗阵营：失败 ✕';
  const players=Array.isArray(data.players)?data.players:[];
  const makePlayer=p=>'<article class="player '+(p.alive===false?'out':'')+'"><div class="seat">'+esc(p.seat??'')+'</div><div class="avatar">'+(p.avatar?'<img src="'+esc(p.avatar)+'" style="width:100%;height:100%;object-fit:cover">':'✦')+'</div><div class="player-info"><div class="player-name">'+esc(p.name||'玩家')+'</div><span class="player-role">'+esc(p.roleName||p.identityName||p.professionName||p.role||'身份待揭晓')+'</span></div></article>';
  const mid=Math.ceil(players.length/2);
