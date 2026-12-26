@@ -1241,7 +1241,6 @@ function renderPlayerInventory(d){
  };
  effectBox?.querySelectorAll("[data-effect-use]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectUse),true)));
  effectBox?.querySelectorAll("[data-effect-skip]").forEach(button=>button.addEventListener("click",()=>runEffect(Number(button.dataset.effectSkip),false)));
- if(window.__playerOpeningTimer){clearInterval(window.__playerOpeningTimer);window.__playerOpeningTimer=null}
 }
 
 function royalSilhouetteData(gender){
