@@ -237,3 +237,11 @@ test('host day controls highlight discussion and voting only in their matching s
   assert.ok(html.includes("$('vote').classList.toggle('is-current',dayVoting)"));
   assert.doesNotMatch(html, /\$\('vote'\)\.classList\.toggle\('is-current',dayDiscussion\)/);
 });
+
+test('starting day voting retries version conflicts only while discussion remains active', () => {
+  assert.ok(html.includes("'start_day_voting'].includes(String(b.action||''))"));
+  assert.ok(html.includes("String(b.action||'')==='start_day_voting'"));
+  assert.ok(html.includes("flow?.stage==='discussion'"));
+  assert.ok(html.includes("flow?.stage==='voting'"));
+  assert.ok(html.includes("公讨阶段已变化，未重复开启投票"));
+});
