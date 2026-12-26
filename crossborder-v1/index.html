@@ -3039,6 +3039,12 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 .ps-preset-manager>#psCloudStatus{display:inline-flex;align-items:center;min-height:28px;margin:12px 0 0;padding:5px 10px;border:1px solid #40516a;border-radius:20px;background:#101a2a;color:#b9c7d9;font-size:11px}
 @media(max-width:520px){.ps-preset-manager{padding:13px}.ps-preset-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.ps-preset-actions button{min-height:40px;padding:7px 8px}}
 
+/* 玩家端身份卡放大并保持完整比例 */
+#player .player-identity-layout{grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:16px;align-items:start}
+#player .player-role-card.has-custom-art{width:100%;max-width:300px;min-height:0!important;aspect-ratio:2/3;margin:0 auto;padding:0!important;overflow:hidden}
+#player .player-role-card.has-custom-art .player-role-art{display:block;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;object-position:center;margin:0;border-radius:8px}
+@media(max-width:640px){#player .player-identity-layout{grid-template-columns:minmax(0,1fr)}#player .player-role-card.has-custom-art{width:min(100%,320px);max-width:320px;min-height:0!important;aspect-ratio:2/3;margin:0 auto}}
+
 /* 预设管理固定在预览下方、设置卡片上方 */
 .projection-studio-grid-vertical>.projection-preset-manager{grid-row:2!important;grid-column:1!important;margin:0!important}
 .projection-studio-grid-vertical>.projection-settings{grid-row:3!important;grid-column:1!important}
