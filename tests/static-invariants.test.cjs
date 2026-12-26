@@ -292,3 +292,14 @@ test('obsolete endgame layout and superseded player identity layout CSS stay rem
   assert.equal(html.includes('#player .player-identity-layout{grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:16px;align-items:start}'), true);
   assert.equal(html.includes('#psPreview .acho-eg-results{grid-template-columns:minmax(0,1fr) minmax(0,2.7fr) minmax(0,1fr);'), true);
 });
+
+test('obsolete preset-manager CSS classes stay removed while live preset controls remain styled', () => {
+  for (const obsolete of ['ps-preset-manager', 'ps-preset-heading', 'ps-section-kicker', 'ps-preset-mark']) {
+    assert.equal(html.includes(obsolete), false, obsolete + ' should not remain');
+  }
+  assert.match(html, /class="projection-preset-manager"/);
+  assert.match(html, /\.ps-preset-controls\{/);
+  assert.match(html, /\.ps-preset-actions\{/);
+  assert.match(html, /#psCloudDelete\{/);
+  assert.match(html, /#psCloudStatus/);
+});
