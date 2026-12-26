@@ -2962,6 +2962,22 @@ input::placeholder,textarea::placeholder {
 .ps-preset-manager>#psCloudStatus{margin:12px 0 0;color:#aebbd0;font-size:12px}
 @media(max-width:760px){.projection-settings{grid-template-columns:1fr}.ps-accordion[open]{grid-column:span 1}.ps-preset-controls{grid-template-columns:1fr}.ps-preset-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.projection-preview{min-height:0!important}.projection-preview-toolbar{align-items:flex-start;flex-direction:column;gap:3px}.ps-accordion>summary{min-height:60px;padding:10px 12px}.ps-preset-manager{padding:13px}}
+
+/* 预设管理优化：选择器独占一行，操作按钮采用清晰的双列布局 */
+.ps-preset-manager{padding:18px 20px 15px;border-color:#59677d;background:linear-gradient(145deg,#1b2940 0%,#141f31 100%);box-shadow:inset 0 1px #ffffff0b,0 8px 20px #05091444}
+.ps-preset-heading{padding-bottom:12px}
+.ps-preset-heading h4{font-size:18px;letter-spacing:.03em}
+.ps-preset-mark{font-size:25px;opacity:.85}
+.ps-preset-controls{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:13px}
+.ps-preset-controls>label{gap:6px;font-size:12px}
+.ps-preset-controls select{min-height:42px;padding:8px 12px;border-color:#59677d;background-color:#101a2a}
+.ps-preset-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important}
+.ps-preset-actions button{min-height:42px;border-radius:9px;font-size:12px;font-weight:700}
+#psCloudDelete{border:1px solid #79545a;background:#382832;color:#e6c1c1}
+#psCloudDelete:hover{background:#493039}
+.ps-preset-manager>#psCloudStatus{display:inline-flex;align-items:center;min-height:28px;margin:12px 0 0;padding:5px 10px;border:1px solid #40516a;border-radius:20px;background:#101a2a;color:#b9c7d9;font-size:11px}
+@media(max-width:520px){.ps-preset-manager{padding:13px}.ps-preset-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.ps-preset-actions button{min-height:40px;padding:7px 8px}}
+
 /* 预设管理固定在预览下方、设置卡片上方 */
 .projection-studio-grid-vertical>.projection-preset-manager{grid-row:2!important;grid-column:1!important;margin:0!important}
 .projection-studio-grid-vertical>.projection-settings{grid-row:3!important;grid-column:1!important}
