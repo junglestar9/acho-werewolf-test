@@ -3039,6 +3039,12 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 .ps-preset-manager>#psCloudStatus{display:inline-flex;align-items:center;min-height:28px;margin:12px 0 0;padding:5px 10px;border:1px solid #40516a;border-radius:20px;background:#101a2a;color:#b9c7d9;font-size:11px}
 @media(max-width:520px){.ps-preset-manager{padding:13px}.ps-preset-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.ps-preset-actions button{min-height:40px;padding:7px 8px}}
 
+/* 身份卡图片贴合现有卡框，不扩大卡牌尺寸、不留内边距 */
+#player .player-identity-layout{grid-template-columns:minmax(130px,.55fr) minmax(0,1.45fr);gap:14px;align-items:stretch}
+#player .player-role-card.has-custom-art{position:relative;display:block;width:100%;max-width:none;min-height:0!important;height:auto;aspect-ratio:2/3;margin:0;padding:0!important;overflow:hidden;border-radius:12px}
+#player .player-role-card.has-custom-art .player-role-art{position:absolute!important;inset:0!important;display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;object-position:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important}
+@media(max-width:640px){#player .player-identity-layout{grid-template-columns:minmax(0,1fr)}#player .player-role-card.has-custom-art{width:100%;max-width:none;min-height:0!important;height:auto;aspect-ratio:2/3;margin:0 auto}}
+
 /* 玩家端身份卡放大并保持完整比例 */
 #player .player-identity-layout{grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:16px;align-items:start}
 #player .player-role-card.has-custom-art{width:100%;max-width:300px;min-height:0!important;aspect-ratio:2/3;margin:0 auto;padding:0!important;overflow:hidden}
