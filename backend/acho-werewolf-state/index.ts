@@ -56,7 +56,7 @@ Deno.serve(async req=>{
    if(r.engine_state?.rules?.revealVotes===true&&!["voting","runoff"].includes(r.phase)&&(scene==="results"||dayVoteResolved))state.voteReveal=r.engine_state?.lastVoteResults||[];
    if(scene==="victory"&&r.status==="ended"){
     state.winner=r.engine_state?.winner||"";
-    state.players=(ps||[]).map((p:any)=>({...pub(p),role:p.role,roleName:NAMES[p.role]}));
+    state.players=(ps||[]).map((p:any)=>{const ep=enginePlayersById.get(p.id);return {...pub(p),role:p.role,roleName:NAMES[p.role],faction:getFactionAlignment(ep||{role:p.role})};});
    }
    const {data:screenVersion,error:screenVersionError}=await db.from("ww_rooms").select("version").eq("id",r.id).maybeSingle();
    if(screenVersionError)throw screenVersionError;
