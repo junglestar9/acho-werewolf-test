@@ -233,7 +233,7 @@ test('寻香魅影 clears its scheduled return record even if 复活卡 revived 
 });
 
 test('host day controls highlight discussion and voting only in their matching stages', () => {
-  assert.ok(host.includes("$('startDayDiscussion').classList.toggle('is-current',dayDiscussion)"));
-  assert.ok(host.includes("$('vote').classList.toggle('is-current',dayVoting)"));
-  assert.doesNotMatch(host, /\$\('vote'\)\.classList\.toggle\('is-current',dayDiscussion\)/);
+  assert.ok(html.includes("$('startDayDiscussion').classList.toggle('is-current',dayDiscussion)"));
+  assert.ok(html.includes("$('vote').classList.toggle('is-current',dayVoting)"));
+  assert.doesNotMatch(html, /\$\('vote'\)\.classList\.toggle\('is-current',dayDiscussion\)/);
 });
