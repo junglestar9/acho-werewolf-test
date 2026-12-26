@@ -245,3 +245,21 @@ test('starting day voting retries version conflicts only while discussion remain
   assert.ok(html.includes("flow?.stage==='voting'"));
   assert.ok(html.includes("公讨阶段已变化，未重复开启投票"));
 });
+
+
+test('player state skips legacy event timeline reads when current engine history covers every eliminated player', () => {
+  assert.match(state, /const engineHistorySeats=new Set<number>\(\)/);
+  assert.match(state, /const needsLegacyTimeline=\(e\.players\|\|\[\]\)\.some/);
+  assert.match(state, /if\(needsLegacyTimeline&&\(r\.status===\"in_game\"\|\|r\.status===\"ended\"\)/);
+});
+
+test('screen player seats are rendered only when visible player data changes', () => {
+  assert.match(html, /__achoScreenPlayersSignature!==signature/);
+  assert.match(html, /window\.renderProjectionRoomPlayers\(players\);window\.__achoScreenPlayersSignature=signature/);
+});
+
+test('Realtime refresh bursts are coalesced and active-game polling is a slower fallback', () => {
+  assert.match(html, /function queueRealtimeRefresh\(\)[\s\S]{0,220}setTimeout\(\(\)=>\{realtimeRefreshTimer=0;refresh\(\)\},120\)/);
+  assert.match(html, /const interval=window\.__achoGameActive\?3000:5000/);
+  assert.match(html, /\.on\('broadcast',\{event:'\*'\},\(\)=>queueRealtimeRefresh\(\)\)/);
+});
