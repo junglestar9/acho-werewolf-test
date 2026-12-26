@@ -3064,12 +3064,12 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview.acho-endgame-active>.ps-info-panel,
 #psPreview.acho-endgame-active>.ps-table-surface,
 #psPreview.acho-endgame-active>.ps-preview-danmaku{visibility:hidden!important}
-#psPreview .acho-endgame-scene{position:absolute;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;padding:clamp(10px,1.5vw,24px);box-sizing:border-box;color:#f4eee5;background:#111}
-#psPreview .acho-eg-backdrop{position:absolute;inset:0;z-index:-2;background-position:center;background-size:cover}
+#psPreview .acho-endgame-scene{position:absolute;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;padding:clamp(10px,1.5vw,24px);box-sizing:border-box;color:#f4eee5;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#psPreview .acho-eg-backdrop{position:absolute;inset:0;z-index:0;background-position:center;background-size:cover}
 #psPreview .acho-eg-backdrop.light{background-image:linear-gradient(180deg,rgba(8,10,15,.08),rgba(8,10,15,.48)),url("assets/日出下的荒堡与乌鸦.png");background-color:#34383d}
 #psPreview .acho-eg-backdrop.dark{background-image:radial-gradient(circle at 50% 24%,rgba(151,24,34,.28),transparent 35%),linear-gradient(180deg,rgba(8,5,8,.24),rgba(8,5,8,.68)),url("assets/猩红月下的黑暗胜利.png");background-color:#170e13}
 #psPreview .acho-eg-backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5),transparent 24%,transparent 76%,rgba(0,0,0,.5)),linear-gradient(0deg,rgba(0,0,0,.62),transparent 36%,rgba(0,0,0,.24))}
-#psPreview .acho-eg-vignette{position:absolute;inset:0;z-index:0;box-shadow:inset 0 0 13vw 2vw rgba(0,0,0,.62);pointer-events:none}
+#psPreview .acho-eg-vignette{position:absolute;inset:0;z-index:1;box-shadow:inset 0 0 13vw 2vw rgba(0,0,0,.62);pointer-events:none}
 #psPreview .acho-eg-layout{position:relative;z-index:1;width:min(1800px,100%);height:100%;display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,2.7fr) minmax(150px,.8fr);gap:10px clamp(8px,1.2vw,18px);align-items:center}
 #psPreview .acho-eg-side{display:grid;gap:clamp(5px,.8vh,11px);align-content:center;min-height:0;max-height:100%;overflow:auto;padding:2px}
 #psPreview .acho-eg-player{min-width:0;display:grid;grid-template-columns:clamp(25px,2.8vw,42px) clamp(34px,3.8vw,58px) minmax(0,1fr);align-items:center;gap:7px;min-height:clamp(48px,7vh,65px);padding:5px 8px;border:1px solid rgba(226,215,197,.55);background:linear-gradient(110deg,rgba(7,10,15,.85),rgba(22,24,29,.68));box-shadow:0 5px 16px #0008;clip-path:polygon(0 0,95% 0,100% 50%,95% 100%,0 100%,4% 50%)}
@@ -3082,7 +3082,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-player-role{display:inline-block;margin-top:4px;padding:2px 7px;background:#77716a;color:#fff;font-size:clamp(8px,.72vw,11px)}
 #psPreview .acho-eg-player.is-out .acho-eg-player-role{background:#742c30}
 #psPreview .acho-eg-status{float:right;color:#e7d9c6;font-size:clamp(8px,.72vw,11px)}
-#psPreview .acho-eg-center{display:grid;grid-template-rows:auto auto;gap:clamp(8px,1.6vh,18px);align-items:center;text-align:center;min-width:0}
+#psPreview .acho-eg-center{display:grid;grid-template-rows:auto auto;gap:clamp(8px,1.6vh,18px);align-items:center;text-align:center;min-width:0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
 #psPreview .acho-eg-hero{display:block;width:min(100%,1200px);height:auto;max-height:54vh;object-fit:contain;justify-self:center;filter:drop-shadow(0 8px 16px #000c)}
 #psPreview .acho-eg-hero.light-title{width:min(120%,1440px);max-height:600px;transform:translateX(-9%) scale(1.062);transform-origin:center}
 #psPreview .acho-eg-hero-fallback{display:none;font-size:clamp(32px,5vw,76px);font-weight:900;letter-spacing:.12em;color:#f0e8dc;text-shadow:0 4px 0 #29232a,0 10px 24px #000}
@@ -3101,7 +3101,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-intro-mark{font-size:clamp(58px,10vw,132px);line-height:1;color:#d7d4ce;text-shadow:0 0 30px rgba(230,230,230,.45),0 4px 20px #000;animation:achoEgMark 1.7s ease both}
 #psPreview .acho-eg-intro-title{font-family:serif;font-size:clamp(34px,6vw,82px);font-weight:900;letter-spacing:.16em;color:#f0ede6;text-shadow:0 4px 16px #000,0 0 22px rgba(219,220,222,.35);animation:achoEgTitle 1.8s ease both}
 #psPreview .acho-eg-intro-sub{font-size:clamp(10px,1.2vw,16px);letter-spacing:.38em;color:#bcb7ad}
-#psPreview .acho-eg-results{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.7fr) minmax(0,1fr);gap:10px clamp(8px,1.2vw,18px);align-items:center;opacity:0;transform:translateY(18px)}
+#psPreview .acho-eg-results{position:relative;z-index:2;width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.7fr) minmax(0,1fr);gap:10px clamp(8px,1.2vw,18px);align-items:center;opacity:0;transform:translateY(18px)}
 #psPreview .acho-endgame-scene.is-revealed .acho-eg-results{animation:achoEgReveal .85s cubic-bezier(.2,.75,.2,1) forwards}
 #psPreview .acho-endgame-scene.is-revealed .acho-eg-intro{animation:achoEgFade .65s ease forwards;pointer-events:none}
 #psPreview .acho-eg-reason{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:clamp(8px,.7vw,11px) system-ui,sans-serif;color:#e0d4c3;text-shadow:0 2px 8px #000}
@@ -3140,8 +3140,9 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   if(!scene){scene=document.createElement('section');scene.className='acho-endgame-scene';scene.setAttribute('aria-label','本局游戏结算');preview.appendChild(scene)}
   const alive=players.filter(p=>p.alive!==false).length,out=players.length-alive;
   const reason=state.winReason||state.endReason||'本局对局结束';
-  const wolves=players.filter(wolfPlayer),villagers=players.filter(p=>!wolfPlayer(p));
-  const left=wolf?wolves:villagers,right=wolf?villagers:wolves;
+  const orderedPlayers=players.slice().sort((a,b)=>Number(a.seat||0)-Number(b.seat||0));
+  const splitAt=Math.ceil(orderedPlayers.length/2);
+  const left=orderedPlayers.slice(0,splitAt),right=orderedPlayers.slice(splitAt);
   const teamMarkup=(list)=>list.length?renderPlayers(list):'<div class="acho-eg-reason">该阵营没有可显示的玩家资料</div>';
   const title=wolf?'黑暗阵营胜利':'光明阵营胜利';
   const art=wolf?'assets/黑暗阵营胜利：狼群徽章徽标.png':'assets/光明阵营胜利：月下城堡徽章.png';
