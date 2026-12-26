@@ -1661,7 +1661,7 @@ function updateLiveScreenCountdown(){
 function renderLiveScreenState(state){
  const root=mountLiveScreenPreview();if(!root)return;
  const players=Array.isArray(state.players)?state.players:[];
- if(typeof window.renderProjectionRoomPlayers==='function')window.renderProjectionRoomPlayers(players,state.phase==='day'&&state.dayFlow?.stage==='speech'?Number(state.dayFlow.currentSeat||0):0);
+ window.__achoActiveSpeakerSeat=state.phase==='day'&&state.dayFlow?.stage==='speech'?Number(state.dayFlow.currentSeat||0):0;\n if(typeof window.renderProjectionRoomPlayers==='function')window.renderProjectionRoomPlayers(players);
  const roundEl=$('psPreviewRound'),phaseEl=$('psPreviewPhase');
  if(roundEl)roundEl.textContent=Number(state.round)>0?'第 '+Number(state.round)+' 轮':'等待开局';
  const phaseNames={opening:'开局准备',night:'黑夜',day:'白天',hunter:'游侠反击',voting:'投票',runoff:'再次投票'};
@@ -2718,14 +2718,14 @@ input::placeholder,textarea::placeholder {
   host.style.setProperty('--ps-seat-width',seatWidth.toFixed(1)+'px');
   host.style.setProperty('--ps-gap',gap+'px');
  }
- window.renderProjectionRoomPlayers=function(players,activeSpeakerSeat=0){
+ window.renderProjectionRoomPlayers=function(players,activeSpeakerSeat=Number(window.__achoActiveSpeakerSeat||0)){
   window.__projectionStudioPlayers=Array.isArray(players)?players:[];
   const host=$('psPreviewSeats');if(!host)return;
   const list=Array.isArray(players)?players.slice().sort((a,b)=>Number(a.seat||0)-Number(b.seat||0)):[];
   if(!list.length){host.innerHTML='<div class="ps-preview-empty">当前房间暂无玩家</div>';host.style.gridTemplateRows='1fr';host.style.gridTemplateColumns='1fr';return}
   const safe=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const columns=Math.ceil(list.length/2);
-  const seatMarkup=(p,i)=>{const avatar=typeof p.avatar==='string'?p.avatar:(typeof p.customAvatar==='string'?p.customAvatar:'');const hasCustom=/^(data:image\/(?:webp|png|jpe?g|gif|avif);base64,|https?:\/\/)/i.test(avatar);const avatarSource=hasCustom?avatar:(defaultAvatarUrls.length?defaultAvatarUrls[i%defaultAvatarUrls.length]:defaultAvatarUrl);const avatarHtml=avatarSource?'<img src="'+safe(avatarSource)+'" alt="">':'';const alive=p.alive!==false,status=p.status|| (alive?'存活':'出局');const speaking=Number(activeSpeakerSeat)>0&&Number(p.seat)===Number(activeSpeakerSeat);return '<div class="ps-seat '+(i===0?'ps-seat-master':'')+(alive?'':' is-out')+(speaking?' is-speaking':'')+'"><img class="ps-seat-background" alt=""><img class="ps-seat-plate" alt=""><span class="ps-layout-item ps-avatar" data-part="avatar">'+avatarHtml+'</span><b class="ps-layout-item ps-number" data-part="number">'+safe(String(p.seat??i+1).padStart(2,'0'))+'</b><i class="ps-layout-item ps-name" data-part="name">'+safe(p.name||'玩家')+'</i><small class="ps-layout-item ps-status" data-part="status">'+safe(status)+'</small></div>'};
+  const seatMarkup=(p,i)=>{const avatar=typeof p.avatar==='string'?p.avatar:(typeof p.customAvatar==='string'?p.customAvatar:'');const hasCustom=/^(data:image\/(?:webp|png|jpe?g|gif|avif);base64,|https?:\/\/)/i.test(avatar);const avatarSource=hasCustom?avatar:(defaultAvatarUrls.length?defaultAvatarUrls[i%defaultAvatarUrls.length]:defaultAvatarUrl);const avatarHtml=avatarSource?'<img src="'+safe(avatarSource)+'" alt="">':'';const alive=p.alive!==false,status=p.status|| (alive?'存活':'出局');const speaking=alive&&Number(activeSpeakerSeat)>0&&Number(p.seat)===Number(activeSpeakerSeat);return '<div class="ps-seat '+(i===0?'ps-seat-master':'')+(alive?'':' is-out')+(speaking?' is-speaking':'')+'"><img class="ps-seat-background" alt=""><img class="ps-seat-plate" alt=""><span class="ps-layout-item ps-avatar" data-part="avatar">'+avatarHtml+'</span><b class="ps-layout-item ps-number" data-part="number">'+safe(String(p.seat??i+1).padStart(2,'0'))+'</b><i class="ps-layout-item ps-name" data-part="name">'+safe(p.name||'玩家')+'</i><small class="ps-layout-item ps-status" data-part="status">'+safe(status)+'</small>'+(alive?'':'<span class="ps-eliminated-label">已出局</span>')+'</div>'};
   const firstRow=list.slice(0,columns),secondRow=list.slice(columns);
   host.innerHTML='<div class="ps-seat-row is-top-row">'+firstRow.map(seatMarkup).join('')+'</div>'+(secondRow.length?'<div class="ps-seat-row is-bottom-row">'+secondRow.map((p,i)=>seatMarkup(p,i+columns)).join('')+'</div>':'');
   applyLayout();
@@ -2845,7 +2845,7 @@ input::placeholder,textarea::placeholder {
 #psPreviewSeats .ps-seat.is-speaking .ps-seat-plate{filter:brightness(1.28) drop-shadow(0 0 5px rgba(255,241,204,.92)) drop-shadow(0 0 13px rgba(221,185,116,.68));}
 #psPreviewSeats .ps-seat.is-speaking .ps-name{color:#fff5d9!important;text-shadow:0 0 7px rgba(255,238,190,.95),0 0 15px rgba(219,181,112,.72)!important;}
 #psPreviewSeats .ps-seat.is-speaking .ps-number{filter:brightness(1.22) drop-shadow(0 0 7px rgba(255,230,177,.78));}
-</style>
+\n/* 出局铭牌：灰阶暗化，并标注已出局 */\n#psPreviewSeats .ps-seat.is-out{filter:grayscale(1) brightness(.58);opacity:.78;}\n#psPreviewSeats .ps-seat.is-out .ps-avatar img{filter:grayscale(1) brightness(.72);}\n#psPreviewSeats .ps-seat.is-out .ps-seat-plate{filter:grayscale(1) brightness(.62);}\n#psPreviewSeats .ps-seat.is-out .ps-name,#psPreviewSeats .ps-seat.is-out .ps-number{color:#aaa6a0!important;text-shadow:none!important;}\n#psPreviewSeats .ps-eliminated-label{position:absolute;z-index:12;top:5%;right:2%;padding:3px 9px;border:1px solid rgba(128,31,34,.9);border-radius:3px;background:linear-gradient(135deg,#8b292b,#4e171b);color:#f1d8d4;font-size:clamp(9px,1.1vw,14px);font-weight:800;letter-spacing:.08em;line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.55);pointer-events:none;}\n</style>
 
 
 
