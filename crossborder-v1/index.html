@@ -3064,46 +3064,52 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview.acho-endgame-active>.ps-info-panel,
 #psPreview.acho-endgame-active>.ps-table-surface,
 #psPreview.acho-endgame-active>.ps-preview-danmaku{visibility:hidden!important}
-#psPreview .acho-endgame-scene{position:absolute;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;padding:clamp(14px,2.2vw,34px);box-sizing:border-box;color:#eee9df;background:linear-gradient(180deg,rgba(7,9,12,.78),rgba(10,11,14,.91)),radial-gradient(ellipse at 50% 22%,rgba(222,225,229,.19),transparent 44%),radial-gradient(ellipse at 50% 100%,rgba(116,24,30,.15),transparent 50%);font-family:inherit}
-#psPreview .acho-endgame-scene:before{content:"";position:absolute;inset:12px;border:1px solid rgba(211,205,192,.45);outline:1px solid rgba(211,205,192,.14);outline-offset:5px;pointer-events:none}
-#psPreview .acho-endgame-scene:after{content:"✦　❧　✦";position:absolute;top:16px;left:50%;transform:translateX(-50%);color:rgba(222,215,201,.68);font-size:clamp(14px,1.5vw,22px);letter-spacing:.45em;white-space:nowrap}
+#psPreview .acho-endgame-scene{position:absolute;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;padding:clamp(10px,1.5vw,24px);box-sizing:border-box;color:#f4eee5;background:#111}
+#psPreview .acho-eg-backdrop{position:absolute;inset:0;z-index:-2;background-position:center;background-size:cover}
+#psPreview .acho-eg-backdrop.light{background-image:linear-gradient(180deg,rgba(8,10,15,.08),rgba(8,10,15,.48)),url("assets/日出下的荒堡与乌鸦.png");background-color:#34383d}
+#psPreview .acho-eg-backdrop.dark{background-image:radial-gradient(circle at 50% 24%,rgba(151,24,34,.28),transparent 35%),linear-gradient(180deg,rgba(8,5,8,.24),rgba(8,5,8,.68)),url("assets/猩红月下的黑暗胜利.png");background-color:#170e13}
+#psPreview .acho-eg-backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5),transparent 24%,transparent 76%,rgba(0,0,0,.5)),linear-gradient(0deg,rgba(0,0,0,.62),transparent 36%,rgba(0,0,0,.24))}
+#psPreview .acho-eg-vignette{position:absolute;inset:0;z-index:0;box-shadow:inset 0 0 13vw 2vw rgba(0,0,0,.62);pointer-events:none}
+#psPreview .acho-eg-layout{position:relative;z-index:1;width:min(1800px,100%);height:100%;display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,2.7fr) minmax(150px,.8fr);gap:10px clamp(8px,1.2vw,18px);align-items:center}
+#psPreview .acho-eg-side{display:grid;gap:clamp(5px,.8vh,11px);align-content:center;min-height:0;max-height:100%;overflow:auto;padding:2px}
+#psPreview .acho-eg-player{min-width:0;display:grid;grid-template-columns:clamp(25px,2.8vw,42px) clamp(34px,3.8vw,58px) minmax(0,1fr);align-items:center;gap:7px;min-height:clamp(48px,7vh,65px);padding:5px 8px;border:1px solid rgba(226,215,197,.55);background:linear-gradient(110deg,rgba(7,10,15,.85),rgba(22,24,29,.68));box-shadow:0 5px 16px #0008;clip-path:polygon(0 0,95% 0,100% 50%,95% 100%,0 100%,4% 50%)}
+#psPreview .acho-eg-player.is-out{opacity:.58;filter:grayscale(.85)}
+#psPreview .acho-eg-seat{font:700 clamp(16px,1.5vw,22px) Georgia,serif;text-align:center;color:#f3e8d7}
+#psPreview .acho-eg-avatar{width:100%;aspect-ratio:1;border-radius:50%;border:2px solid #c8b99f;background:radial-gradient(circle,#77808b,#171a20 70%);display:grid;place-items:center;color:#eee;font-size:19px;overflow:hidden}
+#psPreview .acho-eg-avatar img{width:100%;height:100%;object-fit:cover}
+#psPreview .acho-eg-player-info{min-width:0;text-align:left;font-family:system-ui,sans-serif}
+#psPreview .acho-eg-player-name{font-weight:800;font-size:clamp(10px,1vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#psPreview .acho-eg-player-role{display:inline-block;margin-top:4px;padding:2px 7px;background:#77716a;color:#fff;font-size:clamp(8px,.72vw,11px)}
+#psPreview .acho-eg-player.is-out .acho-eg-player-role{background:#742c30}
+#psPreview .acho-eg-status{float:right;color:#e7d9c6;font-size:clamp(8px,.72vw,11px)}
+#psPreview .acho-eg-center{display:grid;grid-template-rows:auto auto;gap:clamp(8px,1.6vh,18px);align-items:center;text-align:center;min-width:0}
+#psPreview .acho-eg-hero{display:block;width:min(100%,1200px);height:auto;max-height:54vh;object-fit:contain;justify-self:center;filter:drop-shadow(0 8px 16px #000c)}
+#psPreview .acho-eg-hero.light-title{width:min(120%,1440px);max-height:600px;transform:translateX(-9%) scale(1.062);transform-origin:center}
+#psPreview .acho-eg-hero-fallback{display:none;font-size:clamp(32px,5vw,76px);font-weight:900;letter-spacing:.12em;color:#f0e8dc;text-shadow:0 4px 0 #29232a,0 10px 24px #000}
+#psPreview .acho-eg-stats{position:relative;justify-self:center;width:100%;height:auto;aspect-ratio:4.2/1;background:url("assets/endgame-stats-frame.png") center 18%/100% auto no-repeat}
+#psPreview .acho-eg-stat{position:absolute;top:0;height:100%;min-width:0;text-align:center}
+#psPreview .acho-eg-stat:nth-child(1){left:7%;width:24.7%}
+#psPreview .acho-eg-stat:nth-child(2){left:31.7%;width:17.8%}
+#psPreview .acho-eg-stat:nth-child(3){left:47.5%;width:18.6%}
+#psPreview .acho-eg-stat:nth-child(4){left:68.1%;width:24.8%}
+#psPreview .acho-eg-stat-value{position:absolute;top:61%;left:0;width:100%;margin:0;transform:translateY(-50%);font-family:"Noto Serif SC","Songti SC",serif;font-size:clamp(15px,2.1vw,30px);line-height:1.05;font-weight:900;color:#f5e5c8;text-shadow:0 2px 5px #000,0 0 12px rgba(214,183,133,.3)}
+#psPreview .acho-eg-stat:nth-child(1) .acho-eg-stat-value{left:-3%}
+#psPreview .acho-eg-stat:nth-child(2) .acho-eg-stat-value{left:-6%}
+#psPreview .acho-eg-stat:nth-child(3) .acho-eg-stat-value{left:20%}
+#psPreview .acho-eg-stat:nth-child(4) .acho-eg-stat-value{left:4%}
 #psPreview .acho-eg-intro{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:12px;z-index:3;background:radial-gradient(ellipse at center,rgba(215,219,222,.12),transparent 50%)}
 #psPreview .acho-eg-intro-mark{font-size:clamp(58px,10vw,132px);line-height:1;color:#d7d4ce;text-shadow:0 0 30px rgba(230,230,230,.45),0 4px 20px #000;animation:achoEgMark 1.7s ease both}
-#psPreview .acho-eg-intro-title{font-family:serif;font-size:clamp(38px,7vw,92px);font-weight:900;letter-spacing:.16em;color:#f0ede6;text-shadow:0 4px 16px #000,0 0 22px rgba(219,220,222,.35);animation:achoEgTitle 1.8s ease both}
+#psPreview .acho-eg-intro-title{font-family:serif;font-size:clamp(34px,6vw,82px);font-weight:900;letter-spacing:.16em;color:#f0ede6;text-shadow:0 4px 16px #000,0 0 22px rgba(219,220,222,.35);animation:achoEgTitle 1.8s ease both}
 #psPreview .acho-eg-intro-sub{font-size:clamp(10px,1.2vw,16px);letter-spacing:.38em;color:#bcb7ad}
-#psPreview .acho-eg-results{width:min(1500px,100%);height:100%;max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(8px,1.2vh,16px);opacity:0;transform:translateY(18px);overflow:hidden}
+#psPreview .acho-eg-results{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.7fr) minmax(0,1fr);gap:10px clamp(8px,1.2vw,18px);align-items:center;opacity:0;transform:translateY(18px)}
 #psPreview .acho-endgame-scene.is-revealed .acho-eg-results{animation:achoEgReveal .85s cubic-bezier(.2,.75,.2,1) forwards}
 #psPreview .acho-endgame-scene.is-revealed .acho-eg-intro{animation:achoEgFade .65s ease forwards;pointer-events:none}
-#psPreview .acho-eg-heading{text-align:center;position:relative;padding:clamp(2px,.5vh,8px) 0}
-#psPreview .acho-eg-kicker{font-size:clamp(9px,.9vw,13px);letter-spacing:.45em;color:#c4beb3}
-#psPreview .acho-eg-title{margin:2px 0 0;font-family:serif;font-size:clamp(32px,5.5vw,76px);font-weight:950;letter-spacing:.13em;line-height:1.05;color:#f1eee7;text-shadow:0 3px 0 #5c5550,0 8px 20px #000}
-#psPreview .acho-eg-title.wolf{color:#e8e1dc;text-shadow:0 3px 0 #554344,0 0 22px rgba(122,30,35,.38),0 8px 20px #000}
-#psPreview .acho-eg-rule{margin:5px auto 0;width:min(520px,70%);height:1px;background:linear-gradient(90deg,transparent,rgba(221,215,204,.8),rgba(126,35,39,.65),rgba(221,215,204,.8),transparent)}
-#psPreview .acho-eg-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.72fr) minmax(0,1fr);gap:clamp(8px,1.2vw,18px);min-height:0;align-items:stretch}
-#psPreview .acho-eg-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:clamp(5px,.8vh,11px);min-height:0;overflow:auto;padding:2px}
-#psPreview .acho-eg-player{min-width:0;display:grid;grid-template-columns:clamp(28px,3.1vw,46px) minmax(0,1fr);gap:7px;align-items:center;padding:clamp(5px,.65vw,10px);border:1px solid rgba(205,199,187,.3);background:linear-gradient(135deg,rgba(28,30,33,.86),rgba(9,10,12,.8));box-shadow:inset 0 1px rgba(255,255,255,.07)}
-#psPreview .acho-eg-player.is-out{filter:grayscale(1);opacity:.68}
-#psPreview .acho-eg-avatar{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:1px solid rgba(215,209,198,.7);background:radial-gradient(circle,#56575a,#141518);display:grid;place-items:center;color:#d8d3ca;font-family:serif;font-size:clamp(13px,1.4vw,20px)}
-#psPreview .acho-eg-avatar img{width:100%;height:100%;object-fit:cover}
-#psPreview .acho-eg-player-copy{min-width:0;display:grid;gap:2px}
-#psPreview .acho-eg-player-name{font-size:clamp(10px,1.05vw,15px);font-weight:850;color:#eee9df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#psPreview .acho-eg-player-meta{font-size:clamp(8px,.78vw,11px);color:#c4bdb2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#psPreview .acho-eg-player-status{font-size:clamp(8px,.72vw,10px);color:#d8cfc4}
-#psPreview .acho-eg-player.is-out .acho-eg-player-status{color:#d18d8d}
-#psPreview .acho-eg-center{display:grid;grid-template-rows:auto auto minmax(0,1fr);align-content:center;gap:clamp(7px,1vh,13px);text-align:center;min-height:0}
-#psPreview .acho-eg-crest{width:clamp(76px,9vw,132px);aspect-ratio:1;margin:0 auto;border:2px solid rgba(220,213,201,.72);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(205,207,208,.16),rgba(8,9,12,.94) 68%);box-shadow:0 0 0 6px rgba(200,194,183,.08),0 0 35px rgba(208,208,210,.15);font-size:clamp(38px,5vw,68px);color:#e2ddd4}
-#psPreview .acho-eg-winner-label{font-family:serif;font-size:clamp(17px,2vw,28px);font-weight:900;letter-spacing:.13em;color:#f0ece4}
-#psPreview .acho-eg-winner-label.wolf{color:#e5d5d3}
-#psPreview .acho-eg-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-self:end}
-#psPreview .acho-eg-stat{padding:7px 3px;background:rgba(8,9,11,.62);border:1px solid rgba(206,199,188,.25)}
-#psPreview .acho-eg-stat strong{display:block;font-size:clamp(17px,2vw,28px);color:#f0ece5}
-#psPreview .acho-eg-stat span{font-size:clamp(8px,.75vw,11px);color:#c6beb2}
-#psPreview .acho-eg-reason{text-align:center;font-size:clamp(9px,.85vw,12px);color:#c9c2b7;letter-spacing:.12em}
+#psPreview .acho-eg-reason{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:clamp(8px,.7vw,11px) system-ui,sans-serif;color:#e0d4c3;text-shadow:0 2px 8px #000}
 @keyframes achoEgMark{0%{opacity:0;transform:scale(.7);filter:blur(8px)}65%{opacity:1;transform:scale(1.06);filter:blur(0)}100%{transform:scale(1)}}
 @keyframes achoEgTitle{0%{opacity:0;letter-spacing:.5em;filter:blur(7px)}100%{opacity:1;letter-spacing:.16em;filter:blur(0)}}
 @keyframes achoEgReveal{to{opacity:1;transform:translateY(0)}}
 @keyframes achoEgFade{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
-@media(max-width:760px){#psPreview .acho-eg-content{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}#psPreview .acho-eg-center{grid-column:1/-1;grid-row:1;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center}#psPreview .acho-eg-crest{grid-row:1/3}#psPreview .acho-eg-stats{grid-column:1/-1}#psPreview .acho-eg-team{grid-template-columns:1fr;align-content:start}#psPreview .acho-eg-results{gap:7px}}
+@media(max-width:760px){#psPreview .acho-eg-layout,#psPreview .acho-eg-results{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:5px}#psPreview .acho-eg-player{grid-template-columns:22px minmax(0,1fr);padding:4px}#psPreview .acho-eg-avatar{display:none}#psPreview .acho-eg-stat-value{font-size:clamp(11px,2vw,18px)}}
 @media(prefers-reduced-motion:reduce){#psPreview .acho-eg-intro-mark,#psPreview .acho-eg-intro-title,#psPreview .acho-eg-results{animation:none!important}#psPreview .acho-endgame-scene.is-revealed .acho-eg-results{opacity:1;transform:none}#psPreview .acho-endgame-scene.is-revealed .acho-eg-intro{display:none}}
 </style>
 
@@ -3113,12 +3119,12 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const roleNames={wolf:'夜枭',seer:'言灵师',witch:'掌药者',hunter:'游侠',villager:'平民',夜枭:'夜枭',言灵师:'言灵师'};
  const roleOf=p=>{const raw=p.roleName||p.identityName||p.professionName||p.role||p.identity||p.profession||p.roleCode||'';return roleNames[String(raw)]||String(raw||'身份待揭晓')};
- const darkWinner=w=>['狼人阵营','黑暗阵营','夜枭阵营','夜枭','狼人','狼人胜利'].includes(String(w||'').trim());
+ const darkWinner=w=>['狼人阵营','黑暗阵营','夜枭阵营','夜枭','狼人','狼人胜利','dark','wolf'].includes(String(w||'').trim().toLowerCase());
  const wolfPlayer=p=>{const faction=String(p.faction||p.factionName||p.factionAlias||p.team||'');const role=String(p.role||p.roleCode||p.identity||'');return faction==='wolf'||darkWinner(faction)||['wolf','夜枭','狼人'].includes(role)};
  const avatarFor=p=>{const seat=Number(p.seat||0);const node=[...(document.querySelectorAll('#psPreviewSeats .ps-seat')||[])].find(x=>Number(x.querySelector('.ps-number')?.textContent||0)===seat);return node?.querySelector('.ps-avatar img')?.src||p.avatar||p.customAvatar||''};
- const renderPlayers=(players)=>players.slice().sort((a,b)=>Number(a.seat||0)-Number(b.seat||0)).map(p=>{
+ const renderPlayers=players=>players.slice().sort((a,b)=>Number(a.seat||0)-Number(b.seat||0)).map(p=>{
   const alive=p.alive!==false,avatar=avatarFor(p),name=p.name||('玩家 '+p.seat);
-  return '<article class="acho-eg-player '+(alive?'':'is-out')+'"><div class="acho-eg-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':esc(String(p.seat||'？')) )+'</div><div class="acho-eg-player-copy"><strong class="acho-eg-player-name">'+esc(p.seat+'号 · '+name)+'</strong><span class="acho-eg-player-meta">'+esc(roleOf(p))+'</span><span class="acho-eg-player-status">'+(alive?'✦ 存活':'✕ 已出局')+'</span></div></article>';
+  return '<article class="acho-eg-player '+(alive?'':'is-out')+'"><div class="acho-eg-seat">'+esc(p.seat??'')+'</div><div class="acho-eg-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'✦')+'</div><div class="acho-eg-player-info"><div class="acho-eg-player-name">'+esc(name)+'<span class="acho-eg-status">'+(alive?'存活':'出局')+'</span></div><span class="acho-eg-player-role">'+esc(roleOf(p))+'</span></div></article>';
  }).join('');
  window.renderAchoEndgameScene=state=>{
   const preview=root();if(!preview)return;
@@ -3126,7 +3132,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const players=Array.isArray(state.players)?state.players:[];
   const winner=state.winner||state.winningFaction||state.winnerFaction||'';
   const wolf=darkWinner(winner);
-  const signature=[winner,state.round,players.length,players.map(p=>[p.seat,p.name,p.alive,p.role,p.roleName,p.identity]).join(':')].join('|');
+  const signature=[winner,state.round,players.length,players.map(p=>[p.seat,p.name,p.alive,p.role,p.roleName,p.identity,p.avatar,p.customAvatar].join(':')).join('|')].join('|');
   let scene=preview.querySelector('.acho-endgame-scene');
   if(scene&&window.__achoEndgameSignature===signature)return;
   window.__achoEndgameSignature=signature;
@@ -3137,13 +3143,21 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const wolves=players.filter(wolfPlayer),villagers=players.filter(p=>!wolfPlayer(p));
   const left=wolf?wolves:villagers,right=wolf?villagers:wolves;
   const teamMarkup=(list)=>list.length?renderPlayers(list):'<div class="acho-eg-reason">该阵营没有可显示的玩家资料</div>';
-  const roleRevealAvailable=players.some(p=>p.role||p.roleName||p.identity||p.identityName||p.profession||p.professionName||p.roleCode);
-  scene.innerHTML='<div class="acho-eg-intro"><div class="acho-eg-intro-mark">'+(wolf?'♜':'✧')+'</div><div class="acho-eg-intro-title">'+(wolf?'黑暗阵营胜利':'光明阵营胜利')+'</div><div class="acho-eg-intro-sub">THE FINAL RECKONING</div></div>'+
-   '<div class="acho-eg-results"><header class="acho-eg-heading"><div class="acho-eg-kicker">THE NIGHT HAS PASSED · 狼声夜宴</div><div class="acho-eg-title '+(wolf?'wolf':'')+'">'+(wolf?'黑暗阵营胜利':'光明阵营胜利')+'</div><div class="acho-eg-rule"></div></header>'+
-   '<div class="acho-eg-content"><section class="acho-eg-team">'+teamMarkup(left)+'</section>'+
-   '<section class="acho-eg-center"><div class="acho-eg-crest">'+(wolf?'♜':'✧')+'</div><div><div class="acho-eg-winner-label '+(wolf?'wolf':'')+'">'+(wolf?'THE WOLVES PREVAIL':'THE VILLAGE SURVIVES')+'</div></div><div class="acho-eg-stats"><div class="acho-eg-stat"><strong>'+esc(state.round||'—')+'</strong><span>游戏轮数</span></div><div class="acho-eg-stat"><strong>'+alive+'/'+players.length+'</strong><span>存活人数</span></div><div class="acho-eg-stat"><strong>'+out+'</strong><span>出局人数</span></div></div></section>'+
-   '<section class="acho-eg-team">'+teamMarkup(right)+'</section></div>'+
-   '<div class="acho-eg-reason">'+esc(reason)+(roleRevealAvailable?' · 全员身份已揭晓':' · 玩家身份信息待服务器公开')+'</div></div>';
+  const title=wolf?'黑暗阵营胜利':'光明阵营胜利';
+  const art=wolf?'assets/黑暗阵营胜利：狼群徽章徽标.png':'assets/光明阵营胜利：月下城堡徽章.png';
+  const fallback='<div class="acho-eg-hero-fallback">'+title+'</div>';
+  const center='<section class="acho-eg-center"><img class="acho-eg-hero '+(wolf?'dark-title':'light-title')+'" src="'+art+'" alt="'+title+'">'+fallback+
+   '<div class="acho-eg-stats">'+
+   '<div class="acho-eg-stat"><div class="acho-eg-stat-value">'+esc(state.round||'—')+'</div></div>'+
+   '<div class="acho-eg-stat"><div class="acho-eg-stat-value">'+alive+'</div></div>'+
+   '<div class="acho-eg-stat"><div class="acho-eg-stat-value">'+out+'</div></div>'+
+   '<div class="acho-eg-stat"><div class="acho-eg-stat-value">'+(wolf?'黑暗':'光明')+'</div></div></div></section>';
+  scene.innerHTML='<div class="acho-eg-backdrop '+(wolf?'dark':'light')+'"></div><div class="acho-eg-vignette"></div>'+
+   '<div class="acho-eg-intro"><div class="acho-eg-intro-mark">'+(wolf?'♜':'✧')+'</div><div class="acho-eg-intro-title">'+title+'</div><div class="acho-eg-intro-sub">THE FINAL RECKONING</div></div>'+
+   '<div class="acho-eg-results"><section class="acho-eg-side">'+teamMarkup(left)+'</section>'+center+'<section class="acho-eg-side">'+teamMarkup(right)+'</section></div>'+
+   '<div class="acho-eg-reason">'+esc(reason)+'</div>';
+  const hero=scene.querySelector('.acho-eg-hero');
+  hero.onerror=()=>{hero.style.display='none';scene.querySelector('.acho-eg-hero-fallback').style.display='block'};
   window.setTimeout(()=>{if(scene.isConnected)scene.classList.add('is-revealed')},2200);
  };
 })();
