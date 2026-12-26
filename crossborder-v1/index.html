@@ -1332,7 +1332,7 @@ const EFFECT_CARD_DESCRIPTION={
 "遗志":"持有者指定一名存活玩家，自己立即出局；继承者当夜保留原身份，下一夜开始时替换为持有者的职业身份及职业技能。继承者原职业技能清除，保留自己的觉醒技能与效果卡，不继承持有者的觉醒技能或效果卡。",
 "反水":"游戏开始前使用。改变当前阵营并立即检查胜负；原职业技能失效，觉醒技能与效果卡保留。移花接木偷来的技能不因反水失效。",
 "视奸":"每局一次。可指定任何已出局玩家，不限出局轮次，不能指定存活玩家。真实身份仅使用者与主持人可见。",
-"点石成渣":"开局60秒内选择一名其他存活玩家，倒数结束时结算。目标永久变为平民与好人阵营，原职业技能全部失效；觉醒技能及其他效果卡保留。若目标原本已是平民，则效果失效但卡牌仍消耗。",
+"点石成渣":"开局60秒内选择一名其他存活玩家，倒数结束时结算。目标永久变为平民，归属光明阵营，原职业技能全部失效；觉醒技能及其他效果卡保留。若目标原本已是平民，则效果失效但卡牌仍消耗。",
 "移花接木":"身份分配后、游戏开始前选择一名其他存活玩家，偷取其原职业第一夜的技能使用权。被偷取者第一夜失去对应技能使用权，第二夜起恢复；偷取者第一夜未使用，则保留至之后符合该职业规则的夜晚。若偷取掌药者，只取得解药或毒药其中一瓶；若偷取游侠，双方都保留反击权。",
 "神罚":"目标不限职业，指定目标直接淘汰；不触发不信、反弹及目标自身任何技能、被动效果或其他触发效果。已出局目标不重复处理。",
 "反弹":"使攻击者承受原本施加的攻击效果，包括刀、毒、狙击及游侠带走；不适用于神罚。原攻击效果不退还，反弹者消耗反弹卡。"
@@ -1678,7 +1678,7 @@ $('autoModeBtn').onclick=async()=>{
 };
 
 function isDarkFactionWinner(winner){return ['狼人阵营','黑暗阵营','夜枭阵营','夜枭'].includes(String(winner||'').trim())}
-function syncVictoryModal(p,engine={}){const modal=$('victoryModal');if(!modal)return;if(p.status!=='ended'){window.__victoryModalShown=false;modal.classList.add('hidden');return}if(window.__victoryModalShown)return;const winner=engine.winner||p.winner||'',wolf=isDarkFactionWinner(winner);$('victoryModalTitle').textContent='🏆 本局胜利';$('victoryModalMessage').textContent=wolf?'夜枭胜利':'平民与神职胜利';$('victoryModalReason').textContent=engine.winReason||p.winReason||'';modal.classList.remove('hidden');window.__victoryModalShown=true}
+function syncVictoryModal(p,engine={}){const modal=$('victoryModal');if(!modal)return;if(p.status!=='ended'){window.__victoryModalShown=false;modal.classList.add('hidden');return}if(window.__victoryModalShown)return;const winner=engine.winner||p.winner||'',wolf=isDarkFactionWinner(winner);$('victoryModalTitle').textContent='🏆 本局胜利';$('victoryModalMessage').textContent=wolf?'黑暗阵营胜利':'光明阵营胜利';$('victoryModalReason').textContent=engine.winReason||p.winReason||'';modal.classList.remove('hidden');window.__victoryModalShown=true}
 $('victoryModalClose').onclick=()=> $('victoryModal').classList.add('hidden');
 function poll(){window.__achoPollingStopped=false;if(timer)clearInterval(timer);ensureRoomRealtime();let pollTick=0;timer=setInterval(()=>{if(window.__achoPollingStopped)return;pollTick++;const interval=window.__achoGameActive?1500:5000;if(document.visibilityState==='visible'&&!busy&&pollTick% (interval/250)===0)refresh()},250);refresh()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});window.addEventListener('focus',()=>refresh());window.addEventListener('online',()=>refresh());
@@ -3137,8 +3137,8 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const left=wolf?wolves:villagers,right=wolf?villagers:wolves;
   const teamMarkup=(list)=>list.length?renderPlayers(list):'<div class="acho-eg-reason">该阵营没有可显示的玩家资料</div>';
   const roleRevealAvailable=players.some(p=>p.role||p.roleName||p.identity||p.identityName||p.profession||p.professionName||p.roleCode);
-  scene.innerHTML='<div class="acho-eg-intro"><div class="acho-eg-intro-mark">'+(wolf?'♜':'✧')+'</div><div class="acho-eg-intro-title">'+(wolf?'狼人阵营胜利':'好人阵营胜利')+'</div><div class="acho-eg-intro-sub">THE FINAL RECKONING</div></div>'+
-   '<div class="acho-eg-results"><header class="acho-eg-heading"><div class="acho-eg-kicker">THE NIGHT HAS PASSED · 狼声夜宴</div><div class="acho-eg-title '+(wolf?'wolf':'')+'">'+(wolf?'狼人阵营胜利':'好人阵营胜利')+'</div><div class="acho-eg-rule"></div></header>'+
+  scene.innerHTML='<div class="acho-eg-intro"><div class="acho-eg-intro-mark">'+(wolf?'♜':'✧')+'</div><div class="acho-eg-intro-title">'+(wolf?'黑暗阵营胜利':'光明阵营胜利')+'</div><div class="acho-eg-intro-sub">THE FINAL RECKONING</div></div>'+
+   '<div class="acho-eg-results"><header class="acho-eg-heading"><div class="acho-eg-kicker">THE NIGHT HAS PASSED · 狼声夜宴</div><div class="acho-eg-title '+(wolf?'wolf':'')+'">'+(wolf?'黑暗阵营胜利':'光明阵营胜利')+'</div><div class="acho-eg-rule"></div></header>'+
    '<div class="acho-eg-content"><section class="acho-eg-team">'+teamMarkup(left)+'</section>'+
    '<section class="acho-eg-center"><div class="acho-eg-crest">'+(wolf?'♜':'✧')+'</div><div><div class="acho-eg-winner-label '+(wolf?'wolf':'')+'">'+(wolf?'THE WOLVES PREVAIL':'THE VILLAGE SURVIVES')+'</div></div><div class="acho-eg-stats"><div class="acho-eg-stat"><strong>'+esc(state.round||'—')+'</strong><span>游戏轮数</span></div><div class="acho-eg-stat"><strong>'+alive+'/'+players.length+'</strong><span>存活人数</span></div><div class="acho-eg-stat"><strong>'+out+'</strong><span>出局人数</span></div></div></section>'+
    '<section class="acho-eg-team">'+teamMarkup(right)+'</section></div>'+
