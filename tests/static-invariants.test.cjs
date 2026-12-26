@@ -303,3 +303,12 @@ test('obsolete preset-manager CSS classes stay removed while live preset control
   assert.match(html, /#psCloudDelete\{/);
   assert.match(html, /id="psCloudStatus" class="muted"/);
 });
+
+test('unused projection studio legacy selectors stay removed', () => {
+  for (const obsolete of ['projection-transition-box', 'ps-table-edge', 'projection-edit-layout-button']) {
+    assert.equal(html.includes(obsolete), false, obsolete + ' should not remain');
+  }
+  assert.match(html, /\.projection-studio-head/);
+  assert.match(html, /\.projection-preview-toolbar/);
+  assert.match(html, /\.projection-preview/);
+});
