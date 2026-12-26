@@ -53,7 +53,7 @@ Deno.serve(async req=>{
     p_player_id:actorRow.id,
     p_expected_token_hash:actorRow.token_hash,
     p_avatar:avatar||null,
-    p_custom_avatar:customAvatar||null
+    p_custom_avatar:customAvatar
    });
    if(ue)throw ue;
    if(!updated)return out({error:"player_session_changed_retry"},409);
