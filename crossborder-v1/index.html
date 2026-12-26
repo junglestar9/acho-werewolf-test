@@ -1034,6 +1034,11 @@ input::placeholder,textarea::placeholder{
     <div class="ps-preview-danmaku" id="psPreviewDanmaku" aria-hidden="true"></div><div class="ps-transition-overlay" id="psTransitionOverlay"></div>
    </div>
   </div>
+  <section class="projection-preset-manager">
+   <div class="ps-preset-heading"><div><span class="ps-section-kicker">WORKSPACE / PRESETS</span><h4>预设管理</h4><p>设置保存在当前浏览器，需要时可同步到云端。</p></div><span class="ps-preset-mark">✦</span></div>
+   <div class="ps-preset-controls"><label>当前云端预设<select id="psCloudPresetSelect"><option value="">正在读取云端预设…</option></select></label><div class="projection-studio-actions ps-preset-actions"><button id="psSave" type="button">保存设置</button><button id="psReset" class="alt" type="button">恢复默认</button><button id="psCloudLoad" class="alt" type="button">载入选中预设</button><button id="psCloudDelete" class="alt" type="button">删除选中预设</button></div></div>
+   <p id="psCloudStatus" class="muted" aria-live="polite">尚未同步。</p>
+  </section>
   <aside class="projection-settings">
    <details class="projection-setting-group ps-accordion" data-ps-accordion="01" ontoggle="if(this.open){document.querySelectorAll('#hostPageProjectionSettings .ps-accordion').forEach(x=>{if(x!==this)x.open=false})}" open><summary><span class="ps-accordion-number">01</span><span class="ps-accordion-title">背景<small>背景模式、背景图片与昼夜切换</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
     <label>背景模式<select id="psBgMode"><option value="unified">统一背景</option><option value="daynight">白天 / 黑夜分别设置</option></select></label>
@@ -1047,11 +1052,7 @@ input::placeholder,textarea::placeholder{
    <details class="projection-setting-group ps-accordion" data-ps-accordion="05" ontoggle="if(this.open){document.querySelectorAll('#hostPageProjectionSettings .ps-accordion').forEach(x=>{if(x!==this)x.open=false})}" ><summary><span class="ps-accordion-number">05</span><span class="ps-accordion-title">游戏信息<small>轮数、阶段、倒计时与状态显示</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body"><label><input id="psShowRound" type="checkbox" checked> 显示轮数</label><label><input id="psShowPhase" type="checkbox" checked> 显示白天 / 黑夜与阶段</label><label><input id="psShowTimer" type="checkbox" checked> 显示倒计时</label><label><input id="psShowStatus" type="checkbox" checked> 显示玩家状态</label></div></details>
    <details class="projection-setting-group ps-accordion" data-ps-accordion="06" ontoggle="if(this.open){document.querySelectorAll('#hostPageProjectionSettings .ps-accordion').forEach(x=>{if(x!==this)x.open=false})}" ><summary><span class="ps-accordion-number">06</span><span class="ps-accordion-title">弹幕<small>气泡图片、显示开关与字号</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body"><label>弹幕气泡框图片 <input id="psDanmakuFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传气泡框图片，建议使用透明背景 PNG。文字会显示在图片中央，单张最大 5 MB。</p><div id="psDanmakuFramePreview" class="ps-danmaku-frame-preview"></div><button id="psDanmakuFrameRemove" type="button" class="alt">移除气泡框图片</button><p id="psDanmakuFrameStatus" class="muted">使用默认弹幕气泡框。</p><label><input id="psShowDanmaku" type="checkbox" checked> 显示弹幕</label><label>弹幕大小 <input id="psDanmakuSize" type="range" min="12" max="26" value="18"></label></div></details>
   </aside>
-  <section class="projection-preset-manager">
-   <div class="ps-preset-heading"><div><span class="ps-section-kicker">WORKSPACE / PRESETS</span><h4>预设管理</h4><p>设置保存在当前浏览器，需要时可同步到云端。</p></div><span class="ps-preset-mark">✦</span></div>
-   <div class="ps-preset-controls"><label>当前云端预设<select id="psCloudPresetSelect"><option value="">正在读取云端预设…</option></select></label><div class="projection-studio-actions ps-preset-actions"><button id="psSave" type="button">保存设置</button><button id="psReset" class="alt" type="button">恢复默认</button><button id="psCloudLoad" class="alt" type="button">载入选中预设</button><button id="psCloudDelete" class="alt" type="button">删除选中预设</button></div></div>
-   <p id="psCloudStatus" class="muted" aria-live="polite">尚未同步。</p>
-  </section>
+
  </div>
 </section></div>
 <dialog id="psCreatePresetDialog" class="projection-editor-dialog"><div class="projection-editor-head"><div><h3>新增云端预设</h3><p class="muted">为当前投屏设置建立一个独立预设。</p></div></div><label>预设名称<input id="psNewPresetName" type="text" maxlength="40" placeholder="例如：旧墓圣堂"></label><div class="projection-studio-actions"><button type="button" id="psCreatePreset">创建预设</button><button type="button" class="alt" id="psCreatePresetCancel">取消</button></div></dialog>
