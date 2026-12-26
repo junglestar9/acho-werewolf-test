@@ -301,5 +301,5 @@ test('obsolete preset-manager CSS classes stay removed while live preset control
   assert.match(html, /\.ps-preset-controls\{/);
   assert.match(html, /\.ps-preset-actions\{/);
   assert.match(html, /#psCloudDelete\{/);
-  assert.match(html, /#psCloudStatus/);
+  assert.match(html, /id="psCloudStatus" class="muted"/);
 });
