@@ -312,3 +312,15 @@ test('unused projection studio legacy selectors stay removed', () => {
   assert.match(html, /\.projection-preview-toolbar/);
   assert.match(html, /\.projection-preview/);
 });
+
+
+test('screen roster renderer refreshes only when player data or active speaker changes', () => {
+  assert.match(html, /JSON\.stringify\(\[Number\(window\.__achoActiveSpeakerSeat\|\|0\),players\.map/);
+  assert.match(html, /window\.__achoScreenPlayersSignature!==signature/);
+});
+
+test('host roster renderer skips unchanged player seats between state refreshes', () => {
+  assert.match(html, /window\.__achoHostPlayersSignature!==signature/);
+  assert.match(html, /window\.renderProjectionRoomPlayers\(allPlayers,activeSpeakerSeat\)/);
+  assert.match(html, /allPlayers\.map\(x=>\[x\.id,x\.seat,x\.name,x\.alive,x\.online,x\.avatar,x\.customAvatar,x\.role,x\.status\]\)/);
+});
