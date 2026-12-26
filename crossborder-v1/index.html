@@ -352,6 +352,10 @@
 #player .player-avatar-picker>.player-avatar-upload{overflow:hidden}
 #player .player-avatar-upload .player-avatar-custom-image{position:absolute;inset:16%;width:68%!important;height:68%!important;max-width:none;max-height:none;min-width:0;min-height:0;display:block;object-fit:contain;transform:none!important;transform-origin:center;border-radius:50%;flex:none;pointer-events:none}
 #player .player-avatar-upload .player-avatar-custom-image[hidden]{display:none}
+#player .player-avatar-custom-choice{position:relative!important;overflow:visible!important}
+#player .player-avatar-custom-delete{position:absolute;top:-5px;right:-5px;z-index:8;width:23px;height:23px;display:flex;align-items:center;justify-content:center;border:1px solid #e2c18b;border-radius:50%;background:#38232d;color:#ffe6bd;font-size:18px;font-weight:600;line-height:1;box-shadow:0 2px 7px #0009;cursor:pointer}
+#player .player-avatar-custom-delete:hover{background:#68404a}
+#player .player-avatar-custom-delete:focus-visible{outline:2px solid #ffe09a;outline-offset:2px}
 #player .player-avatar-choice:focus-visible{outline:2px solid #f4d58d;outline-offset:2px}
 #player .player-avatar-choice.is-selected{border:2px solid #ffe09a!important;box-shadow:0 0 0 2px rgba(255,218,130,.28),0 0 16px rgba(255,194,82,.5);position:relative}
 #player .player-avatar-choice.is-selected{border:3px solid #fff0b8!important;background:linear-gradient(145deg,#62452b,#33202a);box-shadow:0 0 0 3px rgba(255,224,154,.72),0 0 0 6px rgba(255,190,83,.28),0 0 24px 8px rgba(255,194,82,.78),inset 0 0 12px rgba(255,235,180,.32);transform:scale(1.045);z-index:2}
@@ -2364,14 +2368,14 @@ async function deleteCustomPlayerAvatar(){
  if(selectedCustom&&shared.length){
   try{const response=await fetch(shared[0],{cache:'force-cache'});if(!response.ok)throw Error('默认头像读取失败');const blob=await response.blob();nextAvatar=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(Error('默认头像读取失败'));reader.readAsDataURL(blob)})}catch(error){say('删除前无法载入默认头像：'+error.message);return}
  }
- const button=picker?.querySelector('.player-avatar-custom-delete');if(button){button.disabled=true;button.textContent='删除中…'}
+ const button=picker?.querySelector('.player-avatar-custom-delete');if(button){button.setAttribute('aria-disabled','true');button.textContent='…'}
  try{
   await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar:nextAvatar,clearCustomAvatar:true});
   if(s.me){s.me.avatar=nextAvatar;s.me.customAvatar=null}
   try{localStorage.removeItem(playerAvatarSelectionStorageKey())}catch(_){}
   if(selectedCustom&&shared.length){try{localStorage.setItem(playerAvatarSelectionStorageKey(),shared[0])}catch(_){}}
   notifyRoomWakeup('players_changed');say('自定义头像已删除，玩家列表与投屏端将同步更新');await refresh();
- }catch(error){say('删除自定义头像失败：'+error.message);if(button){button.disabled=false;button.textContent='删除自定义头像'}}
+ }catch(error){say('删除自定义头像失败：'+error.message);if(button){button.setAttribute('aria-disabled','false');button.textContent='×'}}
 }
 async function selectCustomPlayerAvatar(tile){
  const avatar=s.me?.customAvatar;
@@ -2419,7 +2423,10 @@ async function renderCustomPlayerAvatarTile(avatar,customAvatar='',sharedAvatars
   if(!customTile){customTile=document.createElement('button');customTile.type='button';customTile.className='player-avatar-choice player-avatar-custom-choice';customTile.title='切换回自定义头像';customTile.setAttribute('aria-label','切换回自定义头像');const img=document.createElement('img');img.className='player-avatar-custom-image';img.alt='已上传的自定义头像';customTile.appendChild(img);picker.insertBefore(customTile,uploadTile)}
   const image=customTile.querySelector('img');if(image&&image.src!==displayCustomAvatar)image.src=displayCustomAvatar;
   customTile.onclick=()=>selectCustomPlayerAvatar(customTile);customTile.classList.toggle('is-selected',customIsSelected);customTile.setAttribute('aria-pressed',customIsSelected?'true':'false');
-  let deleteTile=picker.querySelector('.player-avatar-custom-delete');if(!deleteTile){deleteTile=document.createElement('button');deleteTile.type='button';deleteTile.className='player-avatar-custom-delete';deleteTile.textContent='删除自定义头像';deleteTile.style.cssText='font-size:11px;padding:5px 8px;min-height:30px;';picker.insertBefore(deleteTile,uploadTile)}deleteTile.onclick=deleteCustomPlayerAvatar;deleteTile.disabled=false;deleteTile.textContent='删除自定义头像';
+  customTile.style.position='relative';
+  let deleteTile=customTile.querySelector('.player-avatar-custom-delete');if(!deleteTile){deleteTile=document.createElement('span');deleteTile.className='player-avatar-custom-delete';deleteTile.textContent='×';deleteTile.setAttribute('role','button');deleteTile.setAttribute('tabindex','0');deleteTile.setAttribute('aria-label','删除自定义头像');deleteTile.title='删除自定义头像';customTile.appendChild(deleteTile)}
+  deleteTile.onclick=event=>{event.preventDefault();event.stopPropagation();if(deleteTile.getAttribute('aria-disabled')==='true')return;if(!customAvatarDeleteArmed){customAvatarDeleteArmed=true;deleteTile.textContent='确定';deleteTile.title='再次点击确认删除';setTimeout(()=>{if(customAvatarDeleteArmed){customAvatarDeleteArmed=false;deleteTile.textContent='×';deleteTile.title='删除自定义头像'}},3500);return}deleteCustomPlayerAvatar()};
+  deleteTile.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();deleteTile.click()}};
  }else{picker.querySelector('.player-avatar-custom-delete')?.remove();if(customTile){customTile.remove();customTile=null}}
  uploadTile.title='上传自定义头像';uploadTile.setAttribute('aria-label','上传自定义头像');
  uploadTile.classList.remove('is-selected');uploadTile.setAttribute('aria-pressed','false');
