@@ -1201,7 +1201,7 @@ Deno.serve(async req=>{
   if(priorAction&&action!=="wolf_vote"&&!(action==="seer_check"&&scentSeerEnabled&&priorSeerChecks.length===0))return out({error:"action_already_submitted"},409);
   if(action==="wolf_vote"){
    const livingWolfFaction=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));
-   if(!actorIsWolf||(actor.factionAlias==="反水者"&&livingWolfFaction.length!==1))return out({error:"faction_member_cannot_attack",message:"当前阵营身份不能执行狼人袭击。"},403);
+   if(!actorIsWolf||(actor.factionAlias==="反水者"&&livingWolfFaction.length!==1))return out({error:"faction_member_cannot_attack",message:"当前阵营身份不能执行夜枭袭击。"},403);
    const deadline=e.wolfRunoff?e.wolfRunoffDeadline:e.wolfTurnDeadline;
    if(!deadline||Date.now()>Number(deadline))return out({error:"wolf_turn_expired"},409);
    if(!target)return out({error:"invalid_target"},400);
@@ -1288,7 +1288,7 @@ Deno.serve(async req=>{
    if(used.poison&&!usingStolenPotion)return out({error:"witch_poison_already_used"},409);
    if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
    if(!target||target.id===actor.id)return out({error:"invalid_target"},400);
-   if(currentWolfTargetId&&target.id===currentWolfTargetId)return out({error:"target_already_attacked_by_wolves",message:"该玩家今晚已被狼人袭击，不能再选择为毒药目标。"},409);
+   if(currentWolfTargetId&&target.id===currentWolfTargetId)return out({error:"target_already_attacked_by_wolves",message:"该玩家今晚已被夜枭袭击，不能再选择为毒药目标。"},409);
    if(usingStolenPotion){
     privateState.stolenPotion={...stolenPotion,used:true,usedAt:new Date().toISOString()};
     actor.stolenPotion=privateState.stolenPotion;
