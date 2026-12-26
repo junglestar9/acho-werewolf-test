@@ -247,6 +247,11 @@ test('starting day voting retries version conflicts only while discussion remain
 });
 
 
+test('unused legacy gold avatar generators stay removed', () => {
+  assert.doesNotMatch(html, /function royalSilhouetteData\\(/);
+  assert.doesNotMatch(html, /function royalProjectionSilhouette\\(/);
+});
+
 test('player state reuses one auxiliary roster query for avatars and conditional private lookups', () => {
   assert.match(state, /const playerAuxSelect=needsRoomPlayerDetails\?/);
   assert.match(state, /select\(playerAuxSelect\)\.eq\("room_id",r\.id\)/);
