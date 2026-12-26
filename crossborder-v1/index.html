@@ -2961,6 +2961,9 @@ input::placeholder,textarea::placeholder {
 .ps-preset-manager>#psCloudStatus{margin:12px 0 0;color:#aebbd0;font-size:12px}
 @media(max-width:760px){.projection-settings{grid-template-columns:1fr}.ps-accordion[open]{grid-column:span 1}.ps-preset-controls{grid-template-columns:1fr}.ps-preset-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.projection-preview{min-height:0!important}.projection-preview-toolbar{align-items:flex-start;flex-direction:column;gap:3px}.ps-accordion>summary{min-height:60px;padding:10px 12px}.ps-preset-manager{padding:13px}}
+/* 预设管理固定在预览下方、设置卡片上方 */
+.projection-studio-grid-vertical>.projection-preset-manager{grid-row:2!important;grid-column:1!important;margin:0!important}
+.projection-studio-grid-vertical>.projection-settings{grid-row:3!important;grid-column:1!important}
 </style>
 
 
