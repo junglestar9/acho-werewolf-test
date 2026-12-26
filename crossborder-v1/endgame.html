@@ -7,72 +7,100 @@
 <title>狼声夜宴 · 结局结算</title>
 <style>
 :root{color-scheme:dark;font-family:"Noto Serif SC","Songti SC",serif}
-*{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0}
-body{overflow:hidden;background:#101115;color:#f4eee5}
-#endgame{position:relative;width:100%;height:100%;min-height:420px;isolation:isolate;overflow:hidden;display:grid;place-items:center;padding:clamp(18px,4vw,64px)}
-.scene{position:absolute;inset:0;z-index:-3;transition:background 1s ease}
-.scene.light{background:radial-gradient(ellipse at 50% 28%,rgba(255,232,187,.78),transparent 25%),linear-gradient(180deg,#d4c8b4 0%,#8d8980 34%,#3d4242 70%,#171b1d 100%)}
-.scene.dark{background:radial-gradient(circle at 50% 26%,rgba(153,34,42,.68),transparent 19%),radial-gradient(ellipse at 50% 32%,#51242a 0%,#21191e 44%,#090b10 100%)}
-.scene:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.48),transparent 30%,transparent 70%,rgba(0,0,0,.48)),linear-gradient(0deg,rgba(0,0,0,.72),transparent 42%,rgba(0,0,0,.25));}
-.scene:after{content:"";position:absolute;inset:0;opacity:.3;background:repeating-linear-gradient(115deg,transparent 0 11px,rgba(255,255,255,.025) 12px,transparent 13px 25px);mix-blend-mode:screen;pointer-events:none}
-.vignette{position:absolute;inset:0;z-index:-1;box-shadow:inset 0 0 15vw 3vw rgba(0,0,0,.62);pointer-events:none}
-.frame{width:min(1100px,100%);height:min(760px,100%);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(12px,2.2vh,24px);text-align:center}
-.kicker{font:600 clamp(10px,1vw,14px)/1.5 system-ui,sans-serif;letter-spacing:.48em;color:#e1d6c5;text-shadow:0 2px 8px #000}
-h1{margin:8px 0 0;font-size:clamp(32px,6vw,76px);line-height:1.15;letter-spacing:.16em;color:#f4eee5;text-shadow:0 3px 0 rgba(0,0,0,.55),0 10px 28px #000}
-#endgame[data-winner="dark"] h1{color:#eadcda;text-shadow:0 3px 0 #3b2025,0 0 26px rgba(190,45,55,.35),0 10px 28px #000}
-.rule{width:min(460px,58%);height:1px;margin:14px auto 0;background:linear-gradient(90deg,transparent,#e0d2bd,transparent)}
-.content{min-height:0;display:grid;place-items:center;padding:clamp(12px,3vh,36px)}
-.result-panel{width:min(760px,100%);padding:clamp(20px,4vw,48px);background:linear-gradient(145deg,rgba(10,12,15,.66),rgba(10,10,12,.38));border:1px solid rgba(224,211,190,.42);box-shadow:0 20px 65px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.12);backdrop-filter:blur(5px)}
-.winner-mark{font-size:clamp(38px,6vw,72px);line-height:1;margin-bottom:16px;color:#e8ddca;text-shadow:0 0 26px rgba(255,255,255,.18)}
-.winner{font-size:clamp(22px,3.4vw,40px);font-weight:900;letter-spacing:.12em}
-.reason{margin-top:14px;color:#d0c7ba;font-size:clamp(12px,1.2vw,16px);letter-spacing:.12em}
-.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:24px}
-.player{padding:10px 8px;border:1px solid rgba(220,211,195,.2);background:rgba(0,0,0,.25);font:600 13px/1.5 system-ui,sans-serif;color:#eee7dc}
-.player.out{opacity:.55;filter:grayscale(1);text-decoration:line-through}
-.footer{font:500 11px/1.5 system-ui,sans-serif;letter-spacing:.3em;color:#c5bcae;text-shadow:0 2px 8px #000}
-.controls{position:fixed;right:14px;top:14px;display:flex;gap:6px;z-index:5;opacity:.25;transition:opacity .2s}
-.controls:hover{opacity:1}
-button{border:1px solid #b8a78d;background:#17191ddd;color:#f2e8d8;padding:8px 12px;border-radius:4px;cursor:pointer}
-@media(max-width:620px){.frame{grid-template-rows:auto minmax(0,1fr) auto}.result-panel{padding:18px}.players{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0}
+body{overflow:hidden;background:#111;color:#f4eee5}
+#endgame{--accent:#d7c4a6;position:relative;width:100%;height:100%;min-height:520px;isolation:isolate;overflow:hidden;padding:clamp(12px,2vw,30px);display:grid;place-items:center}
+.scene{position:absolute;inset:0;z-index:-3;background-position:center;background-size:cover;transition:background-image .5s}
+.scene.light{background-image:linear-gradient(180deg,rgba(8,10,15,.08),rgba(8,10,15,.48)),url("assets/endgame-light-bg.jpg");background-color:#34383d}
+.scene.dark{background-image:radial-gradient(circle at 50% 24%,rgba(151,24,34,.28),transparent 35%),linear-gradient(180deg,rgba(8,5,8,.24),rgba(8,5,8,.68)),url("assets/endgame-dark-bg.jpg");background-color:#170e13}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5),transparent 24%,transparent 76%,rgba(0,0,0,.5)),linear-gradient(0deg,rgba(0,0,0,.62),transparent 36%,rgba(0,0,0,.24));}
+.vignette{position:absolute;inset:0;z-index:-1;box-shadow:inset 0 0 13vw 2vw rgba(0,0,0,.62);pointer-events:none}
+.layout{position:relative;width:min(1600px,100%);height:min(900px,100%);display:grid;grid-template-columns:minmax(220px,1fr) minmax(360px,1.55fr) minmax(220px,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px 18px;align-items:center}
+.top-title{grid-column:1/-1;text-align:center;font-size:clamp(17px,2vw,30px);letter-spacing:.42em;color:#eee3d3;text-shadow:0 3px 12px #000}
+.side{display:grid;gap:clamp(6px,1vh,12px);align-content:center;min-height:0}
+.player{display:grid;grid-template-columns:42px 58px minmax(0,1fr);align-items:center;gap:7px;min-height:65px;padding:6px 9px;border:1px solid rgba(226,215,197,.55);background:linear-gradient(110deg,rgba(7,10,15,.85),rgba(22,24,29,.68));box-shadow:0 5px 16px #0008;clip-path:polygon(0 0,95% 0,100% 50%,95% 100%,0 100%,4% 50%)}
+.player.out{opacity:.58;filter:grayscale(.85)}
+.seat{font:700 22px Georgia,serif;text-align:center;color:#f3e8d7}
+.avatar{width:54px;height:54px;border-radius:50%;border:2px solid #c8b99f;background:radial-gradient(circle,#77808b,#171a20 70%);display:grid;place-items:center;color:#eee;font-size:19px;overflow:hidden}
+.player-info{min-width:0;text-align:left;font-family:system-ui,sans-serif}
+.player-name{font-weight:800;font-size:clamp(12px,1vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-role{display:inline-block;margin-top:4px;padding:2px 8px;background:#77716a;color:#fff;font-size:11px}
+.player.out .player-role{background:#742c30}
+.status{float:right;color:#e7d9c6;font-size:11px}
+.center{display:grid;grid-template-rows:auto auto auto auto;gap:10px;align-items:center;text-align:center;min-width:0}
+.hero-art{width:min(100%,620px);height:auto;max-height:270px;object-fit:contain;filter:drop-shadow(0 8px 16px #000c)}
+.hero-fallback{display:none;font-size:clamp(44px,7vw,100px);font-weight:900;letter-spacing:.12em;color:#f0e8dc;text-shadow:0 4px 0 #29232a,0 10px 24px #000}
+#mvp{width:min(92%,500px);margin:0 auto;padding:8px 14px;border:1px solid #c9b99e;background:linear-gradient(110deg,#18191dE8,#332c2aE8);display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;box-shadow:0 7px 22px #0009}
+.mvp-avatar{width:58px;height:58px;border-radius:50%;border:2px solid #d4c4a8;background:#25262a;display:grid;place-items:center;font-size:22px}
+.mvp-copy{text-align:left}.mvp-label{font-size:11px;letter-spacing:.3em;color:#d5c2a5}.mvp-name{font-size:20px;font-weight:800}.mvp-role{font-size:12px;color:#d6c6b0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #c5b69e;background:rgba(9,11,15,.82);box-shadow:0 8px 24px #0008}
+.stat{padding:9px 4px;border-right:1px solid #9c907d}.stat:last-child{border:0}
+.stat-label{font-size:clamp(10px,.9vw,13px);color:#d8cbb9}.stat-value{margin-top:3px;font-size:clamp(16px,1.7vw,25px);font-weight:900}
+.faction-result{display:grid;grid-template-columns:1fr 1fr;border:1px solid #cdbb9e;background:rgba(8,9,13,.87);box-shadow:0 8px 22px #0009}
+.faction{padding:10px 6px;font-size:clamp(12px,1.25vw,18px);font-weight:800}
+.faction.won{background:linear-gradient(90deg,rgba(105,26,29,.85),rgba(35,13,17,.8));color:#f4e4d0}
+.faction.lost{color:#aaa49b}
+.bottom-note{grid-column:1/-1;text-align:center;font:11px system-ui,sans-serif;letter-spacing:.32em;color:#e0d4c3;text-shadow:0 2px 8px #000}
+.controls{position:fixed;right:12px;top:12px;display:flex;gap:6px;z-index:5;opacity:.2}.controls:hover{opacity:1}
+button{border:1px solid #b8a78d;background:#17191ddd;color:#f2e8d8;padding:7px 10px;cursor:pointer}
+@media(max-width:850px){#endgame{overflow:auto}.layout{height:auto;min-height:100%;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto}.top-title{grid-column:1/-1}.center{grid-column:1/-1;grid-row:2}.side{grid-row:3}.side.right{grid-column:2}.bottom-note{grid-row:4}.hero-art{max-height:190px}.player{grid-template-columns:26px 42px minmax(0,1fr);min-height:52px;padding:4px}.avatar{width:40px;height:40px}.seat{font-size:17px}}
+@media(max-width:520px){.layout{gap:7px}.side{gap:5px}.player{grid-template-columns:20px minmax(0,1fr);}.avatar{display:none}.player-name{font-size:11px}.player-role{font-size:10px}.status{font-size:9px}.stats .stat-label{font-size:9px}.faction{font-size:11px}}
 </style>
 </head>
 <body>
 <main id="endgame" data-winner="light">
-  <div class="scene light" id="scene"></div><div class="vignette"></div>
-  <div class="frame">
-    <header><div class="kicker">THE FINAL RECKONING · 狼声夜宴</div><h1 id="title">光明阵营胜利</h1><div class="rule"></div></header>
-    <section class="content"><div class="result-panel">
-      <div class="winner-mark" id="mark">✧</div>
-      <div class="winner" id="winner">光明阵营取得最终胜利</div>
-      <div class="reason" id="reason">最后一位黑暗阵营成员已被淘汰</div>
-      <div class="players" id="players"></div>
-    </div></section>
-    <footer class="footer">GAME OVER · THE NIGHT HAS PASSED</footer>
-  </div>
-  <nav class="controls" aria-label="结算预览"><button type="button" onclick="setDemo('light')">A · 黎明</button><button type="button" onclick="setDemo('dark')">B · 血月</button></nav>
+<div class="scene light" id="scene"></div><div class="vignette"></div>
+<div class="layout">
+<div class="top-title">狼声夜宴 · 最终结算</div>
+<section class="side left" id="leftPlayers" aria-label="玩家列表左侧"></section>
+<section class="center">
+<img class="hero-art" id="heroArt" src="assets/endgame-light-title.webp" alt="光明阵营胜利">
+<div class="hero-fallback" id="heroFallback">光明阵营胜利</div>
+<div id="mvp"><div class="mvp-avatar" id="mvpAvatar">♛</div><div class="mvp-copy"><div class="mvp-label">本局 MVP</div><div class="mvp-name" id="mvpName">等待结算</div><div class="mvp-role" id="mvpRole">身份揭晓</div></div></div>
+<div class="stats">
+<div class="stat"><div class="stat-label">游戏轮数</div><div class="stat-value" id="rounds">-</div></div>
+<div class="stat"><div class="stat-label">存活人数</div><div class="stat-value" id="alive">-</div></div>
+<div class="stat"><div class="stat-label">出局人数</div><div class="stat-value" id="eliminated">-</div></div>
+<div class="stat"><div class="stat-label">获胜阵营</div><div class="stat-value" id="winningFaction">光明</div></div>
+</div>
+<div class="faction-result"><div class="faction won" id="lightResult">✧ 光明阵营：胜利 ✓</div><div class="faction lost" id="darkResult">☾ 黑暗阵营：失败 ✕</div></div>
+</section>
+<section class="side right" id="rightPlayers" aria-label="玩家列表右侧"></section>
+<div class="bottom-note">GAME OVER · THE NIGHT HAS PASSED</div>
+</div>
+<nav class="controls" aria-label="结算预览"><button onclick="setDemo('light')">A · 黎明</button><button onclick="setDemo('dark')">B · 血月</button></nav>
 </main>
 <script>
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderAchoEndgame(data={}){
-  const dark=['dark','wolf','黑暗阵营','狼人阵营','夜枭阵营'].includes(String(data.winner||data.faction||'').toLowerCase());
-  const side=dark?'dark':'light',root=document.getElementById('endgame');
-  root.dataset.winner=side;
-  const scene=document.getElementById('scene');scene.className='scene '+side;
-  document.getElementById('title').textContent=dark?'黑暗阵营胜利':'光明阵营胜利';
-  document.getElementById('winner').textContent=data.winnerText||(dark?'黑暗阵营取得最终胜利':'光明阵营取得最终胜利');
-  document.getElementById('reason').textContent=data.reason||'本局对局结束';
-  document.getElementById('mark').textContent=dark?'♜':'✧';
-  const list=Array.isArray(data.players)?data.players:[];
-  document.getElementById('players').innerHTML=list.map(p=>{
-    const name=String(p.name||('玩家 '+(p.seat??''))).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const role=String(p.role||'身份待揭晓').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    return '<div class="player '+(p.alive===false?'out':'')+'">'+name+'<br>'+role+(p.alive===false?' · 已出局':' · 存活')+'</div>';
-  }).join('');
+ const dark=['dark','wolf','黑暗阵营','狼人阵营'].includes(String(data.winner||data.faction||'').toLowerCase());
+ const side=dark?'dark':'light',root=document.getElementById('endgame');root.dataset.winner=side;
+ document.getElementById('scene').className='scene '+side;
+ const title=dark?'黑暗阵营胜利':'光明阵营胜利';
+ const art=document.getElementById('heroArt');art.src=dark?'assets/endgame-dark-title.webp':'assets/endgame-light-title.webp';art.alt=title;
+ document.getElementById('heroFallback').textContent=title;
+ art.onerror=()=>{art.style.display='none';document.getElementById('heroFallback').style.display='block'};
+ art.onload=()=>{art.style.display='block';document.getElementById('heroFallback').style.display='none'};
+ document.getElementById('winningFaction').textContent=dark?'黑暗':'光明';
+ document.getElementById('lightResult').className='faction '+(dark?'lost':'won');
+ document.getElementById('darkResult').className='faction '+(dark?'won':'lost');
+ document.getElementById('lightResult').textContent=dark?'✧ 光明阵营：失败 ✕':'✧ 光明阵营：胜利 ✓';
+ document.getElementById('darkResult').textContent=dark?'☾ 黑暗阵营：胜利 ✓':'☾ 黑暗阵营：失败 ✕';
+ const players=Array.isArray(data.players)?data.players:[];
+ const makePlayer=p=>'<article class="player '+(p.alive===false?'out':'')+'"><div class="seat">'+esc(p.seat??'')+'</div><div class="avatar">'+(p.avatar?'<img src="'+esc(p.avatar)+'" style="width:100%;height:100%;object-fit:cover">':'✦')+'</div><div class="player-info"><div class="player-name">'+esc(p.name||'玩家')+'<span class="status">'+(p.alive===false?'出局':'存活')+'</span></div><span class="player-role">'+esc(p.role||'身份待揭晓')+'</span></div></article>';
+ const mid=Math.ceil(players.length/2);
+ document.getElementById('leftPlayers').innerHTML=players.slice(0,mid).map(makePlayer).join('');
+ document.getElementById('rightPlayers').innerHTML=players.slice(mid).map(makePlayer).join('');
+ const mvp=data.mvp||{};
+ document.getElementById('mvpName').textContent=mvp.name||'暂无';
+ document.getElementById('mvpRole').textContent=mvp.role||'本局表现最佳玩家';
+ document.getElementById('mvpAvatar').innerHTML=mvp.avatar?'<img src="'+esc(mvp.avatar)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':'♛';
+ document.getElementById('rounds').textContent=data.rounds??'-';
+ document.getElementById('alive').textContent=data.aliveCount??players.filter(p=>p.alive!==false).length;
+ document.getElementById('eliminated').textContent=data.eliminatedCount??players.filter(p=>p.alive===false).length;
 }
-function setDemo(side){renderAchoEndgame({winner:side,reason:side==='dark'?'光明阵营已无法阻止黑暗降临':'最后一位黑暗阵营成员已被淘汰',players:[{seat:1,name:'示例玩家一',role:'夜枭',alive:true},{seat:2,name:'示例玩家二',role:'掌药者',alive:false},{seat:3,name:'示例玩家三',role:'平民',alive:true},{seat:4,name:'示例玩家四',role:'游侠',alive:false}]})}
+function setDemo(side){renderAchoEndgame({winner:side,rounds:3,mvp:{name:'夜枭',role:'狼人'},players:[{seat:1,name:'临风',role:'狼人',alive:true},{seat:2,name:'星澈',role:'平民',alive:false},{seat:3,name:'白羽',role:'预言家',alive:true},{seat:4,name:'墨尘',role:'平民',alive:false},{seat:5,name:'玖璃',role:'掌药者',alive:false},{seat:6,name:'夜枭',role:'狼人',alive:true},{seat:7,name:'雾岚',role:'猎人',alive:false},{seat:8,name:'栖月',role:'平民',alive:false},{seat:9,name:'沐歌',role:'平民',alive:true},{seat:10,name:'凌渊',role:'平民',alive:false}]})}
 window.renderAchoEndgame=renderAchoEndgame;
-const params=new URLSearchParams(location.search);if(params.has('winner'))renderAchoEndgame({winner:params.get('winner'),reason:params.get('reason')||'本局对局结束'});
+const params=new URLSearchParams(location.search);if(params.has('winner'))renderAchoEndgame({winner:params.get('winner'),reason:params.get('reason')||'本局对局结束'});else setDemo('light');
 </script>
-</body>
-</html>
+</body></html>
