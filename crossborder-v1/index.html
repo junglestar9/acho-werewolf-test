@@ -2017,9 +2017,9 @@ function renderPlayerInventory(d){
  const opening=phase==="opening"&&!d.paused&&Number(window.__playerOpeningDeadline||0)>serverNow();
  const awakeningSection=$("playerAwakeningSection"),effectSection=$("playerEffectSection"),inventory=$("playerInventory");
  if(!awakeningSection||!effectSection||!inventory)return;
- awakeningSection.hidden=false;
- effectSection.hidden=false;
- inventory.style.display="grid";
+ awakeningSection.hidden=true;
+ effectSection.hidden=true;
+ inventory.style.display="none";
  const skillBox=$("playerAwakeningCards"),effectBox=$("playerEffectCards");
  const faceStoreKey="acho-card-face:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
   const arrivalStoreKey="acho-effect-card-seen:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
@@ -2967,6 +2967,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 
 /* Temporarily hide player awakening skills and effect cards without removing their game data or logic. */
 #player #playerInventory,
+#player #playerInventory.player-inventory-grid,
 #player #playerAwakeningSection,
 #player #playerEffectSection{
   display:none!important;
