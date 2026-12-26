@@ -2872,6 +2872,20 @@ input::placeholder,textarea::placeholder {
 /* 非当前白天步骤不仅变暗，也彻底禁止鼠标/触屏点击 */
 #hostDayControls.phase-buttons-active button:not(.is-current),#hostDayControls.phase-buttons-inactive button{pointer-events:none!important;cursor:not-allowed!important;}
 #hostDayControls button:disabled{pointer-events:none!important;}
+
+/* Avatar upload: use the empty circular slot itself, with a small corner plus. */
+#player .player-avatar-picker>.player-avatar-upload{
+  grid-column:auto!important;grid-row:auto!important;justify-self:stretch!important;align-self:stretch!important;
+  position:relative!important;width:100%!important;height:auto!important;aspect-ratio:1!important;
+  margin:0!important;padding:0!important;border-radius:50%!important;line-height:normal!important;
+  overflow:visible!important;
+}
+#player .player-avatar-upload span{
+  position:absolute!important;right:3px!important;bottom:3px!important;z-index:3;
+  width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  border:1px solid #f4d58d;border-radius:50%;background:linear-gradient(145deg,#493044,#211421);
+  color:#f4d58d;font-size:22px;line-height:1;box-shadow:0 2px 8px #0009;
+}
 </style>
 
 
