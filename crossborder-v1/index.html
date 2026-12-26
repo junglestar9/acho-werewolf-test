@@ -2729,8 +2729,29 @@ input::placeholder,textarea::placeholder {
  function handleDefaultAvatarFiles(){
   $('psDefaultAvatarFile').addEventListener('change',async e=>{
    const files=Array.from(e.target.files||[]);if(!files.length)return;
-   const valid=[];for(const file of files){if(file.size>5*1024*1024){status('「'+file.name+'」超过 5 MB，已跳过。');continue}if(!/^image\/(png|jpeg|webp)$/.test(file.type)){status('「'+file.name+'」格式不支持，已跳过。');continue}valid.push(file)}
-   try{const existing=await listDefaultAvatarAssets();let next=existing.filter(x=>x.key!=='defaultAvatar').length;for(const file of valid){await putAsset('defaultAvatar_'+next,file);next++}if(valid.length)cloudPresetAvatarsDirty=true;await loadBg();window.renderProjectionRoomPlayers(window.__projectionStudioPlayers||[]);status(valid.length?'已添加 '+valid.length+' 张默认头像。':'没有可添加的有效图片。')}catch(error){status('头像保存失败，请检查浏览器本地存储空间。')}finally{e.target.value=''}
+   const valid=[];for(const file of files){if(file.size>5*1024*1024){cloudStatus('「'+file.name+'」超过 5 MB，已跳过。');continue}if(!/^image\/(png|jpeg|webp)$/.test(file.type)){cloudStatus('「'+file.name+'」格式不支持，已跳过。');continue}valid.push(file)}
+   if(!valid.length){e.target.value='';return}
+   const input=e.target;input.disabled=true;
+   try{
+    hostCredentials();
+    const list=await refreshCloudPresets(),item=list.find(x=>String(x.id)===String(selectedCloudPresetId));
+    if(!item)throw Error('找不到当前云端预设，请先选择并载入一个预设。');
+    const preset=item.preset||{},urls=Array.isArray(preset.defaultAvatars)?[...preset.defaultAvatars]:[];
+    for(let i=0;i<valid.length;i++){
+     cloudStatus('正在上传默认头像 '+(i+1)+'/'+valid.length+'…');
+     const url=await cloudUploadImage(selectedCloudPresetId,'defaultAvatar_'+(urls.length+i),valid[i]);
+     if(!url)throw Error('服务器没有返回头像地址：'+valid[i].name);
+     urls.push(url);
+    }
+    cloudStatus('正在保存服务器头像列表…');
+    await cloudApi('save',{id:selectedCloudPresetId,name:item.name||selectedCloudPresetName,preset:{...preset,defaultAvatars:urls}});
+    cloudPresetAvatarsDirty=false;
+    await loadBg();
+    if(typeof window.renderProjectionRoomPlayers==='function')window.renderProjectionRoomPlayers(window.__projectionStudioPlayers||[]);
+    await refreshCloudPresets();
+    cloudStatus('已上传 '+valid.length+' 张默认头像并保存到服务器。');
+   }catch(error){cloudStatus('头像上传失败：'+error.message)}
+   finally{input.disabled=false;input.value=''}
   })
  }
  function status(t){const el=$('psStatus');if(el)el.textContent=t}
