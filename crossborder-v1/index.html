@@ -1697,6 +1697,7 @@ function updateLiveScreenCountdown(){
  el.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
 }
 function renderLiveScreenState(state){
+ window.__achoLastScreenState=state;
  const root=mountLiveScreenPreview();if(!root)return;
  const players=Array.isArray(state.players)?state.players:[];
  window.__achoActiveSpeakerSeat=state.phase==='day'&&state.dayFlow?.stage==='speech'?Number(state.dayFlow.currentSeat||0):0;
@@ -2816,7 +2817,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   document.querySelectorAll('#psPreviewSeats .ps-seat').forEach(seat=>{const img=seat.querySelector('.ps-seat-plate'),bg=seat.querySelector('.ps-seat-background');if(plateUrl){img.src=plateUrl;img.style.display='block';seat.style.setProperty('--ps-plate-ratio',plateRatio)}else{img.removeAttribute('src');img.style.display='none';seat.style.setProperty('--ps-plate-ratio','2.5 / 1')}if(window.__psPlateBgUrl){bg.src=window.__psPlateBgUrl;bg.style.display='block'}else{bg.removeAttribute('src');bg.style.display='none'}});
  }
  window.getProjectionAvatarForSeat=function(seat){const n=Number(seat||0);const node=[...document.querySelectorAll('#psPreviewSeats .ps-seat')].find(x=>Number((x.querySelector('.ps-number')?.textContent||'').replace(/\D/g,''))===n);const img=node?.querySelector('.ps-avatar img');const src=img?.currentSrc||img?.getAttribute('src')||img?.src||'';if(src)return src;const index=Math.max(0,n-1);return defaultAvatarUrls[index]||defaultAvatarUrls[0]||window.__achoProjectionAvatarUrls?.[index]||window.__achoProjectionAvatarUrls?.[0]||'';};
- window.setProjectionDefaultAvatars=function(urls){const clean=Array.isArray(urls)?urls.filter(url=>typeof url==='string'&&url.trim()):[];window.__achoProjectionAvatarUrls=clean.slice();defaultAvatarUrls=clean;defaultAvatarUrl=clean[0]||'';if(typeof window.renderProjectionRoomPlayers==='function')window.renderProjectionRoomPlayers(window.__projectionStudioPlayers||[]);};
+ window.setProjectionDefaultAvatars=function(urls){const clean=Array.isArray(urls)?urls.filter(url=>typeof url==='string'&&url.trim()):[];window.__achoProjectionAvatarUrls=clean.slice();defaultAvatarUrls=clean;defaultAvatarUrl=clean[0]||'';if(typeof window.renderProjectionRoomPlayers==='function')window.renderProjectionRoomPlayers(window.__projectionStudioPlayers||[]);if(window.__achoLastScreenState?.status==='ended'&&typeof window.renderAchoEndgameScene==='function'){window.__achoEndgameSignature='';window.renderAchoEndgameScene(window.__achoLastScreenState);}};
  window.setProjectionScreenPhase=async phase=>{if(settings.bgMode!=='daynight')return;const next=phase==='night'?'night':'day';if(settings.previewTime===next)return;settings.previewTime=next;await loadBg();if(typeof window.renderProjectionRoomPlayers==='function')window.renderProjectionRoomPlayers(window.__projectionStudioPlayers||[])};
  let cloudPresetDirty=false;let localSaveFailed=false;let cloudPresetBaseSettings=null;const cloudPresetDirtyAssets=new Set();let cloudPresetAvatarsDirty=false;function clonePresetValue(v){return JSON.parse(JSON.stringify(v??{}))}function mergeChangedPresetSettings(base,current,target){const walk=(b,c,t)=>{const out=clonePresetValue(t);for(const key of Object.keys(c||{})){const bv=b&&Object.prototype.hasOwnProperty.call(b,key)?b[key]:undefined,cv=c[key];if(cv&&typeof cv==='object'&&!Array.isArray(cv)){const tv=out[key]&&typeof out[key]==='object'&&!Array.isArray(out[key])?out[key]:{};out[key]=walk(bv&&typeof bv==='object'?bv:{},cv,tv)}else if(JSON.stringify(cv)!==JSON.stringify(bv)){out[key]=cv}}return out};return walk(base||{},current||{},target||{})}function showUnsavedDialog(){const dialog=$('psUnsavedDialog');if(dialog&&!dialog.open)dialog.showModal()}async function save(){try{localStorage.setItem(KEY,JSON.stringify(settings));localSaveFailed=false;cloudPresetDirty=true;status('设置已自动保存在当前浏览器；尚未同步到云端。')}catch(e){localSaveFailed=true;status('保存失败：浏览器本地空间不足。')}}
  
@@ -3118,6 +3119,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-player-info{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:nowrap;text-align:center}
 #psPreview .acho-eg-player-name{display:inline-block;flex:0 1 auto;min-width:0;white-space:nowrap}
 #psPreview .acho-eg-player-role{display:inline-flex;align-items:center;flex:0 0 auto;margin:0;white-space:nowrap}
+
+/* Improve endgame player name and role readability */
+#psPreview .acho-eg-player-name{font-size:clamp(17px,1.45vw,21px)!important}
+#psPreview .acho-eg-player-role{font-size:clamp(12px,.98vw,14px)!important;padding:4px 10px!important}
 </style>
 
 <script id="acho-gothic-endgame-script">
@@ -3139,7 +3144,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const players=Array.isArray(state.players)?state.players:[];
   const winner=state.winner||state.winningFaction||state.winnerFaction||'';
   const wolf=darkWinner(winner);
-  const signature=[winner,state.round,players.length,players.map(p=>[p.seat,p.name,p.alive,p.role,p.roleName,p.identity,p.avatar,p.customAvatar].join(':')).join('|')].join('|');
+  const signature=[winner,state.round,players.length,players.map((p,i)=>[p.seat,p.name,p.alive,p.role,p.roleName,p.identity,p.avatar,p.customAvatar,avatarFor(p,i)].join(':')).join('|')].join('|');
   let scene=preview.querySelector('.acho-endgame-scene');
   if(scene&&window.__achoEndgameSignature===signature)return;
   window.__achoEndgameSignature=signature;
