@@ -27,7 +27,7 @@ Deno.serve(async req=>{
  if(req.method!=="POST")return out({error:"method_not_allowed"},405);
  try{
   let dbps:any[]=[];
-  const b=await req.json(),code=String(b.roomCode||"").trim(),token=String(b.playerToken||""),action=String(b.action||"");
+  const b=await req.json(),code=String(b.roomCode||"").trim(),token=String(b.playerToken||"");let action=String(b.action||"");
   const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const internalForce=action==="finish_opening_operations"&&b.force===true&&req.headers.get("authorization")===`Bearer ${serviceKey}`;
   if(!/^\d{6}$/.test(code)||(!token&&!internalForce))return out({error:"invalid_input"},400);
