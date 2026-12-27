@@ -3269,6 +3269,27 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 .ps-preview-mode-switch button{min-height:32px;padding:5px 13px;border:1px solid #796747;border-radius:7px;background:#1a2433;color:#d9c9a8;font-size:12px;font-weight:700;cursor:pointer}
 .ps-preview-mode-switch button.active{border-color:#d6b66d;background:linear-gradient(135deg,#76532f,#3c2930);color:#fff2d3;box-shadow:inset 0 0 0 1px #f1d59a33}
 @media(max-width:520px){.projection-preview-toolbar{gap:8px;flex-wrap:wrap}.ps-preview-mode-switch{width:100%}.ps-preview-mode-switch button{flex:1}}
+
+/* 主持端结算预览缩放：按预览框尺寸排版，避免桌面视口单位把内容撑大。 */
+#psPreview.acho-endgame-active{container-type:size}
+#psPreview.acho-endgame-active .acho-eg-results{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)!important;gap:4px!important;padding:2px!important;box-sizing:border-box}
+#psPreview.acho-endgame-active .acho-eg-side{grid-auto-rows:minmax(0,1fr)!important;gap:4px!important;padding:2px!important;overflow:hidden!important}
+#psPreview.acho-endgame-active .acho-eg-player{width:96%!important;height:100%!important;min-height:0!important;max-height:none!important;padding:2px 4px!important;grid-template-columns:18px 34px minmax(0,1fr)!important;column-gap:3px!important;box-sizing:border-box}
+#psPreview.acho-endgame-active .acho-eg-seat{font-size:clamp(9px,2.1cqh,15px)!important}
+#psPreview.acho-endgame-active .acho-eg-avatar{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
+#psPreview.acho-endgame-active .acho-eg-player-info{margin:0!important;padding:0!important;gap:3px!important;flex-wrap:wrap!important;justify-content:center!important}
+#psPreview.acho-endgame-active .acho-eg-player-name{font-size:clamp(9px,2.2cqh,15px)!important;line-height:1.1!important}
+#psPreview.acho-endgame-active .acho-eg-player-role{font-size:clamp(8px,1.8cqh,12px)!important;padding:1px 4px!important;line-height:1.1!important}
+#psPreview.acho-endgame-active .acho-eg-center{gap:5px!important;max-width:100%;align-self:center}
+#psPreview.acho-endgame-active .acho-eg-hero{max-height:30cqh!important;width:min(100%,520px)!important}
+#psPreview.acho-endgame-active .acho-eg-hero.light-title{width:min(108%,580px)!important;max-height:32cqh!important;transform:scale(1.02)!important}
+#psPreview.acho-endgame-active .acho-eg-stats{max-width:92%;aspect-ratio:4.2/1}
+#psPreview.acho-endgame-active .acho-eg-stat-value{font-size:clamp(10px,3cqh,20px)!important}
+#psPreview.acho-endgame-active .acho-eg-intro-mark{font-size:clamp(30px,10cqh,70px)!important}
+#psPreview.acho-endgame-active .acho-eg-intro-title{font-size:clamp(20px,6cqh,42px)!important}
+#psPreview.acho-endgame-active .acho-eg-intro-sub{font-size:clamp(8px,1.5cqh,11px)!important}
+#psPreview.acho-endgame-active .acho-eg-reason{font-size:clamp(7px,1.3cqh,10px)!important;bottom:2px}
+
 </style>
 
 <script id="acho-gothic-endgame-script">
