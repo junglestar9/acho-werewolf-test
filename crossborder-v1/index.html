@@ -1065,15 +1065,15 @@ input::placeholder,textarea::placeholder{
    <div id="psEndgameSettings" class="ps-endgame-settings" hidden>
     <details class="projection-setting-group ps-accordion" open data-eg-accordion="01"><summary><span class="ps-accordion-number">01</span><span class="ps-accordion-title">结算背景<small>胜利阵营对应的背景方案</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
      <p class="muted">背景会根据胜利阵营自动切换：光明阵营胜利使用对应背景，黑暗阵营胜利使用对应背景。</p>
-     <label>光明阵营胜利背景 <input id="egLightBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-     <label>黑暗阵营胜利背景 <input id="egDarkBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-     <label>光明阵营胜利标题 <input id="egLightTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-     <label>黑暗阵营胜利标题 <input id="egDarkTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-     <label>游戏总结铭牌图片 <input id="egStatsFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+     <div class="eg-upload-row"><span>光明阵营胜利背景</span><input id="egLightBgFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+     <div class="eg-upload-row"><span>黑暗阵营胜利背景</span><input id="egDarkBgFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+     <div class="eg-upload-row"><span>光明阵营胜利标题</span><input id="egLightTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+     <div class="eg-upload-row"><span>黑暗阵营胜利标题</span><input id="egDarkTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+     <div class="eg-upload-row"><span>游戏总结铭牌图片</span><input id="egStatsFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
     </div></details>
     <details class="projection-setting-group ps-accordion" data-eg-accordion="02"><summary><span class="ps-accordion-number">02</span><span class="ps-accordion-title">玩家名单<small>调整名单间距、铭牌大小与身份显示</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
-     <label>铭牌背景图片 <input id="egPlateBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-     <label>铭牌外框图片 <input id="egPlateFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+     <div class="eg-upload-row"><span>铭牌背景图片</span><input id="egPlateBgFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+     <div class="eg-upload-row"><span>铭牌外框图片</span><input id="egPlateFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
     </div></details>
    </div>
   </aside>
@@ -3271,6 +3271,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #hostPageProjectionSettings:not(.ps-endgame-mode) .projection-settings{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important}
 #hostPageProjectionSettings:not(.ps-endgame-mode) .projection-settings>.ps-accordion{grid-column:1/-1!important;width:100%!important;box-sizing:border-box!important}
 
+/* 结算素材上传行：文字区域不再作为 label 触发文件选择，仅点击原生按钮才打开选择器 */
+#psEndgameSettings .eg-upload-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;min-width:0}
+#psEndgameSettings .eg-upload-row>span{flex:1;min-width:0;color:#e5eaf2;font-size:13px;cursor:default}
+#psEndgameSettings .eg-upload-row>input[type=file]{flex:0 1 250px;max-width:58%;cursor:pointer}
 /* Endgame settings panel: single-column layout, scoped away from live projection. */
 #hostPageProjectionSettings.ps-endgame-mode .projection-settings{display:flex!important;flex-direction:column!important;grid-template-columns:minmax(0,1fr)!important;grid-column:1/-1!important;width:100%!important;max-width:none!important;gap:10px!important}
 #hostPageProjectionSettings.ps-endgame-mode .projection-settings #psEndgameSettings{display:block!important;width:100%!important;grid-column:1/-1!important}
