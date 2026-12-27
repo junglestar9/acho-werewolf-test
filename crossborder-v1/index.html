@@ -1727,7 +1727,7 @@ function syncVictoryModal(p,engine={}){const modal=$('victoryModal');if(!modal)r
 $('victoryModalClose').onclick=()=> $('victoryModal').classList.add('hidden');
 function schedulePoll(){if(window.__achoPollingStopped||!s.mode||document.visibilityState!=='visible')return;const interval=window.__achoGameActive?3000:5000;timer=setTimeout(()=>{timer=null;if(window.__achoPollingStopped)return;if(document.visibilityState==='visible'&&!busy)refresh();schedulePoll()},interval)}
 function poll(){window.__achoPollingStopped=false;if(timer)clearTimeout(timer);timer=null;ensureRoomRealtime();refresh();schedulePoll()}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(timer)clearTimeout(timer);timer=null;return}if(document.visibilityState==='visible'){refresh();schedulePoll()}});window.addEventListener('focus',()=>refresh());window.addEventListener('online',()=>refresh());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(timer)clearTimeout(timer);timer=null;if(window.__achoScreenCountdownTimer){clearInterval(window.__achoScreenCountdownTimer);window.__achoScreenCountdownTimer=null}return}if(document.visibilityState==='visible'){refresh();if(s.mode==='screen'){updateLiveScreenCountdown();if(!window.__achoScreenCountdownTimer)window.__achoScreenCountdownTimer=setInterval(updateLiveScreenCountdown,1000)}schedulePoll()}});window.addEventListener('focus',()=>refresh());window.addEventListener('online',()=>refresh());
 
 function mountLiveScreenPreview(){
  const screen=$('screen'),preview=$('psPreview');
@@ -1750,18 +1750,18 @@ function renderLiveScreenState(state){
  const players=Array.isArray(state.players)?state.players:[];
  window.__achoActiveSpeakerSeat=state.phase==='day'&&state.dayFlow?.stage==='speech'?Number(state.dayFlow.currentSeat||0):0;
  if(typeof window.renderProjectionRoomPlayers==='function'){const signature=JSON.stringify([Number(window.__achoActiveSpeakerSeat||0),players.map(p=>[p.id,p.seat,p.name,p.alive,p.online,p.avatar,p.customAvatar,p.role,p.status])]);if(window.__achoScreenPlayersSignature!==signature){window.renderProjectionRoomPlayers(players);window.__achoScreenPlayersSignature=signature;}}
- const roundEl=$('psPreviewRound'),phaseEl=$('psPreviewPhase');
- if(roundEl)roundEl.textContent=Number(state.round)>0?'第 '+Number(state.round)+' 轮':'等待开局';
+ const roundEl=$('psPreviewRound'),phaseEl=$('psPreviewPhase'),roundText=Number(state.round)>0?'第 '+Number(state.round)+' 轮':'等待开局';
+ if(roundEl&&roundEl.textContent!==roundText)roundEl.textContent=roundText;
  const phaseNames={opening:'开局准备',night:'黑夜',day:'白天',hunter:'游侠反击',voting:'投票',runoff:'再次投票'};
  const flow=state.dayFlow||{},stageNames={speech:'个人发言',discussion:'自由讨论',voting:'投票'};
  const phaseText=state.screenTitle||((phaseNames[state.phase]||state.phase||'等待开局')+(stageNames[flow.stage]?' · '+stageNames[flow.stage]:''));
- if(phaseEl)phaseEl.textContent=phaseText;
+ if(phaseEl&&phaseEl.textContent!==phaseText)phaseEl.textContent=phaseText;
  const deadline=Number(state.countdownDeadline||state.openingOperationsDeadline||flow.deadline||0);
  window.__achoScreenDeadline=deadline>0?deadline:0;
  window.__achoScreenPaused=state.paused===true;
  updateLiveScreenCountdown();
  if(typeof window.setProjectionScreenPhase==='function')window.setProjectionScreenPhase(state.phase).catch(e=>console.warn('[Acho screen] background sync failed',e));
- if(!window.__achoScreenCountdownTimer)window.__achoScreenCountdownTimer=setInterval(updateLiveScreenCountdown,1000);
+ if(document.visibilityState==='visible'&&!window.__achoScreenCountdownTimer)window.__achoScreenCountdownTimer=setInterval(updateLiveScreenCountdown,1000);
  window.__achoGameActive=state.status==='in_game';
  window.renderAchoEndgameScene?.(state);
 }
