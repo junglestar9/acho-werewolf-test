@@ -3234,6 +3234,18 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview.acho-endgame-active .acho-eg-seat{width:auto!important}
 #psPreview.acho-endgame-active .acho-eg-player-role{width:max-content!important}
 
+/* Endgame settings panel: single-column layout, scoped away from live projection. */
+#hostPageProjectionSettings.ps-endgame-mode .projection-settings{display:flex!important;flex-direction:column!important;grid-template-columns:minmax(0,1fr)!important;grid-column:1/-1!important;width:100%!important;max-width:none!important;gap:10px!important}
+#hostPageProjectionSettings.ps-endgame-mode .projection-settings #psEndgameSettings{display:block!important;width:100%!important;grid-column:1/-1!important}
+#hostPageProjectionSettings.ps-endgame-mode .projection-settings #psEndgameSettings>.ps-accordion{width:100%!important;box-sizing:border-box!important}
+#hostPageProjectionSettings.ps-endgame-mode .projection-settings [data-live-only],
+#hostPageProjectionSettings.ps-endgame-mode .projection-settings>.ps-accordion{display:none!important}
+#hostPageProjectionSettings.ps-endgame-mode .projection-settings:before{content:none!important;display:none!important}
+#psEndgameSettings[hidden]{display:none!important}
+#psEndgameSettings label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#psEndgameSettings input[type=range]{flex:1;min-width:120px}
+#psEndgameSettings .muted{font-size:12px}
+
 /* 结算铭牌自由拖拽编辑弹窗 */
 #egPlaqueEditorDialog{width:min(760px,calc(100vw - 28px))}
 .eg-plaque-editor-stage{position:relative;width:100%;max-height:58vh;aspect-ratio:2.5/1;margin:10px auto;overflow:hidden;background:#080b12;border:1px solid #9a7b49;border-radius:10px;touch-action:none}
@@ -3302,7 +3314,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  const ENDGAME_ASSET_KEYS={egLightBg:'egLightBg',egDarkBg:'egDarkBg',egLightTitle:'egLightTitle',egDarkTitle:'egDarkTitle',egPlateBg:'egPlateBg',egPlateFrame:'egPlateFrame',egStatsFrame:'egStatsFrame'};
  const loadEndgameAssetUrls=async()=>{for(const [id,key] of Object.entries(ENDGAME_ASSET_KEYS)){const url=await window.loadProjectionEndgameAsset?.(key);if(url)endgameAssetUrls[id]=url}applyEndgameSettings()};
  window.refreshAchoEndgameAssets=loadEndgameAssetUrls;
- const cloneEndgameSettings=value=>{const v=value&&typeof value==='object'?value:{};const base={...ENDGAME_DEFAULTS,...v};if(Number(v.avatarSize)>55)base.avatarSize=24;if(Number(v.nameSize)>8)base.nameSize=3.2;if(Number(v.roleSize)>6.5)base.roleSize=2.8;base.plaqueLayout={...ENDGAME_DEFAULTS.plaqueLayout,...(v.plaqueLayout||{})};for(const part of ['avatar','seat','name','role'])base.plaqueLayout[part]={...ENDGAME_DEFAULTS.plaqueLayout[part],...(v.plaqueLayout?.[part]||{})};return base};
+ const cloneEndgameSettings=value=>{const v=value&&typeof value==='object'?value:{};const base={...ENDGAME_DEFAULTS,...v};['playerHeight','playerGap','avatarX','avatarY','seatX','seatY','nameX','nameY','roleX','roleY'].forEach(key=>delete base[key]);if(Number(v.avatarSize)>55)base.avatarSize=24;if(Number(v.nameSize)>8)base.nameSize=3.2;if(Number(v.roleSize)>6.5)base.roleSize=2.8;base.plaqueLayout={...ENDGAME_DEFAULTS.plaqueLayout,...(v.plaqueLayout||{})};for(const part of ['avatar','seat','name','role'])base.plaqueLayout[part]={...ENDGAME_DEFAULTS.plaqueLayout[part],...(v.plaqueLayout?.[part]||{})};return base};
  window.getAchoEndgameSettings=()=>({...endgameSettings});
  window.setAchoEndgameSettings=value=>{
   endgameSettings=cloneEndgameSettings(value);
