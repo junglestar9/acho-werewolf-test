@@ -3446,7 +3446,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   scene.classList.toggle('is-generic-preview',genericEndgame);
   scene.style.removeProperty('--eg-game-over-bg');
   scene.innerHTML='<div class="acho-eg-backdrop '+(genericEndgame?'generic':(wolf?'dark':'light'))+'"></div><div class="acho-eg-vignette"></div>'+
-   '<div class="acho-eg-intro"><div class="acho-eg-intro-mark">'+(wolf?'♜':'✧')+'</div><div class="acho-eg-intro-title">'+title+'</div><div class="acho-eg-intro-sub">THE FINAL RECKONING</div></div>'+
+   '<div class="acho-eg-intro"><div class="acho-eg-intro-mark">'+(state.previewVariant==='faction'?(wolf?'♜':'✧'):'✦')+'</div><div class="acho-eg-intro-title">'+(state.previewVariant==='faction'?title:'游戏结束')+'</div><div class="acho-eg-intro-sub">THE FINAL RECKONING</div></div>'+
    '<div class="acho-eg-results"><section class="acho-eg-side">'+teamMarkup(left)+'</section>'+center+'<section class="acho-eg-side">'+teamMarkup(right)+'</section></div>'+
    '<div class="acho-eg-reason">'+esc(reason)+'</div>';
   applyEndgameSettings();
