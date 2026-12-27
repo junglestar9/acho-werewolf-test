@@ -3113,6 +3113,11 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 @keyframes achoEgFade{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
 @media(max-width:760px){#psPreview .acho-eg-results{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:5px}#psPreview .acho-eg-player{grid-template-columns:22px minmax(0,1fr);padding:4px}#psPreview .acho-eg-avatar{display:none}#psPreview .acho-eg-stat-value{font-size:clamp(11px,2vw,18px)}}
 @media(prefers-reduced-motion:reduce){#psPreview .acho-eg-intro-mark,#psPreview .acho-eg-intro-title,#psPreview .acho-eg-results{animation:none!important}#psPreview .acho-endgame-scene.is-revealed .acho-eg-results{opacity:1;transform:none}#psPreview .acho-endgame-scene.is-revealed .acho-eg-intro{display:none}}
+
+/* Keep the role tag inline to the right of the player name */
+#psPreview .acho-eg-player-info{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:nowrap;text-align:center}
+#psPreview .acho-eg-player-name{display:inline-block;flex:0 1 auto;min-width:0;white-space:nowrap}
+#psPreview .acho-eg-player-role{display:inline-flex;align-items:center;flex:0 0 auto;margin:0;white-space:nowrap}
 </style>
 
 <script id="acho-gothic-endgame-script">
