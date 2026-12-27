@@ -276,6 +276,8 @@ test('Realtime refresh bursts are coalesced and adaptive polling sleeps between 
   assert.match(html, /timer=setTimeout\\(\\(\\)=>\\{timer=null;[\\s\\S]{0,160}schedulePoll\\(\\)\\},interval\\)/);
   assert.match(html, /document\\.visibilityState==='hidden'[\\s\\S]{0,120}clearTimeout\\(timer\\)/);
   assert.doesNotMatch(html, /function poll\\(\\)[\\s\\S]{0,300}setInterval\\(\\(\\)=>/);
+  assert.match(html, /function getScreenDanmakuSeatMap\\(\\)[\\s\\S]{0,220}seatMap=new Map\\(\\)/);
+  assert.match(html, /function flushScreenDanmaku\\(\\)[\\s\\S]{0,100}getScreenDanmakuSeatMap\\(\\)/);
   assert.match(html, /\\.on\\('broadcast',\\{event:'\\*'\\},\\(\\)=>queueRealtimeRefresh\\(\\)\\)/);
 });
 
