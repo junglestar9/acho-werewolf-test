@@ -1029,7 +1029,7 @@ input::placeholder,textarea::placeholder{
  <div class="projection-studio-head"><div><h3>🖥️ 投屏工作室</h3></div><span class="projection-local-tag">本机预设</span></div>
  <div class="projection-studio-grid projection-studio-grid-vertical">
   <div class="projection-preview-column">
-   <div class="projection-preview-toolbar"><strong>实时画面预览</strong><span>修改后即时呈现 · 16:9 投屏画面</span></div>
+   <div class="projection-preview-toolbar"><div class="ps-preview-heading"><strong id="psPreviewHeading">实时画面预览</strong><span id="psPreviewHint">修改后即时呈现 · 16:9 投屏画面</span></div><div class="ps-preview-mode-switch"><button type="button" id="psPreviewLiveMode" class="active">实时投屏</button><button type="button" id="psPreviewEndgameMode">结算页面</button></div></div>
    <div id="psPreview" class="projection-preview">
     <div class="ps-sky-glow"></div><img class="ps-table-title-image" src="assets/wolf-night-feast-title.png" alt="狼声夜宴">
     <div class="ps-info-panel"><span id="psPreviewRound">第 1 轮</span><span id="psPreviewPhase">白天 · 自由讨论</span><strong id="psPreviewTimer">05:00</strong></div>
@@ -3185,6 +3185,12 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  margin:0!important;padding:0!important;object-fit:cover!important;object-position:center!important;
  border:0!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important;transform:none!important;
 }
+/* Preview mode switch for live projection and endgame result page */
+.projection-preview-toolbar .ps-preview-heading{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ps-preview-mode-switch{display:flex;gap:7px;flex:0 0 auto}
+.ps-preview-mode-switch button{min-height:32px;padding:5px 13px;border:1px solid #796747;border-radius:7px;background:#1a2433;color:#d9c9a8;font-size:12px;font-weight:700;cursor:pointer}
+.ps-preview-mode-switch button.active{border-color:#d6b66d;background:linear-gradient(135deg,#76532f,#3c2930);color:#fff2d3;box-shadow:inset 0 0 0 1px #f1d59a33}
+@media(max-width:520px){.projection-preview-toolbar{gap:8px;flex-wrap:wrap}.ps-preview-mode-switch{width:100%}.ps-preview-mode-switch button{flex:1}}
 </style>
 
 <script id="acho-gothic-endgame-script">
@@ -3202,6 +3208,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  }).join('');
  window.renderAchoEndgameScene=state=>{
   const preview=root();if(!preview)return;
+  if(window.__psEndgamePreviewMode&&preview.closest('#hostPageProjectionSettings'))return;
   if(state?.status!=='ended'){preview.classList.remove('acho-endgame-active');preview.querySelector('.acho-endgame-scene')?.remove();window.__achoEndgameSignature='';return}
   const players=Array.isArray(state.players)?state.players:[];
   const winner=state.winner||state.winningFaction||state.winnerFaction||'';
@@ -3235,6 +3242,28 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   hero.onerror=()=>{hero.style.display='none';scene.querySelector('.acho-eg-hero-fallback').style.display='block'};
   window.setTimeout(()=>{if(scene.isConnected)scene.classList.add('is-revealed')},2200);
  };
+ const previewLiveButton=document.getElementById('psPreviewLiveMode');
+ const previewEndgameButton=document.getElementById('psPreviewEndgameMode');
+ const setPreviewModeButtons=mode=>{
+  previewLiveButton?.classList.toggle('active',mode==='live');
+  previewEndgameButton?.classList.toggle('active',mode==='endgame');
+  const heading=document.getElementById('psPreviewHeading'),hint=document.getElementById('psPreviewHint');
+  if(heading)heading.textContent=mode==='endgame'?'结算页面预览':'实时画面预览';
+  if(hint)hint.textContent=mode==='endgame'?'展示结算背景、玩家名单与胜负统计':'修改后即时呈现 · 16:9 投屏画面';
+ };
+ previewLiveButton?.addEventListener('click',()=>{
+  window.__psEndgamePreviewMode=false;
+  window.renderAchoEndgameScene?.({status:'live'});
+  window.renderProjectionRoomPlayers?.(window.__projectionStudioPlayers||[]);
+  setPreviewModeButtons('live');
+ });
+ previewEndgameButton?.addEventListener('click',()=>{
+  window.__psEndgamePreviewMode=true;
+  const current=Array.isArray(window.__projectionStudioPlayers)?window.__projectionStudioPlayers:[];
+  const demo=current.length?current.map((p,i)=>({...p,seat:Number(p.seat)||i+1,alive:p.alive!==false})):Array.from({length:11},(_,i)=>({seat:i+1,name:'测试玩家'+(i+1),roleName:i===0?'言灵师':i===1?'掌药者':i===10?'夜枭':'平民',alive:i!==10,avatar:''}));
+  window.renderAchoEndgameScene?.({status:'ended',winner:'dark',round:1,winReason:'黑夜降临，最后的幸存者已无处可逃',players:demo});
+  setPreviewModeButtons('endgame');
+ });
 })();
 </script>
 </html>
