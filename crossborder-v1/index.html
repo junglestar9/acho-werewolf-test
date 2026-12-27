@@ -3335,8 +3335,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  const ENDGAME_DEFAULTS={backgroundMode:'winner',avatarSize:24,seatSize:22,nameSize:3.2,roleSize:2.8,plaqueLayout:{avatar:{x:24,y:50},seat:{x:8,y:50},name:{x:68,y:40},role:{x:68,y:67}},showRoles:true};
  let endgameSettings={...ENDGAME_DEFAULTS};
  const endgameAssetUrls={};
+ const endgameAssetMeta={};
+ const warmEndgameImage=url=>new Promise(resolve=>{if(!url)return resolve(null);const img=new Image();img.decoding='async';img.onload=()=>resolve({width:img.naturalWidth,height:img.naturalHeight});img.onerror=()=>resolve(null);img.src=url;if(img.complete&&img.naturalWidth)resolve({width:img.naturalWidth,height:img.naturalHeight});});
  const ENDGAME_ASSET_KEYS={egLightBg:'egLightBg',egDarkBg:'egDarkBg',egLightTitle:'egLightTitle',egDarkTitle:'egDarkTitle',egPlateBg:'egPlateBg',egPlateFrame:'egPlateFrame',egStatsFrame:'egStatsFrame'};
- const loadEndgameAssetUrls=async()=>{for(const [id,key] of Object.entries(ENDGAME_ASSET_KEYS)){const url=await window.loadProjectionEndgameAsset?.(key);if(url)endgameAssetUrls[id]=url}applyEndgameSettings()};
+ const loadEndgameAssetUrls=async()=>{await Promise.all(Object.entries(ENDGAME_ASSET_KEYS).map(async([id,key])=>{const url=await window.loadProjectionEndgameAsset?.(key);if(url){endgameAssetUrls[id]=url;endgameAssetMeta[id]=await warmEndgameImage(url)}}));applyEndgameSettings()};
  window.refreshAchoEndgameAssets=loadEndgameAssetUrls;
  const cloneEndgameSettings=value=>{const v=value&&typeof value==='object'?value:{};const base={...ENDGAME_DEFAULTS,...v};['playerHeight','playerGap','avatarX','avatarY','seatX','seatY','nameX','nameY','roleX','roleY'].forEach(key=>delete base[key]);if(Number(v.avatarSize)>55)base.avatarSize=24;if(Number(v.nameSize)>8)base.nameSize=3.2;if(Number(v.roleSize)>6.5)base.roleSize=2.8;base.plaqueLayout={...ENDGAME_DEFAULTS.plaqueLayout,...(v.plaqueLayout||{})};for(const part of ['avatar','seat','name','role'])base.plaqueLayout[part]={...ENDGAME_DEFAULTS.plaqueLayout[part],...(v.plaqueLayout?.[part]||{})};return base};
  window.getAchoEndgameSettings=()=>({...endgameSettings});
@@ -3364,13 +3366,13 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    const frame=endgameAssetUrls.egStatsFrame;
    statsPanel.style.backgroundImage=frame?'url("'+frame+'")':'linear-gradient(135deg,rgba(30,25,25,.92),rgba(12,14,19,.94))';
    statsPanel.style.backgroundSize='100% 100%';statsPanel.style.backgroundPosition='center';statsPanel.style.backgroundRepeat='no-repeat';
-   if(frame){const probe=new Image();probe.onload=()=>{if(!statsPanel.isConnected)return;const ratio=probe.naturalWidth/probe.naturalHeight;if(Number.isFinite(ratio)&&ratio>0){statsPanel.style.aspectRatio=String(ratio);statsPanel.style.height='auto';statsPanel.style.maxHeight='30cqh';statsPanel.style.border='0';statsPanel.style.borderRadius='0';statsPanel.style.boxShadow='none';}};probe.src=frame;}
+   if(frame){const meta=endgameAssetMeta.egStatsFrame;if(meta?.width&&meta?.height){statsPanel.style.aspectRatio=String(meta.width/meta.height);statsPanel.style.height='auto';statsPanel.style.maxHeight='30cqh';statsPanel.style.border='0';statsPanel.style.borderRadius='0';statsPanel.style.boxShadow='none';}}
    else{statsPanel.style.aspectRatio='4.2 / 1';statsPanel.style.height='auto';}
   }
   const title=scene.querySelector('.acho-eg-hero');if(title){const titleUrl=generic?'':(wolf?endgameAssetUrls.egDarkTitle:endgameAssetUrls.egLightTitle);title.classList.toggle('dark-title',!generic&&wolf);title.classList.toggle('light-title',!generic&&!wolf);if(titleUrl){title.src=titleUrl;title.style.display='';}else{title.removeAttribute('src');title.style.display='none';}const fallback=scene.querySelector('.acho-eg-hero-fallback');if(fallback)fallback.style.display=generic?'none':(titleUrl?'none':'block');}
   scene.querySelectorAll('.acho-eg-player').forEach(player=>{
    const frame=endgameAssetUrls.egPlateFrame,bg=endgameAssetUrls.egPlateBg;
-   if(frame){const ratioProbe=new Image();ratioProbe.onload=()=>{if(scene.isConnected&&ratioProbe.naturalWidth&&ratioProbe.naturalHeight){const ratio=String(ratioProbe.naturalWidth/ratioProbe.naturalHeight);scene.style.setProperty('--eg-plaque-ratio',ratio);scene.querySelectorAll('.acho-eg-player').forEach(card=>card.style.setProperty('aspect-ratio',ratio,'important'));}};ratioProbe.src=frame;}
+   if(frame){const meta=endgameAssetMeta.egPlateFrame;if(meta?.width&&meta?.height)scene.style.setProperty('--eg-plaque-ratio',String(meta.width/meta.height));}
    player.style.setProperty('--eg-plaque-bg',bg?'url("'+bg+'")':'none');
    player.style.setProperty('--eg-plaque-frame',frame?'url("'+frame+'")':'none');
    player.style.setProperty('background-image','none','important');
