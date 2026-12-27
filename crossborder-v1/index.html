@@ -3315,6 +3315,12 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 /* Summary plaque live text: 15px, shifted upward by 5 percentage points. */
 
 
+
+/* Endgame role badges use each profession's own color, including eliminated players. */
+#psPreview .acho-eg-player-role.role-seer{background:linear-gradient(90deg,#83c9f2,#b9e4fa)!important;color:#123c58!important}
+#psPreview .acho-eg-player-role.role-witch{background:linear-gradient(90deg,#c6a8ef,#e3d4fb)!important;color:#40245f!important}
+#psPreview .acho-eg-player-role.role-wolf{background:linear-gradient(90deg,#a91f2b,#e34a50)!important;color:#fff5f2!important}
+#psPreview .acho-eg-player-role.role-villager{background:linear-gradient(90deg,#a8dcb5,#d1efd7)!important;color:#214b30!important}
 </style>
 
 <script id="acho-gothic-endgame-script">
@@ -3324,6 +3330,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const roleNames={wolf:'夜枭',seer:'言灵师',witch:'掌药者',hunter:'游侠',villager:'平民',夜枭:'夜枭',言灵师:'言灵师'};
  const roleOf=p=>{const raw=p.roleName||p.identityName||p.professionName||p.role||p.identity||p.profession||p.roleCode||'';return roleNames[String(raw)]||String(raw||'身份待揭晓')};
+ const roleClassOf=p=>{const raw=String(p.roleName||p.identityName||p.professionName||p.role||p.identity||p.profession||p.roleCode||'').trim();const keys={wolf:'wolf',夜枭:'wolf',seer:'seer',言灵师:'seer',witch:'witch',掌药者:'witch',villager:'villager',平民:'villager'};return keys[raw]||''};
  const darkWinner=w=>['狼人阵营','黑暗阵营','夜枭阵营','夜枭','狼人','狼人胜利','dark','wolf'].includes(String(w||'').trim().toLowerCase());
  const wolfPlayer=p=>{const faction=String(p.faction||p.factionName||p.factionAlias||p.team||'');const role=String(p.role||p.roleCode||p.identity||'');return faction==='wolf'||darkWinner(faction)||['wolf','夜枭','狼人'].includes(role)};
   const avatarFor=p=>{const valid=v=>typeof v==='string'&&/^(data:image\/|https?:\/\/|blob:|\/)/i.test(v.trim());const liveProjectionAvatar=window.getProjectionAvatarForSeat?.(p.seat);return valid(liveProjectionAvatar)?liveProjectionAvatar:(valid(p.customAvatar)?p.customAvatar:(valid(p.avatar)?p.avatar:''))};
@@ -3331,7 +3338,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    const alive=p.alive!==false,avatar=avatarFor(p),name=p.name||('玩家 '+p.seat);
    /* 结算页面独立使用自己的铭牌背景与外框，不继承实时投屏素材。 */
    /* 结算铭牌使用独立排版，不读取实时投屏的头像布局或头像缓存。 */
-   return '<article class="acho-eg-player '+(alive?'':'is-out')+'"><div class="acho-eg-seat" data-eg-part="seat">'+esc(p.seat??'')+'</div><div class="acho-eg-avatar" data-eg-part="avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'')+'</div><div class="acho-eg-player-info"><div class="acho-eg-player-name" data-eg-part="name">'+esc(name)+'</div><span class="acho-eg-player-role" data-eg-part="role">'+esc(roleOf(p))+'</span></div></article>';
+   return '<article class="acho-eg-player '+(alive?'':'is-out')+'"><div class="acho-eg-seat" data-eg-part="seat">'+esc(p.seat??'')+'</div><div class="acho-eg-avatar" data-eg-part="avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'')+'</div><div class="acho-eg-player-info"><div class="acho-eg-player-name" data-eg-part="name">'+esc(name)+'</div><span class="acho-eg-player-role role-'+roleClassOf(p)+'" data-eg-part="role">'+esc(roleOf(p))+'</span></div></article>';
   }).join('');
  const ENDGAME_DEFAULTS={backgroundMode:'winner',avatarSize:24,seatSize:22,nameSize:3.2,roleSize:2.8,plaqueLayout:{avatar:{x:24,y:50},seat:{x:8,y:50},name:{x:68,y:40},role:{x:68,y:67}},showRoles:true};
  let endgameSettings={...ENDGAME_DEFAULTS};
