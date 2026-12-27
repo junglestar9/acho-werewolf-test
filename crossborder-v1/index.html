@@ -3383,8 +3383,37 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  try{const saved=JSON.parse(localStorage.getItem('acho_endgame_settings_v1')||'null');if(saved)endgameSettings=cloneEndgameSettings(saved)}catch(_){}
  ['egBackgroundMode','egPlayerHeight','egPlayerGap','egAvatarSize','egAvatarX','egAvatarY','egSeatSize','egSeatX','egSeatY','egNameSize','egNameX','egNameY','egRoleSize','egRoleX','egRoleY','egShowRoles','egShowBadge','egShowStats','egShowReason'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const key=({egBackgroundMode:'backgroundMode',egPlayerHeight:'playerHeight',egPlayerGap:'playerGap',egAvatarSize:'avatarSize',egAvatarX:'avatarX',egAvatarY:'avatarY',egSeatSize:'seatSize',egSeatX:'seatX',egSeatY:'seatY',egNameSize:'nameSize',egNameX:'nameX',egNameY:'nameY',egRoleSize:'roleSize',egRoleX:'roleX',egRoleY:'roleY',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'})[id];const update=()=>{endgameSettings[key]=el.type==='checkbox'?el.checked:(el.type==='range'?Number(el.value):el.value);try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}applyEndgameSettings();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] live settings sync failed',error)),180)};el.addEventListener('input',update);el.addEventListener('change',update)});
  window.setAchoEndgameSettings(endgameSettings);
+ const egEditor=$('egPlaqueEditorDialog');
+ let egDrag=null;
+ const egDragParts=['avatar','seat','name','role'];
+ function syncEgPlaqueEditor(){
+  const stage=$('egPlaqueEditorStage');
+  egDragParts.forEach(part=>{
+   const el=stage.querySelector('[data-part="'+part+'"]');if(!el)return;
+   const x=Number(endgameSettings[part+'X']||0),y=Number(endgameSettings[part+'Y']||0);
+   el.style.transform='translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px))';
+   if(part==='avatar'){const size=Math.max(36,Math.min(110,Number(endgameSettings.avatarSize)||84));el.style.width=Math.min(46,size/2)+'px';el.style.height=Math.min(46,size/2)+'px';}
+   if(part==='seat')el.style.fontSize=Math.max(10,Math.min(48,Number(endgameSettings.seatSize)||19))+'px';
+   if(part==='name')el.style.fontSize=Math.max(10,Math.min(42,Number(endgameSettings.nameSize)||22))+'px';
+   if(part==='role')el.style.fontSize=Math.max(8,Math.min(32,Number(endgameSettings.roleSize)||14))+'px';
+  });
+ }
+ function openEgPlaqueEditor(){
+  const stage=$('egPlaqueEditorStage'),frame=$('egPlaqueEditorFrame'),bg=$('egPlaqueEditorBg');
+  frame.src=endgameAssetUrls.egPlateFrame||'';bg.src=endgameAssetUrls.egPlateBg||'';
+  const fit=()=>{const img=frame.naturalWidth?frame:bg;if(img.naturalWidth&&img.naturalHeight)stage.style.aspectRatio=img.naturalWidth+' / '+img.naturalHeight};
+  frame.onload=fit;bg.onload=fit;if(frame.complete||bg.complete)fit();
+  const avatar=window.getProjectionAvatarForSeat?.(1)||'';$('egPlaqueEditorAvatar').src=avatar;
+  syncEgPlaqueEditor();if(!egEditor.open)egEditor.showModal();
+ }
+ $('egPlaqueEditorClose').addEventListener('click',()=>egEditor.close());
+ $('egPlaqueEditorApply').addEventListener('click',()=>{syncEgPlaqueEditor();try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}applyEndgameSettings();window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] editor sync failed',error));egEditor.close()});
+ $('egPlaqueEditorStage').addEventListener('pointerdown',e=>{const item=e.target.closest('.eg-drag-item');if(!item)return;e.preventDefault();egDrag={part:item.dataset.part,startX:e.clientX,startY:e.clientY,baseX:Number(endgameSettings[item.dataset.part+'X']||0),baseY:Number(endgameSettings[item.dataset.part+'Y']||0)};item.setPointerCapture?.(e.pointerId)});
+ $('egPlaqueEditorStage').addEventListener('pointermove',e=>{if(!egDrag)return;const rect=$('egPlaqueEditorStage').getBoundingClientRect();const part=egDrag.part;endgameSettings[part+'X']=Math.round(Math.max(-rect.width/2,Math.min(rect.width/2,egDrag.baseX+e.clientX-egDrag.startX)));endgameSettings[part+'Y']=Math.round(Math.max(-rect.height/2,Math.min(rect.height/2,egDrag.baseY+e.clientY-egDrag.startY)));syncEgPlaqueEditor()});
+ $('egPlaqueEditorStage').addEventListener('pointerup',()=>{if(egDrag){egDrag=null}});
+ $('egPlaqueEditorStage').addEventListener('pointercancel',()=>{egDrag=null});
  const uploadLabels={egLightBg:'egLightBgStatus',egDarkBg:'egDarkBgStatus',egLightTitle:'egLightTitleStatus',egDarkTitle:'egDarkTitleStatus',egPlateBg:'egPlateBgStatus',egPlateFrame:'egPlateFrameStatus',egStatsFrame:'egStatsFrameStatus'};
- Object.entries(uploadLabels).forEach(([id,statusId])=>{const input=document.getElementById(id+'File');if(!input)return;input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{const url=await window.saveProjectionEndgameAsset?.(id,file);if(url)endgameAssetUrls[id]=url;const status=document.getElementById(statusId);if(status)status.textContent='已上传：'+file.name;applyEndgameSettings();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] asset sync failed',error)),250)}catch(error){const status=document.getElementById(statusId);if(status)status.textContent='上传失败：'+error.message}finally{input.value=''}})});
+ Object.entries(uploadLabels).forEach(([id,statusId])=>{const input=document.getElementById(id+'File');if(!input)return;input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{const url=await window.saveProjectionEndgameAsset?.(id,file);if(url)endgameAssetUrls[id]=url;const status=document.getElementById(statusId);if(status)status.textContent='已上传：'+file.name;applyEndgameSettings();if(id==='egPlateFrame')openEgPlaqueEditor();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] asset sync failed',error)),250)}catch(error){const status=document.getElementById(statusId);if(status)status.textContent='上传失败：'+error.message}finally{input.value=''}})});
  loadEndgameAssetUrls().catch(error=>console.warn('[Acho endgame assets]',error));
 
  window.renderAchoEndgameScene=state=>{
