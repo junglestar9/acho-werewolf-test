@@ -3121,8 +3121,8 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-player-role{display:inline-flex;align-items:center;flex:0 0 auto;margin:0;white-space:nowrap}
 
 /* Improve endgame player name and role readability */
-#psPreview .acho-eg-player-name{font-size:clamp(17px,1.45vw,21px)!important}
-#psPreview .acho-eg-player-role{font-size:clamp(12px,.98vw,14px)!important;padding:4px 10px!important}
+#psPreview .acho-eg-player-name{font-size:clamp(20px,1.7vw,25px)!important}
+#psPreview .acho-eg-player-role{font-size:clamp(14px,1.12vw,17px)!important;padding:5px 12px!important}
 </style>
 
 <script id="acho-gothic-endgame-script">
@@ -3133,7 +3133,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  const roleOf=p=>{const raw=p.roleName||p.identityName||p.professionName||p.role||p.identity||p.profession||p.roleCode||'';return roleNames[String(raw)]||String(raw||'身份待揭晓')};
  const darkWinner=w=>['狼人阵营','黑暗阵营','夜枭阵营','夜枭','狼人','狼人胜利','dark','wolf'].includes(String(w||'').trim().toLowerCase());
  const wolfPlayer=p=>{const faction=String(p.faction||p.factionName||p.factionAlias||p.team||'');const role=String(p.role||p.roleCode||p.identity||'');return faction==='wolf'||darkWinner(faction)||['wolf','夜枭','狼人'].includes(role)};
- const avatarFor=(p,index)=>{const valid=v=>typeof v==='string'&&/^(data:image\/|https?:\/\/|blob:|\/)/i.test(v.trim());const fromProjection=window.getProjectionAvatarForSeat?.(p.seat);return (valid(fromProjection)?fromProjection:'')||(valid(p.avatar)?p.avatar:'')||(valid(p.customAvatar)?p.customAvatar:'')||''};
+ const avatarFor=(p,index)=>{const valid=v=>typeof v==='string'&&/^(data:image\/|https?:\/\/|blob:|\/)/i.test(v.trim());const playerAvatar=valid(p.customAvatar)?p.customAvatar:(valid(p.avatar)?p.avatar:'');const fromProjection=window.getProjectionAvatarForSeat?.(p.seat);return playerAvatar||(valid(fromProjection)?fromProjection:'')||''};
  const renderPlayers=players=>players.slice().sort((a,b)=>Number(a.seat||0)-Number(b.seat||0)).map(p=>{
   const alive=p.alive!==false,avatar=avatarFor(p),name=p.name||('玩家 '+p.seat);
   return '<article class="acho-eg-player '+(alive?'':'is-out')+'"><div class="acho-eg-seat">'+esc(p.seat??'')+'</div><div class="acho-eg-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'✦')+'</div><div class="acho-eg-player-info"><div class="acho-eg-player-name">'+esc(name)+'</div><span class="acho-eg-player-role">'+esc(roleOf(p))+'</span></div></article>';
