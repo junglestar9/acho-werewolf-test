@@ -3343,12 +3343,15 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  };
  function applyEndgameSettings(){
   const scene=root()?.querySelector('.acho-endgame-scene');if(!scene)return;
-  const wolf=scene.querySelector('.acho-eg-backdrop')?.classList.contains('dark'),mode='winner';
   const backdrop=scene.querySelector('.acho-eg-backdrop');
+  const generic=scene.classList.contains('is-generic-preview')||backdrop?.classList.contains('generic');
+  const wolf=!!backdrop?.classList.contains('dark');
   if(backdrop){
-   backdrop.classList.toggle('forced-light',mode==='light');backdrop.classList.toggle('forced-dark',mode==='dark');
-   const bgUrl=(mode==='light'?endgameAssetUrls.egLightBg:mode==='dark'?endgameAssetUrls.egDarkBg:(wolf?endgameAssetUrls.egDarkBg:endgameAssetUrls.egLightBg));
-   backdrop.style.setProperty('background-image',bgUrl?'linear-gradient(180deg,rgba(8,8,12,.16),rgba(8,8,12,.62)),url("'+bgUrl+'")':'','important');
+   backdrop.classList.toggle('forced-light',!generic&&!wolf);
+   backdrop.classList.toggle('forced-dark',!generic&&wolf);
+   const bgUrl=generic?'':(wolf?endgameAssetUrls.egDarkBg:endgameAssetUrls.egLightBg);
+   if(generic){backdrop.style.removeProperty('background-image');}
+   else{backdrop.style.setProperty('background-image',bgUrl?'linear-gradient(180deg,rgba(8,8,12,.16),rgba(8,8,12,.62)),url("'+bgUrl+'")':'','important');}
   }
   const statsPanel=scene.querySelector('.acho-eg-stats');if(statsPanel){
    const frame=endgameAssetUrls.egStatsFrame;
@@ -3357,7 +3360,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    if(frame){const probe=new Image();probe.onload=()=>{if(!statsPanel.isConnected)return;const ratio=probe.naturalWidth/probe.naturalHeight;if(Number.isFinite(ratio)&&ratio>0){statsPanel.style.aspectRatio=String(ratio);statsPanel.style.height='auto';statsPanel.style.maxHeight='30cqh';statsPanel.style.border='0';statsPanel.style.borderRadius='0';statsPanel.style.boxShadow='none';}};probe.src=frame;}
    else{statsPanel.style.aspectRatio='4.2 / 1';statsPanel.style.height='auto';}
   }
-  const title=scene.querySelector('.acho-eg-hero');if(title){const titleUrl=endgameAssetUrls.egDarkTitle||endgameAssetUrls.egLightTitle;if(titleUrl){title.src=titleUrl;title.style.display='';}else{title.removeAttribute('src');title.style.display='none';}}
+  const title=scene.querySelector('.acho-eg-hero');if(title){const titleUrl=generic?'':(wolf?endgameAssetUrls.egDarkTitle:endgameAssetUrls.egLightTitle);title.classList.toggle('dark-title',!generic&&wolf);title.classList.toggle('light-title',!generic&&!wolf);if(titleUrl){title.src=titleUrl;title.style.display='';}else{title.removeAttribute('src');title.style.display='none';}const fallback=scene.querySelector('.acho-eg-hero-fallback');if(fallback)fallback.style.display=generic?'none':(titleUrl?'none':'block');}
   scene.querySelectorAll('.acho-eg-player').forEach(player=>{
    const frame=endgameAssetUrls.egPlateFrame,bg=endgameAssetUrls.egPlateBg;
    if(frame){const ratioProbe=new Image();ratioProbe.onload=()=>{if(scene.isConnected&&ratioProbe.naturalWidth&&ratioProbe.naturalHeight){const ratio=String(ratioProbe.naturalWidth/ratioProbe.naturalHeight);scene.style.setProperty('--eg-plaque-ratio',ratio);scene.querySelectorAll('.acho-eg-player').forEach(card=>card.style.setProperty('aspect-ratio',ratio,'important'));}};ratioProbe.src=frame;}
