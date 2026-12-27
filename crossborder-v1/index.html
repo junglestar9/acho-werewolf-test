@@ -3059,6 +3059,8 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview.acho-endgame-active>.ps-preview-danmaku{visibility:hidden!important}
 #psPreview .acho-endgame-scene{position:absolute;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;padding:clamp(10px,1.5vw,24px);box-sizing:border-box;color:#f4eee5;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 #psPreview .acho-eg-backdrop{position:absolute;inset:0;z-index:0;background-position:center;background-size:cover}
+#psPreview .acho-eg-backdrop.forced-light{background-image:linear-gradient(180deg,rgba(8,10,15,.08),rgba(8,10,15,.48)),url('assets/日出下的荒堡与乌鸦.png')!important;background-color:#34383d}
+#psPreview .acho-eg-backdrop.forced-dark{background-image:radial-gradient(circle at 50% 24%,rgba(151,24,34,.28),transparent 35%),linear-gradient(180deg,rgba(8,5,8,.24),rgba(8,5,8,.68)),url('assets/猩红月下的黑暗胜利.png')!important;background-color:#170e13}
 #psPreview .acho-eg-backdrop.light{background-image:linear-gradient(180deg,rgba(8,10,15,.08),rgba(8,10,15,.48)),url("assets/日出下的荒堡与乌鸦.png");background-color:#34383d}
 #psPreview .acho-eg-backdrop.dark{background-image:radial-gradient(circle at 50% 24%,rgba(151,24,34,.28),transparent 35%),linear-gradient(180deg,rgba(8,5,8,.24),rgba(8,5,8,.68)),url("assets/猩红月下的黑暗胜利.png");background-color:#170e13}
 #psPreview .acho-eg-backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5),transparent 24%,transparent 76%,rgba(0,0,0,.5)),linear-gradient(0deg,rgba(0,0,0,.62),transparent 36%,rgba(0,0,0,.24))}
@@ -3232,6 +3234,32 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const alive=p.alive!==false,avatar=avatarFor(p),name=p.name||('玩家 '+p.seat);
   const projectionLayout=window.getProjectionAvatarLayout?.()||{avatarSize:30,layout:{avatar:{x:48,y:34}}},avSize=Number(projectionLayout.avatarSize)||30,avPos=projectionLayout.layout?.avatar||{x:48,y:34};return '<article class="acho-eg-player '+(alive?'':'is-out')+'" style="--eg-avatar-size:'+avSize+'%;--eg-avatar-x:'+Number(avPos.x??48)+'%;--eg-avatar-y:'+Number(avPos.y??34)+'%"><div class="acho-eg-seat">'+esc(p.seat??'')+'</div><div class="acho-eg-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'')+'</div><div class="acho-eg-player-info"><div class="acho-eg-player-name">'+esc(name)+'</div><span class="acho-eg-player-role">'+esc(roleOf(p))+'</span></div></article>';
  }).join('');
+ const ENDGAME_DEFAULTS={backgroundMode:'winner',playerHeight:122,playerGap:9,showRoles:true,showBadge:true,showStats:true,showReason:true};
+ let endgameSettings={...ENDGAME_DEFAULTS};
+ const cloneEndgameSettings=value=>({...ENDGAME_DEFAULTS,...(value&&typeof value==='object'?value:{})});
+ window.getAchoEndgameSettings=()=>({...endgameSettings});
+ window.setAchoEndgameSettings=value=>{
+  endgameSettings=cloneEndgameSettings(value);
+  try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}
+  const fields={egBackgroundMode:'backgroundMode',egPlayerHeight:'playerHeight',egPlayerGap:'playerGap',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'};
+  Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.type==='checkbox'?el.checked=!!endgameSettings[key]:el.value=endgameSettings[key]});
+  applyEndgameSettings();
+ };
+ function applyEndgameSettings(){
+  const scene=root()?.querySelector('.acho-endgame-scene');if(!scene)return;
+  const wolf=scene.querySelector('.acho-eg-backdrop')?.classList.contains('dark'),mode=endgameSettings.backgroundMode;
+  const backdrop=scene.querySelector('.acho-eg-backdrop');if(backdrop){backdrop.classList.toggle('forced-light',mode==='light');backdrop.classList.toggle('forced-dark',mode==='dark')}
+  scene.querySelectorAll('.acho-eg-player').forEach(player=>{player.style.minHeight=Math.max(80,Math.min(150,Number(endgameSettings.playerHeight)||122))+'px'});
+  scene.querySelectorAll('.acho-eg-side').forEach(side=>{side.style.gap=Math.max(4,Math.min(24,Number(endgameSettings.playerGap)||9))+'px'});
+  scene.querySelectorAll('.acho-eg-player-role').forEach(role=>role.style.display=endgameSettings.showRoles?'':'none');
+  const badge=scene.querySelector('.acho-eg-hero');if(badge)badge.style.display=endgameSettings.showBadge?'':'none';
+  const stats=scene.querySelector('.acho-eg-stats');if(stats)stats.style.display=endgameSettings.showStats?'':'none';
+  const reason=scene.querySelector('.acho-eg-reason');if(reason)reason.style.display=endgameSettings.showReason?'':'none';
+  const h=document.getElementById('egPlayerHeightValue'),g=document.getElementById('egPlayerGapValue');if(h)h.textContent=endgameSettings.playerHeight+' px';if(g)g.textContent=endgameSettings.playerGap+' px';
+ }
+ try{const saved=JSON.parse(localStorage.getItem('acho_endgame_settings_v1')||'null');if(saved)endgameSettings=cloneEndgameSettings(saved)}catch(_){}
+ ['egBackgroundMode','egPlayerHeight','egPlayerGap','egShowRoles','egShowBadge','egShowStats','egShowReason'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const key=({egBackgroundMode:'backgroundMode',egPlayerHeight:'playerHeight',egPlayerGap:'playerGap',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'})[id];const update=()=>{endgameSettings[key]=el.type==='checkbox'?el.checked:(el.type==='range'?Number(el.value):el.value);try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}applyEndgameSettings()};el.addEventListener('input',update);el.addEventListener('change',update)});
+ window.setAchoEndgameSettings(endgameSettings);
  window.renderAchoEndgameScene=state=>{
   const preview=root();if(!preview)return;
   if(window.__psEndgamePreviewMode&&preview.closest('#hostPageProjectionSettings')&&!window.__psEndgamePreviewRendering)return;
@@ -3264,6 +3292,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    '<div class="acho-eg-intro"><div class="acho-eg-intro-mark">'+(wolf?'♜':'✧')+'</div><div class="acho-eg-intro-title">'+title+'</div><div class="acho-eg-intro-sub">THE FINAL RECKONING</div></div>'+
    '<div class="acho-eg-results"><section class="acho-eg-side">'+teamMarkup(left)+'</section>'+center+'<section class="acho-eg-side">'+teamMarkup(right)+'</section></div>'+
    '<div class="acho-eg-reason">'+esc(reason)+'</div>';
+  applyEndgameSettings();
   const hero=scene.querySelector('.acho-eg-hero');
   hero.onerror=()=>{hero.style.display='none';scene.querySelector('.acho-eg-hero-fallback').style.display='block'};
   window.setTimeout(()=>{if(scene.isConnected)scene.classList.add('is-revealed')},2200);
@@ -3271,8 +3300,8 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  window.syncAchoEndgamePreset=()=>{
   const preset=window.getProjectionEndgamePreset?.();if(!preset)return;
   const scene=root()?.querySelector('.acho-endgame-scene');if(!scene)return;
-  const backdrop=scene.querySelector('.acho-eg-backdrop');if(backdrop&&preset.backgroundUrl)backdrop.style.backgroundImage='linear-gradient(180deg,rgba(8,8,12,.16),rgba(8,8,12,.62)),url("'+String(preset.backgroundUrl).replace(/["\\\\]/g,'')+'")';
   scene.querySelectorAll('.acho-eg-player').forEach(player=>{if(preset.seatPlateUrl)player.style.backgroundImage='url("'+String(preset.seatPlateUrl).replace(/["\\\\]/g,'')+'")';else player.style.backgroundImage='';if(preset.seatBackgroundUrl)player.style.setProperty('--eg-seat-bg','url("'+String(preset.seatBackgroundUrl).replace(/["\\\\]/g,'')+'")');});
+  applyEndgameSettings();
  };
  const previewLiveButton=document.getElementById('psPreviewLiveMode');
  const previewEndgameButton=document.getElementById('psPreviewEndgameMode');
