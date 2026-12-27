@@ -3239,6 +3239,16 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview.acho-endgame-active .acho-eg-seat{width:auto!important}
 #psPreview.acho-endgame-active .acho-eg-player-role{width:max-content!important}
 
+/* Eliminated players keep the same full-color endgame plaque treatment. */
+#psPreview.acho-endgame-active .acho-eg-player.is-out{filter:none!important;opacity:1!important}
+#psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-avatar,
+#psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-avatar img,
+#psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-seat,
+#psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-name,
+#psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-role{filter:none!important;opacity:1!important;color:inherit}
+#psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-role{background:#77716a!important}
+
+
 /* Endgame settings panel: single-column layout, scoped away from live projection. */
 #hostPageProjectionSettings.ps-endgame-mode .projection-settings{display:flex!important;flex-direction:column!important;grid-template-columns:minmax(0,1fr)!important;grid-column:1/-1!important;width:100%!important;max-width:none!important;gap:10px!important}
 #hostPageProjectionSettings.ps-endgame-mode .projection-settings #psEndgameSettings{display:block!important;width:100%!important;grid-column:1/-1!important}
