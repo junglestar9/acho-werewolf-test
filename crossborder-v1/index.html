@@ -3156,6 +3156,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-side{height:100%!important;max-height:none!important;min-height:0!important;display:grid!important;grid-auto-flow:row;grid-auto-rows:100px!important;align-content:center!important;align-items:stretch!important;gap:20px!important;padding:8px 0!important;overflow:visible!important}
 #psPreview .acho-eg-player{height:100%!important;min-height:100px!important;max-height:100px!important;width:100%!important;align-self:stretch!important;box-sizing:border-box!important;padding:5px 10px!important}
 #psPreview .acho-eg-avatar{width:clamp(58px,5.4vw,72px)!important;height:clamp(58px,5.4vw,72px)!important;transform:translateX(8px)!important}
+
+/* Enforce a true circular avatar window, independent of the source image ratio */
+#psPreview .acho-eg-avatar{box-sizing:border-box!important;flex:0 0 clamp(64px,5.8vw,76px)!important;width:clamp(64px,5.8vw,76px)!important;height:clamp(64px,5.8vw,76px)!important;min-width:clamp(64px,5.8vw,76px)!important;min-height:clamp(64px,5.8vw,76px)!important;aspect-ratio:1/1!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important;overflow:hidden!important;justify-self:center!important;align-self:center!important}
+#psPreview .acho-eg-avatar img{box-sizing:border-box!important;display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;aspect-ratio:1/1!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important;transform:none!important}
 </style>
 
 <script id="acho-gothic-endgame-script">
