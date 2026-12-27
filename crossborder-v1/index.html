@@ -3280,6 +3280,31 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 .ps-preview-mode-switch button.active{border-color:#d6b66d;background:linear-gradient(135deg,#76532f,#3c2930);color:#fff2d3;box-shadow:inset 0 0 0 1px #f1d59a33}
 @media(max-width:520px){.projection-preview-toolbar{gap:8px;flex-wrap:wrap}.ps-preview-mode-switch{width:100%}.ps-preview-mode-switch button{flex:1}}
 
+/* Authoritative endgame plaque layout: override legacy fixed 84px portraits and 100px rows. */
+#psPreview.acho-endgame-active .acho-eg-side{
+ display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;
+ gap:clamp(4px,.65vh,8px)!important;padding:2px!important;height:100%!important;min-height:0!important;
+ overflow:hidden!important;
+}
+#psPreview.acho-endgame-active .acho-eg-player{
+ display:block!important;position:relative!important;flex:0 0 auto!important;
+ width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:var(--eg-plaque-ratio,2.97)!important;box-sizing:border-box!important;
+ padding:0!important;margin:0!important;overflow:visible!important;
+ grid-template-columns:none!important;gap:0!important;
+}
+#psPreview.acho-endgame-active .acho-eg-player-info{display:contents!important;margin:0!important;padding:0!important}
+#psPreview.acho-endgame-active .acho-eg-avatar{
+ display:block!important;position:absolute!important;grid-column:auto!important;grid-row:auto!important;
+ width:var(--eg-avatar-render-size,24%)!important;height:auto!important;min-width:0!important;min-height:0!important;
+ max-width:none!important;max-height:none!important;aspect-ratio:1!important;transform:translate(-50%,-50%)!important;
+}
+#psPreview.acho-endgame-active .acho-eg-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+#psPreview.acho-endgame-active .acho-eg-seat,
+#psPreview.acho-endgame-active .acho-eg-player-name,
+#psPreview.acho-endgame-active .acho-eg-player-role{position:absolute!important;transform:translate(-50%,-50%)!important;margin:0!important;max-width:none!important;white-space:nowrap!important}
+#psPreview.acho-endgame-active .acho-eg-seat{width:auto!important}
+
 /* Final endgame preview sizing: keep uploaded plaque's natural landscape ratio. */
 #psPreview.acho-endgame-active .acho-eg-results{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)!important;align-items:center!important}
 #psPreview.acho-endgame-active .acho-eg-side{display:grid!important;grid-auto-flow:row!important;grid-auto-rows:auto!important;align-content:center!important;align-items:center!important;justify-items:stretch!important;gap:clamp(5px,1.1vh,10px)!important;height:100%!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;padding:4px 2px!important}
@@ -3392,7 +3417,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    player.style.setProperty('position','relative','important');player.style.setProperty('display','block','important');player.style.setProperty('width','100%','important');player.style.setProperty('height','auto','important');player.style.setProperty('min-height','0','important');player.style.setProperty('max-height','none','important');player.style.setProperty('aspect-ratio','var(--eg-plaque-ratio,2.97)','important');player.style.setProperty('padding','0','important');player.style.setProperty('overflow','visible','important');
    const layout=endgameSettings.plaqueLayout||ENDGAME_DEFAULTS.plaqueLayout;
    const place=(part,selector,size)=>{const el=player.querySelector(selector);if(!el)return;const p=layout[part]||ENDGAME_DEFAULTS.plaqueLayout[part];el.style.setProperty('position','absolute','important');el.style.setProperty('left',Math.max(0,Math.min(100,Number(p.x)||0))+'%','important');el.style.setProperty('top',Math.max(0,Math.min(100,Number(p.y)||0))+'%','important');el.style.setProperty('transform','translate(-50%,-50%)','important');el.style.setProperty('z-index','3','important');el.style.setProperty('margin','0','important');el.style.setProperty('font-size',size+'cqw','important');};
-   const avatar=player.querySelector('.acho-eg-avatar');if(avatar){const size=Math.max(8,Math.min(55,Number(endgameSettings.avatarSize)||24));avatar.style.setProperty('width',size+'%','important');avatar.style.setProperty('height','auto','important');avatar.style.setProperty('aspect-ratio','1','important');avatar.style.setProperty('min-width','0','important');avatar.style.setProperty('min-height','0','important');place('avatar','.acho-eg-avatar',size);}
+   const avatar=player.querySelector('.acho-eg-avatar');if(avatar){const size=Math.max(8,Math.min(55,Number(endgameSettings.avatarSize)||24));player.style.setProperty('--eg-avatar-render-size',size+'%');avatar.style.setProperty('width',size+'%','important');avatar.style.setProperty('height','auto','important');avatar.style.setProperty('aspect-ratio','1','important');avatar.style.setProperty('min-width','0','important');avatar.style.setProperty('min-height','0','important');place('avatar','.acho-eg-avatar',size);}
    const seat=player.querySelector('.acho-eg-seat');if(seat){const width=Math.max(8,Math.min(40,Number(endgameSettings.seatSize)||22));seat.style.setProperty('width',width+'%','important');seat.style.setProperty('font-size','3.2cqw','important');place('seat','.acho-eg-seat',3.2);}
    place('name','.acho-eg-player-name',Math.max(3,Math.min(8,Number(endgameSettings.nameSize)||3.2)));
    place('role','.acho-eg-player-role',Math.max(2,Math.min(6.5,Number(endgameSettings.roleSize)||2.8)));
