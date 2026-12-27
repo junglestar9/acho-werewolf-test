@@ -1065,15 +1065,15 @@ input::placeholder,textarea::placeholder{
    <div id="psEndgameSettings" class="ps-endgame-settings" hidden>
     <details class="projection-setting-group ps-accordion" open data-eg-accordion="01"><summary><span class="ps-accordion-number">01</span><span class="ps-accordion-title">结算背景<small>胜利阵营对应的背景方案</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
      <p class="muted">背景会根据胜利阵营自动切换：光明阵营胜利使用对应背景，黑暗阵营胜利使用对应背景。</p>
-     <label>光明阵营胜利背景 <input id="egLightBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-     <label>黑暗阵营胜利背景 <input id="egDarkBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-     <label>光明阵营胜利标题 <input id="egLightTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-     <label>黑暗阵营胜利标题 <input id="egDarkTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-     <label>游戏总结铭牌图片 <input id="egStatsFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+     <label>光明阵营胜利背景 <input id="egLightBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="egLightBgStatus" class="muted" aria-live="polite">尚未上传</p>
+     <label>黑暗阵营胜利背景 <input id="egDarkBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="egDarkBgStatus" class="muted" aria-live="polite">尚未上传</p>
+     <label>光明阵营胜利标题 <input id="egLightTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="egLightTitleStatus" class="muted" aria-live="polite">尚未上传</p>
+     <label>黑暗阵营胜利标题 <input id="egDarkTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="egDarkTitleStatus" class="muted" aria-live="polite">尚未上传</p>
+     <label>游戏总结铭牌图片 <input id="egStatsFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="egStatsFrameStatus" class="muted" aria-live="polite">尚未上传</p>
     </div></details>
     <details class="projection-setting-group ps-accordion" data-eg-accordion="02"><summary><span class="ps-accordion-number">02</span><span class="ps-accordion-title">玩家名单<small>调整名单间距、铭牌大小与身份显示</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
-     <label>铭牌背景图片 <input id="egPlateBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-     <label>铭牌外框图片 <input id="egPlateFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+     <label>铭牌背景图片 <input id="egPlateBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="egPlateBgStatus" class="muted" aria-live="polite">尚未上传</p>
+     <label>铭牌外框图片 <input id="egPlateFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="egPlateFrameStatus" class="muted" aria-live="polite">尚未上传</p>
     </div></details>
    </div>
   </aside>
@@ -3431,9 +3431,11 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  $('egPlaqueEditorStage').addEventListener('pointerup',()=>{if(egDrag){egDrag=null;saveEgPlaqueLayout()}});
  $('egPlaqueEditorStage').addEventListener('pointercancel',()=>{if(egDrag){egDrag=null;saveEgPlaqueLayout()}});
  [['egEditorAvatarSize','avatarSize'],['egEditorSeatSize','seatSize'],['egEditorNameSize','nameSize'],['egEditorRoleSize','roleSize']].forEach(([id,key])=>$(id).addEventListener('input',e=>{endgameSettings[key]=Number(e.target.value);syncEgPlaqueEditor();applyEndgameSettings();saveEgPlaqueLayout()}));
- const uploadLabels={egLightBg:'egLightBgStatus',egDarkBg:'egDarkBgStatus',egLightTitle:'egLightTitleStatus',egDarkTitle:'egDarkTitleStatus',egStatsFrame:'egStatsFrameStatus',egPlateBg:'',egPlateFrame:''};
- Object.entries(uploadLabels).forEach(([id,statusId])=>{const input=document.getElementById(id+'File');if(!input)return;input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{const url=await window.saveProjectionEndgameAsset?.(id,file);if(url)endgameAssetUrls[id]=url;const status=document.getElementById(statusId);if(status)status.textContent='已上传：'+file.name;applyEndgameSettings();if(id==='egPlateFrame'||id==='egPlateBg')openEgPlaqueEditor();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] asset sync failed',error)),250)}catch(error){const status=document.getElementById(statusId);if(status)status.textContent='上传失败：'+error.message}finally{input.value=''}})});
- loadEndgameAssetUrls().catch(error=>console.warn('[Acho endgame assets]',error));
+ const uploadLabels={egLightBg:'egLightBgStatus',egDarkBg:'egDarkBgStatus',egLightTitle:'egLightTitleStatus',egDarkTitle:'egDarkTitleStatus',egStatsFrame:'egStatsFrameStatus',egPlateBg:'egPlateBgStatus',egPlateFrame:'egPlateFrameStatus'};
+ const showEndgameUploadStatus=(id,message)=>{const status=document.getElementById(uploadLabels[id]);if(status)status.textContent=message};
+ const restoreEndgameUploadStatuses=async()=>{for(const id of Object.keys(uploadLabels)){try{const blob=await (async()=>{const db=await new Promise((resolve,reject)=>{const req=indexedDB.open('acho_projection_assets_v1',1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});return await new Promise((resolve,reject)=>{const tx=db.transaction('images','readonly'),req=tx.objectStore('images').get(id);req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)}})})();showEndgameUploadStatus(id,blob?'本机已保存：'+(blob.name||'图片素材')+'；如需同步到其他设备，请点击保存设置。':'尚未上传')}catch(error){showEndgameUploadStatus(id,'读取本机素材状态失败：'+error.message)}}};
+ Object.entries(uploadLabels).forEach(([id,statusId])=>{const input=document.getElementById(id+'File');if(!input)return;input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;const status=document.getElementById(statusId);try{if(file.size>5*1024*1024)throw Error('图片超过 5 MB，请选择 5 MB 以内的图片。');if(!/^image\\/(png|jpeg|webp)$/.test(file.type))throw Error('只支持 JPG、PNG 或 WebP 图片。');showEndgameUploadStatus(id,'正在保存：'+file.name+'…');const url=await window.saveProjectionEndgameAsset?.(id,file);if(!url)throw Error('素材保存函数未返回图片地址，请刷新页面后重试。');endgameAssetUrls[id]=url;showEndgameUploadStatus(id,'本机已保存：'+file.name+'；请点击「保存设置」同步云端。');applyEndgameSettings();if(id==='egPlateFrame'||id==='egPlateBg')openEgPlaqueEditor()}catch(error){showEndgameUploadStatus(id,'上传失败：'+error.message)}finally{input.value=''}})});
+ loadEndgameAssetUrls().then(restoreEndgameUploadStatuses).catch(error=>console.warn('[Acho endgame assets]',error));
 
  window.renderAchoEndgameScene=state=>{
   const preview=root();if(!preview)return;
