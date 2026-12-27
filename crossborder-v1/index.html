@@ -1058,11 +1058,11 @@ input::placeholder,textarea::placeholder{
    <details class="projection-setting-group ps-accordion" data-live-only data-ps-accordion="06" ontoggle="if(this.open){document.querySelectorAll('#hostPageProjectionSettings .ps-accordion').forEach(x=>{if(x!==this)x.open=false})}" ><summary><span class="ps-accordion-number">06</span><span class="ps-accordion-title">弹幕<small>气泡图片、显示开关与字号</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body"><label>弹幕气泡框图片 <input id="psDanmakuFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传气泡框图片，建议使用透明背景 PNG。文字会显示在图片中央，单张最大 5 MB。</p><div id="psDanmakuFramePreview" class="ps-danmaku-frame-preview"></div><button id="psDanmakuFrameRemove" type="button" class="alt">移除气泡框图片</button><p id="psDanmakuFrameStatus" class="muted">使用默认弹幕气泡框。</p><label><input id="psShowDanmaku" type="checkbox" checked> 显示弹幕</label><label>弹幕大小 <input id="psDanmakuSize" type="range" min="12" max="26" value="18"></label></div></details>
    <div id="psEndgameSettings" class="ps-endgame-settings" hidden>
     <details class="projection-setting-group ps-accordion" open data-eg-accordion="01"><summary><span class="ps-accordion-number">01</span><span class="ps-accordion-title">结算背景<small>胜利阵营对应的背景方案</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
-     <p class="muted">背景会根据胜利阵营自动切换：光明阵营使用黎明背景，黑暗阵营使用血月背景。</p>
-     <label>黎明背景上传 <input id="egLightBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egLightBgStatus">使用默认黎明背景</p>
-     <label>血月背景上传 <input id="egDarkBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egDarkBgStatus">使用默认血月背景</p>
-     <label>光明阵营胜利标题图片 <input id="egLightTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egLightTitleStatus">使用默认胜利标题</p>
-     <label>黑暗阵营胜利标题图片 <input id="egDarkTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egDarkTitleStatus">使用默认胜利标题</p>
+     <p class="muted">背景会根据胜利阵营自动切换：光明阵营胜利使用对应背景，黑暗阵营胜利使用对应背景。</p>
+     <label>光明阵营胜利背景 <input id="egLightBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+     <label>黑暗阵营胜利背景 <input id="egDarkBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+     <label>光明阵营胜利标题 <input id="egLightTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+     <label>黑暗阵营胜利标题 <input id="egDarkTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
     </div></details>
     <details class="projection-setting-group ps-accordion" data-eg-accordion="02"><summary><span class="ps-accordion-number">02</span><span class="ps-accordion-title">玩家名单<small>调整名单间距、铭牌大小与身份显示</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
      <label>铭牌背景图片 <input id="egPlateBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egPlateBgStatus">使用默认铭牌背景</p>
