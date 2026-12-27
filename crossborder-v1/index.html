@@ -3371,6 +3371,9 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   }
   const title=scene.querySelector('.acho-eg-hero');if(title){const titleUrl=wolf?endgameAssetUrls.egDarkTitle:endgameAssetUrls.egLightTitle;if(titleUrl){title.src=titleUrl;title.style.display=endgameSettings.showBadge?'':'none';}else{title.removeAttribute('src');title.style.display='none';}}
   scene.querySelectorAll('.acho-eg-player').forEach(player=>{
+   const frame=endgameAssetUrls.egPlateFrame;
+   if(frame){player.style.setProperty('background-image','url("'+frame+'")','important');player.style.setProperty('background-size','100% 100%','important');player.style.setProperty('background-position','center','important');player.style.setProperty('background-repeat','no-repeat','important');player.style.setProperty('background-color','transparent','important');}
+   const avatarBg=player.querySelector('.acho-eg-avatar');if(avatarBg)avatarBg.style.setProperty('--eg-avatar-background',endgameAssetUrls.egPlateBg?'url("'+endgameAssetUrls.egPlateBg+'")':'none');
    player.style.setProperty('position','relative','important');player.style.setProperty('min-height',Math.max(80,Math.min(150,Number(endgameSettings.playerHeight)||122))+'px','important');
    const layout=endgameSettings.plaqueLayout||ENDGAME_DEFAULTS.plaqueLayout;
    const place=(part,selector,size)=>{const el=player.querySelector(selector);if(!el)return;const p=layout[part]||ENDGAME_DEFAULTS.plaqueLayout[part];el.style.setProperty('position','absolute','important');el.style.setProperty('left',Math.max(0,Math.min(100,Number(p.x)||0))+'%','important');el.style.setProperty('top',Math.max(0,Math.min(100,Number(p.y)||0))+'%','important');el.style.setProperty('transform','translate(-50%,-50%)','important');el.style.setProperty('z-index','3','important');el.style.setProperty('margin','0','important');el.style.setProperty('font-size',size+'cqw','important');};
