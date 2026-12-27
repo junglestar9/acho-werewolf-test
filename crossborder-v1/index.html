@@ -3105,6 +3105,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview.acho-endgame-active>.ps-info-panel,
 #psPreview.acho-endgame-active>.ps-table-surface,
 #psPreview.acho-endgame-active>.ps-preview-danmaku{visibility:hidden!important}
+/* 结算预览背景必须铺满 16:9 画布；内容留白由结算场景自身 padding 控制 */
+#psPreview.acho-endgame-active{padding:0!important;overflow:hidden!important}
+#psPreview.acho-endgame-active>.acho-endgame-scene{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important}
+
 #psPreview .acho-endgame-scene{position:absolute;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;padding:clamp(10px,1.5vw,24px);box-sizing:border-box;color:#f4eee5;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 #psPreview .acho-eg-backdrop{position:absolute;inset:0;z-index:0;background-position:center;background-size:cover}
 #psPreview .acho-eg-backdrop.generic{background:transparent!important;background-image:none!important}
