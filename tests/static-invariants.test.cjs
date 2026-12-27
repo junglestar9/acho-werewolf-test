@@ -278,6 +278,10 @@ test('Realtime refresh bursts are coalesced and adaptive polling sleeps between 
   assert.doesNotMatch(html, /function poll\(\)[\s\S]{0,300}setInterval\(\(\)=>/);
   assert.match(html, /function getScreenDanmakuSeatMap\(\)[\s\S]{0,220}seatMap=new Map\(\)/);
   assert.match(html, /function flushScreenDanmaku\(\)[\s\S]{0,100}getScreenDanmakuSeatMap\(\)/);
+  assert.match(html, /if\(roundEl&&roundEl\.textContent!==roundText\)roundEl\.textContent=roundText/);
+  assert.match(html, /if\(phaseEl&&phaseEl\.textContent!==phaseText\)phaseEl\.textContent=phaseText/);
+  assert.match(html, /if\(window\.__achoScreenCountdownTimer\)\{clearInterval\(window\.__achoScreenCountdownTimer\)/);
+  assert.match(html, /document\.visibilityState==='visible'&&!window\.__achoScreenCountdownTimer/);
   assert.match(html, /\.on\('broadcast',\{event:'\*'\},\(\)=>queueRealtimeRefresh\(\)\)/);
 });
 
