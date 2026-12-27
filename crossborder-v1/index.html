@@ -3267,8 +3267,12 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psEndgameSettings label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #psEndgameSettings input[type=range]{flex:1;min-width:120px}
 #psEndgameSettings .muted{font-size:12px}
+#hostPageProjectionSettings.ps-endgame-mode .projection-settings{display:flex!important;flex-direction:column!important;grid-template-columns:minmax(0,1fr)!important;grid-column:1/-1!important;width:100%!important;max-width:none!important;gap:10px!important}
+#hostPageProjectionSettings.ps-endgame-mode .projection-settings #psEndgameSettings{width:100%!important;grid-column:1/-1!important}
+#hostPageProjectionSettings.ps-endgame-mode .projection-settings #psEndgameSettings>.ps-accordion{width:100%!important;box-sizing:border-box!important}
+
 #hostPageProjectionSettings.ps-endgame-mode .projection-settings [data-live-only]{display:none!important}
-#hostPageProjectionSettings.ps-endgame-mode .projection-settings:before{content:'结算页面共用设置';display:block;margin:0 0 10px;padding:10px 12px;border:1px solid #786747;border-radius:9px;background:#202a3c;color:#e8d5ad;font-size:13px;font-weight:800}
+#hostPageProjectionSettings.ps-endgame-mode .projection-settings:before{content:none!important;display:none!important}
 /* Preview mode switch for live projection and endgame result page */
 .projection-preview-toolbar .ps-preview-heading{display:flex;flex-direction:column;gap:3px;min-width:0}
 .ps-preview-mode-switch{display:flex;gap:7px;flex:0 0 auto}
