@@ -271,14 +271,14 @@ test('screen player seats are rendered only when visible player data changes', (
 });
 
 test('Realtime refresh bursts are coalesced and adaptive polling sleeps between refreshes', () => {
-  assert.match(html, /function queueRealtimeRefresh\\(\\)[\\s\\S]{0,220}setTimeout\\(\\(\\)=>\\{realtimeRefreshTimer=0;refresh\\(\\)\\},120\\)/);
-  assert.match(html, /function schedulePoll\\(\\)[\\s\\S]{0,260}const interval=window\\.__achoGameActive\\?3000:5000/);
-  assert.match(html, /timer=setTimeout\\(\\(\\)=>\\{timer=null;[\\s\\S]{0,160}schedulePoll\\(\\)\\},interval\\)/);
-  assert.match(html, /document\\.visibilityState==='hidden'[\\s\\S]{0,120}clearTimeout\\(timer\\)/);
-  assert.doesNotMatch(html, /function poll\\(\\)[\\s\\S]{0,300}setInterval\\(\\(\\)=>/);
-  assert.match(html, /function getScreenDanmakuSeatMap\\(\\)[\\s\\S]{0,220}seatMap=new Map\\(\\)/);
-  assert.match(html, /function flushScreenDanmaku\\(\\)[\\s\\S]{0,100}getScreenDanmakuSeatMap\\(\\)/);
-  assert.match(html, /\\.on\\('broadcast',\\{event:'\\*'\\},\\(\\)=>queueRealtimeRefresh\\(\\)\\)/);
+  assert.match(html, /function queueRealtimeRefresh\(\)[\s\S]{0,220}setTimeout\(\(\)=>\{realtimeRefreshTimer=0;refresh\(\)\},120\)/);
+  assert.match(html, /function schedulePoll\(\)[\s\S]{0,260}const interval=window\.__achoGameActive\?3000:5000/);
+  assert.match(html, /timer=setTimeout\(\(\)=>\{timer=null;[\s\S]{0,160}schedulePoll\(\)\},interval\)/);
+  assert.match(html, /document\.visibilityState==='hidden'[\s\S]{0,120}clearTimeout\(timer\)/);
+  assert.doesNotMatch(html, /function poll\(\)[\s\S]{0,300}setInterval\(\(\)=>/);
+  assert.match(html, /function getScreenDanmakuSeatMap\(\)[\s\S]{0,220}seatMap=new Map\(\)/);
+  assert.match(html, /function flushScreenDanmaku\(\)[\s\S]{0,100}getScreenDanmakuSeatMap\(\)/);
+  assert.match(html, /\.on\('broadcast',\{event:'\*'\},\(\)=>queueRealtimeRefresh\(\)\)/);
 });
 
 test('confirmed duplicate CSS declarations stay deduplicated', () => {
