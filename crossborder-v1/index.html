@@ -3105,6 +3105,8 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-backdrop.generic:after{display:none!important}
 #psPreview .acho-endgame-scene.is-generic-preview .acho-eg-vignette{display:none!important}
 #psPreview .acho-endgame-scene.is-generic-preview .acho-eg-intro{display:grid!important;inset:0;z-index:5;background:radial-gradient(ellipse at center,rgba(0,0,0,.24),transparent 58%)}
+#psPreview .acho-endgame-scene.is-generic-preview.is-revealed .acho-eg-intro{animation:none!important;opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:none}
+#psPreview .acho-endgame-scene.is-generic-preview .acho-eg-intro-mark,#psPreview .acho-endgame-scene.is-generic-preview .acho-eg-intro-title{animation-fill-mode:forwards}
 #psPreview .acho-endgame-scene.is-generic-preview .acho-eg-results,#psPreview .acho-endgame-scene.is-generic-preview .acho-eg-reason,#psPreview .acho-endgame-scene.is-generic-preview .acho-eg-center{display:none!important}
 #psPreview .acho-eg-backdrop.forced-light,#psPreview .acho-eg-backdrop.light{background-image:linear-gradient(180deg,rgba(8,10,15,.08),rgba(8,10,15,.48));background-color:#34383d}
 #psPreview .acho-eg-backdrop.forced-dark,#psPreview .acho-eg-backdrop.dark{background-image:radial-gradient(circle at 50% 24%,rgba(151,24,34,.28),transparent 35%),linear-gradient(180deg,rgba(8,5,8,.24),rgba(8,5,8,.68));background-color:#170e13}
