@@ -3208,7 +3208,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  }).join('');
  window.renderAchoEndgameScene=state=>{
   const preview=root();if(!preview)return;
-  if(window.__psEndgamePreviewMode&&preview.closest('#hostPageProjectionSettings'))return;
+  if(window.__psEndgamePreviewMode&&preview.closest('#hostPageProjectionSettings')&&!window.__psEndgamePreviewRendering)return;
   if(state?.status!=='ended'){preview.classList.remove('acho-endgame-active');preview.querySelector('.acho-endgame-scene')?.remove();window.__achoEndgameSignature='';return}
   const players=Array.isArray(state.players)?state.players:[];
   const winner=state.winner||state.winningFaction||state.winnerFaction||'';
@@ -3261,7 +3261,8 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   window.__psEndgamePreviewMode=true;
   const current=Array.isArray(window.__projectionStudioPlayers)?window.__projectionStudioPlayers:[];
   const demo=current.length?current.map((p,i)=>({...p,seat:Number(p.seat)||i+1,alive:p.alive!==false})):Array.from({length:11},(_,i)=>({seat:i+1,name:'测试玩家'+(i+1),roleName:i===0?'言灵师':i===1?'掌药者':i===10?'夜枭':'平民',alive:i!==10,avatar:''}));
-  window.renderAchoEndgameScene?.({status:'ended',winner:'dark',round:1,winReason:'黑夜降临，最后的幸存者已无处可逃',players:demo});
+  window.__psEndgamePreviewRendering=true;
+  try{window.renderAchoEndgameScene?.({status:'ended',winner:'dark',round:1,winReason:'黑夜降临，最后的幸存者已无处可逃',players:demo});}finally{window.__psEndgamePreviewRendering=false;}
   setPreviewModeButtons('endgame');
  });
 })();
