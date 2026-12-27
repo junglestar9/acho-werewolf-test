@@ -3160,7 +3160,8 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-player-name{font-family:"Noto Serif SC","Songti SC",serif;font-size:clamp(14px,1.2vw,17px);line-height:1.3;font-weight:900;color:#fff7eb;text-shadow:0 1px 4px #000,0 0 5px #000}
 #psPreview .acho-eg-player-role{display:inline-block;width:max-content;max-width:100%;margin-top:5px;padding:3px 9px;border:0;border-radius:3px;background:linear-gradient(90deg,rgba(112,10,20,.98),rgba(112,10,20,.58));color:#fff4ec;font-size:clamp(10px,.82vw,12px);line-height:1.2;letter-spacing:.04em}
 #psPreview .acho-eg-status{display:none!important}
-#psPreview .acho-eg-player.is-out{opacity:.72;filter:grayscale(.72)}
+#psPreview .acho-eg-player.is-out{opacity:1;filter:none}
+ #psPreview .acho-eg-player.is-out .acho-eg-player-role{filter:none!important;opacity:1!important;background:linear-gradient(90deg,rgba(112,10,20,.98),rgba(112,10,20,.58))!important;color:#fff4ec!important}
 
 #psPreview .acho-eg-center{display:grid;grid-template-rows:auto auto;gap:clamp(8px,1.6vh,18px);align-items:center;text-align:center;min-width:0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
 #psPreview .acho-eg-hero{display:block;width:min(100%,1200px);height:auto;max-height:54vh;object-fit:contain;justify-self:center;filter:drop-shadow(0 8px 16px #000c)}
@@ -3252,7 +3253,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-seat,
 #psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-name,
 #psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-role{filter:none!important;opacity:1!important;color:inherit}
-#psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-role{background:#77716a!important}
+#psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-role{background:linear-gradient(90deg,rgba(112,10,20,.98),rgba(112,10,20,.58))!important;color:#fff4ec!important;filter:none!important;opacity:1!important}
 
 
 /* Endgame settings panel: single-column layout, scoped away from live projection. */
