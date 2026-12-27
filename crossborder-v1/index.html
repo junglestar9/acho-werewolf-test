@@ -1069,10 +1069,6 @@ input::placeholder,textarea::placeholder{
      <label>玩家名单间距 <input id="egPlayerGap" type="range" min="4" max="24" step="1"><span class="muted" id="egPlayerGapValue"></span></label>
      <label>铭牌背景图片 <input id="egPlateBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egPlateBgStatus">使用默认铭牌背景</p>
      <label>铭牌外框图片 <input id="egPlateFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egPlateFrameStatus">使用默认铭牌外框</p>
-     <label>玩家头像大小 <input id="egAvatarSize" type="range" min="36" max="110" step="2"><span class="muted" id="egAvatarSizeValue"></span></label>
-     <label>号码字体大小 <input id="egSeatSize" type="range" min="10" max="48" step="1"><span class="muted" id="egSeatSizeValue"></span></label>
-     <label>玩家名字大小 <input id="egNameSize" type="range" min="10" max="42" step="1"><span class="muted" id="egNameSizeValue"></span></label>
-     <label>玩家身份大小 <input id="egRoleSize" type="range" min="8" max="32" step="1"><span class="muted" id="egRoleSizeValue"></span></label>
      <label><input id="egShowRoles" type="checkbox"> 显示玩家身份</label>
      <p class="muted">头像读取实时投屏当前头像；头像、号码、名字和身份均可独立调整。</p>
     </div></details>
@@ -3292,6 +3288,17 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 .eg-drag-seat{font:700 clamp(12px,2.4cqw,24px) Georgia,serif;color:#fff}
 .eg-drag-name{font:800 clamp(12px,2.2cqw,22px) "Noto Serif SC",serif;color:#fff;white-space:nowrap}
 .eg-drag-role{font:700 clamp(10px,1.6cqw,16px) "Noto Serif SC",serif;color:#fff;background:#762b36;padding:3px 7px;white-space:nowrap}
+
+/* Endgame editor deliberately shares the live projection plaque editor coordinate system. */
+#egPlaqueEditorStage.ps-editor-stage{max-height:58vh}
+#egPlaqueEditorStage .ps-layout-item{left:var(--x,50%);top:var(--y,50%);cursor:grab;touch-action:none;outline:1px dashed #d8b66e;outline-offset:3px}
+#egPlaqueEditorStage .ps-avatar{width:var(--ps-editor-avatar-size,24%);height:auto;aspect-ratio:1;overflow:hidden;border-radius:50%;background:#18202a}
+#egPlaqueEditorStage .ps-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+#egPlaqueEditorStage .ps-number{width:var(--ps-editor-number-size,22%);font-size:calc(3.2 * 1cqw);color:#f3e8d7}
+#egPlaqueEditorStage .ps-name{font-size:calc(var(--ps-name-size,3.2) * 1cqw);color:#fff7eb}
+#egPlaqueEditorStage .ps-role{font-size:calc(var(--ps-role-size,2.8) * 1cqw);color:#fff4ec}
+#psPreview .acho-endgame-scene .acho-eg-player-info{position:static!important;transform:none!important;display:contents!important}
+#psPreview .acho-endgame-scene .acho-eg-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 
 /* 主持端预览保持16:9；只压缩结算内容本身，实际投屏不受影响。 */
 #psPreview.acho-endgame-active .acho-eg-results{height:100%!important;width:100%!important;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)!important;gap:4px!important;padding:2px!important;box-sizing:border-box}
