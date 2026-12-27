@@ -3033,7 +3033,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 .projection-preview-toolbar{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px;color:#f3dfb4}
 .projection-preview-toolbar strong{font-size:16px}
 .projection-preview-toolbar span{font-size:12px;color:#aab8cc}
-.projection-preview{min-height:0!important;aspect-ratio:16/10!important;padding:clamp(10px,2vw,22px)!important;border:1px solid #a88a57!important;border-radius:14px!important;box-shadow:0 12px 30px #05091488,inset 0 0 0 1px #e0c17a22}
+.projection-preview{min-height:0!important;aspect-ratio:16/9!important;padding:clamp(10px,2vw,22px)!important;border:1px solid #a88a57!important;border-radius:14px!important;box-shadow:0 12px 30px #05091488,inset 0 0 0 1px #e0c17a22}
 .projection-settings{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;align-items:start}
 .projection-setting-group.ps-accordion{display:block;min-width:0;padding:0!important;overflow:hidden;border:1px solid #53627a!important;border-radius:13px!important;background:linear-gradient(145deg,#26354b,#1b283c)!important;box-shadow:0 5px 14px #070d1a44;transition:border-color .18s,background .18s}
 .ps-accordion[open]{grid-column:span 2;border-color:#b99556!important;background:linear-gradient(145deg,#293950,#1b293e)!important}
@@ -3270,26 +3270,24 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 .ps-preview-mode-switch button.active{border-color:#d6b66d;background:linear-gradient(135deg,#76532f,#3c2930);color:#fff2d3;box-shadow:inset 0 0 0 1px #f1d59a33}
 @media(max-width:520px){.projection-preview-toolbar{gap:8px;flex-wrap:wrap}.ps-preview-mode-switch{width:100%}.ps-preview-mode-switch button{flex:1}}
 
-/* 主持端结算预览缩放：按预览框尺寸排版，避免桌面视口单位把内容撑大。 */
-#psPreview.acho-endgame-active{container-type:size}
-#psPreview.acho-endgame-active .acho-eg-results{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)!important;gap:4px!important;padding:2px!important;box-sizing:border-box}
-#psPreview.acho-endgame-active .acho-eg-side{grid-auto-rows:minmax(0,1fr)!important;gap:4px!important;padding:2px!important;overflow:hidden!important}
+/* 主持端预览保持16:9；只压缩结算内容本身，实际投屏不受影响。 */
+#psPreview.acho-endgame-active .acho-eg-results{height:100%!important;width:100%!important;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)!important;gap:4px!important;padding:2px!important;box-sizing:border-box}
+#psPreview.acho-endgame-active .acho-eg-side{height:100%!important;min-height:0!important;max-height:100%!important;grid-auto-rows:minmax(0,1fr)!important;align-content:stretch!important;gap:4px!important;padding:2px!important;overflow:hidden!important}
 #psPreview.acho-endgame-active .acho-eg-player{width:96%!important;height:100%!important;min-height:0!important;max-height:none!important;padding:2px 4px!important;grid-template-columns:18px 34px minmax(0,1fr)!important;column-gap:3px!important;box-sizing:border-box}
-#psPreview.acho-endgame-active .acho-eg-seat{font-size:clamp(9px,2.1cqh,15px)!important}
+#psPreview.acho-endgame-active .acho-eg-seat{font-size:clamp(9px,1.6cqh,15px)!important}
 #psPreview.acho-endgame-active .acho-eg-avatar{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
 #psPreview.acho-endgame-active .acho-eg-player-info{margin:0!important;padding:0!important;gap:3px!important;flex-wrap:wrap!important;justify-content:center!important}
-#psPreview.acho-endgame-active .acho-eg-player-name{font-size:clamp(9px,2.2cqh,15px)!important;line-height:1.1!important}
-#psPreview.acho-endgame-active .acho-eg-player-role{font-size:clamp(8px,1.8cqh,12px)!important;padding:1px 4px!important;line-height:1.1!important}
-#psPreview.acho-endgame-active .acho-eg-center{gap:5px!important;max-width:100%;align-self:center}
-#psPreview.acho-endgame-active .acho-eg-hero{max-height:30cqh!important;width:min(100%,520px)!important}
-#psPreview.acho-endgame-active .acho-eg-hero.light-title{width:min(108%,580px)!important;max-height:32cqh!important;transform:scale(1.02)!important}
-#psPreview.acho-endgame-active .acho-eg-stats{max-width:92%;aspect-ratio:4.2/1}
-#psPreview.acho-endgame-active .acho-eg-stat-value{font-size:clamp(10px,3cqh,20px)!important}
-#psPreview.acho-endgame-active .acho-eg-intro-mark{font-size:clamp(30px,10cqh,70px)!important}
-#psPreview.acho-endgame-active .acho-eg-intro-title{font-size:clamp(20px,6cqh,42px)!important}
-#psPreview.acho-endgame-active .acho-eg-intro-sub{font-size:clamp(8px,1.5cqh,11px)!important}
-#psPreview.acho-endgame-active .acho-eg-reason{font-size:clamp(7px,1.3cqh,10px)!important;bottom:2px}
-
+#psPreview.acho-endgame-active .acho-eg-player-name{font-size:clamp(9px,1.8cqh,15px)!important;line-height:1.1!important}
+#psPreview.acho-endgame-active .acho-eg-player-role{font-size:clamp(8px,1.45cqh,12px)!important;padding:1px 4px!important;line-height:1.1!important}
+#psPreview.acho-endgame-active .acho-eg-center{gap:5px!important;max-width:100%;max-height:100%;align-self:center}
+#psPreview.acho-endgame-active .acho-eg-hero{max-height:28cqh!important;width:min(100%,520px)!important}
+#psPreview.acho-endgame-active .acho-eg-hero.light-title{width:min(108%,580px)!important;max-height:30cqh!important;transform:scale(1.02)!important}
+#psPreview.acho-endgame-active .acho-eg-stats{max-width:92%;max-height:30cqh}
+#psPreview.acho-endgame-active .acho-eg-stat-value{font-size:clamp(10px,2.1cqh,20px)!important}
+#psPreview.acho-endgame-active .acho-eg-intro-mark{font-size:clamp(30px,7cqh,70px)!important}
+#psPreview.acho-endgame-active .acho-eg-intro-title{font-size:clamp(20px,4.2cqh,42px)!important}
+#psPreview.acho-endgame-active .acho-eg-intro-sub{font-size:clamp(8px,1.1cqh,11px)!important}
+#psPreview.acho-endgame-active .acho-eg-reason{font-size:clamp(7px,1cqh,10px)!important;bottom:2px}
 </style>
 
 <script id="acho-gothic-endgame-script">
