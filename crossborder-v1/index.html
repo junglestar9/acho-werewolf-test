@@ -1070,17 +1070,9 @@ input::placeholder,textarea::placeholder{
      <label>铭牌背景图片 <input id="egPlateBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egPlateBgStatus">使用默认铭牌背景</p>
      <label>铭牌外框图片 <input id="egPlateFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egPlateFrameStatus">使用默认铭牌外框</p>
      <label>玩家头像大小 <input id="egAvatarSize" type="range" min="36" max="110" step="2"><span class="muted" id="egAvatarSizeValue"></span></label>
-     <label>头像左右位置 <input id="egAvatarX" type="range" min="-80" max="80" step="1"><span class="muted" id="egAvatarXValue"></span></label>
-     <label>头像上下位置 <input id="egAvatarY" type="range" min="-60" max="60" step="1"><span class="muted" id="egAvatarYValue"></span></label>
      <label>号码字体大小 <input id="egSeatSize" type="range" min="10" max="48" step="1"><span class="muted" id="egSeatSizeValue"></span></label>
-     <label>号码左右位置 <input id="egSeatX" type="range" min="-80" max="80" step="1"><span class="muted" id="egSeatXValue"></span></label>
-     <label>号码上下位置 <input id="egSeatY" type="range" min="-60" max="60" step="1"><span class="muted" id="egSeatYValue"></span></label>
      <label>玩家名字大小 <input id="egNameSize" type="range" min="10" max="42" step="1"><span class="muted" id="egNameSizeValue"></span></label>
-     <label>名字左右位置 <input id="egNameX" type="range" min="-80" max="80" step="1"><span class="muted" id="egNameXValue"></span></label>
-     <label>名字上下位置 <input id="egNameY" type="range" min="-60" max="60" step="1"><span class="muted" id="egNameYValue"></span></label>
      <label>玩家身份大小 <input id="egRoleSize" type="range" min="8" max="32" step="1"><span class="muted" id="egRoleSizeValue"></span></label>
-     <label>身份左右位置 <input id="egRoleX" type="range" min="-80" max="80" step="1"><span class="muted" id="egRoleXValue"></span></label>
-     <label>身份上下位置 <input id="egRoleY" type="range" min="-60" max="60" step="1"><span class="muted" id="egRoleYValue"></span></label>
      <label><input id="egShowRoles" type="checkbox"> 显示玩家身份</label>
      <p class="muted">头像读取实时投屏当前头像；头像、号码、名字和身份均可独立调整。</p>
     </div></details>
@@ -1123,12 +1115,17 @@ input::placeholder,textarea::placeholder{
 </dialog>
 <dialog id="egPlaqueEditorDialog" class="projection-editor-dialog">
  <div class="projection-editor-head"><div><h3>编辑结算玩家铭牌</h3><p class="muted">直接拖动头像、号码、名字或身份，调整到外框合适的位置。</p></div><button type="button" class="alt" id="egPlaqueEditorClose">关闭</button></div>
- <div class="projection-editor-preview-column"><div id="egPlaqueEditorStage" class="eg-plaque-editor-stage">
-  <img id="egPlaqueEditorFrame" alt=""><img id="egPlaqueEditorBg" alt="">
-  <div class="eg-drag-item eg-drag-avatar" data-part="avatar"><img id="egPlaqueEditorAvatar" alt="头像"></div>
-  <b class="eg-drag-item eg-drag-seat" data-part="seat">01</b>
-  <span class="eg-drag-item eg-drag-name" data-part="name">玩家名字</span>
-  <span class="eg-drag-item eg-drag-role" data-part="role">玩家身份</span>
+ <div class="projection-editor-preview-column"><div class="projection-editor-workarea"><div class="projection-editor-preview-column"><div id="egPlaqueEditorStage" class="ps-editor-stage eg-plaque-editor-stage">
+  <img id="egPlaqueEditorBg" class="ps-editor-background" alt="铭牌背景"><img id="egPlaqueEditorFrame" alt="铭牌外框">
+  <span class="ps-layout-item ps-editor-item ps-avatar eg-drag-item" data-part="avatar"><img id="egPlaqueEditorAvatar" alt="头像"></span>
+  <b class="ps-layout-item ps-editor-item ps-number eg-drag-item" data-part="seat">01</b>
+  <i class="ps-layout-item ps-editor-item ps-name eg-drag-item" data-part="name">玩家名字</i>
+  <small class="ps-layout-item ps-editor-item ps-role eg-drag-item" data-part="role">玩家身份</small>
+ </div></div><div class="projection-editor-size-controls">
+  <label>头像大小 <input id="egEditorAvatarSize" type="range" min="8" max="55" step="1"></label>
+  <label>号码大小 <input id="egEditorSeatSize" type="range" min="8" max="40" step="1"></label>
+  <label>名字大小 <input id="egEditorNameSize" type="range" min="3" max="8" step="0.2"></label>
+  <label>身份大小 <input id="egEditorRoleSize" type="range" min="2" max="6.5" step="0.1"></label>
  </div></div>
  <div class="projection-editor-foot"><span class="muted">拖动元素即可自由定位，保存后应用到所有玩家。</span><button type="button" id="egPlaqueEditorApply">完成并应用</button></div>
 </dialog>
@@ -3330,20 +3327,20 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    const alive=p.alive!==false,avatar=avatarFor(p),name=p.name||('玩家 '+p.seat);
    /* 结算页面独立使用自己的铭牌背景与外框，不继承实时投屏素材。 */
    /* 结算铭牌使用独立排版，不读取实时投屏的头像布局或头像缓存。 */
-   const avSize=30,avPos={x:48,y:34};return '<article class="acho-eg-player '+(alive?'':'is-out')+'" style="--eg-avatar-size:'+avSize+'%;--eg-avatar-x:'+avPos.x+'%;--eg-avatar-y:'+avPos.y+'%"><div class="acho-eg-seat">'+esc(p.seat??'')+'</div><div class="acho-eg-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'')+'</div><div class="acho-eg-player-info"><div class="acho-eg-player-name">'+esc(name)+'</div><span class="acho-eg-player-role">'+esc(roleOf(p))+'</span></div></article>';
+   return '<article class="acho-eg-player '+(alive?'':'is-out')+'"><div class="acho-eg-seat" data-eg-part="seat">'+esc(p.seat??'')+'</div><div class="acho-eg-avatar" data-eg-part="avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'')+'</div><div class="acho-eg-player-info"><div class="acho-eg-player-name" data-eg-part="name">'+esc(name)+'</div><span class="acho-eg-player-role" data-eg-part="role">'+esc(roleOf(p))+'</span></div></article>';
   }).join('');
- const ENDGAME_DEFAULTS={backgroundMode:'winner',playerHeight:122,playerGap:9,avatarSize:84,avatarX:0,avatarY:0,seatSize:19,seatX:0,seatY:0,nameSize:22,nameX:0,nameY:0,roleSize:14,roleX:0,roleY:0,showRoles:true,showBadge:true,showStats:true,showReason:true};
+ const ENDGAME_DEFAULTS={backgroundMode:'winner',playerHeight:122,playerGap:9,avatarSize:24,seatSize:22,nameSize:3.2,roleSize:2.8,plaqueLayout:{avatar:{x:24,y:50},seat:{x:8,y:50},name:{x:68,y:40},role:{x:68,y:67}},showRoles:true,showBadge:true,showStats:true,showReason:true};
  let endgameSettings={...ENDGAME_DEFAULTS};
  const endgameAssetUrls={};
  const ENDGAME_ASSET_KEYS={egLightBg:'egLightBg',egDarkBg:'egDarkBg',egLightTitle:'egLightTitle',egDarkTitle:'egDarkTitle',egPlateBg:'egPlateBg',egPlateFrame:'egPlateFrame',egStatsFrame:'egStatsFrame'};
  const loadEndgameAssetUrls=async()=>{for(const [id,key] of Object.entries(ENDGAME_ASSET_KEYS)){const url=await window.loadProjectionEndgameAsset?.(key);if(url)endgameAssetUrls[id]=url}applyEndgameSettings()};
  window.refreshAchoEndgameAssets=loadEndgameAssetUrls;
- const cloneEndgameSettings=value=>({...ENDGAME_DEFAULTS,...(value&&typeof value==='object'?value:{})});
+ const cloneEndgameSettings=value=>{const v=value&&typeof value==='object'?value:{};const base={...ENDGAME_DEFAULTS,...v};if(Number(v.avatarSize)>55)base.avatarSize=24;if(Number(v.nameSize)>8)base.nameSize=3.2;if(Number(v.roleSize)>6.5)base.roleSize=2.8;base.plaqueLayout={...ENDGAME_DEFAULTS.plaqueLayout,...(v.plaqueLayout||{})};for(const part of ['avatar','seat','name','role'])base.plaqueLayout[part]={...ENDGAME_DEFAULTS.plaqueLayout[part],...(v.plaqueLayout?.[part]||{})};return base};
  window.getAchoEndgameSettings=()=>({...endgameSettings});
  window.setAchoEndgameSettings=value=>{
   endgameSettings=cloneEndgameSettings(value);
   try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}
-  const fields={egPlayerHeight:'playerHeight',egPlayerGap:'playerGap',egAvatarSize:'avatarSize',egAvatarX:'avatarX',egAvatarY:'avatarY',egSeatSize:'seatSize',egSeatX:'seatX',egSeatY:'seatY',egNameSize:'nameSize',egNameX:'nameX',egNameY:'nameY',egRoleSize:'roleSize',egRoleX:'roleX',egRoleY:'roleY',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'};
+  const fields={egPlayerHeight:'playerHeight',egPlayerGap:'playerGap',egAvatarSize:'avatarSize',egSeatSize:'seatSize',egNameSize:'nameSize',egRoleSize:'roleSize',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'};
   Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.type==='checkbox'?el.checked=!!endgameSettings[key]:el.value=endgameSettings[key]});
   applyEndgameSettings();
  };
@@ -3365,18 +3362,14 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   }
   const title=scene.querySelector('.acho-eg-hero');if(title){const titleUrl=wolf?endgameAssetUrls.egDarkTitle:endgameAssetUrls.egLightTitle;if(titleUrl){title.src=titleUrl;title.style.display=endgameSettings.showBadge?'':'none';}else{title.removeAttribute('src');title.style.display='none';}}
   scene.querySelectorAll('.acho-eg-player').forEach(player=>{
-   const frame=endgameAssetUrls.egPlateFrame;if(frame)player.style.backgroundImage='url("'+frame+'")';
-   const avatar=player.querySelector('.acho-eg-avatar');if(avatar){const plateBg=endgameAssetUrls.egPlateBg;avatar.style.setProperty('--eg-avatar-background',plateBg?'url("'+plateBg+'")':'none');}
+   player.style.setProperty('position','relative','important');player.style.setProperty('min-height',Math.max(80,Math.min(150,Number(endgameSettings.playerHeight)||122))+'px','important');
+   const layout=endgameSettings.plaqueLayout||ENDGAME_DEFAULTS.plaqueLayout;
+   const place=(part,selector,size)=>{const el=player.querySelector(selector);if(!el)return;const p=layout[part]||ENDGAME_DEFAULTS.plaqueLayout[part];el.style.setProperty('position','absolute','important');el.style.setProperty('left',Math.max(0,Math.min(100,Number(p.x)||0))+'%','important');el.style.setProperty('top',Math.max(0,Math.min(100,Number(p.y)||0))+'%','important');el.style.setProperty('transform','translate(-50%,-50%)','important');el.style.setProperty('z-index','3','important');el.style.setProperty('margin','0','important');el.style.setProperty('font-size',size+'cqw','important');};
+   const avatar=player.querySelector('.acho-eg-avatar');if(avatar){const size=Math.max(8,Math.min(55,Number(endgameSettings.avatarSize)||24));avatar.style.setProperty('width',size+'%','important');avatar.style.setProperty('height','auto','important');avatar.style.setProperty('aspect-ratio','1','important');avatar.style.setProperty('min-width','0','important');avatar.style.setProperty('min-height','0','important');place('avatar','.acho-eg-avatar',size);}
+   place('seat','.acho-eg-seat',Math.max(8,Math.min(40,Number(endgameSettings.seatSize)||22)));
+   place('name','.acho-eg-player-name',Math.max(3,Math.min(8,Number(endgameSettings.nameSize)||3.2)));
+   place('role','.acho-eg-player-role',Math.max(2,Math.min(6.5,Number(endgameSettings.roleSize)||2.8)));
   });
-  scene.querySelectorAll('.acho-eg-player').forEach(player=>{
-   player.style.setProperty('min-height',Math.max(80,Math.min(150,Number(endgameSettings.playerHeight)||122))+'px','important');
-   const avatar=player.querySelector('.acho-eg-avatar');if(avatar){const size=Math.max(36,Math.min(110,Number(endgameSettings.avatarSize)||84));avatar.style.setProperty('width',size+'px','important');avatar.style.setProperty('height',size+'px','important');avatar.style.setProperty('min-width',size+'px','important');avatar.style.setProperty('min-height',size+'px','important');}
-   const seat=player.querySelector('.acho-eg-seat');if(seat){seat.style.setProperty('font-size',Math.max(10,Math.min(48,Number(endgameSettings.seatSize)||19))+'px','important');seat.style.setProperty('transform','translate('+Number(endgameSettings.seatX||0)+'px,'+Number(endgameSettings.seatY||0)+'px)','important');}
-   const name=player.querySelector('.acho-eg-player-name');if(name){name.style.setProperty('font-size',Math.max(10,Math.min(42,Number(endgameSettings.nameSize)||22))+'px','important');name.style.setProperty('transform','translate('+Number(endgameSettings.nameX||0)+'px,'+Number(endgameSettings.nameY||0)+'px)','important');}
-   const role=player.querySelector('.acho-eg-player-role');if(role){role.style.setProperty('font-size',Math.max(8,Math.min(32,Number(endgameSettings.roleSize)||14))+'px','important');role.style.setProperty('transform','translate('+Number(endgameSettings.roleX||0)+'px,'+Number(endgameSettings.roleY||0)+'px)','important');}
-   if(avatar)avatar.style.setProperty('transform','translate('+Number(endgameSettings.avatarX||0)+'px,'+Number(endgameSettings.avatarY||0)+'px)','important');
-  });
-  scene.querySelectorAll('.acho-eg-side').forEach(side=>{side.style.setProperty('gap',Math.max(4,Math.min(24,Number(endgameSettings.playerGap)||9))+'px','important')});
   scene.querySelectorAll('.acho-eg-player-role').forEach(role=>role.style.display=endgameSettings.showRoles?'':'none');
   const badge=scene.querySelector('.acho-eg-hero');if(badge)badge.style.display=endgameSettings.showBadge?'':'none';
   const stats=scene.querySelector('.acho-eg-stats');if(stats)stats.style.display=endgameSettings.showStats?'':'none';
@@ -3390,31 +3383,26 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  let egDrag=null;
  const egDragParts=['avatar','seat','name','role'];
  function syncEgPlaqueEditor(){
-  const stage=$('egPlaqueEditorStage');
-  egDragParts.forEach(part=>{
-   const el=stage.querySelector('[data-part="'+part+'"]');if(!el)return;
-   const x=Number(endgameSettings[part+'X']||0),y=Number(endgameSettings[part+'Y']||0);
-   el.style.transform='translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px))';
-   if(part==='avatar'){const size=Math.max(36,Math.min(110,Number(endgameSettings.avatarSize)||84));el.style.width=Math.min(46,size/2)+'px';el.style.height=Math.min(46,size/2)+'px';}
-   if(part==='seat')el.style.fontSize=Math.max(10,Math.min(48,Number(endgameSettings.seatSize)||19))+'px';
-   if(part==='name')el.style.fontSize=Math.max(10,Math.min(42,Number(endgameSettings.nameSize)||22))+'px';
-   if(part==='role')el.style.fontSize=Math.max(8,Math.min(32,Number(endgameSettings.roleSize)||14))+'px';
-  });
+  const stage=$('egPlaqueEditorStage');if(!stage)return;const layout=endgameSettings.plaqueLayout||ENDGAME_DEFAULTS.plaqueLayout;
+  egDragParts.forEach(part=>{const el=stage.querySelector('[data-part="'+part+'"]');if(!el)return;const p=layout[part]||ENDGAME_DEFAULTS.plaqueLayout[part];el.style.setProperty('--x',p.x+'%');el.style.setProperty('--y',p.y+'%')});
+  stage.style.setProperty('--ps-editor-avatar-size',endgameSettings.avatarSize+'%');stage.style.setProperty('--ps-editor-number-size',endgameSettings.seatSize+'%');stage.style.setProperty('--ps-name-size',String(endgameSettings.nameSize));stage.style.setProperty('--ps-role-size',String(endgameSettings.roleSize));
+  $('egEditorAvatarSize').value=endgameSettings.avatarSize;$('egEditorSeatSize').value=endgameSettings.seatSize;$('egEditorNameSize').value=endgameSettings.nameSize;$('egEditorRoleSize').value=endgameSettings.roleSize;
  }
+ function saveEgPlaqueLayout(){try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}}
  function openEgPlaqueEditor(){
   const stage=$('egPlaqueEditorStage'),frame=$('egPlaqueEditorFrame'),bg=$('egPlaqueEditorBg');
-  frame.src=endgameAssetUrls.egPlateFrame||'';bg.src=endgameAssetUrls.egPlateBg||'';
-  const fit=()=>{const img=frame.naturalWidth?frame:bg;if(img.naturalWidth&&img.naturalHeight)stage.style.aspectRatio=img.naturalWidth+' / '+img.naturalHeight};
+  frame.src=endgameAssetUrls.egPlateFrame||'';bg.src=endgameAssetUrls.egPlateBg||'';bg.style.display=endgameAssetUrls.egPlateBg?'block':'none';
+  const fit=()=>{const img=frame.naturalWidth?frame:bg;if(img.naturalWidth&&img.naturalHeight){stage.style.aspectRatio=img.naturalWidth+' / '+img.naturalHeight;stage.style.height='auto'}};
   frame.onload=fit;bg.onload=fit;if(frame.complete||bg.complete)fit();
-  const avatar=window.getProjectionAvatarForSeat?.(1)||'';$('egPlaqueEditorAvatar').src=avatar;
-  syncEgPlaqueEditor();if(!egEditor.open)egEditor.showModal();
+  $('egPlaqueEditorAvatar').src=window.getProjectionAvatarForSeat?.(1)||'';syncEgPlaqueEditor();if(!egEditor.open)egEditor.showModal();
  }
  $('egPlaqueEditorClose').addEventListener('click',()=>egEditor.close());
- $('egPlaqueEditorApply').addEventListener('click',()=>{syncEgPlaqueEditor();try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}applyEndgameSettings();window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] editor sync failed',error));egEditor.close()});
- $('egPlaqueEditorStage').addEventListener('pointerdown',e=>{const item=e.target.closest('.eg-drag-item');if(!item)return;e.preventDefault();egDrag={part:item.dataset.part,startX:e.clientX,startY:e.clientY,baseX:Number(endgameSettings[item.dataset.part+'X']||0),baseY:Number(endgameSettings[item.dataset.part+'Y']||0)};item.setPointerCapture?.(e.pointerId)});
- $('egPlaqueEditorStage').addEventListener('pointermove',e=>{if(!egDrag)return;const rect=$('egPlaqueEditorStage').getBoundingClientRect();const part=egDrag.part;endgameSettings[part+'X']=Math.round(Math.max(-rect.width/2,Math.min(rect.width/2,egDrag.baseX+e.clientX-egDrag.startX)));endgameSettings[part+'Y']=Math.round(Math.max(-rect.height/2,Math.min(rect.height/2,egDrag.baseY+e.clientY-egDrag.startY)));syncEgPlaqueEditor()});
- $('egPlaqueEditorStage').addEventListener('pointerup',()=>{if(egDrag){egDrag=null}});
- $('egPlaqueEditorStage').addEventListener('pointercancel',()=>{egDrag=null});
+ $('egPlaqueEditorApply').addEventListener('click',()=>{syncEgPlaqueEditor();saveEgPlaqueLayout();applyEndgameSettings();window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] editor sync failed',error));egEditor.close()});
+ $('egPlaqueEditorStage').addEventListener('pointerdown',e=>{const item=e.target.closest('.eg-drag-item');if(!item)return;e.preventDefault();egDrag={part:item.dataset.part,startX:e.clientX,startY:e.clientY,base:{...(endgameSettings.plaqueLayout[item.dataset.part]||ENDGAME_DEFAULTS.plaqueLayout[item.dataset.part])}};item.setPointerCapture?.(e.pointerId)});
+ $('egPlaqueEditorStage').addEventListener('pointermove',e=>{if(!egDrag)return;const rect=$('egPlaqueEditorStage').getBoundingClientRect(),part=egDrag.part;const x=Math.max(0,Math.min(100,egDrag.base.x+(e.clientX-egDrag.startX)/rect.width*100));const y=Math.max(0,Math.min(100,egDrag.base.y+(e.clientY-egDrag.startY)/rect.height*100));endgameSettings.plaqueLayout[part]={x:Number(x.toFixed(1)),y:Number(y.toFixed(1))};syncEgPlaqueEditor();applyEndgameSettings()});
+ $('egPlaqueEditorStage').addEventListener('pointerup',()=>{if(egDrag){egDrag=null;saveEgPlaqueLayout()}});
+ $('egPlaqueEditorStage').addEventListener('pointercancel',()=>{if(egDrag){egDrag=null;saveEgPlaqueLayout()}});
+ [['egEditorAvatarSize','avatarSize'],['egEditorSeatSize','seatSize'],['egEditorNameSize','nameSize'],['egEditorRoleSize','roleSize']].forEach(([id,key])=>$(id).addEventListener('input',e=>{endgameSettings[key]=Number(e.target.value);syncEgPlaqueEditor();applyEndgameSettings();saveEgPlaqueLayout()}));
  const uploadLabels={egLightBg:'egLightBgStatus',egDarkBg:'egDarkBgStatus',egLightTitle:'egLightTitleStatus',egDarkTitle:'egDarkTitleStatus',egPlateBg:'egPlateBgStatus',egPlateFrame:'egPlateFrameStatus',egStatsFrame:'egStatsFrameStatus'};
  Object.entries(uploadLabels).forEach(([id,statusId])=>{const input=document.getElementById(id+'File');if(!input)return;input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{const url=await window.saveProjectionEndgameAsset?.(id,file);if(url)endgameAssetUrls[id]=url;const status=document.getElementById(statusId);if(status)status.textContent='已上传：'+file.name;applyEndgameSettings();if(id==='egPlateFrame')openEgPlaqueEditor();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] asset sync failed',error)),250)}catch(error){const status=document.getElementById(statusId);if(status)status.textContent='上传失败：'+error.message}finally{input.value=''}})});
  loadEndgameAssetUrls().catch(error=>console.warn('[Acho endgame assets]',error));
