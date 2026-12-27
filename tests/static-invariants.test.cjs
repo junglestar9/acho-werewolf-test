@@ -324,3 +324,9 @@ test('host roster renderer skips unchanged player seats between state refreshes'
   assert.match(html, /window\.renderProjectionRoomPlayers\(allPlayers,activeSpeakerSeat\)/);
   assert.match(html, /allPlayers\.map\(x=>\[x\.id,x\.seat,x\.name,x\.alive,x\.online,x\.avatar,x\.customAvatar,x\.role,x\.status\]\)/);
 });
+
+
+test('player avatar picker custom-choice grid rule appears only once', () => {
+  const rule = '#player .player-avatar-picker:has(.player-avatar-custom-choice){grid-template-columns:repeat(4,minmax(0,1fr))}';
+  assert.equal(html.split(rule).length - 1, 1);
+});
