@@ -3267,6 +3267,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-role{background:linear-gradient(90deg,rgba(112,10,20,.98),rgba(112,10,20,.58))!important;color:#fff4ec!important;filter:none!important;opacity:1!important}
 
 
+/* 投屏设置折叠分区改为单列纵向排列 */
+#hostPageProjectionSettings:not(.ps-endgame-mode) .projection-settings{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important}
+#hostPageProjectionSettings:not(.ps-endgame-mode) .projection-settings>.ps-accordion{grid-column:1/-1!important;width:100%!important;box-sizing:border-box!important}
+
 /* Endgame settings panel: single-column layout, scoped away from live projection. */
 #hostPageProjectionSettings.ps-endgame-mode .projection-settings{display:flex!important;flex-direction:column!important;grid-template-columns:minmax(0,1fr)!important;grid-column:1/-1!important;width:100%!important;max-width:none!important;gap:10px!important}
 #hostPageProjectionSettings.ps-endgame-mode .projection-settings #psEndgameSettings{display:block!important;width:100%!important;grid-column:1/-1!important}
