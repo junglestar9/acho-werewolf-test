@@ -1121,6 +1121,17 @@ input::placeholder,textarea::placeholder{
  </div>
  <div class="projection-editor-foot"><span class="muted">提示：按住元素拖到想要的位置。</span><button id="psPlateEditorApply" type="button">完成并应用到所有玩家</button></div>
 </dialog>
+<dialog id="egPlaqueEditorDialog" class="projection-editor-dialog">
+ <div class="projection-editor-head"><div><h3>编辑结算玩家铭牌</h3><p class="muted">直接拖动头像、号码、名字或身份，调整到外框合适的位置。</p></div><button type="button" class="alt" id="egPlaqueEditorClose">关闭</button></div>
+ <div class="projection-editor-preview-column"><div id="egPlaqueEditorStage" class="eg-plaque-editor-stage">
+  <img id="egPlaqueEditorFrame" alt=""><img id="egPlaqueEditorBg" alt="">
+  <div class="eg-drag-item eg-drag-avatar" data-part="avatar"><img id="egPlaqueEditorAvatar" alt="头像"></div>
+  <b class="eg-drag-item eg-drag-seat" data-part="seat">01</b>
+  <span class="eg-drag-item eg-drag-name" data-part="name">玩家名字</span>
+  <span class="eg-drag-item eg-drag-role" data-part="role">玩家身份</span>
+ </div></div>
+ <div class="projection-editor-foot"><span class="muted">拖动元素即可自由定位，保存后应用到所有玩家。</span><button type="button" id="egPlaqueEditorApply">完成并应用</button></div>
+</dialog>
 <div id="hostPageIdentityCards" class="hidden"><section class="phase-controls"><h3>🪪 身份牌库</h3><div id="identityAssetList" class="identity-asset-grid"></div><input id="identityAssetFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"><p id="identityAssetStatus" class="muted">图片最大 5 MB，上传后自动保存并同步到玩家端。</p></section></div><div id="hostPageAwakeningSkills" class="hidden"><section class="phase-controls">
 <h3>✨ 觉醒技能库</h3>
 <p class="muted">管理觉醒技能资料、状态与分配选项。技能详细说明和规则仅在编辑时查看。</p>
@@ -3269,6 +3280,19 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 .ps-preview-mode-switch button{min-height:32px;padding:5px 13px;border:1px solid #796747;border-radius:7px;background:#1a2433;color:#d9c9a8;font-size:12px;font-weight:700;cursor:pointer}
 .ps-preview-mode-switch button.active{border-color:#d6b66d;background:linear-gradient(135deg,#76532f,#3c2930);color:#fff2d3;box-shadow:inset 0 0 0 1px #f1d59a33}
 @media(max-width:520px){.projection-preview-toolbar{gap:8px;flex-wrap:wrap}.ps-preview-mode-switch{width:100%}.ps-preview-mode-switch button{flex:1}}
+
+/* 结算铭牌自由拖拽编辑弹窗 */
+#egPlaqueEditorDialog{width:min(760px,calc(100vw - 28px))}
+.eg-plaque-editor-stage{position:relative;width:100%;max-height:58vh;aspect-ratio:2.5/1;margin:10px auto;overflow:hidden;background:#080b12;border:1px solid #9a7b49;border-radius:10px;touch-action:none}
+.eg-plaque-editor-stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+#egPlaqueEditorFrame{z-index:1}#egPlaqueEditorBg{z-index:0}
+.eg-drag-item{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%);cursor:grab;touch-action:none;user-select:none;outline:1px dashed #d8b66e;outline-offset:3px;text-shadow:0 1px 4px #000}
+.eg-drag-item:active{cursor:grabbing}
+.eg-drag-avatar{width:18%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#18202a}
+.eg-drag-avatar img{width:100%;height:100%;object-fit:cover}
+.eg-drag-seat{font:700 clamp(12px,2.4cqw,24px) Georgia,serif;color:#fff}
+.eg-drag-name{font:800 clamp(12px,2.2cqw,22px) "Noto Serif SC",serif;color:#fff;white-space:nowrap}
+.eg-drag-role{font:700 clamp(10px,1.6cqw,16px) "Noto Serif SC",serif;color:#fff;background:#762b36;padding:3px 7px;white-space:nowrap}
 
 /* 主持端预览保持16:9；只压缩结算内容本身，实际投屏不受影响。 */
 #psPreview.acho-endgame-active .acho-eg-results{height:100%!important;width:100%!important;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)!important;gap:4px!important;padding:2px!important;box-sizing:border-box}
