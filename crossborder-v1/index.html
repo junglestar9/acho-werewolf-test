@@ -3263,11 +3263,12 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  const roleOf=p=>{const raw=p.roleName||p.identityName||p.professionName||p.role||p.identity||p.profession||p.roleCode||'';return roleNames[String(raw)]||String(raw||'身份待揭晓')};
  const darkWinner=w=>['狼人阵营','黑暗阵营','夜枭阵营','夜枭','狼人','狼人胜利','dark','wolf'].includes(String(w||'').trim().toLowerCase());
  const wolfPlayer=p=>{const faction=String(p.faction||p.factionName||p.factionAlias||p.team||'');const role=String(p.role||p.roleCode||p.identity||'');return faction==='wolf'||darkWinner(faction)||['wolf','夜枭','狼人'].includes(role)};
- const avatarFor=(p,index)=>{const valid=v=>typeof v==='string'&&/^(data:image\/|https?:\/\/|blob:|\/)/i.test(v.trim());const playerAvatar=valid(p.customAvatar)?p.customAvatar:(valid(p.avatar)?p.avatar:'');const fromProjection=window.getProjectionAvatarForSeat?.(p.seat);return playerAvatar||(valid(fromProjection)?fromProjection:'')||''};
- const renderPlayers=players=>players.slice().sort((a,b)=>Number(a.seat||0)-Number(b.seat||0)).map(p=>{
-  const alive=p.alive!==false,avatar=avatarFor(p),name=p.name||('玩家 '+p.seat);
-  const projectionLayout=window.getProjectionAvatarLayout?.()||{avatarSize:30,layout:{avatar:{x:48,y:34}}},avSize=Number(projectionLayout.avatarSize)||30,avPos=projectionLayout.layout?.avatar||{x:48,y:34};return '<article class="acho-eg-player '+(alive?'':'is-out')+'" style="--eg-avatar-size:'+avSize+'%;--eg-avatar-x:'+Number(avPos.x??48)+'%;--eg-avatar-y:'+Number(avPos.y??34)+'%"><div class="acho-eg-seat">'+esc(p.seat??'')+'</div><div class="acho-eg-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'')+'</div><div class="acho-eg-player-info"><div class="acho-eg-player-name">'+esc(name)+'</div><span class="acho-eg-player-role">'+esc(roleOf(p))+'</span></div></article>';
- }).join('');
+  const avatarFor=p=>{const valid=v=>typeof v==='string'&&/^(data:image\/|https?:\/\/|blob:|\/)/i.test(v.trim());return valid(p.customAvatar)?p.customAvatar:(valid(p.avatar)?p.avatar:'')};
+  const renderPlayers=players=>players.slice().sort((a,b)=>Number(a.seat||0)-Number(b.seat||0)).map(p=>{
+   const alive=p.alive!==false,avatar=avatarFor(p),name=p.name||('玩家 '+p.seat);
+   /* 结算铭牌使用独立排版，不读取实时投屏的头像布局或头像缓存。 */
+   const avSize=30,avPos={x:48,y:34};return '<article class="acho-eg-player '+(alive?'':'is-out')+'" style="--eg-avatar-size:'+avSize+'%;--eg-avatar-x:'+avPos.x+'%;--eg-avatar-y:'+avPos.y+'%"><div class="acho-eg-seat">'+esc(p.seat??'')+'</div><div class="acho-eg-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'')+'</div><div class="acho-eg-player-info"><div class="acho-eg-player-name">'+esc(name)+'</div><span class="acho-eg-player-role">'+esc(roleOf(p))+'</span></div></article>';
+  }).join('');
  const ENDGAME_DEFAULTS={backgroundMode:'winner',playerHeight:122,playerGap:9,avatarSize:84,showRoles:true,showBadge:true,showStats:true,showReason:true};
  let endgameSettings={...ENDGAME_DEFAULTS};
  const endgameAssetUrls={};
