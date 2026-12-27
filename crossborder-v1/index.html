@@ -3133,6 +3133,15 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-player{position:relative}
 #psPreview .acho-eg-avatar{position:absolute!important;left:var(--eg-avatar-x,48%)!important;top:var(--eg-avatar-y,34%)!important;width:var(--eg-avatar-size,30%)!important;height:auto!important;aspect-ratio:1!important;transform:translate(-50%,-50%)!important;display:grid!important;place-items:center;overflow:hidden!important;border:0!important;background:transparent!important;box-shadow:none!important}
 #psPreview .acho-eg-avatar img{display:block;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;transform:none!important;border-radius:50%!important}
+
+/* Correct medal geometry: projection editor coordinates belong to its own seat canvas,
+   not to the endgame plaque. Anchor the portrait to the left medallion instead. */
+#psPreview .acho-eg-side{overflow:visible!important;overflow-y:visible!important;overflow-x:visible!important;scrollbar-width:none!important}
+#psPreview .acho-eg-side::-webkit-scrollbar{display:none!important}
+#psPreview .acho-eg-player{min-height:clamp(76px,10.5vh,94px)!important;height:clamp(76px,10.5vh,94px)!important;padding:4px 10px!important;overflow:visible!important}
+#psPreview .acho-eg-avatar{left:17%!important;top:50%!important;width:23%!important;height:auto!important;aspect-ratio:1!important;transform:translate(-50%,-50%)!important;overflow:hidden!important;border:0!important;border-radius:50%!important;background:transparent!important}
+#psPreview .acho-eg-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;transform:none!important}
+#psPreview .acho-eg-player-info{margin-left:28%!important}
 </style>
 
 <script id="acho-gothic-endgame-script">
