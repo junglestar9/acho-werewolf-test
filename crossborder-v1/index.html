@@ -3144,7 +3144,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-player-info{margin-left:28%!important}
 
 /* Final roster layout: keep avatar, seat number and player text in separate grid columns */
-#psPreview .acho-eg-player{display:grid!important;grid-template-columns:clamp(20px,2vw,28px) clamp(48px,4.6vw,64px) minmax(0,1fr)!important;align-items:center!important;column-gap:6px!important}
+#psPreview .acho-eg-player{display:grid!important;grid-template-columns:clamp(20px,2vw,28px) 76px minmax(0,1fr)!important;align-items:center!important;column-gap:6px!important}
 #psPreview .acho-eg-seat{grid-column:1;grid-row:1;z-index:2}
 #psPreview .acho-eg-avatar{position:relative!important;left:auto!important;top:auto!important;grid-column:2;grid-row:1;justify-self:center;align-self:center;width:clamp(48px,4.6vw,64px)!important;height:clamp(48px,4.6vw,64px)!important;aspect-ratio:1;transform:none!important;overflow:hidden!important;border:0!important;border-radius:50%!important;background:transparent!important}
 #psPreview .acho-eg-avatar img{display:block;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;transform:none!important}
@@ -3157,9 +3157,9 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-player{height:100%!important;min-height:100px!important;max-height:100px!important;width:100%!important;align-self:stretch!important;box-sizing:border-box!important;padding:5px 10px!important}
 #psPreview .acho-eg-avatar{width:clamp(58px,5.4vw,72px)!important;height:clamp(58px,5.4vw,72px)!important;transform:translateX(8px)!important}
 
-/* Enforce a true circular avatar window, independent of the source image ratio */
-#psPreview .acho-eg-avatar{box-sizing:border-box!important;flex:0 0 clamp(64px,5.8vw,76px)!important;width:clamp(64px,5.8vw,76px)!important;height:clamp(64px,5.8vw,76px)!important;min-width:clamp(64px,5.8vw,76px)!important;min-height:clamp(64px,5.8vw,76px)!important;aspect-ratio:1/1!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important;overflow:hidden!important;justify-self:center!important;align-self:center!important}
-#psPreview .acho-eg-avatar img{box-sizing:border-box!important;display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;aspect-ratio:1/1!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important;transform:none!important}
+/* True circular medallion viewport: reserve a matching square grid cell */
+#psPreview .acho-eg-avatar{box-sizing:border-box!important;position:relative!important;left:auto!important;top:auto!important;grid-column:2!important;grid-row:1!important;display:block!important;flex:none!important;width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;max-width:76px!important;max-height:76px!important;aspect-ratio:1/1!important;margin:0!important;justify-self:center!important;align-self:center!important;transform:translateX(8px)!important;overflow:hidden!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important}
+#psPreview .acho-eg-avatar img{box-sizing:border-box!important;display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;aspect-ratio:1/1!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important;transform:none!important}
 </style>
 
 <script id="acho-gothic-endgame-script">
