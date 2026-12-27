@@ -3054,6 +3054,18 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-player-role{display:inline-block;margin-top:4px;padding:2px 7px;background:#77716a;color:#fff;font-size:clamp(8px,.72vw,11px)}
 #psPreview .acho-eg-player.is-out .acho-eg-player-role{background:#742c30}
 
+/* Remove the enclosing panel behind the endgame player plaques */
+#psPreview .acho-eg-results,
+#psPreview .acho-eg-side{
+ background:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ outline:0!important;
+}
+#psPreview .acho-eg-side:before,
+#psPreview .acho-eg-side:after{display:none!important;content:none!important}
+
 /* Endgame player plaques: align portrait and text to the artwork's separate zones */
 #psPreview .acho-eg-side{gap:clamp(5px,.8vh,9px);padding:4px}
 #psPreview .acho-eg-player{position:relative;grid-template-columns:clamp(24px,2.1vw,30px) clamp(44px,4.1vw,58px) minmax(0,1fr);gap:5px;min-height:clamp(68px,14.5vh,82px);padding:7px 14px 7px 10px;border:0;border-radius:0;clip-path:none;background:url("assets/player-nameplate-silver-red.png") center/100% 100% no-repeat;box-shadow:none;isolation:isolate}
