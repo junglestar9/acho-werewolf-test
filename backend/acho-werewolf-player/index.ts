@@ -1242,7 +1242,7 @@ Deno.serve(async req=>{
     const selected=seats.map((seat:number)=>players.find((p:any)=>alive(p)&&Number(p.seat)===seat&&p.id!==actor.id));
     if(selected.some((x:any)=>!x))return out({error:"寻香魅影查验目标无效，请重新选择"},400);
     const scentChecks=Array.isArray(privateState.awakeningScentChecks)?privateState.awakeningScentChecks.slice():[];
-    const results=selected.map((target:any,index:number)=>({targetPlayerId:target.id,seat:target.seat,name:target.name,alignment:getFactionAlignment(target),checkedAt:new Date().toISOString(),round:Number(e.round||1),checkNumber:index+1}));
+    const results=selected.map((target:any,index:number)=>({targetPlayerId:target.id,seat:target.seat,name:target.name,role:target.role,roleName:NAMES[target.role]||String(target.role||"未知职业"),alignment:getFactionAlignment(target),checkedAt:new Date().toISOString(),round:Number(e.round||1),checkNumber:index+1}));
     privateState.awakeningScentChecks=[...scentChecks,...results].slice(-20);
     privateState.privateResult=results[1];actor.privateResult=results[1];
     actor.privateState={...(actor.privateState||{}),awakeningScentChecks:privateState.awakeningScentChecks};
@@ -1254,7 +1254,7 @@ Deno.serve(async req=>{
     }
    }else{
     if(!target)return out({error:"invalid_target"},400);
-    const result={targetPlayerId:target.id,seat:target.seat,name:target.name,alignment:getFactionAlignment(target),checkedAt:new Date().toISOString()};
+    const result={targetPlayerId:target.id,seat:target.seat,name:target.name,role:target.role,roleName:NAMES[target.role]||String(target.role||"未知职业"),alignment:getFactionAlignment(target),checkedAt:new Date().toISOString()};
     actor.privateResult=result;privateState.privateResult=result;
     if(!nativeRole&&copiedRoleAllowed){privateState.copiedSkillUsed=true;actor.copiedSkillUsed=true;}
     if(stolenRoleSkill==="seer"){privateState.stolenRoleSkillUsed=true;actor.privateState={...(actor.privateState||{}),stolenRoleSkillUsed:true};}
