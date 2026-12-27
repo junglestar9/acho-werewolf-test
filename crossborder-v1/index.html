@@ -3103,6 +3103,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-backdrop{position:absolute;inset:0;z-index:0;background-position:center;background-size:cover}
 #psPreview .acho-eg-backdrop.generic{background:transparent!important;background-image:none!important}
 #psPreview .acho-eg-backdrop.generic:after{display:none!important}
+ #psPreview .acho-endgame-scene.is-stage-intro .acho-eg-backdrop{background:transparent!important;background-image:none!important}
+ #psPreview .acho-endgame-scene.is-stage-intro .acho-eg-backdrop:after,#psPreview .acho-endgame-scene.is-stage-intro .acho-eg-vignette{display:none!important}
+ #psPreview .acho-endgame-scene.is-stage-intro .acho-eg-results{opacity:0;visibility:hidden;transform:translateY(18px)}
+ #psPreview .acho-endgame-scene.is-stage-intro .acho-eg-intro{opacity:1;visibility:visible}
 #psPreview .acho-endgame-scene.is-generic-preview .acho-eg-vignette{display:none!important}
 #psPreview .acho-endgame-scene.is-generic-preview .acho-eg-intro{display:grid!important;inset:0;z-index:5;background:radial-gradient(ellipse at center,rgba(0,0,0,.24),transparent 58%)}
 #psPreview .acho-endgame-scene.is-generic-preview.is-revealed .acho-eg-intro{animation:none!important;opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:none}
@@ -3346,13 +3350,14 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  function applyEndgameSettings(){
   const scene=root()?.querySelector('.acho-endgame-scene');if(!scene)return;
   const backdrop=scene.querySelector('.acho-eg-backdrop');
-  const generic=scene.classList.contains('is-generic-preview')||backdrop?.classList.contains('generic');
+  const generic=scene.classList.contains('is-generic-preview');
+  const introStage=scene.classList.contains('is-stage-intro');
   const wolf=!!backdrop?.classList.contains('dark');
   if(backdrop){
    backdrop.classList.toggle('forced-light',!generic&&!wolf);
    backdrop.classList.toggle('forced-dark',!generic&&wolf);
-   const bgUrl=generic?'':(wolf?endgameAssetUrls.egDarkBg:endgameAssetUrls.egLightBg);
-   if(generic){backdrop.style.removeProperty('background-image');}
+   const bgUrl=(generic||introStage)?'':(wolf?endgameAssetUrls.egDarkBg:endgameAssetUrls.egLightBg);
+   if(generic||introStage){backdrop.style.removeProperty('background-image');}
    else{backdrop.style.setProperty('background-image',bgUrl?'linear-gradient(180deg,rgba(8,8,12,.16),rgba(8,8,12,.62)),url("'+bgUrl+'")':'','important');}
   }
   const statsPanel=scene.querySelector('.acho-eg-stats');if(statsPanel){
@@ -3417,7 +3422,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  window.renderAchoEndgameScene=state=>{
   const preview=root();if(!preview)return;
   if(window.__psEndgamePreviewMode&&preview.closest('#hostPageProjectionSettings')&&!window.__psEndgamePreviewRendering)return;
-  if(state?.status!=='ended'){preview.classList.remove('acho-endgame-active');preview.querySelector('.acho-endgame-scene')?.remove();window.__achoEndgameSignature='';return}
+  if(state?.status!=='ended'){if(window.__achoEndgameStageTimer)clearTimeout(window.__achoEndgameStageTimer);window.__achoEndgameStageTimer=0;preview.classList.remove('acho-endgame-active');preview.querySelector('.acho-endgame-scene')?.remove();window.__achoEndgameSignature='';return}
   const players=Array.isArray(state.players)?state.players:[];
   const winner=state.winner||state.winningFaction||state.winnerFaction||'';
   const wolf=darkWinner(winner);
@@ -3443,6 +3448,9 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    '<div class="acho-eg-stat"><div class="acho-eg-stat-value">'+out+'</div></div>'+
    '<div class="acho-eg-stat"><div class="acho-eg-stat-value">'+(wolf?'黑暗':'光明')+'</div></div></div></section>';
   scene.classList.toggle('is-generic-preview',genericEndgame);
+  const isFactionPreview=state.previewVariant==='faction';
+  scene.classList.toggle('is-stage-intro',!state.previewVariant);
+  scene.dataset.endgameSignature=signature;
   scene.style.removeProperty('--eg-game-over-bg');
   scene.innerHTML='<div class="acho-eg-backdrop '+(genericEndgame?'generic':(wolf?'dark':'light'))+'"></div><div class="acho-eg-vignette"></div>'+
    '<div class="acho-eg-intro"><div class="acho-eg-intro-mark">✦</div><div class="acho-eg-intro-title">游戏结束</div><div class="acho-eg-intro-sub">THE FINAL RECKONING</div></div>'+
@@ -3451,7 +3459,15 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   applyEndgameSettings();
   const hero=scene.querySelector('.acho-eg-hero');
   hero.onerror=()=>{hero.style.display='none'};
-  window.setTimeout(()=>{if(scene.isConnected&&!scene.classList.contains('is-generic-preview'))scene.classList.add('is-revealed')},2200);
+  if(window.__achoEndgameStageTimer)clearTimeout(window.__achoEndgameStageTimer);
+  if(!state.previewVariant){
+   window.__achoEndgameStageTimer=setTimeout(()=>{
+    if(!scene.isConnected||scene.dataset.endgameSignature!==signature)return;
+    scene.classList.remove('is-stage-intro');
+    applyEndgameSettings();
+    requestAnimationFrame(()=>{if(scene.isConnected&&scene.dataset.endgameSignature===signature)scene.classList.add('is-revealed')});
+   },2300);
+  }else if(isFactionPreview){scene.classList.add('is-revealed');}
  };
  window.syncAchoEndgamePreset=()=>{
   const preset=window.getProjectionEndgamePreset?.();if(!preset)return;
