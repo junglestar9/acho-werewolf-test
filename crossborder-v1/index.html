@@ -2761,6 +2761,7 @@ input::placeholder,textarea::placeholder {
  let settings={...defaults,layout:{...defaults.layout}}, plateUrl='',defaultAvatarUrl='',defaultAvatarUrls=[],plateRatio='2.5 / 1',danmakuFrameUrl='';
  
  window.saveProjectionEndgameAsset=async(key,file)=>{if(!file)return '';if(file.size>5*1024*1024)throw Error('图片超过 5 MB');if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('只支持 JPG、PNG 或 WebP');await putAsset(key,file);cloudPresetDirty=true;cloudPresetDirtyAssets.add(key);return URL.createObjectURL(file)};
+ window.loadProjectionEndgameAsset=async key=>{const blob=await getAsset(key);return blob?URL.createObjectURL(blob):''};
  function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore('images');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
  async function putAsset(key,file){const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction('images','readwrite');tx.objectStore('images').put(file,key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
  async function getAsset(key){try{const db=await openDb();return await new Promise((resolve,reject)=>{const req=db.transaction('images').objectStore('images').get(key);req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)}})}catch(_){return null}}
@@ -3198,6 +3199,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 /* One authoritative rule for the portrait viewport and image */
 #psPreview .acho-eg-player{grid-template-columns:clamp(20px,2vw,28px) 84px minmax(0,1fr)!important}
 #psPreview .acho-eg-avatar{
+ background-image:var(--eg-avatar-background,none)!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
  box-sizing:border-box!important;display:block!important;position:relative!important;
  grid-column:2!important;grid-row:1!important;justify-self:center!important;align-self:center!important;
  width:84px!important;height:84px!important;min-width:84px!important;min-height:84px!important;
@@ -3245,6 +3247,9 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  }).join('');
  const ENDGAME_DEFAULTS={backgroundMode:'winner',playerHeight:122,playerGap:9,avatarSize:84,showRoles:true,showBadge:true,showStats:true,showReason:true};
  let endgameSettings={...ENDGAME_DEFAULTS};
+ const endgameAssetUrls={};
+ const ENDGAME_ASSET_KEYS={egLightBg:'egLightBg',egDarkBg:'egDarkBg',egLightTitle:'egLightTitle',egDarkTitle:'egDarkTitle',egPlateBg:'egPlateBg',egPlateFrame:'egPlateFrame'};
+ const loadEndgameAssetUrls=async()=>{for(const [id,key] of Object.entries(ENDGAME_ASSET_KEYS)){const url=await window.loadProjectionEndgameAsset?.(key);if(url)endgameAssetUrls[id]=url}applyEndgameSettings()};
  const cloneEndgameSettings=value=>({...ENDGAME_DEFAULTS,...(value&&typeof value==='object'?value:{})});
  window.getAchoEndgameSettings=()=>({...endgameSettings});
  window.setAchoEndgameSettings=value=>{
@@ -3257,7 +3262,17 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  function applyEndgameSettings(){
   const scene=root()?.querySelector('.acho-endgame-scene');if(!scene)return;
   const wolf=scene.querySelector('.acho-eg-backdrop')?.classList.contains('dark'),mode=endgameSettings.backgroundMode;
-  const backdrop=scene.querySelector('.acho-eg-backdrop');if(backdrop){backdrop.classList.toggle('forced-light',mode==='light');backdrop.classList.toggle('forced-dark',mode==='dark')}
+  const backdrop=scene.querySelector('.acho-eg-backdrop');
+  if(backdrop){
+   backdrop.classList.toggle('forced-light',mode==='light');backdrop.classList.toggle('forced-dark',mode==='dark');
+   const bgUrl=(mode==='light'?endgameAssetUrls.egLightBg:mode==='dark'?endgameAssetUrls.egDarkBg:(wolf?endgameAssetUrls.egDarkBg:endgameAssetUrls.egLightBg));
+   backdrop.style.backgroundImage=bgUrl?'linear-gradient(180deg,rgba(8,8,12,.16),rgba(8,8,12,.62)),url("'+bgUrl+'")':'';
+  }
+  const title=scene.querySelector('.acho-eg-hero');if(title){const titleUrl=wolf?endgameAssetUrls.egDarkTitle:endgameAssetUrls.egLightTitle;if(titleUrl)title.src=titleUrl;}
+  scene.querySelectorAll('.acho-eg-player').forEach(player=>{
+   const frame=endgameAssetUrls.egPlateFrame;if(frame)player.style.backgroundImage='url("'+frame+'")';
+   const avatar=player.querySelector('.acho-eg-avatar');if(avatar){const plateBg=endgameAssetUrls.egPlateBg;avatar.style.setProperty('--eg-avatar-background',plateBg?'url("'+plateBg+'")':'none');}
+  });
   scene.querySelectorAll('.acho-eg-player').forEach(player=>{
    player.style.minHeight=Math.max(80,Math.min(150,Number(endgameSettings.playerHeight)||122))+'px';
    const avatar=player.querySelector('.acho-eg-avatar');if(avatar){const size=Math.max(36,Math.min(110,Number(endgameSettings.avatarSize)||84));avatar.style.setProperty('width',size+'px','important');avatar.style.setProperty('height',size+'px','important');avatar.style.setProperty('min-width',size+'px','important');avatar.style.setProperty('min-height',size+'px','important');}
@@ -3272,6 +3287,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  try{const saved=JSON.parse(localStorage.getItem('acho_endgame_settings_v1')||'null');if(saved)endgameSettings=cloneEndgameSettings(saved)}catch(_){}
  ['egBackgroundMode','egPlayerHeight','egPlayerGap','egAvatarSize','egShowRoles','egShowBadge','egShowStats','egShowReason'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const key=({egBackgroundMode:'backgroundMode',egPlayerHeight:'playerHeight',egPlayerGap:'playerGap',egAvatarSize:'avatarSize',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'})[id];const update=()=>{endgameSettings[key]=el.type==='checkbox'?el.checked:(el.type==='range'?Number(el.value):el.value);try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}applyEndgameSettings()};el.addEventListener('input',update);el.addEventListener('change',update)});
  window.setAchoEndgameSettings(endgameSettings);
+ const uploadLabels={egLightBg:'egLightBgStatus',egDarkBg:'egDarkBgStatus',egLightTitle:'egLightTitleStatus',egDarkTitle:'egDarkTitleStatus',egPlateBg:'egPlateBgStatus',egPlateFrame:'egPlateFrameStatus'};
+ Object.entries(uploadLabels).forEach(([id,statusId])=>{const input=document.getElementById(id+'File');if(!input)return;input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{const url=await window.saveProjectionEndgameAsset?.(id,file);if(url)endgameAssetUrls[id]=url;const status=document.getElementById(statusId);if(status)status.textContent='已上传：'+file.name;applyEndgameSettings()}catch(error){const status=document.getElementById(statusId);if(status)status.textContent='上传失败：'+error.message}finally{input.value=''}})});
+ loadEndgameAssetUrls().catch(error=>console.warn('[Acho endgame assets]',error));
+
  window.renderAchoEndgameScene=state=>{
   const preview=root();if(!preview)return;
   if(window.__psEndgamePreviewMode&&preview.closest('#hostPageProjectionSettings')&&!window.__psEndgamePreviewRendering)return;
