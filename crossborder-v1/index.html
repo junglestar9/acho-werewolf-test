@@ -1061,8 +1061,7 @@ input::placeholder,textarea::placeholder{
      <p class="muted">背景会根据胜利阵营自动切换：光明阵营胜利使用对应背景，黑暗阵营胜利使用对应背景。</p>
      <label>光明阵营胜利背景 <input id="egLightBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
      <label>黑暗阵营胜利背景 <input id="egDarkBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-     <label>光明阵营胜利标题 <input id="egLightTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-     <label>黑暗阵营胜利标题 <input id="egDarkTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+     <label>结算页面通用标题图片 <input id="egDarkTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
      <label>游戏总结铭牌图片 <input id="egStatsFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
     </div></details>
     <details class="projection-setting-group ps-accordion" data-eg-accordion="02"><summary><span class="ps-accordion-number">02</span><span class="ps-accordion-title">玩家名单<small>调整名单间距、铭牌大小与身份显示</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
@@ -3352,7 +3351,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    if(frame){const probe=new Image();probe.onload=()=>{if(!statsPanel.isConnected)return;const ratio=probe.naturalWidth/probe.naturalHeight;if(Number.isFinite(ratio)&&ratio>0){statsPanel.style.aspectRatio=String(ratio);statsPanel.style.height='auto';statsPanel.style.maxHeight='30cqh';statsPanel.style.border='0';statsPanel.style.borderRadius='0';statsPanel.style.boxShadow='none';}};probe.src=frame;}
    else{statsPanel.style.aspectRatio='4.2 / 1';statsPanel.style.height='auto';}
   }
-  const title=scene.querySelector('.acho-eg-hero');if(title){const titleUrl=wolf?endgameAssetUrls.egDarkTitle:endgameAssetUrls.egLightTitle;if(titleUrl){title.src=titleUrl;title.style.display='';}else{title.removeAttribute('src');title.style.display='none';}}
+  const title=scene.querySelector('.acho-eg-hero');if(title){const titleUrl=endgameAssetUrls.egDarkTitle||endgameAssetUrls.egLightTitle;if(titleUrl){title.src=titleUrl;title.style.display='';}else{title.removeAttribute('src');title.style.display='none';}}
   scene.querySelectorAll('.acho-eg-player').forEach(player=>{
    const frame=endgameAssetUrls.egPlateFrame,bg=endgameAssetUrls.egPlateBg;
    if(frame){const ratioProbe=new Image();ratioProbe.onload=()=>{if(scene.isConnected&&ratioProbe.naturalWidth&&ratioProbe.naturalHeight){const ratio=String(ratioProbe.naturalWidth/ratioProbe.naturalHeight);scene.style.setProperty('--eg-plaque-ratio',ratio);scene.querySelectorAll('.acho-eg-player').forEach(card=>card.style.setProperty('aspect-ratio',ratio,'important'));}};ratioProbe.src=frame;}
