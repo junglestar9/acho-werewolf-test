@@ -3050,8 +3050,8 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-player{min-width:0;display:grid;grid-template-columns:clamp(25px,2.8vw,42px) clamp(34px,3.8vw,58px) minmax(0,1fr);align-items:center;gap:7px;min-height:clamp(48px,7vh,65px);padding:5px 8px;border:1px solid rgba(226,215,197,.55);background:linear-gradient(110deg,rgba(7,10,15,.85),rgba(22,24,29,.68));box-shadow:0 5px 16px #0008;clip-path:polygon(0 0,95% 0,100% 50%,95% 100%,0 100%,4% 50%)}
 #psPreview .acho-eg-player.is-out{opacity:.58;filter:grayscale(.85)}
 #psPreview .acho-eg-seat{font:700 clamp(16px,1.5vw,22px) Georgia,serif;text-align:center;color:#f3e8d7}
-#psPreview .acho-eg-avatar{width:100%;aspect-ratio:1;border-radius:50%;border:2px solid #c8b99f;background:radial-gradient(circle,#77808b,#171a20 70%);display:grid;place-items:center;color:#eee;font-size:19px;overflow:hidden}
-#psPreview .acho-eg-avatar img{width:100%;height:100%;object-fit:cover}
+
+
 #psPreview .acho-eg-player-info{min-width:0;text-align:left;font-family:system-ui,sans-serif}
 #psPreview .acho-eg-player-name{font-weight:800;font-size:clamp(10px,1vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #psPreview .acho-eg-player-role{display:inline-block;margin-top:4px;padding:2px 7px;background:#77716a;color:#fff;font-size:clamp(8px,.72vw,11px)}
@@ -3078,8 +3078,8 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-side{gap:clamp(5px,.8vh,9px);padding:4px}
 #psPreview .acho-eg-player{position:relative;grid-template-columns:clamp(24px,2.1vw,30px) clamp(44px,4.1vw,58px) minmax(0,1fr);gap:5px;min-height:clamp(112px,22vh,136px);padding:12px 14px;border:0;border-radius:0;clip-path:none;background:url("assets/player-nameplate-silver-red.png") center/100% 100% no-repeat;box-shadow:none;isolation:isolate}
 #psPreview .acho-eg-seat{font:700 clamp(15px,1.25vw,19px) Georgia,serif;color:#f1e8dc;text-shadow:0 1px 4px #000}
-#psPreview .acho-eg-avatar{width:100%;aspect-ratio:1;border:0;background:transparent;box-shadow:none;overflow:hidden;transform:translateX(-1px)}
-#psPreview .acho-eg-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+
 #psPreview .acho-eg-player-info{min-width:0;padding-left:8px;transform:translateY(-1px)}
 #psPreview .acho-eg-player-name{font-family:"Noto Serif SC","Songti SC",serif;font-size:clamp(14px,1.2vw,17px);line-height:1.3;font-weight:900;color:#fff7eb;text-shadow:0 1px 4px #000,0 0 5px #000}
 #psPreview .acho-eg-player-role{display:inline-block;width:max-content;max-width:100%;margin-top:5px;padding:3px 9px;border:0;border-radius:3px;background:linear-gradient(90deg,rgba(112,10,20,.98),rgba(112,10,20,.58));color:#fff4ec;font-size:clamp(10px,.82vw,12px);line-height:1.2;letter-spacing:.04em}
@@ -3113,7 +3113,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 @keyframes achoEgTitle{0%{opacity:0;letter-spacing:.5em;filter:blur(7px)}100%{opacity:1;letter-spacing:.16em;filter:blur(0)}}
 @keyframes achoEgReveal{to{opacity:1;transform:translateY(0)}}
 @keyframes achoEgFade{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
-@media(max-width:760px){#psPreview .acho-eg-results{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:5px}#psPreview .acho-eg-player{grid-template-columns:22px minmax(0,1fr);padding:4px}#psPreview .acho-eg-avatar{display:none}#psPreview .acho-eg-stat-value{font-size:clamp(11px,2vw,18px)}}
+@media(max-width:760px){#psPreview .acho-eg-results{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:5px}#psPreview .acho-eg-player{grid-template-columns:22px minmax(0,1fr);padding:4px}#psPreview .acho-eg-stat-value{font-size:clamp(11px,2vw,18px)}}
 @media(prefers-reduced-motion:reduce){#psPreview .acho-eg-intro-mark,#psPreview .acho-eg-intro-title,#psPreview .acho-eg-results{animation:none!important}#psPreview .acho-endgame-scene.is-revealed .acho-eg-results{opacity:1;transform:none}#psPreview .acho-endgame-scene.is-revealed .acho-eg-intro{display:none}}
 
 /* Keep the role tag inline to the right of the player name */
@@ -3126,28 +3126,28 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-player-role{font-size:clamp(14px,1.12vw,17px)!important;padding:5px 12px!important}
 
 /* Avatar sizing and alignment inside the silver-red medallion */
-#psPreview .acho-eg-avatar{position:relative;display:grid!important;place-items:center;align-self:center;width:100%;height:100%;aspect-ratio:1;overflow:visible;transform:translate(-2px,0)!important}
-#psPreview .acho-eg-avatar img{display:block;width:100%;height:100%;object-fit:contain!important;object-position:center center;transform:scale(1.28);transform-origin:center center;border-radius:0!important}
+
+
 
 /* Match endgame avatar dimensions and coordinates to the live projection settings */
 #psPreview .acho-eg-player{position:relative}
-#psPreview .acho-eg-avatar{position:absolute!important;left:var(--eg-avatar-x,48%)!important;top:var(--eg-avatar-y,34%)!important;width:var(--eg-avatar-size,30%)!important;height:auto!important;aspect-ratio:1!important;transform:translate(-50%,-50%)!important;display:grid!important;place-items:center;overflow:hidden!important;border:0!important;background:transparent!important;box-shadow:none!important}
-#psPreview .acho-eg-avatar img{display:block;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;transform:none!important;border-radius:50%!important}
+
+
 
 /* Correct medal geometry: projection editor coordinates belong to its own seat canvas,
    not to the endgame plaque. Anchor the portrait to the left medallion instead. */
 #psPreview .acho-eg-side{overflow:visible!important;overflow-y:visible!important;overflow-x:visible!important;scrollbar-width:none!important}
 #psPreview .acho-eg-side::-webkit-scrollbar{display:none!important}
 #psPreview .acho-eg-player{min-height:clamp(76px,10.5vh,94px)!important;height:clamp(76px,10.5vh,94px)!important;padding:4px 10px!important;overflow:visible!important}
-#psPreview .acho-eg-avatar{left:17%!important;top:50%!important;width:23%!important;height:auto!important;aspect-ratio:1!important;transform:translate(-50%,-50%)!important;overflow:hidden!important;border:0!important;border-radius:50%!important;background:transparent!important}
-#psPreview .acho-eg-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;transform:none!important}
+
+
 #psPreview .acho-eg-player-info{margin-left:28%!important}
 
 /* Final roster layout: keep avatar, seat number and player text in separate grid columns */
 #psPreview .acho-eg-player{display:grid!important;grid-template-columns:clamp(20px,2vw,28px) 76px minmax(0,1fr)!important;align-items:center!important;column-gap:6px!important}
 #psPreview .acho-eg-seat{grid-column:1;grid-row:1;z-index:2}
-#psPreview .acho-eg-avatar{position:relative!important;left:auto!important;top:auto!important;grid-column:2;grid-row:1;justify-self:center;align-self:center;width:clamp(48px,4.6vw,64px)!important;height:clamp(48px,4.6vw,64px)!important;aspect-ratio:1;transform:none!important;overflow:hidden!important;border:0!important;border-radius:50%!important;background:transparent!important}
-#psPreview .acho-eg-avatar img{display:block;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;transform:none!important}
+
+
 #psPreview .acho-eg-player-info{grid-column:3;grid-row:1;min-width:0;margin:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;text-align:center}
 #psPreview .acho-eg-player-name{min-width:0;white-space:nowrap}
 #psPreview .acho-eg-player-role{flex:0 0 auto;margin:0!important;white-space:nowrap}
@@ -3155,31 +3155,34 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 /* Use the full vertical space for the player lists instead of capping every plaque */
 #psPreview .acho-eg-side{height:100%!important;max-height:none!important;min-height:0!important;display:grid!important;grid-auto-flow:row;grid-auto-rows:100px!important;align-content:center!important;align-items:stretch!important;gap:20px!important;padding:8px 0!important;overflow:visible!important}
 #psPreview .acho-eg-player{height:100%!important;min-height:100px!important;max-height:100px!important;width:100%!important;align-self:stretch!important;box-sizing:border-box!important;padding:5px 10px!important}
-#psPreview .acho-eg-avatar{width:clamp(58px,5.4vw,72px)!important;height:clamp(58px,5.4vw,72px)!important;transform:translateX(8px)!important}
+
 
 /* True circular medallion viewport: reserve a matching square grid cell */
-#psPreview .acho-eg-avatar{box-sizing:border-box!important;position:relative!important;left:auto!important;top:auto!important;grid-column:2!important;grid-row:1!important;display:block!important;flex:none!important;width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;max-width:76px!important;max-height:76px!important;aspect-ratio:1/1!important;margin:0!important;justify-self:center!important;align-self:center!important;transform:translateX(8px)!important;overflow:hidden!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important}
-#psPreview .acho-eg-avatar img{box-sizing:border-box!important;display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;aspect-ratio:1/1!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important;transform:none!important}
+
+
 
 /* Single source of truth for endgame portraits. Override legacy absolute/oval rules. */
 #psPreview .acho-eg-player{grid-template-columns:clamp(20px,2vw,28px) 76px minmax(0,1fr)!important;column-gap:6px!important}
+
+
+
+/* One authoritative rule for the portrait viewport and image */
+#psPreview .acho-eg-player{grid-template-columns:clamp(20px,2vw,28px) 84px minmax(0,1fr)!important}
 #psPreview .acho-eg-avatar{
- box-sizing:border-box!important;position:relative!important;inset:auto!important;
+ box-sizing:border-box!important;display:block!important;position:relative!important;
  grid-column:2!important;grid-row:1!important;justify-self:center!important;align-self:center!important;
- display:block!important;flex:none!important;
- width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;
- max-width:76px!important;max-height:76px!important;aspect-ratio:1/1!important;
- margin:0!important;padding:0!important;transform:translateX(8px)!important;
- overflow:hidden!important;border:0!important;border-radius:50%!important;
- clip-path:circle(50% at 50% 50%)!important;background:transparent!important;box-shadow:none!important;
+ width:84px!important;height:84px!important;min-width:84px!important;min-height:84px!important;
+ max-width:84px!important;max-height:84px!important;aspect-ratio:1/1!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;
+ border:0!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important;
+ background:transparent!important;box-shadow:none!important;transform:translateX(8px)!important;
 }
 #psPreview .acho-eg-avatar img{
- box-sizing:border-box!important;display:block!important;position:static!important;
+ display:block!important;box-sizing:border-box!important;position:static!important;
  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
- max-width:100%!important;max-height:100%!important;margin:0!important;padding:0!important;
- aspect-ratio:1/1!important;object-fit:cover!important;object-position:center!important;
- border:0!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important;
- transform:none!important;
+ max-width:100%!important;max-height:100%!important;aspect-ratio:1/1!important;
+ margin:0!important;padding:0!important;object-fit:cover!important;object-position:center!important;
+ border:0!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important;transform:none!important;
 }
 </style>
 
