@@ -3452,7 +3452,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   applyEndgameSettings();
   const hero=scene.querySelector('.acho-eg-hero');
   hero.onerror=()=>{hero.style.display='none';scene.querySelector('.acho-eg-hero-fallback').style.display='block'};
-  window.setTimeout(()=>{if(scene.isConnected)scene.classList.add('is-revealed')},2200);
+  window.setTimeout(()=>{if(scene.isConnected&&!scene.classList.contains('is-generic-preview'))scene.classList.add('is-revealed')},2200);
  };
  window.syncAchoEndgamePreset=()=>{
   const preset=window.getProjectionEndgamePreset?.();if(!preset)return;
