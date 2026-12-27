@@ -3099,6 +3099,11 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-vignette{position:absolute;inset:0;z-index:1;box-shadow:inset 0 0 13vw 2vw rgba(0,0,0,.62);pointer-events:none}
 
 #psPreview .acho-eg-side{display:grid;gap:clamp(5px,.8vh,11px);align-content:center;min-height:0;max-height:100%;overflow:auto;padding:2px}
+
+/* 结算玩家铭牌：隔离实时投屏铭牌装饰，背景与外框只由结算专属上传素材控制。 */
+#psPreview .acho-endgame-scene .acho-eg-player{background-color:rgba(12,14,19,.88)!important;background-image:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;}
+#psPreview .acho-endgame-scene .acho-eg-avatar{background-image:var(--eg-avatar-background,none)!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;}
+
 #psPreview .acho-eg-player{min-width:0;display:grid;grid-template-columns:clamp(25px,2.8vw,42px) clamp(34px,3.8vw,58px) minmax(0,1fr);align-items:center;gap:7px;min-height:clamp(48px,7vh,65px);padding:5px 8px;border:1px solid rgba(226,215,197,.55);background:linear-gradient(110deg,rgba(7,10,15,.85),rgba(22,24,29,.68));box-shadow:0 5px 16px #0008;clip-path:polygon(0 0,95% 0,100% 50%,95% 100%,0 100%,4% 50%)}
 #psPreview .acho-eg-player.is-out{opacity:.58;filter:grayscale(.85)}
 #psPreview .acho-eg-seat{font:700 clamp(16px,1.5vw,22px) Georgia,serif;text-align:center;color:#f3e8d7}
@@ -3266,6 +3271,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const avatarFor=p=>{const valid=v=>typeof v==='string'&&/^(data:image\/|https?:\/\/|blob:|\/)/i.test(v.trim());const liveProjectionAvatar=window.getProjectionAvatarForSeat?.(p.seat);return valid(liveProjectionAvatar)?liveProjectionAvatar:(valid(p.customAvatar)?p.customAvatar:(valid(p.avatar)?p.avatar:''))};
   const renderPlayers=players=>players.slice().sort((a,b)=>Number(a.seat||0)-Number(b.seat||0)).map(p=>{
    const alive=p.alive!==false,avatar=avatarFor(p),name=p.name||('玩家 '+p.seat);
+   /* 结算页面独立使用自己的铭牌背景与外框，不继承实时投屏素材。 */
    /* 结算铭牌使用独立排版，不读取实时投屏的头像布局或头像缓存。 */
    const avSize=30,avPos={x:48,y:34};return '<article class="acho-eg-player '+(alive?'':'is-out')+'" style="--eg-avatar-size:'+avSize+'%;--eg-avatar-x:'+avPos.x+'%;--eg-avatar-y:'+avPos.y+'%"><div class="acho-eg-seat">'+esc(p.seat??'')+'</div><div class="acho-eg-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'')+'</div><div class="acho-eg-player-info"><div class="acho-eg-player-name">'+esc(name)+'</div><span class="acho-eg-player-role">'+esc(roleOf(p))+'</span></div></article>';
   }).join('');
