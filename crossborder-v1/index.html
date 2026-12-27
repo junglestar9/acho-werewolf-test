@@ -3066,7 +3066,12 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-side:before,
 #psPreview .acho-eg-side:after{display:none!important;content:none!important}
 
-/* Endgame player plaques: align portrait and text to the artwork's separate zones */
+/* Final plaque proportions: taller, slightly shorter, centered text */
+#psPreview .acho-eg-player{width:92%;justify-self:center;min-height:clamp(78px,16vh,94px);padding-top:9px;padding-bottom:9px}
+#psPreview .acho-eg-player-info{align-self:center;text-align:center;padding-left:0;transform:none}
+#psPreview .acho-eg-player-name{text-align:center}
+#psPreview .acho-eg-player-role{display:table;margin:6px auto 0}
+\n/* Endgame player plaques: align portrait and text to the artwork's separate zones */
 #psPreview .acho-eg-side{gap:clamp(5px,.8vh,9px);padding:4px}
 #psPreview .acho-eg-player{position:relative;grid-template-columns:clamp(24px,2.1vw,30px) clamp(44px,4.1vw,58px) minmax(0,1fr);gap:5px;min-height:clamp(68px,14.5vh,82px);padding:7px 14px 7px 10px;border:0;border-radius:0;clip-path:none;background:url("assets/player-nameplate-silver-red.png") center/100% 100% no-repeat;box-shadow:none;isolation:isolate}
 #psPreview .acho-eg-seat{font:700 clamp(15px,1.25vw,19px) Georgia,serif;color:#f1e8dc;text-shadow:0 1px 4px #000}
