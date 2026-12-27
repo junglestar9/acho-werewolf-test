@@ -1065,10 +1065,8 @@ input::placeholder,textarea::placeholder{
      <label>黑暗阵营胜利标题 <input id="egDarkTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
     </div></details>
     <details class="projection-setting-group ps-accordion" data-eg-accordion="02"><summary><span class="ps-accordion-number">02</span><span class="ps-accordion-title">玩家名单<small>调整名单间距、铭牌大小与身份显示</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
-     <label>铭牌背景图片 <input id="egPlateBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egPlateBgStatus">使用默认铭牌背景</p>
-     <label>铭牌外框图片 <input id="egPlateFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egPlateFrameStatus">使用默认铭牌外框</p>
-     <label><input id="egShowRoles" type="checkbox"> 显示玩家身份</label>
-     <p class="muted">头像读取实时投屏当前头像；头像、号码、名字和身份均可独立调整。</p>
+     <label>铭牌背景图片 <input id="egPlateBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+     <label>铭牌外框图片 <input id="egPlateFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
     </div></details>
     <details class="projection-setting-group ps-accordion" data-eg-accordion="03"><summary><span class="ps-accordion-number">03</span><span class="ps-accordion-title">结算内容<small>控制胜利徽章、统计与结束说明</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
      <label><input id="egShowBadge" type="checkbox"> 显示中央胜利徽章</label>
@@ -3334,7 +3332,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  window.setAchoEndgameSettings=value=>{
   endgameSettings=cloneEndgameSettings(value);
   try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}
-  const fields={egAvatarSize:'avatarSize',egSeatSize:'seatSize',egNameSize:'nameSize',egRoleSize:'roleSize',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'};
+  const fields={egAvatarSize:'avatarSize',egSeatSize:'seatSize',egNameSize:'nameSize',egRoleSize:'roleSize',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'};
   Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.type==='checkbox'?el.checked=!!endgameSettings[key]:el.value=endgameSettings[key]});
   applyEndgameSettings();
  };
@@ -3370,13 +3368,13 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    place('name','.acho-eg-player-name',Math.max(3,Math.min(8,Number(endgameSettings.nameSize)||3.2)));
    place('role','.acho-eg-player-role',Math.max(2,Math.min(6.5,Number(endgameSettings.roleSize)||2.8)));
   });
-  scene.querySelectorAll('.acho-eg-player-role').forEach(role=>role.style.display=endgameSettings.showRoles?'':'none');
+  scene.querySelectorAll('.acho-eg-player-role').forEach(role=>role.style.display='');
   const badge=scene.querySelector('.acho-eg-hero');if(badge)badge.style.display=endgameSettings.showBadge?'':'none';
   const stats=scene.querySelector('.acho-eg-stats');if(stats)stats.style.display=endgameSettings.showStats?'':'none';
   const reason=scene.querySelector('.acho-eg-reason');if(reason)reason.style.display=endgameSettings.showReason?'':'none';
  }
  try{const saved=JSON.parse(localStorage.getItem('acho_endgame_settings_v1')||'null');if(saved)endgameSettings=cloneEndgameSettings(saved)}catch(_){}
- ['egBackgroundMode','egShowRoles','egShowBadge','egShowStats','egShowReason'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const key=({egBackgroundMode:'backgroundMode',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'})[id];const update=()=>{endgameSettings[key]=el.type==='checkbox'?el.checked:(el.type==='range'?Number(el.value):el.value);try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}applyEndgameSettings();if(egEditor?.open)syncEgPlaqueEditor();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] live settings sync failed',error)),180)};el.addEventListener('input',update);el.addEventListener('change',update)});
+ ['egBackgroundMode','egShowBadge','egShowStats','egShowReason'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const key=({egBackgroundMode:'backgroundMode',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'})[id];const update=()=>{endgameSettings[key]=el.type==='checkbox'?el.checked:(el.type==='range'?Number(el.value):el.value);try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}applyEndgameSettings();if(egEditor?.open)syncEgPlaqueEditor();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] live settings sync failed',error)),180)};el.addEventListener('input',update);el.addEventListener('change',update)});
  window.setAchoEndgameSettings(endgameSettings);
  const egEditor=$('egPlaqueEditorDialog');
  let egDrag=null;
@@ -3402,7 +3400,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  $('egPlaqueEditorStage').addEventListener('pointerup',()=>{if(egDrag){egDrag=null;saveEgPlaqueLayout()}});
  $('egPlaqueEditorStage').addEventListener('pointercancel',()=>{if(egDrag){egDrag=null;saveEgPlaqueLayout()}});
  [['egEditorAvatarSize','avatarSize'],['egEditorSeatSize','seatSize'],['egEditorNameSize','nameSize'],['egEditorRoleSize','roleSize']].forEach(([id,key])=>$(id).addEventListener('input',e=>{endgameSettings[key]=Number(e.target.value);syncEgPlaqueEditor();applyEndgameSettings();saveEgPlaqueLayout()}));
- const uploadLabels={egLightBg:'egLightBgStatus',egDarkBg:'egDarkBgStatus',egLightTitle:'egLightTitleStatus',egDarkTitle:'egDarkTitleStatus',egPlateBg:'egPlateBgStatus',egPlateFrame:'egPlateFrameStatus',egStatsFrame:'egStatsFrameStatus'};
+ const uploadLabels={egLightBg:'egLightBgStatus',egDarkBg:'egDarkBgStatus',egLightTitle:'egLightTitleStatus',egDarkTitle:'egDarkTitleStatus',egStatsFrame:'egStatsFrameStatus'};
  Object.entries(uploadLabels).forEach(([id,statusId])=>{const input=document.getElementById(id+'File');if(!input)return;input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{const url=await window.saveProjectionEndgameAsset?.(id,file);if(url)endgameAssetUrls[id]=url;const status=document.getElementById(statusId);if(status)status.textContent='已上传：'+file.name;applyEndgameSettings();if(id==='egPlateFrame')openEgPlaqueEditor();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] asset sync failed',error)),250)}catch(error){const status=document.getElementById(statusId);if(status)status.textContent='上传失败：'+error.message}finally{input.value=''}})});
  loadEndgameAssetUrls().catch(error=>console.warn('[Acho endgame assets]',error));
 
