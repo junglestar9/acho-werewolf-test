@@ -1001,6 +1001,12 @@ input::placeholder,textarea::placeholder{
 #player .player-avatar-picker:has(.player-avatar-custom-choice){grid-template-columns:repeat(4,minmax(0,1fr))}
 #player .player-avatar-picker:has(.player-avatar-custom-choice)>.player-avatar-custom-choice{grid-column:auto!important;grid-row:auto!important;align-self:stretch!important;justify-self:stretch!important}
 #player .player-avatar-picker:has(.player-avatar-custom-choice)>.player-avatar-upload{grid-column:auto!important;grid-row:auto!important;align-self:stretch!important;justify-self:stretch!important;width:100%!important;height:auto!important;aspect-ratio:1!important;margin:0!important;border-radius:50%!important;line-height:1!important}
+
+/* Out-state override must preserve the profession color instead of forcing every badge red. */
+#psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-role.role-seer{background:linear-gradient(90deg,#83c9f2,#b9e4fa)!important;color:#123c58!important}
+#psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-role.role-witch{background:linear-gradient(90deg,#c6a8ef,#e3d4fb)!important;color:#40245f!important}
+#psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-role.role-wolf{background:linear-gradient(90deg,#a91f2b,#e34a50)!important;color:#fff5f2!important}
+#psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-role.role-villager{background:linear-gradient(90deg,#a8dcb5,#d1efd7)!important;color:#214b30!important}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
