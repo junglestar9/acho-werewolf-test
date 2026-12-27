@@ -994,8 +994,7 @@ input::placeholder,textarea::placeholder{
 
 
 
-/* Temporarily hide player awakening and effect inventory */
-#player #playerInventory{display:none!important}
+/* Player awakening and effect inventory are enabled. */
 
 /* 玩家头像顺序：主持端默认头像在前，玩家自定义头像追加其后，上传按钮最后。 */
 #player .player-avatar-picker:has(.player-avatar-custom-choice){grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1322,7 +1321,7 @@ const say=t=>$('status').textContent=t,show=id=>{['home','host','player','screen
 
 document.addEventListener('change',e=>{const el=e.target;if(el&&el.matches('[data-manual-role]'))manualRoleDraft[String(el.dataset.manualRole)]=el.value});
 
-document.querySelectorAll('[data-host-page]').forEach(btn=>btn.addEventListener('click',()=>{const page=btn.dataset.hostPage;if(page==='conflicts'){const dialog=$('featureDevelopingDialog');if(dialog&&typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();return;}try{sessionStorage.setItem('acho_ww_host_page_v1',page)}catch(pageSaveError){}$('hostPageMain').classList.toggle('hidden',page!=='main');$('hostPageMainTail').classList.toggle('hidden',page!=='main');$('hostPageMain').style.display=page==='main'?'':'none';$('hostPageMainTail').style.display=page==='main'?'':'none';$('hostPageFlow').classList.toggle('hidden',page!=='flow');$('hostPageSummary').classList.toggle('hidden',page!=='summary');$('hostPageUsageRecords').classList.toggle('hidden',true);$('hostPageConflicts').classList.toggle('hidden',page!=='conflicts');$('hostPageConflicts').style.display=page==='conflicts'?'':'none';if(page==='conflicts')loadConflictRules();$('hostPageProjectionSettings').classList.toggle('hidden',page!=='projectionSettings');$('hostPageProjectionSettings').style.display=page==='projectionSettings'?'':'none';$('hostPageIdentityCards').classList.toggle('hidden',true);$('hostPageIdentityCards').style.display='none';$('hostPageEffectCards').classList.remove('hidden');$('hostPageEffectCards').style.display='';$('hostPageAwakeningSkills').classList.remove('hidden');$('hostPageAwakeningSkills').style.display='';$('hostPageAwakeningLegacy').classList.add('hidden');document.querySelectorAll('[data-host-page]').forEach(x=>x.classList.toggle('active',x===btn));if(page==='summary'){document.querySelectorAll('[data-summary-tab]').forEach(x=>x.classList.toggle('active',x.dataset.summaryTab==='votes'));$('hostSummaryVotes').classList.remove('hidden');$('hostPageUsageRecords').classList.add('hidden');$('hostAwakeningUsageRecords').classList.add('hidden');$('hostEffectUsageRecords').classList.add('hidden');}if(page==='cardManagement'){const active=document.querySelector('[data-host-card-tab].active')?.dataset.hostCardTab||'identity';$('hostPageEffectCards').dataset.cardTabActive=active;$('hostPageAwakeningSkills').dataset.cardTabActive=active;$('hostPageIdentityCards').classList.toggle('hidden',active!=='identity');$('hostPageIdentityCards').style.display=active==='identity'?'':'none';$('hostPageEffectCards').classList.toggle('hidden',true);$('hostPageEffectCards').style.display='none';$('hostPageAwakeningSkills').classList.toggle('hidden',true);$('hostPageAwakeningSkills').style.display='none';if(active==='identity')loadIdentityAssets()}}));
+document.querySelectorAll('[data-host-page]').forEach(btn=>btn.addEventListener('click',()=>{const page=btn.dataset.hostPage;try{sessionStorage.setItem('acho_ww_host_page_v1',page)}catch(pageSaveError){}$('hostPageMain').classList.toggle('hidden',page!=='main');$('hostPageMainTail').classList.toggle('hidden',page!=='main');$('hostPageMain').style.display=page==='main'?'':'none';$('hostPageMainTail').style.display=page==='main'?'':'none';$('hostPageFlow').classList.toggle('hidden',page!=='flow');$('hostPageSummary').classList.toggle('hidden',page!=='summary');$('hostPageUsageRecords').classList.toggle('hidden',true);$('hostPageConflicts').classList.toggle('hidden',page!=='conflicts');$('hostPageConflicts').style.display=page==='conflicts'?'':'none';if(page==='conflicts')loadConflictRules();$('hostPageProjectionSettings').classList.toggle('hidden',page!=='projectionSettings');$('hostPageProjectionSettings').style.display=page==='projectionSettings'?'':'none';$('hostPageIdentityCards').classList.toggle('hidden',true);$('hostPageIdentityCards').style.display='none';$('hostPageEffectCards').classList.add('hidden');$('hostPageEffectCards').style.display='none';$('hostPageAwakeningSkills').classList.add('hidden');$('hostPageAwakeningSkills').style.display='none';$('hostPageAwakeningLegacy').classList.add('hidden');document.querySelectorAll('[data-host-page]').forEach(x=>x.classList.toggle('active',x===btn));if(page==='summary'){document.querySelectorAll('[data-summary-tab]').forEach(x=>x.classList.toggle('active',x.dataset.summaryTab==='votes'));$('hostSummaryVotes').classList.remove('hidden');$('hostPageUsageRecords').classList.add('hidden');$('hostAwakeningUsageRecords').classList.add('hidden');$('hostEffectUsageRecords').classList.add('hidden');}if(page==='cardManagement'){const active=document.querySelector('[data-host-card-tab].active')?.dataset.hostCardTab||'identity';$('hostPageEffectCards').dataset.cardTabActive=active;$('hostPageAwakeningSkills').dataset.cardTabActive=active;$('hostPageIdentityCards').classList.toggle('hidden',active!=='identity');$('hostPageIdentityCards').style.display=active==='identity'?'':'none';$('hostPageEffectCards').classList.toggle('hidden',true);$('hostPageEffectCards').style.display='none';$('hostPageAwakeningSkills').classList.toggle('hidden',true);$('hostPageAwakeningSkills').style.display='none';if(active==='identity')loadIdentityAssets()}}));
 
 $('featureDevelopingClose')?.addEventListener('click',()=>$('featureDevelopingDialog')?.close());
 $('featureDevelopingConfirm')?.addEventListener('click',()=>$('featureDevelopingDialog')?.close());
@@ -2065,9 +2064,10 @@ function renderPlayerInventory(d){
  const opening=phase==="opening"&&!d.paused&&Number(window.__playerOpeningDeadline||0)>serverNow();
  const awakeningSection=$("playerAwakeningSection"),effectSection=$("playerEffectSection"),inventory=$("playerInventory");
  if(!awakeningSection||!effectSection||!inventory)return;
- awakeningSection.hidden=true;
- effectSection.hidden=true;
- inventory.style.display="none";
+ const showAwakening=skills.length>0,showEffects=cards.length>0;
+ awakeningSection.hidden=!showAwakening;
+ effectSection.hidden=!showEffects;
+ inventory.style.display=(showAwakening||showEffects)?"grid":"none";
  const skillBox=$("playerAwakeningCards"),effectBox=$("playerEffectCards");
  const faceStoreKey="acho-card-face:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
   const arrivalStoreKey="acho-effect-card-seen:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
@@ -2981,8 +2981,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 
 
 <style id="host-player-action-modal-hard-hide">#playerActionModal[hidden],#playerActionModal[aria-hidden="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
-/* 暂停觉醒技能、效果卡与旧版开局操作界面 */
-#playerInventory,#playerOpeningTimer,#hostOpeningControls,.card-management-tabs{display:none!important}
+/* 觉醒技能、效果卡与开局准备操作恢复默认显示 */
 
 /* 白天个人发言：当前玩家铭牌柔和金白高亮 */
 #psPreviewSeats .ps-seat.is-speaking{z-index:8;filter:drop-shadow(0 0 7px rgba(255,238,190,.78)) drop-shadow(0 0 17px rgba(222,184,112,.58));}
