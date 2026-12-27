@@ -2815,8 +2815,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const plate=await getAsset('plate'),plateBg=await getAsset('plateBg');if(plateUrl&&plateUrl.startsWith('blob:'))URL.revokeObjectURL(plateUrl);plateUrl=plate?URL.createObjectURL(plate):'';if(window.__psPlateBgUrl)URL.revokeObjectURL(window.__psPlateBgUrl);window.__psPlateBgUrl=plateBg?URL.createObjectURL(plateBg):'';const editorBg=$('psPlateEditorBackground');if(editorBg){editorBg.src=window.__psPlateBgUrl||'';editorBg.style.display=window.__psPlateBgUrl?'block':'none'}
   if(plateUrl){const probe=new Image();probe.onload=()=>{plateRatio=(probe.naturalWidth/probe.naturalHeight).toFixed(4)+' / 1';document.querySelectorAll('#psPreviewSeats .ps-seat').forEach(seat=>seat.style.setProperty('--ps-plate-ratio',plateRatio))};probe.src=plateUrl}
   document.querySelectorAll('#psPreviewSeats .ps-seat').forEach(seat=>{const img=seat.querySelector('.ps-seat-plate'),bg=seat.querySelector('.ps-seat-background');if(plateUrl){img.src=plateUrl;img.style.display='block';seat.style.setProperty('--ps-plate-ratio',plateRatio)}else{img.removeAttribute('src');img.style.display='none';seat.style.setProperty('--ps-plate-ratio','2.5 / 1')}if(window.__psPlateBgUrl){bg.src=window.__psPlateBgUrl;bg.style.display='block'}else{bg.removeAttribute('src');bg.style.display='none'}});
+  if(typeof window.syncAchoEndgamePreset==='function')window.syncAchoEndgamePreset();
  }
  window.getProjectionAvatarLayout=function(){return {avatarSize:Number(settings.avatarSize)||30,layout:settings.layout||{avatar:{x:48,y:34}}};};
+ window.getProjectionEndgamePreset=function(){return {bgMode:settings.bgMode,previewTime:settings.previewTime,backgroundUrl:root.dataset.bgUrl||'',seatPlateUrl:plateUrl||'',seatBackgroundUrl:window.__psPlateBgUrl||'',avatarSize:Number(settings.avatarSize)||30,layout:settings.layout||{avatar:{x:48,y:34}}};};
   window.getProjectionAvatarForSeat=function(seat){const n=Number(seat||0);const node=[...document.querySelectorAll('#psPreviewSeats .ps-seat')].find(x=>Number((x.querySelector('.ps-number')?.textContent||'').replace(/\D/g,''))===n);const img=node?.querySelector('.ps-avatar img');const src=img?.currentSrc||img?.getAttribute('src')||img?.src||'';if(src)return src;const index=Math.max(0,n-1);return defaultAvatarUrls[index]||defaultAvatarUrls[0]||window.__achoProjectionAvatarUrls?.[index]||window.__achoProjectionAvatarUrls?.[0]||'';};
  window.setProjectionDefaultAvatars=function(urls){const clean=Array.isArray(urls)?urls.filter(url=>typeof url==='string'&&url.trim()):[];window.__achoProjectionAvatarUrls=clean.slice();defaultAvatarUrls=clean;defaultAvatarUrl=clean[0]||'';if(typeof window.renderProjectionRoomPlayers==='function')window.renderProjectionRoomPlayers(window.__projectionStudioPlayers||[]);if(window.__achoLastScreenState?.status==='ended'&&typeof window.renderAchoEndgameScene==='function'){window.__achoEndgameSignature='';window.renderAchoEndgameScene(window.__achoLastScreenState);}};
  window.setProjectionScreenPhase=async phase=>{if(settings.bgMode!=='daynight')return;const next=phase==='night'?'night':'day';if(settings.previewTime===next)return;settings.previewTime=next;await loadBg();if(typeof window.renderProjectionRoomPlayers==='function')window.renderProjectionRoomPlayers(window.__projectionStudioPlayers||[])};
@@ -3242,6 +3244,12 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   hero.onerror=()=>{hero.style.display='none';scene.querySelector('.acho-eg-hero-fallback').style.display='block'};
   window.setTimeout(()=>{if(scene.isConnected)scene.classList.add('is-revealed')},2200);
  };
+ window.syncAchoEndgamePreset=()=>{
+  const preset=window.getProjectionEndgamePreset?.();if(!preset)return;
+  const scene=root()?.querySelector('.acho-endgame-scene');if(!scene)return;
+  const backdrop=scene.querySelector('.acho-eg-backdrop');if(backdrop&&preset.backgroundUrl)backdrop.style.backgroundImage='linear-gradient(180deg,rgba(8,8,12,.16),rgba(8,8,12,.62)),url("'+String(preset.backgroundUrl).replace(/["\\\\]/g,'')+'")';
+  scene.querySelectorAll('.acho-eg-player').forEach(player=>{if(preset.seatPlateUrl)player.style.backgroundImage='url("'+String(preset.seatPlateUrl).replace(/["\\\\]/g,'')+'")';else player.style.backgroundImage='';if(preset.seatBackgroundUrl)player.style.setProperty('--eg-seat-bg','url("'+String(preset.seatBackgroundUrl).replace(/["\\\\]/g,'')+'")');});
+ };
  const previewLiveButton=document.getElementById('psPreviewLiveMode');
  const previewEndgameButton=document.getElementById('psPreviewEndgameMode');
  const setPreviewModeButtons=mode=>{
@@ -3263,6 +3271,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const demo=current.length?current.map((p,i)=>({...p,seat:Number(p.seat)||i+1,alive:p.alive!==false})):Array.from({length:11},(_,i)=>({seat:i+1,name:'测试玩家'+(i+1),roleName:i===0?'言灵师':i===1?'掌药者':i===10?'夜枭':'平民',alive:i!==10,avatar:''}));
   window.__psEndgamePreviewRendering=true;
   try{window.renderAchoEndgameScene?.({status:'ended',winner:'dark',round:1,winReason:'黑夜降临，最后的幸存者已无处可逃',players:demo});}finally{window.__psEndgamePreviewRendering=false;}
+  window.syncAchoEndgamePreset?.();
   setPreviewModeButtons('endgame');
  });
 })();
