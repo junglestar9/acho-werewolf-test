@@ -3127,6 +3127,11 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 /* Avatar sizing and alignment inside the silver-red medallion */
 #psPreview .acho-eg-avatar{position:relative;display:grid!important;place-items:center;align-self:center;width:100%;height:100%;aspect-ratio:1;overflow:visible;transform:translate(-2px,0)!important}
 #psPreview .acho-eg-avatar img{display:block;width:100%;height:100%;object-fit:contain!important;object-position:center center;transform:scale(1.28);transform-origin:center center;border-radius:0!important}
+
+/* Match endgame avatar dimensions and coordinates to the live projection settings */
+#psPreview .acho-eg-player{position:relative}
+#psPreview .acho-eg-avatar{position:absolute!important;left:var(--eg-avatar-x,48%)!important;top:var(--eg-avatar-y,34%)!important;width:var(--eg-avatar-size,30%)!important;height:auto!important;aspect-ratio:1!important;transform:translate(-50%,-50%)!important;display:grid!important;place-items:center;overflow:hidden!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#psPreview .acho-eg-avatar img{display:block;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;transform:none!important;border-radius:50%!important}
 </style>
 
 <script id="acho-gothic-endgame-script">
@@ -3140,7 +3145,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  const avatarFor=(p,index)=>{const valid=v=>typeof v==='string'&&/^(data:image\/|https?:\/\/|blob:|\/)/i.test(v.trim());const playerAvatar=valid(p.customAvatar)?p.customAvatar:(valid(p.avatar)?p.avatar:'');const fromProjection=window.getProjectionAvatarForSeat?.(p.seat);return playerAvatar||(valid(fromProjection)?fromProjection:'')||''};
  const renderPlayers=players=>players.slice().sort((a,b)=>Number(a.seat||0)-Number(b.seat||0)).map(p=>{
   const alive=p.alive!==false,avatar=avatarFor(p),name=p.name||('玩家 '+p.seat);
-  return '<article class="acho-eg-player '+(alive?'':'is-out')+'"><div class="acho-eg-seat">'+esc(p.seat??'')+'</div><div class="acho-eg-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'✦')+'</div><div class="acho-eg-player-info"><div class="acho-eg-player-name">'+esc(name)+'</div><span class="acho-eg-player-role">'+esc(roleOf(p))+'</span></div></article>';
+  const avSize=Number(settings.avatarSize)||30,avPos=settings.layout?.avatar||{x:48,y:34};return '<article class="acho-eg-player '+(alive?'':'is-out')+'" style="--eg-avatar-size:'+avSize+'%;--eg-avatar-x:'+Number(avPos.x??48)+'%;--eg-avatar-y:'+Number(avPos.y??34)+'%"><div class="acho-eg-seat">'+esc(p.seat??'')+'</div><div class="acho-eg-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'')+'</div><div class="acho-eg-player-info"><div class="acho-eg-player-name">'+esc(name)+'</div><span class="acho-eg-player-role">'+esc(roleOf(p))+'</span></div></article>';
  }).join('');
  window.renderAchoEndgameScene=state=>{
   const preview=root();if(!preview)return;
