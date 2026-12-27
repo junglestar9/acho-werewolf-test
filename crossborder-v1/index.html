@@ -1058,7 +1058,7 @@ input::placeholder,textarea::placeholder{
    <details class="projection-setting-group ps-accordion" data-live-only data-ps-accordion="06" ontoggle="if(this.open){document.querySelectorAll('#hostPageProjectionSettings .ps-accordion').forEach(x=>{if(x!==this)x.open=false})}" ><summary><span class="ps-accordion-number">06</span><span class="ps-accordion-title">弹幕<small>气泡图片、显示开关与字号</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body"><label>弹幕气泡框图片 <input id="psDanmakuFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传气泡框图片，建议使用透明背景 PNG。文字会显示在图片中央，单张最大 5 MB。</p><div id="psDanmakuFramePreview" class="ps-danmaku-frame-preview"></div><button id="psDanmakuFrameRemove" type="button" class="alt">移除气泡框图片</button><p id="psDanmakuFrameStatus" class="muted">使用默认弹幕气泡框。</p><label><input id="psShowDanmaku" type="checkbox" checked> 显示弹幕</label><label>弹幕大小 <input id="psDanmakuSize" type="range" min="12" max="26" value="18"></label></div></details>
    <div id="psEndgameSettings" class="ps-endgame-settings" hidden>
     <details class="projection-setting-group ps-accordion" open data-eg-accordion="01"><summary><span class="ps-accordion-number">01</span><span class="ps-accordion-title">结算背景<small>胜利阵营对应的背景方案</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
-     <label>背景方案<select id="egBackgroundMode"><option value="winner">自动匹配胜利阵营（黎明 / 血月）</option><option value="light">固定黎明背景</option><option value="dark">固定血月背景</option></select></label>
+     <p class="muted">背景会根据胜利阵营自动切换：光明阵营使用黎明背景，黑暗阵营使用血月背景。</p>
      <label>黎明背景上传 <input id="egLightBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egLightBgStatus">使用默认黎明背景</p>
      <label>血月背景上传 <input id="egDarkBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egDarkBgStatus">使用默认血月背景</p>
      <label>光明阵营胜利标题图片 <input id="egLightTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egLightTitleStatus">使用默认胜利标题</p>
@@ -2779,7 +2779,7 @@ input::placeholder,textarea::placeholder {
   const result=await realtimeChannel.send({type:'broadcast',event:'room_endgame_preset',payload});if(result!=='ok')throw Error('结算预设广播失败');return true;
  };
  window.applyAchoRemoteEndgamePreset=payload=>{
-  const urls=payload?.assets||{};for(const [id,url] of Object.entries(urls)){if(typeof url==='string'&&url)endgameAssetUrls[id]=url}
+  const urls=payload?.assets||{};for(const id of Object.keys(ENDGAME_ASSET_KEYS))delete endgameAssetUrls[id];for(const [id,url] of Object.entries(urls)){if(ENDGAME_ASSET_KEYS[id]&&typeof url==='string'&&url)endgameAssetUrls[id]=url}
   if(payload?.settings)window.setAchoEndgameSettings?.(payload.settings);
   applyEndgameSettings();
   if(window.__achoLastScreenState?.status==='ended'&&typeof window.renderAchoEndgameScene==='function'){window.__achoEndgameSignature='';window.renderAchoEndgameScene(window.__achoLastScreenState);applyEndgameSettings()}
@@ -3092,10 +3092,8 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview.acho-endgame-active>.ps-preview-danmaku{visibility:hidden!important}
 #psPreview .acho-endgame-scene{position:absolute;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;padding:clamp(10px,1.5vw,24px);box-sizing:border-box;color:#f4eee5;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 #psPreview .acho-eg-backdrop{position:absolute;inset:0;z-index:0;background-position:center;background-size:cover}
-#psPreview .acho-eg-backdrop.forced-light{background-image:linear-gradient(180deg,rgba(8,10,15,.08),rgba(8,10,15,.48)),url('assets/日出下的荒堡与乌鸦.png')!important;background-color:#34383d}
-#psPreview .acho-eg-backdrop.forced-dark{background-image:radial-gradient(circle at 50% 24%,rgba(151,24,34,.28),transparent 35%),linear-gradient(180deg,rgba(8,5,8,.24),rgba(8,5,8,.68)),url('assets/猩红月下的黑暗胜利.png')!important;background-color:#170e13}
-#psPreview .acho-eg-backdrop.light{background-image:linear-gradient(180deg,rgba(8,10,15,.08),rgba(8,10,15,.48)),url("assets/日出下的荒堡与乌鸦.png");background-color:#34383d}
-#psPreview .acho-eg-backdrop.dark{background-image:radial-gradient(circle at 50% 24%,rgba(151,24,34,.28),transparent 35%),linear-gradient(180deg,rgba(8,5,8,.24),rgba(8,5,8,.68)),url("assets/猩红月下的黑暗胜利.png");background-color:#170e13}
+#psPreview .acho-eg-backdrop.forced-light,#psPreview .acho-eg-backdrop.light{background-image:linear-gradient(180deg,rgba(8,10,15,.08),rgba(8,10,15,.48));background-color:#34383d}
+#psPreview .acho-eg-backdrop.forced-dark,#psPreview .acho-eg-backdrop.dark{background-image:radial-gradient(circle at 50% 24%,rgba(151,24,34,.28),transparent 35%),linear-gradient(180deg,rgba(8,5,8,.24),rgba(8,5,8,.68));background-color:#170e13}
 #psPreview .acho-eg-backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5),transparent 24%,transparent 76%,rgba(0,0,0,.5)),linear-gradient(0deg,rgba(0,0,0,.62),transparent 36%,rgba(0,0,0,.24))}
 #psPreview .acho-eg-vignette{position:absolute;inset:0;z-index:1;box-shadow:inset 0 0 13vw 2vw rgba(0,0,0,.62);pointer-events:none}
 
@@ -3143,7 +3141,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-hero{display:block;width:min(100%,1200px);height:auto;max-height:54vh;object-fit:contain;justify-self:center;filter:drop-shadow(0 8px 16px #000c)}
 #psPreview .acho-eg-hero.light-title{width:min(120%,1440px);max-height:600px;transform:translateX(-9%) scale(1.062);transform-origin:center}
 #psPreview .acho-eg-hero-fallback{display:none;font-size:clamp(32px,5vw,76px);font-weight:900;letter-spacing:.12em;color:#f0e8dc;text-shadow:0 4px 0 #29232a,0 10px 24px #000}
-#psPreview .acho-eg-stats{position:relative;justify-self:center;width:100%;height:auto;aspect-ratio:4.2/1;background:url("assets/endgame-stats-frame.png") center 18%/100% auto no-repeat}
+#psPreview .acho-eg-stats{position:relative;justify-self:center;width:100%;height:auto;aspect-ratio:4.2/1;background:linear-gradient(135deg,rgba(30,25,25,.92),rgba(12,14,19,.94));border:1px solid rgba(208,168,92,.55);border-radius:10px;box-shadow:inset 0 0 22px #0009}
 #psPreview .acho-eg-stat{position:absolute;top:0;height:100%;min-width:0;text-align:center}
 #psPreview .acho-eg-stat:nth-child(1){left:7%;width:24.7%}
 #psPreview .acho-eg-stat:nth-child(2){left:31.7%;width:17.8%}
@@ -3280,20 +3278,20 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  window.setAchoEndgameSettings=value=>{
   endgameSettings=cloneEndgameSettings(value);
   try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}
-  const fields={egBackgroundMode:'backgroundMode',egPlayerHeight:'playerHeight',egPlayerGap:'playerGap',egAvatarSize:'avatarSize',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'};
+  const fields={egPlayerHeight:'playerHeight',egPlayerGap:'playerGap',egAvatarSize:'avatarSize',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'};
   Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.type==='checkbox'?el.checked=!!endgameSettings[key]:el.value=endgameSettings[key]});
   applyEndgameSettings();
  };
  function applyEndgameSettings(){
   const scene=root()?.querySelector('.acho-endgame-scene');if(!scene)return;
-  const wolf=scene.querySelector('.acho-eg-backdrop')?.classList.contains('dark'),mode=endgameSettings.backgroundMode;
+  const wolf=scene.querySelector('.acho-eg-backdrop')?.classList.contains('dark'),mode='winner';
   const backdrop=scene.querySelector('.acho-eg-backdrop');
   if(backdrop){
    backdrop.classList.toggle('forced-light',mode==='light');backdrop.classList.toggle('forced-dark',mode==='dark');
    const bgUrl=(mode==='light'?endgameAssetUrls.egLightBg:mode==='dark'?endgameAssetUrls.egDarkBg:(wolf?endgameAssetUrls.egDarkBg:endgameAssetUrls.egLightBg));
-   backdrop.style.backgroundImage=bgUrl?'linear-gradient(180deg,rgba(8,8,12,.16),rgba(8,8,12,.62)),url("'+bgUrl+'")':'';
+   backdrop.style.setProperty('background-image',bgUrl?'linear-gradient(180deg,rgba(8,8,12,.16),rgba(8,8,12,.62)),url("'+bgUrl+'")':'','important');
   }
-  const title=scene.querySelector('.acho-eg-hero');if(title){const titleUrl=wolf?endgameAssetUrls.egDarkTitle:endgameAssetUrls.egLightTitle;if(titleUrl)title.src=titleUrl;}
+  const title=scene.querySelector('.acho-eg-hero');if(title){const titleUrl=wolf?endgameAssetUrls.egDarkTitle:endgameAssetUrls.egLightTitle;if(titleUrl){title.src=titleUrl;title.style.display=endgameSettings.showBadge?'':'none';}else{title.removeAttribute('src');title.style.display='none';}}
   scene.querySelectorAll('.acho-eg-player').forEach(player=>{
    const frame=endgameAssetUrls.egPlateFrame;if(frame)player.style.backgroundImage='url("'+frame+'")';
    const avatar=player.querySelector('.acho-eg-avatar');if(avatar){const plateBg=endgameAssetUrls.egPlateBg;avatar.style.setProperty('--eg-avatar-background',plateBg?'url("'+plateBg+'")':'none');}
@@ -3313,7 +3311,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  ['egBackgroundMode','egPlayerHeight','egPlayerGap','egAvatarSize','egShowRoles','egShowBadge','egShowStats','egShowReason'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const key=({egBackgroundMode:'backgroundMode',egPlayerHeight:'playerHeight',egPlayerGap:'playerGap',egAvatarSize:'avatarSize',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'})[id];const update=()=>{endgameSettings[key]=el.type==='checkbox'?el.checked:(el.type==='range'?Number(el.value):el.value);try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}applyEndgameSettings();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] live settings sync failed',error)),180)};el.addEventListener('input',update);el.addEventListener('change',update)});
  window.setAchoEndgameSettings(endgameSettings);
  const uploadLabels={egLightBg:'egLightBgStatus',egDarkBg:'egDarkBgStatus',egLightTitle:'egLightTitleStatus',egDarkTitle:'egDarkTitleStatus',egPlateBg:'egPlateBgStatus',egPlateFrame:'egPlateFrameStatus'};
- Object.entries(uploadLabels).forEach(([id,statusId])=>{const input=document.getElementById(id+'File');if(!input)return;input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{const url=await window.saveProjectionEndgameAsset?.(id,file);if(url)endgameAssetUrls[id]=url;const status=document.getElementById(statusId);if(status)status.textContent='已上传：'+file.name;applyEndgameSettings()}catch(error){const status=document.getElementById(statusId);if(status)status.textContent='上传失败：'+error.message}finally{input.value=''}})});
+ Object.entries(uploadLabels).forEach(([id,statusId])=>{const input=document.getElementById(id+'File');if(!input)return;input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{const url=await window.saveProjectionEndgameAsset?.(id,file);if(url)endgameAssetUrls[id]=url;const status=document.getElementById(statusId);if(status)status.textContent='已上传：'+file.name;applyEndgameSettings();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] asset sync failed',error)),250)}catch(error){const status=document.getElementById(statusId);if(status)status.textContent='上传失败：'+error.message}finally{input.value=''}})});
  loadEndgameAssetUrls().catch(error=>console.warn('[Acho endgame assets]',error));
 
  window.renderAchoEndgameScene=state=>{
@@ -3336,9 +3334,9 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const left=orderedPlayers.slice(0,splitAt),right=orderedPlayers.slice(splitAt);
   const teamMarkup=(list)=>list.length?renderPlayers(list):'<div class="acho-eg-reason">该阵营没有可显示的玩家资料</div>';
   const title=wolf?'黑暗阵营胜利':'光明阵营胜利';
-  const art=wolf?'assets/黑暗阵营胜利：狼群徽章徽标.png':'assets/光明阵营胜利：月下城堡徽章.png';
+  const art=wolf?endgameAssetUrls.egDarkTitle:endgameAssetUrls.egLightTitle;
   const fallback='<div class="acho-eg-hero-fallback">'+title+'</div>';
-  const center='<section class="acho-eg-center"><img class="acho-eg-hero '+(wolf?'dark-title':'light-title')+'" src="'+art+'" alt="'+title+'">'+fallback+
+  const center='<section class="acho-eg-center"><img class="acho-eg-hero '+(wolf?'dark-title':'light-title')+'"'+(art?' src="'+esc(art)+'"':'')+' alt="'+title+'">'+fallback+
    '<div class="acho-eg-stats">'+
    '<div class="acho-eg-stat"><div class="acho-eg-stat-value">'+esc(state.round||'—')+'</div></div>'+
    '<div class="acho-eg-stat"><div class="acho-eg-stat-value">'+alive+'</div></div>'+
