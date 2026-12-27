@@ -3102,6 +3102,11 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview.acho-endgame-active>.ps-preview-danmaku{visibility:hidden!important}
 #psPreview .acho-endgame-scene{position:absolute;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;padding:clamp(10px,1.5vw,24px);box-sizing:border-box;color:#f4eee5;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 #psPreview .acho-eg-backdrop{position:absolute;inset:0;z-index:0;background-position:center;background-size:cover}
+#psPreview .acho-eg-backdrop.generic{background-image:var(--eg-game-over-bg)!important;background-color:#120f14!important}
+#psPreview .acho-eg-backdrop.generic:after{display:none!important}
+#psPreview .acho-endgame-scene.is-generic-preview .acho-eg-vignette,#psPreview .acho-endgame-scene.is-generic-preview .acho-eg-intro{display:none!important}
+#psPreview .acho-endgame-scene.is-generic-preview .acho-eg-center{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(42%,680px);z-index:4}
+#psPreview .acho-endgame-scene.is-generic-preview .acho-eg-hero{display:none!important}
 #psPreview .acho-eg-backdrop.forced-light,#psPreview .acho-eg-backdrop.light{background-image:linear-gradient(180deg,rgba(8,10,15,.08),rgba(8,10,15,.48));background-color:#34383d}
 #psPreview .acho-eg-backdrop.forced-dark,#psPreview .acho-eg-backdrop.dark{background-image:radial-gradient(circle at 50% 24%,rgba(151,24,34,.28),transparent 35%),linear-gradient(180deg,rgba(8,5,8,.24),rgba(8,5,8,.68));background-color:#170e13}
 #psPreview .acho-eg-backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5),transparent 24%,transparent 76%,rgba(0,0,0,.5)),linear-gradient(0deg,rgba(0,0,0,.62),transparent 36%,rgba(0,0,0,.24))}
@@ -3434,7 +3439,9 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    '<div class="acho-eg-stat"><div class="acho-eg-stat-value">'+alive+'</div></div>'+
    '<div class="acho-eg-stat"><div class="acho-eg-stat-value">'+out+'</div></div>'+
    '<div class="acho-eg-stat"><div class="acho-eg-stat-value">'+(wolf?'黑暗':'光明')+'</div></div></div></section>';
-  scene.innerHTML='<div class="acho-eg-backdrop '+(wolf?'dark':'light')+'"></div><div class="acho-eg-vignette"></div>'+
+  scene.classList.toggle('is-generic-preview',genericEndgame);
+  scene.style.setProperty('--eg-game-over-bg',genericEndgame&&art?'url("'+String(art).replace(/["\\]/g,'')+'")':'none');
+  scene.innerHTML='<div class="acho-eg-backdrop '+(genericEndgame?'generic':(wolf?'dark':'light'))+'"></div><div class="acho-eg-vignette"></div>'+
    '<div class="acho-eg-intro"><div class="acho-eg-intro-mark">'+(wolf?'♜':'✧')+'</div><div class="acho-eg-intro-title">'+title+'</div><div class="acho-eg-intro-sub">THE FINAL RECKONING</div></div>'+
    '<div class="acho-eg-results"><section class="acho-eg-side">'+teamMarkup(left)+'</section>'+center+'<section class="acho-eg-side">'+teamMarkup(right)+'</section></div>'+
    '<div class="acho-eg-reason">'+esc(reason)+'</div>';
