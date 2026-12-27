@@ -1070,8 +1070,19 @@ input::placeholder,textarea::placeholder{
      <label>铭牌背景图片 <input id="egPlateBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egPlateBgStatus">使用默认铭牌背景</p>
      <label>铭牌外框图片 <input id="egPlateFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted" id="egPlateFrameStatus">使用默认铭牌外框</p>
      <label>玩家头像大小 <input id="egAvatarSize" type="range" min="36" max="110" step="2"><span class="muted" id="egAvatarSizeValue"></span></label>
+     <label>头像左右位置 <input id="egAvatarX" type="range" min="-80" max="80" step="1"><span class="muted" id="egAvatarXValue"></span></label>
+     <label>头像上下位置 <input id="egAvatarY" type="range" min="-60" max="60" step="1"><span class="muted" id="egAvatarYValue"></span></label>
+     <label>号码字体大小 <input id="egSeatSize" type="range" min="10" max="48" step="1"><span class="muted" id="egSeatSizeValue"></span></label>
+     <label>号码左右位置 <input id="egSeatX" type="range" min="-80" max="80" step="1"><span class="muted" id="egSeatXValue"></span></label>
+     <label>号码上下位置 <input id="egSeatY" type="range" min="-60" max="60" step="1"><span class="muted" id="egSeatYValue"></span></label>
+     <label>玩家名字大小 <input id="egNameSize" type="range" min="10" max="42" step="1"><span class="muted" id="egNameSizeValue"></span></label>
+     <label>名字左右位置 <input id="egNameX" type="range" min="-80" max="80" step="1"><span class="muted" id="egNameXValue"></span></label>
+     <label>名字上下位置 <input id="egNameY" type="range" min="-60" max="60" step="1"><span class="muted" id="egNameYValue"></span></label>
+     <label>玩家身份大小 <input id="egRoleSize" type="range" min="8" max="32" step="1"><span class="muted" id="egRoleSizeValue"></span></label>
+     <label>身份左右位置 <input id="egRoleX" type="range" min="-80" max="80" step="1"><span class="muted" id="egRoleXValue"></span></label>
+     <label>身份上下位置 <input id="egRoleY" type="range" min="-60" max="60" step="1"><span class="muted" id="egRoleYValue"></span></label>
      <label><input id="egShowRoles" type="checkbox"> 显示玩家身份</label>
-     <p class="muted">头像自动读取玩家当前选择的头像，显示在铭牌背景与外框之间。</p>
+     <p class="muted">头像读取实时投屏当前头像；头像、号码、名字和身份均可独立调整。</p>
     </div></details>
     <details class="projection-setting-group ps-accordion" data-eg-accordion="03"><summary><span class="ps-accordion-number">03</span><span class="ps-accordion-title">结算内容<small>控制胜利徽章、统计与结束说明</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
      <label><input id="egShowBadge" type="checkbox"> 显示中央胜利徽章</label>
@@ -3275,7 +3286,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    /* 结算铭牌使用独立排版，不读取实时投屏的头像布局或头像缓存。 */
    const avSize=30,avPos={x:48,y:34};return '<article class="acho-eg-player '+(alive?'':'is-out')+'" style="--eg-avatar-size:'+avSize+'%;--eg-avatar-x:'+avPos.x+'%;--eg-avatar-y:'+avPos.y+'%"><div class="acho-eg-seat">'+esc(p.seat??'')+'</div><div class="acho-eg-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'')+'</div><div class="acho-eg-player-info"><div class="acho-eg-player-name">'+esc(name)+'</div><span class="acho-eg-player-role">'+esc(roleOf(p))+'</span></div></article>';
   }).join('');
- const ENDGAME_DEFAULTS={backgroundMode:'winner',playerHeight:122,playerGap:9,avatarSize:84,showRoles:true,showBadge:true,showStats:true,showReason:true};
+ const ENDGAME_DEFAULTS={backgroundMode:'winner',playerHeight:122,playerGap:9,avatarSize:84,avatarX:0,avatarY:0,seatSize:19,seatX:0,seatY:0,nameSize:22,nameX:0,nameY:0,roleSize:14,roleX:0,roleY:0,showRoles:true,showBadge:true,showStats:true,showReason:true};
  let endgameSettings={...ENDGAME_DEFAULTS};
  const endgameAssetUrls={};
  const ENDGAME_ASSET_KEYS={egLightBg:'egLightBg',egDarkBg:'egDarkBg',egLightTitle:'egLightTitle',egDarkTitle:'egDarkTitle',egPlateBg:'egPlateBg',egPlateFrame:'egPlateFrame',egStatsFrame:'egStatsFrame'};
@@ -3286,7 +3297,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  window.setAchoEndgameSettings=value=>{
   endgameSettings=cloneEndgameSettings(value);
   try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}
-  const fields={egPlayerHeight:'playerHeight',egPlayerGap:'playerGap',egAvatarSize:'avatarSize',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'};
+  const fields={egPlayerHeight:'playerHeight',egPlayerGap:'playerGap',egAvatarSize:'avatarSize',egAvatarX:'avatarX',egAvatarY:'avatarY',egSeatSize:'seatSize',egSeatX:'seatX',egSeatY:'seatY',egNameSize:'nameSize',egNameX:'nameX',egNameY:'nameY',egRoleSize:'roleSize',egRoleX:'roleX',egRoleY:'roleY',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'};
   Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.type==='checkbox'?el.checked=!!endgameSettings[key]:el.value=endgameSettings[key]});
   applyEndgameSettings();
  };
@@ -3308,6 +3319,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   scene.querySelectorAll('.acho-eg-player').forEach(player=>{
    player.style.minHeight=Math.max(80,Math.min(150,Number(endgameSettings.playerHeight)||122))+'px';
    const avatar=player.querySelector('.acho-eg-avatar');if(avatar){const size=Math.max(36,Math.min(110,Number(endgameSettings.avatarSize)||84));avatar.style.setProperty('width',size+'px','important');avatar.style.setProperty('height',size+'px','important');avatar.style.setProperty('min-width',size+'px','important');avatar.style.setProperty('min-height',size+'px','important');}
+   const seat=player.querySelector('.acho-eg-seat');if(seat){seat.style.fontSize=Math.max(10,Math.min(48,Number(endgameSettings.seatSize)||19))+'px';seat.style.transform='translate('+Number(endgameSettings.seatX||0)+'px,'+Number(endgameSettings.seatY||0)+'px)';}
+   const name=player.querySelector('.acho-eg-player-name');if(name){name.style.fontSize=Math.max(10,Math.min(42,Number(endgameSettings.nameSize)||22))+'px';name.style.transform='translate('+Number(endgameSettings.nameX||0)+'px,'+Number(endgameSettings.nameY||0)+'px)';}
+   const role=player.querySelector('.acho-eg-player-role');if(role){role.style.fontSize=Math.max(8,Math.min(32,Number(endgameSettings.roleSize)||14))+'px';role.style.transform='translate('+Number(endgameSettings.roleX||0)+'px,'+Number(endgameSettings.roleY||0)+'px)';}
+   avatar.style.transform='translate('+Number(endgameSettings.avatarX||0)+'px,'+Number(endgameSettings.avatarY||0)+'px)';
   });
   scene.querySelectorAll('.acho-eg-side').forEach(side=>{side.style.gap=Math.max(4,Math.min(24,Number(endgameSettings.playerGap)||9))+'px'});
   scene.querySelectorAll('.acho-eg-player-role').forEach(role=>role.style.display=endgameSettings.showRoles?'':'none');
@@ -3317,7 +3332,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const h=document.getElementById('egPlayerHeightValue'),g=document.getElementById('egPlayerGapValue');if(h)h.textContent=endgameSettings.playerHeight+' px';if(g)g.textContent=endgameSettings.playerGap+' px';
  }
  try{const saved=JSON.parse(localStorage.getItem('acho_endgame_settings_v1')||'null');if(saved)endgameSettings=cloneEndgameSettings(saved)}catch(_){}
- ['egBackgroundMode','egPlayerHeight','egPlayerGap','egAvatarSize','egShowRoles','egShowBadge','egShowStats','egShowReason'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const key=({egBackgroundMode:'backgroundMode',egPlayerHeight:'playerHeight',egPlayerGap:'playerGap',egAvatarSize:'avatarSize',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'})[id];const update=()=>{endgameSettings[key]=el.type==='checkbox'?el.checked:(el.type==='range'?Number(el.value):el.value);try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}applyEndgameSettings();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] live settings sync failed',error)),180)};el.addEventListener('input',update);el.addEventListener('change',update)});
+ ['egBackgroundMode','egPlayerHeight','egPlayerGap','egAvatarSize','egAvatarX','egAvatarY','egSeatSize','egSeatX','egSeatY','egNameSize','egNameX','egNameY','egRoleSize','egRoleX','egRoleY','egShowRoles','egShowBadge','egShowStats','egShowReason'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const key=({egBackgroundMode:'backgroundMode',egPlayerHeight:'playerHeight',egPlayerGap:'playerGap',egAvatarSize:'avatarSize',egShowRoles:'showRoles',egShowBadge:'showBadge',egShowStats:'showStats',egShowReason:'showReason'})[id];const update=()=>{endgameSettings[key]=el.type==='checkbox'?el.checked:(el.type==='range'?Number(el.value):el.value);try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}applyEndgameSettings();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] live settings sync failed',error)),180)};el.addEventListener('input',update);el.addEventListener('change',update)});
  window.setAchoEndgameSettings(endgameSettings);
  const uploadLabels={egLightBg:'egLightBgStatus',egDarkBg:'egDarkBgStatus',egLightTitle:'egLightTitleStatus',egDarkTitle:'egDarkTitleStatus',egPlateBg:'egPlateBgStatus',egPlateFrame:'egPlateFrameStatus',egStatsFrame:'egStatsFrameStatus'};
  Object.entries(uploadLabels).forEach(([id,statusId])=>{const input=document.getElementById(id+'File');if(!input)return;input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{const url=await window.saveProjectionEndgameAsset?.(id,file);if(url)endgameAssetUrls[id]=url;const status=document.getElementById(statusId);if(status)status.textContent='已上传：'+file.name;applyEndgameSettings();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] asset sync failed',error)),250)}catch(error){const status=document.getElementById(statusId);if(status)status.textContent='上传失败：'+error.message}finally{input.value=''}})});
