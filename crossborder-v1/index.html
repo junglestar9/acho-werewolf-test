@@ -3142,6 +3142,15 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-avatar{left:17%!important;top:50%!important;width:23%!important;height:auto!important;aspect-ratio:1!important;transform:translate(-50%,-50%)!important;overflow:hidden!important;border:0!important;border-radius:50%!important;background:transparent!important}
 #psPreview .acho-eg-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;transform:none!important}
 #psPreview .acho-eg-player-info{margin-left:28%!important}
+
+/* Final roster layout: keep avatar, seat number and player text in separate grid columns */
+#psPreview .acho-eg-player{display:grid!important;grid-template-columns:clamp(20px,2vw,28px) clamp(48px,4.6vw,64px) minmax(0,1fr)!important;align-items:center!important;column-gap:6px!important}
+#psPreview .acho-eg-seat{grid-column:1;grid-row:1;z-index:2}
+#psPreview .acho-eg-avatar{position:relative!important;left:auto!important;top:auto!important;grid-column:2;grid-row:1;justify-self:center;align-self:center;width:clamp(48px,4.6vw,64px)!important;height:clamp(48px,4.6vw,64px)!important;aspect-ratio:1;transform:none!important;overflow:hidden!important;border:0!important;border-radius:50%!important;background:transparent!important}
+#psPreview .acho-eg-avatar img{display:block;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;transform:none!important}
+#psPreview .acho-eg-player-info{grid-column:3;grid-row:1;min-width:0;margin:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;text-align:center}
+#psPreview .acho-eg-player-name{min-width:0;white-space:nowrap}
+#psPreview .acho-eg-player-role{flex:0 0 auto;margin:0!important;white-space:nowrap}
 </style>
 
 <script id="acho-gothic-endgame-script">
