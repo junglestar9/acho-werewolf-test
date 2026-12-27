@@ -3433,10 +3433,11 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   applyEndgameSettings();
   if(window.__achoLastScreenState?.status==='ended'&&typeof window.renderAchoEndgameScene==='function'){window.__achoEndgameSignature='';window.renderAchoEndgameScene(window.__achoLastScreenState);applyEndgameSettings()}
  };
- if(window.__achoPendingRemoteEndgamePreset){const pending=window.__achoPendingRemoteEndgamePreset;delete window.__achoPendingRemoteEndgamePreset;window.setAchoRemoteEndgamePreset(pending)}
+ 
  try{const saved=JSON.parse(localStorage.getItem('acho_endgame_settings_v1')||'null');if(saved)endgameSettings=cloneEndgameSettings(saved)}catch(_){}
  ['egBackgroundMode'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const key=({egBackgroundMode:'backgroundMode'})[id];const update=()=>{endgameSettings[key]=el.type==='checkbox'?el.checked:(el.type==='range'?Number(el.value):el.value);try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}applyEndgameSettings();if(egEditor?.open)syncEgPlaqueEditor();if(window.__achoEndgameBroadcastTimer)clearTimeout(window.__achoEndgameBroadcastTimer);window.__achoEndgameBroadcastTimer=setTimeout(()=>window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] live settings sync failed',error)),180)};el.addEventListener('input',update);el.addEventListener('change',update)});
  window.setAchoEndgameSettings(endgameSettings);
+  if(window.__achoPendingRemoteEndgamePreset){const pending=window.__achoPendingRemoteEndgamePreset;delete window.__achoPendingRemoteEndgamePreset;window.setAchoRemoteEndgamePreset(pending)}
  const egEditor=$('egPlaqueEditorDialog');
  let egDrag=null;
  const egDragParts=['avatar','seat','name','role'];
