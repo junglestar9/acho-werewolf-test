@@ -1006,6 +1006,41 @@ input::placeholder,textarea::placeholder{
 #psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-role.role-witch{background:linear-gradient(90deg,#c6a8ef,#e3d4fb)!important;color:#40245f!important}
 #psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-role.role-wolf{background:linear-gradient(90deg,#a91f2b,#e34a50)!important;color:#fff5f2!important}
 #psPreview.acho-endgame-active .acho-eg-player.is-out .acho-eg-player-role.role-villager{background:linear-gradient(90deg,#a8dcb5,#d1efd7)!important;color:#214b30!important}
+
+/* Conflict rule editor: dedicated responsive two-column form */
+#conflictRuleDialog{
+ box-sizing:border-box;width:min(760px,calc(100vw - 32px));max-width:760px;
+ max-height:calc(100dvh - 32px);overflow:auto;padding:24px;
+ color:#e8edf5;background:#1e2a3e;border:1px solid #52617b;border-radius:16px;
+ box-shadow:0 22px 70px #000b;
+}
+#conflictRuleDialog::backdrop{background:#050914c9;backdrop-filter:blur(3px)}
+#conflictRuleDialog .effect-card-dialog-head{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;
+}
+#conflictRuleDialog .effect-card-dialog-head h3{margin:0;color:#f0d18c;font-size:20px}
+#conflictRuleDialog .effect-card-basic-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;margin:0 0 20px;
+}
+#conflictRuleDialog label{
+ display:block;min-width:0;color:#e6edf7;font-size:14px;line-height:1.55;
+}
+#conflictRuleDialog input,#conflictRuleDialog select,#conflictRuleDialog textarea{
+ display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:7px 0 0;
+ padding:11px 12px;border:1px solid #465574;border-radius:9px;background:#111b2d;color:#edf3fb;font:inherit;
+}
+#conflictRuleDialog textarea{min-height:104px;resize:vertical;line-height:1.6}
+#conflictRuleDialog .conflict-rule-note{grid-column:1/-1}
+#conflictRuleDialog .conflict-rule-actions{
+ display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:4px;
+}
+#conflictRuleDialog .conflict-rule-actions button{min-width:104px;margin:0}
+@media(max-width:600px){
+ #conflictRuleDialog{width:calc(100vw - 20px);max-height:calc(100dvh - 20px);padding:16px}
+ #conflictRuleDialog .effect-card-basic-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+ #conflictRuleDialog .conflict-rule-note{grid-column:auto}
+ #conflictRuleDialog .conflict-rule-actions button{flex:1}
+}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
@@ -1024,9 +1059,9 @@ input::placeholder,textarea::placeholder{
 <label>规则处理<select id="conflictRuleResolution"><option value="first_distributed">先派发的优先</option><option value="item_a">记录中的第一项优先</option><option value="item_b">记录中的第二项优先</option><option value="both_cancel">双方都不生效</option><option value="both_apply">双方都生效</option></select></label>
 <label>冲突对象 A<input id="conflictRuleA" maxlength="100" placeholder="输入技能或卡牌名称"></label>
 <label>冲突对象 B<input id="conflictRuleB" maxlength="100" placeholder="输入技能或卡牌名称"></label>
-<label style="grid-column:1/-1">处理备注<textarea id="conflictRuleNote" maxlength="500" rows="3" placeholder="可补充特殊处理说明"></textarea></label>
+<label class="conflict-rule-note">处理备注<textarea id="conflictRuleNote" maxlength="500" rows="3" placeholder="可补充特殊处理说明"></textarea></label>
 </div>
-<div class="role-action-buttons"><button id="conflictRuleSave" type="button">保存记录</button><button id="conflictRuleCancel" type="button" class="alt">取消</button></div>
+<div class="conflict-rule-actions"><button id="conflictRuleSave" type="button">保存记录</button><button id="conflictRuleCancel" type="button" class="alt">取消</button></div>
 </dialog></div><div id="conflictAwakeningPane" class="hidden"></div><div id="conflictEffectsPane" class="hidden"></div>
 </div>
 <div id="hostPageProjectionSettings" class="hidden">
