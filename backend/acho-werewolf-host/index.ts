@@ -40,10 +40,13 @@ Deno.serve(async req=>{
   if(re)throw re;if(!r||new Date(r.expires_at).getTime()<=Date.now())return out({error:"room_not_found_or_expired"},404);
   const hostAuth=await authenticateHostSession(r.id,token,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
   if(String(b.action||"")==="clear_usage_records"){
-   const {data:deletedUsage,error:deleteUsageError}=await db.from("ww_events").delete().eq("room_id",r.id).eq("audience","host").or("event_type.like.awakening_%,event_type.like.effect_card_%,event_type.eq.player_action_submitted").not("event_type","in","(awakening_skill_assignments_updated,awakening_split_card_assignments_updated,effect_card_assignments_updated)").select("id");
+   const gameStartMs=Number(r.engine_state?.gameStartedAt||0);
+   if(!Number.isFinite(gameStartMs)||gameStartMs<=0)return out({error:"current_game_not_started"},409);
+   const gameStartedAt=new Date(gameStartMs).toISOString();
+   const {data:deletedUsage,error:deleteUsageError}=await db.from("ww_events").delete().eq("room_id",r.id).eq("audience","host").or("event_type.like.awakening_%,event_type.like.effect_card_%,event_type.eq.player_action_submitted").not("event_type","in","(awakening_skill_assignments_updated,awakening_split_card_assignments_updated,effect_card_assignments_updated)").gte("created_at",gameStartedAt).select("id");
    if(deleteUsageError)throw deleteUsageError;
    const deletedCount=(deletedUsage||[]).length;
-   const {count:remainingUsage,error:verifyUsageError}=await db.from("ww_events").select("id",{count:"exact",head:true}).eq("room_id",r.id).eq("audience","host").or("event_type.like.awakening_%,event_type.like.effect_card_%,event_type.eq.player_action_submitted").not("event_type","in","(awakening_skill_assignments_updated,awakening_split_card_assignments_updated,effect_card_assignments_updated)");
+   const {count:remainingUsage,error:verifyUsageError}=await db.from("ww_events").select("id",{count:"exact",head:true}).eq("room_id",r.id).eq("audience","host").or("event_type.like.awakening_%,event_type.like.effect_card_%,event_type.eq.player_action_submitted").not("event_type","in","(awakening_skill_assignments_updated,awakening_split_card_assignments_updated,effect_card_assignments_updated)").gte("created_at",gameStartedAt);
    if(verifyUsageError)throw verifyUsageError;
    if((remainingUsage||0)>0)throw new Error("usage_records_clear_verification_failed");
    return out({ok:true,usageRecordsCleared:true,deletedCount});
