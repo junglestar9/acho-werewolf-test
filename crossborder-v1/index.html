@@ -1041,6 +1041,20 @@ input::placeholder,textarea::placeholder{
  #conflictRuleDialog .conflict-rule-note{grid-column:auto}
  #conflictRuleDialog .conflict-rule-actions button{flex:1}
 }
+
+/* Conflict rule cards: equal-height rows and aligned action bars */
+#conflictRuleList{align-items:stretch;grid-auto-rows:1fr}
+#conflictRuleList .conflict-rule-card{
+ display:flex;flex-direction:column;align-items:stretch;min-width:0;height:100%;min-height:146px;
+ box-sizing:border-box;padding:14px!important;margin:0!important;
+}
+#conflictRuleList .conflict-rule-title{display:block;min-height:25px;line-height:1.45;overflow-wrap:anywhere}
+#conflictRuleList .conflict-rule-meta{min-height:22px;line-height:1.5;margin-top:5px!important}
+#conflictRuleList .conflict-rule-actions{
+ display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;
+ margin-top:auto;padding-top:14px;
+}
+#conflictRuleList .conflict-rule-actions button{flex:0 0 auto;margin:0}
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1><p class="muted">Singapore Supabase · 跨境联机测试版 · HTTP 轮询</p></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="panel">
@@ -2717,7 +2731,7 @@ const conflictResolutionLabel={first_distributed:"先派发的优先",host_choic
 function renderConflictRules(rules){
  const root=$("conflictRuleList");if(!root)return;
  if(!rules.length){root.innerHTML='<p class="muted">暂无冲突记录。可使用「新增冲突规则」手动建立规则。</p>';return;}
- root.innerHTML=rules.map(rule=>'<article class="phase-controls" style="margin:0;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><strong>'+escapeHtml(rule.item_a)+' × '+escapeHtml(rule.item_b)+'</strong><div class="muted" style="margin-top:5px">'+escapeHtml(conflictTypeLabel[rule.conflict_type]||rule.conflict_type)+' · '+escapeHtml(conflictResolutionLabel[rule.resolution]||rule.resolution)+(rule.enabled?'':' · 已停用')+'</div></div><div class="role-action-buttons"><button type="button" data-conflict-edit="'+rule.id+'">编辑</button><button type="button" class="alt" data-conflict-toggle="'+rule.id+'" data-enabled="'+rule.enabled+'">'+(rule.enabled?'停用':'启用')+'</button><button type="button" class="alt danger" data-conflict-delete="'+rule.id+'">删除</button></div></div></article>').join("");
+ root.innerHTML=rules.map(rule=>'<article class="phase-controls conflict-rule-card"><strong class="conflict-rule-title">'+escapeHtml(rule.item_a)+' × '+escapeHtml(rule.item_b)+'</strong><div class="muted conflict-rule-meta">'+escapeHtml(conflictTypeLabel[rule.conflict_type]||rule.conflict_type)+' · '+escapeHtml(conflictResolutionLabel[rule.resolution]||rule.resolution)+(rule.enabled?'':' · 已停用')+'</div><div class="conflict-rule-actions"><button type="button" data-conflict-edit="'+rule.id+'">编辑</button><button type="button" class="alt" data-conflict-toggle="'+rule.id+'" data-enabled="'+rule.enabled+'">'+(rule.enabled?'停用':'启用')+'</button><button type="button" class="alt danger" data-conflict-delete="'+rule.id+'">删除</button></div></article>').join("");
  root.querySelectorAll("[data-conflict-edit]").forEach(btn=>btn.onclick=async()=>{const rule=rules.find(x=>x.id===btn.dataset.conflictEdit);if(rule){try{await loadConflictObjectCatalogs();fillConflictRuleForm(rule);$("conflictRuleDialog").showModal()}catch(e){say("读取卡牌与技能选项失败："+e.message)}}});
  root.querySelectorAll("[data-conflict-toggle]").forEach(btn=>btn.onclick=async()=>{try{await conflictRuleApi("set_enabled",{id:btn.dataset.conflictToggle,enabled:btn.dataset.enabled!=="true"});await loadConflictRules();}catch(e){say("修改状态失败："+e.message);}});
  root.querySelectorAll("[data-conflict-delete]").forEach(btn=>btn.onclick=async()=>{if(!confirm("确定删除这条冲突记录吗？"))return;try{await conflictRuleApi("delete",{id:btn.dataset.conflictDelete});await loadConflictRules();say("冲突记录已删除");}catch(e){say("删除失败："+e.message);}});
