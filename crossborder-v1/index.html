@@ -621,7 +621,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .awakening-rule-row{display:grid;grid-template-columns:minmax(110px,.65fr) minmax(0,2fr) auto;gap:8px;align-items:end;padding:9px;border:1px solid #394966;border-radius:8px;background:#1b2940}
 .awakening-rule-row label{display:block;min-width:0;font-size:12px;color:#cbd5e1}
 .awakening-rule-row input,.awakening-rule-row textarea{width:100%;box-sizing:border-box;margin-top:5px;font-size:13px;line-height:1.5}
-.awakening-rule-row textarea{min-height:66px;resize:vertical}
+.awakening-rule-row textarea{min-height:66px;height:66px;resize:none;overflow-y:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
 .awakening-rule-row button{white-space:nowrap}
 @media(max-width:600px){.awakening-rule-row{grid-template-columns:1fr}.awakening-rule-row button{justify-self:start}.awakening-skill-dialog{max-width:calc(100vw - 20px)!important}}
 .awakening-rule-label{display:block;font-size:13px;color:#f2d28b;padding:3px 0 7px}.awakening-rule-row[data-rule-key] .awakening-rule-label{grid-column:1/-1;margin-bottom:-5px}.awakening-rule-row[data-rule-key]{grid-template-columns:minmax(0,1fr) auto}.awakening-rule-row[data-rule-key] label{grid-column:1}.awakening-rule-row[data-rule-key] button{grid-column:2;grid-row:2}
@@ -1554,10 +1554,13 @@ async function awakeningSkillApi(action,extra={}){
  return data;
 }
 const AWAKENING_RULE_LABELS={activation:"启用条件",copy:"复制规则",seer:"言灵师效果",witch:"掌药者效果",wolf:"夜枭效果",hunter:"游侠效果",villager:"平民效果",privacy:"信息公开与保密",invalidTargets:"无效目标处理",usage:"使用次数",split:"分裂规则",expiry:"失效时间",limits:"使用限制",failedUse:"发动失败处理",distribution:"效果卡分配",hostSelection:"主持人预选",success:"成功结算",failure:"失败结算",trigger:"触发条件",duration:"持续时间",target:"目标选择",assignment:"分配要求",limit:"次数限制",record:"记录要求",preserve:"保留内容",adjudication:"主持人裁定"};
+function autoResizeAwakeningRule(textarea){if(!textarea)return;textarea.style.height='auto';textarea.style.height=Math.max(66,textarea.scrollHeight)+'px'}
+$('awakeningSkillRulesFields').addEventListener('input',event=>{if(event.target.matches('.awakening-rule-value'))autoResizeAwakeningRule(event.target)});
 function renderAwakeningRuleFields(rules){
  const root=$('awakeningSkillRulesFields');if(!root)return;
  const entries=Object.entries(rules&&typeof rules==='object'&&!Array.isArray(rules)?rules:{});
  root.innerHTML=entries.map(([key,value])=>'<div class="awakening-rule-row" data-rule-key="'+escapeHtml(key)+'"><strong class="awakening-rule-label">'+escapeHtml(AWAKENING_RULE_LABELS[key]||key)+'</strong><label>规则内容<textarea class="awakening-rule-value" rows="3" maxlength="5000" placeholder="用中文填写具体规则">'+escapeHtml(typeof value==='string'?value:JSON.stringify(value))+'</textarea></label><button type="button" class="alt danger awakening-rule-remove">移除</button></div>').join('');
+ root.querySelectorAll('.awakening-rule-value').forEach(autoResizeAwakeningRule);
 }
 function collectAwakeningRuleFields(){
  const root=$('awakeningSkillRulesFields'),result={};
@@ -1573,7 +1576,7 @@ function collectAwakeningRuleFields(){
 $('awakeningSkillRuleAdd').onclick=()=>{
  const root=$('awakeningSkillRulesFields'),row=document.createElement('div');row.className='awakening-rule-row';
  row.innerHTML='<label>规则项目名称<input class="awakening-rule-key" maxlength="64" placeholder="例如：特殊情况"></label><label>规则内容<textarea class="awakening-rule-value" rows="3" maxlength="5000" placeholder="用中文填写具体规则"></textarea></label><button type="button" class="alt danger awakening-rule-remove">移除</button>';
- root.appendChild(row);row.querySelector('.awakening-rule-key').focus();
+ root.appendChild(row);const ruleTextarea=row.querySelector('.awakening-rule-value');autoResizeAwakeningRule(ruleTextarea);row.querySelector('.awakening-rule-key').focus();
 };
 $('awakeningSkillRulesFields').onclick=event=>{const btn=event.target.closest('.awakening-rule-remove');if(btn)btn.closest('.awakening-rule-row').remove()};
 function resetAwakeningSkillForm(){
