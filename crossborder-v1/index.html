@@ -1078,6 +1078,7 @@ input::placeholder,textarea::placeholder{
 <label>规则处理<select id="conflictRuleResolution"><option value="first_distributed">先派发的优先</option><option value="host_choice">交由主持人首次裁定</option><option value="item_a">记录中的第一项优先</option><option value="item_b">记录中的第二项优先</option><option value="both_cancel">双方都不生效</option><option value="both_apply">双方都生效</option></select></label>
 <label>冲突对象 A<select id="conflictRuleA"><option value="">先选择冲突类型</option></select></label>
 <label>冲突对象 B<select id="conflictRuleB"><option value="">先选择冲突类型</option></select></label>
+<label>适用玩家<select id="conflictRuleScope"><option value="same_player">同一玩家</option><option value="different_players">不同玩家</option></select></label>
 <label class="conflict-rule-note">处理备注<textarea id="conflictRuleNote" maxlength="500" rows="3" placeholder="可补充特殊处理说明"></textarea></label>
 </div>
 <div class="conflict-rule-actions"><button id="conflictRuleSave" type="button">保存记录</button><button id="conflictRuleCancel" type="button" class="alt">取消</button></div>
@@ -2752,7 +2753,7 @@ function populateConflictObjectOptions(selectedA,selectedB){
 }
 function resetConflictRuleForm(){
  __editingConflictRuleId=null;
- $("conflictRuleType").value="skill_skill";$("conflictRuleResolution").value="first_distributed";
+ $("conflictRuleType").value="skill_skill";$("conflictRuleResolution").value="first_distributed";$("conflictRuleScope").value="same_player";
  $("conflictRuleNote").value="";$("conflictRuleDialogTitle").textContent="新增冲突规则";$("conflictRuleSave").textContent="新增规则";
  populateConflictObjectOptions();
 }
@@ -2760,7 +2761,7 @@ function fillConflictRuleForm(rule){
  __editingConflictRuleId=rule.id;
  $("conflictRuleType").value=rule.conflict_type;
  populateConflictObjectOptions(rule.item_a,rule.item_b);
- $("conflictRuleResolution").value=rule.resolution;$("conflictRuleNote").value=rule.priority_note||"";
+ $("conflictRuleResolution").value=rule.resolution;$("conflictRuleScope").value=rule.holder_scope||"same_player";$("conflictRuleNote").value=rule.priority_note||"";
  $("conflictRuleDialogTitle").textContent="编辑冲突记录";$("conflictRuleSave").textContent="保存修改";
 }
 const conflictTypeLabel={skill_skill:"技能与技能",card_card:"卡牌与卡牌",card_skill:"卡牌与技能"};
@@ -2768,7 +2769,7 @@ const conflictResolutionLabel={first_distributed:"先派发的优先",host_choic
 function renderConflictRules(rules){
  const root=$("conflictRuleList");if(!root)return;
  if(!rules.length){root.innerHTML='<p class="muted">暂无冲突记录。可使用「新增冲突规则」手动建立规则。</p>';return;}
- root.innerHTML=rules.map(rule=>'<article class="phase-controls conflict-rule-card"><strong class="conflict-rule-title">'+escapeHtml(rule.item_a)+' × '+escapeHtml(rule.item_b)+'</strong><div class="muted conflict-rule-meta">'+escapeHtml(conflictTypeLabel[rule.conflict_type]||rule.conflict_type)+' · '+escapeHtml(conflictResolutionLabel[rule.resolution]||rule.resolution)+(rule.enabled?'':' · 已停用')+'</div><div class="conflict-rule-actions"><button type="button" data-conflict-edit="'+rule.id+'">编辑</button><button type="button" class="alt" data-conflict-toggle="'+rule.id+'" data-enabled="'+rule.enabled+'">'+(rule.enabled?'停用':'启用')+'</button><button type="button" class="alt danger" data-conflict-delete="'+rule.id+'">删除</button></div></article>').join("");
+ root.innerHTML=rules.map(rule=>'<article class="phase-controls conflict-rule-card"><strong class="conflict-rule-title">'+escapeHtml(rule.item_a)+' × '+escapeHtml(rule.item_b)+'</strong><div class="muted conflict-rule-meta">'+escapeHtml(conflictTypeLabel[rule.conflict_type]||rule.conflict_type)+' · '+escapeHtml(conflictResolutionLabel[rule.resolution]||rule.resolution)+" · "+escapeHtml(rule.holder_scope==="different_players"?"不同玩家":rule.holder_scope==="same_player"?"同一玩家":"旧规则未限定")+(rule.enabled?'':' · 已停用')+'</div><div class="conflict-rule-actions"><button type="button" data-conflict-edit="'+rule.id+'">编辑</button><button type="button" class="alt" data-conflict-toggle="'+rule.id+'" data-enabled="'+rule.enabled+'">'+(rule.enabled?'停用':'启用')+'</button><button type="button" class="alt danger" data-conflict-delete="'+rule.id+'">删除</button></div></article>').join("");
  root.querySelectorAll("[data-conflict-edit]").forEach(btn=>btn.onclick=async()=>{const rule=rules.find(x=>x.id===btn.dataset.conflictEdit);if(rule){try{await loadConflictObjectCatalogs();fillConflictRuleForm(rule);$("conflictRuleDialog").showModal()}catch(e){say("读取卡牌与技能选项失败："+e.message)}}});
  root.querySelectorAll("[data-conflict-toggle]").forEach(btn=>btn.onclick=async()=>{try{await conflictRuleApi("set_enabled",{id:btn.dataset.conflictToggle,enabled:btn.dataset.enabled!=="true"});await loadConflictRules();}catch(e){say("修改状态失败："+e.message);}});
  root.querySelectorAll("[data-conflict-delete]").forEach(btn=>btn.onclick=async()=>{if(!confirm("确定删除这条冲突记录吗？"))return;try{await conflictRuleApi("delete",{id:btn.dataset.conflictDelete});await loadConflictRules();say("冲突记录已删除");}catch(e){say("删除失败："+e.message);}});
@@ -2791,7 +2792,7 @@ $("conflictRuleCancel").onclick=()=>$("conflictRuleDialog").close();
 $("conflictRuleSave").onclick=async()=>{
  const btn=$("conflictRuleSave");btn.disabled=true;
  try{
-  const rule={conflict_type:$("conflictRuleType").value,item_a:$("conflictRuleA").value,item_b:$("conflictRuleB").value,resolution:$("conflictRuleResolution").value,priority_note:$("conflictRuleNote").value};
+  const rule={conflict_type:$("conflictRuleType").value,item_a:$("conflictRuleA").value,item_b:$("conflictRuleB").value,resolution:$("conflictRuleResolution").value,holder_scope:$("conflictRuleScope").value,priority_note:$("conflictRuleNote").value};
   if(!rule.item_a||!rule.item_b)throw Error("请选择两个冲突对象");
   if(rule.item_a===rule.item_b)throw Error("冲突对象不能相同");
   if(__editingConflictRuleId)await conflictRuleApi("update",{id:__editingConflictRuleId,rule});
