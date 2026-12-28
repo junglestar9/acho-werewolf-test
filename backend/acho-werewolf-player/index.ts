@@ -230,9 +230,9 @@ Deno.serve(async req=>{
        const groupId="AW-003:"+actor.id+":"+splitCardId;
        const existingCopy=cards.find((c:any)=>String(c.id)===copyId);
        const nextCards=cards.slice();
-       if(!existingCopy)nextCards.push({id:copyId,sourceCardId:splitCardId,cardCode:catalogCard.card_code,name:String(catalogCard.name||"效果卡")+"（转瞬）",imageUrl:catalogCard.image_url||null,effectText:catalogCard.effect_text||"",usageCondition:catalogCard.usage_condition||"",usageLimit:Number(catalogCard.usage_limit||1),splitSkillCode:"AW-003",splitGroupId:groupId,splitVariant:"transient",transientUntilGameEnd:true});
+       if(!existingCopy)nextCards.push({id:copyId,sourceCardId:splitCardId,cardCode:catalogCard.card_code,name:String(catalogCard.name||"效果卡")+".转瞬",imageUrl:catalogCard.image_url||null,effectText:catalogCard.effect_text||"",usageCondition:catalogCard.usage_condition||"",usageLimit:Number(catalogCard.usage_limit||1),splitSkillCode:"AW-003",splitGroupId:groupId,splitVariant:"transient",transientUntilGameEnd:true});
        privateState.effectCards=nextCards;
-       choices[skillCode]={enabled:true,decision:"activated",skillCode,activatedAt:new Date().toISOString(),splitProcessed:true,splitApplied:true,splitCardId,splitCopyId:copyId,splitCardName:catalogCard.name||"效果卡",splitCopyName:String(catalogCard.name||"效果卡")+"（转瞬）"};
+       choices[skillCode]={enabled:true,decision:"activated",skillCode,activatedAt:new Date().toISOString(),splitProcessed:true,splitApplied:true,splitCardId,splitCopyId:copyId,splitCardName:catalogCard.name||"效果卡",splitCopyName:String(catalogCard.name||"效果卡")+".转瞬"};
       }
      }
     }else{
@@ -639,13 +639,13 @@ Deno.serve(async req=>{
     const alreadyCopied=cards.some((c:any)=>String(c.id)===copyId);
     const groupId="AW-003:"+row.id+":"+splitCardId;
     const nextCards=cards.slice();
-    if(!alreadyCopied)nextCards.push({id:copyId,sourceCardId:splitCardId,cardCode:catalogCard.card_code,name:String(catalogCard.name||"效果卡")+"（转瞬）",imageUrl:catalogCard.image_url||null,effectText:catalogCard.effect_text||"",usageCondition:catalogCard.usage_condition||"",usageLimit:Number(catalogCard.usage_limit||1),splitSkillCode:"AW-003",splitGroupId:groupId,splitVariant:"transient",transientUntilGameEnd:true});
+    if(!alreadyCopied)nextCards.push({id:copyId,sourceCardId:splitCardId,cardCode:catalogCard.card_code,name:String(catalogCard.name||"效果卡")+".转瞬",imageUrl:catalogCard.image_url||null,effectText:catalogCard.effect_text||"",usageCondition:catalogCard.usage_condition||"",usageLimit:Number(catalogCard.usage_limit||1),splitSkillCode:"AW-003",splitGroupId:groupId,splitVariant:"transient",transientUntilGameEnd:true});
     ps.effectCards=nextCards;
-    choices["AW-003"]={...choice,decision:"activated",splitProcessed:true,splitApplied:true,splitCardId,splitCopyId:copyId,splitCardName:catalogCard.name||"效果卡",splitCopyName:String(catalogCard.name||"效果卡")+"（转瞬）",resolvedAt:new Date().toISOString()};
+    choices["AW-003"]={...choice,decision:"activated",splitProcessed:true,splitApplied:true,splitCardId,splitCopyId:copyId,splitCardName:catalogCard.name||"效果卡",splitCopyName:String(catalogCard.name||"效果卡")+".转瞬",resolvedAt:new Date().toISOString()};
     ps.awakeningSkillChoices=choices;
     saveOpeningPrivateState(row.id,ps);
-    revealEvents.push({audience:"host",event_type:"awakening_split_card_created",payload:{playerId:row.id,playerSeat:row.seat,playerName:row.display_name,cardId:splitCardId,cardName:catalogCard.name||"效果卡",copyName:String(catalogCard.name||"效果卡")+"（转瞬）"}});
-    revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"awakening_split_card_created",payload:{cardId:splitCardId,cardName:catalogCard.name||"效果卡",copyName:String(catalogCard.name||"效果卡")+"（转瞬）"}});
+    revealEvents.push({audience:"host",event_type:"awakening_split_card_created",payload:{playerId:row.id,playerSeat:row.seat,playerName:row.display_name,cardId:splitCardId,cardName:catalogCard.name||"效果卡",copyName:String(catalogCard.name||"效果卡")+".转瞬"}});
+    revealEvents.push({audience:"player_private",recipient_player_id:row.id,event_type:"awakening_split_card_created",payload:{cardId:splitCardId,cardName:catalogCard.name||"效果卡",copyName:String(catalogCard.name||"效果卡")+".转瞬"}});
    }
    const openingPrivateStateByPlayer=new Map(openingPlayerUpdates.map((x:any)=>[x.player_id,x.private_state]));
    e.players=(e.players||[]).map((p:any)=>{const row=(dbps||[]).find((x:any)=>x.id===p.id);const ps=structuredClone(openingPrivateStateByPlayer.get(p.id)||row?.private_state||p.privateState||{});return {...p,privateState:ps,copiedRole:ps.copiedRole||p.copiedRole||null};});
