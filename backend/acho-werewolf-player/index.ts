@@ -22,6 +22,8 @@ function clearTransientAwakeningSplitCards(e:any, rows:any[], updates:any[], hos
 }
 
 const NAMES:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌药者",hunter:"游侠",seer:"言灵师",hunter_scent:"寻香魅影狙击"};
+// 换帅只交换原职业技能状态。新增原职业技能字段时在此登记；觉醒、效果卡及其他独立能力不得加入。
+const ROLE_SKILL_SWAP_KEYS=["nativeRoleSkill","roleSkill","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill"];
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return out({error:"method_not_allowed"},405);
@@ -495,7 +497,7 @@ Deno.serve(async req=>{
    // 点石成渣：开局60秒内选定其他存活玩家，倒数结束时将目标永久降级为平民。
    const upsertOpeningPlayerUpdate=(update:any)=>{const index=openingPlayerUpdates.findIndex((item:any)=>item.player_id===update.player_id);if(index>=0)openingPlayerUpdates[index]={...openingPlayerUpdates[index],...update};else openingPlayerUpdates.push(update);};
    // 换帅：独立于反水结算，在开局60秒结束时统一交换职业身份及职业技能。
-   const swapSkillKeys=["nativeRoleSkill","roleSkill","lastRoleAction","roleActionSkill","witchActionSkill","hunterActionSkill","seerActionSkill"]; // 仅交换原职业技能及其使用状态；万镜复制等觉醒授予能力、移花接木独立能力均归原持有人。
+   const swapSkillKeys=ROLE_SKILL_SWAP_KEYS;
    for(const row of (dbps||[])){
     if(row.is_alive===false)continue;
     const ownerExistingUpdate=openingPlayerUpdates.find((item:any)=>item.player_id===row.id);
