@@ -1117,7 +1117,7 @@ input::placeholder,textarea::placeholder{
    <details class="projection-setting-group ps-accordion" data-live-only data-ps-accordion="05" ontoggle="if(this.open){document.querySelectorAll('#hostPageProjectionSettings .ps-accordion').forEach(x=>{if(x!==this)x.open=false})}" ><summary><span class="ps-accordion-number">05</span><span class="ps-accordion-title">游戏信息<small>信息显示与自定义外框</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body"><label>游戏信息框图片 <input id="psInfoFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传透明 PNG、JPG 或 WebP 外框。文字和倒计时仍由游戏实时显示，图片只作为外框。单张最大 5 MB。</p><div id="psInfoFrameActions" class="projection-studio-actions hidden"><button id="psInfoFrameEdit" type="button" class="alt">编辑游戏信息框</button><button id="psInfoFrameRemove" type="button" class="alt">移除外框</button></div><p id="psInfoFrameStatus" class="muted">当前使用系统默认外框。</p><label><input id="psShowRound" type="checkbox" checked> 显示轮数</label><label><input id="psShowPhase" type="checkbox" checked> 显示白天 / 黑夜与阶段</label><label><input id="psShowTimer" type="checkbox" checked> 显示倒计时</label></div></details>
    <details class="projection-setting-group ps-accordion" data-live-only data-ps-accordion="06" ontoggle="if(this.open){document.querySelectorAll('#hostPageProjectionSettings .ps-accordion').forEach(x=>{if(x!==this)x.open=false})}" ><summary><span class="ps-accordion-number">06</span><span class="ps-accordion-title">弹幕<small>气泡图片、显示开关与字号</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body"><label>弹幕气泡框图片 <input id="psDanmakuFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传气泡框图片，建议使用透明背景 PNG。文字会显示在图片中央，单张最大 5 MB。</p><div id="psDanmakuFramePreview" class="ps-danmaku-frame-preview"></div><button id="psDanmakuFrameRemove" type="button" class="alt">移除气泡框图片</button><p id="psDanmakuFrameStatus" class="muted">使用默认弹幕气泡框。</p><label><input id="psShowDanmaku" type="checkbox" checked> 显示弹幕</label><label>弹幕大小 <input id="psDanmakuSize" type="range" min="12" max="26" value="18"></label><label>弹幕文字颜色 <input id="psDanmakuTextColor" type="color" value="#fff0c5"></label></div></details>
    <div id="psEndgameSettings" class="ps-endgame-settings" hidden>
-    <details class="projection-setting-group ps-accordion" open data-eg-accordion="01"><summary><span class="ps-accordion-number">01</span><span class="ps-accordion-title">结算背景<small>胜利阵营对应的背景方案</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
+    <details class="projection-setting-group ps-accordion" open data-eg-accordion="01" ontoggle="if(this.open){document.querySelectorAll('#psEndgameSettings>.ps-accordion').forEach(x=>{if(x!==this)x.open=false})}"><summary><span class="ps-accordion-number">01</span><span class="ps-accordion-title">结算背景<small>胜利阵营对应的背景方案</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
      <p class="muted">背景会根据胜利阵营自动切换：光明阵营胜利使用对应背景，黑暗阵营胜利使用对应背景。</p>
      <div class="eg-upload-row"><span>光明阵营胜利背景</span><input id="egLightBgFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
      <div class="eg-upload-row"><span>黑暗阵营胜利背景</span><input id="egDarkBgFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
@@ -1125,7 +1125,7 @@ input::placeholder,textarea::placeholder{
      <div class="eg-upload-row"><span>黑暗阵营胜利标题</span><input id="egDarkTitleFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
      <div class="eg-upload-row"><span>游戏总结铭牌图片</span><input id="egStatsFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
     </div></details>
-    <details class="projection-setting-group ps-accordion" data-eg-accordion="02"><summary><span class="ps-accordion-number">02</span><span class="ps-accordion-title">玩家名单<small>调整名单间距、铭牌大小与身份显示</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
+    <details class="projection-setting-group ps-accordion" data-eg-accordion="02" ontoggle="if(this.open){document.querySelectorAll('#psEndgameSettings>.ps-accordion').forEach(x=>{if(x!==this)x.open=false})}"><summary><span class="ps-accordion-number">02</span><span class="ps-accordion-title">玩家名单<small>调整名单间距、铭牌大小与身份显示</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
      <div class="eg-upload-row"><span>铭牌背景图片</span><input id="egPlateBgFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
      <div class="eg-upload-row"><span>铭牌外框图片</span><input id="egPlateFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
     </div></details>
@@ -3434,7 +3434,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psEndgameSettings .eg-upload-row>span{flex:1;min-width:0;color:#e5eaf2;font-size:13px;cursor:default}
 #psEndgameSettings .eg-upload-row>input[type=file]{flex:0 1 250px;max-width:58%;cursor:pointer}
 
-/* 结算设置卡片独立排列：保留卡片间距，允许多个分区同时展开。 */
+/* 结算设置卡片独立排列：保留间距，并与实时投屏一样一次展开一个分区。 */
 #hostPageProjectionSettings.ps-endgame-mode #psEndgameSettings{
  display:flex!important;
  flex-direction:column!important;
