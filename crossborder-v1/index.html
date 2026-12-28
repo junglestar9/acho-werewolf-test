@@ -1458,9 +1458,13 @@ function fillEffectCardForm(card){
 $('effectCardAllowDuplicate').checked=!!card.allow_duplicate;$('effectCardEnabled').checked=card.enabled!==false;
  $('effectCardSave').textContent='保存修改';$('effectCardDialogTitle').textContent='编辑效果卡';
 }
+const INTEGRATION_BACKEND_HANDLERS={
+ effect:{BUXIN:"acho-werewolf-resolve",FANSHUI:"acho-werewolf-player",HUANSHUAI:"acho-werewolf-player",SHENFA:"acho-werewolf-player",SHIJIAN:"acho-werewolf-player",YIHUAJEMU:"acho-werewolf-player",FUHUO:"acho-werewolf-player / acho-werewolf-day",YIZHI:"acho-werewolf-player",DIANSHICHENGSHA:"acho-werewolf-player",FANTAN:"acho-werewolf-resolve"},
+ awakening:{"AW-001":"acho-werewolf-player","AW-002":"acho-werewolf-player / acho-werewolf-day","AW-003":"acho-werewolf-player / acho-werewolf-day","AW-004":"acho-werewolf-player / acho-werewolf-day","AW-005":"acho-werewolf-player","AW-006":"acho-werewolf-player / acho-werewolf-resolve / acho-werewolf-day"}
+};
 function integrationAcceptanceMarkup(item,type,items){
- const code=type==="effect"?item.card_code:item.skill_code;
- const duplicate=!!code&&items.filter(x=>(type==="effect"?x.card_code:x.skill_code)===code).length>1;
+ const code=String(type==="effect"?item.card_code:item.skill_code||"").toUpperCase();
+ const duplicate=!!code&&items.filter(x=>String(type==="effect"?x.card_code:x.skill_code||"").toUpperCase()===code).length>1;
  const missing=[];
  if(!code)missing.push("编号");
  if(!String(item.name||"").trim())missing.push("名称");
@@ -1476,7 +1480,12 @@ function integrationAcceptanceMarkup(item,type,items){
  const configLabel=duplicate?"编号重复":configOk?"资料完整":"缺少："+missing.join("、");
  const configColor=configOk?"#234b3b":"#5a3035";
  const configText=configOk?"#a5f0c5":"#ffc0c4";
- return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;font-size:12px"><span style="padding:3px 8px;border-radius:12px;background:'+configColor+';color:'+configText+'">资料检查：'+escapeHtml(configLabel)+'</span><span style="padding:3px 8px;border-radius:12px;background:#554326;color:#ffe0a0">代码接入：待核验</span><span style="padding:3px 8px;border-radius:12px;background:#39465e;color:#d5deed">实战测试：待完成</span></div>';
+ const handler=INTEGRATION_BACKEND_HANDLERS[type]?.[code]||"未定位";
+ const handlerFound=handler!=="未定位";
+ const handlerLabel=handlerFound?"后端入口已定位："+handler:"未定位后端处理入口";
+ const handlerColor=handlerFound?"#234b3b":"#5a3035";
+ const handlerText=handlerFound?"#a5f0c5":"#ffc0c4";
+ return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;font-size:12px"><span style="padding:3px 8px;border-radius:12px;background:'+configColor+';color:'+configText+'">资料检查：'+escapeHtml(configLabel)+'</span><span style="padding:3px 8px;border-radius:12px;background:'+handlerColor+';color:'+handlerText+'">代码检查：'+escapeHtml(handlerLabel)+'</span><span style="padding:3px 8px;border-radius:12px;background:#39465e;color:#d5deed">实战测试：待完成</span></div>';
 }
 function renderEffectCards(cards){
  const root=$('effectCardList');if(!cards.length){root.innerHTML='<p class="muted">卡库目前为空，可以新增第一张效果卡。</p>';return}
