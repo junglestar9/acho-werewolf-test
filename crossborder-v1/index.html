@@ -1021,7 +1021,7 @@ input::placeholder,textarea::placeholder{
 <div class="effect-card-dialog-head"><h3 id="conflictRuleDialogTitle">编辑冲突记录</h3><button id="conflictRuleClose" type="button" class="alt">关闭</button></div>
 <div class="effect-card-basic-grid">
 <label>冲突类型<select id="conflictRuleType"><option value="skill_skill">技能与技能</option><option value="card_card">卡牌与卡牌</option><option value="card_skill">卡牌与技能</option></select></label>
-<label>规则处理<select id="conflictRuleResolution"><option value="first_distributed">先派发的优先</option><option value="item_a">记录中的第一项优先</option><option value="item_b">记录中的第二项优先</option><option value="both_cancel">双方都不生效</option></select></label>
+<label>规则处理<select id="conflictRuleResolution"><option value="first_distributed">先派发的优先</option><option value="item_a">记录中的第一项优先</option><option value="item_b">记录中的第二项优先</option><option value="both_cancel">双方都不生效</option><option value="both_apply">双方都生效</option></select></label>
 <label>冲突对象 A<input id="conflictRuleA" maxlength="100" placeholder="输入技能或卡牌名称"></label>
 <label>冲突对象 B<input id="conflictRuleB" maxlength="100" placeholder="输入技能或卡牌名称"></label>
 <label style="grid-column:1/-1">处理备注<textarea id="conflictRuleNote" maxlength="500" rows="3" placeholder="可补充特殊处理说明"></textarea></label>
@@ -2551,7 +2551,11 @@ function syncConflictDecisionModal(engine){
  const labels={knife:"夜枭袭击",poison:"掌药者毒药",sniper:"寻香魅影狙击"};
  const typeLabels={skill_skill:"技能与技能",card_card:"卡牌与卡牌",card_skill:"卡牌与技能"};
  const itemA=String(pending.itemA||"冲突对象 A"),itemB=String(pending.itemB||"冲突对象 B");
- modal.innerHTML='<div class="modal-card"><h2>⚖️ 发现新的'+esc(typeLabels[pending.conflictType]||"冲突")+'</h2>'+(pending.targetSeat?'<p>目标玩家：<strong>'+esc(String(pending.targetSeat)+'号 '+(pending.targetName||"玩家"))+'</strong></p>':'')+(pending.attackType?'<p>触发来源：'+esc(labels[pending.attackType]||pending.attackType)+'</p>':'')+'<p>冲突双方：<strong>'+esc(itemA)+' × '+esc(itemB)+'</strong></p><p class="muted">这是尚未登记的新冲突。请确认处理方式，保存后所有房间都会沿用，不会重复询问。</p><div class="modal-actions" style="display:grid;grid-template-columns:1fr;gap:9px"><button type="button" data-conflict-resolution="first_distributed">按主持派发顺序优先（推荐）</button><button type="button" class="alt" data-conflict-resolution="item_a">'+esc(itemA)+'优先</button><button type="button" class="alt" data-conflict-resolution="item_b">'+esc(itemB)+'优先</button><button type="button" class="alt" data-conflict-resolution="both_cancel">双方都不触发</button></div></div>';
+ const isReboundFlamePair=(itemA==="反弹"&&itemB==="烈焰重生")||(itemA==="烈焰重生"&&itemB==="反弹");
+ const conflictChoices=isReboundFlamePair
+  ? '<button type="button" data-conflict-resolution="both_apply">双方都生效（反弹后由烈焰重生保护攻击来源）</button><button type="button" class="alt" data-conflict-resolution="both_cancel">双方都不触发</button>'
+  : '<button type="button" data-conflict-resolution="first_distributed">按主持派发顺序优先（推荐）</button><button type="button" class="alt" data-conflict-resolution="item_a">'+esc(itemA)+'优先</button><button type="button" class="alt" data-conflict-resolution="item_b">'+esc(itemB)+'优先</button><button type="button" class="alt" data-conflict-resolution="both_cancel">双方都不触发</button>';
+ modal.innerHTML='<div class="modal-card"><h2>⚖️ 发现新的'+esc(typeLabels[pending.conflictType]||"冲突")+'</h2>'+(pending.targetSeat?'<p>目标玩家：<strong>'+esc(String(pending.targetSeat)+'号 '+(pending.targetName||"玩家"))+'</strong></p>':'')+(pending.attackType?'<p>触发来源：'+esc(labels[pending.attackType]||pending.attackType)+'</p>':'')+'<p>冲突双方：<strong>'+esc(itemA)+' × '+esc(itemB)+'</strong></p><p class="muted">这是尚未登记的新冲突。请确认处理方式，保存后所有房间都会沿用，不会重复询问。</p><div class="modal-actions" style="display:grid;grid-template-columns:1fr;gap:9px">'+conflictChoices+'</div></div>';
  modal.classList.remove("hidden");
  modal.querySelectorAll("[data-conflict-resolution]").forEach(btn=>btn.onclick=async()=>{
   if(btn.disabled)return;modal.querySelectorAll("button").forEach(x=>x.disabled=true);
