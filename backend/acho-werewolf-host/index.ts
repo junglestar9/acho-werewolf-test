@@ -355,7 +355,10 @@ Deno.serve(async req=>{
    const allCodes=[...new Set(Object.values(skillNext).flat())];
    if(allCodes.length){const {data:skills,error:skillsError}=await db.from("acho_awakening_skills").select("skill_code,enabled").in("skill_code",allCodes);if(skillsError)throw skillsError;const found=new Set((skills||[]).filter((x:any)=>x.enabled===true).map((x:any)=>String(x.skill_code)));const missing=allCodes.filter((x:string)=>!found.has(x));if(missing.length)return out({error:"awakening_skill_missing_or_disabled",skillCodes:missing},409);}
    const splitIncoming=b.awakeningSplitCardAssignments||{},splitNext:Record<string,string>={};
-   for(const [seat,rawId] of Object.entries(splitIncoming)){if(!validSeats.has(String(seat)))return out({error:"invalid_player_seat",seat},400);const id=String(rawId||"").trim();if(!id)continue;if(!(skillNext[String(seat)]||[]).includes("AW-003"))return out({error:"斩击未分配，不能指定分裂卡",seat},409);splitNext[String(seat)]=id;}
+   for(const [seat,rawId] of Object.entries(splitIncoming)){if(!validSeats.has(String(seat)))return out({error:"invalid_player_seat",seat},400);const id=String(rawId||"").trim();if(!id)continue;if(!(skillNext[String(seat)]||[]).includes("AW-003"))return out({error:"斩击未分配，不能指定分裂卡",seat},409);if(!(effectNext[String(seat)]||[]).includes(id))return out({error:"斩击指定卡必须是该玩家已分配的效果卡",seat},409);splitNext[String(seat)]=id;}
+   const slashOwners=Object.entries(skillNext).filter(([,codes])=>codes.includes("AW-003")).map(([seat])=>seat);
+   if(slashOwners.length>1)return out({error:"awakening_split_once_per_game",limit:1,seats:slashOwners},409);
+   for(const seat of slashOwners){if(!splitNext[seat])return out({error:"斩击必须指定一张已分配的效果卡",seat},409);}
    if(Object.keys(splitNext).length>1)return out({error:"awakening_split_once_per_game",limit:1},409);
    const splitIds=[...new Set(Object.values(splitNext))];
    if(splitIds.length){const {data:cards,error:cardsError}=await db.from("acho_effect_cards").select("id,enabled").in("id",splitIds);if(cardsError)throw cardsError;const found=new Set((cards||[]).filter((c:any)=>c.enabled===true).map((c:any)=>String(c.id)));const missing=splitIds.filter((id:string)=>!found.has(id));if(missing.length)return out({error:"effect_card_missing_or_disabled",cardIds:missing},409);}
@@ -560,10 +563,29 @@ Deno.serve(async req=>{
    const bag:string[]=[];for(const role of ROLES)for(let i=0;i<Number(cfg[role]||0);i++)bag.push(role);
    for(let i=bag.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[bag[i],bag[j]]=[bag[j],bag[i]];}
    if(e.manualRoleMode&&players.some((p:any)=>!ROLES.includes(e.manualAssignments?.[String(p.seat)])))return out({error:"manual_role_missing"},409);
-   // 觉醒与效果模块暂时停用：本局不读取分配，也不向玩家发放相关内容。
+   const effectAssignments=e.effectCardAssignments||{},skillAssignments=e.awakeningSkillAssignments||{},splitAssignments=e.awakeningSplitCardAssignments||{};
+   const assignedCardIds=[...new Set(Object.values(effectAssignments).flat().map((id:any)=>String(id)))];
+   const assignedSkillCodes=[...new Set(Object.values(skillAssignments).flat().map((code:any)=>String(code).toUpperCase()))];
+   const [cardResult,skillResult]=await Promise.all([
+    assignedCardIds.length?db.from("acho_effect_cards").select("id,card_code,name,image_url,effect_text,usage_condition,usage_limit,allow_duplicate,enabled").in("id",assignedCardIds):Promise.resolve({data:[],error:null}),
+    assignedSkillCodes.length?db.from("acho_awakening_skills").select("id,skill_code,name,description,image_url,rules_json,enabled,sort_order").in("skill_code",assignedSkillCodes):Promise.resolve({data:[],error:null})
+   ]);
+   if(cardResult.error)throw cardResult.error;if(skillResult.error)throw skillResult.error;
+   const cardById=new Map((cardResult.data||[]).filter((c:any)=>c.enabled===true).map((c:any)=>[String(c.id),c]));
+   const skillByCode=new Map((skillResult.data||[]).filter((x:any)=>x.enabled===true).map((x:any)=>[String(x.skill_code),x]));
+   const missingCards=assignedCardIds.filter((id:string)=>!cardById.has(id)),missingSkills=assignedSkillCodes.filter((code:string)=>!skillByCode.has(code));
+   if(missingCards.length)return out({error:"effect_card_missing_or_disabled",cardIds:missingCards},409);
+   if(missingSkills.length)return out({error:"awakening_skill_missing_or_disabled",skillCodes:missingSkills},409);
+   const slashSeats=Object.entries(skillAssignments).filter(([,codes])=>(codes as any[]).includes("AW-003")).map(([seat])=>seat);
+   if(slashSeats.length>1)return out({error:"awakening_split_once_per_game",limit:1,seats:slashSeats},409);
+   for(const seat of slashSeats){const splitId=String(splitAssignments[seat]||"");if(!splitId||!(effectAssignments[seat]||[]).map(String).includes(splitId))return out({error:"斩击必须指定一张该玩家已分配的效果卡",seat},409);}
    const ep=players.map((p:any,i:number)=>{
-    const effectCards:any[]=[];
-    const role=e.manualRoleMode?e.manualAssignments[String(p.seat)]:bag[i];const awakeningSkills:any[]=[];const awakeningSplitCardId=null;return {id:p.id,seat:p.seat,name:p.display_name,role,originalRole:role,awakeningBaseRole:role,alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null,faction:role==="wolf"?"wolf":"good",factionAlias:null,effectCards,effectCardsUsed:0,awakeningSkills,awakeningSplitCardId,awakeningSkillChoices:{}};
+    const seat=String(p.seat);
+    const effectCards=(effectAssignments[seat]||[]).map((id:any)=>{const c=cardById.get(String(id));return {id:c.id,cardCode:c.card_code,name:c.name,imageUrl:c.image_url||null,effectText:c.effect_text||"",usageCondition:c.usage_condition||"",usageLimit:Number(c.usage_limit||1),allowDuplicate:c.allow_duplicate===true};});
+    const role=e.manualRoleMode?e.manualAssignments[seat]:bag[i];
+    const awakeningSkills=(skillAssignments[seat]||[]).map((code:any)=>{const x=skillByCode.get(String(code));return {id:x.id,code:x.skill_code,skill_code:x.skill_code,name:x.name,description:x.description||"",imageUrl:x.image_url||null,rulesJson:x.rules_json||{}};});
+    const awakeningSplitCardId=String(splitAssignments[seat]||"")||null;
+    return {id:p.id,seat:p.seat,name:p.display_name,role,originalRole:role,awakeningBaseRole:role,alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null,faction:role==="wolf"?"wolf":"good",factionAlias:null,effectCards,effectCardsUsed:0,awakeningSkills,awakeningSplitCardId,awakeningSkillChoices:{}};
    });
    e.nightMode=e.nightMode||"auto";e.dayMode=e.dayMode||"auto";
    e.players=ep;e.dayFlow=null;delete e.awakeningSilence;e.awakeningSilences=[];e.awakeningGuards=[];e.awakeningGuardResolutions={};e.pendingAwakeningGuard=null;e.pendingDayDeath=null;e.pendingAwakeningFlame=null;e.awakeningFlameUsed={};e.awakeningFlameResolutions={};e.awakeningFlameHistory=[];e.awakeningSlashUsed=false;e.gameStartedAt=Date.now();e.status="in_game";e.phase="opening";e.openingOperationsDeadline=Date.now()+60000;e.openingOperationsCompleted=false;e.pendingEffectCardApprovals=[];e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="lobby";hs.screenTitle="第一夜";hs.screenMessage="第一夜即将开始。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.lastNight=null;e.nightHistory=[];e.dayVoteHistory=[];e.lastVoteResults=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
