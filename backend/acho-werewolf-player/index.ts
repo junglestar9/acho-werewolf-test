@@ -97,7 +97,7 @@ Deno.serve(async req=>{
       splitCard=card;
      }
      const choiceId=splitId||"";
-     const choiceName=splitCard?"启用斩击，生成「"+String(splitCard.name||"效果卡")+"（转瞬）」":"主持人尚未预设转瞬卡";
+     const choiceName=splitCard?"启用斩击，生成「"+String(splitCard.name||"效果卡")+".转瞬」":"主持人尚未预设转瞬卡";
      const unavailable=slashUsedByOther||!splitCard;
      tasks.push({...common,status:unavailable?"locked":common.status,unavailable,kind:"slash_card",choice:enabled&&splitCard?choiceId:null,legalChoices:unavailable?[]:[{id:choiceId,name:choiceName}]});
     }
