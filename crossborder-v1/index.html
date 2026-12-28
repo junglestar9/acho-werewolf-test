@@ -3726,6 +3726,13 @@ input[type="submit"]:disabled{
  const winnerSwitch=document.getElementById('psEndgameWinnerSwitch');
  const previewLightWinButton=document.getElementById('psPreviewLightWin');
  const previewDarkWinButton=document.getElementById('psPreviewDarkWin');
+ const endgameAccordionItems=[...document.querySelectorAll('#psEndgameSettings>.ps-accordion')];
+ endgameAccordionItems.forEach(item=>{
+  item.addEventListener('toggle',()=>{
+   if(!item.open)return;
+   endgameAccordionItems.forEach(other=>{if(other!==item&&other.open)other.open=false});
+  });
+ });
  const setPreviewModeButtons=mode=>{
   document.getElementById('hostPageProjectionSettings')?.classList.toggle('ps-endgame-mode',mode==='endgame');
   const egPanel=document.getElementById('psEndgameSettings');if(egPanel)egPanel.hidden=mode!=='endgame';
