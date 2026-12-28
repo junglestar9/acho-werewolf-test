@@ -1463,8 +1463,8 @@ const INTEGRATION_BACKEND_HANDLERS={
  awakening:{"AW-001":"acho-werewolf-player","AW-002":"acho-werewolf-player / acho-werewolf-day","AW-003":"acho-werewolf-player / acho-werewolf-day","AW-004":"acho-werewolf-player / acho-werewolf-day","AW-005":"acho-werewolf-player","AW-006":"acho-werewolf-player / acho-werewolf-resolve / acho-werewolf-day"}
 };
 function integrationAcceptanceMarkup(item,type,items){
- const code=String(type==="effect"?item.card_code:item.skill_code||"").toUpperCase();
- const duplicate=!!code&&items.filter(x=>String(type==="effect"?x.card_code:x.skill_code||"").toUpperCase()===code).length>1;
+ const code=String((type==="effect"?item.card_code:item.skill_code)||"").toUpperCase();
+ const duplicate=!!code&&items.filter(x=>String((type==="effect"?x.card_code:x.skill_code)||"").toUpperCase()===code).length>1;
  const missing=[];
  if(!code)missing.push("编号");
  if(!String(item.name||"").trim())missing.push("名称");
