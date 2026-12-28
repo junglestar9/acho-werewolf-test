@@ -3482,7 +3482,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   stage.style.setProperty('--ps-editor-avatar-size',endgameSettings.avatarSize+'%');stage.style.setProperty('--ps-editor-number-size',endgameSettings.seatSize+'%');stage.style.setProperty('--ps-name-size',String(endgameSettings.nameSize));stage.style.setProperty('--ps-role-size',String(endgameSettings.roleSize));
   $('egEditorAvatarSize').value=endgameSettings.avatarSize;$('egEditorSeatSize').value=endgameSettings.seatSize;$('egEditorNameSize').value=endgameSettings.nameSize;$('egEditorRoleSize').value=endgameSettings.roleSize;
  }
- function saveEgPlaqueLayout(){try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}window.markAchoEndgamePresetDirty?.();}
+ let egPlaqueEditorChanged=false;function saveEgPlaqueLayout(){try{localStorage.setItem('acho_endgame_settings_v1',JSON.stringify(endgameSettings))}catch(_){}window.markAchoEndgamePresetDirty?.();egPlaqueEditorChanged=false;}
  function openEgPlaqueEditor(){
   const stage=$('egPlaqueEditorStage'),frame=$('egPlaqueEditorFrame'),bg=$('egPlaqueEditorBg');
   frame.src=endgameAssetUrls.egPlateFrame||'';bg.src=endgameAssetUrls.egPlateBg||'';bg.style.display=endgameAssetUrls.egPlateBg?'block':'none';
@@ -3490,13 +3490,13 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   frame.onload=fit;bg.onload=fit;if(frame.complete||bg.complete)fit();
   $('egPlaqueEditorAvatar').src=window.getProjectionAvatarForSeat?.(1)||'';syncEgPlaqueEditor();if(!egEditor.open)egEditor.showModal();
  }
- $('egPlaqueEditorClose').addEventListener('click',()=>egEditor.close());
- $('egPlaqueEditorApply').addEventListener('click',()=>{syncEgPlaqueEditor();saveEgPlaqueLayout();applyEndgameSettings();window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] editor sync failed',error));egEditor.close()});
+ $('egPlaqueEditorClose').addEventListener('click',()=>egEditor.close());egEditor.addEventListener('close',()=>{if(egPlaqueEditorChanged)saveEgPlaqueLayout()});
+ $('egPlaqueEditorApply').addEventListener('click',()=>{syncEgPlaqueEditor();applyEndgameSettings();window.broadcastAchoEndgamePreset?.().catch(error=>console.warn('[Acho endgame] editor sync failed',error));egEditor.close()});
  $('egPlaqueEditorStage').addEventListener('pointerdown',e=>{const item=e.target.closest('.eg-drag-item');if(!item)return;e.preventDefault();egDrag={part:item.dataset.part,startX:e.clientX,startY:e.clientY,base:{...(endgameSettings.plaqueLayout[item.dataset.part]||ENDGAME_DEFAULTS.plaqueLayout[item.dataset.part])}};item.setPointerCapture?.(e.pointerId)});
- $('egPlaqueEditorStage').addEventListener('pointermove',e=>{if(!egDrag)return;const rect=$('egPlaqueEditorStage').getBoundingClientRect(),part=egDrag.part;const x=Math.max(0,Math.min(100,egDrag.base.x+(e.clientX-egDrag.startX)/rect.width*100));const y=Math.max(0,Math.min(100,egDrag.base.y+(e.clientY-egDrag.startY)/rect.height*100));endgameSettings.plaqueLayout[part]={x:Number(x.toFixed(1)),y:Number(y.toFixed(1))};syncEgPlaqueEditor();applyEndgameSettings()});
- $('egPlaqueEditorStage').addEventListener('pointerup',()=>{if(egDrag){egDrag=null;saveEgPlaqueLayout()}});
- $('egPlaqueEditorStage').addEventListener('pointercancel',()=>{if(egDrag){egDrag=null;saveEgPlaqueLayout()}});
- [['egEditorAvatarSize','avatarSize'],['egEditorSeatSize','seatSize'],['egEditorNameSize','nameSize'],['egEditorRoleSize','roleSize']].forEach(([id,key])=>$(id).addEventListener('input',e=>{endgameSettings[key]=Number(e.target.value);syncEgPlaqueEditor();applyEndgameSettings();saveEgPlaqueLayout()}));
+ $('egPlaqueEditorStage').addEventListener('pointermove',e=>{if(!egDrag)return;const rect=$('egPlaqueEditorStage').getBoundingClientRect(),part=egDrag.part;const x=Math.max(0,Math.min(100,egDrag.base.x+(e.clientX-egDrag.startX)/rect.width*100));const y=Math.max(0,Math.min(100,egDrag.base.y+(e.clientY-egDrag.startY)/rect.height*100));endgameSettings.plaqueLayout[part]={x:Number(x.toFixed(1)),y:Number(y.toFixed(1))};syncEgPlaqueEditor();applyEndgameSettings();egPlaqueEditorChanged=true});
+ $('egPlaqueEditorStage').addEventListener('pointerup',()=>{if(egDrag)egDrag=null});
+ $('egPlaqueEditorStage').addEventListener('pointercancel',()=>{if(egDrag)egDrag=null});
+ [['egEditorAvatarSize','avatarSize'],['egEditorSeatSize','seatSize'],['egEditorNameSize','nameSize'],['egEditorRoleSize','roleSize']].forEach(([id,key])=>$(id).addEventListener('input',e=>{endgameSettings[key]=Number(e.target.value);syncEgPlaqueEditor();applyEndgameSettings();egPlaqueEditorChanged=true}));
  const uploadLabels={egLightBg:'egLightBgStatus',egDarkBg:'egDarkBgStatus',egLightTitle:'egLightTitleStatus',egDarkTitle:'egDarkTitleStatus',egStatsFrame:'egStatsFrameStatus',egPlateBg:'egPlateBgStatus',egPlateFrame:'egPlateFrameStatus'};
  const showEndgameUploadStatus=(id,message)=>{const status=document.getElementById(uploadLabels[id]);if(status)status.textContent=message};
  const restoreEndgameUploadStatuses=async()=>{for(const id of Object.keys(uploadLabels))showEndgameUploadStatus(id,'');};
