@@ -1683,10 +1683,13 @@ function renderAssignmentAwakeningSkills(selected=[]){
  root.innerHTML=enabled.map(x=>{const code=String(x.skill_code),owner=owners[code],locked=!!owner&&owner!==seat;return '<label class="assignment-choice-button '+(locked?'is-locked':'')+'"><input type="checkbox" name="assignPlayerAwakeningSkill" data-assign-awakening-skill="'+escapeHtml(code)+'" '+(chosen.has(code)?'checked':'')+' '+(locked?'disabled':'')+'><span>'+escapeHtml(x.name)+(owner?' · 已分配给 '+escapeHtml(owner)+' 号玩家':'')+'</span></label>'}).join('');
 }
 function renderAssignmentSplitCards(selectedId=""){
- const root=$("assignPlayerSplitCards"),available=(window.__effectCardCatalog||[]).filter(c=>c.enabled!==false);
+ const root=$("assignPlayerSplitCards");
+ const selectedIds=[...document.querySelectorAll("[data-assign-effect-card]:checked")].map(x=>String(x.dataset.assignEffectCard));
+ const available=(window.__effectCardCatalog||[]).filter(c=>c.enabled!==false&&selectedIds.includes(String(c.id)));
  if(!available.some(c=>String(c.id)===String(selectedId))){selectedId="";window.__draftAwakeningSplitCardId="";}
- root.innerHTML='<div class="muted" style="margin-bottom:8px">主持人可预先指定斩击生成的第二张卡；不指定也可以分配斩击，玩家仍可启用，但不会生成「转瞬」卡。无需另外分配原卡。</div><label class="assignment-choice-button"><input type="radio" name="assignPlayerSplitCard" data-assign-split-card="" '+(!selectedId?'checked':'')+'><span>不预设第二张卡</span></label>'+(available.length?available.map(c=>'<label class="assignment-choice-button"><input type="radio" name="assignPlayerSplitCard" data-assign-split-card="'+escapeHtml(c.id)+'" '+(String(selectedId)===String(c.id)?'checked':'')+'><span>'+escapeHtml(c.name)+'（生成「转瞬」卡）</span></label>').join(''):'<span class="muted">效果卡库目前没有已启用的卡片。</span>');
+ root.innerHTML=available.length?'<div class="muted" style="margin-bottom:8px">必须从该玩家已分配的效果卡中指定一张。启用斩击后，原卡保留，并额外生成「原卡名.转瞬」。</div>'+available.map(c=>'<label class="assignment-choice-button"><input type="radio" name="assignPlayerSplitCard" data-assign-split-card="'+escapeHtml(c.id)+'" '+(String(c.id)===String(selectedId)?'checked':'')+'><span>'+escapeHtml(c.name)+'（分裂来源）</span></label>').join(''):'<div class="muted">请先在上方为该玩家分配至少一张效果卡，再选择斩击指定卡。</div>';
 }
+$("assignPlayerSplitCards").addEventListener("change",event=>{const input=event.target.closest("[data-assign-split-card]");if(input?.checked)window.__draftAwakeningSplitCardId=String(input.dataset.assignSplitCard||"");});
 function syncAssignmentSplitCardPanel(){
  const section=$("assignPlayerSplitCardSection"),hasSlash=!!document.querySelector('[data-assign-awakening-skill="AW-003"]:checked');
  section.classList.toggle("hidden",!hasSlash);
@@ -1754,8 +1757,11 @@ async function savePlayerAssignment(){
   (window.__lastHostPlayers||[]).forEach(p=>{const seat=String(p.seat);if(seat===String(player.seat)){dispatchAssignments[seat]=[...(window.__draftDispatchOrder||[])];return;}if(!Array.isArray(dispatchAssignments[seat]))dispatchAssignments[seat]=[...((cardAssignments[seat]||[]).map(id=>'card:'+String(id))),...((awakeningAssignments[seat]||[]).map(code=>'skill:'+String(code)))];});
   const splitAssignments={...(window.__lastAwakeningSplitCardAssignments||{})};
   const selectedSplitCard=document.querySelector("[data-assign-split-card]:checked")?.dataset.assignSplitCard||"";
-  if(awakeningAssignments[String(player.seat)]?.includes("AW-003")&&selectedSplitCard)splitAssignments[String(player.seat)]=selectedSplitCard;
-  else delete splitAssignments[String(player.seat)];
+  if(awakeningAssignments[String(player.seat)]?.includes("AW-003")){
+   if(!selectedSplitCard)throw Error("斩击必须指定一张该玩家已分配的效果卡");
+   if(!selectedCards.map(String).includes(String(selectedSplitCard)))throw Error("斩击指定卡必须属于该玩家已分配的效果卡");
+   splitAssignments[String(player.seat)]=selectedSplitCard;
+  }else delete splitAssignments[String(player.seat)];
   await host('set_player_assignment_bundle',{roleAssignments:assignments,effectCardAssignments:cardAssignments,awakeningSkillAssignments:awakeningAssignments,awakeningSplitCardAssignments:splitAssignments,assignmentDispatchOrder:dispatchAssignments});
   window.__lastManualAssignments=assignments;
   window.__lastEffectCardAssignments=cardAssignments;
