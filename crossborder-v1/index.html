@@ -1306,6 +1306,17 @@ input::placeholder,textarea::placeholder{
 <dialog id="hostRecoveryCredentialDialog" class="host-credential-dialog"><div class="host-credential-dialog-content"><div class="host-credential-icon">🔐</div><h2>房间创建成功</h2><p>请立即保存主持人恢复凭证。更换浏览器或设备时，需要房间号和此凭证才能恢复主持端。</p><label>房间号</label><code id="hostRecoveryRoomCode"></code><label>主持人恢复凭证</label><code id="hostRecoveryCredentialValue"></code><div class="host-credential-actions"><button id="copyHostRecoveryCredential" type="button">复制恢复凭证</button><button id="confirmHostRecoveryCredential" type="button" class="alt">我已保存，进入主持端</button></div><p class="muted">请勿将凭证分享给其他玩家。</p></div></dialog>
 <p id="status" class="muted">准备就绪</p></main>
 <script src="../supabase.min.js"></script>
+
+<dialog id="playerLeaveConfirmDialog" class="acho-leave-confirm">
+  <div class="acho-leave-confirm__ornament" aria-hidden="true">✦</div>
+  <h2>离开房间</h2>
+  <p>确定离开当前房间？</p>
+  <p class="acho-leave-confirm__note">离开后，你在本房间的玩家资料将被删除。再次加入时，需要以新玩家身份进入。</p>
+  <div class="acho-leave-confirm__actions">
+    <button id="playerLeaveCancel" type="button" class="alt">继续留在房间</button>
+    <button id="playerLeaveAccept" type="button">确认离开</button>
+  </div>
+</dialog>
 <script>
 (()=>{'use strict';
 const URL='https://yukyfbxyhpkoaxrgvxfs.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1a3lmYnh5aHBrb2F4cmd2eGZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNDgwNzYsImV4cCI6MjExMjgyNDA3Nn0.5lenwEZEjq2XKXaKibOSxW7vsUn4lT6Z15SaMPVmfBk',$=id=>id?document.getElementById(id):null;window.__ACHO_SCREEN_PRESET_SUPABASE_KEY=KEY;
@@ -2571,7 +2582,20 @@ $('confirmPlayerAvatar').onclick=async()=>{if(!pendingPlayerAvatar)return;const 
 // Restore handler is delegated near startup so it remains active even if later UI setup fails.
 $('copyRoomCode').onclick=async()=>{const code=String(s.code||$('roomCodeDisplay').textContent||'').trim();if(!code||code==='------'){say('当前没有可复制的房间号码');return}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(code);else{const t=document.createElement('textarea');t.value=code;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('浏览器不允许复制')}say('房间号码 '+code+' 已复制')}catch(e){say('复制失败，请手动选择房间号码复制')}};
  $('confirmHostRecoveryCredential').onclick=()=>{const dialog=$('hostRecoveryCredentialDialog');if(dialog?.open)dialog.close()};$('copyHostRecoveryCredential').onclick=async()=>{const value=String(s.hostRecovery||$('hostRecoveryCredentialValue')?.textContent||'').trim();if(!value){say('当前没有主持人恢复凭证');return}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);else{const t=document.createElement('textarea');t.value=value;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('浏览器不允许复制')}say('主持人恢复凭证已复制，请妥善保存')}catch(e){say('复制失败，请手动选择凭证复制')}};
-$('hostExit').onclick=()=>{if(confirm('确定退出当前主持房间？本机记住的主持凭证也会清除。'))clearSession()};$('playerExit').onclick=async()=>{if(!confirm('确定离开当前房间？离开后将立即删除你在本房间的全部资料，重新加入会成为新玩家。'))return;const btn=$('playerExit');if(btn.disabled)return;const oldText=btn.textContent;btn.disabled=true;btn.textContent='正在离开…';say('正在向服务器提交离房请求，请稍候…');try{const result=await room('leave_room',{roomCode:s.code,playerToken:s.player});if(!result||result.ok!==true||result.left!==true)throw Error('服务器没有确认删除玩家资料，请勿关闭页面并重试');notifyRoomWakeup('players_changed');clearSession()}catch(e){if(e.message==='invalid_player_token'){clearSession()}else say('离房失败，服务器尚未确认删除资料：'+e.message)}finally{btn.disabled=false;btn.textContent=oldText}};
+$('hostExit').onclick=()=>{if(confirm('确定退出当前主持房间？本机记住的主持凭证也会清除。'))clearSession()};
+function confirmPlayerLeave(){
+ const dialog=$('playerLeaveConfirmDialog');
+ if(!dialog)return Promise.resolve(false);
+ return new Promise(resolve=>{
+  let settled=false;
+  const finish=value=>{if(settled)return;settled=true;dialog.close();resolve(value)};
+  $('playerLeaveAccept').onclick=()=>finish(true);
+  $('playerLeaveCancel').onclick=()=>finish(false);
+  dialog.oncancel=event=>{event.preventDefault();finish(false)};
+  dialog.showModal();
+ });
+}
+$('playerExit').onclick=async()=>{if(!(await confirmPlayerLeave()))return;const btn=$('playerExit');if(btn.disabled)return;const oldText=btn.textContent;btn.disabled=true;btn.textContent='正在离开…';say('正在向服务器提交离房请求，请稍候…');try{const result=await room('leave_room',{roomCode:s.code,playerToken:s.player});if(!result||result.ok!==true||result.left!==true)throw Error('服务器没有确认删除玩家资料，请勿关闭页面并重试');notifyRoomWakeup('players_changed');clearSession()}catch(e){if(e.message==='invalid_player_token'){clearSession()}else say('离房失败，服务器尚未确认删除资料：'+e.message)}finally{btn.disabled=false;btn.textContent=oldText}};
 
 function closePlayerActionModal(){const modal=$('playerActionModal');if(!modal)return;modal.hidden=true;modal.setAttribute('hidden','');modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');modal.style.setProperty('display','none','important');modal.style.setProperty('visibility','hidden','important');modal.style.setProperty('pointer-events','none','important');$('playerActionNameWrap').classList.add('hidden');$('playerActionSeatWrap').classList.add('hidden');window.__pendingPlayerAction=null;}
  function openPlayerActionModal(){const modal=$('playerActionModal');if(!modal)return;modal.hidden=false;modal.removeAttribute('hidden');modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');modal.style.removeProperty('display');modal.style.removeProperty('visibility');modal.style.removeProperty('pointer-events');}
@@ -3906,3 +3930,26 @@ body [role="button"]:focus-visible{
 }
 </style>
 
+
+<style id="player-leave-confirm-theme">
+.acho-leave-confirm{
+ width:min( min(440px, calc(100vw - 36px)), 440px)!important;
+ max-width:calc(100vw - 36px)!important;
+ padding:30px 28px 24px!important;
+ border:1px solid rgba(190,157,100,.72)!important;
+ border-radius:16px!important;
+ color:#e8dfcc!important;
+ background:radial-gradient(ellipse at 50% 0%,rgba(104,73,47,.32),transparent 58%),linear-gradient(155deg,#17151a 0%,#090a10 100%)!important;
+ box-shadow:0 22px 70px rgba(0,0,0,.72),inset 0 0 24px rgba(180,143,86,.08)!important;
+ text-align:center!important;
+}
+.acho-leave-confirm::backdrop{background:rgba(0,0,0,.76)!important;backdrop-filter:blur(4px)}
+.acho-leave-confirm__ornament{color:#c9a96e;font-size:24px;line-height:1;margin-bottom:10px;text-shadow:0 0 14px rgba(201,169,110,.45)}
+.acho-leave-confirm h2{margin:0 0 14px!important;color:#e6cf9f!important;font-family:inherit;font-size:22px!important;letter-spacing:3px}
+.acho-leave-confirm p{margin:0 0 9px!important;color:#e8dfcc!important;font-size:15px!important}
+.acho-leave-confirm .acho-leave-confirm__note{color:#b9b0a1!important;font-size:13px!important;line-height:1.8!important}
+.acho-leave-confirm__actions{display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+.acho-leave-confirm__actions button{min-width:116px!important;padding:10px 18px!important;border-radius:8px!important}
+.acho-leave-confirm__actions #playerLeaveAccept{background:linear-gradient(135deg,#8b6938,#5d4028)!important;color:#fff0d0!important;border-color:#c5a36b!important}
+.acho-leave-confirm__actions #playerLeaveCancel{background:#171820!important;color:#d2c7b4!important}
+</style>
