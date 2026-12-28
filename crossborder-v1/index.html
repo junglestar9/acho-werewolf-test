@@ -3773,3 +3773,26 @@ input[type="submit"]:disabled{
 #psDefaultAvatarGallery .ps-default-avatar-item small{font-size:11px!important;line-height:14px!important;min-height:14px!important;margin:0 0 3px!important}
 #psDefaultAvatarGallery .ps-default-avatar-item button{font-size:11px!important;padding:5px 4px!important;min-height:24px!important}
 </style>
+
+<style id="ps-default-avatar-delete-button-polish">
+#psDefaultAvatarGallery .ps-default-avatar-item button{
+  width:100%!important;min-height:27px!important;padding:4px 8px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  border:1px solid rgba(191,112,112,.48)!important;border-radius:7px!important;
+  background:linear-gradient(180deg,rgba(91,43,52,.92),rgba(48,27,37,.96))!important;
+  color:#f0d9d7!important;font-size:11px!important;font-weight:600!important;letter-spacing:.04em!important;
+  box-shadow:inset 0 1px 0 rgba(255,225,218,.08),0 2px 5px rgba(0,0,0,.22)!important;
+  transition:background .16s,border-color .16s,transform .16s,box-shadow .16s!important;
+}
+#psDefaultAvatarGallery .ps-default-avatar-item button::before{
+  content:"×";font-size:15px;line-height:10px;font-weight:400;color:#e7aaa5;
+}
+#psDefaultAvatarGallery .ps-default-avatar-item button:hover{
+  background:linear-gradient(180deg,rgba(126,55,65,.98),rgba(72,32,42,.98))!important;
+  border-color:rgba(226,157,145,.8)!important;color:#fff!important;
+  box-shadow:0 0 10px rgba(190,91,93,.2),inset 0 1px 0 rgba(255,235,228,.12)!important;
+  transform:translateY(-1px);
+}
+#psDefaultAvatarGallery .ps-default-avatar-item button:active{transform:translateY(0);box-shadow:inset 0 2px 4px rgba(0,0,0,.3)!important}
+#psDefaultAvatarGallery .ps-default-avatar-item button:focus-visible{outline:2px solid #d5b779!important;outline-offset:2px}
+</style>
