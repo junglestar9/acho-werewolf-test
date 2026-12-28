@@ -3796,3 +3796,45 @@ input[type="submit"]:disabled{
 #psDefaultAvatarGallery .ps-default-avatar-item button:active{background:#1c293b!important}
 #psDefaultAvatarGallery .ps-default-avatar-item button:focus-visible{outline:2px solid #cdb77f!important;outline-offset:2px}
 </style>
+
+<style id="host-player-unified-button-theme">
+/* Host and player controls: retain each button's existing background; unify border, text and interaction. */
+body button,
+body input[type="button"],
+body input[type="submit"],
+body [role="button"]{
+  border:1px solid rgba(174,151,111,.48)!important;
+  color:#c9c2ae!important;
+  transition:filter .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease!important;
+}
+body button:hover:not(:disabled),
+body input[type="button"]:hover:not(:disabled),
+body input[type="submit"]:hover:not(:disabled),
+body [role="button"]:hover{
+  filter:brightness(1.13)!important;
+  border-color:rgba(205,180,130,.82)!important;
+  color:#f0dfb8!important;
+  box-shadow:0 0 7px rgba(194,164,108,.14),inset 0 1px 0 rgba(255,239,207,.10)!important;
+}
+body button:active:not(:disabled),
+body input[type="button"]:active:not(:disabled),
+body input[type="submit"]:active:not(:disabled),
+body [role="button"]:active{
+  filter:brightness(1.06)!important;
+  transform:translateY(1px);
+}
+body button:disabled,
+body input[type="button"]:disabled,
+body input[type="submit"]:disabled{
+  cursor:not-allowed;
+  filter:saturate(.65);
+  opacity:.62;
+}
+body button:focus-visible,
+body input[type="button"]:focus-visible,
+body input[type="submit"]:focus-visible,
+body [role="button"]:focus-visible{
+  outline:2px solid rgba(205,183,127,.8)!important;
+  outline-offset:2px;
+}
+</style>
