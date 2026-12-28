@@ -408,6 +408,7 @@ Deno.serve(async req=>{
     if(!validSeats.has(String(seat)))return out({error:"invalid_player_seat",seat},400);
     const id=String(rawId||"").trim();if(!id)continue;
     if(!(e.awakeningSkillAssignments?.[String(seat)]||[]).includes("AW-003"))return out({error:"斩击未分配，不能指定分裂卡",seat},409);
+    if(!(e.effectCardAssignments?.[String(seat)]||[]).map(String).includes(id))return out({error:"斩击指定卡必须是该玩家已分配的效果卡",seat},409);
     next[String(seat)]=id;
    }
    if(Object.keys(next).length>1)return out({error:"awakening_split_once_per_game",limit:1},409);
