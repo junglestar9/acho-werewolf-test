@@ -42,7 +42,7 @@ Deno.serve(async req=>{
   }
   if(action==="upload_image"){
    const id=String(b.id||"").trim(),field=String(b.field||""),source=String(b.dataUrl||"");
-   if(!id||id.length>120||!(["background","dayBackground","nightBackground","defaultAvatar","seatFrameBackground","seatFrameImage","avatarFrameImage","infoFrameImage"].includes(field)||/^defaultAvatar_\d{1,3}$/.test(field)))return out({error:"invalid_image_target"},400);
+   if(!id||id.length>120||!(["background","dayBackground","nightBackground","defaultAvatar","seatFrameBackground","seatFrameImage","avatarFrameImage","infoFrameImage","titleImage"].includes(field)||/^defaultAvatar_\d{1,3}$/.test(field)))return out({error:"invalid_image_target"},400);
    const m=source.match(/^data:(image\/(?:png|jpeg|webp|gif|avif));base64,([A-Za-z0-9+/]+=*)$/i);if(!m)return out({error:"invalid_image"},400);
    const raw=atob(m[2]),bytes=new Uint8Array(raw.length);if(bytes.length>5*1024*1024)return out({error:"image_too_large"},413);
    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
