@@ -3433,6 +3433,24 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psEndgameSettings .eg-upload-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;min-width:0}
 #psEndgameSettings .eg-upload-row>span{flex:1;min-width:0;color:#e5eaf2;font-size:13px;cursor:default}
 #psEndgameSettings .eg-upload-row>input[type=file]{flex:0 1 250px;max-width:58%;cursor:pointer}
+
+/* 结算设置卡片独立排列：保留卡片间距，允许多个分区同时展开。 */
+#hostPageProjectionSettings.ps-endgame-mode #psEndgameSettings{
+ display:flex!important;
+ flex-direction:column!important;
+ gap:12px!important;
+ width:100%!important;
+}
+#hostPageProjectionSettings.ps-endgame-mode #psEndgameSettings>.ps-accordion{
+ display:block!important;
+ width:100%!important;
+ margin:0!important;
+ flex:0 0 auto!important;
+}
+#hostPageProjectionSettings.ps-endgame-mode #psEndgameSettings>.ps-accordion[open]{
+ grid-column:auto!important;
+}
+
 /* Endgame settings panel: single-column layout, scoped away from live projection. */
 #hostPageProjectionSettings.ps-endgame-mode .projection-settings{display:flex!important;flex-direction:column!important;grid-template-columns:minmax(0,1fr)!important;grid-column:1/-1!important;width:100%!important;max-width:none!important;gap:10px!important}
 #hostPageProjectionSettings.ps-endgame-mode .projection-settings #psEndgameSettings{display:block!important;width:100%!important;grid-column:1/-1!important}
