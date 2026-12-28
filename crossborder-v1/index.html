@@ -3472,6 +3472,34 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .acho-eg-player-role.role-witch{background:linear-gradient(90deg,#c6a8ef,#e3d4fb)!important;color:#40245f!important}
 #psPreview .acho-eg-player-role.role-wolf{background:linear-gradient(90deg,#a91f2b,#e34a50)!important;color:#fff5f2!important}
 #psPreview .acho-eg-player-role.role-villager{background:linear-gradient(90deg,#a8dcb5,#d1efd7)!important;color:#214b30!important}
+
+/* Unified tactile press and spring-release feedback for game controls. */
+button:not(:disabled),
+input[type="button"]:not(:disabled),
+input[type="submit"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]){
+ transition:transform 220ms cubic-bezier(.2,1.55,.45,1),box-shadow 180ms ease,filter 180ms ease!important;
+ transform-origin:center;
+ -webkit-tap-highlight-color:transparent;
+}
+button:not(:disabled):active,
+input[type="button"]:not(:disabled):active,
+input[type="submit"]:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active{
+ transform:scale(.94) translateY(2px)!important;
+ transition:transform 75ms ease-out,box-shadow 75ms ease,filter 75ms ease!important;
+ filter:brightness(.92);
+}
+button:disabled,
+input[type="button"]:disabled,
+input[type="submit"]:disabled{
+ cursor:not-allowed;
+}
+@media(prefers-reduced-motion:reduce){
+ button:not(:disabled),input[type="button"]:not(:disabled),input[type="submit"]:not(:disabled),[role="button"]:not([aria-disabled="true"]){
+  transition:none!important;
+ }
+}
 </style>
 
 <script id="acho-gothic-endgame-script">
