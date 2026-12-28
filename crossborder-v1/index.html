@@ -1476,16 +1476,13 @@ function integrationAcceptanceMarkup(item,type,items){
   const rules=item.rules_json;
   if(!rules||(typeof rules==="object"&&!Array.isArray(rules)&&Object.keys(rules).length===0)||typeof rules==="string"&&!rules.trim())missing.push("详细规则");
  }
- const configOk=missing.length===0&&!duplicate;
- const configLabel=duplicate?"编号重复":configOk?"资料完整":"缺少："+missing.join("、");
- const configColor=configOk?"#234b3b":"#5a3035";
- const configText=configOk?"#a5f0c5":"#ffc0c4";
- const handler=INTEGRATION_BACKEND_HANDLERS[type]?.[code]||"未定位";
- const handlerFound=handler!=="未定位";
- const handlerLabel=handlerFound?"后端入口已定位："+handler:"未定位后端处理入口";
- const handlerColor=handlerFound?"#234b3b":"#5a3035";
- const handlerText=handlerFound?"#a5f0c5":"#ffc0c4";
- return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;font-size:12px"><span style="padding:3px 8px;border-radius:12px;background:'+configColor+';color:'+configText+'">资料检查：'+escapeHtml(configLabel)+'</span><span style="padding:3px 8px;border-radius:12px;background:'+handlerColor+';color:'+handlerText+'">代码检查：'+escapeHtml(handlerLabel)+'</span><span style="padding:3px 8px;border-radius:12px;background:#39465e;color:#d5deed">实战测试：待完成</span></div>';
+ const handler=INTEGRATION_BACKEND_HANDLERS[type]?.[code]||"";
+ let label,color,bg;
+ if(duplicate){label="编号重复";color="#ffc0c4";bg="#5a3035";}
+ else if(missing.length){label="资料待补："+missing.join("、");color="#ffc0c4";bg="#5a3035";}
+ else if(!handler){label="待接入";color="#ffe0a0";bg="#554326";}
+ else{label="待实测";color="#d5deed";bg="#39465e";}
+ return '<div style="margin:6px 0;font-size:12px"><span title="资料完整性与后端入口已检查；代码接入不等于实战通过" style="display:inline-block;padding:3px 9px;border-radius:12px;background:'+bg+';color:'+color+'">验收：'+escapeHtml(label)+'</span></div>';
 }
 function renderEffectCards(cards){
  const root=$('effectCardList');if(!cards.length){root.innerHTML='<p class="muted">卡库目前为空，可以新增第一张效果卡。</p>';return}
