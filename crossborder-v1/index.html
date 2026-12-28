@@ -2561,8 +2561,15 @@ function syncConflictDecisionModal(engine){
   if(btn.disabled)return;modal.querySelectorAll("button").forEach(x=>x.disabled=true);
   const resolution=btn.dataset.conflictResolution;
   try{
-   try{await conflictRuleApi("create",{rule:{conflict_type:pending.conflictType,item_a:pending.itemA,item_b:pending.itemB,resolution,priority_note:"由主持人在首次冲突结算时确认"}});}
-   catch(err){if(err.message!=="conflict_rule_exists")throw err;}
+   const rule={conflict_type:pending.conflictType,item_a:pending.itemA,item_b:pending.itemB,resolution,priority_note:"由主持人在首次冲突结算时确认"};
+   try{await conflictRuleApi("create",{rule});}
+   catch(err){
+    if(err.message!=="conflict_rule_exists")throw err;
+    const listed=await conflictRuleApi("list");
+    const existing=(listed.rules||[]).find(x=>x.conflict_type===rule.conflict_type&&[String(x.item_a).toLowerCase(),String(x.item_b).toLowerCase()].sort().join("::")===[String(rule.item_a).toLowerCase(),String(rule.item_b).toLowerCase()].sort().join("::"));
+    if(!existing)throw err;
+    await conflictRuleApi("update",{id:existing.id,rule:{...rule,item_a:existing.item_a,item_b:existing.item_b}});
+   }
    say("冲突处理规则已保存，正在继续结算");
    const result=await api("resolve",{roomCode:s.code,hostToken:s.host});
    if(result.pendingConflict)say("还有新的冲突需要主持人确认");else if(["day","hunter","ended"].includes(result.phase))say("冲突规则已应用，夜间结算完成");
