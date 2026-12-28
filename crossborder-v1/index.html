@@ -2648,7 +2648,7 @@ function syncConflictDecisionModal(engine){
   if(btn.disabled)return;modal.querySelectorAll("button").forEach(x=>x.disabled=true);
   const resolution=btn.dataset.conflictResolution;
   try{
-   const rule={conflict_type:pending.conflictType,item_a:pending.itemA,item_b:pending.itemB,resolution,priority_note:"由主持人在首次冲突结算时确认"};
+   const rule={conflict_type:pending.conflictType,item_a:pending.itemA,item_b:pending.itemB,resolution,holder_scope:"different_players",priority_note:"由主持人在首次冲突结算时确认"};
    try{await conflictRuleApi("create",{rule});}
    catch(err){
     if(err.message!=="conflict_rule_exists")throw err;
@@ -2724,7 +2724,7 @@ window.addEventListener('acho-host-restored',function(e){const session=e.detail|
 document.getElementById('playerCardRuleClose')?.addEventListener('click',()=>document.getElementById('playerCardRuleModal')?.classList.add('hidden'));
 document.getElementById('playerCardRuleModal')?.addEventListener('click',e=>{if(e.target===document.getElementById('playerCardRuleModal'))e.currentTarget.classList.add('hidden')});
 /* Global conflict-rule library */
-let __editingConflictRuleId=null;
+let __editingConflictRuleId=null,__preserveLegacyConflictScope=false;
 let __conflictEffects=[],__conflictSkills=[];
 async function conflictRuleApi(action,extra={}){
  if(s.mode!=="host"||!s.code||!s.host)throw Error("请先进入主持端房间");
@@ -2752,16 +2752,18 @@ function populateConflictObjectOptions(selectedA,selectedB){
  setConflictSelectOptions($("conflictRuleB"),conflictOptionsForType(type,"B"),selectedB);
 }
 function resetConflictRuleForm(){
- __editingConflictRuleId=null;
+ __editingConflictRuleId=null;__preserveLegacyConflictScope=false;
+ const legacyScopeOption=$("conflictRuleScope").querySelector('option[value="legacy"]');if(legacyScopeOption)legacyScopeOption.remove();
  $("conflictRuleType").value="skill_skill";$("conflictRuleResolution").value="first_distributed";$("conflictRuleScope").value="same_player";
  $("conflictRuleNote").value="";$("conflictRuleDialogTitle").textContent="新增冲突规则";$("conflictRuleSave").textContent="新增规则";
  populateConflictObjectOptions();
 }
 function fillConflictRuleForm(rule){
- __editingConflictRuleId=rule.id;
+ __editingConflictRuleId=rule.id;__preserveLegacyConflictScope=!rule.holder_scope;
+ const legacyScopeOption=$("conflictRuleScope").querySelector('option[value="legacy"]');if(legacyScopeOption)legacyScopeOption.remove();if(!rule.holder_scope){const option=document.createElement("option");option.value="legacy";option.textContent="保留旧规则范围";$("conflictRuleScope").appendChild(option);}
  $("conflictRuleType").value=rule.conflict_type;
  populateConflictObjectOptions(rule.item_a,rule.item_b);
- $("conflictRuleResolution").value=rule.resolution;$("conflictRuleScope").value=rule.holder_scope||"same_player";$("conflictRuleNote").value=rule.priority_note||"";
+ $("conflictRuleResolution").value=rule.resolution;$("conflictRuleScope").value=rule.holder_scope||"legacy";$("conflictRuleNote").value=rule.priority_note||"";
  $("conflictRuleDialogTitle").textContent="编辑冲突记录";$("conflictRuleSave").textContent="保存修改";
 }
 const conflictTypeLabel={skill_skill:"技能与技能",card_card:"卡牌与卡牌",card_skill:"卡牌与技能"};
@@ -2787,12 +2789,13 @@ $("conflictRuleNew").onclick=async()=>{
  finally{btn.disabled=false;}
 };
 $("conflictRuleType").onchange=()=>populateConflictObjectOptions();
+ $("conflictRuleScope").onchange=()=>{if($("conflictRuleScope").value!=="legacy")__preserveLegacyConflictScope=false;};
 $("conflictRuleClose").onclick=()=>$("conflictRuleDialog").close();
 $("conflictRuleCancel").onclick=()=>$("conflictRuleDialog").close();
 $("conflictRuleSave").onclick=async()=>{
  const btn=$("conflictRuleSave");btn.disabled=true;
  try{
-  const rule={conflict_type:$("conflictRuleType").value,item_a:$("conflictRuleA").value,item_b:$("conflictRuleB").value,resolution:$("conflictRuleResolution").value,holder_scope:$("conflictRuleScope").value,priority_note:$("conflictRuleNote").value};
+  const rule={conflict_type:$("conflictRuleType").value,item_a:$("conflictRuleA").value,item_b:$("conflictRuleB").value,resolution:$("conflictRuleResolution").value,holder_scope:$("conflictRuleScope").value==="legacy"||__preserveLegacyConflictScope?null:$("conflictRuleScope").value,priority_note:$("conflictRuleNote").value};
   if(!rule.item_a||!rule.item_b)throw Error("请选择两个冲突对象");
   if(rule.item_a===rule.item_b)throw Error("冲突对象不能相同");
   if(__editingConflictRuleId)await conflictRuleApi("update",{id:__editingConflictRuleId,rule});
