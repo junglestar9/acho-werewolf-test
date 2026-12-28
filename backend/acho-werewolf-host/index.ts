@@ -513,20 +513,13 @@ Deno.serve(async req=>{
   }else if(action==="kick_player"){
    if(status!=="waiting")return out({error:"kick_only_before_game"},409);
    const seat=Number(b.seat),p=players.find((x:any)=>x.seat===seat);if(!p)return out({error:"player_not_found"},404);
-   const oldRemaining=players.filter((x:any)=>x.id!==p.id).sort((a:any,b:any)=>a.seat-b.seat);
-   const {error:compactError}=await db.rpc("ww_kick_and_compact_players",{p_room_id:r.id,p_player_id:p.id});if(compactError)throw compactError;
-   const {data:renumberedPlayers,error:renumberReadError}=await db.from("ww_players").select("id,seat,display_name,is_alive,is_online,role,private_state,token_hash").eq("room_id",r.id).order("seat");
-   if(renumberReadError)throw renumberReadError;
-   const remaining=renumberedPlayers||[];
-   if(remaining.length!==oldRemaining.length||remaining.some((x:any,i:number)=>Number(x.seat)!==i+1))throw new Error("player_renumber_verification_failed");
-   const nextAssignments:Record<string,string>={},nextCardAssignments:Record<string,string[]>={};
-   for(let i=0;i<remaining.length;i++){
-    const oldSeat=oldRemaining[i].seat,newSeat=Number(remaining[i].seat);
-    if(e.manualAssignments?.[String(oldSeat)])nextAssignments[String(newSeat)]=e.manualAssignments[String(oldSeat)];
-    if(Array.isArray(e.effectCardAssignments?.[String(oldSeat)]))nextCardAssignments[String(newSeat)]=e.effectCardAssignments[String(oldSeat)];
-   }
-   e.manualAssignments=nextAssignments;e.effectCardAssignments=nextCardAssignments;const nextSplitAssignments:Record<string,string>={};for(let i=0;i<remaining.length;i++){const oldSeat=oldRemaining[i].seat,newSeat=Number(remaining[i].seat);if(e.awakeningSplitCardAssignments?.[String(oldSeat)])nextSplitAssignments[String(newSeat)]=String(e.awakeningSplitCardAssignments[String(oldSeat)]);}e.awakeningSplitCardAssignments=nextSplitAssignments;e.players=remaining.map((x:any)=>({id:x.id,seat:x.seat,name:x.display_name,role:x.role,alive:alive(x),online:x.is_online,isBot:!!x.private_state?.isTestBot,used:x.private_state?.used||{save:false,poison:false},privateResult:x.private_state?.privateResult||null,lastWords:x.private_state?.lastWords||null}));
-   hostEvent("player_kicked",{seat,name:p.display_name,playersRenumbered:true});
+   const {error:compactError}=await db.rpc("ww_kick_and_compact_players",{p_room_id:r.id,p_player_id:p.id});
+   if(compactError)throw compactError;
+   // The RPC atomically deletes the player, compacts seats, scrubs room state and increments version.
+   // Return immediately so the generic commit path cannot reuse the stale pre-RPC room version.
+   const {data:updatedRoom,error:versionError}=await db.from("ww_rooms").select("version").eq("id",r.id).single();
+   if(versionError)throw versionError;
+   return out({ok:true,kicked:true,seat,name:p.display_name,playersRenumbered:true,version:updatedRoom.version});
   }else if(action==="set_flow_modes"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    const nightMode=String(b.nightMode||"auto"),dayMode=String(b.dayMode||"auto");
