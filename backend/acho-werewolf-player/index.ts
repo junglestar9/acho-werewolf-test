@@ -761,14 +761,27 @@ Deno.serve(async req=>{
     privateState.effectCards=nextCards;privateState.usedEffectCards=usedCards;privateState.effectCardsUsed=used+1;
     actor.privateState=privateState;actor.effectCards=nextCards;
     target.alive=false;target.eliminatedRound=Number(e.round||1);
-    // A direct execution invalidates any pending legacy inheritance targeting this player.
-    const pendingLegacy=Array.isArray(e.pendingLegacy)?e.pendingLegacy:[];
-    const invalidatedLegacy=pendingLegacy.filter((item:any)=>String(item.targetPlayerId)===String(target.id));
-    if(invalidatedLegacy.length){
-     e.pendingLegacy=pendingLegacy.filter((item:any)=>String(item.targetPlayerId)!==String(target.id));
-     e.legacyHistory=Array.isArray(e.legacyHistory)?e.legacyHistory:[];
-     for(const item of invalidatedLegacy)e.legacyHistory.push({...item,status:"invalidated_target_eliminated",invalidatedAt:usedAt,invalidatedRound:Number(e.round||1),reason:"shenfa"});
+    // 神罚直接出局：同步夜间死亡历史，供复活、视奸等功能统一识别。
+    const currentRound=Number(e.round||1);
+    e.nightHistory=Array.isArray(e.nightHistory)?e.nightHistory:[];
+    let roundHistory=e.nightHistory.find((item:any)=>Number(item.round)===currentRound);
+    if(!roundHistory){
+     roundHistory={round:currentRound,at:Date.now(),deathResults:[]};
+     e.nightHistory.push(roundHistory);
     }
+    roundHistory.deathResults=Array.isArray(roundHistory.deathResults)?roundHistory.deathResults:[];
+    if(!roundHistory.deathResults.some((item:any)=>String(item.target?.id||item.playerId||"")===String(target.id)||Number(item.target?.seat??item.seat)===Number(target.seat))){
+     roundHistory.deathResults.push({target:{id:target.id,seat:target.seat,name:target.name},reason:"神罚",source:"effect_card"});
+    }
+    // 神罚目标若是遗志来源或继承目标，相关待处理记录均失效并留档。
+    const pendingLegacy=Array.isArray(e.pendingLegacy)?e.pendingLegacy:[];
+    const invalidatedLegacy=pendingLegacy.filter((item:any)=>String(item.targetPlayerId)===String(target.id)||String(item.sourcePlayerId)===String(target.id));
+    if(invalidatedLegacy.length){
+     e.pendingLegacy=pendingLegacy.filter((item:any)=>String(item.targetPlayerId)!==String(target.id)&&String(item.sourcePlayerId)!==String(target.id));
+     e.legacyHistory=Array.isArray(e.legacyHistory)?e.legacyHistory:[];
+     for(const item of invalidatedLegacy)e.legacyHistory.push({...item,status:String(item.sourcePlayerId)===String(target.id)?"invalidated_source_eliminated":"invalidated_target_eliminated",invalidatedAt:usedAt,invalidatedRound:currentRound,reason:"shenfa"});
+    }
+    if(String(e.pendingYizhiLegacyDeath?.playerId||"")===String(target.id))e.pendingYizhiLegacyDeath=null;
     e.publicEvents=Array.isArray(e.publicEvents)?e.publicEvents:[];
     e.publicEvents.push("神罚： "+String(target.seat)+"号玩家直接出局");
     const factionVictory=evaluateFactionVictory(players,e.rules||{});
