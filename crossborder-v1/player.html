@@ -3830,6 +3830,31 @@ input[type="submit"]:disabled{
  previewDarkWinButton?.addEventListener('click',()=>renderEndgameWinnerPreview('dark'));
 })();
 </script>
+
+<script id="night-smoke-transition-script">
+(()=>{
+ const root=document.documentElement;
+ const curtain=document.createElement('div');curtain.id='nightSmokeCurtain';curtain.setAttribute('aria-hidden','true');
+ document.addEventListener('DOMContentLoaded',()=>{
+  if(!document.getElementById('nightSmokeCurtain'))document.body.appendChild(curtain);
+  try{if(sessionStorage.getItem('nightSmokeArriving')==='1'){sessionStorage.removeItem('nightSmokeArriving');root.classList.add('smoke-arriving');setTimeout(()=>root.classList.remove('smoke-arriving'),1150)}}catch(e){}
+ });
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href]');if(!link)return;
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target==='_blank'||link.hasAttribute('download'))return;
+  let url;try{url=new URL(link.href,location.href)}catch(e){return}
+  if(url.origin!==location.origin)return;
+  const path=url.pathname;
+  const isEntryRoute=/(^|\/)(index\.html|host\.html|player\.html)?$/.test(path)||/(^|\/)(host|player)\.html$/.test(path);
+  if(!isEntryRoute||url.href===location.href)return;
+  event.preventDefault();
+  if(root.classList.contains('smoke-leaving'))return;
+  root.classList.remove('smoke-arriving');root.classList.add('smoke-leaving');
+  try{sessionStorage.setItem('nightSmokeArriving','1')}catch(e){}
+  setTimeout(()=>{location.href=url.href},720);
+ },true);
+})();
+</script>
 </html>
 
 <style id="projection-info-frame-editor-css">
@@ -4051,4 +4076,36 @@ body:has(.lobby-home) .credential-top-button{margin-left:auto}
 body:has(.lobby-home) .acho-topbar:has(+ #home.entry-mode){display:none!important}
 body:has(.lobby-home) .lobby-entry-card{background:transparent!important;border:0!important;box-shadow:none!important}
 body:has(.lobby-home) .lobby-entry-card img{background:transparent!important;mix-blend-mode:normal}
+</style>
+
+
+<style id="night-smoke-transition">
+#nightSmokeCurtain{position:fixed;inset:-12%;z-index:2147483000;pointer-events:none;opacity:0;visibility:hidden;overflow:hidden;
+ background:
+ radial-gradient(ellipse at 18% 78%,rgba(190,202,213,.42) 0,rgba(116,139,157,.28) 16%,transparent 43%),
+ radial-gradient(ellipse at 78% 70%,rgba(188,197,207,.38) 0,rgba(112,132,151,.24) 18%,transparent 45%),
+ radial-gradient(ellipse at 50% 48%,rgba(105,126,146,.34) 0,rgba(55,73,92,.3) 28%,transparent 60%),
+ radial-gradient(ellipse at 48% 100%,rgba(215,222,228,.3),transparent 48%);
+ filter:blur(22px);transform:scale(1.12)}
+#nightSmokeCurtain::before,#nightSmokeCurtain::after{content:"";position:absolute;inset:-18%;
+ background:
+ radial-gradient(ellipse at 22% 60%,rgba(205,213,220,.38),transparent 27%),
+ radial-gradient(ellipse at 72% 56%,rgba(190,204,215,.34),transparent 30%),
+ radial-gradient(ellipse at 48% 82%,rgba(151,171,188,.3),transparent 34%),
+ radial-gradient(ellipse at 50% 25%,rgba(88,111,132,.3),transparent 35%);
+ filter:blur(30px);transform:translateY(12%) scale(.86)}
+#nightSmokeCurtain::after{filter:blur(42px);opacity:.8;transform:translateY(-8%) scale(1.08)}
+html.smoke-leaving #nightSmokeCurtain{visibility:visible;animation:nightSmokeGather .72s ease-in forwards}
+html.smoke-leaving #nightSmokeCurtain::before{animation:nightSmokeSwirl .72s ease-in forwards}
+html.smoke-leaving #nightSmokeCurtain::after{animation:nightSmokeSwirl2 .72s ease-in forwards}
+html.smoke-arriving #nightSmokeCurtain{visibility:visible;opacity:1;animation:nightSmokeClear 1.05s ease-out forwards}
+html.smoke-arriving #nightSmokeCurtain::before{animation:nightSmokeDrift .95s ease-out forwards}
+html.smoke-arriving #nightSmokeCurtain::after{animation:nightSmokeDrift2 1.05s ease-out forwards}
+@keyframes nightSmokeGather{0%{opacity:0;transform:scale(1.18)}55%{opacity:.88}100%{opacity:1;transform:scale(.96)}}
+@keyframes nightSmokeSwirl{0%{transform:translate(-8%,14%) scale(.7)}100%{transform:translate(0,0) scale(1.28)}}
+@keyframes nightSmokeSwirl2{0%{transform:translate(10%,-10%) scale(.72)}100%{transform:translate(0,0) scale(1.3)}}
+@keyframes nightSmokeClear{0%{opacity:1;transform:scale(.96)}100%{opacity:0;transform:scale(1.22);visibility:hidden}}
+@keyframes nightSmokeDrift{0%{opacity:1;transform:translate(0,0) scale(1.25)}100%{opacity:0;transform:translate(-9%,-12%) scale(1.65)}}
+@keyframes nightSmokeDrift2{0%{opacity:.9;transform:translate(0,0) scale(1.3)}100%{opacity:0;transform:translate(12%,-16%) scale(1.7)}}
+@media(prefers-reduced-motion:reduce){#nightSmokeCurtain, #nightSmokeCurtain::before,#nightSmokeCurtain::after{animation:none!important;display:none!important}}
 </style>
