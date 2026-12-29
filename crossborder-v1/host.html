@@ -4022,6 +4022,17 @@ body [role="button"]:focus-visible{
 @media(max-width:760px){#home.entry-mode{margin:90px auto 0!important;padding:0 12px 24px!important}#home.entry-mode #hostEntryPanel{grid-template-columns:1fr;gap:12px}#home.entry-mode .lobby-action-block,#home.entry-mode .lobby-restore-block{min-height:390px}#home.entry-mode .lobby-back{left:12px;top:12px;width:145px;height:48px}}
 
 
+
+/* Match both host panel boxes and visible frame height */
+#home.entry-mode #hostEntryPanel .lobby-action-block,
+#home.entry-mode #hostEntryPanel .lobby-restore-block{height:370px!important;min-height:370px!important;max-height:370px!important;box-sizing:border-box!important}
+#home.entry-mode #hostEntryPanel .lobby-action-block{background-size:100% 100%!important}
+#home.entry-mode #hostEntryPanel .lobby-restore-block{background-size:100% 108%!important}
+@media(max-width:760px){
+ #home.entry-mode #hostEntryPanel .lobby-action-block,
+ #home.entry-mode #hostEntryPanel .lobby-restore-block{height:340px!important;min-height:340px!important;max-height:340px!important}
+}
+
 /* Prevent page-level scrolling while the lobby / entry screen is active.
    Game console views remain scrollable after #home is hidden. */
 html:has(#home:not(.hidden)),body:has(#home:not(.hidden)){height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none}
