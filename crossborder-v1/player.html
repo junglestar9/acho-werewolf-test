@@ -4018,7 +4018,7 @@ body:has(.lobby-home) .lobby-home{background:transparent!important}
 body:has(.lobby-home) .acho-topbar{position:relative;z-index:2;justify-content:flex-end!important;background:transparent!important;border:0!important;box-shadow:none!important}
 body:has(.lobby-home) .acho-topbar>div:first-child{display:none!important}
 body:has(.lobby-home) .credential-top-button{margin-left:auto}
-body:has(.lobby-home) #home.entry-mode~.credential-top-button,body:has(.lobby-home) .acho-topbar{display:none!important}
+body:has(.lobby-home) .acho-topbar:has(+ #home.entry-mode){display:none!important}
 body:has(.lobby-home) .lobby-entry-card{background:transparent!important;border:0!important;box-shadow:none!important}
 body:has(.lobby-home) .lobby-entry-card img{background:transparent!important;mix-blend-mode:normal}
 </style>
