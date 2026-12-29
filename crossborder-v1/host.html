@@ -4021,6 +4021,31 @@ body [role="button"]:focus-visible{
 #home.entry-mode #hostEntryPanel .lobby-fields{margin-bottom:0!important}
 @media(max-width:760px){#home.entry-mode{margin:90px auto 0!important;padding:0 12px 24px!important}#home.entry-mode #hostEntryPanel{grid-template-columns:1fr;gap:12px}#home.entry-mode .lobby-action-block,#home.entry-mode .lobby-restore-block{min-height:390px}#home.entry-mode .lobby-back{left:12px;top:12px;width:145px;height:48px}}
 
+
+/* Prevent page-level scrolling while the lobby / entry screen is active.
+   Game console views remain scrollable after #home is hidden. */
+html:has(#home:not(.hidden)),body:has(#home:not(.hidden)){height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none}
+body:has(#home:not(.hidden)) main{height:100vh;height:100dvh;min-height:0!important;max-height:100dvh;overflow:hidden!important;box-sizing:border-box}
+body:has(#home:not(.hidden)) #status{display:none!important}
+body:has(#home:not(.hidden)) #home{max-height:100%;overflow:hidden!important;overscroll-behavior:none}
+@media(max-height:700px){
+ body:has(#home.entry-mode:not(.hidden)) main{padding-top:4px!important;padding-bottom:4px!important}
+ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode{margin-top:2vh!important;padding-bottom:8px!important}
+ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-panel-heading{margin-bottom:6px!important}
+ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-action-block,
+ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-restore-block{min-height:34vh!important}
+ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-back{top:8px!important;left:10px!important}
+ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-fields{gap:7px!important}
+ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-fields input{height:42px!important}
+ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-action-block>button,
+ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-restore-block>button{height:58px!important;flex-basis:58px!important}
+}
+@media(max-width:760px) and (max-height:760px){
+ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode #hostEntryPanel{gap:6px!important}
+ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-action-block,
+ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-restore-block{min-height:29vh!important;padding-top:54px!important;padding-bottom:14px!important}
+}
+
 /* Gothic lobby background: fixed viewport layer, independent of page containers */
 html:has(.lobby-home),body:has(.lobby-home){min-height:100%;background:#090b12!important}
 body:has(.lobby-home){position:relative;background:transparent!important;isolation:isolate}
