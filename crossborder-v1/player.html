@@ -3988,6 +3988,27 @@ body [role="button"]:focus-visible{
 #home.entry-mode .lobby-action-block,#home.entry-mode .lobby-restore-block{max-width:100%}
 @media(max-width:560px){#home.entry-mode{margin:22px auto 0!important;padding:0 16px 28px!important}#home.entry-mode .lobby-fields{grid-template-columns:1fr}}
 
+ 
+/* Final gothic player-entry composition */
+#home.entry-mode{width:min(760px,94vw)!important;max-width:760px!important;margin:3vh auto 0!important;padding:0 22px 44px!important;box-sizing:border-box}
+#home.entry-mode .lobby-intro{display:flex!important;flex-direction:column;align-items:center;text-align:center;margin:0 auto 18px!important}
+#home.entry-mode .lobby-kicker{font-size:11px;letter-spacing:.42em;color:#d0aa6c}
+#home.entry-mode .lobby-intro h2{font-family:"Noto Serif SC",serif;font-size:clamp(38px,5vw,64px);font-weight:900;letter-spacing:.13em;color:#f3d6a3;text-shadow:0 3px 12px #000,0 0 20px #a76c36;margin:8px 0}
+#home.entry-mode .lobby-moon-emblem{display:block;width:86px;height:64px;object-fit:contain;margin:4px auto 8px;filter:drop-shadow(0 0 12px #d4a24b88)}
+#home.entry-mode .lobby-intro p{font-size:clamp(24px,3vw,38px);font-family:"Noto Serif SC",serif;letter-spacing:.16em;color:#f2d6a4;margin:0 0 6px}
+#home.entry-mode .lobby-panel-heading{display:none!important}
+#home.entry-mode .lobby-back{position:fixed;left:28px;top:26px;z-index:5;width:180px;height:60px;box-sizing:border-box;justify-content:center;padding:0!important;border:0!important;background:url("assets/entry-gothic/btn-back-lobby.png") center/contain no-repeat!important;color:transparent!important;font-size:0!important}
+#home.entry-mode .lobby-back::after{content:"← 返回大厅";color:#f3dfb7;font:700 20px "Noto Serif SC",serif}
+#home.entry-mode #playerEntryPanel{width:100%;max-width:650px;margin:0 auto!important;padding:18px 26px 32px!important;box-sizing:border-box;background:rgba(7,9,15,.36)!important;border:0!important}
+#home.entry-mode .lobby-action-block{display:flex;flex-direction:column;align-items:center;width:100%;padding:0!important}
+#home.entry-mode .lobby-action-block h3{font-family:"Noto Serif SC",serif;font-size:25px;letter-spacing:.12em;color:#f0d4a0;margin:0 0 18px}
+#home.entry-mode .lobby-fields{display:flex;flex-direction:column;width:min(100%,560px);gap:14px;margin:0 auto 20px!important}
+#home.entry-mode .lobby-fields input{height:68px;box-sizing:border-box;width:100%;border:2px solid #b58a4f!important;border-radius:12px!important;background:rgba(8,10,16,.84)!important;color:#f8e8cc!important;padding:0 24px 0 72px!important;font-size:21px;box-shadow:inset 0 0 16px #0009,0 0 10px #0007}
+#home.entry-mode .lobby-fields input:first-child{background-image:linear-gradient(90deg,transparent 0 54px,#9b794b 54px,#9b794b 56px,transparent 56px)!important}
+#home.entry-mode .lobby-fields input::placeholder{color:#c6b9a7}
+#home.entry-mode .lobby-action-block>button{width:min(100%,560px);height:112px;min-width:0;margin:0!important;border:0!important;border-radius:0!important;background:url("assets/entry-gothic/btn-open-night-banquet.png") center/100% 100% no-repeat!important;color:transparent!important;font-size:0!important;box-shadow:none!important}
+@media(max-width:560px){#home.entry-mode{margin:76px auto 0!important;padding:0 12px 24px!important}#home.entry-mode .lobby-back{left:10px;top:10px;width:142px;height:48px}#home.entry-mode .lobby-moon-emblem{width:68px;height:52px}#home.entry-mode #playerEntryPanel{padding:10px 8px 22px!important}#home.entry-mode .lobby-fields input{height:58px;font-size:16px}#home.entry-mode .lobby-action-block>button{height:82px}}
+
 /* Gothic lobby background: fixed viewport layer, independent of page containers */
 html:has(.lobby-home),body:has(.lobby-home){min-height:100%;background:#090b12!important}
 body:has(.lobby-home){position:relative;background:transparent!important;isolation:isolate}
