@@ -1374,7 +1374,7 @@ function ensureRoomRealtime(){
   })
   .on('broadcast',{event:'room_projection_title'},msg=>{const p=msg?.payload||msg;const url=typeof p.url==='string'?p.url:'';document.querySelectorAll('.ps-table-title-image,.screen-table-title-image').forEach(img=>{img.src=url||'assets/wolf-night-feast-title.png';img.style.display='block';img.style.visibility='visible';img.style.opacity='1';const root=img.closest('#psPreview');if(root){root.style.setProperty('--ps-title-x',(Number(p.x)||50)+'%');root.style.setProperty('--ps-title-y',(Number(p.y)||12)+'%');root.style.setProperty('--ps-title-width',(Number(p.width)||28)+'cqw')}else{img.style.left=(Number(p.x)||50)+'%';img.style.top=(Number(p.y)||12)+'%';img.style.width='clamp(100px,'+(Number(p.width)||28)+'cqw,60cqw)'}img.onerror=()=>console.error('[Acho title] projection title image failed to load',img.src)})})
   .on('broadcast',{event:'room_projection_title_request'},async()=>{if(s.mode!=='host'||!realtimeReady)return;try{await window.broadcastAchoProjectionTitle?.()}catch(error){console.warn('[Acho title] preset reply failed',error)}})
-  .on('broadcast',{event:'room_danmaku_style'},msg=>{const p=msg?.payload||msg;screenDanmakuFrameUrl=typeof p.frameUrl==='string'?p.frameUrl:'';screenDanmakuTextColor=/^#[0-9a-f]{6}$/i.test(p.textColor||'')?p.textColor:'#fff0c5';document.querySelectorAll('.screen-danmaku-bubble').forEach(bubble=>{bubble.style.setProperty('color',screenDanmakuTextColor,'important')});console.info('[Acho danmaku] frame URL received',screenDanmakuFrameUrl,'text color',textColor);if(!screenDanmakuFrameUrl){document.querySelectorAll('.screen-danmaku-bubble').forEach(bubble=>{bubble.style.removeProperty('background-image');bubble.classList.remove('has-custom-frame')});return}const probe=new Image();probe.onload=()=>{console.info('[Acho danmaku] frame image loaded',probe.naturalWidth,probe.naturalHeight);document.querySelectorAll('.screen-danmaku-bubble').forEach(bubble=>{bubble.style.setProperty('background-image','url("'+screenDanmakuFrameUrl.replace(/["\\]/g,'')+'")','important');bubble.classList.add('has-custom-frame')})};probe.onerror=()=>console.error('[Acho danmaku] frame image failed to load',screenDanmakuFrameUrl);probe.src=screenDanmakuFrameUrl})
+  .on('broadcast',{event:'room_danmaku_style'},msg=>{const p=msg?.payload||msg;screenDanmakuFrameUrl=typeof p.frameUrl==='string'?p.frameUrl:'';screenDanmakuTextColor=/^#[0-9a-f]{6}$/i.test(p.textColor||'')?p.textColor:'#fff0c5';document.querySelectorAll('.screen-danmaku-bubble').forEach(bubble=>{bubble.style.setProperty('color',screenDanmakuTextColor,'important')});console.info('[Acho danmaku] frame URL received',screenDanmakuFrameUrl,'text color',screenDanmakuTextColor);if(!screenDanmakuFrameUrl){document.querySelectorAll('.screen-danmaku-bubble').forEach(bubble=>{bubble.style.removeProperty('background-image');bubble.classList.remove('has-custom-frame')});return}const probe=new Image();probe.onload=()=>{console.info('[Acho danmaku] frame image loaded',probe.naturalWidth,probe.naturalHeight);document.querySelectorAll('.screen-danmaku-bubble').forEach(bubble=>{bubble.style.setProperty('background-image','url("'+screenDanmakuFrameUrl.replace(/["\\]/g,'')+'")','important');bubble.classList.add('has-custom-frame')})};probe.onerror=()=>console.error('[Acho danmaku] frame image failed to load',screenDanmakuFrameUrl);probe.src=screenDanmakuFrameUrl})
    .on('broadcast',{event:'room_danmaku_style_request'},async()=>{if(s.mode!=='host'||!realtimeReady)return;try{const frameUrl=await getSavedDanmakuFrameUrl();if(realtimeChannel&&realtimeReady)await realtimeChannel.send({type:'broadcast',event:'room_danmaku_style',payload:{frameUrl,textColor:window.__achoGetProjectionDanmakuColor?.()||'#fff0c5'}})}catch(e){console.warn('[Acho danmaku] failed to reply with saved frame',e)}})
   .subscribe(status=>{realtimeReady=status==='SUBSCRIBED';if(realtimeReady&&s.mode==='host'){setTimeout(async()=>{try{await window.broadcastAchoEndgamePreset?.();await window.broadcastAchoProjectionTitle?.();const frameUrl=await getSavedDanmakuFrameUrl();if(realtimeChannel&&realtimeReady)await realtimeChannel.send({type:'broadcast',event:'room_danmaku_style',payload:{frameUrl,textColor:window.__achoGetProjectionDanmakuColor?.()||'#fff0c5'}})}catch(e){console.warn('[Acho danmaku] initial frame restore failed',e)}},250)}else if(realtimeReady){setTimeout(()=>{try{realtimeChannel?.send({type:'broadcast',event:'room_danmaku_style_request',payload:{requestedAt:Date.now()}});realtimeChannel?.send({type:'broadcast',event:'room_default_avatars_request',payload:{requestedAt:Date.now()}});realtimeChannel?.send({type:'broadcast',event:'room_endgame_preset_request',payload:{requestedAt:Date.now()}});realtimeChannel?.send({type:'broadcast',event:'room_projection_title_request',payload:{requestedAt:Date.now()}})}catch(e){}},350)}});
 }
@@ -2096,36 +2096,43 @@ const IDENTITY_PRESETS=[
  {asset_key:'BACK_LIGHT',asset_type:'faction_back',display_name:'光明阵营卡背',role_key:null,faction_key:'光明阵营'},
  ...['夜枭','言灵师','掌药者','游侠','平民'].map(role=>({asset_key:'FRONT_'+role,asset_type:'role_front',display_name:role,role_key:role,faction_key:null}))
 ];
-let identityAssetsCache=[],identityEditingPreset=null;
+let identityAssetsCache=[],identityEditingPreset=null,identityAssetsLoaded=false,identityAssetsPromise=null;
 async function identityAssetApi(action,extra={}){const payload={action,...extra};if(s.mode==='host'){payload.roomCode=s.code;payload.hostToken=s.host;}const response=await fetch(IDENTITY_ASSET_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify(payload),cache:'no-store'});let data={};try{data=await response.json()}catch(_e){}if(!response.ok||data.error)throw Error(data.error||('HTTP '+response.status));return data;}
-async function loadIdentityAssets(){const box=$('identityAssetList');if(!box)return;box.textContent='正在读取身份牌…';try{const data=await identityAssetApi('list');identityAssetsCache=data.assets||[];box.innerHTML=IDENTITY_PRESETS.map(p=>{const found=identityAssetsCache.find(a=>a.asset_key===p.asset_key);return '<article class="identity-asset-card"><div class="identity-asset-thumb">'+(found?'<img src="'+esc(found.image_url)+'" alt="">':'<span>🂠</span>')+'</div><div class="identity-asset-info"><strong>'+esc(p.display_name)+'</strong><small>'+(found?'已上传':'尚未上传')+'</small><button type="button" data-identity-edit="'+esc(p.asset_key)+'">编辑</button></div></article>'}).join('');}catch(e){box.textContent='读取失败：'+e.message;}}
+async function loadIdentityAssets(){const box=$('identityAssetList');if(!box)return;box.textContent='正在读取身份牌…';try{const data=await identityAssetApi('list');identityAssetsCache=data.assets||[];identityAssetsLoaded=true;identityAssetsPromise=null;box.innerHTML=IDENTITY_PRESETS.map(p=>{const found=identityAssetsCache.find(a=>a.asset_key===p.asset_key);return '<article class="identity-asset-card"><div class="identity-asset-thumb">'+(found?'<img src="'+esc(found.image_url)+'" alt="">':'<span>🂠</span>')+'</div><div class="identity-asset-info"><strong>'+esc(p.display_name)+'</strong><small>'+(found?'已上传':'尚未上传')+'</small><button type="button" data-identity-edit="'+esc(p.asset_key)+'">编辑</button></div></article>'}).join('');}catch(e){box.textContent='读取失败：'+e.message;}}
 $('identityAssetList')?.addEventListener('click',e=>{const btn=e.target.closest('[data-identity-edit]');if(!btn||btn.disabled)return;identityEditingPreset=IDENTITY_PRESETS.find(p=>p.asset_key===btn.dataset.identityEdit);if(identityEditingPreset)$('identityAssetFile').click();});
 $('identityAssetFile')?.addEventListener('change',async()=>{const file=$('identityAssetFile').files?.[0],p=identityEditingPreset;if(!file||!p)return;if(file.size>5*1024*1024){$('identityAssetStatus').textContent='图片超过 5 MB，请重新选择';$('identityAssetFile').value='';identityEditingPreset=null;return;}const cardBtn=$('identityAssetList')?.querySelector('[data-identity-edit="'+p.asset_key+'"]');try{if(cardBtn){cardBtn.disabled=true;cardBtn.textContent='上传中…';} $('identityAssetStatus').textContent='正在上传 '+p.display_name+'，请稍候…';const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});const uploaded=await identityAssetApi('upload_image',{dataUrl});$('identityAssetStatus').textContent='图片已上传，正在保存…';await identityAssetApi('save',{asset:{...p,image_url:uploaded.image_url,storage_path:uploaded.storage_path,enabled:true}});$('identityAssetStatus').textContent=p.display_name+'上传成功！';await loadIdentityAssets();}catch(err){$('identityAssetStatus').textContent='上传失败：'+err.message;if(cardBtn){cardBtn.disabled=false;cardBtn.textContent='重试上传';}}finally{$('identityAssetFile').value='';identityEditingPreset=null;}});
-async function getIdentityAssetsForPlayer(){if(identityAssetsCache.length)return identityAssetsCache;try{const d=await identityAssetApi('list');identityAssetsCache=d.assets||[]}catch(_e){}return identityAssetsCache;}
+async function getIdentityAssetsForPlayer(){if(identityAssetsLoaded)return identityAssetsCache;if(!identityAssetsPromise){identityAssetsPromise=identityAssetApi('list').then(d=>{identityAssetsCache=Array.isArray(d.assets)?d.assets:[];identityAssetsLoaded=true;return identityAssetsCache}).catch(e=>{identityAssetsPromise=null;console.warn('identity card asset list load failed',e);return identityAssetsCache})}return identityAssetsPromise;}
 async function renderPlayerIdentityCard(roleName,roleCode){
  const card=document.querySelector('#player .player-role-card');if(!card)return;
  const roleMap={wolf:'夜枭',seer:'言灵师',witch:'掌药者',hunter:'游侠',villager:'平民'};
  const role=String(roleName||roleMap[String(roleCode||'')]||'').trim();
  const existing=card.querySelector('.player-role-art');
- if(!role||role==='等待分配身份'){if(existing)existing.remove();card.classList.remove('has-custom-art');card.classList.add('is-waiting');let backImg=card.querySelector('.player-role-back-art');if(!backImg){backImg=document.createElement('img');backImg.className='player-role-back-art';backImg.alt='自定义身份牌卡背';card.appendChild(backImg);}backImg.src='./card-back.webp';try{const response=await fetch(IDENTITY_ASSET_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({action:'list'}),cache:'no-store'});const data=await response.json();if(!response.ok||data.error)throw Error(data.error||('HTTP '+response.status));identityAssetsCache=Array.isArray(data.assets)?data.assets:[];const back=identityAssetsCache.find(a=>a.asset_key==='BACK_GLOBAL'&&a.enabled===true&&a.image_url);if(back?.image_url&&card.classList.contains('is-waiting'))backImg.src=back.image_url;}catch(err){console.warn('custom identity card back load failed',err);}return;}
- card.classList.remove('is-waiting');card.querySelector('.player-role-back-art')?.remove();
- try{
-  const response=await fetch(IDENTITY_ASSET_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({action:'list'}),cache:'no-store'});
-  const data=await response.json();
-  if(!response.ok||data.error)throw Error(data.error||('HTTP '+response.status));
-  identityAssetsCache=Array.isArray(data.assets)?data.assets:[];
-  const art=identityAssetsCache.find(a=>a.asset_type==='role_front'&&String(a.role_key||'').trim()===role);
-  if(!art){if(existing)existing.remove();card.classList.remove('has-custom-art');return;}
-  let img=existing;if(!img){img=document.createElement('img');img.className='player-role-art';img.alt=role+'身份牌';card.appendChild(img);}
-  img.onload=()=>card.classList.add('has-custom-art');
-  img.onerror=()=>{card.classList.remove('has-custom-art');const status=document.getElementById('playerIdentityAssetStatus');if(status)status.textContent='身份牌图片加载失败';};
-  img.src=art.image_url;
-  img.style.cssText='display:block;width:100%;height:auto;max-height:520px;object-fit:contain;margin:0;border-radius:8px';
-  card.classList.add('has-custom-art');
- }catch(err){
-  const status=document.getElementById('playerIdentityAssetStatus');if(status)status.textContent='身份牌读取失败：'+err.message;
-  console.warn('identity card asset load failed',err);
+ const waiting=!role||role==='等待分配身份';
+ const renderKey=waiting?'__waiting__':role;
+ card.dataset.identityRenderKey=renderKey;
+ const assets=await getIdentityAssetsForPlayer();
+ if(!card.isConnected||card.dataset.identityRenderKey!==renderKey)return;
+ if(waiting){
+  if(existing)existing.remove();
+  card.classList.remove('has-custom-art');card.classList.add('is-waiting');
+  let backImg=card.querySelector('.player-role-back-art');
+  if(!backImg){backImg=document.createElement('img');backImg.className='player-role-back-art';backImg.alt='自定义身份牌卡背';card.appendChild(backImg);}
+  const back=assets.find(a=>a.asset_key==='BACK_GLOBAL'&&a.enabled===true&&a.image_url);
+  const nextUrl=back?.image_url||'./card-back.webp';
+  if(backImg.dataset.assetUrl!==nextUrl){backImg.dataset.assetUrl=nextUrl;backImg.src=nextUrl;}
+  return;
  }
+ card.classList.remove('is-waiting');
+ card.querySelector('.player-role-back-art')?.remove();
+ const art=assets.find(a=>a.asset_type==='role_front'&&String(a.role_key||'').trim()===role);
+ if(!art){if(existing)existing.remove();card.classList.remove('has-custom-art');return;}
+ let img=existing;
+ if(!img){img=document.createElement('img');img.className='player-role-art';img.alt=role+'身份牌';card.appendChild(img);}
+ img.onload=()=>{if(card.dataset.identityRenderKey===renderKey)card.classList.add('has-custom-art')};
+ img.onerror=()=>{if(card.dataset.identityRenderKey===renderKey){card.classList.remove('has-custom-art');const status=document.getElementById('playerIdentityAssetStatus');if(status)status.textContent='身份牌图片加载失败';}};
+ img.style.cssText='display:block;width:100%;height:auto;max-height:520px;object-fit:contain;margin:0;border-radius:8px';
+ if(img.dataset.assetUrl!==art.image_url){img.dataset.assetUrl=art.image_url;img.src=art.image_url;}
+ card.classList.add('has-custom-art');
 }
 function openPlayerIdentityZoom(){
  const card=document.querySelector('#player .player-role-card');
