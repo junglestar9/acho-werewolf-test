@@ -3194,7 +3194,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
 #psPreview .ps-info-panel::before{
   content:"";position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);
   width:100%;height:190%;
-  background:url("./assets/%E5%93%A5%E7%89%B9%E5%BC%8F%E9%AA%B7%E9%AB%85%E7%8E%AB%E7%91%B0%E7%9F%B3%E6%A1%86%20UI.png") center/100% 100% no-repeat;
+  background:none;
   pointer-events:none;
 }
 #psPreview .ps-info-panel.has-custom-frame::before{background:none!important}
@@ -3836,7 +3836,7 @@ input[type="submit"]:disabled{
 <style id="projection-info-frame-editor-css">
 .ps-info-editor-stage{container-type:inline-size;position:relative;width:min(100%,900px);aspect-ratio:16/9;margin:12px auto;background:radial-gradient(ellipse at 50% 35%,#343b48,#10151e 75%);border:1px solid #596783;border-radius:10px;overflow:hidden;touch-action:none}
 .ps-info-editor-panel{position:absolute;display:flex;align-items:center;justify-content:center;gap:1.1cqw;transform:translate(-50%,-50%);padding:1.15cqw 2.2cqw;white-space:nowrap;isolation:isolate;cursor:move;touch-action:none;color:#e8e1d5;font-size:1.3cqw;text-shadow:0 1px 4px #000}
-.ps-info-editor-panel::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:var(--editor-frame-height,190%);background:url("./assets/%E5%93%A5%E7%89%B9%E5%BC%8F%E9%AA%B7%E9%AB%85%E7%8E%AB%E7%91%B0%E7%9F%B3%E6%A1%86%20UI.png") center/100% 100% no-repeat;pointer-events:none}
+.ps-info-editor-panel::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:var(--editor-frame-height,190%);background:none;pointer-events:none}
 .ps-info-editor-panel.has-custom-frame::before{background:none}
 .ps-info-editor-panel img{position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:var(--editor-frame-height,190%);object-fit:fill;pointer-events:none}
 .ps-info-editor-panel strong{font-size:1.8em;color:#d8ad62;text-shadow:0 1px 5px #000}
