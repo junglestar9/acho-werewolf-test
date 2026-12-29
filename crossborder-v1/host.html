@@ -3988,6 +3988,36 @@ body [role="button"]:focus-visible{
 #home.entry-mode .lobby-action-block,#home.entry-mode .lobby-restore-block{max-width:100%}
 @media(max-width:560px){#home.entry-mode{margin:22px auto 0!important;padding:0 16px 28px!important}#home.entry-mode .lobby-fields{grid-template-columns:1fr}}
 
+
+/* Final gothic host-entry composition */
+#home.entry-mode{width:min(1120px,96vw)!important;max-width:1120px!important;margin:4vh auto 0!important;padding:0 22px 36px!important;box-sizing:border-box}
+#home.entry-mode .lobby-intro{display:none!important}
+#home.entry-mode .lobby-entry-panel{width:100%;max-width:none;margin:0 auto!important}
+#home.entry-mode .lobby-back{position:fixed;left:28px;top:26px;z-index:5;width:180px;height:60px;box-sizing:border-box;justify-content:center;padding:0!important;border:0!important;background:url("assets/entry-gothic/btn-back-lobby.png") center/contain no-repeat!important;color:transparent!important;font-size:0!important}
+#home.entry-mode .lobby-back::after{content:"← 返回大厅";color:#f3dfb7;font:700 20px "Noto Serif SC",serif}
+#home.entry-mode .lobby-panel-heading{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 auto 18px;text-align:center}
+#home.entry-mode .lobby-panel-heading>span{display:none}
+#home.entry-mode .lobby-panel-heading h2{font-family:"Noto Serif SC",serif;font-size:clamp(34px,4vw,54px);font-weight:900;letter-spacing:.14em;color:#f4d69e;text-shadow:0 3px 12px #000,0 0 18px #9b5428;margin:8px 0}
+#home.entry-mode .lobby-panel-heading p{color:#d9c8ad;font-size:13px;letter-spacing:.12em}
+#home.entry-mode .lobby-panel-heading::before{content:"♜";font-size:42px;color:#dcb66f;text-shadow:0 2px 8px #000}
+#home.entry-mode .lobby-panel-heading::after{content:"";display:block;width:min(680px,85%);height:28px;background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat}
+#home.entry-mode .lobby-action-block,#home.entry-mode .lobby-restore-block{position:relative;box-sizing:border-box;min-width:0;min-height:440px;margin:0!important;padding:88px 9% 38px!important;background-position:center;background-repeat:no-repeat;background-size:100% 100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+#home.entry-mode .lobby-action-block{background-image:url("assets/entry-gothic/panel-new-night.png")}
+#home.entry-mode .lobby-restore-block{background-image:url("assets/entry-gothic/panel-recover-host.png")}
+#home.entry-mode .lobby-action-block h3,#home.entry-mode .lobby-restore-block h3{display:none}
+#home.entry-mode .lobby-action-block p{display:none}
+#home.entry-mode .lobby-action-block>button,#home.entry-mode .lobby-restore-block>button{width:min(86%,330px);height:76px;min-width:0;margin:12px auto 0!important;border:0!important;border-radius:0!important;background:url("assets/entry-gothic/btn-create-room.png") center/100% 100% no-repeat!important;color:transparent!important;font-size:0!important;box-shadow:none!important}
+#home.entry-mode .lobby-restore-block>button{background-image:url("assets/entry-gothic/btn-enter-console.png")!important}
+#home.entry-mode .lobby-fields{display:flex;flex-direction:column;width:92%;max-width:390px;gap:12px;margin:0 auto!important}
+#home.entry-mode .lobby-fields input{width:100%;height:54px;box-sizing:border-box;border:1px solid #bd965b!important;border-radius:10px!important;background:rgba(8,10,16,.86)!important;color:#f5e4c6!important;padding:0 18px!important;font-size:17px}
+#home.entry-mode .lobby-fields input::placeholder{color:#c4b7a4}
+#home.entry-mode .lobby-restore-block{padding-bottom:34px!important}
+#home.entry-mode #hostEntryPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;align-items:stretch}
+#home.entry-mode #hostEntryPanel .lobby-back,#home.entry-mode #hostEntryPanel .lobby-panel-heading{grid-column:1/-1}
+#home.entry-mode #hostEntryPanel .lobby-panel-heading{margin-bottom:0}
+#home.entry-mode #hostEntryPanel .lobby-fields{margin-bottom:0!important}
+@media(max-width:760px){#home.entry-mode{margin:90px auto 0!important;padding:0 12px 24px!important}#home.entry-mode #hostEntryPanel{grid-template-columns:1fr;gap:12px}#home.entry-mode .lobby-action-block,#home.entry-mode .lobby-restore-block{min-height:390px}#home.entry-mode .lobby-back{left:12px;top:12px;width:145px;height:48px}}
+
 /* Gothic lobby background: fixed viewport layer, independent of page containers */
 html:has(.lobby-home),body:has(.lobby-home){min-height:100%;background:#090b12!important}
 body:has(.lobby-home){position:relative;background:transparent!important;isolation:isolate}
