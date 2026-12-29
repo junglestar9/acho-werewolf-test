@@ -14,7 +14,6 @@
 
 ### 装饰
 - `divider-gold.png`：金色菱形分割线
-- `divider-ruby.png`：红宝石分割线（如采用）
 
 ### 主持入口面板
 - `panel-new-night.png`：开启新夜宴面板（不含底部按钮）
