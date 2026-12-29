@@ -2543,8 +2543,11 @@ async function selectCustomPlayerAvatar(tile){
 window.sharedDefaultAvatarCache=window.sharedDefaultAvatarCache||{loadedAt:0,urls:[]};
 async function loadSharedDefaultAvatars(force=false){
  const now=Date.now();window.__achoSharedAvatarLoadSucceeded=false;
+ const mode=s.mode==='screen'?'screen':s.mode==='player'?'player':s.mode==='host'?'host':'';
+ const auth={roomCode:s.code,mode,...(mode==='host'?{hostToken:s.host}:mode==='screen'?{screenTopic:s.screen}:{playerToken:s.player})};
+ if(!auth.roomCode||!auth.mode||!(auth.hostToken||auth.screenTopic||auth.playerToken))return window.sharedDefaultAvatarCache.urls||[];
  if(!force&&now-window.sharedDefaultAvatarCache.loadedAt<15000){window.__achoSharedAvatarLoadSucceeded=true;return window.sharedDefaultAvatarCache.urls}
- try{const mode=s.mode==='screen'?'screen':s.mode==='player'?'player':'host',auth={roomCode:s.code,mode,...(mode==='host'?{hostToken:s.host}:mode==='screen'?{screenTopic:s.screen}:{playerToken:s.player})};if(!auth.roomCode||!(auth.hostToken||auth.screenTopic||auth.playerToken))throw Error('当前端缺少房间凭证，暂不覆盖已有头像');
+ try{
  const response=await fetch('https://yukyfbxyhpkoaxrgvxfs.supabase.co/functions/v1/acho-room-avatars',{method:'POST',headers:{'Content-Type':'application/json','apikey':window.__ACHO_SCREEN_PRESET_SUPABASE_KEY},body:JSON.stringify({...auth,action:'list'}),cache:'no-store'});const data=await response.json();if(!response.ok||data.error)throw Error(data.error||('HTTP '+response.status));const records=Array.isArray(data.avatars)?data.avatars:[];const urls=records.map(x=>x.url).filter(x=>typeof x==='string'&&/^https:\/\//.test(x));window.__achoSharedAvatarRecords=records;window.sharedDefaultAvatarCache={loadedAt:now,roomCode:'*',urls};window.__achoSharedDefaultAvatars=urls;window.__achoSharedAvatarLoadSucceeded=true;return urls
  }catch(error){console.warn('[Acho avatar] global avatar library read failed; preserving current avatars',error);return window.sharedDefaultAvatarCache.urls||[]}
 }
