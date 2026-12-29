@@ -4033,6 +4033,10 @@ body [role="button"]:focus-visible{
  #home.entry-mode #hostEntryPanel .lobby-restore-block{height:340px!important;min-height:340px!important;max-height:340px!important}
 }
 
+
+/* Final optical alignment: reduce the right frame's vertical overscale */
+#home.entry-mode #hostEntryPanel .lobby-restore-block{background-size:100% 100%!important}
+
 /* Prevent page-level scrolling while the lobby / entry screen is active.
    Game console views remain scrollable after #home is hidden. */
 html:has(#home:not(.hidden)),body:has(#home:not(.hidden)){height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none}
