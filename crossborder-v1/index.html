@@ -3996,6 +3996,19 @@ body:has(.lobby-home) .lobby-entry-card img{display:block!important;width:100%!i
 }
 
 
+
+/* Match the visible gold-frame bounds, compensating for transparent side padding
+   in the two source PNG canvases without changing their stored artwork. */
+body:has(.lobby-home) .lobby-entry-card.host-entry img{width:124%!important;max-width:none!important;height:100%!important;object-fit:fill!important;flex:0 0 124%;transform:none!important}
+body:has(.lobby-home) .lobby-entry-card.player-entry img{width:100%!important;height:100%!important;max-width:100%!important;object-fit:fill!important;transform:none!important}
+body:has(.lobby-home) .lobby-entry-card.host-entry:hover img,
+body:has(.lobby-home) .lobby-entry-card.host-entry:focus-visible img{transform:translateY(-4px)!important}
+body:has(.lobby-home) .lobby-entry-card.player-entry:hover img,
+body:has(.lobby-home) .lobby-entry-card.player-entry:focus-visible img{transform:translateY(-4px)!important}
+@media(max-width:600px){
+ body:has(.lobby-home) .lobby-entry-card.host-entry img{width:124%!important;max-width:none!important}
+}
+
 /* Prevent page-level scrolling while the lobby / entry screen is active.
    Game console views remain scrollable after #home is hidden. */
 html:has(#home:not(.hidden)),body:has(#home:not(.hidden)){height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none}
