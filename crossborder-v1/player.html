@@ -4010,6 +4010,11 @@ body [role="button"]:focus-visible{
 @media(max-width:560px){#home.entry-mode{margin:76px auto 0!important;padding:0 12px 24px!important}#home.entry-mode .lobby-back{left:10px;top:10px;width:142px;height:48px}#home.entry-mode .lobby-moon-emblem{width:68px;height:52px}#home.entry-mode #playerEntryPanel{padding:8px 4px 16px!important}#home.entry-mode .lobby-fields input{height:58px;font-size:16px}#home.entry-mode .lobby-action-block>button{height:82px}}
 
 
+
+/* Keep the banquet-door button artwork proportional while making it shorter */
+#home.entry-mode .lobby-action-block>button{width:min(100%,410px)!important;height:auto!important;aspect-ratio:500/153!important;min-height:0!important;flex:0 0 auto!important;background-size:100% 100%!important}
+@media(max-width:560px){#home.entry-mode .lobby-action-block>button{width:min(100%,360px)!important;height:auto!important;aspect-ratio:500/153!important}}
+
 /* Prevent page-level scrolling while the lobby / entry screen is active.
    Game console views remain scrollable after #home is hidden. */
 html:has(#home:not(.hidden)),body:has(#home:not(.hidden)){height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none}
