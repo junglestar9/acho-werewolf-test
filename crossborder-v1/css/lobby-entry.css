@@ -20,10 +20,10 @@
 
 /* 2. 大厅主入口：标题图片、双入口图片与交互 */
 /* Gothic lobby entry artwork */
-.lobby-intro{margin:0 0 22px!important}.lobby-intro h2{font-size:clamp(25px,4vw,34px)!important;letter-spacing:.12em}.lobby-moon-emblem{display:block;width:clamp(74px,10vw,112px);height:auto;max-height:92px;object-fit:contain;margin:8px auto 4px;filter:drop-shadow(0 0 14px #d6a84b55)}.lobby-entry-grid{align-items:stretch;gap:clamp(14px,2.5vw,28px)!important;max-width:980px;margin:0 auto}.lobby-entry-card{display:block!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;transform:none}.lobby-entry-card img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;transition:transform .2s ease,filter .2s ease;filter:drop-shadow(0 12px 18px #0009)}.lobby-entry-card:hover img,.lobby-entry-card:focus-visible img{transform:translateY(-4px);filter:drop-shadow(0 16px 22px #000b) brightness(1.06)}.lobby-entry-card:focus-visible{outline:2px solid #d9b978;outline-offset:5px}.lobby-entry-card strong,.lobby-entry-card em,.lobby-entry-card>span{display:none!important}@media(max-width:560px){.lobby-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.lobby-entry-card img{width:100%}.lobby-home{padding:14px 0!important}.lobby-intro{margin-bottom:14px!important}}
+.lobby-intro{margin:0 0 22px!important}.lobby-intro h2{font-size:clamp(25px,4vw,34px)!important;letter-spacing:.12em}.lobby-moon-emblem{display:block;width:clamp(74px,10vw,112px);height:auto;max-height:92px;object-fit:contain;margin:8px auto 4px;filter:drop-shadow(0 0 14px #d6a84b55)}.lobby-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:clamp(14px,2.5vw,28px)!important;max-width:980px;margin:0 auto}.lobby-entry-card{display:block!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;transform:none}.lobby-entry-card img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;transition:transform .2s ease,filter .2s ease;filter:drop-shadow(0 12px 18px #0009)}.lobby-entry-card:hover img,.lobby-entry-card:focus-visible img{transform:translateY(-4px);filter:drop-shadow(0 16px 22px #000b) brightness(1.06)}.lobby-entry-card:focus-visible{outline:2px solid #d9b978;outline-offset:5px}.lobby-entry-card strong,.lobby-entry-card em,.lobby-entry-card>span{display:none!important}
 
 
-/* Lobby entrance sizing: compact, matched two-card dimensions */
+/* 主入口容器基础尺寸 */
 body:has(.lobby-home) .lobby-home{width:100%!important;max-width:100%!important;box-sizing:border-box;padding:clamp(12px,2vh,22px) 16px 24px!important;margin:0 auto!important}
 body:has(.lobby-home) .lobby-intro{margin:0 auto clamp(12px,2vh,20px)!important}
 body:has(.lobby-home) .lobby-kicker{font-size:9px!important;letter-spacing:.34em!important}
@@ -33,29 +33,20 @@ body:has(.lobby-home) .lobby-intro p{font-size:12px!important}
 body:has(.lobby-home) .lobby-entry-grid{width:min(100%,760px)!important;max-width:760px!important;margin:0 auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,320px))!important;justify-content:center!important;align-items:center!important;gap:clamp(18px,4vw,64px)!important}
 body:has(.lobby-home) .lobby-entry-card{width:100%!important;height:clamp(280px,42vh,360px)!important;min-height:0!important;max-width:320px!important;justify-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important;overflow:visible!important}
 body:has(.lobby-home) .lobby-entry-card img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:fill!important;object-position:center!important}
-@media(max-width:600px){
- body:has(.lobby-home) .lobby-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:min(100%,520px)!important;gap:10px!important}
- body:has(.lobby-home) .lobby-entry-card{width:100%!important;height:clamp(210px,48vw,290px)!important}
- body:has(.lobby-home) .lobby-home{padding:10px 10px 18px!important}
- body:has(.lobby-home) .lobby-intro{margin-bottom:10px!important}
-}
 
 
 
-/* Match the visible gold-frame bounds, compensating for transparent side padding
-   in the two source PNG canvases without changing their stored artwork. */
+
+/* 主持入口素材含透明留白，单独补偿可见画框宽度。 */
 body:has(.lobby-home) .lobby-entry-card.host-entry img{width:128%!important;max-width:none!important;height:96%!important;object-fit:fill!important;flex:0 0 128%;transform:none!important}
 body:has(.lobby-home) .lobby-entry-card.player-entry img{width:100%!important;height:100%!important;max-width:100%!important;object-fit:fill!important;transform:none!important}
 body:has(.lobby-home) .lobby-entry-card.host-entry:hover img,
 body:has(.lobby-home) .lobby-entry-card.host-entry:focus-visible img{transform:translateY(-4px)!important}
 body:has(.lobby-home) .lobby-entry-card.player-entry:hover img,
 body:has(.lobby-home) .lobby-entry-card.player-entry:focus-visible img{transform:translateY(-4px)!important}
-@media(max-width:600px){
- body:has(.lobby-home) .lobby-entry-card.host-entry img{width:128%!important;max-width:none!important;height:96%!important}
-}
 
-/* Prevent page-level scrolling while the lobby / entry screen is active.
-   Game console views remain scrollable after #home is hidden. */
+
+/* 大厅及入口子页面视口滚动控制。 */
 html:has(#home:not(.hidden)),body:has(#home:not(.hidden)){height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none}
 body:has(#home:not(.hidden)) main{;height:100dvh;min-height:0!important;max-height:100dvh;overflow:hidden!important;box-sizing:border-box}
 body:has(#home:not(.hidden)) #status{display:none!important}
@@ -78,7 +69,7 @@ body:has(#home:not(.hidden)) #home{max-height:100%;overflow:hidden!important;ove
  body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-restore-block{min-height:29vh!important;padding-top:54px!important;padding-bottom:14px!important}
 }
 
-/* Gothic lobby background: fixed viewport layer, independent of page containers */
+/* 大厅哥特背景层。 */
 html:has(.lobby-home),body:has(.lobby-home){min-height:100%;background:#090b12!important}
 body:has(.lobby-home){position:relative;background:transparent!important;isolation:isolate}
 body:has(.lobby-home)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,13,.22),rgba(5,7,13,.42)),url("assets/entry-gothic/entry-background.png") center center/cover no-repeat}
@@ -90,7 +81,7 @@ body:has(.lobby-home) .credential-top-button{margin-left:auto}
 body:has(.lobby-home) .lobby-entry-card{background:transparent!important;border:0!important;box-shadow:none!important}
 body:has(.lobby-home) .lobby-entry-card img{background:transparent!important;mix-blend-mode:normal}
 
-/* Lobby composition tuned to the uploaded 16:9 gothic reference */
+/* 大厅主画面桌面与移动端布局。 */
 @media (min-width:761px){
  body:has(#home:not(.hidden)){padding:0!important}
  body:has(#home:not(.hidden)) main{height:100dvh!important;min-height:0!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;padding:10px clamp(18px,3vw,48px) 18px!important;overflow:hidden!important}
