@@ -4719,4 +4719,37 @@ body:has(#home.entry-mode) #home.entry-mode .lobby-fields input{
 }
 
 
+/* Final compact player credential composition:
+   remove the upper divider and keep one 150px ornament directly under the credential heading. */
+body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro::after{
+ display:none!important;
+ content:none!important;
+ height:0!important;
+ margin:0!important;
+}
+body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro{
+ margin-bottom:0!important;
+}
+body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-action-block h3{
+ margin:0 0 2px!important;
+}
+body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-fields{
+ gap:10px!important;
+ margin-top:0!important;
+}
+body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-fields::before{
+ height:150px!important;
+ min-height:150px!important;
+ flex:0 0 150px!important;
+ margin:0 auto 0!important;
+}
+@media(max-width:560px){
+ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-fields::before{
+  height:90px!important;
+  min-height:90px!important;
+  flex-basis:90px!important;
+ }
+}
+
+
 </style>
