@@ -4255,4 +4255,20 @@ body:has(#home.entry-mode) #home.entry-mode .lobby-action-block>button{
  body:has(#home.entry-mode) #home.entry-mode .lobby-action-block>button{width:min(100%,420px)!important}
 }
 
+
+/* Restore the gold ornamental divider beneath the invitation heading */
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{
+ content:""!important;
+ display:block!important;
+ width:min(100%,660px)!important;
+ height:clamp(22px,3.2vh,34px)!important;
+ flex:0 0 auto!important;
+ margin:clamp(8px,1.2vh,14px) auto 0!important;
+ background-image:url("assets/entry-gothic/divider-gold.png")!important;
+ background-position:center!important;
+ background-repeat:no-repeat!important;
+ background-size:100% 100%!important;
+ opacity:1!important;
+}
+
 </style>
