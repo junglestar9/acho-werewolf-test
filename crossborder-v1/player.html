@@ -2106,23 +2106,45 @@ async function renderPlayerIdentityCard(roleName,roleCode){
  const card=document.querySelector('#player .player-role-card');if(!card)return;
  const roleMap={wolf:'夜枭',seer:'言灵师',witch:'掌药者',hunter:'游侠',villager:'平民'};
  const role=String(roleName||roleMap[String(roleCode||'')]||'').trim();
- const existing=card.querySelector('.player-role-art');
- if(!role||role==='等待分配身份'){if(existing)existing.remove();card.classList.remove('has-custom-art');card.classList.add('is-waiting');let backImg=card.querySelector('.player-role-back-art');if(!backImg){backImg=document.createElement('img');backImg.className='player-role-back-art';backImg.alt='自定义身份牌卡背';card.appendChild(backImg);}backImg.src='./card-back.webp';try{const response=await fetch(IDENTITY_ASSET_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({action:'list'}),cache:'no-store'});const data=await response.json();if(!response.ok||data.error)throw Error(data.error||('HTTP '+response.status));identityAssetsCache=Array.isArray(data.assets)?data.assets:[];const back=identityAssetsCache.find(a=>a.asset_key==='BACK_GLOBAL'&&a.enabled===true&&a.image_url);if(back?.image_url&&card.classList.contains('is-waiting'))backImg.src=back.image_url;}catch(err){console.warn('custom identity card back load failed',err);}return;}
- card.classList.remove('is-waiting');card.querySelector('.player-role-back-art')?.remove();
+ const renderKey=role||'__waiting__';
+ if(card.dataset.identityRenderKey===renderKey&&card.dataset.identityRenderReady==='true')return;
+ card.dataset.identityRenderKey=renderKey;
+ card.dataset.identityRenderReady='loading';
+ const isCurrent=()=>card.dataset.identityRenderKey===renderKey;
+ const setImage=(img,url)=>{if(!url)return;if(img.getAttribute('src')!==url)img.src=url;};
  try{
-  const response=await fetch(IDENTITY_ASSET_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({action:'list'}),cache:'no-store'});
-  const data=await response.json();
-  if(!response.ok||data.error)throw Error(data.error||('HTTP '+response.status));
-  identityAssetsCache=Array.isArray(data.assets)?data.assets:[];
-  const art=identityAssetsCache.find(a=>a.asset_type==='role_front'&&String(a.role_key||'').trim()===role);
-  if(!art){if(existing)existing.remove();card.classList.remove('has-custom-art');return;}
-  let img=existing;if(!img){img=document.createElement('img');img.className='player-role-art';img.alt=role+'身份牌';card.appendChild(img);}
-  img.onload=()=>card.classList.add('has-custom-art');
-  img.onerror=()=>{card.classList.remove('has-custom-art');const status=document.getElementById('playerIdentityAssetStatus');if(status)status.textContent='身份牌图片加载失败';};
-  img.src=art.image_url;
-  img.style.cssText='display:block;width:100%;height:auto;max-height:520px;object-fit:contain;margin:0;border-radius:8px';
+  const assets=await getIdentityAssetsForPlayer();
+  if(!isCurrent())return;
+  if(!role||role==='等待分配身份'){
+   card.querySelector('.player-role-art')?.remove();
+   card.classList.remove('has-custom-art');card.classList.add('is-waiting');
+   let backImg=card.querySelector('.player-role-back-art');
+   if(!backImg){backImg=document.createElement('img');backImg.className='player-role-back-art';backImg.alt='自定义身份牌卡背';card.appendChild(backImg);}
+   const back=assets.find(a=>a.asset_key==='BACK_GLOBAL'&&a.enabled===true&&a.image_url);
+   setImage(backImg,back?.image_url||'./card-back.webp');
+   card.dataset.identityRenderReady='true';
+   return;
+  }
+  card.classList.remove('is-waiting');
+  card.querySelector('.player-role-back-art')?.remove();
+  const art=assets.find(a=>a.asset_type==='role_front'&&String(a.role_key||'').trim()===role&&a.enabled!==false&&a.image_url);
+  if(!art){
+   card.querySelector('.player-role-art')?.remove();
+   card.classList.remove('has-custom-art');
+   card.dataset.identityRenderReady='true';
+   return;
+  }
+  let img=card.querySelector('.player-role-art');
+  if(!img){img=document.createElement('img');img.className='player-role-art';img.alt=role+'身份牌';img.style.cssText='display:block;width:100%;height:auto;max-height:520px;object-fit:contain;margin:0;border-radius:8px';card.appendChild(img);}
+  img.alt=role+'身份牌';
+  img.onload=()=>{if(isCurrent())card.classList.add('has-custom-art');};
+  img.onerror=()=>{if(!isCurrent())return;card.classList.remove('has-custom-art');const status=document.getElementById('playerIdentityAssetStatus');if(status)status.textContent='身份牌图片加载失败';};
+  setImage(img,art.image_url);
   card.classList.add('has-custom-art');
+  card.dataset.identityRenderReady='true';
  }catch(err){
+  if(!isCurrent())return;
+  card.dataset.identityRenderReady='false';
   const status=document.getElementById('playerIdentityAssetStatus');if(status)status.textContent='身份牌读取失败：'+err.message;
   console.warn('identity card asset load failed',err);
  }
