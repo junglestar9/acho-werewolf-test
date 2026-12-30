@@ -4450,4 +4450,26 @@ body:has(#home.entry-mode) #home.entry-mode .lobby-fields input{
  body:has(#home.entry-mode) #home.entry-mode .lobby-fields{width:100%!important;max-width:100%!important}
 }
 
+
+/* Keep the return control anchored to the viewport, not the centered entry column */
+body:has(#home.entry-mode) #home.entry-mode{
+ transform:none!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-back{
+ position:fixed!important;
+ left:clamp(18px,2.5vw,42px)!important;
+ top:clamp(18px,3vh,34px)!important;
+ right:auto!important;
+ bottom:auto!important;
+ z-index:1000!important;
+ width:clamp(145px,12vw,190px)!important;
+ height:auto!important;
+ margin:0!important;
+}
+@media(max-width:560px){
+ body:has(#home.entry-mode) #home.entry-mode .lobby-back{
+  left:10px!important;top:10px!important;width:128px!important;
+ }
+}
+
 </style>
