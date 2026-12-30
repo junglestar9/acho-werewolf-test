@@ -4392,4 +4392,15 @@ body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button:focus-visible{
 }
 
 
+/* Host entry only: the invitation subtitle and gold divider belong to
+   the player credential screen, not the host's two-panel entrance. */
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-title .host-invitation-art{
+ display:none!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-title::after{
+ display:none!important;
+ content:none!important;
+}
+
+
 </style>
