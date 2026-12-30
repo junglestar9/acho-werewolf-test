@@ -2229,7 +2229,7 @@ function renderPlayerInventory(d){
  const showAwakening=skills.length>0,showEffects=cards.length>0;
  awakeningSection.hidden=!showAwakening;
  effectSection.hidden=!showEffects;
- inventory.style.display=(showAwakening||showEffects)?"grid":"none";
+ inventory.style.display=(showAwakening||showEffects)?"flex":"none";
  const skillBox=$("playerAwakeningCards"),effectBox=$("playerEffectCards");
  const faceStoreKey="acho-card-face:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
   const arrivalStoreKey="acho-effect-card-seen:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
@@ -4084,6 +4084,7 @@ body:has(.lobby-home) .lobby-entry-card img{background:transparent!important;mix
 #player #playerInventory.player-inventory-combined{display:flex!important;flex-direction:column;gap:9px;margin:0!important;min-width:0;padding:13px;border:1px solid #66523f;border-radius:14px;background:linear-gradient(145deg,#211b25,#171722)}
 #player .player-inventory-heading{color:#f3d79b;font-size:17px;font-weight:800;margin-bottom:2px}
 #player #playerInventory.player-inventory-combined>.player-inventory-section{display:block!important;margin:0!important;padding:9px 0 0!important;border:0!important;border-top:1px solid #514337!important;border-radius:0!important;background:transparent!important}
+#player #playerInventory.player-inventory-combined>.player-inventory-section[hidden]{display:none!important}
 #player #playerInventory.player-inventory-combined .player-section-heading{margin:0 0 6px}
 #player #playerInventory.player-inventory-combined .player-section-heading h3{font-size:14px}
 #player #playerInventory.player-inventory-combined .player-inventory-hint{margin:0 0 7px;font-size:11px;line-height:1.45}
