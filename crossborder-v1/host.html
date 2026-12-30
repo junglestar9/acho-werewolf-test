@@ -4403,4 +4403,60 @@ body:has(#hostEntryPanel:not(.hidden)) .host-entry-title::after{
 }
 
 
+/* Host entrance final correction: restore both button artworks and align frame artwork. */
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
+ width:min(100%,1120px)!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-items:stretch!important;
+ gap:clamp(24px,3.2vw,44px)!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
+ width:100%!important;
+ height:min(60vh,480px)!important;
+ min-height:0!important;
+ max-height:480px!important;
+ aspect-ratio:auto!important;
+ position:relative!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-panel-art{
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ object-fit:fill!important;
+}
+/* Recovery artwork contains less transparent top space and a taller visible border. */
+body:has(#hostEntryPanel:not(.hidden)) .host-recover-tile .host-entry-panel-art{
+ inset:2% 2% 5%!important;
+ width:96%!important;
+ height:93%!important;
+}
+/* These image assets are the actual button labels, not duplicate text overlays. */
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button{
+ display:block!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button img{
+ display:block!important;
+ width:100%!important;
+ height:auto!important;
+ opacity:1!important;
+ visibility:visible!important;
+}
+@media(max-width:760px){
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
+  width:min(100%,700px)!important;
+  gap:8px!important;
+  align-items:stretch!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
+  height:min(54vh,390px)!important;
+  max-height:390px!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-recover-tile .host-entry-panel-art{
+  inset:2% 2% 5%!important;
+  width:96%!important;
+  height:93%!important;
+ }
+}
+
+
 </style>
