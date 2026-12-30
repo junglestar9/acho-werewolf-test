@@ -1240,7 +1240,22 @@ input::placeholder,textarea::placeholder{
   <div class="player-section-heading"><h3>您的身份</h3><span id="playerCurrentStatus" class="player-status-chip">存活</span><span id="playerSilenceNotice" class="player-status-chip hidden" role="status">沉默中：本局不能使用神职技能</span></div>
   <div class="player-identity-layout">
     <div class="player-role-card"><span>当前身份</span><strong id="role">等待分配身份</strong><small id="playerIdentityAssetStatus" class="muted"></small></div>
-    <div id="playerAvatarBox" class="player-avatar-box"><div class="player-avatar-picker"><label class="player-avatar-choice player-avatar-upload" title="上传自定义头像"><span aria-hidden="true">＋</span><input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" aria-label="上传自定义头像"></label></div><span class="muted" style="font-size:12px">可上传自定义头像；未上传时显示空白头像框。</span></div>
+    <div class="player-profile-side">
+      <div id="playerAvatarBox" class="player-avatar-box"><div class="player-avatar-picker"><label class="player-avatar-choice player-avatar-upload" title="上传自定义头像"><span aria-hidden="true">＋</span><input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" aria-label="上传自定义头像"></label></div><span class="muted" style="font-size:12px">可上传自定义头像；未上传时显示空白头像框。</span></div>
+      <div id="playerInventory" class="player-inventory-grid player-inventory-combined">
+        <div class="player-inventory-heading">✧ 效果与技能</div>
+        <section id="playerAwakeningSection" class="player-inventory-section awakening-inventory" hidden>
+          <div class="player-section-heading"><h3>✧ 觉醒技能</h3></div>
+          <p class="player-inventory-hint">本局专属能力，可按技能规则选择目标或启用。</p>
+          <div id="playerAwakeningCards" class="player-inventory-list"></div>
+        </section>
+        <section id="playerEffectSection" class="player-inventory-section effect-inventory" hidden>
+          <div class="player-section-heading"><h3>◇ 效果卡</h3><span id="playerEffectUsage" class="player-inventory-meta"></span></div>
+          <p class="player-inventory-hint">特殊卡牌，每局最多使用两张，具体效果以卡牌规则为准。</p>
+          <div id="playerEffectCards" class="player-inventory-list"></div>
+        </section>
+      </div>
+    </div>
   </div>
 </section>
 <div id="playerAvatarPreviewModal" class="avatar-preview-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="avatarPreviewTitle">
@@ -1253,18 +1268,6 @@ input::placeholder,textarea::placeholder{
       <button id="confirmPlayerAvatar" type="button">确认使用</button>
     </div>
   </div>
-</div>
-<div id="playerInventory" class="player-inventory-grid">
-  <section id="playerAwakeningSection" class="player-inventory-section awakening-inventory" hidden>
-    <div class="player-section-heading"><h3>✧ 觉醒技能</h3></div>
-    <p class="player-inventory-hint">本局专属能力，可按技能规则选择目标或启用。</p>
-    <div id="playerAwakeningCards" class="player-inventory-list"></div>
-  </section>
-  <section id="playerEffectSection" class="player-inventory-section effect-inventory" hidden>
-    <div class="player-section-heading"><h3>◇ 效果卡</h3><span id="playerEffectUsage" class="player-inventory-meta"></span></div>
-    <p class="player-inventory-hint">特殊卡牌，每局最多使用两张，具体效果以卡牌规则为准。</p>
-    <div id="playerEffectCards" class="player-inventory-list"></div>
-  </section>
 </div>
 <section class="player-action-section">
   <div class="player-section-heading"><h3>操作区</h3><span id="playerActionPhase" class="player-inventory-meta">根据当前游戏阶段显示</span></div><div id="playerOpeningTimer" class="player-opening-timer" hidden>
@@ -2211,7 +2214,7 @@ function renderPlayerInventory(d){
  const showAwakening=skills.length>0,showEffects=cards.length>0;
  awakeningSection.hidden=!showAwakening;
  effectSection.hidden=!showEffects;
- inventory.style.display=(showAwakening||showEffects)?"grid":"none";
+ inventory.style.display=(showAwakening||showEffects)?"flex":"none";
  const skillBox=$("playerAwakeningCards"),effectBox=$("playerEffectCards");
  const faceStoreKey="acho-card-face:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
   const arrivalStoreKey="acho-effect-card-seen:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
