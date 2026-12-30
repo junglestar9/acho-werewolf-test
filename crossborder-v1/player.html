@@ -2225,9 +2225,10 @@ function renderPlayerInventory(d){
  const awakeningSection=$("playerAwakeningSection"),effectSection=$("playerEffectSection"),inventory=$("playerInventory");
  if(!awakeningSection||!effectSection||!inventory)return;
  const showAwakening=skills.length>0,showEffects=cards.length>0;
- awakeningSection.hidden=!showAwakening;
- effectSection.hidden=!showEffects;
- inventory.hidden=!(showAwakening||showEffects);inventory.style.display=(showAwakening||showEffects)?"flex":"none";
+ const emptyInventoryLabel=phase==="ended"?"当局不分配":"尚未分配";
+ awakeningSection.hidden=false;
+ effectSection.hidden=false;
+ inventory.hidden=false;inventory.style.display="flex";
  const skillBox=$("playerAwakeningCards"),effectBox=$("playerEffectCards");
  const faceStoreKey="acho-card-face:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
   const arrivalStoreKey="acho-effect-card-seen:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
@@ -2237,8 +2238,8 @@ function renderPlayerInventory(d){
   try{localStorage.setItem(arrivalStoreKey,JSON.stringify([...new Set([...seenEffectIds,...currentEffectIds])]))}catch(_){}
 
   const readPlayerCardFace=key=>{try{const saved=JSON.parse(localStorage.getItem(faceStoreKey)||"{}");return saved[key]===true}catch(_){return false}};
-  if(skillBox&&!skills.length)skillBox.innerHTML='<div class="player-inventory-empty">未分配觉醒技能</div>';
- if(effectBox&&!cards.length)effectBox.innerHTML='<div class="player-inventory-empty">未分配效果卡</div>';
+  if(skillBox&&!skills.length)skillBox.innerHTML='<div class="player-inventory-empty">'+emptyInventoryLabel+'</div>';
+ if(effectBox&&!cards.length)effectBox.innerHTML='<div class="player-inventory-empty">'+emptyInventoryLabel+'</div>';
  const yihuaTargetAreaRoot=$("playerYihuaTargetArea");if(yihuaTargetAreaRoot)yihuaTargetAreaRoot.innerHTML="";
  const escapeText=value=>esc(String(value??""));
  const targetSkills=new Set(["AW-001","AW-004"]);
