@@ -4537,4 +4537,45 @@ body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{
  }
 }
 
+/* Player entry only: restore the intended compact invitation layout */
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro h2{
+ width:min(520px,52vw)!important;
+ height:clamp(118px,16vh,150px)!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .player-invitation-art{
+ width:min(390px,44vw)!important;
+ max-height:clamp(58px,8vh,76px)!important;
+ margin:2px auto 0!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{
+ width:min(100%,680px)!important;
+ height:clamp(46px,5.5vh,54px)!important;
+ margin:clamp(10px,1.4vh,14px) auto 0!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-fields{
+ width:min(520px,70vw)!important;
+ max-width:520px!important;
+ gap:12px!important;
+ margin-bottom:clamp(20px,2.8vh,30px)!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-fields input{
+ height:clamp(54px,6.5vh,62px)!important;
+ font-size:clamp(16px,1.4vw,19px)!important;
+}
+@media(max-width:560px){
+ body:has(#home.entry-mode) #home.entry-mode .lobby-intro h2{
+  width:min(420px,84vw)!important;
+  height:clamp(100px,14vh,124px)!important;
+ }
+ body:has(#home.entry-mode) #home.entry-mode .player-invitation-art{
+  width:min(340px,76vw)!important;
+  max-height:58px!important;
+ }
+ body:has(#home.entry-mode) #home.entry-mode .lobby-fields{
+  width:100%!important;
+  max-width:100%!important;
+ }
+}
+
+
 </style>
