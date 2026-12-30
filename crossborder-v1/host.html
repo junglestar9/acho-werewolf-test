@@ -3956,7 +3956,10 @@ body [role="button"]:focus-visible{
 .acho-leave-confirm__actions button{min-width:116px!important;padding:10px 18px!important;border-radius:8px!important}
 .acho-leave-confirm__actions #playerLeaveAccept{background:linear-gradient(135deg,#8b6938,#5d4028)!important;color:#fff0d0!important;border-color:#c5a36b!important}
 .acho-leave-confirm__actions #playerLeaveCancel{background:#171820!important;color:#d2c7b4!important}
-\n/* Gothic host entry page composition */
+\n/* Host entry already has its centered image title; remove the duplicate topbar title behind the back button. */
+body:has(#hostEntryPanel:not(.hidden)) .acho-topbar{display:none!important}
+
+/* Gothic host entry page composition */
 body:has(#hostEntryPanel:not(.hidden)){padding:0!important;isolation:isolate;background:#080a12!important}
 body:has(#hostEntryPanel:not(.hidden))::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(4,6,12,.18),rgba(4,6,12,.38)),url("assets/entry-gothic/entry-background.png") center center/cover no-repeat}
 body:has(#hostEntryPanel:not(.hidden)) main{height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important;padding:clamp(12px,2vh,22px) clamp(14px,3vw,48px)!important;display:flex!important;flex-direction:column!important;justify-content:center!important;background:transparent!important}
