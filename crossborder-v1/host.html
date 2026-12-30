@@ -1062,7 +1062,6 @@ input::placeholder,textarea::placeholder{
 }
 #conflictRuleList .conflict-rule-actions button{flex:0 0 auto;margin:0}
 </style><main>
-<div class="acho-topbar"><div><h1>狼声夜宴</h1></div></div>
 <div id="home" class="lobby-home">
 <div id="credentialManager" class="phase-controls hidden"><h3>管理员验证</h3><p id="credentialManagerHint" class="muted">正在检查管理员设置…</p><input id="credentialSetupKey" class="hidden" placeholder="首次设置密钥" autocomplete="off"><input id="credentialAdminPassword" type="password" placeholder="管理员密码" autocomplete="new-password"><button id="credentialAdminLogin" type="button">验证 / 初始化</button><div id="credentialAdminPanel" class="hidden"><h3>创建房间凭证</h3><button id="createCreationCode" type="button">生成创建凭证</button><p id="newCreationCodeResult" class="muted"></p><div id="creationCodeList"></div></div></div>
 <div id="hostEntryPanel" class="lobby-entry-panel hidden host-entry-screen"><a id="backFromHostEntry" class="host-entry-back" href="index.html" aria-label="返回大厅"><img src="assets/entry-gothic/btn-back-lobby.png" alt="返回大厅"></a><div class="host-entry-title"><img src="assets/entry-gothic/lobby-title.png" alt="狼声夜宴"></div><div class="host-entry-panels"><section class="host-entry-tile host-create-tile"><img class="host-entry-panel-art" src="assets/entry-gothic/panel-new-night.png" alt=""><div class="host-entry-tile-content"><button id="create" class="host-entry-art-button" type="button"><img src="assets/entry-gothic/btn-create-room.png" alt="开启夜宴"></button></div></section><section class="host-entry-tile host-recover-tile"><img class="host-entry-panel-art" src="assets/entry-gothic/panel-recover-host.png" alt=""><div class="host-entry-tile-content"><div class="host-entry-fields"><input id="hostRestoreCode" placeholder="房间号码（6位数字）" maxlength="6" inputmode="numeric" aria-label="房间号码（6位数字）"><input id="hostRestoreToken" placeholder="主持人恢复凭证" autocomplete="off" aria-label="主持人恢复凭证"></div><button id="restoreHost" class="host-entry-art-button" type="button"><img src="assets/entry-gothic/btn-enter-console.png" alt="回到房间"></button></div></section></div></div>
@@ -3956,10 +3955,7 @@ body [role="button"]:focus-visible{
 .acho-leave-confirm__actions button{min-width:116px!important;padding:10px 18px!important;border-radius:8px!important}
 .acho-leave-confirm__actions #playerLeaveAccept{background:linear-gradient(135deg,#8b6938,#5d4028)!important;color:#fff0d0!important;border-color:#c5a36b!important}
 .acho-leave-confirm__actions #playerLeaveCancel{background:#171820!important;color:#d2c7b4!important}
-\n/* Host entry already has its centered image title; remove the duplicate topbar title behind the back button. */
-body:has(#hostEntryPanel:not(.hidden)) .acho-topbar{display:none!important}
-
-/* Gothic host entry page composition */
+\n/* Gothic host entry page composition */
 body:has(#hostEntryPanel:not(.hidden)){padding:0!important;isolation:isolate;background:#080a12!important}
 body:has(#hostEntryPanel:not(.hidden))::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(4,6,12,.18),rgba(4,6,12,.38)),url("assets/entry-gothic/entry-background.png") center center/cover no-repeat}
 body:has(#hostEntryPanel:not(.hidden)) main{height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important;padding:clamp(12px,2vh,22px) clamp(14px,3vw,48px)!important;display:flex!important;flex-direction:column!important;justify-content:center!important;background:transparent!important}
