@@ -4459,4 +4459,36 @@ body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button img{
 }
 
 
+/* Host entrance: narrower cards with a little more vertical presence. */
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
+ width:min(100%,1000px)!important;
+ max-width:1000px!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:clamp(28px,4vw,52px)!important;
+ align-items:stretch!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
+ height:min(66vh,520px)!important;
+ max-height:520px!important;
+ min-height:0!important;
+ aspect-ratio:auto!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile-content{
+ width:78%!important;
+}
+@media(max-width:760px){
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
+  width:min(100%,640px)!important;
+  gap:10px!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
+  height:min(58vh,430px)!important;
+  max-height:430px!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile-content{
+  width:82%!important;
+ }
+}
+
+
 </style>
