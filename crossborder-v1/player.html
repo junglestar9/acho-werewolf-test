@@ -2095,8 +2095,6 @@ if(p.phase==='hunter'&&d.canHunterShot){document.querySelectorAll('[data-hunter-
 const IDENTITY_ASSET_API=URL+'/functions/v1/acho-identity-card-library';
 const IDENTITY_PRESETS=[
  {asset_key:'BACK_GLOBAL',asset_type:'global_back',display_name:'统一卡背',role_key:null,faction_key:null},
- {asset_key:'BACK_DARK',asset_type:'faction_back',display_name:'黑暗阵营卡背',role_key:null,faction_key:'黑暗阵营'},
- {asset_key:'BACK_LIGHT',asset_type:'faction_back',display_name:'光明阵营卡背',role_key:null,faction_key:'光明阵营'},
  ...['夜枭','言灵师','掌药者','游侠','平民'].map(role=>({asset_key:'FRONT_'+role,asset_type:'role_front',display_name:role,role_key:role,faction_key:null}))
 ];
 let identityAssetsCache=[],identityEditingPreset=null;
@@ -2194,7 +2192,7 @@ function showPlayerIdentityReveal(roleName,publicState){
  modal.querySelector("#identityRevealRole").textContent=role;
  modal.querySelector("#identityRevealEmblem").textContent=emblems[role]||"✦";
  const front=modal.querySelector(".identity-reveal-front");const oldArt=front.querySelector("img");if(oldArt)oldArt.remove();front.classList.remove("has-art");
- getIdentityAssetsForPlayer().then(assets=>{if(!document.body.contains(modal)||modal.classList.contains("hidden"))return;const art=assets.find(a=>a.asset_type==="role_front"&&String(a.role_key||"").trim()===role);const factionBack=assets.find(a=>a.asset_type==="faction_back"&&String(a.faction_key||"").trim()===(role==="夜枭"?"黑暗阵营":""));const globalBack=assets.find(a=>a.asset_type==="global_back");const back=modal.querySelector(".identity-reveal-back");if(back){const chosen=factionBack||globalBack;if(chosen)back.style.backgroundImage='url("'+chosen.image_url+'")';}if(art){const img=document.createElement("img");img.src=art.image_url;img.alt=role+"身份牌";front.prepend(img);front.classList.add("has-art");}});
+ getIdentityAssetsForPlayer().then(assets=>{if(!document.body.contains(modal)||modal.classList.contains("hidden"))return;const art=assets.find(a=>a.asset_type==="role_front"&&String(a.role_key||"").trim()===role);const globalBack=assets.find(a=>a.asset_key==="BACK_GLOBAL"&&a.enabled!==false&&a.image_url);const back=modal.querySelector(".identity-reveal-back");if(back)back.style.backgroundImage=globalBack?'url("'+globalBack.image_url+'")':"url('./card-back.webp')";if(art){const img=document.createElement("img");img.src=art.image_url;img.alt=role+"身份牌";front.prepend(img);front.classList.add("has-art");}});
  modal.classList.remove("hidden");modal.classList.remove("is-revealed");
  const card=modal.querySelector(".identity-reveal-card");
  card.style.animation="none";void card.offsetWidth;card.style.animation="";
