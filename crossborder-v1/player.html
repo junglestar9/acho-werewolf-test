@@ -4110,4 +4110,12 @@ body:has(.lobby-home) .lobby-entry-card img{background:transparent!important;mix
 @media(max-width:390px){
  #player .player-identity-layout{grid-template-columns:minmax(0,1fr)}
 }
+
+/* 缩小玩家端头像选择区，避免抢占身份卡与能力面板空间 */
+#player .player-profile-side #playerAvatarBox{padding:9px!important;gap:7px}
+#player .player-profile-side .player-avatar-picker{max-width:190px;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#player .player-profile-side .player-avatar-picker>.player-avatar-choice:not(.player-avatar-upload){width:100%;max-width:48px;justify-self:start}
+#player .player-profile-side .player-avatar-picker>.player-avatar-upload{width:38px;height:34px;line-height:32px;font-size:23px}
+#player .player-profile-side .player-avatar-picker:has(.player-avatar-custom-choice)>.player-avatar-upload{width:26px;height:26px;line-height:23px;font-size:18px}
+#player .player-profile-side .player-avatar-box>.muted{font-size:10px!important}
 </style>
