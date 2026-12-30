@@ -290,7 +290,7 @@ test('confirmed duplicate CSS declarations stay deduplicated', () => {
   const timerB = '#player .player-opening-timer>div:first-child>strong:first-child{letter-spacing:.04em}';
   assert.equal(html.split(timerA).length - 1, 1);
   assert.equal(html.split(timerB).length - 1, 1);
-  assert.equal(html.split("#identityRevealModal .identity-reveal-back{background:#100d0a url('./card-back.webp') center/100% 100% no-repeat}").length - 1, 1);
+  assert.equal(html.split("#identityRevealModal .identity-reveal-back{background:#000}").length - 1, 1);
   assert.equal(html.includes('.ps-preset-manager'), false);
 });
 
