@@ -4292,4 +4292,33 @@ body:has(#hostEntryPanel:not(.hidden)) .host-entry-title::after{
  }
 }
 
+
+/* Optical alignment: the recovery-panel PNG has a taller visible frame than the create-panel PNG */
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
+ align-items:start!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
+ height:min(61vh,calc((min(100vw - 180px,1180px) - clamp(28px,4vw,64px))/2 / .885))!important;
+ min-height:0!important;
+ max-height:61vh!important;
+ aspect-ratio:auto!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-panel-art{
+ height:100%!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) .host-recover-tile .host-entry-panel-art{
+ inset:2% 0 2%!important;
+ height:96%!important;
+}
+@media(max-width:760px){
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
+  height:min(55vh,calc((100vw - 36px - 8px)/2 / .76))!important;
+  aspect-ratio:auto!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-recover-tile .host-entry-panel-art{
+  inset:2% 0!important;
+  height:96%!important;
+ }
+}
+
 </style>
