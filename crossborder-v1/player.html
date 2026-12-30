@@ -4624,4 +4624,28 @@ body:has(#home.entry-mode) #home.entry-mode .lobby-fields input{
 }
 
 
+/* Player entry refinement: enlarge the uploaded game title and give the divider more vertical height */
+#home.entry-mode:not(.hidden) .lobby-intro h2{
+ width:min(760px,70vw)!important;
+ height:clamp(170px,22vh,205px)!important;
+ background-size:contain!important;
+}
+#home.entry-mode:not(.hidden) .lobby-intro::after{
+ width:min(100%,760px)!important;
+ height:clamp(76px,9vh,92px)!important;
+ margin:clamp(14px,2vh,20px) auto 0!important;
+ background-size:100% 100%!important;
+}
+@media(max-width:560px){
+ #home.entry-mode:not(.hidden) .lobby-intro h2{
+  width:min(520px,90vw)!important;
+  height:clamp(130px,19vh,158px)!important;
+ }
+ #home.entry-mode:not(.hidden) .lobby-intro::after{
+  height:clamp(48px,7vh,60px)!important;
+  margin-top:12px!important;
+ }
+}
+
+
 </style>
