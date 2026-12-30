@@ -4216,4 +4216,43 @@ body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-action-bloc
  body:has(#home.entry-mode) #home.entry-mode .lobby-intro p{font-size:clamp(25px,7vw,34px)!important}
 }
 
+
+/* Scale up the player invitation content to the reference proportions */
+body:has(#home.entry-mode) #home.entry-mode{
+ width:min(860px,94vw)!important;
+ max-width:860px!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro h2{
+ width:min(620px,78vw)!important;
+ height:clamp(118px,17vh,176px)!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro{
+ margin-bottom:clamp(12px,2vh,22px)!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel{
+ max-width:700px!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-fields{
+ max-width:660px!important;
+ gap:clamp(12px,1.8vh,18px)!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-fields input{
+ height:clamp(60px,8vh,78px)!important;
+ font-size:clamp(18px,1.8vw,24px)!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-action-block h3::after{
+ font-size:clamp(25px,2.7vw,34px)!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-action-block>button{
+ width:min(100%,570px)!important;
+}
+@media(max-width:560px){
+ body:has(#home.entry-mode) #home.entry-mode{width:100%!important;max-width:100%!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-intro h2{width:min(440px,86vw)!important;height:clamp(92px,15vh,126px)!important}
+ body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel{max-width:100%!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-fields{max-width:100%!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-fields input{height:58px!important;font-size:16px!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-action-block>button{width:min(100%,420px)!important}
+}
+
 </style>
