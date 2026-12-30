@@ -4321,4 +4321,59 @@ body:has(#hostEntryPanel:not(.hidden)) .host-recover-tile .host-entry-panel-art{
  }
 }
 
+/* Host entry: align both framed panels as one balanced pair */
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
+ width:min(100%,1120px)!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-items:start!important;
+ gap:clamp(24px,3.2vw,44px)!important;
+ margin:0 auto!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
+ width:100%!important;
+ height:min(60vh,480px)!important;
+ min-height:0!important;
+ max-height:480px!important;
+ aspect-ratio:auto!important;
+ position:relative!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-panel-art{
+ position:absolute!important;
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ object-fit:fill!important;
+}
+/* The recovery artwork has more transparent edge padding, so compensate its visible frame */
+body:has(#hostEntryPanel:not(.hidden)) .host-recover-tile .host-entry-panel-art{
+ inset:-2% 2% -2%!important;
+ width:96%!important;
+ height:104%!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile-content{
+ position:relative!important;
+}
+@media(max-width:760px){
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
+  width:100%!important;
+  gap:8px!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
+  height:min(54vh,390px)!important;
+  max-height:390px!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-recover-tile .host-entry-panel-art{
+  inset:-1.5% 2% -1.5%!important;
+  width:96%!important;
+  height:103%!important;
+ }
+}
+@media(max-height:620px){
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
+  height:min(56vh,340px)!important;
+  max-height:340px!important;
+ }
+}
+
+
 </style>
