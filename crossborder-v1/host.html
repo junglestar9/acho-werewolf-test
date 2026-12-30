@@ -4321,100 +4321,20 @@ body:has(#hostEntryPanel:not(.hidden)) .host-recover-tile .host-entry-panel-art{
  }
 }
 
-/* Host entry: align both framed panels as one balanced pair */
-body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
- width:min(100%,1120px)!important;
- grid-template-columns:repeat(2,minmax(0,1fr))!important;
- align-items:start!important;
- gap:clamp(24px,3.2vw,44px)!important;
- margin:0 auto!important;
-}
-body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
- width:100%!important;
- height:min(60vh,480px)!important;
- min-height:0!important;
- max-height:480px!important;
- aspect-ratio:auto!important;
- position:relative!important;
-}
-body:has(#hostEntryPanel:not(.hidden)) .host-entry-panel-art{
- position:absolute!important;
- inset:0!important;
- width:100%!important;
- height:100%!important;
- object-fit:fill!important;
-}
-/* The recovery artwork has more transparent edge padding, so compensate its visible frame */
-body:has(#hostEntryPanel:not(.hidden)) .host-recover-tile .host-entry-panel-art{
- inset:-2% 2% -2%!important;
- width:96%!important;
- height:104%!important;
-}
-body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile-content{
- position:relative!important;
-}
-@media(max-width:760px){
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
-  width:100%!important;
-  gap:8px!important;
- }
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
-  height:min(54vh,390px)!important;
-  max-height:390px!important;
- }
- body:has(#hostEntryPanel:not(.hidden)) .host-recover-tile .host-entry-panel-art{
-  inset:-1.5% 2% -1.5%!important;
-  width:96%!important;
-  height:103%!important;
- }
-}
-@media(max-height:620px){
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
-  height:min(56vh,340px)!important;
-  max-height:340px!important;
- }
-}
-
-
-/* Host entry: panel artwork already contains the button lettering.
-   Keep the real buttons clickable, but hide duplicate overlaid lettering. */
-body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button{
- position:relative!important;
- z-index:3!important;
-}
-body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button img{
- opacity:0!important;
- visibility:hidden!important;
-}
-body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button:focus-visible{
- outline:2px solid rgba(232,194,126,.9)!important;
- outline-offset:4px!important;
-}
-
-
-/* Host entry only: the invitation subtitle and gold divider belong to
-   the player credential screen, not the host's two-panel entrance. */
-body:has(#hostEntryPanel:not(.hidden)) .host-entry-title .host-invitation-art{
- display:none!important;
-}
-body:has(#hostEntryPanel:not(.hidden)) .host-entry-title::after{
- display:none!important;
- content:none!important;
-}
-
-
-/* Host entrance final correction: total panel width 1000px, panel height 520px. */
+/* Host entry layout: single source of truth for the two-panel dimensions. */
 body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
  width:min(100%,1000px)!important;
  max-width:1000px!important;
+ margin:0 auto!important;
+ display:grid!important;
  grid-template-columns:repeat(2,minmax(0,1fr))!important;
- align-items:stretch!important;
  gap:clamp(24px,3.2vw,44px)!important;
+ align-items:stretch!important;
 }
 body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
  width:100%!important;
- height:min(66vh,520px)!important;
- min-height:0!important;
+ height:520px!important;
+ min-height:520px!important;
  max-height:520px!important;
  aspect-ratio:auto!important;
  position:relative!important;
@@ -4425,56 +4345,13 @@ body:has(#hostEntryPanel:not(.hidden)) .host-entry-panel-art{
  height:100%!important;
  object-fit:fill!important;
 }
-/* Recovery artwork contains less transparent top space and a taller visible border. */
 body:has(#hostEntryPanel:not(.hidden)) .host-recover-tile .host-entry-panel-art{
  inset:2% 2% 5%!important;
  width:96%!important;
  height:93%!important;
 }
-/* These image assets are the actual button labels, not duplicate text overlays. */
-body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button{
- display:block!important;
-}
-body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button img{
- display:block!important;
- width:100%!important;
- height:auto!important;
- opacity:1!important;
- visibility:visible!important;
-}
-@media(max-width:760px){
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
-  width:min(100%,700px)!important;
-  gap:8px!important;
-  align-items:stretch!important;
- }
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
-  height:min(54vh,390px)!important;
-  max-height:390px!important;
- }
- body:has(#hostEntryPanel:not(.hidden)) .host-recover-tile .host-entry-panel-art{
-  inset:2% 2% 5%!important;
-  width:96%!important;
-  height:93%!important;
- }
-}
-
-
-/* Host entrance: narrower cards with a little more vertical presence. */
-body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
- width:min(100%,1000px)!important;
- max-width:1000px!important;
- grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:clamp(28px,4vw,52px)!important;
- align-items:stretch!important;
-}
-body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
- height:min(66vh,520px)!important;
- max-height:520px!important;
- min-height:0!important;
- aspect-ratio:auto!important;
-}
 body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile-content{
+ position:relative!important;
  width:78%!important;
 }
 @media(max-width:760px){
@@ -4484,12 +4361,16 @@ body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile-content{
  }
  body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
   height:min(58vh,430px)!important;
+  min-height:0!important;
   max-height:430px!important;
  }
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile-content{
-  width:82%!important;
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile-content{width:82%!important}
+}
+@media(max-height:620px) and (min-width:761px){
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
+  height: min(520px, 56vh)!important;
+  min-height:0!important;
+  max-height:520px!important;
  }
 }
-
-
 </style>
