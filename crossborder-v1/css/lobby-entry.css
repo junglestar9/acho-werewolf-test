@@ -55,9 +55,7 @@ body:has(.lobby-home) .lobby-entry-card img{background:transparent!important;mix
  body:has(#home:not(.hidden)) .acho-topbar{flex:0 0 34px!important;height:34px!important;min-height:34px!important;margin:0!important;padding:0!important}
  body:has(#home:not(.hidden)) #home.lobby-home{flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;width:100%!important;padding:0!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important}
  body:has(#home:not(.hidden)) .lobby-intro{width:100%!important;margin:0 0 clamp(24px,4.5vh,54px)!important;display:flex!important;flex-direction:column!important;align-items:center!important}
- body:has(#home:not(.hidden)) .lobby-kicker,
- body:has(#home:not(.hidden)) .lobby-moon-emblem,
- body:has(#home:not(.hidden)) .lobby-intro p{display:none!important}
+ 
  body:has(#home:not(.hidden)) .lobby-title-image{display:block!important;width:min(61vw,1000px)!important;max-width:100%!important;max-height:37vh!important;height:auto!important;object-fit:contain!important;margin:0 auto!important}
  body:has(#home:not(.hidden)) .lobby-entry-grid{width:min(82vw,1320px)!important;max-width:1320px!important;margin:0 auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:center!important;justify-content:center!important;gap:clamp(24px,4vw,72px)!important}
  body:has(#home:not(.hidden)) .lobby-entry-card{width:100%!important;height:auto!important;min-height:0!important;max-width:none!important;display:block!important;padding:0!important;margin:0!important;overflow:visible!important}
@@ -69,9 +67,7 @@ body:has(.lobby-home) .lobby-entry-card img{background:transparent!important;mix
  body:has(#home:not(.hidden)) .acho-topbar{flex:0 0 30px!important;height:30px!important;min-height:30px!important;margin:0!important;padding:0!important}
  body:has(#home:not(.hidden)) #home.lobby-home{flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;width:100%!important;padding:0!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
  body:has(#home:not(.hidden)) .lobby-intro{width:100%!important;margin:0 0 clamp(12px,3vh,26px)!important;display:flex!important;flex-direction:column!important;align-items:center!important}
- body:has(#home:not(.hidden)) .lobby-kicker,
- body:has(#home:not(.hidden)) .lobby-moon-emblem,
- body:has(#home:not(.hidden)) .lobby-intro p{display:none!important}
+ 
  body:has(#home:not(.hidden)) .lobby-title-image{display:block!important;width:min(88vw,620px)!important;max-width:100%!important;max-height:28vh!important;height:auto!important;object-fit:contain!important;margin:0 auto!important}
  body:has(#home:not(.hidden)) .lobby-entry-grid{width:100%!important;max-width:700px!important;margin:0 auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:center!important;gap:clamp(6px,2vw,16px)!important}
  body:has(#home:not(.hidden)) .lobby-entry-card{width:100%!important;height:auto!important;min-height:0!important;max-width:none!important;display:block!important;padding:0!important;margin:0!important;overflow:visible!important}
