@@ -3836,6 +3836,26 @@ input[type="submit"]:disabled{
  previewDarkWinButton?.addEventListener('click',()=>renderEndgameWinnerPreview('dark'));
 })();
 </script>
+
+<style id="desktop-player-combined-inventory-layout">
+#player .player-identity-layout{display:grid;grid-template-columns:minmax(190px,.78fr) minmax(0,1.22fr);gap:14px;align-items:start}
+#player .player-profile-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+#player .player-profile-side #playerAvatarBox{width:100%;box-sizing:border-box;margin:0!important}
+#player #playerInventory.player-inventory-combined{display:flex!important;flex-direction:column;gap:9px;width:100%;box-sizing:border-box;margin:0!important;padding:13px;border:1px solid #66523f;border-radius:14px;background:linear-gradient(145deg,#211b25,#171722);min-width:0}
+#player .player-inventory-heading{color:#f3d79b;font-size:15px;font-weight:700;letter-spacing:.04em}
+#player #playerInventory.player-inventory-combined>.player-inventory-section{display:block!important;min-width:0;margin:0!important;padding:9px 0 0!important;border:0!important;border-top:1px solid #514337!important;border-radius:0!important;background:transparent!important}
+#player #playerInventory.player-inventory-combined>.player-inventory-section[hidden]{display:none!important}
+#player #playerInventory.player-inventory-combined .player-section-heading{margin:0 0 6px}
+#player #playerInventory.player-inventory-combined .player-section-heading h3{font-size:14px}
+#player #playerInventory.player-inventory-combined .player-inventory-hint{margin:0 0 7px;font-size:11px;line-height:1.45}
+@media(max-width:640px){
+ #player .player-identity-layout{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
+ #player .player-profile-side{gap:10px}
+ #player .player-role-card{min-height:96px;padding:12px}
+}
+@media(max-width:390px){#player .player-identity-layout{grid-template-columns:minmax(0,1fr)}}
+</style>
+
 </html>
 
 <style id="projection-info-frame-editor-css">
