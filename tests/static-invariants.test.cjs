@@ -336,6 +336,6 @@ test('host roster renderer skips unchanged player seats between state refreshes'
 
 
 test('player avatar picker custom-choice grid rule appears only once', () => {
-  const rule = '#player .player-avatar-picker:has(.player-avatar-custom-choice){grid-template-columns:repeat(4,minmax(0,1fr))}';
+  const rule = '#player .player-avatar-picker:has(.player-avatar-custom-choice){grid-template-columns:repeat(auto-fit,110px)}';
   assert.equal(html.split(rule).length - 1, 1);
 });
