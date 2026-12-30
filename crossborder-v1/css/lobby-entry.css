@@ -39,7 +39,7 @@ body:has(#home:not(.hidden)) #home{max-height:100%;overflow:hidden!important;ove
 /* 大厅哥特背景层。 */
 html:has(.lobby-home),body:has(.lobby-home){min-height:100%;background:#090b12!important}
 body:has(.lobby-home){position:relative;background:transparent!important;isolation:isolate}
-body:has(.lobby-home)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,13,.22),rgba(5,7,13,.42)),url("assets/entry-gothic/entry-background.png") center center/cover no-repeat}
+body:has(.lobby-home)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,13,.22),rgba(5,7,13,.42)),url("../assets/entry-gothic/entry-background.png") center center/cover no-repeat}
 body:has(.lobby-home) main{position:relative;z-index:1;background:transparent!important}
 body:has(.lobby-home) .lobby-home{background:transparent!important}
 body:has(.lobby-home) .acho-topbar{position:relative;z-index:2;justify-content:flex-end!important;background:transparent!important;border:0!important;box-shadow:none!important}
