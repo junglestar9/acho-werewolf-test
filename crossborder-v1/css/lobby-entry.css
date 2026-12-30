@@ -1,24 +1,24 @@
 /* 狼声夜宴大厅入口样式
-   从 index.html 拆分，保留原有级联顺序，先完成隔离再进行逐项去重。
+   从 index.html 拆分，保留原有级联顺序，保留当前哥特双入口设计与入口子页面布局。
 */
 
-/* 1. 大厅入口页与入口子面板基础样式 */
-.lobby-home{width:100%;max-width:none;padding:clamp(20px,4vw,34px) 0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-.lobby-intro{text-align:center;margin:4px 0 24px}.lobby-kicker{font-size:10px;letter-spacing:.28em;color:#a98b58;font-weight:800}.lobby-intro h2{font-family:"Noto Serif SC",serif;;margin:9px 0 4px;color:#f0dfba}.lobby-intro p{margin:0}
-.lobby-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+/* 1. 入口子页面：返回、标题、表单与操作区 */
+
+
+
 .lobby-entry-grid.hidden{display:none!important}
-.lobby-entry-card{;min-width:0;;flex-direction:column;align-items:center;justify-content:center;gap:12px;;margin:0!important;;;;color:#f4e8ca!important;text-decoration:none!important;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-.lobby-entry-card:hover{transform:translateY(-3px);border-color:#d2ae68!important;box-shadow:0 12px 30px #0005,0 0 22px #c49a4a20}
-.lobby-entry-card.player-entry{border-color:#596d8c!important;background:radial-gradient(ellipse at 50% 0%,#526b8c55,transparent 65%),linear-gradient(155deg,#242e40,#171d2b)!important}
-.lobby-entry-card.player-entry:hover{border-color:#9eb5d4!important}
-.lobby-entry-symbol{display:grid;place-items:center;width:66px;height:66px;border:1px solid #b18d50;border-radius:50%;font-size:34px;color:#e6c783;background:#151b28;box-shadow:0 0 0 6px #b18d5018,0 0 25px #c49a4a20}
-.player-entry .lobby-entry-symbol{border-color:#8299b8;color:#c4d4ec;box-shadow:0 0 0 6px #8299b818,0 0 25px #8299b820}
-.lobby-entry-card strong{font-family:"Noto Serif SC",serif;font-size:23px;letter-spacing:.08em}.lobby-entry-card>span:not(.lobby-entry-symbol){font-size:13px;color:#aeb8c9;text-align:center}.lobby-entry-card em{font-style:normal;color:#d9b978;font-size:13px;font-weight:800;margin-top:4px}.player-entry em{color:#b8cbe6}
+
+
+
+
+
+
+
 .lobby-entry-panel{width:100%;max-width:none;margin:0}#hostEntryPanel,#playerEntryPanel{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important}.lobby-back{display:inline-flex;align-items:center;text-decoration:none!important;background:transparent!important;border:1px solid #56627a!important;color:#c5cfdf!important;margin:0 0 20px!important;padding:8px 13px!important}.lobby-panel-heading{display:flex;align-items:center;gap:14px;margin:0 0 20px}.lobby-panel-heading>span{display:grid;place-items:center;flex:0 0 54px;height:54px;border:1px solid #9b7948;border-radius:50%;font-size:27px;color:#e3c17e;background:#151c2a}.player-entry-panel .lobby-panel-heading>span{border-color:#7289a8;color:#c6d6eb}.lobby-panel-heading h2{font-family:"Noto Serif SC",serif;margin:0 0 3px;color:#eddbb6}.lobby-panel-heading p{margin:0;font-size:13px}
 .lobby-action-block{width:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}.lobby-action-block h3,.lobby-restore-block h3{margin:0 0 7px;color:#e5cc9b}.lobby-action-block p{margin:0 0 13px;font-size:13px}.lobby-action-block>button{min-width:150px}.lobby-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.lobby-fields input{width:100%;min-width:0;margin:0}.lobby-restore-block{width:100%;margin:20px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}.lobby-restore-block>button{margin-top:8px}
-@media(max-width:560px){.lobby-entry-grid{grid-template-columns:1fr;gap:12px}.lobby-entry-card{min-height:180px;padding:20px 14px!important}.lobby-entry-symbol{width:56px;height:56px;font-size:29px}.lobby-entry-card strong{font-size:21px}.lobby-fields{grid-template-columns:1fr}.lobby-home{padding:18px!important}}
+@media(max-width:560px){.lobby-fields{grid-template-columns:1fr}}
 
-/* 2. 当前哥特入口视觉与响应式布局 */
+/* 2. 大厅主入口：标题图片、双入口图片与交互 */
 /* Gothic lobby entry artwork */
 .lobby-intro{margin:0 0 22px!important}.lobby-intro h2{font-size:clamp(25px,4vw,34px)!important;letter-spacing:.12em}.lobby-moon-emblem{display:block;width:clamp(74px,10vw,112px);height:auto;max-height:92px;object-fit:contain;margin:8px auto 4px;filter:drop-shadow(0 0 14px #d6a84b55)}.lobby-entry-grid{align-items:stretch;gap:clamp(14px,2.5vw,28px)!important;max-width:980px;margin:0 auto}.lobby-entry-card{display:block!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;transform:none}.lobby-entry-card img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;transition:transform .2s ease,filter .2s ease;filter:drop-shadow(0 12px 18px #0009)}.lobby-entry-card:hover img,.lobby-entry-card:focus-visible img{transform:translateY(-4px);filter:drop-shadow(0 16px 22px #000b) brightness(1.06)}.lobby-entry-card:focus-visible{outline:2px solid #d9b978;outline-offset:5px}.lobby-entry-card strong,.lobby-entry-card em,.lobby-entry-card>span{display:none!important}@media(max-width:560px){.lobby-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.lobby-entry-card img{width:100%}.lobby-home{padding:14px 0!important}.lobby-intro{margin-bottom:14px!important}}
 
