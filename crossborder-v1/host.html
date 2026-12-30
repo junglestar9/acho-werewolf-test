@@ -1077,14 +1077,8 @@ input::placeholder,textarea::placeholder{
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1></div></div>
 <div id="home" class="lobby-home">
-<div class="lobby-intro"><div class="lobby-kicker">THE NIGHT IS WAITING</div><h2>狼声夜宴</h2><img class="lobby-moon-emblem" src="assets/entry-gothic/emblem-moon.png" alt="" width="76" height="57" style="width:76px;height:57px;max-width:76px;max-height:57px;object-fit:contain"><p class="muted">选择你的入口</p></div>
-<div id="lobbyEntryChoices" class="lobby-entry-grid">
-<a id="openHostEntry" class="lobby-entry-card host-entry" href="host.html?entry=host" aria-label="主持入口"><img src="assets/entry-gothic/panel-host-entry.png" alt="主持入口：创建或恢复夜宴房间"></a>
-<a id="openPlayerEntry" class="lobby-entry-card player-entry" href="player.html?entry=player&rev=795a40c" aria-label="玩家入口"><img src="assets/entry-gothic/panel-player-entry.png" alt="玩家入口：加入房间，参与夜宴"></a>
-</div>
 <div id="credentialManager" class="phase-controls hidden"><h3>管理员验证</h3><p id="credentialManagerHint" class="muted">正在检查管理员设置…</p><input id="credentialSetupKey" class="hidden" placeholder="首次设置密钥" autocomplete="off"><input id="credentialAdminPassword" type="password" placeholder="管理员密码" autocomplete="new-password"><button id="credentialAdminLogin" type="button">验证 / 初始化</button><div id="credentialAdminPanel" class="hidden"><h3>创建房间凭证</h3><button id="createCreationCode" type="button">生成创建凭证</button><p id="newCreationCodeResult" class="muted"></p><div id="creationCodeList"></div></div></div>
 <div id="hostEntryPanel" class="lobby-entry-panel hidden host-entry-screen"><a id="backFromHostEntry" class="host-entry-back" href="index.html" aria-label="返回大厅"><img src="assets/entry-gothic/btn-back-lobby.png" alt="返回大厅"></a><div class="host-entry-title"><img src="assets/entry-gothic/lobby-title.png" alt="狼声夜宴"></div><div class="host-entry-panels"><section class="host-entry-tile host-create-tile"><img class="host-entry-panel-art" src="assets/entry-gothic/panel-new-night.png" alt=""><div class="host-entry-tile-content"><button id="create" class="host-entry-art-button" type="button"><img src="assets/entry-gothic/btn-create-room.png" alt="开启夜宴"></button></div></section><section class="host-entry-tile host-recover-tile"><img class="host-entry-panel-art" src="assets/entry-gothic/panel-recover-host.png" alt=""><div class="host-entry-tile-content"><div class="host-entry-fields"><input id="hostRestoreCode" placeholder="房间号码（6位数字）" maxlength="6" inputmode="numeric" aria-label="房间号码（6位数字）"><input id="hostRestoreToken" placeholder="主持人恢复凭证" autocomplete="off" aria-label="主持人恢复凭证"></div><button id="restoreHost" class="host-entry-art-button" type="button"><img src="assets/entry-gothic/btn-enter-console.png" alt="回到房间"></button></div></section></div></div>
-<div id="playerEntryPanel" class="lobby-entry-panel hidden"><a id="backFromPlayerEntry" class="lobby-back" href="index.html">← 返回大厅</a><div class="lobby-panel-heading"><span>☾</span><div><h2>玩家入口</h2><p class="muted">输入主持人提供的房间号码，加入本场游戏。</p></div></div><div class="lobby-action-block"><h3>加入夜宴</h3><div class="lobby-fields"><input id="code" placeholder="6 位房间号" maxlength="6"><input id="name" placeholder="玩家昵称" maxlength="16"></div><button id="join" type="button">加入房间</button></div></div>
 </div>
 <div id="host" class="hidden"><h2>主持控制台</h2><div class="host-room-toolbar"><div id="roomBanner" class="room-banner"><span>房间号</span><strong id="roomCodeDisplay">------</strong></div><div class="host-room-actions"><button id="hostExit" type="button" class="alt">退出房间</button><button id="openScreen" class="alt host-screen-button" type="button">投屏</button><button id="copyRoomCode" class="alt room-copy" type="button">复制号码</button></div></div><p id="hostInfo"></p><div id="gameSessionControls" class="phase-controls"><h3>🎮 本局管理</h3><p id="gameSessionStatus" class="muted">等待开局</p><div class="grid"><button id="start" type="button">开始游戏</button><button id="endGame" class="alt" type="button">结束本局</button><button id="restartGame" type="button">重新开始</button></div><p class="muted">结束本局会保留房间和玩家座位；重新开始会重新分配身份并清空上一局记录。</p></div><nav class="host-tabs"><button type="button" class="host-tab active" data-host-page="main">主持管理</button><button type="button" class="host-tab" data-host-page="flow">🎮 游戏流程控制</button><button type="button" class="host-tab" data-host-page="summary">📚 游戏历史记录</button><button type="button" class="host-tab" data-host-page="cardManagement">🃏 卡牌与技能管理</button><button type="button" class="host-tab" data-host-page="conflicts">⚖️ 冲突管理</button><button type="button" class="host-tab" data-host-page="projectionSettings">🖥️ 投屏设置</button></nav>
 <dialog id="featureDevelopingDialog" class="effect-card-dialog"><div class="effect-card-dialog-head"><h3>功能开发中</h3></div><p class="muted">该功能正在开发中，暂时无法使用。</p><div style="display:flex;justify-content:flex-end"><button id="featureDevelopingConfirm" type="button">知道了</button></div></dialog><div class="host-tabs card-management-tabs"><button type="button" class="host-tab active" data-host-card-tab="identity">🪪 身份牌库</button><button type="button" class="host-tab" data-host-card-tab="awakening">✨ 觉醒技能库</button><button type="button" class="host-tab" data-host-card-tab="effects">🃏 效果卡库</button></div><div id="hostPageConflicts" class="hidden">
@@ -1416,7 +1410,7 @@ function pendingJoinId(code,name){const key='acho_ww_pending_join_v1';try{const 
 function clearPendingJoin(){try{localStorage.removeItem('acho_ww_pending_join_v1');sessionStorage.removeItem('acho_ww_pending_join_v1')}catch(e){}}
 
 function restore(){try{const current=JSON.parse(sessionStorage.getItem('acho_ww_session_v1')||'null'),savedHost=JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||'null'),savedPlayer=JSON.parse(localStorage.getItem('acho_ww_player_session_v1')||'null');const validHost=x=>x&&x.mode==='host'&&x.code&&x.host,validPlayer=x=>x&&x.mode==='player'&&x.code&&x.player;let x=validHost(savedHost)?savedHost:(validHost(current)?current:(validPlayer(current)?current:(validPlayer(savedPlayer)?savedPlayer:null)));if(x){s={...s,...x};sessionStorage.setItem('acho_ww_session_v1',JSON.stringify(s));return true}}catch(e){console.error('房间会话恢复失败',e)}return false}
-function clearSession(){try{sessionStorage.removeItem('acho_ww_session_v1');localStorage.removeItem('acho_ww_host_session_v1');localStorage.removeItem('acho_ww_player_session_v1')}catch(e){}if(timer)clearTimeout(timer);timer=null;s={mode:'',code:'',host:'',screen:'',player:'',me:null};hostHydrated=false;show('home');$('lobbyEntryChoices').classList.remove('hidden');$('lobbyEntryChoices').style.removeProperty('display');$('hostEntryPanel').classList.add('hidden');$('playerEntryPanel').classList.add('hidden');$('credentialManager').classList.add('hidden');say('已退出本次房间，本页凭证已清除')}
+function clearSession(){try{sessionStorage.removeItem('acho_ww_session_v1');localStorage.removeItem('acho_ww_host_session_v1');localStorage.removeItem('acho_ww_player_session_v1')}catch(e){}if(timer)clearTimeout(timer);timer=null;s={mode:'',code:'',host:'',screen:'',player:'',me:null};hostHydrated=false;show('home');$('lobbyEntryChoices')?.classList.remove('hidden');$('lobbyEntryChoices')?.style.removeProperty('display');$('hostEntryPanel')?.classList.add('hidden');$('playerEntryPanel')?.classList.add('hidden');$('credentialManager').classList.add('hidden');say('已退出本次房间，本页凭证已清除')}
 const say=t=>$('status').textContent=t,show=id=>{['home','host','player','screen'].forEach(x=>{const el=$(x),visible=x===id;el.classList.toggle('hidden',!visible);if(x==='screen'){if(visible){el.style.removeProperty('display');el.style.removeProperty('visibility');el.style.removeProperty('pointer-events')}else{el.style.setProperty('display','none','important');el.style.setProperty('visibility','hidden','important');el.style.setProperty('pointer-events','none','important')}}});if(id!=='home'){$('hostEntryPanel').classList.add('hidden');$('playerEntryPanel').classList.add('hidden');$('home').classList.remove('entry-mode');}document.body.classList.toggle('host-mode',id==='host');document.body.classList.toggle('player-mode',id==='player');document.body.classList.toggle('screen-mode',id==='screen');document.body.classList.toggle('home-mode',id==='home');$('openCredentialManager')?.classList.toggle('hidden',id!=='home')};
 
 document.addEventListener('change',e=>{const el=e.target;if(el&&el.matches('[data-manual-role]'))manualRoleDraft[String(el.dataset.manualRole)]=el.value});
@@ -2779,7 +2773,7 @@ function syncAwakeningFlameModal(engine,hostState){
   }catch(err){say("确认烈焰重生失败："+err.message);button.disabled=false;}
  };
 }
-const q=new URLSearchParams(location.hash.slice(1));const lobbyEntryRoute=location.pathname.endsWith('/host.html')?'host':new URLSearchParams(location.search).get('entry');if(q.get('view')==='screen'&&q.get('room')&&q.get('t')){Object.assign(s,{mode:'screen',code:q.get('room'),screen:q.get('t')});persist();show('screen');poll()}else if(!lobbyEntryRoute&&restore()){show(s.mode==='host'?'host':s.mode==='player'?'player':'screen');if(s.mode==='host'){$('roomCodeDisplay').textContent=s.code||'------';$('hostInfo').textContent='房间 '+s.code+' · 正在恢复连接';const savedHostPage=sessionStorage.getItem('acho_ww_host_page_v1');if(savedHostPage)document.querySelector('[data-host-page="'+savedHostPage+'"]')?.click()}if(s.mode==='player'){say('正在恢复玩家座位…');room('join_room',{roomCode:s.code,resumeToken:s.player}).then(d=>{if(!d.playerToken||!d.me)throw Error('恢复结果不完整');s.player=d.playerToken;s.me=d.me;persist();show('player');poll();say('已重新连接：'+d.me.seat+'号玩家')}).catch(e=>{const oldCode=s.code||'',oldName=s.me?.name||'';if(e.message==='invalid_player_token'){try{localStorage.removeItem('acho_ww_player_session_v1');sessionStorage.removeItem('acho_ww_session_v1')}catch(storageError){}s={mode:'',code:'',host:'',screen:'',player:'',me:null};}show('home');$('code').value=oldCode;$('name').value=oldName;say(e.message==='invalid_player_token'?'原玩家资料已清除，请重新加入，系统会将你视为新玩家。':'暂时无法恢复连接：'+e.message+'。请保持原房间号和昵称，稍后重试。')})}else poll();if(s.mode!=='player')say('已恢复房间连接')}else if(lobbyEntryRoute==='host'||lobbyEntryRoute==='player'){show('home');$('home').classList.add('entry-mode');const entryChoices=$('lobbyEntryChoices');entryChoices.classList.add('hidden');entryChoices.style.setProperty('display','none','important');$('hostEntryPanel').classList.toggle('hidden',lobbyEntryRoute!=='host');$('playerEntryPanel').classList.toggle('hidden',lobbyEntryRoute!=='player');}
+const q=new URLSearchParams(location.hash.slice(1));const lobbyEntryRoute=location.pathname.endsWith('/host.html')?'host':new URLSearchParams(location.search).get('entry');if(q.get('view')==='screen'&&q.get('room')&&q.get('t')){Object.assign(s,{mode:'screen',code:q.get('room'),screen:q.get('t')});persist();show('screen');poll()}else if(!lobbyEntryRoute&&restore()){show(s.mode==='host'?'host':s.mode==='player'?'player':'screen');if(s.mode==='host'){$('roomCodeDisplay').textContent=s.code||'------';$('hostInfo').textContent='房间 '+s.code+' · 正在恢复连接';const savedHostPage=sessionStorage.getItem('acho_ww_host_page_v1');if(savedHostPage)document.querySelector('[data-host-page="'+savedHostPage+'"]')?.click()}if(s.mode==='player'){say('正在恢复玩家座位…');room('join_room',{roomCode:s.code,resumeToken:s.player}).then(d=>{if(!d.playerToken||!d.me)throw Error('恢复结果不完整');s.player=d.playerToken;s.me=d.me;persist();show('player');poll();say('已重新连接：'+d.me.seat+'号玩家')}).catch(e=>{const oldCode=s.code||'',oldName=s.me?.name||'';if(e.message==='invalid_player_token'){try{localStorage.removeItem('acho_ww_player_session_v1');sessionStorage.removeItem('acho_ww_session_v1')}catch(storageError){}s={mode:'',code:'',host:'',screen:'',player:'',me:null};}show('home');$('code').value=oldCode;$('name').value=oldName;say(e.message==='invalid_player_token'?'原玩家资料已清除，请重新加入，系统会将你视为新玩家。':'暂时无法恢复连接：'+e.message+'。请保持原房间号和昵称，稍后重试。')})}else poll();if(s.mode!=='player')say('已恢复房间连接')}else if(lobbyEntryRoute==='host'||lobbyEntryRoute==='player'){show('home');$('home').classList.add('entry-mode');const entryChoices=$('lobbyEntryChoices');entryChoices?.classList.add('hidden');entryChoices?.style.setProperty('display','none','important');$('hostEntryPanel')?.classList.toggle('hidden',lobbyEntryRoute!=='host');$('playerEntryPanel')?.classList.toggle('hidden',lobbyEntryRoute!=='player');}
 window.addEventListener('acho-host-restored',function(e){const session=e.detail||{};if(session.mode!=='host'||!session.code||!session.host)return;Object.assign(s,session);persist();show('host');$('roomCodeDisplay').textContent=s.code;$('hostInfo').textContent='房间 '+s.code+' · 正在恢复连接';say('已进入主持端，正在读取房间资料…');poll();});
 
 document.getElementById('playerCardRuleClose')?.addEventListener('click',()=>document.getElementById('playerCardRuleModal')?.classList.add('hidden'));
@@ -3975,164 +3969,7 @@ body [role="button"]:focus-visible{
 .acho-leave-confirm__actions button{min-width:116px!important;padding:10px 18px!important;border-radius:8px!important}
 .acho-leave-confirm__actions #playerLeaveAccept{background:linear-gradient(135deg,#8b6938,#5d4028)!important;color:#fff0d0!important;border-color:#c5a36b!important}
 .acho-leave-confirm__actions #playerLeaveCancel{background:#171820!important;color:#d2c7b4!important}
-\n/* Gothic lobby entry artwork */\n.lobby-intro{margin:0 0 22px!important}.lobby-intro h2{font-size:clamp(25px,4vw,34px)!important;letter-spacing:.12em}.lobby-moon-emblem{display:block;width:clamp(74px,10vw,112px);height:auto;max-height:92px;object-fit:contain;margin:8px auto 4px;filter:drop-shadow(0 0 14px #d6a84b55)}.lobby-entry-grid{align-items:stretch;gap:clamp(14px,2.5vw,28px)!important;max-width:980px;margin:0 auto}.lobby-entry-card{display:block!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;transform:none}.lobby-entry-card img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;transition:transform .2s ease,filter .2s ease;filter:drop-shadow(0 12px 18px #0009)}.lobby-entry-card:hover img,.lobby-entry-card:focus-visible img{transform:translateY(-4px);filter:drop-shadow(0 16px 22px #000b) brightness(1.06)}.lobby-entry-card:focus-visible{outline:2px solid #d9b978;outline-offset:5px}.lobby-entry-card strong,.lobby-entry-card em,.lobby-entry-card>span{display:none!important}@media(max-width:560px){.lobby-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.lobby-entry-card img{width:100%}.lobby-home{padding:14px 0!important}.lobby-intro{margin-bottom:14px!important}}\n
-
-/* Dedicated entry page: hide lobby chooser and center the selected form */
-#home.entry-mode{width:100%;max-width:680px!important;box-sizing:border-box;margin:clamp(28px,7vh,76px) auto 0!important;padding:0 22px 36px!important}
-#home.entry-mode .lobby-intro{display:none!important}
-#home.entry-mode .lobby-entry-panel{width:100%;max-width:620px;margin:0 auto!important}
-#home.entry-mode .lobby-back{margin-bottom:26px!important}
-#home.entry-mode .lobby-panel-heading{margin-bottom:28px}
-#home.entry-mode .lobby-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#home.entry-mode .lobby-action-block,#home.entry-mode .lobby-restore-block{max-width:100%}
-@media(max-width:560px){#home.entry-mode{margin:22px auto 0!important;padding:0 16px 28px!important}#home.entry-mode .lobby-fields{grid-template-columns:1fr}}
-
-
-/* Final gothic host-entry composition */
-#home.entry-mode{width:min(760px,90vw)!important;max-width:760px!important;margin:3vh auto 0!important;padding:0 16px 20px!important;box-sizing:border-box}
-#home.entry-mode .lobby-intro{display:none!important}
-#home.entry-mode .lobby-entry-panel{width:100%;max-width:none;margin:0 auto!important}
-#home.entry-mode .lobby-back{position:fixed;left:28px;top:26px;z-index:5;width:180px;height:60px;box-sizing:border-box;justify-content:center;padding:0!important;border:0!important;background:url("assets/entry-gothic/btn-back-lobby.png") center/contain no-repeat!important;color:transparent!important;font-size:0!important}
-#home.entry-mode .lobby-back::after{content:none!important;display:none!important}
-#home.entry-mode .lobby-panel-heading{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 auto 18px;text-align:center}
-#home.entry-mode .lobby-panel-heading>span{display:none}
-#home.entry-mode .lobby-panel-heading h2{font-family:"Noto Serif SC",serif;font-size:clamp(34px,4vw,54px);font-weight:900;letter-spacing:.14em;color:#f4d69e;text-shadow:0 3px 12px #000,0 0 18px #9b5428;margin:8px 0}
-#home.entry-mode .lobby-panel-heading p{color:#d9c8ad;font-size:13px;letter-spacing:.12em}
-#home.entry-mode .lobby-panel-heading::before{content:"♜";font-size:42px;color:#dcb66f;text-shadow:0 2px 8px #000}
-#home.entry-mode .lobby-panel-heading::after{content:"";display:block;width:min(680px,85%);height:28px;background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat}
-#home.entry-mode .lobby-action-block,#home.entry-mode .lobby-restore-block{position:relative;box-sizing:border-box;min-width:0;min-height:370px;margin:0!important;padding:70px 8% 26px!important;background-position:center;background-repeat:no-repeat;background-size:100% 100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
-#home.entry-mode .lobby-action-block{background-image:url("assets/entry-gothic/panel-new-night.png")}
-#home.entry-mode .lobby-restore-block{background:url("assets/entry-gothic/panel-recover-host.png") center center/100% 104% no-repeat!important;min-height:370px!important;padding:84px 8% 26px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important}
-#home.entry-mode .lobby-restore-block .lobby-fields{width:88%!important;max-width:390px!important;margin:0 auto 8px!important}
-#home.entry-mode .lobby-restore-block>button{flex:0 0 66px!important;margin:8px auto 0!important}
-#home.entry-mode .lobby-restore-block h3{display:none!important}
-#home.entry-mode .lobby-action-block h3,#home.entry-mode .lobby-restore-block h3{display:none}
-#home.entry-mode .lobby-action-block p{display:none}
-#home.entry-mode .lobby-action-block>button,#home.entry-mode .lobby-restore-block>button{width:min(80%,270px);height:60px;min-width:0;margin:12px auto 0!important;border:0!important;border-radius:0!important;background:url("assets/entry-gothic/btn-create-room.png") center/100% 100% no-repeat!important;color:transparent!important;font-size:0!important;box-shadow:none!important}
-#home.entry-mode .lobby-restore-block>button{background-image:url("assets/entry-gothic/btn-enter-console.png")!important}
-#home.entry-mode .lobby-fields{display:flex;flex-direction:column;width:86%;max-width:300px;gap:9px;margin:0 auto!important}
-#home.entry-mode .lobby-fields input{width:100%;height:54px;box-sizing:border-box;border:1px solid #bd965b!important;border-radius:10px!important;background:rgba(8,10,16,.86)!important;color:#f5e4c6!important;padding:0 18px!important;font-size:17px}
-#home.entry-mode .lobby-fields input::placeholder{color:#c4b7a4}
-#home.entry-mode .lobby-restore-block{padding-bottom:34px!important}
-#home.entry-mode #hostEntryPanel{width:100%;max-width:720px;margin:0 auto!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
-#home.entry-mode #hostEntryPanel .lobby-back,#home.entry-mode #hostEntryPanel .lobby-panel-heading{grid-column:1/-1}
-#home.entry-mode #hostEntryPanel .lobby-panel-heading{margin-bottom:0}
-#home.entry-mode #hostEntryPanel .lobby-fields{margin-bottom:0!important}
-@media(max-width:760px){#home.entry-mode{margin:90px auto 0!important;padding:0 12px 24px!important}#home.entry-mode #hostEntryPanel{grid-template-columns:1fr;gap:12px}#home.entry-mode .lobby-action-block,#home.entry-mode .lobby-restore-block{min-height:390px}#home.entry-mode .lobby-back{left:12px;top:12px;width:145px;height:48px}}
-
-
-
-/* Match both host panel boxes and visible frame height */
-#home.entry-mode #hostEntryPanel .lobby-action-block,
-#home.entry-mode #hostEntryPanel .lobby-restore-block{height:370px!important;min-height:370px!important;max-height:370px!important;box-sizing:border-box!important}
-#home.entry-mode #hostEntryPanel .lobby-action-block{background-size:100% 100%!important}
-#home.entry-mode #hostEntryPanel .lobby-restore-block{background-size:100% 108%!important}
-@media(max-width:760px){
- #home.entry-mode #hostEntryPanel .lobby-action-block,
- #home.entry-mode #hostEntryPanel .lobby-restore-block{height:340px!important;min-height:340px!important;max-height:340px!important}
-}
-
-
-/* Final optical alignment: reduce the right frame's vertical overscale */
-#home.entry-mode #hostEntryPanel .lobby-restore-block{background-size:100% 105%!important;background-position:center top!important}
-
-/* Prevent page-level scrolling while the lobby / entry screen is active.
-   Game console views remain scrollable after #home is hidden. */
-html:has(#home:not(.hidden)),body:has(#home:not(.hidden)){height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none}
-body:has(#home:not(.hidden)) main{height:100vh;height:100dvh;min-height:0!important;max-height:100dvh;overflow:hidden!important;box-sizing:border-box}
-body:has(#home:not(.hidden)) #status{display:none!important}
-body:has(#home:not(.hidden)) #home{max-height:100%;overflow:hidden!important;overscroll-behavior:none}
-@media(max-height:700px){
- body:has(#home.entry-mode:not(.hidden)) main{padding-top:4px!important;padding-bottom:4px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode{margin-top:2vh!important;padding-bottom:8px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-panel-heading{margin-bottom:6px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-action-block,
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-restore-block{min-height:34vh!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-back{top:8px!important;left:10px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-fields{gap:7px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-fields input{height:42px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-action-block>button,
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-restore-block>button{height:58px!important;flex-basis:58px!important}
-}
-@media(max-width:760px) and (max-height:760px){
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode #hostEntryPanel{gap:6px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-action-block,
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-restore-block{min-height:29vh!important;padding-top:54px!important;padding-bottom:14px!important}
-}
-
-/* Gothic lobby background: fixed viewport layer, independent of page containers */
-html:has(#home.lobby-home:not(.hidden)),body:has(#home.lobby-home:not(.hidden)){min-height:100%;background:#090b12!important}
-body:has(#home.lobby-home:not(.hidden)){position:relative;background:transparent!important;isolation:isolate}
-body:has(#home.lobby-home:not(.hidden))::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,13,.22),rgba(5,7,13,.42)),url("assets/entry-gothic/entry-background.png") center center/cover no-repeat}
-body:has(#home.lobby-home:not(.hidden)) main{position:relative;z-index:1;background:transparent!important}
-body:has(#home.lobby-home:not(.hidden)) .lobby-home{background:transparent!important}
-body:has(#home.lobby-home:not(.hidden)) .acho-topbar{position:relative;z-index:2;justify-content:flex-end!important;background:transparent!important;border:0!important;box-shadow:none!important}
-body:has(#home.lobby-home:not(.hidden)) .acho-topbar>div:first-child{display:none!important}
-body:has(#home.lobby-home:not(.hidden)) .credential-top-button{margin-left:auto}
-body:has(#home.lobby-home:not(.hidden)) .acho-topbar:has(+ #home.entry-mode){display:none!important}
-body:has(#home.lobby-home:not(.hidden)) .lobby-entry-card{background:transparent!important;border:0!important;box-shadow:none!important}
-body:has(#home.lobby-home:not(.hidden)) .lobby-entry-card img{background:transparent!important;mix-blend-mode:normal}
-/* Host console compact width: keep the existing navigation and page structure unchanged. */
-#host{
-  width:min(100%,1240px)!important;
-  max-width:1240px!important;
-  margin-left:auto!important;
-  margin-right:auto!important;
-  box-sizing:border-box!important;
-}
-#host .host-room-toolbar{
-  align-items:center!important;
-  gap:10px!important;
-  margin:10px 0 12px!important;
-}
-#host .host-room-toolbar .room-banner{
-  min-height:76px!important;
-  padding:10px 16px!important;
-  gap:12px!important;
-  align-self:center!important;
-}
-#host .host-room-banner strong,
-#host .room-banner strong{
-  font-size:clamp(27px,3vw,36px)!important;
-}
-#host .host-room-actions{
-  flex-direction:row!important;
-  align-items:center!important;
-  justify-content:flex-end!important;
-  gap:6px!important;
-  min-width:0!important;
-}
-#host .host-room-actions button{
-  width:auto!important;
-  min-width:0!important;
-  white-space:nowrap!important;
-  padding:9px 11px!important;
-}
-#host #hostInfo{
-  margin:8px 0 12px!important;
-  padding:8px 11px!important;
-}
-#host #gameSessionControls{
-  padding:14px!important;
-  margin:10px 0 12px!important;
-}
-#host #gameSessionControls>p{
-  margin:8px 0!important;
-}
-#host .host-tabs{
-  gap:7px!important;
-  margin:10px 0 12px!important;
-}
-@media(max-width:760px){
-  #host{width:100%!important;max-width:100%!important}
-  #host .host-room-toolbar{align-items:stretch!important}
-  #host .host-room-toolbar .room-banner{min-height:64px!important}
-  #host .host-room-actions{flex-wrap:wrap!important}
-  #host .host-room-actions button{flex:1 1 auto!important}
-}
-
-
-/* Gothic host entry page composition */
+\n/* Gothic host entry page composition */
 body:has(#hostEntryPanel:not(.hidden)){padding:0!important;isolation:isolate;background:#080a12!important}
 body:has(#hostEntryPanel:not(.hidden))::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(4,6,12,.18),rgba(4,6,12,.38)),url("assets/entry-gothic/entry-background.png") center center/cover no-repeat}
 body:has(#hostEntryPanel:not(.hidden)) main{height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important;padding:clamp(12px,2vh,22px) clamp(14px,3vw,48px)!important;display:flex!important;flex-direction:column!important;justify-content:center!important;background:transparent!important}
