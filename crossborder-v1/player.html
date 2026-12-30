@@ -5048,4 +5048,17 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) #playerEnt
   }
 }
 
+
+/* Shorten divider horizontally while preserving its height and centered ornament. */
+body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro::after{
+  width:min(520px,68vw)!important;
+  max-width:520px!important;
+}
+@media(max-width:560px){
+  body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro::after{
+    width:76vw!important;
+    max-width:420px!important;
+  }
+}
+
 </style>
