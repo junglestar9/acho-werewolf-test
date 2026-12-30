@@ -1235,7 +1235,7 @@ input::placeholder,textarea::placeholder{
 </div>
 </div></div><div id="player" class="panel hidden">
 <div class="player-panel-header"><h2>玩家端</h2><button id="playerExit" type="button" class="alt">退出房间</button></div>
-<p id="playerInfo"></p><section id="playerDanmaku"><div class="muted" style="margin-bottom:7px">💬 发送弹幕（最多 5 个字符）</div><div class="danmaku-row"><input id="playerDanmakuInput" type="text" maxlength="5" autocomplete="off" placeholder="说点什么…"><span id="playerDanmakuCount">0/5</span><button id="playerDanmakuSend" type="button">发送</button></div><p id="playerDanmakuHint" class="muted" style="margin:6px 0 0">存活玩家可发送，出局后自动禁止。</p></section>
+<p id="playerInfo"></p>
 <section class="player-identity-section">
   <div class="player-section-heading"><h3>您的身份</h3><span id="playerCurrentStatus" class="player-status-chip">存活</span><span id="playerSilenceNotice" class="player-status-chip hidden" role="status">沉默中：本局不能使用神职技能</span></div>
   <div class="player-identity-layout">
@@ -1269,6 +1269,7 @@ input::placeholder,textarea::placeholder{
     </div>
   </div>
 </div>
+<section id="playerDanmaku"><div class="muted" style="margin-bottom:7px">💬 发送弹幕（最多 5 个字符）</div><div class="danmaku-row"><input id="playerDanmakuInput" type="text" maxlength="5" autocomplete="off" placeholder="说点什么…"><span id="playerDanmakuCount">0/5</span><button id="playerDanmakuSend" type="button">发送</button></div><p id="playerDanmakuHint" class="muted" style="margin:6px 0 0">存活玩家可发送，出局后自动禁止。</p></section>
 <section class="player-action-section">
   <div class="player-section-heading"><h3>操作区</h3><span id="playerActionPhase" class="player-inventory-meta">根据当前游戏阶段显示</span></div><div id="playerOpeningTimer" class="player-opening-timer" hidden>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
