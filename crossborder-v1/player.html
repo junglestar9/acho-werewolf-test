@@ -1016,7 +1016,7 @@ input::placeholder,textarea::placeholder{
 /* Player awakening and effect inventory are enabled. */
 
 /* 玩家头像顺序：主持端默认头像在前，玩家自定义头像追加其后，上传按钮最后。 */
-#player .player-avatar-picker:has(.player-avatar-custom-choice){grid-template-columns:repeat(4,minmax(0,1fr))}
+#player .player-avatar-picker:has(.player-avatar-custom-choice){grid-template-columns:repeat(auto-fit,110px)}
 #player .player-avatar-picker:has(.player-avatar-custom-choice)>.player-avatar-custom-choice{grid-column:auto!important;grid-row:auto!important;align-self:stretch!important;justify-self:stretch!important}
 #player .player-avatar-picker:has(.player-avatar-custom-choice)>.player-avatar-upload{grid-column:auto!important;grid-row:auto!important;align-self:stretch!important;justify-self:stretch!important;width:100%!important;height:auto!important;aspect-ratio:1!important;margin:0!important;border-radius:50%!important;line-height:1!important}
 
