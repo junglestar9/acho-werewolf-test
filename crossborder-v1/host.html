@@ -4403,18 +4403,19 @@ body:has(#hostEntryPanel:not(.hidden)) .host-entry-title::after{
 }
 
 
-/* Host entrance final correction: restore both button artworks and align frame artwork. */
+/* Host entrance final correction: total panel width 1000px, panel height 520px. */
 body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
- width:min(100%,1120px)!important;
+ width:min(100%,1000px)!important;
+ max-width:1000px!important;
  grid-template-columns:repeat(2,minmax(0,1fr))!important;
  align-items:stretch!important;
  gap:clamp(24px,3.2vw,44px)!important;
 }
 body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
  width:100%!important;
- height:min(60vh,480px)!important;
+ height:min(66vh,520px)!important;
  min-height:0!important;
- max-height:480px!important;
+ max-height:520px!important;
  aspect-ratio:auto!important;
  position:relative!important;
 }
