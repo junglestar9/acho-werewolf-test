@@ -2227,7 +2227,7 @@ function renderPlayerInventory(d){
  const showAwakening=skills.length>0,showEffects=cards.length>0;
  awakeningSection.hidden=!showAwakening;
  effectSection.hidden=!showEffects;
- inventory.style.display=(showAwakening||showEffects)?"flex":"none";
+ inventory.hidden=!(showAwakening||showEffects);inventory.style.display=(showAwakening||showEffects)?"flex":"none";
  const skillBox=$("playerAwakeningCards"),effectBox=$("playerEffectCards");
  const faceStoreKey="acho-card-face:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
   const arrivalStoreKey="acho-effect-card-seen:"+String(s.code||"")+":"+String(me.id||me.seat||"player");
@@ -3857,7 +3857,7 @@ input[type="submit"]:disabled{
 #player .player-identity-layout{display:grid;grid-template-columns:minmax(190px,.78fr) minmax(0,1.22fr);gap:14px;align-items:start}
 #player .player-profile-side{display:flex;flex-direction:column;gap:12px;min-width:0}
 #player .player-profile-side #playerAvatarBox{width:100%;box-sizing:border-box;margin:0!important}
-#player #playerInventory.player-inventory-combined{display:flex!important;flex-direction:column;gap:9px;width:100%;box-sizing:border-box;margin:0!important;padding:13px;border:1px solid #66523f;border-radius:14px;background:linear-gradient(145deg,#211b25,#171722);min-width:0}
+#player #playerInventory.player-inventory-combined[hidden]{display:none!important}#player #playerInventory.player-inventory-combined{display:flex!important;flex-direction:column;gap:9px;width:100%;box-sizing:border-box;margin:0!important;padding:13px;border:1px solid #66523f;border-radius:14px;background:linear-gradient(145deg,#211b25,#171722);min-width:0}
 #player .player-inventory-heading{color:#f3d79b;font-size:15px;font-weight:700;letter-spacing:.04em}
 #player #playerInventory.player-inventory-combined>.player-inventory-section{display:block!important;min-width:0;margin:0!important;padding:9px 0 0!important;border:0!important;border-top:1px solid #514337!important;border-radius:0!important;background:transparent!important}
 #player #playerInventory.player-inventory-combined>.player-inventory-section[hidden]{display:none!important}
