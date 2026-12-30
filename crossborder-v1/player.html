@@ -4981,4 +4981,44 @@ body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-fields::bef
   }
 }
 
+
+/* Player invitation divider: override the older high-specificity hide rule. */
+body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+}
+body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro h2{order:1!important}
+body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro::before{
+  order:2!important;
+  display:block!important;
+  visibility:visible!important;
+  margin:3px auto 0!important;
+}
+body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro .player-invitation-art{order:3!important}
+body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro::after{
+  content:""!important;
+  order:4!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:min(100%,700px)!important;
+  height:34px!important;
+  min-height:34px!important;
+  flex:0 0 34px!important;
+  margin:8px auto 0!important;
+  background:
+    url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat,
+    linear-gradient(90deg,transparent 0%,rgba(185,145,82,.9) 17%,#e6c98f 50%,rgba(185,145,82,.9) 83%,transparent 100%) center/100% 1px no-repeat!important;
+}
+@media(max-width:560px){
+  body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro::after{
+    width:94vw!important;
+    height:28px!important;
+    min-height:28px!important;
+    flex-basis:28px!important;
+    margin-top:6px!important;
+  }
+}
+
 </style>
