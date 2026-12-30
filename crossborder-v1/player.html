@@ -1074,6 +1074,43 @@ input::placeholder,textarea::placeholder{
  margin-top:auto;padding-top:14px;
 }
 #conflictRuleList .conflict-rule-actions button{flex:0 0 auto;margin:0}
+
+/* Correct player-entry hierarchy: title first, English subtitle below, divider visible. */
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro::before{
+  order:2!important;
+  margin:clamp(2px,.5vh,6px) auto 0!important;
+  line-height:1.5!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro h2{
+  order:1!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .player-invitation-art{
+  order:3!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{
+  order:4!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:min(100%,700px)!important;
+  height:clamp(30px,3.8vh,42px)!important;
+  min-height:30px!important;
+  flex:0 0 clamp(30px,3.8vh,42px)!important;
+  margin:clamp(8px,1.3vh,14px) auto 0!important;
+  background:
+    url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat,
+    linear-gradient(90deg,transparent 0%,#9c7748 18%,#d7b77d 50%,#9c7748 82%,transparent 100%) center/100% 1px no-repeat!important;
+}
+@media(max-width:560px){
+  body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{
+    width:94vw!important;
+    height:26px!important;
+    min-height:26px!important;
+    flex-basis:26px!important;
+    margin-top:7px!important;
+  }
+}
+
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="lobby-home">
