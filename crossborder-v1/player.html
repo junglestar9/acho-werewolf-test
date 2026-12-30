@@ -4472,4 +4472,26 @@ body:has(#home.entry-mode) #home.entry-mode .lobby-back{
  }
 }
 
+
+/* Give the gold divider proper vertical presence */
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{
+ height:clamp(48px,6vh,58px)!important;
+ margin:clamp(12px,1.8vh,18px) auto 0!important;
+ background-size:100% 100%!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-action-block h3{
+ margin-top:clamp(2px,.5vh,6px)!important;
+}
+@media(max-width:560px){
+ body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{
+  height:34px!important;
+  margin-top:9px!important;
+ }
+}
+@media(max-height:760px){
+ body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{
+  height:42px!important;
+ }
+}
+
 </style>
