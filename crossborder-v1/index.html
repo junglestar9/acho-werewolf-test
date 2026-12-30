@@ -1243,18 +1243,18 @@ input::placeholder,textarea::placeholder{
     <div class="player-profile-side">
       <div id="playerAvatarBox" class="player-avatar-box"><div class="player-avatar-picker"><label class="player-avatar-choice player-avatar-upload" title="上传自定义头像"><span aria-hidden="true">＋</span><input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" aria-label="上传自定义头像"></label></div><span class="muted" style="font-size:12px">可上传自定义头像；未上传时显示空白头像框。</span></div>
       <div id="playerInventory" class="player-inventory-grid player-inventory-combined">
-        <div class="player-inventory-heading">✧ 效果与技能</div>
-        <section id="playerAwakeningSection" class="player-inventory-section awakening-inventory" hidden>
-          <div class="player-section-heading"><h3>✧ 觉醒技能</h3></div>
-          <p class="player-inventory-hint">本局专属能力，可按技能规则选择目标或启用。</p>
-          <div id="playerAwakeningCards" class="player-inventory-list"></div>
-        </section>
-        <section id="playerEffectSection" class="player-inventory-section effect-inventory" hidden>
-          <div class="player-section-heading"><h3>◇ 效果卡</h3><span id="playerEffectUsage" class="player-inventory-meta"></span></div>
-          <p class="player-inventory-hint">特殊卡牌，每局最多使用两张，具体效果以卡牌规则为准。</p>
-          <div id="playerEffectCards" class="player-inventory-list"></div>
-        </section>
-      </div>
+      <div class="player-inventory-heading">✧ 效果与技能</div>
+      <section id="playerAwakeningSection" class="player-inventory-section awakening-inventory" hidden>
+        <div class="player-section-heading"><h3>觉醒技能</h3></div>
+        <p class="player-inventory-hint">本局专属能力，可按技能规则选择目标或启用。</p>
+        <div id="playerAwakeningCards" class="player-inventory-list"></div>
+      </section>
+      <section id="playerEffectSection" class="player-inventory-section effect-inventory" hidden>
+        <div class="player-section-heading"><h3>效果卡</h3><span id="playerEffectUsage" class="player-inventory-meta"></span></div>
+        <p class="player-inventory-hint">特殊卡牌，每局最多使用两张，具体效果以卡牌规则为准。</p>
+        <div id="playerEffectCards" class="player-inventory-list"></div>
+      </section>
+    </div>
     </div>
   </div>
 </section>
@@ -3837,7 +3837,7 @@ input[type="submit"]:disabled{
 })();
 </script>
 
-<style id="desktop-player-combined-inventory-layout">
+<style id="shared-player-identity-inventory-layout">
 #player .player-identity-layout{display:grid;grid-template-columns:minmax(190px,.78fr) minmax(0,1.22fr);gap:14px;align-items:start}
 #player .player-profile-side{display:flex;flex-direction:column;gap:12px;min-width:0}
 #player .player-profile-side #playerAvatarBox{width:100%;box-sizing:border-box;margin:0!important}
@@ -3855,7 +3855,6 @@ input[type="submit"]:disabled{
 }
 @media(max-width:390px){#player .player-identity-layout{grid-template-columns:minmax(0,1fr)}}
 </style>
-
 </html>
 
 <style id="projection-info-frame-editor-css">
