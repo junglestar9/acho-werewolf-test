@@ -2238,12 +2238,12 @@ function renderPlayerInventory(d){
   try{localStorage.setItem(arrivalStoreKey,JSON.stringify([...new Set([...seenEffectIds,...currentEffectIds])]))}catch(_){}
 
   const readPlayerCardFace=key=>{try{const saved=JSON.parse(localStorage.getItem(faceStoreKey)||"{}");return saved[key]===true}catch(_){return false}};
-  if(skillBox&&!skills.length)skillBox.innerHTML='<div class="player-inventory-empty">'+emptyInventoryLabel+'</div>';
- if(effectBox&&!cards.length)effectBox.innerHTML='<div class="player-inventory-empty">'+emptyInventoryLabel+'</div>';
+  if(skillBox&&(phase==="ended"||!skills.length))skillBox.innerHTML='<div class="player-inventory-empty">'+emptyInventoryLabel+'</div>';
+ if(effectBox&&(phase==="ended"||!cards.length))effectBox.innerHTML='<div class="player-inventory-empty">'+emptyInventoryLabel+'</div>';
  const yihuaTargetAreaRoot=$("playerYihuaTargetArea");if(yihuaTargetAreaRoot)yihuaTargetAreaRoot.innerHTML="";
  const escapeText=value=>esc(String(value??""));
  const targetSkills=new Set(["AW-001","AW-004"]);
- if(skillBox)skillBox.innerHTML=skills.map((skill,index)=>{
+ if(skillBox&&phase!=="ended")skillBox.innerHTML=skills.map((skill,index)=>{
   const code=String(skill.code||skill.skill_code||"").toUpperCase();
   const choice=awakeningChoices[code]||{};
   const enabled=choice.enabled===true;
@@ -2259,7 +2259,7 @@ function renderPlayerInventory(d){
   const skillDescription=code==="AW-001"?"复制一名其他玩家的原职业技能":String(skill.description||skillRules.summary||skillRules.description||skillRules.effect||skillRules.text||"点击技能名称查看详细规则").replace(/\\s+/g," ").trim();
   return '<article class="player-inventory-card text-player-card awakening-text-card"><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+escapeText(skill.name||"觉醒技能")+'</button><span class="player-inventory-meta">觉醒技能</span></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small><p class="player-card-brief">'+escapeText(skillDescription)+'</p>'+controls+'</article>';
  }).join("");
- if(effectBox)effectBox.innerHTML=cards.map((card,index)=>{
+ if(effectBox&&phase!=="ended")effectBox.innerHTML=cards.map((card,index)=>{
   const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
   const isArmed=armed[id]?.status==="armed",isPending=pendingCards[id]?.status==="pending";
   const result=card.openingResult||pendingCards[id]?.status||"";
