@@ -4679,4 +4679,44 @@ body:has(#home.entry-mode) #home.entry-mode .lobby-fields input{
 }
 
 
+/* Player entry spacing: keep both invitation headings together above the divider.
+   Move the ornament from the intro block to the space immediately before the fields. */
+#home.entry-mode:not(.hidden) .lobby-intro .player-invitation-art{
+ margin-top:0!important;
+}
+#home.entry-mode:not(.hidden) .lobby-intro::after{
+ display:none!important;
+ content:none!important;
+}
+#home.entry-mode:not(.hidden) #playerEntryPanel .lobby-action-block h3{
+ margin:clamp(8px,1.2vh,14px) 0 clamp(8px,1.2vh,14px)!important;
+}
+#home.entry-mode:not(.hidden) #playerEntryPanel .lobby-fields{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:clamp(10px,1.5vh,15px)!important;
+ margin:0 auto clamp(20px,2.5vh,28px)!important;
+}
+#home.entry-mode:not(.hidden) #playerEntryPanel .lobby-fields::before{
+ content:""!important;
+ display:block!important;
+ width:min(100%,700px)!important;
+ height:150px!important;
+ flex:0 0 150px!important;
+ margin:0 auto clamp(4px,.6vh,8px)!important;
+ background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;
+}
+@media(max-width:560px){
+ #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-action-block h3{
+  margin:8px 0 8px!important;
+ }
+ #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-fields::before{
+  width:94vw!important;
+  height:90px!important;
+  flex-basis:90px!important;
+ }
+}
+
+
 </style>
