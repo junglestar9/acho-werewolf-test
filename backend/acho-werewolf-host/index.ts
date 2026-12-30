@@ -526,31 +526,17 @@ Deno.serve(async req=>{
    if(!["auto","manual"].includes(nightMode)||!["auto","manual"].includes(dayMode))return out({error:"invalid_flow_mode"},400);
    e.nightMode=nightMode;e.dayMode=dayMode;hostEvent("flow_modes_updated",{nightMode,dayMode});
   }else if(action==="finish_opening_operations"){
-   // 主持端可提前结束；到时自动推进仍由玩家端计时触发。所有实际结算统一交给玩家端权威流程。
+   // 倒计时到期后由主持端轮询触发；统一通过服务端身份调用玩家端权威结算，不依赖任何玩家在线。
    if(status!=="in_game"||phase!=="opening")return out({ok:true,alreadyFinished:true,phase});
    if(e.paused)return out({error:"game_paused"},409);
    const force=b.force===true;
    if(Date.now()<Number(e.openingOperationsDeadline||0)&&!force)return out({error:"opening_operations_not_expired"},409);
-   const playerUrl=`${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player`;
+   const playerUrl=\`\${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player\`;
    const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-   if(force){
-    // 主持人已通过 hostToken 鉴权；使用服务端身份调用玩家端结算，不依赖玩家是否在线。
-    const response=await fetch(playerUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":serviceKey,"Authorization":`Bearer ${serviceKey}`},body:JSON.stringify({roomCode:code,action:"finish_opening_operations",force:true})});
-    const payload=await response.json().catch(()=>({error:"invalid_player_response"}));
-    if(!response.ok)return out({error:payload.error||"opening_settlement_failed",manualForce:true},response.status);
-    return out({ok:true,manualForce:true,settlement:payload,phase:payload.phase||"opening",version:payload.version||null});
-   }
-   // 测试房间可能只有离线人机，倒数结束后由服务端代为触发同一结算流程。
-   if(e.testModeEnabled===true){
-    const botRow=(players||[]).find((p:any)=>p.is_alive!==false&&p.private_state?.isTestBot===true&&!!p.private_state?.testBotToken);
-    if(botRow){
-     const response=await fetch(playerUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":serviceKey,"Authorization":`Bearer ${serviceKey}`},body:JSON.stringify({roomCode:code,playerToken:botRow.private_state.testBotToken,action:"finish_opening_operations"})});
-     const payload=await response.json().catch(()=>({error:"invalid_player_response"}));
-     if(!response.ok)return out({error:payload.error||"opening_settlement_failed",delegatedToTestBot:true},response.status);
-     return out({ok:true,delegatedToTestBot:true,settlement:payload,phase:payload.phase||"opening",version:payload.version||null});
-    }
-   }
-   return out({ok:true,waitingForPlayerSettlement:true,phase:"opening",message:"opening_settlement_owned_by_player_endpoint"});
+   const response=await fetch(playerUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":serviceKey,"Authorization":\`Bearer \${serviceKey}\`},body:JSON.stringify({roomCode:code,action:"finish_opening_operations",force:true})});
+   const payload=await response.json().catch(()=>({error:"invalid_player_response"}));
+   if(!response.ok)return out({error:payload.error||"opening_settlement_failed",manualForce:force},response.status);
+   return out({ok:true,manualForce:force,automatic:!force,settlement:payload,phase:payload.phase||"opening",version:payload.version||null});
   }else if(action==="start_game"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    if(players.length<4||players.length>r.max_players)return out({error:"invalid_player_count"},409);
