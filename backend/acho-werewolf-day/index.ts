@@ -380,7 +380,7 @@ Deno.serve(async req=>{
     const mode=e.rules?.tieMode||"runoff";
     if(mode==="random"){
      const seat=Number(tied[crypto.getRandomValues(new Uint32Array(1))[0]%tied.length]);
-     const p=players.find((x:any)=>x.seat===seat);if(p&&die(e,p,"平票后随机抽选放逐"))deaths.push(p);
+     const p=players.find((x:any)=>x.seat===seat);if(p&&die(e,p,"平票后随机抽选放逐","",updates,events))deaths.push(p);
      e.runoffCandidates=[];
      const win=finishAfterDeaths(e,players,"day");
      result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
@@ -396,7 +396,7 @@ Deno.serve(async req=>{
     }
    }else{
     const seat=Number(tied[0]),p=players.find((x:any)=>x.seat===seat);
-    if(p&&die(e,p,"被投票放逐"))deaths.push(p);
+    if(p&&die(e,p,"被投票放逐","",updates,events))deaths.push(p);
     e.runoffCandidates=[];
     const win=finishAfterDeaths(e,players,"day");
     result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
