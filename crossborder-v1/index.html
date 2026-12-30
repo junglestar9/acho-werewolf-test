@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23131a2b%27/%3E%3Cpath d=%27M32 7 39 24 57 32 39 40 32 57 25 40 7 32 25 24Z%27 fill=%27%23d8b56b%27/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/lobby-entry.css">
 <title>狼声夜宴 · 跨境联机测试</title>
 <style>
 
@@ -75,21 +76,7 @@
 #gameSessionControls button:not(:disabled){background:#8b6a2e!important;color:#fff!important;cursor:pointer;opacity:1}
 #gameSessionControls button:disabled{background:#39465e!important;color:#aeb9ca!important;cursor:not-allowed;opacity:.72}
 #gameSessionControls button:not(:disabled):hover{background:#a17a36!important}
-.summary-panels-row{display:block!important}.summary-panels-row>.phase-controls{min-width:0;margin:18px 0}.summary-panels-row .summary-content{min-width:0;overflow-wrap:anywhere}@media(max-width:700px){.summary-panels-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.summary-panels-row>.phase-controls{padding:9px 8px}.summary-panels-row>.phase-controls h3{font-size:15px}}.night-history-panel{border-color:#596782;background:linear-gradient(110deg,#202b40,#202a3c)}.night-history-panel .summary-line{background:#151c2a;border:1px solid #3e4960}.night-record-card{padding:12px 14px!important}.night-record-title{display:block;margin-bottom:9px;color:#f0d18e!important;font-size:15px}.night-record-rows{display:grid;gap:7px}.night-record-row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:start;line-height:1.55}.night-record-row>b{color:#aebbd0;white-space:nowrap}.night-record-row>span{min-width:0;overflow-wrap:anywhere;color:#eef1f8}@media(max-width:520px){.night-record-row{grid-template-columns:78px minmax(0,1fr);gap:7px}}.night-record-separator{grid-column:1/-1;height:1px;background:linear-gradient(90deg,transparent,#68758d 12%,#68758d 88%,transparent);margin:3px 0}.night-detail-line{display:grid;gap:10px;align-items:start;padding:2px 0;line-height:1.5}.night-vote-line{grid-template-columns:minmax(0,max-content) 28px minmax(0,max-content);width:fit-content;max-width:100%;justify-content:start;column-gap:8px}.night-vote-line i{font-style:normal;color:#d0a85c;text-align:center}.night-vote-line span{min-width:0;overflow-wrap:anywhere}.night-count-line{grid-template-columns:minmax(110px,180px) auto;justify-content:start}.night-count-line span:last-child{text-align:left}.night-record-row>span:has(.night-detail-line){display:grid;gap:2px}.night-detail-line span{overflow-wrap:anywhere}.night-seer-line{display:block;line-height:1.55}.night-seer-line>span{min-width:0;overflow-wrap:anywhere}.player-role-status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 16px}.player-role-status #role{margin:0;font-size:24px}.player-status-chip{display:inline-flex;align-items:center;padding:5px 12px;border:1px solid #3b9b70;border-radius:20px;background:#173b31;color:#8ff0b7;font-size:14px;font-weight:800}.player-status-chip.is-out{border-color:#a65d65;background:#40252d;color:#ffb2b7}.day-vote-card{padding:12px 14px;margin:10px 0;border:1px solid #46536b;border-radius:12px;background:linear-gradient(145deg,#202a3c,#171f2e)}.day-vote-title{font-size:15px;font-weight:850;color:#f1d69a;padding-bottom:9px;border-bottom:1px solid #46536b;margin-bottom:9px}.day-vote-section{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid #344056;align-items:start}.day-vote-section:last-child{border-bottom:0}.day-vote-label{color:#aebbd0;font-weight:750}.day-vote-values{min-width:0;overflow-wrap:anywhere;line-height:1.75}.day-vote-ballot{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 14px}.day-vote-item{white-space:normal}.day-vote-counts{display:flex;flex-wrap:wrap;gap:6px}.day-vote-count{padding:3px 9px;border-radius:7px;background:#303d54;color:#f4e2b5;white-space:nowrap}.day-vote-result{color:#ffd78b;font-weight:800}@media(max-width:480px){.day-vote-section{grid-template-columns:68px minmax(0,1fr)}.day-vote-ballot{grid-template-columns:1fr}}.lobby-home{width:100%;max-width:none;padding:clamp(20px,4vw,34px) 0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-.lobby-intro{text-align:center;margin:4px 0 24px}.lobby-kicker{font-size:10px;letter-spacing:.28em;color:#a98b58;font-weight:800}.lobby-intro h2{font-family:"Noto Serif SC",serif;;margin:9px 0 4px;color:#f0dfba}.lobby-intro p{margin:0}
-.lobby-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
-.lobby-entry-grid.hidden{display:none!important}
-.lobby-entry-card{;min-width:0;;flex-direction:column;align-items:center;justify-content:center;gap:12px;;margin:0!important;;;;color:#f4e8ca!important;text-decoration:none!important;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-.lobby-entry-card:hover{transform:translateY(-3px);border-color:#d2ae68!important;box-shadow:0 12px 30px #0005,0 0 22px #c49a4a20}
-.lobby-entry-card.player-entry{border-color:#596d8c!important;background:radial-gradient(ellipse at 50% 0%,#526b8c55,transparent 65%),linear-gradient(155deg,#242e40,#171d2b)!important}
-.lobby-entry-card.player-entry:hover{border-color:#9eb5d4!important}
-.lobby-entry-symbol{display:grid;place-items:center;width:66px;height:66px;border:1px solid #b18d50;border-radius:50%;font-size:34px;color:#e6c783;background:#151b28;box-shadow:0 0 0 6px #b18d5018,0 0 25px #c49a4a20}
-.player-entry .lobby-entry-symbol{border-color:#8299b8;color:#c4d4ec;box-shadow:0 0 0 6px #8299b818,0 0 25px #8299b820}
-.lobby-entry-card strong{font-family:"Noto Serif SC",serif;font-size:23px;letter-spacing:.08em}.lobby-entry-card>span:not(.lobby-entry-symbol){font-size:13px;color:#aeb8c9;text-align:center}.lobby-entry-card em{font-style:normal;color:#d9b978;font-size:13px;font-weight:800;margin-top:4px}.player-entry em{color:#b8cbe6}
-.lobby-entry-panel{width:100%;max-width:none;margin:0}#hostEntryPanel,#playerEntryPanel{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important}.lobby-back{display:inline-flex;align-items:center;text-decoration:none!important;background:transparent!important;border:1px solid #56627a!important;color:#c5cfdf!important;margin:0 0 20px!important;padding:8px 13px!important}.lobby-panel-heading{display:flex;align-items:center;gap:14px;margin:0 0 20px}.lobby-panel-heading>span{display:grid;place-items:center;flex:0 0 54px;height:54px;border:1px solid #9b7948;border-radius:50%;font-size:27px;color:#e3c17e;background:#151c2a}.player-entry-panel .lobby-panel-heading>span{border-color:#7289a8;color:#c6d6eb}.lobby-panel-heading h2{font-family:"Noto Serif SC",serif;margin:0 0 3px;color:#eddbb6}.lobby-panel-heading p{margin:0;font-size:13px}
-.lobby-action-block{width:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}.lobby-action-block h3,.lobby-restore-block h3{margin:0 0 7px;color:#e5cc9b}.lobby-action-block p{margin:0 0 13px;font-size:13px}.lobby-action-block>button{min-width:150px}.lobby-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.lobby-fields input{width:100%;min-width:0;margin:0}.lobby-restore-block{width:100%;margin:20px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}.lobby-restore-block>button{margin-top:8px}
-@media(max-width:560px){.lobby-entry-grid{grid-template-columns:1fr;gap:12px}.lobby-entry-card{min-height:180px;padding:20px 14px!important}.lobby-entry-symbol{width:56px;height:56px;font-size:29px}.lobby-entry-card strong{font-size:21px}.lobby-fields{grid-template-columns:1fr}.lobby-home{padding:18px!important}}
-.acho-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}.acho-topbar h1{margin-bottom:4px}.acho-topbar p{margin-top:0}.credential-top-button{white-space:nowrap;flex-shrink:0}@media(max-width:520px){.acho-topbar{align-items:flex-start;flex-direction:column;gap:8px}.credential-top-button{align-self:flex-end}}
+.summary-panels-row{display:block!important}.summary-panels-row>.phase-controls{min-width:0;margin:18px 0}.summary-panels-row .summary-content{min-width:0;overflow-wrap:anywhere}@media(max-width:700px){.summary-panels-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.summary-panels-row>.phase-controls{padding:9px 8px}.summary-panels-row>.phase-controls h3{font-size:15px}}.night-history-panel{border-color:#596782;background:linear-gradient(110deg,#202b40,#202a3c)}.night-history-panel .summary-line{background:#151c2a;border:1px solid #3e4960}.night-record-card{padding:12px 14px!important}.night-record-title{display:block;margin-bottom:9px;color:#f0d18e!important;font-size:15px}.night-record-rows{display:grid;gap:7px}.night-record-row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:start;line-height:1.55}.night-record-row>b{color:#aebbd0;white-space:nowrap}.night-record-row>span{min-width:0;overflow-wrap:anywhere;color:#eef1f8}@media(max-width:520px){.night-record-row{grid-template-columns:78px minmax(0,1fr);gap:7px}}.night-record-separator{grid-column:1/-1;height:1px;background:linear-gradient(90deg,transparent,#68758d 12%,#68758d 88%,transparent);margin:3px 0}.night-detail-line{display:grid;gap:10px;align-items:start;padding:2px 0;line-height:1.5}.night-vote-line{grid-template-columns:minmax(0,max-content) 28px minmax(0,max-content);width:fit-content;max-width:100%;justify-content:start;column-gap:8px}.night-vote-line i{font-style:normal;color:#d0a85c;text-align:center}.night-vote-line span{min-width:0;overflow-wrap:anywhere}.night-count-line{grid-template-columns:minmax(110px,180px) auto;justify-content:start}.night-count-line span:last-child{text-align:left}.night-record-row>span:has(.night-detail-line){display:grid;gap:2px}.night-detail-line span{overflow-wrap:anywhere}.night-seer-line{display:block;line-height:1.55}.night-seer-line>span{min-width:0;overflow-wrap:anywhere}.player-role-status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 16px}.player-role-status #role{margin:0;font-size:24px}.player-status-chip{display:inline-flex;align-items:center;padding:5px 12px;border:1px solid #3b9b70;border-radius:20px;background:#173b31;color:#8ff0b7;font-size:14px;font-weight:800}.player-status-chip.is-out{border-color:#a65d65;background:#40252d;color:#ffb2b7}.day-vote-card{padding:12px 14px;margin:10px 0;border:1px solid #46536b;border-radius:12px;background:linear-gradient(145deg,#202a3c,#171f2e)}.day-vote-title{font-size:15px;font-weight:850;color:#f1d69a;padding-bottom:9px;border-bottom:1px solid #46536b;margin-bottom:9px}.day-vote-section{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid #344056;align-items:start}.day-vote-section:last-child{border-bottom:0}.day-vote-label{color:#aebbd0;font-weight:750}.day-vote-values{min-width:0;overflow-wrap:anywhere;line-height:1.75}.day-vote-ballot{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 14px}.day-vote-item{white-space:normal}.day-vote-counts{display:flex;flex-wrap:wrap;gap:6px}.day-vote-count{padding:3px 9px;border-radius:7px;background:#303d54;color:#f4e2b5;white-space:nowrap}.day-vote-result{color:#ffd78b;font-weight:800}@media(max-width:480px){.day-vote-section{grid-template-columns:68px minmax(0,1fr)}.day-vote-ballot{grid-template-columns:1fr}}.acho-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}.acho-topbar h1{margin-bottom:4px}.acho-topbar p{margin-top:0}.credential-top-button{white-space:nowrap;flex-shrink:0}@media(max-width:520px){.acho-topbar{align-items:flex-start;flex-direction:column;gap:8px}.credential-top-button{align-self:flex-end}}
 
 
 
@@ -4002,109 +3989,7 @@ body [role="button"]:focus-visible{
 .acho-leave-confirm__actions button{min-width:116px!important;padding:10px 18px!important;border-radius:8px!important}
 .acho-leave-confirm__actions #playerLeaveAccept{background:linear-gradient(135deg,#8b6938,#5d4028)!important;color:#fff0d0!important;border-color:#c5a36b!important}
 .acho-leave-confirm__actions #playerLeaveCancel{background:#171820!important;color:#d2c7b4!important}
-\n/* Gothic lobby entry artwork */\n.lobby-intro{margin:0 0 22px!important}.lobby-intro h2{font-size:clamp(25px,4vw,34px)!important;letter-spacing:.12em}.lobby-moon-emblem{display:block;width:clamp(74px,10vw,112px);height:auto;max-height:92px;object-fit:contain;margin:8px auto 4px;filter:drop-shadow(0 0 14px #d6a84b55)}.lobby-entry-grid{align-items:stretch;gap:clamp(14px,2.5vw,28px)!important;max-width:980px;margin:0 auto}.lobby-entry-card{display:block!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;transform:none}.lobby-entry-card img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;transition:transform .2s ease,filter .2s ease;filter:drop-shadow(0 12px 18px #0009)}.lobby-entry-card:hover img,.lobby-entry-card:focus-visible img{transform:translateY(-4px);filter:drop-shadow(0 16px 22px #000b) brightness(1.06)}.lobby-entry-card:focus-visible{outline:2px solid #d9b978;outline-offset:5px}.lobby-entry-card strong,.lobby-entry-card em,.lobby-entry-card>span{display:none!important}@media(max-width:560px){.lobby-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.lobby-entry-card img{width:100%}.lobby-home{padding:14px 0!important}.lobby-intro{margin-bottom:14px!important}}\n
 
-/* Lobby entrance sizing: compact, matched two-card dimensions */
-body:has(.lobby-home) .lobby-home{width:100%!important;max-width:100%!important;box-sizing:border-box;padding:clamp(12px,2vh,22px) 16px 24px!important;margin:0 auto!important}
-body:has(.lobby-home) .lobby-intro{margin:0 auto clamp(12px,2vh,20px)!important}
-body:has(.lobby-home) .lobby-kicker{font-size:9px!important;letter-spacing:.34em!important}
-body:has(.lobby-home) .lobby-intro h2{font-size:clamp(23px,2.6vw,32px)!important;margin:5px 0 2px!important}
-body:has(.lobby-home) .lobby-moon-emblem{width:clamp(54px,6vw,76px)!important;max-height:64px!important;margin:3px auto 2px!important}
-body:has(.lobby-home) .lobby-intro p{font-size:12px!important}
-body:has(.lobby-home) .lobby-entry-grid{width:min(100%,760px)!important;max-width:760px!important;margin:0 auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,320px))!important;justify-content:center!important;align-items:center!important;gap:clamp(18px,4vw,64px)!important}
-body:has(.lobby-home) .lobby-entry-card{width:100%!important;height:clamp(280px,42vh,360px)!important;min-height:0!important;max-width:320px!important;justify-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important;overflow:visible!important}
-body:has(.lobby-home) .lobby-entry-card img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:fill!important;object-position:center!important}
-@media(max-width:600px){
- body:has(.lobby-home) .lobby-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:min(100%,520px)!important;gap:10px!important}
- body:has(.lobby-home) .lobby-entry-card{width:100%!important;height:clamp(210px,48vw,290px)!important}
- body:has(.lobby-home) .lobby-home{padding:10px 10px 18px!important}
- body:has(.lobby-home) .lobby-intro{margin-bottom:10px!important}
-}
-
-
-
-/* Match the visible gold-frame bounds, compensating for transparent side padding
-   in the two source PNG canvases without changing their stored artwork. */
-body:has(.lobby-home) .lobby-entry-card.host-entry img{width:128%!important;max-width:none!important;height:96%!important;object-fit:fill!important;flex:0 0 128%;transform:none!important}
-body:has(.lobby-home) .lobby-entry-card.player-entry img{width:100%!important;height:100%!important;max-width:100%!important;object-fit:fill!important;transform:none!important}
-body:has(.lobby-home) .lobby-entry-card.host-entry:hover img,
-body:has(.lobby-home) .lobby-entry-card.host-entry:focus-visible img{transform:translateY(-4px)!important}
-body:has(.lobby-home) .lobby-entry-card.player-entry:hover img,
-body:has(.lobby-home) .lobby-entry-card.player-entry:focus-visible img{transform:translateY(-4px)!important}
-@media(max-width:600px){
- body:has(.lobby-home) .lobby-entry-card.host-entry img{width:128%!important;max-width:none!important;height:96%!important}
-}
-
-/* Prevent page-level scrolling while the lobby / entry screen is active.
-   Game console views remain scrollable after #home is hidden. */
-html:has(#home:not(.hidden)),body:has(#home:not(.hidden)){height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none}
-body:has(#home:not(.hidden)) main{;height:100dvh;min-height:0!important;max-height:100dvh;overflow:hidden!important;box-sizing:border-box}
-body:has(#home:not(.hidden)) #status{display:none!important}
-body:has(#home:not(.hidden)) #home{max-height:100%;overflow:hidden!important;overscroll-behavior:none}
-@media(max-height:700px){
- body:has(#home.entry-mode:not(.hidden)) main{padding-top:4px!important;padding-bottom:4px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode{margin-top:2vh!important;padding-bottom:8px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-panel-heading{margin-bottom:6px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-action-block,
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-restore-block{min-height:34vh!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-back{top:8px!important;left:10px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-fields{gap:7px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-fields input{height:42px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-action-block>button,
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-restore-block>button{height:58px!important;flex-basis:58px!important}
-}
-@media(max-width:760px) and (max-height:760px){
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode #hostEntryPanel{gap:6px!important}
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-action-block,
- body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-restore-block{min-height:29vh!important;padding-top:54px!important;padding-bottom:14px!important}
-}
-
-/* Gothic lobby background: fixed viewport layer, independent of page containers */
-html:has(.lobby-home),body:has(.lobby-home){min-height:100%;background:#090b12!important}
-body:has(.lobby-home){position:relative;background:transparent!important;isolation:isolate}
-body:has(.lobby-home)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,13,.22),rgba(5,7,13,.42)),url("assets/entry-gothic/entry-background.png") center center/cover no-repeat}
-body:has(.lobby-home) main{position:relative;z-index:1;background:transparent!important}
-body:has(.lobby-home) .lobby-home{background:transparent!important}
-body:has(.lobby-home) .acho-topbar{position:relative;z-index:2;justify-content:flex-end!important;background:transparent!important;border:0!important;box-shadow:none!important}
-body:has(.lobby-home) .acho-topbar>div:first-child{display:none!important}
-body:has(.lobby-home) .credential-top-button{margin-left:auto}
-body:has(.lobby-home) .lobby-entry-card{background:transparent!important;border:0!important;box-shadow:none!important}
-body:has(.lobby-home) .lobby-entry-card img{background:transparent!important;mix-blend-mode:normal}
-
-/* Lobby composition tuned to the uploaded 16:9 gothic reference */
-@media (min-width:761px){
- body:has(#home:not(.hidden)){padding:0!important}
- body:has(#home:not(.hidden)) main{height:100dvh!important;min-height:0!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;padding:10px clamp(18px,3vw,48px) 18px!important;overflow:hidden!important}
- body:has(#home:not(.hidden)) .acho-topbar{flex:0 0 34px!important;height:34px!important;min-height:34px!important;margin:0!important;padding:0!important}
- body:has(#home:not(.hidden)) #home.lobby-home{flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;width:100%!important;padding:0!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important}
- body:has(#home:not(.hidden)) .lobby-intro{width:100%!important;margin:0 0 clamp(24px,4.5vh,54px)!important;display:flex!important;flex-direction:column!important;align-items:center!important}
- body:has(#home:not(.hidden)) .lobby-kicker,
- body:has(#home:not(.hidden)) .lobby-moon-emblem,
- body:has(#home:not(.hidden)) .lobby-intro p{display:none!important}
- body:has(#home:not(.hidden)) .lobby-title-image{display:block!important;width:min(61vw,1000px)!important;max-width:100%!important;max-height:37vh!important;height:auto!important;object-fit:contain!important;margin:0 auto!important}
- body:has(#home:not(.hidden)) .lobby-entry-grid{width:min(82vw,1320px)!important;max-width:1320px!important;margin:0 auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:center!important;justify-content:center!important;gap:clamp(24px,4vw,72px)!important}
- body:has(#home:not(.hidden)) .lobby-entry-card{width:100%!important;height:auto!important;min-height:0!important;max-width:none!important;display:block!important;padding:0!important;margin:0!important;overflow:visible!important}
- body:has(#home:not(.hidden)) .lobby-entry-card img{display:block!important;width:100%!important;height:auto!important;max-width:100%!important;max-height:34vh!important;object-fit:contain!important;object-position:center!important;flex:none!important}
-}
-@media (max-width:760px){
- body:has(#home:not(.hidden)){padding:0!important}
- body:has(#home:not(.hidden)) main{height:100dvh!important;min-height:0!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;padding:8px 8px 12px!important;overflow:hidden!important}
- body:has(#home:not(.hidden)) .acho-topbar{flex:0 0 30px!important;height:30px!important;min-height:30px!important;margin:0!important;padding:0!important}
- body:has(#home:not(.hidden)) #home.lobby-home{flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;width:100%!important;padding:0!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
- body:has(#home:not(.hidden)) .lobby-intro{width:100%!important;margin:0 0 clamp(12px,3vh,26px)!important;display:flex!important;flex-direction:column!important;align-items:center!important}
- body:has(#home:not(.hidden)) .lobby-kicker,
- body:has(#home:not(.hidden)) .lobby-moon-emblem,
- body:has(#home:not(.hidden)) .lobby-intro p{display:none!important}
- body:has(#home:not(.hidden)) .lobby-title-image{display:block!important;width:min(88vw,620px)!important;max-width:100%!important;max-height:28vh!important;height:auto!important;object-fit:contain!important;margin:0 auto!important}
- body:has(#home:not(.hidden)) .lobby-entry-grid{width:100%!important;max-width:700px!important;margin:0 auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:center!important;gap:clamp(6px,2vw,16px)!important}
- body:has(#home:not(.hidden)) .lobby-entry-card{width:100%!important;height:auto!important;min-height:0!important;max-width:none!important;display:block!important;padding:0!important;margin:0!important;overflow:visible!important}
- body:has(#home:not(.hidden)) .lobby-entry-card img{display:block!important;width:100%!important;height:auto!important;max-width:100%!important;max-height:31vh!important;object-fit:contain!important;object-position:center!important;flex:none!important}
-}
-@media (max-height:620px){
- body:has(#home:not(.hidden)) .lobby-intro{margin-bottom:12px!important}
- body:has(#home:not(.hidden)) .lobby-title-image{max-height:25vh!important}
- body:has(#home:not(.hidden)) .lobby-entry-card img{max-height:29vh!important}
-}
 
 .host-credential-entry{display:block!important;width:max-content;max-width:100%;margin:0 auto 16px!important;padding:8px 14px!important;font-size:13px!important;opacity:.88}
 </style>
