@@ -2210,7 +2210,7 @@ function renderPlayerInventory(d){
  const awakeningSection=$("playerAwakeningSection"),effectSection=$("playerEffectSection"),inventory=$("playerInventory");
  if(!awakeningSection||!effectSection||!inventory)return;
  const showAwakening=skills.length>0,showEffects=cards.length>0;
- const emptyInventoryLabel=phase==="ended"?"当局不分配":"尚未分配";
+ const emptyInventoryLabel=(phase==="waiting"||phase==="opening")?"尚未分配":"当局不分配";
  awakeningSection.hidden=false;
  effectSection.hidden=false;
  inventory.hidden=false;inventory.style.display="flex";
