@@ -531,9 +531,9 @@ Deno.serve(async req=>{
    if(e.paused)return out({error:"game_paused"},409);
    const force=b.force===true;
    if(Date.now()<Number(e.openingOperationsDeadline||0)&&!force)return out({error:"opening_operations_not_expired"},409);
-   const playerUrl=\`\${Deno.env.get("SUPABASE_URL")}/functions/v1/acho-werewolf-player\`;
+   const playerUrl=String(Deno.env.get("SUPABASE_URL")||"")+"/functions/v1/acho-werewolf-player";
    const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-   const response=await fetch(playerUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":serviceKey,"Authorization":\`Bearer \${serviceKey}\`},body:JSON.stringify({roomCode:code,action:"finish_opening_operations",force:true})});
+   const response=await fetch(playerUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":serviceKey,"Authorization":"Bearer "+serviceKey},body:JSON.stringify({roomCode:code,action:"finish_opening_operations",force:true})});
    const payload=await response.json().catch(()=>({error:"invalid_player_response"}));
    if(!response.ok)return out({error:payload.error||"opening_settlement_failed",manualForce:force},response.status);
    return out({ok:true,manualForce:force,automatic:!force,settlement:payload,phase:payload.phase||"opening",version:payload.version||null});
