@@ -4752,4 +4752,144 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) #playerEnt
 }
 
 
+
+/* Player entrance: match the gothic invitation reference, without moon artwork. */
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro{
+  width:100%!important;
+  margin:0 auto clamp(8px,1.3vh,14px)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  gap:0!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro::before{
+  content:"THE NIGHT IS WAITING"!important;
+  order:0!important;
+  display:block!important;
+  margin:0 auto 4px!important;
+  color:#d8c09a!important;
+  font-family:"Noto Serif SC",serif!important;
+  font-size:clamp(10px,1.1vw,14px)!important;
+  letter-spacing:.48em!important;
+  line-height:1.4!important;
+  text-shadow:0 2px 6px #000!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro h2{
+  order:1!important;
+  width:min(520px,58vw)!important;
+  height:clamp(100px,15vh,142px)!important;
+  min-height:0!important;
+  margin:0 auto 2px!important;
+  background:url("assets/entry-gothic/lobby-title.png") center/contain no-repeat!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .player-invitation-art{
+  order:2!important;
+  display:block!important;
+  width:min(360px,42vw)!important;
+  max-height:clamp(54px,7vh,72px)!important;
+  height:auto!important;
+  object-fit:contain!important;
+  margin:0 auto!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{
+  content:""!important;
+  order:3!important;
+  display:block!important;
+  width:min(100%,700px)!important;
+  height:clamp(25px,3.2vh,34px)!important;
+  min-height:0!important;
+  flex:0 0 auto!important;
+  margin:clamp(8px,1.2vh,13px) auto 0!important;
+  background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-moon-emblem,
+body:has(#home.entry-mode) #home.entry-mode .lobby-panel-heading>span{
+  display:none!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel{
+  width:100%!important;
+  max-width:700px!important;
+  margin:0 auto!important;
+  padding:0 8px!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-action-block h3{
+  margin:0 0 clamp(12px,1.8vh,18px)!important;
+  color:transparent!important;
+  font-size:0!important;
+  line-height:0!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-action-block h3::after{
+  content:"输入你的入场凭证"!important;
+  display:block!important;
+  color:#f2d7aa!important;
+  font-family:"Noto Serif SC",serif!important;
+  font-size:clamp(22px,2.4vw,30px)!important;
+  line-height:1.3!important;
+  letter-spacing:.12em!important;
+  text-shadow:0 2px 7px #000!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-fields{
+  width:100%!important;
+  max-width:640px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:clamp(10px,1.5vh,15px)!important;
+  margin:0 auto clamp(16px,2.2vh,24px)!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-fields::before{
+  content:none!important;
+  display:none!important;
+  height:0!important;
+  min-height:0!important;
+  flex:0 0 0!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-fields input{
+  height:clamp(58px,7.2vh,72px)!important;
+  width:100%!important;
+  padding:0 22px 0 68px!important;
+  border:2px solid #b18b55!important;
+  border-radius:12px!important;
+  background-color:rgba(9,10,14,.88)!important;
+  color:#f7e7ca!important;
+  font-family:"Noto Serif SC",serif!important;
+  font-size:clamp(16px,1.5vw,21px)!important;
+  box-shadow:inset 0 0 15px #000b,0 3px 12px #0007!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-action-block>button{
+  width:min(100%,540px)!important;
+  height:auto!important;
+  aspect-ratio:500/153!important;
+  min-height:0!important;
+  margin:0!important;
+  background:url("assets/entry-gothic/btn-open-night-banquet.png") center/100% 100% no-repeat!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-back{
+  position:fixed!important;
+  left:clamp(14px,2vw,30px)!important;
+  top:clamp(12px,2.5vh,26px)!important;
+  width:clamp(132px,11vw,180px)!important;
+  height:auto!important;
+  aspect-ratio:3/1!important;
+  z-index:20!important;
+}
+@media(max-width:560px){
+  body:has(#home.entry-mode) #home.entry-mode .lobby-intro{margin-bottom:8px!important}
+  body:has(#home.entry-mode) #home.entry-mode .lobby-intro h2{width:min(420px,84vw)!important;height:clamp(84px,13vh,112px)!important}
+  body:has(#home.entry-mode) #home.entry-mode .player-invitation-art{width:min(320px,72vw)!important;max-height:54px!important}
+  body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{height:23px!important;margin-top:7px!important}
+  body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-action-block h3::after{font-size:20px!important}
+  body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-fields{gap:9px!important;margin-bottom:12px!important}
+  body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-fields input{height:54px!important;font-size:15px!important}
+  body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-action-block>button{width:min(100%,390px)!important}
+}
+@media(max-height:700px){
+  body:has(#home.entry-mode) #home.entry-mode .lobby-intro h2{height:clamp(76px,13vh,105px)!important}
+  body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{height:22px!important;margin-top:5px!important}
+  body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-fields input{height:48px!important}
+}
+
 </style>
