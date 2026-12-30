@@ -4428,4 +4428,26 @@ body:has(#home.entry-mode) #home.entry-mode .lobby-action-block>button{
  body:has(#home.entry-mode) #home.entry-mode .lobby-action-block>button{width:min(100%,420px)!important}
 }
 
+
+/* Set the actual input width, rather than relying on a max-width cap */
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel{
+ width:min(760px,88vw)!important;
+ max-width:760px!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-fields{
+ display:flex!important;
+ flex-direction:column!important;
+ width:min(640px,76vw)!important;
+ max-width:640px!important;
+ margin-left:auto!important;
+ margin-right:auto!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-fields input{
+ width:100%!important;
+}
+@media(max-width:560px){
+ body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel{width:100%!important;max-width:100%!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-fields{width:100%!important;max-width:100%!important}
+}
+
 </style>
