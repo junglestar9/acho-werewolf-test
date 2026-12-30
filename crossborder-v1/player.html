@@ -4111,11 +4111,11 @@ body:has(.lobby-home) .lobby-entry-card img{background:transparent!important;mix
  #player .player-identity-layout{grid-template-columns:minmax(0,1fr)}
 }
 
-/* 缩小玩家端头像选择区，避免抢占身份卡与能力面板空间 */
-#player .player-profile-side #playerAvatarBox{padding:9px!important;gap:7px}
-#player .player-profile-side .player-avatar-picker{max-width:190px;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-#player .player-profile-side .player-avatar-picker>.player-avatar-choice:not(.player-avatar-upload){width:100%;max-width:48px;justify-self:start}
-#player .player-profile-side .player-avatar-picker>.player-avatar-upload{width:38px;height:34px;line-height:32px;font-size:23px}
-#player .player-profile-side .player-avatar-picker:has(.player-avatar-custom-choice)>.player-avatar-upload{width:26px;height:26px;line-height:23px;font-size:18px}
-#player .player-profile-side .player-avatar-box>.muted{font-size:10px!important}
+/* 适度收紧玩家端头像区，保留清晰易选的头像尺寸 */
+#player .player-profile-side #playerAvatarBox{padding:11px!important;gap:8px}
+#player .player-profile-side .player-avatar-picker{max-width:260px;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#player .player-profile-side .player-avatar-picker>.player-avatar-choice:not(.player-avatar-upload){width:100%;max-width:66px;justify-self:start}
+#player .player-profile-side .player-avatar-picker>.player-avatar-upload{width:44px;height:38px;line-height:36px;font-size:25px}
+#player .player-profile-side .player-avatar-picker:has(.player-avatar-custom-choice)>.player-avatar-upload{width:28px;height:28px;line-height:25px;font-size:19px}
+#player .player-profile-side .player-avatar-box>.muted{font-size:11px!important}
 </style>
