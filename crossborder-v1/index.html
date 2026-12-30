@@ -715,7 +715,7 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
   color:transparent!important;
   font-size:0!important;
   line-height:0!important;
-  background:#100d0a url('./card-back.webp') center center/100% 100% no-repeat!important;
+  background:#000!important;
   box-shadow:0 8px 18px #0008!important;
 }
 #player .physical-player-card>.physical-card-back>*{display:none!important}
@@ -757,7 +757,7 @@ nav.host-tabs:not(.card-management-tabs){display:grid!important;grid-template-co
 
 
 #identityRevealModal .identity-reveal-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#identityRevealModal .identity-reveal-back{background:#100d0a url('./card-back.webp') center/100% 100% no-repeat}
+#identityRevealModal .identity-reveal-back{background:#000}
 #identityRevealModal .identity-reveal-front{z-index:3;transform:rotateY(180deg);}
 #identityRevealModal .identity-reveal-back{z-index:2}
 
@@ -2119,7 +2119,7 @@ async function renderPlayerIdentityCard(roleName,roleCode){
   let backImg=card.querySelector('.player-role-back-art');
   if(!backImg){backImg=document.createElement('img');backImg.className='player-role-back-art';backImg.alt='自定义身份牌卡背';card.appendChild(backImg);}
   const back=assets.find(a=>a.asset_key==='BACK_GLOBAL'&&a.enabled===true&&a.image_url);
-  const nextUrl=back?.image_url||'./card-back.webp';
+  const nextUrl=back?.image_url||'';
   if(backImg.dataset.assetUrl!==nextUrl){backImg.dataset.assetUrl=nextUrl;backImg.src=nextUrl;}
   return;
  }
@@ -2177,7 +2177,7 @@ function showPlayerIdentityReveal(roleName,publicState){
  modal.querySelector("#identityRevealRole").textContent=role;
  modal.querySelector("#identityRevealEmblem").textContent=emblems[role]||"✦";
  const front=modal.querySelector(".identity-reveal-front");const oldArt=front.querySelector("img");if(oldArt)oldArt.remove();front.classList.remove("has-art");
- getIdentityAssetsForPlayer().then(assets=>{if(!document.body.contains(modal)||modal.classList.contains("hidden"))return;const art=assets.find(a=>a.asset_type==="role_front"&&String(a.role_key||"").trim()===role);const globalBack=assets.find(a=>a.asset_key==="BACK_GLOBAL"&&a.enabled!==false&&a.image_url);const back=modal.querySelector(".identity-reveal-back");if(back)back.style.backgroundImage=globalBack?'url("'+globalBack.image_url+'")':"url('./card-back.webp')";if(art){const img=document.createElement("img");img.src=art.image_url;img.alt=role+"身份牌";front.prepend(img);front.classList.add("has-art");}});
+ getIdentityAssetsForPlayer().then(assets=>{if(!document.body.contains(modal)||modal.classList.contains("hidden"))return;const art=assets.find(a=>a.asset_type==="role_front"&&String(a.role_key||"").trim()===role);const globalBack=assets.find(a=>a.asset_key==="BACK_GLOBAL"&&a.enabled!==false&&a.image_url);const back=modal.querySelector(".identity-reveal-back");if(back)back.style.backgroundImage=globalBack?'url("'+globalBack.image_url+'")':"none";if(art){const img=document.createElement("img");img.src=art.image_url;img.alt=role+"身份牌";front.prepend(img);front.classList.add("has-art");}});
  modal.classList.remove("hidden");modal.classList.remove("is-revealed");
  const card=modal.querySelector(".identity-reveal-card");
  card.style.animation="none";void card.offsetWidth;card.style.animation="";
