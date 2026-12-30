@@ -4161,4 +4161,59 @@ body:has(#home.entry-mode) #home.entry-mode .lobby-back{position:fixed!important
  body:has(#home.entry-mode) #home.entry-mode .lobby-fields{margin-bottom:12px!important}
 }
 
+
+/* Refine player invitation heading to match the supplied gothic artwork */
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro h2{
+ order:1!important;
+ width:min(460px,72vw)!important;
+ height:clamp(88px,13vh,138px)!important;
+ margin:0 auto 0!important;
+ padding:0!important;
+ font-size:0!important;
+ line-height:0!important;
+ color:transparent!important;
+ background:url("assets/entry-gothic/lobby-title.png") center center/contain no-repeat!important;
+ text-shadow:none!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-kicker{
+ order:2!important;
+ font-family:"Noto Serif SC",serif!important;
+ font-size:clamp(10px,1.05vw,14px)!important;
+ letter-spacing:.48em!important;
+ color:#d8bd91!important;
+ margin:0 auto clamp(8px,1.4vh,15px)!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-moon-emblem{
+ order:3!important;
+ width:clamp(52px,5.5vw,74px)!important;
+ height:clamp(44px,5vh,62px)!important;
+ margin:0 auto 5px!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro p{
+ order:4!important;
+ font-size:clamp(29px,3.2vw,42px)!important;
+ margin:0 0 4px!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{display:none!important}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-action-block h3{
+ font-size:0!important;
+ color:transparent!important;
+ line-height:0!important;
+ margin:0 0 clamp(14px,2vh,22px)!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-action-block h3::after{
+ content:"输入你的入场凭证"!important;
+ display:block!important;
+ color:#f2d7aa!important;
+ font-size:clamp(22px,2.4vw,30px)!important;
+ line-height:1.3!important;
+ letter-spacing:.12em!important;
+}
+@media(max-width:560px){
+ body:has(#home.entry-mode) #home.entry-mode .lobby-intro h2{width:min(360px,78vw)!important;height:clamp(72px,12vh,104px)!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-kicker{font-size:10px!important;margin-bottom:6px!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-moon-emblem{width:52px!important;height:42px!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-intro p{font-size:clamp(25px,7vw,34px)!important}
+}
+
 </style>
