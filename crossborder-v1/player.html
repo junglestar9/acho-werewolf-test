@@ -4271,4 +4271,97 @@ body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{
  opacity:1!important;
 }
 
+
+/* Unified final player-entry composition */
+body:has(#home.entry-mode) #home.entry-mode{
+ width:min(940px,96vw)!important;
+ max-width:940px!important;
+ justify-content:center!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro{
+ width:100%!important;
+ margin:0 auto 10px!important;
+ align-items:center!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro h2{
+ width:min(720px,82vw)!important;
+ height:clamp(142px,19vh,190px)!important;
+ flex:0 0 auto!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-kicker{
+ order:2!important;
+ font-size:clamp(12px,1.2vw,16px)!important;
+ letter-spacing:.52em!important;
+ margin:0 auto 8px!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-moon-emblem{
+ order:3!important;
+ width:clamp(60px,6vw,82px)!important;
+ height:clamp(48px,5.5vh,68px)!important;
+ margin:0 auto 4px!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro p{
+ order:4!important;
+ font-size:clamp(34px,3.6vw,48px)!important;
+ line-height:1.18!important;
+ margin:0!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{
+ order:5!important;
+ display:block!important;
+ width:min(100%,700px)!important;
+ height:clamp(24px,3.4vh,36px)!important;
+ flex:0 0 auto!important;
+ margin:clamp(8px,1.2vh,14px) auto 0!important;
+ background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;
+ opacity:1!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel{
+ width:100%!important;
+ max-width:760px!important;
+ padding:0 8px!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-action-block h3{
+ margin:0 0 clamp(16px,2vh,22px)!important;
+}
+body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-action-block h3::after{
+ font-size:clamp(27px,2.8vw,36px)!important;
+ letter-spacing:.14em!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-fields{
+ max-width:700px!important;
+ gap:clamp(12px,1.7vh,17px)!important;
+ margin:0 auto clamp(24px,3vh,34px)!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-fields input{
+ height:clamp(64px,8.2vh,80px)!important;
+ font-size:clamp(18px,1.8vw,24px)!important;
+ padding-left:74px!important;
+ border-radius:12px!important;
+}
+body:has(#home.entry-mode) #home.entry-mode .lobby-action-block>button{
+ width:min(100%,610px)!important;
+}
+@media(max-width:560px){
+ body:has(#home.entry-mode) #home.entry-mode{width:100%!important;max-width:100%!important;padding:0 10px!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-intro h2{width:min(440px,88vw)!important;height:clamp(96px,15vh,132px)!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-kicker{font-size:10px!important;letter-spacing:.34em!important;margin-bottom:6px!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-moon-emblem{width:54px!important;height:44px!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-intro p{font-size:clamp(27px,7vw,36px)!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{width:96%!important;height:18px!important;margin-top:7px!important}
+ body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel{max-width:100%!important;padding:0 2px!important}
+ body:has(#home.entry-mode) #home.entry-mode #playerEntryPanel .lobby-action-block h3::after{font-size:20px!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-fields{max-width:100%!important;gap:9px!important;margin-bottom:14px!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-fields input{height:56px!important;font-size:16px!important;padding-left:58px!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-action-block>button{width:min(100%,420px)!important}
+}
+@media(max-height:760px){
+ body:has(#home.entry-mode) #home.entry-mode .lobby-intro h2{height:clamp(104px,15vh,142px)!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-moon-emblem{height:44px!important;width:56px!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-intro p{font-size:clamp(30px,3vw,38px)!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{height:22px!important;margin-top:6px!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-fields input{height:56px!important}
+ body:has(#home.entry-mode) #home.entry-mode .lobby-fields{margin-bottom:14px!important}
+}
+
 </style>
