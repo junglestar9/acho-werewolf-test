@@ -99,7 +99,7 @@ function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],eve
  const deathUpdate=updates.find((u:any)=>String(u.player_id)===String(actual.id));if(deathUpdate)deathUpdate.is_alive=false;else updates.push({player_id:actual.id,is_alive:false});
  if(String(actual.awakeningBaseRole||actual.privateState?.awakeningBaseRole||actual.originalRole||actual.role)==="witch"&&(actual.awakeningSkillChoices?.["AW-002"]||actual.privateState?.awakeningSkillChoices?.["AW-002"])?.enabled===true)actual.awakeningScentDeathRound=Number(e.round||1);
  const hunterSkillLocked=actual.privateState?.borrowedSkillLock?.role==="hunter"&&Number(actual.privateState?.borrowedSkillLock?.round)===Number(e.round||1)&&(actual.privateState?.borrowedSkillLock?.source!=="YIHUA"||e.phase==="night");
- if(!hunterSkillLocked&&(actual.copiedRole==="hunter"||actual.stolenRoleSkill==="hunter"||actual.role==="hunter"))e.pendingHunters.push(actual.seat);
+ if(!hunterSkillLocked&&(actual.copiedRole==="hunter"||actual.stolenRoleSkill==="hunter"||actual.privateState?.stolenRoleSkill==="hunter"||actual.role==="hunter"))e.pendingHunters.push(actual.seat);
  (e.publicEvents??=[]).push({text:actualReason,seat:actual.seat,name:actual.name});
  return true;
 }
@@ -469,7 +469,7 @@ Deno.serve(async req=>{
    result={...result,phase:e.phase,skippedHunterSeats:skipped,winner:win?.winner||null};
   }else if(action==="hunter_shot"||action==="hunter_pass"){
    if(host||!actor)return out({error:"players_only"},403);
-   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||(actor.role!=="hunter"&&actor.copiedRole!=="hunter"&&actor.stolenRoleSkill!=="hunter")||alive(actor))return out({error:"not_your_hunter_turn"},409);
+   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||(actor.role!=="hunter"&&actor.copiedRole!=="hunter"&&actor.stolenRoleSkill!=="hunter"&&actor.privateState?.stolenRoleSkill!=="hunter")||alive(actor))return out({error:"not_your_hunter_turn"},409);
    const actorIsSilenced=e.openingOperationsCompleted===true&&[...(Array.isArray(e.awakeningSilences)?e.awakeningSilences:[]),...(e.awakeningSilence?.enabled?[e.awakeningSilence]:[])].some((item:any)=>item?.enabled&&String(item.targetPlayerId)===String(actor.id));
    const awakeningBaseRole=String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actor.originalRole||actor.role||"");
    const hasIndependentHunterSkill=actor.copiedRole==="hunter"||actor.stolenRoleSkill==="hunter"||actor.privateState?.stolenRoleSkill==="hunter";
