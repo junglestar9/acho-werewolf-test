@@ -1,0 +1,30 @@
+name: Basic production runtime QA
+on:
+  push:
+    branches: ['qa/basic-production-20270101']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned browser driver
+        run: |
+          npm install --prefix "$RUNNER_TEMP/reconnect-qa" --no-save playwright@1.51.1
+          if ! command -v google-chrome >/dev/null; then "$RUNNER_TEMP/reconnect-qa/node_modules/.bin/playwright" install --with-deps chromium; fi
+      - name: Basic-only production browser smoke test
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/reconnect-qa-http.log 2>&1 &
+          export NODE_PATH="$RUNNER_TEMP/reconnect-qa/node_modules"
+          export CHROME_PATH="$(command -v google-chrome || true)"
+          node tests/basic-production-browser.cjs
+  full-game:
+    needs: browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: One 15-player ordinary game with production endpoints
+        run: node tests/basic-production-game.cjs
