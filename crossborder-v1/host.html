@@ -4341,6 +4341,16 @@ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-fields input:
   background-size:109% 286%,1px 52%,clamp(14px,4vw,2.5dvh) clamp(14px,4vw,2.5dvh),100% 100%!important;
   background-position:50% 46.6%,14.3% center,7.5% center,center!important;
  }
+ /* Preserve the printed key above the mobile recovery form, without moving the return button or either card. */
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-recover-tile .host-entry-tile-content{
+  gap:clamp(1px,.25dvh,4px)!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-recover-tile .host-entry-fields{
+  gap:clamp(2px,.4dvh,6px)!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-recover-tile .host-entry-fields input{
+  height:clamp(38px,9.4vw,5.3dvh)!important;
+ }
  body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-art-button{
   width:min(83%,27dvh)!important;min-height:0!important;margin:0!important;
  }
