@@ -4172,7 +4172,8 @@ body:has(#hostEntryPanel:not(.hidden)) .host-entry-back{
  left:clamp(18px,3.2vw,52px)!important;
  z-index:100!important;
 }
-/* Definitive host-entry width override: must remain after every legacy rule. */
+/* Host entry reference composition: preserve the compact/tablet layout and
+   scope desktop proportions to the entry screen, after all legacy rules. */
 @media(min-width:761px){
  body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
   width:min(100%,900px)!important;
@@ -4180,6 +4181,74 @@ body:has(#hostEntryPanel:not(.hidden)) .host-entry-back{
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
   gap:clamp(22px,3vw,36px)!important;
   margin:0 auto!important;
+ }
+}
+@media(min-width:1024px) and (min-height:621px){
+ body:has(#hostEntryPanel:not(.hidden)) main{
+  padding-top:0!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel.host-entry-screen{
+  max-width:none!important;
+  max-height:none!important;
+  justify-content:flex-start!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-title{
+  flex:0 0 29dvh!important;
+  height:29dvh!important;
+  align-items:flex-start!important;
+  margin:0 0 -.6dvh!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-title img{
+  width:min(48vw,67.3dvh)!important;
+  height:auto!important;
+  max-height:29dvh!important;
+  object-fit:contain!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
+  width:min(100%,66vw,120dvh)!important;
+  max-width:none!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:clamp(18px,2vw,42px)!important;
+  align-items:stretch!important;
+  margin:0 auto!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{
+  aspect-ratio:.885!important;
+  max-height:64dvh!important;
+ }
+ /* Normalize the pre-existing transparent image margins without changing assets. */
+ body:has(#hostEntryPanel:not(.hidden)) .host-create-tile .host-entry-panel-art{
+  inset:.3% auto auto -2.25%!important;
+  width:105%!important;
+  height:104.2%!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile-content{
+  position:absolute!important;
+  left:50%!important;
+  bottom:16%!important;
+  transform:translateX(-50%)!important;
+  width:80%!important;
+  margin:0!important;
+  justify-content:flex-end!important;
+  gap:clamp(8px,1.3dvh,14px)!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-create-tile .host-entry-tile-content{
+  margin:0!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-fields{
+  gap:clamp(8px,1.1dvh,12px)!important;
+  margin:0 0 4px!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-fields input{
+  height:clamp(44px,6.15dvh,62px)!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button{
+  width:min(82%,350px)!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-back{
+  top:clamp(10px,1.8dvh,20px)!important;
+  left:clamp(12px,1.2vw,24px)!important;
+  width:clamp(150px,14vw,235px)!important;
  }
 }
 </style>
