@@ -1,0 +1,14 @@
+name: Basic release checks
+on:
+  push:
+    branches: ['main', 'release/basic-20270101']
+  pull_request:
+    branches: ['main']
+permissions:
+  contents: read
+jobs:
+  basic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tests/basic-release.test.cjs
