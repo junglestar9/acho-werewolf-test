@@ -48,19 +48,19 @@ async function main(){
  const res=await fetch(url+'/functions/v1/acho-effect-card-library',{method:'POST',headers:{'Content-Type':'application/json','apikey':key},body:JSON.stringify({roomCode:code,hostToken,action:'list'})});const d=await res.json();assert(res.ok&&!d.error,'library unavailable');const card=d.cards.find(x=>x.card_code==='YIHUAJEMU'&&x.enabled===true);assert(card,'card unavailable');cardId=card.id;
  stage='assign one card no other effects';
  await host('set_manual_roles',{assignments:{1:'wolf',2:'wolf',3:'witch',4:'seer',5:'hunter',6:'villager',7:'villager',8:'villager',9:'villager',10:'villager',11:'villager',12:'villager',13:'villager'}});
- await host('set_effect_card_assignments',{assignments:{6:[cardId],7:[cardId],8:[cardId],9:[cardId],10:[cardId],13:[cardId]}});await host('set_rules',{rules:{victoryMode:'parity',tieMode:'runoff',witchSelfSave:false,hunterPoisonShot:true,wolfSelfAttack:true,revealVotes:true}});await host('set_flow_modes',{nightMode:'auto',dayMode:'auto'});await host('start_game');
+ await host('set_effect_card_assignments',{assignments:{6:[cardId],7:[cardId],8:[cardId],9:[cardId],10:[cardId],11:[cardId],13:[cardId]}});await host('set_rules',{rules:{victoryMode:'parity',tieMode:'runoff',witchSelfSave:false,hunterPoisonShot:true,wolfSelfAttack:true,revealVotes:true}});await host('set_flow_modes',{nightMode:'auto',dayMode:'auto'});await host('start_game');
  let s=await hstate();const opening=engine(s).openingOperationsDeadline;assert(phase(s)==='opening'&&engine(s).players.every(x=>!(x.awakeningSkills||[]).length),'wrong opening/awakening');
 
  stage='opening choose target and verify consume only at settlement';
  await reject(()=>choose(6,6),/HTTP 400|移花接木请先选择/);
- const choices={6:4,7:3,8:5,9:1,10:12,13:4};
+ const choices={6:4,7:3,8:5,9:1,10:12,11:3,13:4};
  for(const [seat,target] of Object.entries(choices)){const q=await choose(Number(seat),target);assert(q.ok&&q.decision==='use','choice not saved')}
  const early=await pstate(pick(6));assert(early.me.effectCardsUsed===0&&early.me.effectCards.length===1&&!early.me.stolenRoleSkill,'copy happened before opening ended');
  await until(opening);s=await hstate();if(phase(s)==='opening')await host('finish_opening_operations');s=await hstate();assert(phase(s)==='night','opening not settled');
- const expected={6:'seer',7:'witch',8:'hunter',9:null,10:null,13:'seer'};
+ const expected={6:'seer',7:'witch',8:'hunter',9:null,10:null,11:'witch',13:'seer'};
  for(const [seat,role] of Object.entries(expected)){const q=await pstate(pick(Number(seat)));assert(q.role==='villager'&&(q.me.stolenRoleSkill||null)===role&&q.me.effectCardsUsed===1&&q.me.effectCards.length===0,'copy/consume mismatch seat '+seat);report('OPENING_RESULT',{seat:Number(seat),role:q.role,skill:role,used:q.me.effectCardsUsed});}
  const records=(s.hostState?.usageRecords||[]).filter(x=>x.event_type==='effect_card_used'&&x.payload?.cardCode==='YIHUAJEMU');
- assert(records.length===6&&records.filter(x=>x.payload.outcome==='failed').length===2,'host records mismatch');
+ assert(records.length===7&&records.filter(x=>x.payload.outcome==='failed').length===2,'host records mismatch');
  stage='first night actual stolen skills';if(Number(engine(s).nightStep??-1)<0&&!engine(s).pendingRole&&!engine(s).activeRole)await host('next_night_role',{expectedStep:-1});
  const done=new Set();
  let nativeWitchCanSave=null,nativeWitchCanPoison=null;
@@ -68,7 +68,7 @@ async function main(){
  assert(['wolf','witch','seer'].includes(role)&&!done.has(role),'unexpected night role '+role);
  if(role==='wolf'){for(const a of [pick(1),pick(2)])assert((await player(a,'wolf_vote',{targetSeat:5})).submitted,'wolf attack failed');}
  else if(role==='witch'){
- const select=await player(pick(7),'witch_select_stolen_potion',{potionType:'poison'});assert(select.selected&&select.potionType==='poison','potion selection failed');
+ const [select,retainedSelect]=await Promise.all([player(pick(7),'witch_select_stolen_potion',{potionType:'poison'}),player(pick(11),'witch_select_stolen_potion',{potionType:'save'})]);assert(select.selected&&select.potionType==='poison'&&retainedSelect.selected&&retainedSelect.potionType==='save','potion selection failed');
  const [native,saveDenied,poisonDenied,passDenied]=await Promise.all([pstate(pick(3)),reject(()=>player(pick(3),'witch_save',{targetSeat:5}),/role_not_allowed/),reject(()=>player(pick(3),'witch_poison',{targetSeat:9}),/role_not_allowed/),reject(()=>player(pick(3),'witch_pass'),/role_not_allowed/)]);
  nativeWitchCanSave=native.canWitchSave;nativeWitchCanPoison=native.canWitchPoison;
  assert(nativeWitchCanSave===false&&nativeWitchCanPoison===false&&saveDenied&&poisonDenied&&passDenied,'native first-night witch skills not blocked');
@@ -90,17 +90,18 @@ async function main(){
  report('HUNTER_QUEUE',{pending,poisonShotRule:true});
  for(let i=0;i<2;i++){
  const e=engine(s),seat=Number(e.pendingHunters[0]);assert([5,8].includes(seat)&&Number(e.hunterTurnDeadline)-Number(e.hunterIntroDeadline)===10000,'unexpected hunter turn');
- await until(e.hunterIntroDeadline);const target=seat===5?11:12;
+ await until(e.hunterIntroDeadline);const target=seat===5?9:12;
  const hit=await pday(pick(seat),'hunter_shot',{targetSeat:target});assert(hit.ok,'hunter shot failed');report('HUNTER_SHOT',{seat,target});
  s=await hstate();
  }
  assert(phase(s)==='day','hunter queue did not finish');
- const [seer,witch,unused,original]=await Promise.all([pstate(pick(6)),pstate(pick(7)),pstate(pick(13)),pstate(pick(4))]);
+ const [seer,witch,unused,original,storedPotion]=await Promise.all([pstate(pick(6)),pstate(pick(7)),pstate(pick(13)),pstate(pick(4)),pstate(pick(11))]);
  assert(seer.privateState?.stolenRoleSkillUsed===true&&seer.privateState?.privateResult?.role==='wolf','stolen check result/consumption not persisted');
  assert(witch.privateState?.stolenPotion?.type==='poison'&&witch.privateState?.stolenPotion?.used===true,'stolen poison not consumed');
  assert(unused.me.stolenRoleSkill==='seer'&&unused.stolenRoleSkillUsed!==true&&unused.role==='villager','unused copied seer not retained');
  assert(original.role==='seer'&&original.me.alive===true,'original seer identity altered');
- const dead=engine(s).players.filter(p=>p.alive===false).map(p=>Number(p.seat));assert([5,8,11,12].every(x=>dead.includes(x)),'shot or poison death not persisted');
+ assert(storedPotion.me.alive&&storedPotion.privateState?.stolenPotion?.type==='save'&&storedPotion.privateState?.stolenPotion?.used===false,'unused borrowed save not retained');report('UNUSED_POTION_RETAINED',{seat:11,type:'save'});
+ const dead=engine(s).players.filter(p=>p.alive===false).map(p=>Number(p.seat));assert([5,8,9,12].every(x=>dead.includes(x)),'shot or poison death not persisted');
  const hist=engine(s).hunterHistory||[];assert(hist.filter(x=>x.action==='shot'&&[5,8].includes(Number(x.hunterSeat))).length===2,'hunter history missing');
 
  const round=1;const aliveActors=actors.filter(a=>engine(s).players.some(p=>Number(p.seat)===a.seat&&p.alive!==false));assert(aliveActors.length===9,'expected nine living players');
@@ -202,11 +203,12 @@ async function main(){
  const done2=new Set();
  for(let i=0;i<9;i++){s=await hstate();let e=engine(s);if(e.nightComplete)break;let role=e.activeRole;if(e.pendingRole){role=e.pendingRole;await until(e.roleIntroDeadline);await host('role_intro_timeout')}
  assert(['wolf','witch','seer'].includes(role)&&!done2.has(role),'unexpected night2 role '+role);
- if(role==='wolf'){for(const a of [pick(1),pick(2)])assert((await player(a,'wolf_vote',{targetSeat:9})).submitted,'wolf attack failed');}
+ if(role==='wolf'){for(const a of [pick(1),pick(2)])assert((await player(a,'wolf_vote',{targetSeat:6})).submitted,'wolf attack failed');}
  else if(role==='witch'){
- const original=await pstate(pick(3));assert(original.me.alive&&original.canWitchSave===true&&original.canWitchPoison===true,'native second-night potions not restored');
- const saved=await player(pick(3),'witch_save',{targetSeat:9});assert(saved.submitted,'original witch second-night save denied');
- report('NATIVE_WITCH_RESTORED',{saveButton:true,poisonButton:true,nativeSaveSubmitted:true,target:9});
+ const [original,borrowed]=await Promise.all([pstate(pick(3)),pstate(pick(11))]);assert(original.me.alive&&original.canWitchSave===true&&original.canWitchPoison===true,'native second-night potions not restored');assert(borrowed.canWitchSave===true&&borrowed.privateState?.stolenPotion?.used===false,'borrowed potion unavailable second night');
+ const poison=await player(pick(3),'witch_poison',{targetSeat:2});assert(poison.submitted,'original witch second-night poison denied');
+ const saved=await player(pick(11),'witch_save',{targetSeat:6});assert(saved.submitted,'retained borrowed potion second-night save denied');
+ report('NATIVE_WITCH_RESTORED',{saveButton:true,poisonButton:true,nativePoisonSubmitted:true,borrowedSaveSubmitted:true,target:6});
  }else{
  const [original,borrower]=await Promise.all([pstate(pick(4)),pstate(pick(13))]);
  assert(original.canSeerCheck===true&&borrower.canSeerCheck===true,'native seer or retained borrowed check not available');
@@ -219,9 +221,9 @@ async function main(){
  }
  assert(done2.size===3&&engine(s).nightComplete,'night2 incomplete');
  await api('resolve',{roomCode:code,hostToken});s=await hstate();
- const [native2,originalSeer2,borrower2,saved9]=await Promise.all([pstate(pick(3)),pstate(pick(4)),pstate(pick(13)),pstate(pick(9))]);
- assert(native2.privateState?.used?.save===true&&native2.privateState?.used?.poison!==true&&saved9.me.alive===true,'native save/independent poison status or rescue incorrect');
+ const [native2,originalSeer2,borrower2,saved6,potion11,poisoned2]=await Promise.all([pstate(pick(3)),pstate(pick(4)),pstate(pick(13)),pstate(pick(6)),pstate(pick(11)),pstate(pick(2))]);
+ assert(native2.privateState?.used?.poison===true&&native2.privateState?.used?.save!==true&&saved6.me.alive===true&&poisoned2.me.alive===false&&potion11.privateState?.stolenPotion?.used===true,'native poison/independent potion status or retained rescue incorrect');
  assert(originalSeer2.privateState?.privateResult?.seat===2&&borrower2.privateState?.stolenRoleSkillUsed===true,'second-night check results not recorded');
- report('GAME_PASS',{roomCode:code,successCopies:4,failedConsumed:2,ownerIdentityRetained:true,stolenCheck:true,stolenPoison:true,unusedSeerUsedNight2:true,hunterShots:2,hostRecords:6,nativeWitchFirstNightBlocked:true,nativeWitchRecovered:true,nativeSeerRecovered:true,normalVotes:recorded,conflicts:metrics.voteConflicts});
+ report('GAME_PASS',{roomCode:code,successCopies:5,failedConsumed:2,ownerIdentityRetained:true,stolenCheck:true,stolenPoison:true,unusedPotionUsedNight2:true,unusedSeerUsedNight2:true,hunterShots:2,hostRecords:7,nativeWitchFirstNightBlocked:true,nativeWitchRecovered:true,nativeSeerRecovered:true,normalVotes:recorded,conflicts:metrics.voteConflicts});
 }
 main().catch(e=>{report('FAILED',{stage,roomCode:code||null,error:String(e.message).split('\n')[0].slice(0,220)});process.exitCode=1}).finally(async()=>{if(code&&hostToken){try{const s=await hstate();if(s.publicState?.status==='in_game'||s.publicState?.status==='waiting')await host('end_game');report('ISOLATED_TEST_ENDED',{roomCode:code})}catch(e){report('ISOLATED_TEST_NOT_CLEANED',{roomCode:code})}}});
