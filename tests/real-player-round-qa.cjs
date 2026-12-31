@@ -121,25 +121,45 @@ async function main(){
  const aliveActors=actors.filter(a=>engine(s).players.find(p=>Number(p.seat)===a.seat)?.alive!==false);
  assert(aliveActors.length===11&&!aliveActors.some(a=>a.seat===victim.seat||a.seat===poisonedWolf.seat),'night elimination result mismatch');
  report('NIGHT_RESOLVED',{phase:phase(s),alive:aliveActors.length,eliminated:[victim.seat,poisonedWolf.seat],actions:4,nightHistory:(engine(s).nightHistory||[]).length});
+
  stage='day speaking flow';
  await host('start_day_flow');
- const spoken=[];
- // Follow the normal 20-second speaking timers. Host rotates after each speaker finishes.
- for(let i=0;i<aliveActors.length;i++){
+ const spoken=[],spokenSet=new Set();
+ // Backend may advance a 20s speaker automatically before the player's timeout request.
+ // Observe authoritative state first; only issue the normal player fallback if still unchanged.
+ for(let loop=0;loop<aliveActors.length+6;loop++){
   s=await hstate();const f=engine(s).dayFlow;
-  assert(f?.stage==='speech'&&f.currentSeat,'speaker missing');
-  const a=pick(f.currentSeat);spoken.push(a.seat);await until(f.deadline);
-  await pday(a,'speech_timeout');
-  report('SPEECH_COMPLETE',{seat:a.seat});
+  if(f?.stage!=='speech')break;
+  assert(f.currentSeat,'speaker missing');
+  const a=pick(f.currentSeat);if(!spokenSet.has(a.seat)){spoken.push(a.seat);spokenSet.add(a.seat)}
+  await until(f.deadline);
+  let latest=await hstate(),now=engine(latest).dayFlow;
+  let source='server';
+  if(now?.stage==='speech'&&Number(now.currentSeat)===a.seat){
+   try{await pday(a,'speech_timeout');source='player_timeout_fallback'}catch(err){if(!/not_your_speech_turn|speech_not_active|speech_not_expired/.test(err.message))throw err;source='server_race';}
+   latest=await hstate();now=engine(latest).dayFlow;
+  }
+  if(now?.stage==='speech'&&Number(now.currentSeat)===a.seat){await sleep(500);continue}
+  report('SPEECH_COMPLETE',{seat:a.seat,source,nextSeat:now?.currentSeat||null,nextStage:now?.stage||null});
  }
- s=await hstate();assert(engine(s).dayFlow?.stage==='speech_complete','speaking not complete');
+ s=await hstate();assert(['speech_complete','discussion','voting'].includes(engine(s).dayFlow?.stage)||phase(s)==='voting','speaking not complete');
  stage='public discussion';
- await host('start_day_discussion');s=await hstate();const flow=engine(s).dayFlow;assert(flow?.stage==='discussion','discussion missing');
- report('DISCUSSION_STARTED',{durationSeconds:Math.round((flow.deadline-Date.now())/1000)});
- await until(flow.deadline);
- await host('day_flow_tick');s=await hstate();assert(phase(s)==='voting','voting did not open');
+ if(engine(s).dayFlow?.stage==='speech_complete'){await host('start_day_discussion');s=await hstate()}
+ const flow=engine(s).dayFlow;
+ if(flow?.stage==='discussion'){
+  report('DISCUSSION_STARTED',{durationSeconds:Math.round((flow.deadline-Date.now())/1000)});
+  await until(flow.deadline);
+  s=await hstate();
+  let auto=phase(s)==='voting';
+  if(!auto&&engine(s).dayFlow?.stage==='discussion'){
+   try{await host('day_flow_tick')}catch(e){if(!/day_flow_not_active|day_flow_stage_invalid|day_flow_not_expired/.test(e.message))throw e}
+   s=await hstate();
+  }
+  report('DISCUSSION_COMPLETE',{auto,phase:phase(s)});
+ }
+ assert(phase(s)==='voting','voting did not open');
  const votingDeadline=engine(s).dayFlow?.deadline;
- report('VOTING_OPEN',{eligible:aliveActors.length});
+ report('VOTING_OPEN',{eligible:aliveActors.length,remainingMs:Math.max(0,Number(votingDeadline)-Date.now())});
  stage='submit eleven real votes';
  const voteStart=Date.now();
  const voteResults=await Promise.allSettled(aliveActors.map(async(a,index)=>{
@@ -149,16 +169,23 @@ async function main(){
   report('PLAYER_VOTE',{seat:a.seat,target,submitted:true});
  }));
  const failed=voteResults.map((v,index)=>v.status==='rejected'?{seat:aliveActors[index].seat,error:String(v.reason?.message).slice(0,180)}:null).filter(Boolean);
- s=await hstate();const votes=(engine(s).actions||[]).filter(x=>x.kind==='vote');const submitted=new Set(votes.map(x=>x.playerId)).size;
- report('VOTE_METRICS',{eligible:aliveActors.length,submitted,failed,conflictRetries:metrics.voteConflicts,elapsedMs:Date.now()-voteStart});
- if(submitted<aliveActors.length)await until(votingDeadline);
+ const accepted=voteResults.filter(v=>v.status==='fulfilled').length;
+ report('VOTE_METRICS',{eligible:aliveActors.length,accepted,failed,conflictRetries:metrics.voteConflicts,elapsedMs:Date.now()-voteStart});
+ s=await hstate();
+ if(phase(s)==='voting'&&accepted<aliveActors.length){await until(votingDeadline);s=await hstate()}
  stage='resolve vote and winner';
- await day('resolve_vote');s=await hstate();const final=engine(s),pub=s.publicState||{};
+ // If the live backend already resolved, inspect its history rather than sending a duplicate resolution.
+ if(phase(s)==='voting'){
+  try{await day('resolve_vote')}catch(e){if(!/not_voting_phase/.test(e.message))throw e}
+ }
+ s=await hstate();const final=engine(s),pub=s.publicState||{};
+ const history=final.dayVoteHistory||[],last=history[history.length-1]||{};
+ const recorded=(last.votes||[]).filter(v=>!v.abstain&&v.target).length;
+ report('SETTLEMENT_RECORDED',{status:pub.status||final.status,phase:phase(s),winner:pub.winner||final.winner||null,votes:recorded,eligible:aliveActors.length,eliminated:(last.eliminated||[]).map(p=>p.seat)});
  assert(pub.status==='ended'||final.status==='ended','game did not end');
  assert(wolves.every(w=>final.players.find(a=>Number(a.seat)===w.seat)?.alive===false),'wolves not eliminated');
  assert(pub.winner||final.winner,'missing winner');
- const history=final.dayVoteHistory||[];
- report('GAME_COMPLETE',{roomCode:code,winner:pub.winner||final.winner,round:final.round,realPlayers:N,votes:submitted,eligibleVotes:aliveActors.length,missingVotes:failed,nightActions:4,speeches:spoken,nightHistory:(final.nightHistory||[]).length,dayVoteHistory:history.length,bots:0,awakening:0,effects:0,metrics});
- if(submitted<aliveActors.length)process.exitCode=1;
+ report('GAME_COMPLETE',{roomCode:code,winner:pub.winner||final.winner,round:final.round,realPlayers:N,votes:recorded,acceptedVotes:accepted,eligibleVotes:aliveActors.length,missingVotes:failed,nightActions:4,speeches:spoken,nightHistory:(final.nightHistory||[]).length,dayVoteHistory:history.length,bots:0,awakening:0,effects:0,metrics});
+ if(recorded<aliveActors.length)process.exitCode=1;
 }
 main().catch(e=>{report('FAILED',{stage,roomCode:code||null,error:String(e.message).slice(0,350)});process.exitCode=1});
