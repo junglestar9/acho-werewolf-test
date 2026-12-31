@@ -48,11 +48,17 @@ async function night(n,knife,poison){
  for(let i=0;i<10;i++){s=await hstate();let e=engine(s);if(e.nightComplete)break;let role=e.activeRole;if(e.pendingRole){role=e.pendingRole;await until(e.roleIntroDeadline);await host('role_intro_timeout')}
  assert(['wolf','witch','seer'].includes(role)&&!done.has(role),'unexpected role '+role);
  if(role==='wolf'){for(const a of livingWolves)assert((await player(a,'wolf_vote',{targetSeat:knife})).submitted,'wolf attack failed');}
- else if(role==='witch'){assert(n===1,'dead witch acted before revival');assert((await player(pick(3),'witch_poison',{targetSeat:poison})).submitted,'witch poison failed');}
+ else if(role==='witch'){
+ if(n===1){assert((await player(pick(3),'witch_poison',{targetSeat:poison})).submitted,'witch poison failed');}
+ else {const dead=await pstate(pick(3));assert(dead.me.alive===false&&!dead.canWitchSave&&!dead.canWitchPoison,'dead witch permitted action before revival');
+ let tick=await hstate(),e2=engine(tick);if(e2.activeRole==='witch'){const deadline=Number(e2.roleTurnDeadline);await until(deadline);tick=await hstate();e2=engine(tick);if(e2.activeRole==='witch'){try{await host('role_turn_timeout_fallback',{expectedRole:'witch',expectedStep:Number(e2.nightStep)})}catch(err){if(!err.message.includes('role_turn_not_active'))throw err}}}
+ report('DEAD_ROLE_TIMED_OUT',{round:n,seat:3,alive:false,actionAllowed:false});
+ }
+ }
  else assert((await player(pick(4),'seer_check',{targetSeat:livingWolves[0].seat})).submitted,'seer check failed');
  done.add(role);s=await hstate();e=engine(s);if(!e.nightComplete&&e.activeRole===role)await host('next_night_role',{expectedStep:Number(e.nightStep)});
  }
- assert(done.size===(n===1?3:2)&&engine(s).nightComplete,'night incomplete');await api('resolve',{roomCode:code,hostToken});s=await hstate();
+ assert((n===1?done.size===3:done.has('wolf')&&done.has('seer'))&&engine(s).nightComplete,'night incomplete');await api('resolve',{roomCode:code,hostToken});s=await hstate();
  assert(phase(s)==='day','night did not resolve');report('NIGHT_RESOLVED',{round:n,roles:[...done],dead:engine(s).players.filter(p=>p.alive===false).map(p=>p.seat)});return s;
 }
 async function main(){
