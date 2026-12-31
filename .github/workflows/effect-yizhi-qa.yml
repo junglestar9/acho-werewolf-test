@@ -1,0 +1,11 @@
+name: Isolated YIZHI card QA
+on:
+  push:
+    branches: ['qa/effect-yizhi-20270101']
+jobs:
+  card-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/effect-yizhi-qa.cjs
