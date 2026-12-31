@@ -1,0 +1,29 @@
+name: Live danmaku projection QA
+on:
+  push:
+    branches: ['qa/danmaku-projection-20261231']
+permissions:
+  contents: read
+jobs:
+  projection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned browser driver
+        run: |
+          npm install --prefix "$RUNNER_TEMP/danmaku-qa" --no-save playwright@1.51.1
+          if ! command -v google-chrome >/dev/null; then "$RUNNER_TEMP/danmaku-qa/node_modules/.bin/playwright" install --with-deps chromium; fi
+      - name: Run actual room and browser projection test
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/danmaku-qa-http.log 2>&1 &
+          export NODE_PATH="$RUNNER_TEMP/danmaku-qa/node_modules"
+          export CHROME_PATH="$(command -v google-chrome || true)"
+          node tests/live-danmaku-projection.cjs
+      - name: Save screenshots of synthetic test players only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: danmaku-projection-qa
+          path: /tmp/danmaku-projection-qa/
+          retention-days: 1
