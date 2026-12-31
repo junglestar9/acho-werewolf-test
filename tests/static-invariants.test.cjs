@@ -478,3 +478,9 @@ test('effect cards are visible in opening and BUXIN stays passive without activa
   assert(!page.includes('if(effectBox&&phase!=="waiting"&&phase!=="opening"&&phase!=="ended"'));
  }
 });
+
+
+test('player-side rebel chat omits the linkable player ID while host records retain it',()=>{
+ assert(state.includes('return rebelled?{...m,player_id:null,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"}:m;'));
+ assert(state.includes('if(rebelled)return {...m,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"}'));
+});
