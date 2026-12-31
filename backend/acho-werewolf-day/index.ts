@@ -493,6 +493,14 @@ Deno.serve(async req=>{
     e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:null,action:"pass"});
     events.push({audience:"host",event_type:"hunter_passed",payload:{hunterSeat:actor.seat}});
    }
+   // 万镜复制的反击是本局一次机会；行动结束时保留技能并标记已使用。
+   if(!silenceBlocksNativeHunter&&(actor.copiedRole==="hunter"||actor.privateState?.copiedRole==="hunter")){
+    actor.copiedSkillUsed=true;
+    actor.privateState={...(actor.privateState||{}),copiedSkillUsed:true};
+    const existing=updates.find((u:any)=>String(u.player_id)===String(actor.id));
+    if(existing)existing.private_state={...(existing.private_state||{}),...actor.privateState};
+    else updates.push({player_id:actor.id,private_state:actor.privateState});
+   }
    // 本次开枪已经消耗当前游侠行动；若目标触发守护，先停在待裁定状态，不推进下一位游侠。
    e.pendingHunters.shift();
    let win=null;
