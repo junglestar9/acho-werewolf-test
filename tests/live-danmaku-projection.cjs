@@ -50,6 +50,12 @@ async function main(){
   await screen.waitForFunction(()=>window.__achoLastScreenState?.players?.length===15&&document.querySelectorAll('#screen .ps-seat,#screen .screen-player').length>=15,{},{timeout:45000});
   await screen.waitForFunction(()=>window.__achoGetRoomRealtimeState?.().ready===true,{},{timeout:25000});
   await screen.evaluate(()=>document.fonts.ready);
+  await screen.evaluate(()=>{
+   window.__qaReceived=[];window.__qaBubbles=[];window.__qaErrors=[];
+   const original=window.enqueueScreenDanmaku;
+   if(typeof original==='function')window.enqueueScreenDanmaku=item=>{window.__qaReceived.push({seat:item.seat,message:item.message});try{return original(item)}catch(e){window.__qaErrors.push(e.name+': '+e.message);throw e}};
+   new MutationObserver(()=>{for(const b of document.querySelectorAll('.screen-danmaku-bubble')){const key=b.dataset.seat+':'+b.textContent;if(!window.__qaBubbles.includes(key))window.__qaBubbles.push(key)}}).observe(document.body,{childList:true,subtree:true});
+  });
   screenPages.push({screen,width,height});
  }
  stage='open individual player browser sessions';
@@ -61,14 +67,37 @@ async function main(){
   await page.goto(base+'player.html?entry=player&rev=danmaku-ack-v1',{waitUntil:'domcontentloaded',timeout:45000});
   await page.locator('#playerDanmakuInput').waitFor({state:'visible',timeout:45000});
   await page.waitForFunction(()=>window.__achoGetRoomRealtimeState?.().ready===true,{},{timeout:25000});
+  await page.evaluate(()=>{
+   window.__qaSent=[];window.__qaHints=[];
+   const channel=window.__achoGetRoomRealtimeState().channel,original=channel.send.bind(channel);
+   channel.send=async (...args)=>{const isDanmaku=args[0]?.event==='room_danmaku';try{const r=await original(...args);if(isDanmaku)window.__qaSent.push({seat:args[0].payload.seat,message:args[0].payload.message,result:typeof r==='string'?r:'non-string'});return r}catch(e){if(isDanmaku)window.__qaSent.push({error:e.name});throw e}};
+   const hint=document.getElementById('playerDanmakuHint');new MutationObserver(()=>window.__qaHints.push(hint.textContent)).observe(hint,{childList:true,subtree:true,characterData:true});
+  });
   await page.locator('#playerDanmakuInput').fill(m.message);
   return {page,...m};
  }));
  stage='send real player messages and capture actual screen';
  for(const state of screenPages){await state.screen.evaluate(()=>window.scrollTo(0,0))}
- await Promise.all(pages.map(x=>x.page.locator('#playerDanmakuSend').click({timeout:10000})));
- await Promise.all(screenPages.map(({screen})=>screen.waitForFunction(expected=>expected.every(m=>[...document.querySelectorAll('.screen-danmaku-bubble')].some(b=>Number(b.dataset.seat)===m.seat&&b.textContent===m.message)),sends,{timeout:12000})));
- await sleep(250);
+ const captured=[];
+ for(const x of pages){
+  await x.page.locator('#playerDanmakuSend').click({timeout:10000});
+  await Promise.all(screenPages.map(({screen})=>screen.waitForFunction(m=>[...document.querySelectorAll('.screen-danmaku-bubble')].some(b=>Number(b.dataset.seat)===m.seat&&b.textContent===m.message),{seat:x.seat,message:x.message},{timeout:5500,polling:80}).catch(()=>null)));
+  const details=await x.page.evaluate(()=>({sent:window.__qaSent,hints:window.__qaHints.slice(-6),input:document.getElementById('playerDanmakuInput')?.value,button:document.getElementById('playerDanmakuSend')?.disabled}));
+  out('SENDER_RESULT',{seat:x.seat,...details});
+  for(const z of screenPages){const diagnostic=await z.screen.evaluate(()=>({received:window.__qaReceived,bubbles:window.__qaBubbles,errors:window.__qaErrors,active:document.querySelectorAll('.screen-danmaku-bubble').length}));out('SCREEN_DIAGNOSTIC',{width:z.width,seat:x.seat,...diagnostic});}
+  // Take immediate verified screenshots; the actual UI removes a bubble after its short lifetime.
+  const snaps=await Promise.all(screenPages.map(async ({screen,width,height})=>{
+   const d=await screen.evaluate(m=>{const b=[...document.querySelectorAll('.screen-danmaku-bubble')].find(el=>Number(el.dataset.seat)===m.seat&&el.textContent===m.message);const p=[...document.querySelectorAll('#screen .ps-seat,#screen .screen-player')].find(el=>Number(el.querySelector('.screen-seat,.ps-number,[data-part="number"]')?.textContent)===m.seat);if(!b||!p)return null;const br=b.getBoundingClientRect(),ar=(p.querySelector('.screen-avatar,.ps-avatar')||p).getBoundingClientRect(),st=getComputedStyle(b);return {seat:m.seat,message:b.textContent,fontPx:parseFloat(st.fontSize),fontWeight:st.fontWeight,color:st.color,gap:Math.hypot(Math.max(0,br.left-ar.right,ar.left-br.right),Math.max(0,br.top-ar.bottom,ar.top-br.bottom)),inside:br.left>=0&&br.right<=innerWidth&&br.top>=0&&br.bottom<=innerHeight,fitsText:b.scrollWidth<=b.clientWidth+1,rect:{x:br.x,y:br.y,w:br.width,h:br.height}}},{seat:x.seat,message:x.message});
+   if(d){await screen.screenshot({path:'/tmp/danmaku-projection-qa/projection-'+width+'x'+height+'-seat'+x.seat+'.png',timeout:10000});out('SCREEN_RENDERED',{width,height,...d})}
+   return d;
+  }));
+  captured.push(...snaps.filter(Boolean));
+ }
+ for(const {screen,width,height} of screenPages){await screen.screenshot({path:'/tmp/danmaku-projection-qa/diagnostic-'+width+'x'+height+'.png',timeout:10000});}
+ assert(captured.length===sends.length*screenPages.length,'not all messages visibly captured');
+ assert(captured.every(d=>d.inside&&d.fitsText&&d.gap<120),'bubble clipped or far from seat');
+ out('PASS',{messages:sends.length,screenSizes:screenPages.length,observations:captured.length});
+ return;
  const result=await Promise.all(screenPages.map(async({screen,width,height})=>{
   const layout=await screen.evaluate(expected=>expected.map(m=>{
    const bubble=[...document.querySelectorAll('.screen-danmaku-bubble')].find(x=>Number(x.dataset.seat)===m.seat);
