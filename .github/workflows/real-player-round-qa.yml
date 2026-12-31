@@ -1,0 +1,14 @@
+name: Real player round QA
+on:
+  push:
+    branches: ['qa/real-player-round-20261231']
+permissions:
+  contents: read
+jobs:
+  game-round:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run one standard game through the genuine player and host APIs
+        run: node tests/real-player-round-qa.cjs
