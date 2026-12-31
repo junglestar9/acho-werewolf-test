@@ -4265,82 +4265,91 @@ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-fields input:
 }
 
 </style>
+
 <style id="mobile-host-entry-layout">
-/* Phone portrait: stack the two original art panels; keep inputs large. */
-@media(max-width:760px) and (orientation:portrait){
+/* Phone portrait, including Android Chrome's wider desktop-site viewport.
+   Keep the actual viewport ratio and safe areas; no scrolling or desktop rules changed. */
+@media (max-width:760px) and (orientation:portrait),
+       (max-device-width:760px) and (orientation:portrait),
+       (orientation:portrait) and (max-width:1200px) and (max-aspect-ratio:4/5),
+       (orientation:portrait) and (max-width:1200px) and (any-pointer:coarse){
  html:has(#hostEntryPanel:not(.hidden)),body:has(#hostEntryPanel:not(.hidden)){
-  height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:auto!important;
+  width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) {
+  --host-phone-side:clamp(8px,3vw,2.5dvh);
+  --host-phone-nav:clamp(44px,12vw,7.4dvh);
+  --host-phone-card:min(87vw,37dvh);
+  padding:0!important;margin:0!important;
  }
  body:has(#hostEntryPanel:not(.hidden)) main{
-  width:100%!important;height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important;
-  padding:0 12px max(16px,env(safe-area-inset-bottom))!important;justify-content:flex-start!important;
+  box-sizing:border-box!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+  padding:env(safe-area-inset-top,0px) var(--host-phone-side) max(5px,env(safe-area-inset-bottom,0px))!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;overflow:hidden!important;
  }
  body:has(#hostEntryPanel:not(.hidden)) #home.entry-mode{
-  flex:1 0 auto!important;height:auto!important;max-height:none!important;overflow:visible!important;justify-content:flex-start!important;
+  width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:100%!important;
+  flex:1 1 0%!important;display:flex!important;align-items:stretch!important;justify-content:flex-start!important;overflow:hidden!important;
  }
  body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel.host-entry-screen{
-  flex:1 0 auto!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;
-  padding:calc(58px + env(safe-area-inset-top,0px)) 0 0!important;justify-content:flex-start!important;
+  position:relative!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;
+  flex:1 1 0%!important;padding:calc(var(--host-phone-nav) + 4px) 0 0!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;overflow:hidden!important;
  }
  body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-back{
-  position:absolute!important;top:calc(8px + env(safe-area-inset-top,0px))!important;left:0!important;width:126px!important;
+  position:absolute!important;z-index:10!important;left:0!important;top:0!important;right:auto!important;
+  width:min(36vw,19dvh)!important;height:var(--host-phone-nav)!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-back img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;
  }
  body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-credential-entry-button{
-  top:calc(12px + env(safe-area-inset-top,0px))!important;right:0!important;margin:0!important;min-height:42px!important;padding:8px 12px!important;font-size:13px!important;
+  position:absolute!important;z-index:10!important;top:0!important;right:0!important;left:auto!important;margin:0!important;
+  height:var(--host-phone-nav)!important;min-height:0!important;padding:0 clamp(8px,2.8vw,2dvh)!important;
+  font-size:clamp(13px,3.7vw,2.2dvh)!important;white-space:nowrap!important;line-height:1.15!important;
  }
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-title{
-  height:auto!important;flex:0 0 auto!important;margin:0 auto 9px!important;
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-title{
+  flex:0 0 14.8dvh!important;height:14.8dvh!important;min-height:0!important;width:100%!important;margin:0 0 4px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
  }
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-title img{
-  width:min(84vw,390px)!important;height:auto!important;max-height:120px!important;
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-title img{
+  width:min(88vw,40dvh)!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;
  }
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
-  width:min(88vw,320px)!important;max-width:none!important;grid-template-columns:minmax(0,1fr)!important;
-  gap:13px!important;align-items:start!important;margin:0 auto!important;
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-panels{
+  width:var(--host-phone-card)!important;max-width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;
+  flex:1 1 0%!important;margin:0 auto!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,.90fr) minmax(0,1.10fr)!important;align-items:stretch!important;gap:clamp(5px,1.1dvh,14px)!important;
  }
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{aspect-ratio:.95!important;max-height:none!important;min-height:0!important}
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile-content{
-  position:absolute!important;left:50%!important;bottom:16.5%!important;transform:translateX(-50%)!important;
-  width:82%!important;margin:0!important;gap:5px!important;justify-content:flex-end!important;
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-tile{
+  position:relative!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;aspect-ratio:auto!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
  }
- body:has(#hostEntryPanel:not(.hidden)) .host-create-tile .host-entry-tile-content{margin:0!important}
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-fields{gap:6px!important;margin:0!important}
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-panel-art{
+  display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-tile-content{
+  position:absolute!important;left:50%!important;bottom:15%!important;transform:translateX(-50%)!important;
+  width:82%!important;margin:0!important;gap:clamp(3px,.7dvh,10px)!important;justify-content:flex-end!important;
+ }
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-create-tile .host-entry-tile-content{margin:0!important;bottom:18%!important}
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-fields{
+  width:100%!important;gap:clamp(3px,.75dvh,11px)!important;margin:0!important;
+ }
  body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-fields input{
-  height:46px!important;font-size:16px!important;padding:0 8px 0 18%!important;
-  background-size:109% 286%,1px 52%,17px 17px,100% 100%!important;
-  background-position:50% 46.6%,15% center,8% center,center!important;
+  width:100%!important;min-width:0!important;height:clamp(38px,11vw,6.1dvh)!important;
+  font-size:clamp(16px,3.7vw,2.3dvh)!important;padding:0 5px 0 17%!important;
+  background-size:109% 286%,1px 52%,clamp(14px,4vw,2.5dvh) clamp(14px,4vw,2.5dvh),100% 100%!important;
+  background-position:50% 46.6%,14.3% center,7.5% center,center!important;
  }
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button{width:min(90%,245px)!important;min-height:44px!important}
-}
-
-/* Single-screen portrait sizing. The recovery panel gets more of the available height. */
-@media(max-width:760px) and (orientation:portrait){
- html:has(#hostEntryPanel:not(.hidden)),body:has(#hostEntryPanel:not(.hidden)){
-  height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none!important;
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-art-button{
+  width:min(90%,29dvh)!important;min-height:0!important;margin:0!important;
  }
- body:has(#hostEntryPanel:not(.hidden)) main{height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
- body:has(#hostEntryPanel:not(.hidden)) #home.entry-mode{height:100%!important;min-height:0!important;max-height:100%!important;flex:1 1 0%!important;overflow:hidden!important}
- body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel.host-entry-screen{
-  height:100%!important;min-height:0!important;max-height:100%!important;flex:1 1 0%!important;overflow:hidden!important;
-  padding-top:calc(51px + env(safe-area-inset-top,0px))!important;
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-art-button img{
+  display:block!important;width:100%!important;height:auto!important;max-height:10.2dvh!important;object-fit:contain!important;
  }
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-title{
-  flex:0 0 clamp(60px,14dvh,115px)!important;height:clamp(60px,14dvh,115px)!important;margin:0 auto 5px!important;
+ body:has(#hostEntryPanel:not(.hidden)) #status{
+  flex:0 0 auto!important;min-height:0!important;margin:3px 0 0!important;padding:0!important;
+  font-size:clamp(10px,2.8vw,1.5dvh)!important;line-height:1.2!important;overflow-wrap:anywhere!important;
  }
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-title img{height:100%!important;max-height:100%!important}
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
-  flex:1 1 0%!important;min-height:0!important;max-height:690px!important;height:auto!important;
-  grid-template-rows:minmax(0,.9fr) minmax(0,1.1fr)!important;align-items:stretch!important;gap:clamp(5px,1.1dvh,12px)!important;
- }
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile{height:100%!important;min-height:0!important;max-height:100%!important;aspect-ratio:auto!important}
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button img{max-height:76px!important;width:100%!important;object-fit:contain!important}
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-back{min-height:42px!important}
-}
-@media(max-width:760px) and (orientation:portrait) and (max-height:650px){
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-tile-content{bottom:13%!important;gap:4px!important;width:83%!important}
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-fields{gap:4px!important}
- body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-fields input{height:42px!important}
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button{width:min(85%,200px)!important}
- body:has(#hostEntryPanel:not(.hidden)) .host-entry-art-button img{max-height:62px!important}
 }
 </style>
