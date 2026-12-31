@@ -1753,7 +1753,9 @@ async function submitPlayerDayVote(selection){
  setPlayerDayVoteBusy(true,'正在提交投票，请稍候…');
  let feedback='';
  try{
-  for(let attempt=0;attempt<8;attempt++){
+  // Retry through the ballot window; the deadline remains the hard stop.
+  const maxAttempts=24;
+  for(let attempt=0;attempt<maxAttempts;attempt++){
    if(playerDayVotePending!==request||!samePlayerDayBallot(request,playerDayVoteView)||s.mode!=='player'||s.code!==request.roomCode||s.player!==request.token)return;
    const deadline=Number(playerDayVoteView.deadline||request.deadline||0);
    if(deadline&&serverNow()>=deadline)throw Error('voting_closed');
@@ -1762,10 +1764,11 @@ async function submitPlayerDayVote(selection){
     feedback=request.selection.abstain?'已提交弃票，倒数结束前可更换':'已投给 '+request.selection.targetSeat+' 号，倒数结束前可更换';
     return;
    }catch(err){
-    if(err.message!=='state_conflict_retry'||attempt===7)throw err;
+    if(err.message!=='state_conflict_retry'||attempt===maxAttempts-1)throw err;
     const remaining=deadline?deadline-serverNow():Infinity;
     if(remaining<=150)throw Error('voting_closed');
-    const backoff=100+110*attempt+Math.random()*250;
+    // Keep jitter to avoid synchronized requests, without burning the short vote window.
+    const backoff=60+Math.min(140,20*attempt)+Math.random()*180;
     await new Promise(resolve=>setTimeout(resolve,Math.min(backoff,remaining-120)));
    }
   }

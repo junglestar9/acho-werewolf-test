@@ -397,7 +397,7 @@ test('voting stops retries when the ballot ends and caps exhausted conflicts', a
   let h=voteHarness((b,n,c)=>{c.setPhase('day');voteConflict()});h.open();
   await h.vote({targetSeat:6});assert.equal(h.calls.length,1);
   h=voteHarness(voteConflict);h.open();await h.vote({targetSeat:6});
-  assert.equal(h.calls.length,8);assert.match(h.messages[0],/房间繁忙/);
+  assert.equal(h.calls.length,24);assert.match(h.messages[0],/房间繁忙/);
 });
 test('runoff abstention keeps its original ballot and choice during conflict recovery', async()=>{
   const h=voteHarness((b,n)=>n===1?voteConflict():{ok:true});h.open('runoff',2,20000);
@@ -405,4 +405,18 @@ test('runoff abstention keeps its original ballot and choice during conflict rec
   assert.equal(h.calls.length,2);
   assert.ok(h.calls.every(x=>x.abstain&&x.kind==='runoff_vote'));
   assert.match(h.messages[0],/弃票/);
+});
+
+test('voting survives ten successive concurrent updates inside the normal ballot window', async()=>{
+  const h=voteHarness((b,n,c)=>{c.advance(720);return n<=10?voteConflict():{ok:true}});h.open('voting',1,21000);
+  await h.vote({targetSeat:6});
+  assert.equal(h.calls.length,11);
+  assert.ok(h.calls.every(x=>x.target===6&&x.kind==='vote'));
+  assert.match(h.messages[0],/已投给 6 号/);
+});
+test('extended retry stops at the actual deadline rather than exhausting all attempts', async()=>{
+  const h=voteHarness((b,n,c)=>{c.advance(1050);voteConflict()});h.open('runoff',1,11000);
+  await h.vote({abstain:true});
+  assert.ok(h.calls.length>5&&h.calls.length<24);
+  assert.match(h.messages[0],/倒数已结束/);
 });
