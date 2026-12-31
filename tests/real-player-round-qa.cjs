@@ -8,7 +8,7 @@ const cfg=src.match(/const\s+URL\s*=\s*['"]([^'"]+)['"]\s*,\s*KEY\s*=\s*['"]([^'
 assert(cfg,'could not locate existing front-end config');
 const [_,url,key]=cfg;
 const sleep=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
-const N=15,roles={wolf:3,seer:1,witch:1,hunter:0,villager:10};
+const N=15,roles={wolf:3,seer:1,witch:1,hunter:1,villager:9};
 const metrics={voteConflicts:0,heartbeatFailures:0};
 let code='',hostToken='',actors=[],stage='create room';
 const report=(s,o={})=>console.log('GAME_QA',s,JSON.stringify(o));
@@ -52,7 +52,7 @@ async function main(){
  code=room.roomCode;hostToken=room.hostSessionToken;report('ROOM_CREATED',{roomCode:code,maxPlayers:N});
  stage='join fifteen real players';
  for(let i=1;i<=N;i++){
-  const label='十五人实测'+i;
+  const label='十五人游侠实测'+i;
   const v=await api('room',{action:'join_room',roomCode:code,name:label,joinRequestId:crypto.randomBytes(16).toString('hex')});
   assert(v.playerToken&&v.me?.seat,'join failed');
   actors.push({seat:Number(v.me.seat),token:v.playerToken,name:label});
@@ -77,8 +77,8 @@ async function main(){
   assert(!(v.awakeningSkills||[]).length&&!(v.effectCards||[]).length,'unexpected skills or effect cards');
  }
  report('ROLES_CONFIRMED',{players:actors.map(({seat,role})=>({seat,role})),awakening:0,effects:0});
- const wolves=actors.filter(a=>a.role==='wolf'),witch=actors.find(a=>a.role==='witch'),seer=actors.find(a=>a.role==='seer'),villagers=actors.filter(a=>a.role==='villager');
- assert(wolves.length===3&&witch&&seer&&villagers.length===10,'incorrect role distribution');
+ const wolves=actors.filter(a=>a.role==='wolf'),witch=actors.find(a=>a.role==='witch'),seer=actors.find(a=>a.role==='seer'),hunter=actors.find(a=>a.role==='hunter'),villagers=actors.filter(a=>a.role==='villager');
+ assert(wolves.length===3&&witch&&seer&&hunter&&villagers.length===9,'incorrect role distribution');
  const poisonedWolf=wolves[0];
  const ballotMetrics=[];let totalNightActions=0; const allSpeeches=[];
  stage='normal 60-second opening countdown';
@@ -86,6 +86,19 @@ async function main(){
  await until(openingDeadline);
  await host('finish_opening_operations');s=await hstate();assert(phase(s)==='night','opening did not enter night');
  report('OPENING_COMPLETE',{phase:phase(s),normalCountdown:true});
+ stage='first-night wolf-only chat';
+ const chatMessages=wolves.map(a=>({seat:a.seat,message:'夜枭夜间发言实测 '+a.seat}));
+ const chatResults=await Promise.all(wolves.map((a,i)=>player(a,'wolf_chat_send',{message:chatMessages[i].message})));
+ assert(chatResults.every(r=>r.ok&&r.message?.message),'wolf chat send failed');
+ const wolfStates=await Promise.all(wolves.map(pstate));
+ for(const v of wolfStates){
+  assert(v.canWolfChat===true&&chatMessages.every(m=>(v.wolfChat||[]).some(x=>Number(x.seat)===m.seat&&x.message===m.message)),'wolf chat conversation incomplete');
+ }
+ const villageState=await pstate(villagers[0]);
+ assert(villageState.canWolfChat!==true&&!(villageState.wolfChat||[]).length,'wolf chat visible to villager');
+ let denied=false;try{await player(villagers[0],'wolf_chat_send',{message:'非夜枭权限验证'});}catch(e){if(e.message.includes('role_not_allowed'))denied=true;else throw e;}
+ assert(denied,'non-wolf permitted to send private wolf chat');
+ report('WOLF_CHAT_CONFIRMED',{phase:phase(s),senders:wolves.length,messages:chatResults.length,allWolvesReceived:true,nonWolfDenied:true});
  for(let round=1;round<=2;round++){
  stage='night actions round '+round;
  if(round===2){
@@ -96,7 +109,7 @@ async function main(){
   report('SECOND_NIGHT_STARTED',{round:2,alive:engine(s).players.filter(p=>p.alive!==false).length});
  }
  const livingWolves=wolves.filter(a=>engine(s).players.find(p=>Number(p.seat)===a.seat)?.alive!==false);
- const victim=villagers[round-1],remainingWolf=wolves[round];
+ const victim=round===1?villagers[0]:hunter,remainingWolf=wolves[round];
  assert(livingWolves.length===(round===1?3:1),'incorrect active wolf count');
  const nightActions=livingWolves.length+2;totalNightActions+=nightActions;
  // Opening settlement initializes step -1. The existing host UI automatically sends this normal kickoff.
@@ -121,8 +134,8 @@ async function main(){
     const v=await player(witch,'witch_poison',{targetSeat:poisonedWolf.seat});assert(v.ok&&v.submitted,'witch poison not accepted');
     report('WITCH_POISON',{round,seat:witch.seat,target:poisonedWolf.seat,submitted:true});
    }else{
-    const v=await player(witch,'witch_save',{targetSeat:victim.seat});assert(v.ok&&v.submitted,'witch save not accepted');
-    report('WITCH_SAVE',{round,seat:witch.seat,target:victim.seat,submitted:true});
+    const v=await player(witch,'witch_pass');assert(v.ok&&v.passed,'witch pass not accepted');
+    report('WITCH_PASS',{round,seat:witch.seat,submitted:true});
    }
   }else{
    const v=await player(seer,'seer_check',{targetSeat:remainingWolf.seat});assert(v.ok&&v.submitted,'seer check not accepted');
@@ -130,18 +143,37 @@ async function main(){
   }
   done.add(r);
   s=await hstate();e=engine(s);
-  const actual=(e.actions||[]).filter(a=>a.type===({wolf:'wolf_vote',witch:round===1?'witch_poison':'witch_save',seer:'seer_check'}[r]));assert(actual.length===(r==='wolf'?livingWolves.length:1),'host did not record all '+r+' actions');
+  const actual=(e.actions||[]).filter(a=>a.type===({wolf:'wolf_vote',witch:round===1?'witch_poison':'witch_pass',seer:'seer_check'}[r]));assert(actual.length===(r==='wolf'?livingWolves.length:1),'host did not record all '+r+' actions');
   // This is the same host action the auto-flow UI sends once a role has submitted.
   if(!e.nightComplete&&e.activeRole===r)await host('next_night_role',{expectedStep:Number(e.nightStep)});
  }
  assert(done.size===3,'not all three real night actions submitted');
  s=await hstate();assert(engine(s).nightComplete,'night actions not complete');
  await api('resolve',{roomCode:code,hostToken});s=await hstate();
- assert(phase(s)==='day','night resolution did not reach day');
  const aliveActors=actors.filter(a=>engine(s).players.find(p=>Number(p.seat)===a.seat)?.alive!==false);
- assert(aliveActors.length===(round===1?13:12),'night survival count mismatch');
- assert(round===1?!aliveActors.some(a=>a.seat===victim.seat||a.seat===poisonedWolf.seat):aliveActors.some(a=>a.seat===victim.seat),'night elimination or save result mismatch');
- report('NIGHT_RESOLVED',{round,phase:phase(s),alive:aliveActors.length,eliminated:round===1?[victim.seat,poisonedWolf.seat]:[],saved:round===2?victim.seat:null,actions:nightActions,nightHistory:(engine(s).nightHistory||[]).length});
+ if(round===2){
+  stage='verify persisted exile and hunter retaliation';
+  assert(phase(s)==='hunter','hunter phase did not open');
+  assert(aliveActors.length===11&&!aliveActors.some(a=>a.seat===hunter.seat||a.seat===wolves[1].seat),'night survival count or exiled wolf state mismatch');
+  const exiledState=await pstate(wolves[1]),hunterState=await pstate(hunter);
+  assert(exiledState.me?.alive===false&&hunterState.me?.alive===false,'player table death state mismatch');
+  assert(Number(engine(s).pendingHunters?.[0])===hunter.seat,'wrong hunter turn');
+  report('NIGHT_RESOLVED',{round,phase:phase(s),alive:aliveActors.length,eliminated:[hunter.seat],actions:nightActions,nightHistory:(engine(s).nightHistory||[]).length,previousExileStillDead:true});
+  await until(engine(s).hunterIntroDeadline);
+  const hp=await pstate(hunter);assert(hp.canHunterShot===true,'eligible hunter cannot shoot after intro');
+  const result=await pday(hunter,'hunter_shot',{targetSeat:remainingWolf.seat});assert(result.ok,'hunter shot failed');
+  s=await hstate();const final=engine(s),pub=s.publicState||{};
+  const endWolf=await pstate(remainingWolf);assert(endWolf.me?.alive===false,'hunter victim not persisted');
+  assert(final.players.filter(p=>p.alive!==false).length===10&&wolves.every(w=>final.players.find(p=>Number(p.seat)===w.seat)?.alive===false),'hunter shot or prior elimination incorrect');
+  assert(pub.status==='ended'||final.status==='ended','hunter shot did not settle game');
+  assert(pub.winner||final.winner,'winner missing');
+  report('HUNTER_SHOT',{hunterSeat:hunter.seat,targetSeat:remainingWolf.seat,confirmed:true,previousExileStillDead:true,winner:pub.winner||final.winner});
+  report('GAME_COMPLETE',{roomCode:code,winner:pub.winner||final.winner,round:final.round,realPlayers:N,ballots:ballotMetrics,totalVotes:ballotMetrics.reduce((n,v)=>n+v.recorded,0),totalEligible:ballotMetrics.reduce((n,v)=>n+v.eligible,0),nightActions:totalNightActions,speeches:allSpeeches,nightHistory:(final.nightHistory||[]).length,dayVoteHistory:(final.dayVoteHistory||[]).length,hunterHistory:(final.hunterHistory||[]).length,wolfChatConfirmed:true,previousExileStillDead:true,bots:0,awakening:0,effects:0,metrics});
+  break;
+ }
+ assert(phase(s)==='day','night resolution did not reach day');
+ assert(aliveActors.length===13&&!aliveActors.some(a=>a.seat===victim.seat||a.seat===poisonedWolf.seat),'night elimination result mismatch');
+ report('NIGHT_RESOLVED',{round,phase:phase(s),alive:aliveActors.length,eliminated:[victim.seat,poisonedWolf.seat],actions:nightActions,nightHistory:(engine(s).nightHistory||[]).length});
 
  stage='day speaking flow round '+round;
  await host('start_day_flow');
@@ -234,6 +266,9 @@ async function main(){
  if(round===1){
   assert(pub.status!=='ended'&&final.status!=='ended','game unexpectedly ended with another wolf alive');
   assert(phase(s)==='day'||phase(s)==='night','first vote did not settle');
+  const eliminatedPlayer=await pstate(remainingWolf);
+  assert(eliminatedPlayer.me?.alive===false&&final.players.find(p=>Number(p.seat)===remainingWolf.seat)?.alive===false,'exile was not persisted to both player and game state');
+  report('EXILE_PERSISTED',{round,seat:remainingWolf.seat,engineAlive:false,playerAlive:false});
   continue;
  }
  assert(pub.status==='ended'||final.status==='ended','game did not end');
