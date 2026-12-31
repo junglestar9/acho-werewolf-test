@@ -420,3 +420,38 @@ test('extended retry stops at the actual deadline rather than exhausting all att
   assert.ok(h.calls.length>5&&h.calls.length<24);
   assert.match(h.messages[0],/倒数已结束/);
 });
+
+const danmakuSource=playerPage.slice(playerPage.indexOf('async function sendPlayerDanmaku()'),playerPage.indexOf('function notifyRoomWakeup('));
+function danmakuHarness(){
+  return new Function(`
+    let now=10000,reply='ok',ready=true,hold=null,lastPlayerDanmakuAt=0,playerDanmakuSending=false,realtimeReady=true;
+    const fields={playerDanmakuInput:{value:'测试弹幕六字'},playerDanmakuHint:{textContent:''},playerDanmakuSend:{disabled:false},playerDanmakuCount:{textContent:''}},calls=[];
+    const s={mode:'player',code:'111222',me:{alive:true,seat:7}},document={getElementById:id=>fields[id]};
+    const Date={now:()=>now},crypto={randomUUID:()=>'mock-message-id'},ensureRoomRealtime=()=>{realtimeReady=ready};
+    const realtimeChannel={send:async m=>{calls.push(m);if(hold)await hold;return reply}};
+    ${danmakuSource}
+    return {fields,calls,s,send:sendPlayerDanmaku,
+      setReply:r=>reply=r,setReady:r=>ready=r,advance:ms=>now+=ms,hold:p=>hold=p};
+  `)();
+}
+test('player danmaku confirms server acknowledgment and preserves input when delivery times out',async()=>{
+  const h=danmakuHarness();h.setReply('timed out');
+  await h.send();assert.match(h.fields.playerDanmakuHint.textContent,/未确认/);
+  assert.equal(h.fields.playerDanmakuInput.value,'测试弹幕六字');
+  h.setReply('ok');await h.send();assert.equal(h.fields.playerDanmakuHint.textContent,'已发送。');
+  assert.equal(h.calls[1].payload.message,'测试弹幕六');
+  assert.equal(h.fields.playerDanmakuInput.value,'');
+  assert.match(playerPage,/broadcast:\{self:false,ack:s\.mode==='player'\}/);
+});
+test('player danmaku blocks repeat send, disconnected channel, and eliminated player',async()=>{
+  const h=danmakuHarness();let release;h.hold(new Promise(r=>release=r));
+  const first=h.send();await h.send();assert.equal(h.calls.length,1);release();await first;
+  h.fields.playerDanmakuInput.value='再发';await h.send();assert.equal(h.calls.length,1);
+  h.advance(1600);h.setReady(false);await h.send();assert.match(h.fields.playerDanmakuHint.textContent,/连接/);
+  h.setReady(true);h.s.me.alive=false;await h.send();assert.match(h.fields.playerDanmakuHint.textContent,/出局/);
+  assert.equal(h.calls.length,1);assert.ok(h.fields.playerDanmakuSend.disabled);
+});
+test('danmaku style callback references its defined color variable',()=>{
+  assert.doesNotMatch(playerPage,/'text color',textColor\)/);
+  assert.match(playerPage,/'text color',screenDanmakuTextColor\)/);
+});
