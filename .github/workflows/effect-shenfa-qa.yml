@@ -1,0 +1,13 @@
+name: SHENFA direct elimination QA
+on:
+  push:
+    branches: ['qa/effect-shenfa-20270101']
+permissions:
+  contents: read
+jobs:
+  card-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/effect-shenfa-qa.cjs
