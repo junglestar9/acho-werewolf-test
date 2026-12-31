@@ -1098,6 +1098,18 @@ input::placeholder,textarea::placeholder{
 .credential-empty{padding:18px;border:1px dashed #394557;border-radius:9px;color:#8f9caf;text-align:center}
 .credential-rooms-head{margin-top:30px;padding-top:24px;border-top:1px solid #303a4b}
 @media(max-width:620px){.credential-manager-dialog{width:calc(100% - 16px)}.credential-manager-shell{padding:16px}.credential-section-head{align-items:flex-start;flex-direction:column}.credential-section-head>button{width:100%}.credential-item{align-items:stretch;flex-direction:column}.credential-item-actions{justify-content:flex-start}.credential-login-actions{flex-direction:column}}
+
+/* Final host-entry width: one authoritative desktop rule after all legacy overrides. */
+@media(min-width:761px){
+ body:has(#hostEntryPanel:not(.hidden)) .host-entry-panels{
+  width:min(100%,900px)!important;
+  max-width:900px!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:clamp(22px,3vw,36px)!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+ }
+}
 </style><main>
 <div id="home" class="lobby-home">
 <dialog id="credentialManager" class="credential-manager-dialog" aria-labelledby="credentialManagerTitle">
