@@ -1,0 +1,16 @@
+name: Awakening mirror invalid targets and hunter QA
+on:
+  push:
+    branches: ["qa/awakening-mirror-hunter-invalid-20270101"]
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wolf invalid target isolated room
+        run: node tests/awakening-mirror-hunter-invalid-qa.cjs wolf
+      - name: Villager invalid target isolated room
+        run: node tests/awakening-mirror-hunter-invalid-qa.cjs villager
+      - name: Hunter passive reaction isolated room
+        run: node tests/awakening-mirror-hunter-invalid-qa.cjs hunter
