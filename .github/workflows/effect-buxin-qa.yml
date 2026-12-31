@@ -1,0 +1,22 @@
+name: Effect card BUXIN QA
+on:
+  push:
+    branches: ['qa/effect-buxin-20270101']
+permissions:
+  contents: read
+jobs:
+  card-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned browser driver
+        run: |
+          npm install --prefix "$RUNNER_TEMP/effect-qa" --no-save playwright@1.51.1
+          if ! command -v google-chrome >/dev/null; then "$RUNNER_TEMP/effect-qa/node_modules/.bin/playwright" install --with-deps chromium; fi
+      - name: BUXIN knife poison sniper and second hit in real preview room
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/effect-qa-http.log 2>&1 &
+          export NODE_PATH="$RUNNER_TEMP/effect-qa/node_modules"
+          export CHROME_PATH="$(command -v google-chrome || true)"
+          node tests/effect-buxin-qa.cjs
