@@ -1,0 +1,37 @@
+name: Atomic vote database QA
+on:
+  push:
+    branches: ['qa/atomic-vote-20261231']
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: qa-only-password
+          POSTGRES_DB: game_qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: qa-only-password
+      PGDATABASE: game_qa
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load isolated schema and existing state commit
+        run: psql -v ON_ERROR_STOP=1 -f tests/atomic-vote-fixture.sql
+      - name: Apply the new atomic vote migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261231133500_atomic_day_vote.sql
+      - name: Verify parallel voting and guards
+        run: python3 tests/atomic-vote-qa.py
