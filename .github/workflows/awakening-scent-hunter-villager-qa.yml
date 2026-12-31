@@ -1,0 +1,14 @@
+name: Awakening scent hunter and villager retest
+on:
+  push:
+    branches: ["qa/awakening-scent-hunter-villager-20270101"]
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Villager no-op timing retest
+        run: node tests/awakening-scent-seer-invalid-qa.cjs villager
+      - name: Hunter pass then active and passive shot separate room
+        run: node tests/awakening-scent-hunter-qa.cjs
