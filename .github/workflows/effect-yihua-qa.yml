@@ -1,0 +1,11 @@
+name: Isolated YIHUAJEMU card QA
+on:
+  push:
+    branches: ['qa/effect-yihua-20270101']
+jobs:
+  card-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/effect-yihua-qa.cjs
