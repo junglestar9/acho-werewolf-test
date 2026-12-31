@@ -16,7 +16,7 @@ async function fakeState(page,seat){
    data={ok:true,publicState:state,serverNow:Date.now(),...(body.mode==='player'?{me:{...roster[seat-1],effectCards:[]},role:'villager',roleName:'平民',identityRole:'villager',identityRoleName:'平民',roleActions:[],nightActionSubmitted:[],canWolfChat:false,wolfChat:[],openingOperationsCompleted:true}:{} )};
   }else if(endpoint==='acho-werewolf-room'){data={ok:true,playerTopic:'fixture-audience-'+code+'-'+seat,topic:'fixture-audience-'+code+'-'+seat};}
   else if(endpoint==='acho-room-avatars'){data={ok:true,avatars:[],records:[],urls:[]};}
-  else if(endpoint==='acho-screen-presets'){data={ok:true,presets:[],items:[]};}
+  else if(endpoint==='acho-screen-presets'){if(req.method()==='OPTIONS'||body.action==='list')return route.continue();return route.fulfill({status:403,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({error:'fixture_read_only'})});}
   await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*'},body:JSON.stringify(data)});
  });
 }
@@ -28,37 +28,43 @@ async function main(){
   const originalPage=fs.readFileSync('crossborder-v1/index.html','utf8');
   const marker='function placeScreenDanmaku(bubble,player)';
   assert(originalPage.split(marker).length===2,'renderer hook anchor changed');
-  const testPage=originalPage.replace(marker,'window.__qaEnqueueScreenDanmaku=enqueueScreenDanmaku;'+marker);
+  let testPage=originalPage.replace(marker,'window.__qaEnqueueScreenDanmaku=enqueueScreenDanmaku;'+marker);
+  const loadMarker=" document.querySelectorAll('a[href]').forEach(link=>link.addEventListener('click',e=>{if(cloudPresetDirty||localSaveFailed)";
+  assert(testPage.split(loadMarker).length===2,'preset load hook anchor changed');
+  testPage=testPage.replace(loadMarker,' window.__qaLoadCloudPreset=loadCloudPreset;'+loadMarker);
+  const styleMarker=".on('broadcast',{event:'room_danmaku_style'},msg=>{";
+  assert(testPage.split(styleMarker).length===2,'preset style hook changed');
+  testPage=testPage.replace(styleMarker,".on('broadcast',{event:'room_danmaku_style'},window.__qaStyleHandler=msg=>{");
   await screen.route('**/crossborder-v1/index.html',route=>route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:testPage}));
   await screen.goto(base+'index.html#view=screen&room='+code+'&t=fixture-screen',{waitUntil:'domcontentloaded'});
   await screen.waitForFunction(()=>window.__achoLastScreenState?.players?.length===15&&document.querySelectorAll('#screen .ps-seat').length===15,{},{timeout:20000});
   await screen.evaluate(()=>document.fonts.ready);
   await screen.waitForFunction(()=>typeof window.__qaEnqueueScreenDanmaku==='function',{},{timeout:10000});
-  let realtimeOk=false;
-  try{await screen.waitForFunction(()=>window.__achoGetRoomRealtimeState?.().ready===true,{},{timeout:12000});
-   const player=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});await fakeState(player,8);
-   await player.addInitScript(session=>{localStorage.setItem('acho_ww_player_session_v1',JSON.stringify(session));sessionStorage.setItem('acho_ww_session_v1',JSON.stringify(session));},{mode:'player',code,player:'fixture-player-token-8',me:roster[7]});
-   await player.goto(base+'player.html?entry=player',{waitUntil:'domcontentloaded'});
-   await player.waitForFunction(()=>document.getElementById('playerDanmakuInput')?.dataset.bound==='1'&&window.__achoGetRoomRealtimeState?.().ready===true,{},{timeout:15000});
-   const confirm=player.locator('#identityRevealConfirm');if(await confirm.isVisible())await confirm.click({timeout:8000});
-   await player.locator('#playerDanmakuInput').fill('认真听发言');
-   await player.locator('#playerDanmakuSend').click({timeout:8000});
-   await screen.waitForFunction(()=>[...document.querySelectorAll('.screen-danmaku-bubble')].some(b=>b.dataset.seat==='8'&&b.textContent==='认真听发言'),{},{timeout:8000,polling:80});
-   realtimeOk=true;out('REALTIME_CLICK_CONFIRMED',{seat:8,syntheticRoomState:true,realTransport:true});
-   // Add two additional synthetic visual samples through the actual renderer while first live bubble remains.
-   await screen.evaluate(()=>{window.__qaEnqueueScreenDanmaku({seat:2,message:'别急慢慢来',id:'visual-test-2'});window.__qaEnqueueScreenDanmaku({seat:14,message:'轮到谁了',id:'visual-test-14'})});
-  }catch(e){
-   out('REALTIME_CLICK_UNVERIFIED',{reason:e.name,detail:e.message.slice(0,180),syntheticRoomState:true});
-   // Render explicit synthetic sample messages using the existing receiver function, without editing application CSS.
-   await screen.evaluate(()=>{for(const [seat,message] of [[2,'别急慢慢来'],[8,'认真听发言'],[14,'轮到谁了']])window.__qaEnqueueScreenDanmaku({seat,message,id:'visual-fallback-'+seat})});
-  }
+  // Exactly the saved cloud preset, read-only. No game room and no server writes.
+  await screen.waitForFunction(()=>[...document.querySelectorAll('#psCloudPresetSelect option')].some(x=>x.textContent==='旧墓圣堂'),{},{timeout:30000});
+  await screen.waitForFunction(()=>typeof window.__qaLoadCloudPreset==='function',{},{timeout:10000});
+  await screen.evaluate(async()=>{
+   const select=document.getElementById('psCloudPresetSelect'),option=[...select.options].find(x=>x.textContent==='旧墓圣堂');
+   select.value=option.value;await window.__qaLoadCloudPreset();
+  });
+  await screen.waitForFunction(()=>document.getElementById('psCloudStatus')?.textContent.includes('已载入「旧墓圣堂」'),{},{timeout:45000});
+  await screen.evaluate(()=>window.renderProjectionRoomPlayers?.(window.__achoLastScreenState.players));
+  await screen.evaluate(async()=>{await Promise.all([...document.querySelectorAll('#screen img')].filter(i=>i.src&&i.style.display!=='none').map(i=>i.decode().catch(()=>{})));await document.fonts.ready;});
+  await screen.waitForFunction(()=>typeof window.__qaStyleHandler==='function'&&!!window.__achoDanmakuFrameCloudUrl,{},{timeout:15000});
+  const loaded=await screen.evaluate(()=>({name:document.querySelector('#psCloudPresetSelect').selectedOptions[0].textContent,hasBackground:document.getElementById('psPreview').classList.contains('has-custom-bg'),hasFrame:!!window.__achoDanmakuFrameCloudUrl,textColor:window.__achoGetProjectionDanmakuColor?.(),hasTitle:!!document.querySelector('#screen .ps-table-title-image')?.src}));
+  assert(loaded.name==='旧墓圣堂'&&loaded.hasBackground&&loaded.hasFrame,'preset assets not loaded');
+  out('PRESET_LOADED',loaded);
+  await screen.evaluate(()=>window.__qaStyleHandler({payload:{frameUrl:window.__achoDanmakuFrameCloudUrl,textColor:window.__achoGetProjectionDanmakuColor?.()}}));
+  await screen.evaluate(async()=>{const img=new Image();img.src=window.__achoDanmakuFrameCloudUrl;await img.decode()});
+  await screen.evaluate(()=>{for(const [seat,message] of [[2,'别急慢慢来'],[8,'认真听发言'],[14,'轮到谁了']])window.__qaEnqueueScreenDanmaku({seat,message,id:'visual-preset-'+seat})});
+  const realtimeOk=false;
   await screen.waitForFunction(()=>document.querySelectorAll('.screen-danmaku-bubble').length>=3,{},{timeout:3000,polling:50});
   await new Promise(r=>setTimeout(r,250));
   const metrics=await screen.evaluate(()=>[...document.querySelectorAll('.screen-danmaku-bubble')].map(b=>{const p=[...document.querySelectorAll('#screen .ps-seat')].find(x=>Number(x.querySelector('.ps-number').textContent)===Number(b.dataset.seat));const br=b.getBoundingClientRect(),ar=p.querySelector('.ps-avatar').getBoundingClientRect(),s=getComputedStyle(b);return {seat:Number(b.dataset.seat),message:b.textContent,fontPx:parseFloat(s.fontSize),fontWeight:s.fontWeight,color:s.color,inside:br.left>=0&&br.right<=innerWidth&&br.top>=0&&br.bottom<=innerHeight,fitsText:b.scrollWidth<=b.clientWidth+1,gap:Math.hypot(Math.max(0,br.left-ar.right,ar.left-br.right),Math.max(0,br.top-ar.bottom,ar.top-br.bottom))}}));
-  await screen.screenshot({path:dir+'/projection-1920x1080.png'});
+  await screen.screenshot({path:dir+'/projection-1920x1080-preset.png'});
   out('RENDER_METRICS',{width:1920,height:1080,metrics,realtimeOk});
   assert(metrics.length>=3&&metrics.every(m=>m.inside&&m.fitsText&&m.gap<120),'visual placement issue');
-  out('PASS',{visualScreenshot:true,realtimeOk,syntheticRoomState:true});
+  out('PASS',{visualScreenshot:true,realtimeOk,syntheticRoomState:true,realPreset:true});
  }finally{await browser.close()}
 }
 main().catch(e=>{out('FAIL',{error:e.message.slice(0,250)});process.exitCode=1});
