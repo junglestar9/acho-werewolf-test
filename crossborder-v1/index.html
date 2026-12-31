@@ -1066,7 +1066,7 @@ input::placeholder,textarea::placeholder{
 <div id="home" class="lobby-home">
 <div class="lobby-intro"><img class="lobby-title-image" src="assets/entry-gothic/lobby-title.png" alt="狼声夜宴"></div>
 <div id="lobbyEntryChoices" class="lobby-entry-grid">
-<a id="openHostEntry" class="lobby-entry-card host-entry" href="host.html?entry=host" aria-label="主持入口"><img src="assets/entry-gothic/panel-host-entry.png" alt="主持入口：创建或恢复夜宴房间"></a>
+<a id="openHostEntry" class="lobby-entry-card host-entry" href="host.html?entry=host&amp;rev=phone-layout-v3" aria-label="主持入口"><img src="assets/entry-gothic/panel-host-entry.png" alt="主持入口：创建或恢复夜宴房间"></a>
 <a id="openPlayerEntry" class="lobby-entry-card player-entry" href="player.html?entry=player&rev=795a40c" aria-label="玩家入口"><img src="assets/entry-gothic/panel-player-entry.png" alt="玩家入口：加入房间，参与夜宴"></a>
 </div>
 <div id="credentialManager" class="phase-controls hidden"><h3>管理员验证</h3><p id="credentialManagerHint" class="muted">正在检查管理员设置…</p><input id="credentialSetupKey" class="hidden" placeholder="首次设置密钥" autocomplete="off"><input id="credentialAdminPassword" type="password" placeholder="管理员密码" autocomplete="new-password"><button id="credentialAdminLogin" type="button">验证 / 初始化</button><div id="credentialAdminPanel" class="hidden"><h3>创建房间凭证</h3><button id="createCreationCode" type="button">生成创建凭证</button><p id="newCreationCodeResult" class="muted"></p><div id="creationCodeList"></div></div></div>
@@ -4005,44 +4005,47 @@ body [role="button"]:focus-visible{
 }
 </style>
 
+
 <style id="mobile-lobby-entry-layout">
-/* Phone portrait: larger touch targets, no clipped artwork. */
-@media (max-width:760px) and (orientation:portrait){
+/* Portrait-only lobby: consistent visual button sizes and compact vertical spacing.
+   Also support phones that expose a wide desktop-site viewport. */
+@media (max-width:760px) and (orientation:portrait),
+       (max-device-width:760px) and (orientation:portrait),
+       (orientation:portrait) and (max-width:1200px) and (max-aspect-ratio:4/5),
+       (orientation:portrait) and (max-width:1200px) and (any-pointer:coarse){
  html:has(#home.lobby-home:not(.hidden)),body:has(#home.lobby-home:not(.hidden)){
-  height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:auto!important;
+  width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none!important;
  }
  body:has(#home.lobby-home:not(.hidden)) main{
-  height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important;
-  padding:max(14px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;
  }
  body:has(#home.lobby-home:not(.hidden)) .acho-topbar{display:none!important}
  body:has(#home.lobby-home:not(.hidden)) #home.lobby-home{
-  flex:1 0 auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;
-  justify-content:center!important;gap:0!important;
+  flex:1 1 0%!important;min-height:0!important;height:auto!important;max-height:100%!important;overflow:hidden!important;
+  padding:min(10dvh,19vw) 0 0!important;justify-content:flex-start!important;align-items:center!important;gap:0!important;
  }
- body:has(#home.lobby-home:not(.hidden)) .lobby-intro{margin:0 auto 12px!important}
- body:has(#home.lobby-home:not(.hidden)) .lobby-title-image{width:min(92vw,400px)!important;max-height:145px!important}
- body:has(#home.lobby-home:not(.hidden)) .lobby-entry-grid{
-  width:min(76vw,300px)!important;max-width:none!important;grid-template-columns:minmax(0,1fr)!important;
-  gap:clamp(10px,2dvh,18px)!important;
+ body:has(#home.lobby-home:not(.hidden)) .lobby-intro{
+  width:100%!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  margin:0 auto min(5dvh,9vw)!important;
  }
- body:has(#home.lobby-home:not(.hidden)) .lobby-entry-card{height:clamp(182px,30dvh,272px)!important;display:flex!important;align-items:center!important;justify-content:center!important}
- body:has(#home.lobby-home:not(.hidden)) .lobby-entry-card img{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important}
- body:has(#home.lobby-home:not(.hidden)) .lobby-entry-card.host-entry img{width:128%!important;max-width:none!important;height:100%!important;flex:0 0 128%!important;object-fit:contain!important}
-}
-
-/* Fit the portrait lobby into one visible screen, with no page scrolling. */
-@media (max-width:760px) and (orientation:portrait){
- html:has(#home.lobby-home:not(.hidden)),body:has(#home.lobby-home:not(.hidden)){
-  height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none!important;
+ body:has(#home.lobby-home:not(.hidden)) .lobby-title-image{
+  display:block!important;width:min(88vw,46dvh)!important;max-width:100%!important;height:auto!important;max-height:23dvh!important;object-fit:contain!important;margin:0 auto!important;
  }
- body:has(#home.lobby-home:not(.hidden)) main{height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important}
- body:has(#home.lobby-home:not(.hidden)) #home.lobby-home{height:100%!important;flex:1 1 0%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}
- body:has(#home.lobby-home:not(.hidden)) .lobby-intro{flex:0 0 auto!important;margin:0 auto clamp(8px,1.7dvh,16px)!important}
- body:has(#home.lobby-home:not(.hidden)) .lobby-title-image{max-height:min(23dvh,145px)!important}
- body:has(#home.lobby-home:not(.hidden)) .lobby-entry-grid{
-  height:min(62dvh,580px)!important;max-height:62dvh!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;flex:0 1 auto!important;
+ body:has(#home.lobby-home:not(.hidden)) #lobbyEntryChoices.lobby-entry-grid{
+  width:min(80vw,46dvh)!important;max-width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;
+  flex:0 0 auto!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;
+  gap:min(3dvh,5.5vw)!important;margin:0 auto!important;align-items:center!important;
  }
- body:has(#home.lobby-home:not(.hidden)) .lobby-entry-card{height:100%!important;max-height:100%!important;min-height:0!important}
+ body:has(#home.lobby-home:not(.hidden)) #lobbyEntryChoices .lobby-entry-card{
+  width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2.65!important;
+  display:flex!important;justify-content:center!important;align-items:center!important;overflow:visible!important;margin:0!important;
+ }
+ body:has(#home.lobby-home:not(.hidden)) #lobbyEntryChoices .lobby-entry-card img,
+ body:has(#home.lobby-home:not(.hidden)) #lobbyEntryChoices .lobby-entry-card.host-entry img,
+ body:has(#home.lobby-home:not(.hidden)) #lobbyEntryChoices .lobby-entry-card.player-entry img{
+  display:block!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;height:100%!important;
+  max-height:100%!important;object-fit:contain!important;object-position:center!important;
+ }
 }
 </style>

@@ -20,6 +20,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/host-viewport/node_modules"
           export CHROME_PATH="$(command -v google-chrome || true)"
           node tests/host-phone-viewport.cjs
+          node tests/lobby-phone-viewport.cjs
       - name: Save viewport screenshots
         if: always()
         uses: actions/upload-artifact@v4
