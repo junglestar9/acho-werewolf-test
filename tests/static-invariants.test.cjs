@@ -468,3 +468,13 @@ test('projection danmaku honors preset font size and scales bubble without clipp
     assert.equal(normalize(28),28);assert.equal(normalize(36),36);assert.equal(normalize(90),36);assert.equal(normalize(1),12);assert.equal(normalize(undefined),28);
   }
 });
+
+
+test('effect cards are visible in opening and BUXIN stays passive without activation controls',()=>{
+ for(const page of [html,playerPage,fs.readFileSync(path.join(root,'crossborder-v1/host.html'),'utf8')]){
+  assert(page.includes('被动生效 · 等待免疫触发'));
+  assert(page.includes('不信按卡库规则自动生效，无需开局启用或跳过。'));
+  assert(!page.includes('待决定 · 请在60秒内选择'));
+  assert(!page.includes('if(effectBox&&phase!=="waiting"&&phase!=="opening"&&phase!=="ended"'));
+ }
+});
