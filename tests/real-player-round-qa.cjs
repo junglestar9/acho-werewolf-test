@@ -1,6 +1,8 @@
 // Authorized integration test. One new isolated room, thirteen normal player sessions.
 // No DB writes outside the game's existing public functions; no tokens written to logs.
-const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto'),vm=require('node:vm');
+// Exact deployed voting helper from player.html, commit 0d584ce84bf29a55ea2dbfccc713dd1b4cab63fb.
+const deployedVoteCode="/* PLAYER_DAY_VOTE_RETRY_BEGIN: retry only optimistic-version conflicts, preserve the vote choice. */\nlet playerDayVoteView=null;\nlet playerDayVotePending=null;\nfunction samePlayerDayBallot(a,b){\n return !!a&&!!b&&a.roomCode===b.roomCode&&a.token===b.token&&a.kind===b.kind&&a.round===b.round;\n}\nfunction setPlayerDayVoteBusy(busy,message){\n document.querySelectorAll('#player [data-day-vote],#player #dayAbstain').forEach(btn=>{btn.disabled=busy});\n if(message&&$('dayVoteSelection'))$('dayVoteSelection').textContent=message;\n}\nfunction syncPlayerDayVoteView(publicState,alive){\n const phase=String(publicState?.phase||'');\n playerDayVoteView=s.mode==='player'&&alive&&['voting','runoff'].includes(phase)?{\n  roomCode:s.code,token:s.player,round:Number(publicState?.round||0),\n  kind:phase==='runoff'?'runoff_vote':'vote',deadline:Number(publicState?.dayFlow?.deadline||0)\n }:null;\n if(samePlayerDayBallot(playerDayVotePending,playerDayVoteView))setPlayerDayVoteBusy(true,'正在提交投票，请稍候…');\n}\nasync function submitPlayerDayVote(selection){\n const view=playerDayVoteView;\n if(!view||samePlayerDayBallot(playerDayVotePending,view))return;\n const request={...view,selection:selection.abstain?{abstain:true}:{targetSeat:Number(selection.targetSeat)}};\n playerDayVotePending=request;\n setPlayerDayVoteBusy(true,'正在提交投票，请稍候…');\n let feedback='';\n try{\n  for(let attempt=0;attempt<8;attempt++){\n   if(playerDayVotePending!==request||!samePlayerDayBallot(request,playerDayVoteView)||s.mode!=='player'||s.code!==request.roomCode||s.player!==request.token)return;\n   const deadline=Number(playerDayVoteView.deadline||request.deadline||0);\n   if(deadline&&serverNow()>=deadline)throw Error('voting_closed');\n   try{\n    await api('day',{roomCode:request.roomCode,role:'player',token:request.token,action:'submit_vote',kind:request.kind,...request.selection});\n    feedback=request.selection.abstain?'已提交弃票，倒数结束前可更换':'已投给 '+request.selection.targetSeat+' 号，倒数结束前可更换';\n    return;\n   }catch(err){\n    if(err.message!=='state_conflict_retry'||attempt===7)throw err;\n    const remaining=deadline?deadline-serverNow():Infinity;\n    if(remaining<=150)throw Error('voting_closed');\n    const backoff=100+110*attempt+Math.random()*250;\n    await new Promise(resolve=>setTimeout(resolve,Math.min(backoff,remaining-120)));\n   }\n  }\n }catch(err){\n  feedback=err.message==='voting_closed'?'投票倒数已结束，请查看最终记录':err.message==='state_conflict_retry'?'房间繁忙，投票尚未确认，请在倒数结束前重试':'投票失败：'+err.message;\n }finally{\n  if(playerDayVotePending===request){\n   playerDayVotePending=null;\n   if(samePlayerDayBallot(request,playerDayVoteView)){\n    setPlayerDayVoteBusy(false,feedback);\n    if(feedback)say(feedback);\n    await refresh().catch(()=>{});\n   }\n  }\n }\n}\n/* PLAYER_DAY_VOTE_RETRY_END */";
 const src=fs.readFileSync('crossborder-v1/host.html','utf8');
 const cfg=src.match(/const\s+URL\s*=\s*['"]([^'"]+)['"]\s*,\s*KEY\s*=\s*['"]([^'"]+)['"]/);
 assert(cfg,'could not locate existing front-end config');
@@ -10,9 +12,9 @@ const N=13,roles={wolf:2,seer:1,witch:1,hunter:0,villager:9};
 const metrics={voteConflicts:0,heartbeatFailures:0};
 let code='',hostToken='',actors=[],stage='create room';
 const report=(s,o={})=>console.log('GAME_QA',s,JSON.stringify(o));
-async function api(fn,body){
+async function api(fn,body,oneAttempt=false){
  const endpoint='acho-werewolf-'+fn+(['host','day','resolve'].includes(fn)?'-test':'');
- const max=body.action==='submit_vote'?8:4;
+ const max=oneAttempt?1:(body.action==='submit_vote'?8:4);
  for(let n=0;n<max;n++){
   const r=await fetch(url+'/functions/v1/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':key},body:JSON.stringify(body),signal:AbortSignal.timeout(18000)});
   let d;try{d=await r.json()}catch{throw Error(endpoint+' non-JSON HTTP '+r.status)}
@@ -160,17 +162,41 @@ async function main(){
  assert(phase(s)==='voting','voting did not open');
  const votingDeadline=engine(s).dayFlow?.deadline;
  report('VOTING_OPEN',{eligible:aliveActors.length,remainingMs:Math.max(0,Number(votingDeadline)-Date.now())});
- stage='submit eleven real votes';
+ stage='submit eleven real votes using deployed player handler';
  const voteStart=Date.now();
  const voteResults=await Promise.allSettled(aliveActors.map(async(a,index)=>{
+  // Each voter has an independent copy of the deployed browser handler.
+  // DOM nodes are minimal test doubles; all day API requests are real, without harness retries.
+  const ps=await pstate(a);
+  const pub=ps.publicState;
+  assert(pub?.phase==='voting','player cannot see voting phase');
+  assert(Number(pub.dayFlow?.deadline)>0,'player cannot see voting deadline');
+  const label={textContent:''},buttons=[{disabled:false},{disabled:false}];
+  let submitted=false,attempts=0,conflicts=0,busyObserved=false;
+  const context=vm.createContext({
+   s:{mode:'player',code,player:a.token},serverNow:()=>Date.now(),
+   document:{querySelectorAll:()=>buttons},$:()=>label,say:()=>{},
+   refresh:async()=>{},setTimeout,
+   api:async(fn,body)=>{
+    attempts++;assert(fn==='day'&&body.token===a.token&&body.roomCode===code,'invalid vote session');
+    assert(buttons.every(b=>b.disabled),'vote controls not locked');busyObserved=true;
+    try{const v=await api(fn,body,true);assert(v.ok&&v.submitted,'vote not accepted');submitted=true;return v;}
+    catch(e){if(e.message.endsWith('state_conflict_retry')){conflicts++;metrics.voteConflicts++;throw Error('state_conflict_retry')}throw e;}
+   }
+  });
+  vm.runInContext(deployedVoteCode,context);
+  vm.runInContext('syncPlayerDayVoteView',context)(pub,true);
   await sleep(index*115);
   const target=a.seat===remainingWolf.seat?villagers[1].seat:remainingWolf.seat;
-  const v=await pday(a,'submit_vote',{kind:'vote',targetSeat:target});assert(v.ok&&v.submitted,'vote not accepted');
-  report('PLAYER_VOTE',{seat:a.seat,target,submitted:true});
+  await vm.runInContext('submitPlayerDayVote',context)({targetSeat:target});
+  assert(submitted,'deployed vote handler did not obtain confirmation: '+label.textContent);
+  assert(busyObserved&&buttons.every(b=>!b.disabled),'vote controls did not unlock');
+  assert(label.textContent.includes('已投给 '+target+' 号'),'confirmation not visible');
+  report('PLAYER_VOTE',{seat:a.seat,target,submitted:true,attempts,conflicts,clientHandler:true});
  }));
  const failed=voteResults.map((v,index)=>v.status==='rejected'?{seat:aliveActors[index].seat,error:String(v.reason?.message).slice(0,180)}:null).filter(Boolean);
  const accepted=voteResults.filter(v=>v.status==='fulfilled').length;
- report('VOTE_METRICS',{eligible:aliveActors.length,accepted,failed,conflictRetries:metrics.voteConflicts,elapsedMs:Date.now()-voteStart});
+ report('VOTE_METRICS',{eligible:aliveActors.length,accepted,failed,conflictRetries:metrics.voteConflicts,elapsedMs:Date.now()-voteStart,clientHandler:true});
  s=await hstate();
  if(phase(s)==='voting'&&accepted<aliveActors.length){await until(votingDeadline);s=await hstate()}
  stage='resolve vote and winner';
