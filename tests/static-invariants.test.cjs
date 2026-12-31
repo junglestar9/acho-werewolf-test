@@ -455,3 +455,16 @@ test('danmaku style callback references its defined color variable',()=>{
   assert.doesNotMatch(playerPage,/'text color',textColor\)/);
   assert.match(playerPage,/'text color',screenDanmakuTextColor\)/);
 });
+
+test('projection danmaku honors preset font size and scales bubble without clipping',()=>{
+  for(const page of [html,playerPage,fs.readFileSync(path.join(root,'crossborder-v1/host.html'),'utf8')]){
+    assert.match(page,/id="psDanmakuSize" type="range" min="12" max="36" value="28"/);
+    assert.match(page,/max-width:min\(260px,44vw\)/);
+    assert.match(page,/--screen-danmaku-font-size,28px/);
+    assert.match(page,/if\(p.fontSize!=null\)setScreenDanmakuFontSize\(p.fontSize\)/);
+    assert.match(page,/textColor:settings.danmakuTextColor,fontSize:window.__achoGetProjectionDanmakuSize\(\)/);
+    const snippet=page.slice(page.indexOf('function normalizeScreenDanmakuFontSize('),page.indexOf('function setScreenDanmakuFontSize('));
+    const normalize=new Function(snippet+';return normalizeScreenDanmakuFontSize;')();
+    assert.equal(normalize(28),28);assert.equal(normalize(36),36);assert.equal(normalize(90),36);assert.equal(normalize(1),12);assert.equal(normalize(undefined),28);
+  }
+});
