@@ -1,0 +1,16 @@
+name: Awakening scent seer and invalid-role QA
+on:
+  push:
+    branches: ["qa/awakening-scent-seer-invalid-20270101"]
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Seer two nights and six duplicate-assignment checks
+        run: node tests/awakening-scent-seer-invalid-qa.cjs seer
+      - name: Wolf invalid awakening isolated room
+        run: node tests/awakening-scent-seer-invalid-qa.cjs wolf
+      - name: Villager invalid awakening isolated room
+        run: node tests/awakening-scent-seer-invalid-qa.cjs villager
