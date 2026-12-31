@@ -1,0 +1,29 @@
+name: Host phone viewport QA
+on:
+  push:
+    branches: ['qa/host-phone-viewport-20261231']
+permissions:
+  contents: read
+jobs:
+  viewport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned test browser driver
+        run: |
+          npm install --prefix "$RUNNER_TEMP/host-viewport" --no-save playwright@1.51.1
+          if ! command -v google-chrome >/dev/null; then "$RUNNER_TEMP/host-viewport/node_modules/.bin/playwright" install --with-deps chromium; fi
+      - name: Measure phone and desktop layouts
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/host-viewport-http.log 2>&1 &
+          export NODE_PATH="$RUNNER_TEMP/host-viewport/node_modules"
+          export CHROME_PATH="$(command -v google-chrome || true)"
+          node tests/host-phone-viewport.cjs
+      - name: Save viewport screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: host-viewport-screenshots
+          path: /tmp/host-viewport-screenshots/
+          retention-days: 1
