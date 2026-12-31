@@ -1,0 +1,11 @@
+name: Isolated FUHUO card QA
+on:
+  push:
+    branches: ['qa/effect-fuhuo-20270101']
+jobs:
+  card-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/effect-fuhuo-qa.cjs
