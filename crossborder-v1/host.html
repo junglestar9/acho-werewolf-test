@@ -4251,4 +4251,37 @@ body:has(#hostEntryPanel:not(.hidden)) .host-entry-back{
   width:clamp(150px,14vw,235px)!important;
  }
 }
+
+/* Use the same uploaded night-feast gold input frame as the player entry.
+   Preserve the host entry field heights, placement and form behavior. */
+body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-fields input{
+ --host-entry-frame:url("assets/entry-gothic/night-feast-input-frame.png");
+ --host-entry-field-fill:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%2076%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M18%203H622L637%2018V58L622%2073H18L3%2058V18Z%22%20fill%3D%22%23090b10%22%20fill-opacity%3D%22.92%22%2F%3E%3C%2Fsvg%3E");
+ padding:0 12px 0 17%!important;
+ border:0!important;
+ border-radius:0!important;
+ background-color:transparent!important;
+ background-repeat:no-repeat!important;
+ background-size:109% 286%,1px 52%,clamp(16px,1.5vw,23px) clamp(16px,1.5vw,23px),100% 100%!important;
+ background-position:50% 46.6%,14.5% center,8% center,center!important;
+ box-shadow:none!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-fields #hostRestoreCode{
+ background-image:var(--host-entry-frame),linear-gradient(#a58550,#a58550),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%227.5%22%20r%3D%224.4%22%20fill%3D%22none%22%20stroke%3D%22%23d9b571%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M13%2011L4%2020l-2-2%203-3%202%202m1-5%202%202%22%20fill%3D%22none%22%20stroke%3D%22%23d9b571%22%20stroke-width%3D%222.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"),var(--host-entry-field-fill)!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-fields #hostRestoreToken{
+ background-image:var(--host-entry-frame),linear-gradient(#a58550,#a58550),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%201.8%2021%205v6.5c0%205.2-4.1%209-9%2011-4.9-2-9-5.8-9-11V5z%22%20fill%3D%22%23d9b571%22%20stroke%3D%22%23f3d9a4%22%20stroke-width%3D%221.1%22%2F%3E%3Cpath%20d%3D%22M12%204.8v14.3M6.7%2010.5h10.6%22%20stroke%3D%22%235d3b1e%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"),var(--host-entry-field-fill)!important;
+}
+body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-fields input:focus-visible{
+ outline:2px solid #e0b86c!important;
+ outline-offset:3px!important;
+}
+@media(max-width:760px){
+ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-fields input{
+  padding:0 5px 0 max(24px,22%)!important;
+  background-size:109% 286%,1px 52%,clamp(12px,1.8vw,16px) clamp(12px,1.8vw,16px),100% 100%!important;
+  background-position:50% 46.6%,18% center,6.5% center,center!important;
+ }
+}
+
 </style>
