@@ -355,6 +355,7 @@ Deno.serve(async req=>{
    if(mirrorOwners.length>1)return out({error:"awakening_mirror_once_per_game",limit:1,seats:mirrorOwners},409);
    const guardianOwners=Object.entries(skillNext).filter(([,codes])=>codes.includes("AW-004")).map(([seat])=>seat);
    if(guardianOwners.length>1)return out({error:"awakening_guard_once_per_game",message:"守护每局只能分配给一名玩家。",limit:1,seats:guardianOwners},409);
+   for(const skillCode of [...new Set((Object.values(skillNext) as any[][]).flat().map(code=>String(code).toUpperCase()))]){const seats=Object.entries(skillNext).filter(([,codes])=>(codes as any[]).some(code=>String(code).toUpperCase()===skillCode)).map(([seat])=>seat);if(seats.length>1)return out({error:skillCode==="AW-001"?"awakening_mirror_once_per_game":skillCode==="AW-003"?"awakening_split_once_per_game":skillCode==="AW-004"?"awakening_guard_once_per_game":"awakening_skill_once_per_game",skillCode,limit:1,seats},409);}
    const allCodes=[...new Set(Object.values(skillNext).flat())];
    if(allCodes.length){const {data:skills,error:skillsError}=await db.from("acho_awakening_skills").select("skill_code,enabled").in("skill_code",allCodes);if(skillsError)throw skillsError;const found=new Set((skills||[]).filter((x:any)=>x.enabled===true).map((x:any)=>String(x.skill_code)));const missing=allCodes.filter((x:string)=>!found.has(x));if(missing.length)return out({error:"awakening_skill_missing_or_disabled",skillCodes:missing},409);}
    const splitIncoming=b.awakeningSplitCardAssignments||{},splitNext:Record<string,string>={};
@@ -394,6 +395,7 @@ Deno.serve(async req=>{
    if(mirrorOwners.length>1)return out({error:"awakening_mirror_once_per_game",limit:1,seats:mirrorOwners},409);
    const guardianOwners=Object.entries(next).filter(([,codes])=>codes.includes("AW-004")).map(([seat])=>seat);
    if(guardianOwners.length>1)return out({error:"awakening_guard_once_per_game",message:"守护每局只能分配给一名玩家。",limit:1,seats:guardianOwners},409);
+   for(const skillCode of [...new Set((Object.values(next) as any[][]).flat().map(code=>String(code).toUpperCase()))]){const seats=Object.entries(next).filter(([,codes])=>(codes as any[]).some(code=>String(code).toUpperCase()===skillCode)).map(([seat])=>seat);if(seats.length>1)return out({error:skillCode==="AW-001"?"awakening_mirror_once_per_game":skillCode==="AW-003"?"awakening_split_once_per_game":skillCode==="AW-004"?"awakening_guard_once_per_game":"awakening_skill_once_per_game",skillCode,limit:1,seats},409);}
    const allCodes=[...new Set(Object.values(next).flat())];
    if(allCodes.length){
     const {data:skills,error:skillsError}=await db.from("acho_awakening_skills").select("skill_code,enabled").in("skill_code",allCodes);
@@ -548,6 +550,7 @@ Deno.serve(async req=>{
    if(e.manualRoleMode&&players.some((p:any)=>!ROLES.includes(e.manualAssignments?.[String(p.seat)])))return out({error:"manual_role_missing"},409);
    const effectAssignments=e.effectCardAssignments||{},skillAssignments=e.awakeningSkillAssignments||{},splitAssignments=e.awakeningSplitCardAssignments||{};
    const assignedCardIds=[...new Set(Object.values(effectAssignments).flat().map((id:any)=>String(id)))];
+   for(const skillCode of [...new Set((Object.values(skillAssignments) as any[][]).flat().map(code=>String(code).toUpperCase()))]){const seats=Object.entries(skillAssignments).filter(([,codes])=>(codes as any[]).some(code=>String(code).toUpperCase()===skillCode)).map(([seat])=>seat);if(seats.length>1)return out({error:skillCode==="AW-001"?"awakening_mirror_once_per_game":skillCode==="AW-003"?"awakening_split_once_per_game":skillCode==="AW-004"?"awakening_guard_once_per_game":"awakening_skill_once_per_game",skillCode,limit:1,seats},409);}
    const assignedSkillCodes=[...new Set(Object.values(skillAssignments).flat().map((code:any)=>String(code).toUpperCase()))];
    const [cardResult,skillResult]=await Promise.all([
     assignedCardIds.length?db.from("acho_effect_cards").select("id,card_code,name,image_url,effect_text,usage_condition,usage_limit,allow_duplicate,enabled").in("id",assignedCardIds):Promise.resolve({data:[],error:null}),
