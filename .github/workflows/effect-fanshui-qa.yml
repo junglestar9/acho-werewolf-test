@@ -1,0 +1,13 @@
+name: FANSHUI faction conversion QA
+on:
+  push:
+    branches: ['qa/effect-fanshui-20270101']
+permissions:
+  contents: read
+jobs:
+  card-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/effect-fanshui-qa.cjs
