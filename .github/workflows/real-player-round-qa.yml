@@ -7,8 +7,8 @@ permissions:
 jobs:
   game-round:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Run one normal thirteen-player game through genuine player and host APIs
+      - name: Run one normal fifteen-player game through genuine player and host APIs
         run: node tests/real-player-round-qa.cjs
