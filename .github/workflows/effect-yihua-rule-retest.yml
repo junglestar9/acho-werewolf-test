@@ -1,0 +1,12 @@
+name: YIHUAJEMU rule retest (isolated preview room)
+on:
+  push:
+    branches: ["qa/effect-yihua-rule-retest-20270101"]
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Real independent player sessions
+        run: node tests/effect-yihua-rule-retest.cjs

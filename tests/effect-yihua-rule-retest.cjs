@@ -69,11 +69,11 @@ async function main(){
  if(role==='wolf'){for(const a of [pick(1),pick(2)])assert((await player(a,'wolf_vote',{targetSeat:5})).submitted,'wolf attack failed');}
  else if(role==='witch'){
  const [select,retainedSelect]=await Promise.all([player(pick(7),'witch_select_stolen_potion',{potionType:'poison'}),player(pick(11),'witch_select_stolen_potion',{potionType:'save'})]);assert(select.selected&&select.potionType==='poison'&&retainedSelect.selected&&retainedSelect.potionType==='save','potion selection failed');
- const [native,saveDenied,poisonDenied,passDenied]=await Promise.all([pstate(pick(3)),reject(()=>player(pick(3),'witch_save',{targetSeat:5}),/role_not_allowed/),reject(()=>player(pick(3),'witch_poison',{targetSeat:9}),/role_not_allowed/),reject(()=>player(pick(3),'witch_pass'),/role_not_allowed/)]);
+ const [native,saveDenied,poisonDenied,passDenied,wrongSaveDenied,wrongPoisonDenied]=await Promise.all([pstate(pick(3)),reject(()=>player(pick(3),'witch_save',{targetSeat:5}),/role_not_allowed/),reject(()=>player(pick(3),'witch_poison',{targetSeat:9}),/role_not_allowed/),reject(()=>player(pick(3),'witch_pass'),/role_not_allowed/),reject(()=>player(pick(7),'witch_save',{targetSeat:5}),/尚未选择该药剂/),reject(()=>player(pick(11),'witch_poison',{targetSeat:9}),/尚未选择该药剂/)]);
  nativeWitchCanSave=native.canWitchSave;nativeWitchCanPoison=native.canWitchPoison;
  assert(nativeWitchCanSave===false&&nativeWitchCanPoison===false&&saveDenied&&poisonDenied&&passDenied,'native first-night witch skills not blocked');
  const hit=await player(pick(7),'witch_poison',{targetSeat:8});assert(hit.submitted,'stolen poison failed');
- report('NATIVE_WITCH_FIRST_NIGHT_BLOCKED',{saveDenied,poisonDenied,passDenied});
+ report('NATIVE_WITCH_FIRST_NIGHT_BLOCKED',{saveDenied,poisonDenied,passDenied,wrongSaveDenied,wrongPoisonDenied});
  report('WITCH_SKILL',{selected:'poison',target:8,nativeCanSave:nativeWitchCanSave,nativeCanPoison:nativeWitchCanPoison,nativeAlive:native.me.alive});
  }
  else {
