@@ -1,0 +1,22 @@
+name: HUANSHUAI role swap QA
+on:
+  push:
+    branches: ['qa/effect-huanshuai-20270101']
+permissions:
+  contents: read
+jobs:
+  card-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned browser driver
+        run: |
+          npm install --prefix "$RUNNER_TEMP/effect-qa" --no-save playwright@1.51.1
+          if ! command -v google-chrome >/dev/null; then "$RUNNER_TEMP/effect-qa/node_modules/.bin/playwright" install --with-deps chromium; fi
+      - name: Actual opening swap and new role actions
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/effect-qa-http.log 2>&1 &
+          export NODE_PATH="$RUNNER_TEMP/effect-qa/node_modules"
+          export CHROME_PATH="$(command -v google-chrome || true)"
+          node tests/effect-huanshuai-qa.cjs
