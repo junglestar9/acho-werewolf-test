@@ -1,0 +1,13 @@
+name: HUANSHUAI role swap retest
+on:
+  push:
+    branches: ['qa/effect-huanshuai-retest-20270101']
+permissions:
+  contents: read
+jobs:
+  card-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/effect-huanshuai-retest.cjs
