@@ -1148,10 +1148,9 @@ Deno.serve(async req=>{
   const stolenRoleSkill=String(privateState.stolenRoleSkill||"");
   const firstNight=Number(e.round||1)===1&&r.phase==="night"&&e.phase==="night";
   const yihuaOwnerRow=(dbps||[]).find((row:any)=>(Object.values(row.private_state?.effectCardChoices||{}) as any[]).some((c:any)=>c?.yihuaResolved===true&&String(c.targetPlayerId)===String(actor.id)));
-  const yihuaStolenPotionType=String(yihuaOwnerRow?.private_state?.stolenPotion?.type||"");
-  const yihuaPotionPending=!!yihuaOwnerRow&&!["save","poison"].includes(yihuaStolenPotionType);
-  const currentPotionAction=action==="witch_save"?"save":action==="witch_poison"?"poison":null;
-  const nativeFirstNightBlocked=firstNight&&!!yihuaOwnerRow&&(actor.role==="seer"||(actor.role==="witch"&&(yihuaPotionPending||(!!currentPotionAction&&currentPotionAction===yihuaStolenPotionType))));
+  // YIHUAJEMU: original seer and witch cannot act at all during night one.
+  // On subsequent nights their native abilities are independent of the borrowed skill.
+  const nativeFirstNightBlocked=firstNight&&!!yihuaOwnerRow&&(actor.role==="seer"||actor.role==="witch");
   const stolenPotion=privateState.stolenPotion&&!privateState.stolenPotion.used?privateState.stolenPotion:null;
   const nativeRole=actor.role===requiredRole&&!nativeFirstNightBlocked;
   const copiedRoleAllowed=(copiedRole==="seer"&&requiredRole==="seer")||(copiedRole==="witch"&&requiredRole==="witch");
