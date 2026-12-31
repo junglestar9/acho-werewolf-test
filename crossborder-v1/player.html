@@ -1760,7 +1760,7 @@ async function submitPlayerDayVote(selection){
    const deadline=Number(playerDayVoteView.deadline||request.deadline||0);
    if(deadline&&serverNow()>=deadline)throw Error('voting_closed');
    try{
-    await api('day',{roomCode:request.roomCode,role:'player',token:request.token,action:'submit_vote',kind:request.kind,...request.selection});
+    await api('day',{roomCode:request.roomCode,role:'player',token:request.token,action:'submit_vote',kind:request.kind,round:request.round,...request.selection});
     feedback=request.selection.abstain?'已提交弃票，倒数结束前可更换':'已投给 '+request.selection.targetSeat+' 号，倒数结束前可更换';
     return;
    }catch(err){

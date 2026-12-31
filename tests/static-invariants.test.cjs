@@ -358,7 +358,7 @@ function voteHarness(control) {
     const serverNow=()=>now,say=t=>messages.push(t),refresh=async()=>{refreshCount++};
     const setTimeout=(fn,ms)=>{now+=ms;Promise.resolve().then(fn)};
     const api=async(f,b)=>{
-      calls.push({fn:f,kind:b.kind,target:b.targetSeat,abstain:b.abstain,roomCode:b.roomCode});
+      calls.push({fn:f,kind:b.kind,round:b.round,target:b.targetSeat,abstain:b.abstain,roomCode:b.roomCode});
       return control(b,calls.length,{advance:ms=>{now+=ms},setRoom:r=>s.code=r,
         setPhase:(phase,round=1)=>syncPlayerDayVoteView({phase,round,dayFlow:{deadline:20000}},true),
         resync:()=>syncPlayerDayVoteView({phase:'voting',round:1,dayFlow:{deadline:20000}},true),
@@ -403,7 +403,7 @@ test('runoff abstention keeps its original ballot and choice during conflict rec
   const h=voteHarness((b,n)=>n===1?voteConflict():{ok:true});h.open('runoff',2,20000);
   await h.vote({abstain:true});
   assert.equal(h.calls.length,2);
-  assert.ok(h.calls.every(x=>x.abstain&&x.kind==='runoff_vote'));
+  assert.ok(h.calls.every(x=>x.abstain&&x.kind==='runoff_vote'&&x.round===2));
   assert.match(h.messages[0],/弃票/);
 });
 
