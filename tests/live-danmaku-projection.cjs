@@ -24,10 +24,16 @@ async function main(){
  const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{}),args:['--no-sandbox']});
  try{
   const screen=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1});await fakeState(screen,1);
+  // Expose the actual renderer from its private script scope for this test fixture only.
+  const originalPage=fs.readFileSync('crossborder-v1/index.html','utf8');
+  const marker='function placeScreenDanmaku(bubble,player)';
+  assert(originalPage.split(marker).length===2,'renderer hook anchor changed');
+  const testPage=originalPage.replace(marker,'window.__qaEnqueueScreenDanmaku=enqueueScreenDanmaku;'+marker);
+  await screen.route('**/crossborder-v1/index.html',route=>route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:testPage}));
   await screen.goto(base+'index.html#view=screen&room='+code+'&t=fixture-screen',{waitUntil:'domcontentloaded'});
   await screen.waitForFunction(()=>window.__achoLastScreenState?.players?.length===15&&document.querySelectorAll('#screen .ps-seat').length===15,{},{timeout:20000});
   await screen.evaluate(()=>document.fonts.ready);
-  await screen.evaluate(()=>{window.__qaSeen=[];const orig=window.enqueueScreenDanmaku;window.enqueueScreenDanmaku=item=>{window.__qaSeen.push({seat:item.seat,message:item.message});return orig(item)}});
+  await screen.waitForFunction(()=>typeof window.__qaEnqueueScreenDanmaku==='function',{},{timeout:10000});
   let realtimeOk=false;
   try{await screen.waitForFunction(()=>window.__achoGetRoomRealtimeState?.().ready===true,{},{timeout:12000});
    const player=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});await fakeState(player,8);
@@ -40,11 +46,11 @@ async function main(){
    await screen.waitForFunction(()=>[...document.querySelectorAll('.screen-danmaku-bubble')].some(b=>b.dataset.seat==='8'&&b.textContent==='认真听发言'),{},{timeout:8000,polling:80});
    realtimeOk=true;out('REALTIME_CLICK_CONFIRMED',{seat:8,syntheticRoomState:true,realTransport:true});
    // Add two additional synthetic visual samples through the actual renderer while first live bubble remains.
-   await screen.evaluate(()=>{window.enqueueScreenDanmaku({seat:2,message:'别急慢慢来',id:'visual-test-2'});window.enqueueScreenDanmaku({seat:14,message:'轮到谁了',id:'visual-test-14'})});
+   await screen.evaluate(()=>{window.__qaEnqueueScreenDanmaku({seat:2,message:'别急慢慢来',id:'visual-test-2'});window.__qaEnqueueScreenDanmaku({seat:14,message:'轮到谁了',id:'visual-test-14'})});
   }catch(e){
-   out('REALTIME_CLICK_UNVERIFIED',{reason:e.name,syntheticRoomState:true});
+   out('REALTIME_CLICK_UNVERIFIED',{reason:e.name,detail:e.message.slice(0,180),syntheticRoomState:true});
    // Render explicit synthetic sample messages using the existing receiver function, without editing application CSS.
-   await screen.evaluate(()=>{for(const [seat,message] of [[2,'别急慢慢来'],[8,'认真听发言'],[14,'轮到谁了']])window.enqueueScreenDanmaku({seat,message,id:'visual-fallback-'+seat})});
+   await screen.evaluate(()=>{for(const [seat,message] of [[2,'别急慢慢来'],[8,'认真听发言'],[14,'轮到谁了']])window.__qaEnqueueScreenDanmaku({seat,message,id:'visual-fallback-'+seat})});
   }
   await screen.waitForFunction(()=>document.querySelectorAll('.screen-danmaku-bubble').length>=3,{},{timeout:3000,polling:50});
   await new Promise(r=>setTimeout(r,250));
