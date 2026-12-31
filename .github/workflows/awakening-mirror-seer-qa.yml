@@ -1,0 +1,12 @@
+name: Awakening mirror seer isolated QA
+on:
+  push:
+    branches: ["qa/awakening-mirror-seer-20270101"]
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Independent sessions, one awakening holder
+        run: node tests/awakening-mirror-seer-qa.cjs
