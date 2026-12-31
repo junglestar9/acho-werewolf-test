@@ -1,0 +1,12 @@
+name: Awakening mirror hunter used mark retest
+on:
+  push:
+    branches: ["qa/awakening-mirror-hunter-retest-20270101"]
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hunter passive reaction and used marker isolated room
+        run: node tests/awakening-mirror-hunter-invalid-qa.cjs hunter
