@@ -339,3 +339,70 @@ test('player avatar picker custom-choice grid rule appears only once', () => {
   const rule = '#player .player-avatar-picker:has(.player-avatar-custom-choice){grid-template-columns:repeat(auto-fit,110px)}';
   assert.equal(html.split(rule).length - 1, 1);
 });
+
+
+// Regression: a normal player's vote must be retried on concurrent room-version
+// conflicts without changing the chosen seat, duplicating a click, or voting late.
+const playerPage = fs.readFileSync(path.join(root, 'crossborder-v1/player.html'), 'utf8');
+const voteRetrySource = playerPage.slice(
+  playerPage.indexOf('/* PLAYER_DAY_VOTE_RETRY_BEGIN'),
+  playerPage.indexOf('/* PLAYER_DAY_VOTE_RETRY_END */')
+);
+assert.ok(voteRetrySource.includes('submitPlayerDayVote'), 'player vote retry helper missing');
+function voteHarness(control) {
+  return new Function('control', `
+    const s={mode:'player',code:'111222',player:'local-test-token'};
+    let now=1000,calls=[],messages=[],refreshCount=0;
+    const buttons=[{disabled:false},{disabled:false},{disabled:false}],note={textContent:''};
+    const document={querySelectorAll:()=>buttons},$=id=>id==='dayVoteSelection'?note:null;
+    const serverNow=()=>now,say=t=>messages.push(t),refresh=async()=>{refreshCount++};
+    const setTimeout=(fn,ms)=>{now+=ms;Promise.resolve().then(fn)};
+    const api=async(f,b)=>{
+      calls.push({fn:f,kind:b.kind,target:b.targetSeat,abstain:b.abstain,roomCode:b.roomCode});
+      return control(b,calls.length,{advance:ms=>{now+=ms},setRoom:r=>s.code=r,
+        setPhase:(phase,round=1)=>syncPlayerDayVoteView({phase,round,dayFlow:{deadline:20000}},true),
+        resync:()=>syncPlayerDayVoteView({phase:'voting',round:1,dayFlow:{deadline:20000}},true),
+        buttons,note});
+    };
+    ${voteRetrySource}
+    return {s,calls,messages,buttons,note,
+      open:(phase='voting',round=1,deadline=20000)=>syncPlayerDayVoteView({phase,round,dayFlow:{deadline}},true),
+      vote:submitPlayerDayVote};
+  `)(control);
+}
+const voteConflict=()=>{throw Error('state_conflict_retry')};
+test('voting retries concurrent version conflicts with the exact same target', async()=>{
+  const h=voteHarness((b,n)=>n<=3?voteConflict():{ok:true});h.open();
+  await h.vote({targetSeat:6});
+  assert.equal(h.calls.length,4);
+  assert.ok(h.calls.every(x=>x.target===6&&x.kind==='vote'));
+  assert.match(h.messages[0],/已投给 6 号/);
+  assert.ok(h.buttons.every(x=>!x.disabled));
+});
+test('voting does not retry non-conflict errors or submit past the deadline', async()=>{
+  let h=voteHarness(()=>{throw Error('invalid_vote_target')});h.open();
+  await h.vote({targetSeat:6});assert.equal(h.calls.length,1);
+  h=voteHarness((b,n,c)=>{c.advance(300);voteConflict()});h.open('voting',1,1200);
+  await h.vote({targetSeat:6});
+  assert.equal(h.calls.length,1);assert.match(h.messages[0],/倒数已结束/);
+});
+test('voting locks additional clicks even if polling rerenders during the request', async()=>{
+  let release;const hold=new Promise(r=>{release=r});
+  const h=voteHarness(async(b,n,c)=>{if(n===1){c.resync();assert.ok(c.buttons.every(x=>x.disabled));await hold}return {ok:true}});
+  h.open();const first=h.vote({targetSeat:6});await h.vote({targetSeat:7});
+  assert.equal(h.calls.length,1);release();await first;
+  assert.ok(h.buttons.every(x=>!x.disabled));
+});
+test('voting stops retries when the ballot ends and caps exhausted conflicts', async()=>{
+  let h=voteHarness((b,n,c)=>{c.setPhase('day');voteConflict()});h.open();
+  await h.vote({targetSeat:6});assert.equal(h.calls.length,1);
+  h=voteHarness(voteConflict);h.open();await h.vote({targetSeat:6});
+  assert.equal(h.calls.length,8);assert.match(h.messages[0],/房间繁忙/);
+});
+test('runoff abstention keeps its original ballot and choice during conflict recovery', async()=>{
+  const h=voteHarness((b,n)=>n===1?voteConflict():{ok:true});h.open('runoff',2,20000);
+  await h.vote({abstain:true});
+  assert.equal(h.calls.length,2);
+  assert.ok(h.calls.every(x=>x.abstain&&x.kind==='runoff_vote'));
+  assert.match(h.messages[0],/弃票/);
+});

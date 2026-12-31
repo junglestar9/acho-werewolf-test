@@ -1727,6 +1727,62 @@ $('awakeningSkillList').onclick=async event=>{
 };
 
 let __serverClockOffset=0,__serverClockReady=false,__serverClockLast=0;function serverNow(){const n=Date.now()+__serverClockOffset;__serverClockLast=Math.max(__serverClockLast,n);return __serverClockLast}
+/* PLAYER_DAY_VOTE_RETRY_BEGIN: retry only optimistic-version conflicts, preserve the vote choice. */
+let playerDayVoteView=null;
+let playerDayVotePending=null;
+function samePlayerDayBallot(a,b){
+ return !!a&&!!b&&a.roomCode===b.roomCode&&a.token===b.token&&a.kind===b.kind&&a.round===b.round;
+}
+function setPlayerDayVoteBusy(busy,message){
+ document.querySelectorAll('#player [data-day-vote],#player #dayAbstain').forEach(btn=>{btn.disabled=busy});
+ if(message&&$('dayVoteSelection'))$('dayVoteSelection').textContent=message;
+}
+function syncPlayerDayVoteView(publicState,alive){
+ const phase=String(publicState?.phase||'');
+ playerDayVoteView=s.mode==='player'&&alive&&['voting','runoff'].includes(phase)?{
+  roomCode:s.code,token:s.player,round:Number(publicState?.round||0),
+  kind:phase==='runoff'?'runoff_vote':'vote',deadline:Number(publicState?.dayFlow?.deadline||0)
+ }:null;
+ if(samePlayerDayBallot(playerDayVotePending,playerDayVoteView))setPlayerDayVoteBusy(true,'正在提交投票，请稍候…');
+}
+async function submitPlayerDayVote(selection){
+ const view=playerDayVoteView;
+ if(!view||samePlayerDayBallot(playerDayVotePending,view))return;
+ const request={...view,selection:selection.abstain?{abstain:true}:{targetSeat:Number(selection.targetSeat)}};
+ playerDayVotePending=request;
+ setPlayerDayVoteBusy(true,'正在提交投票，请稍候…');
+ let feedback='';
+ try{
+  for(let attempt=0;attempt<8;attempt++){
+   if(playerDayVotePending!==request||!samePlayerDayBallot(request,playerDayVoteView)||s.mode!=='player'||s.code!==request.roomCode||s.player!==request.token)return;
+   const deadline=Number(playerDayVoteView.deadline||request.deadline||0);
+   if(deadline&&serverNow()>=deadline)throw Error('voting_closed');
+   try{
+    await api('day',{roomCode:request.roomCode,role:'player',token:request.token,action:'submit_vote',kind:request.kind,...request.selection});
+    feedback=request.selection.abstain?'已提交弃票，倒数结束前可更换':'已投给 '+request.selection.targetSeat+' 号，倒数结束前可更换';
+    return;
+   }catch(err){
+    if(err.message!=='state_conflict_retry'||attempt===7)throw err;
+    const remaining=deadline?deadline-serverNow():Infinity;
+    if(remaining<=150)throw Error('voting_closed');
+    const backoff=100+110*attempt+Math.random()*250;
+    await new Promise(resolve=>setTimeout(resolve,Math.min(backoff,remaining-120)));
+   }
+  }
+ }catch(err){
+  feedback=err.message==='voting_closed'?'投票倒数已结束，请查看最终记录':err.message==='state_conflict_retry'?'房间繁忙，投票尚未确认，请在倒数结束前重试':'投票失败：'+err.message;
+ }finally{
+  if(playerDayVotePending===request){
+   playerDayVotePending=null;
+   if(samePlayerDayBallot(request,playerDayVoteView)){
+    setPlayerDayVoteBusy(false,feedback);
+    if(feedback)say(feedback);
+    await refresh().catch(()=>{});
+   }
+  }
+ }
+}
+/* PLAYER_DAY_VOTE_RETRY_END */
 let __assigningPlayer=null;
 window.__effectCardCatalog=[];window.__effectCardCatalogReady=false;
 function renderAssignmentEffectCards(selected=[]){
@@ -2097,8 +2153,9 @@ function playerActions(d){let a=$('actions'),p=d.publicState||{},alive=d.me?.ali
  const keepRoleActionPopup=!!(a.querySelector('#roleActionPopup')&&a.querySelector('#roleActionPopup').dataset.roleMode===roleActionMode&&p.phase==='night'&&alive&&(d.canSeerCheck||d.canWitchSave||d.canWitchPoison||d.canChooseStolenPotion)&&roleDeadline>0);const oldSpeechCard=a.querySelector('.day-flow-card[data-day-flow-stage="speech"]'),currentSpeechFlow=p.dayFlow||null,keepSpeechCard=!!(oldSpeechCard&&p.phase==='day'&&currentSpeechFlow?.stage==='speech'&&Number(oldSpeechCard.dataset.dayFlowSeat)===Number(currentSpeechFlow.currentSeat)&&Number(oldSpeechCard.dataset.dayFlowDeadline)===Number(currentSpeechFlow.deadline));if(!keepRoleActionPopup){a.innerHTML=html||'当前没有可执行操作，请等待主持人。';if(keepSpeechCard){const newSpeechCard=a.querySelector('.day-flow-card[data-day-flow-stage="speech"]');if(newSpeechCard)newSpeechCard.replaceWith(oldSpeechCard)}}
 
  const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
- bind('dayAbstain',async()=>{const btn=$('dayAbstain');if(btn)btn.disabled=true;try{await api('day',{roomCode:s.code,role:'player',token:s.player,action:'submit_vote',kind:isRunoffVote?'runoff_vote':'vote',abstain:true});say('已提交弃票');await refresh()}catch(e){say('弃票失败：'+e.message);if(btn)btn.disabled=false}});
- if(['voting','runoff'].includes(p.phase)&&alive){document.querySelectorAll('[data-day-vote]').forEach(btn=>btn.onclick=async()=>{const targetSeat=Number(btn.dataset.dayVote);document.querySelectorAll('[data-day-vote]').forEach(x=>x.disabled=true);try{await api('day',{roomCode:s.code,role:'player',token:s.player,action:'submit_vote',kind:p.phase==='runoff'?'runoff_vote':'vote',targetSeat});await refresh()}catch(e){say(e.message==='voting_closed'?'投票倒数已结束，选择已锁定':'投票失败：'+e.message);refresh()}})}
+ syncPlayerDayVoteView(p,alive);
+ bind('dayAbstain',()=>submitPlayerDayVote({abstain:true}));
+ if(['voting','runoff'].includes(p.phase)&&alive){document.querySelectorAll('#player [data-day-vote]').forEach(btn=>btn.onclick=()=>submitPlayerDayVote({targetSeat:Number(btn.dataset.dayVote)}))}
  if(window.__dayFlowClockTimer)clearInterval(window.__dayFlowClockTimer);
  const clockFlow=s.mode==='host'?(engine.dayFlow||p.dayFlow||null):(p.dayFlow||null);if(['day','voting','runoff'].includes(p.phase)&&clockFlow&&['speech','discussion','voting'].includes(clockFlow.stage)){const deadline=Number(clockFlow.deadline||0);window.__dayFlowClockTimer=setInterval(()=>{const n=Math.max(0,Math.ceil((deadline-serverNow())/1000));const el=$('dayFlowClock');if(!el)return;el.textContent=clockFlow.stage==='speech'?String(n).padStart(2,'0'):String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(clockFlow.stage==='speech'){const ring=$('dayFlowRing');if(ring)ring.style.strokeDashoffset=String(603.2*(1-Math.max(0,Math.min(1,(deadline-serverNow())/20000))));if(s.mode==='player'&&Number(clockFlow.currentSeat)===Number(d.me?.seat||d.player?.seat)&&n===0&&!window.__playerSpeechTimeoutBusy){window.__playerSpeechTimeoutBusy=true;api('day',{roomCode:s.code,role:'player',token:s.player,action:'speech_timeout'}).then(()=>refresh()).catch(e=>{if(!['speech_not_expired','not_your_speech_turn','state_conflict_retry'].includes(e.message))say('个人发言自动切换失败：'+e.message);setTimeout(()=>refresh(),350)}).finally(()=>{window.__playerSpeechTimeoutBusy=false})}}},100)}
  if(window.__hunterCountdownInterval)clearInterval(window.__hunterCountdownInterval);if(p.phase==='hunter'&&d.canHunterShot&&d.hunterTurnDeadline){const intro=Number(d.hunterIntroDeadline||0),deadline=Number(d.hunterTurnDeadline),timer=$('hunterCountdown');const tick=()=>{const now=serverNow(),preparing=intro>now,left=Math.max(0,Math.ceil(((preparing?intro:deadline)-now)/1000));if(timer){timer.dataset.seconds=String(left);timer.textContent=preparing?'准备':'反击';}if(!preparing&&left===0&&!window.__hunterTimeoutSent){window.__hunterTimeoutSent=true;document.querySelectorAll('[data-hunter-shot]').forEach(x=>x.disabled=true);if($('pass'))$('pass').disabled=true;api('day',{roomCode:s.code,role:'player',token:s.player,action:'hunter_pass'}).then(()=>refresh()).catch(e=>{if(e.message!=='not_your_hunter_turn')say('游侠超时自动放弃失败：'+e.message);setTimeout(()=>refresh(),1000)}).finally(()=>{window.__hunterTimeoutSent=false})}};tick();window.__hunterCountdownInterval=setInterval(tick,200)}else{window.__hunterTimeoutSent=false}
