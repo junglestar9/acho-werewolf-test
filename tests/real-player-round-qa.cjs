@@ -69,7 +69,7 @@ async function main(){
  for(const a of actors){
   const ps=await pstate(a);
   const v=assigned.find(x=>Number(x.seat)===a.seat);assert(v?.role,'assigned role missing');
-  a.role=v.role;assert(ps.me?.role===v.role,'private player view does not show assigned role');
+  a.role=v.role;assert(ps.role===v.role&&Number(ps.me?.seat)===a.seat,'private player view does not show assigned role or seat');
   assert(!(v.awakeningSkills||[]).length&&!(v.effectCards||[]).length,'unexpected skills or effect cards');
  }
  report('ROLES_CONFIRMED',{players:actors.map(({seat,role})=>({seat,role})),awakening:0,effects:0});
