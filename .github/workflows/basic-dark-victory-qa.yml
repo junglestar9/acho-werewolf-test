@@ -1,0 +1,22 @@
+name: Dark faction victory QA
+on:
+  push:
+    branches: ['qa/dark-victory-20270101']
+permissions:
+  contents: read
+jobs:
+  dark-win:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned browser driver
+        run: |
+          npm install --prefix "$RUNNER_TEMP/dark-win-qa" --no-save playwright@1.51.1
+          if ! command -v google-chrome >/dev/null; then "$RUNNER_TEMP/dark-win-qa/node_modules/.bin/playwright" install --with-deps chromium; fi
+      - name: Normal dark faction victory and actual screen endgame
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/dark-win-http.log 2>&1 &
+          export NODE_PATH="$RUNNER_TEMP/dark-win-qa/node_modules"
+          export CHROME_PATH="$(command -v google-chrome || true)"
+          node tests/basic-dark-victory-qa.cjs
