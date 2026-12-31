@@ -1114,14 +1114,14 @@ body:has(#home.entry-mode) #home.entry-mode .lobby-intro::after{
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="lobby-home">
-<div class="lobby-intro"><h2>狼声夜宴</h2><img class="player-invitation-art" src="assets/entry-gothic/night-feast-invitation-text.png" alt="夜宴召集"></div>
+<div class="lobby-intro"><h2>狼声夜宴</h2><span class="player-entry-reference-moon" aria-hidden="true"></span><img class="player-invitation-art" src="assets/entry-gothic/night-feast-invitation-text.png" alt="夜宴召集"><span class="player-entry-reference-line" aria-hidden="true">ENTER THE NIGHT</span></div>
 <div id="lobbyEntryChoices" class="lobby-entry-grid">
 <a id="openHostEntry" class="lobby-entry-card host-entry" href="host.html?entry=host" aria-label="主持入口"><img src="assets/entry-gothic/panel-host-entry.png" alt="主持入口：创建或恢复夜宴房间"></a>
 <a id="openPlayerEntry" class="lobby-entry-card player-entry" href="player.html?entry=player" aria-label="玩家入口"><img src="assets/entry-gothic/panel-player-entry.png" alt="玩家入口：加入房间，参与夜宴"></a>
 </div>
 <div id="credentialManager" class="phase-controls hidden"><h3>管理员验证</h3><p id="credentialManagerHint" class="muted">正在检查管理员设置…</p><input id="credentialSetupKey" class="hidden" placeholder="首次设置密钥" autocomplete="off"><input id="credentialAdminPassword" type="password" placeholder="管理员密码" autocomplete="new-password"><button id="credentialAdminLogin" type="button">验证 / 初始化</button><div id="credentialAdminPanel" class="hidden"><h3>创建房间凭证</h3><button id="createCreationCode" type="button">生成创建凭证</button><p id="newCreationCodeResult" class="muted"></p><div id="creationCodeList"></div></div></div>
 <div id="hostEntryPanel" class="lobby-entry-panel hidden"><a id="backFromHostEntry" class="lobby-back" href="index.html">← 返回大厅</a><div class="lobby-panel-heading"><span>♜</span><div><h2>主持入口</h2><p class="muted">创建新的夜宴，或恢复已有房间的主持身份。</p></div></div><div class="lobby-action-block"><h3>开启新房间</h3><p class="muted">直接创建房间，无需管理员登录或创建凭证。</p><button id="create" type="button">直接创建房间</button></div><div class="lobby-restore-block"><h3>恢复主持身份</h3><div class="lobby-fields"><input id="hostRestoreCode" placeholder="6 位房间号" maxlength="6"><input id="hostRestoreToken" placeholder="主持人恢复凭证" autocomplete="off"></div><button id="restoreHost" class="alt" type="button">进入控制台</button></div></div>
-<div id="playerEntryPanel" class="lobby-entry-panel hidden"><a id="backFromPlayerEntry" class="lobby-back" href="index.html">← 返回大厅</a><div class="lobby-panel-heading"><span>☾</span><div><h2>玩家入口</h2><p class="muted">输入主持人提供的房间号码，加入本场游戏。</p></div></div><div class="lobby-action-block"><h3>加入夜宴</h3><div class="lobby-fields"><input id="code" placeholder="6 位房间号" maxlength="6"><input id="name" placeholder="玩家昵称" maxlength="16"></div><button id="join" type="button">加入房间</button></div></div>
+<div id="playerEntryPanel" class="lobby-entry-panel hidden"><a id="backFromPlayerEntry" class="lobby-back" href="index.html">← 返回大厅</a><div class="lobby-panel-heading"><span>☾</span><div><h2>玩家入口</h2><p class="muted">输入主持人提供的房间号码，加入本场游戏。</p></div></div><div class="lobby-action-block"><h3>加入夜宴</h3><div class="lobby-fields"><input id="code" placeholder="房间号码（6位数字）" maxlength="6" inputmode="numeric" aria-label="房间号码（6位数字）"><input id="name" placeholder="玩家昵称" maxlength="16" aria-label="玩家昵称"></div><button id="join" type="button">加入房间</button></div></div>
 </div>
 <div id="host" class="hidden"><h2>主持控制台</h2><div class="host-room-toolbar"><div id="roomBanner" class="room-banner"><span>房间号</span><strong id="roomCodeDisplay">------</strong></div><div class="host-room-actions"><button id="hostExit" type="button" class="alt">退出房间</button><button id="openScreen" class="alt host-screen-button" type="button">投屏</button><button id="copyRoomCode" class="alt room-copy" type="button">复制号码</button></div></div><p id="hostInfo"></p><div id="gameSessionControls" class="phase-controls"><h3>🎮 本局管理</h3><p id="gameSessionStatus" class="muted">等待开局</p><div class="grid"><button id="start" type="button">开始游戏</button><button id="endGame" class="alt" type="button">结束本局</button><button id="restartGame" type="button">重新开始</button></div><p class="muted">结束本局会保留房间和玩家座位；重新开始会重新分配身份并清空上一局记录。</p></div><nav class="host-tabs"><button type="button" class="host-tab active" data-host-page="main">主持管理</button><button type="button" class="host-tab" data-host-page="flow">🎮 游戏流程控制</button><button type="button" class="host-tab" data-host-page="summary">📚 游戏历史记录</button><button type="button" class="host-tab" data-host-page="cardManagement">🃏 卡牌与技能管理</button><button type="button" class="host-tab" data-host-page="conflicts">⚖️ 冲突管理</button><button type="button" class="host-tab" data-host-page="projectionSettings">🖥️ 投屏设置</button></nav>
 <dialog id="featureDevelopingDialog" class="effect-card-dialog"><div class="effect-card-dialog-head"><h3>功能开发中</h3></div><p class="muted">该功能正在开发中，暂时无法使用。</p><div style="display:flex;justify-content:flex-end"><button id="featureDevelopingConfirm" type="button">知道了</button></div></dialog><div class="host-tabs card-management-tabs"><button type="button" class="host-tab active" data-host-card-tab="identity">🪪 身份牌库</button><button type="button" class="host-tab" data-host-card-tab="awakening">✨ 觉醒技能库</button><button type="button" class="host-tab" data-host-card-tab="effects">🃏 效果卡库</button></div><div id="hostPageConflicts" class="hidden">
@@ -5059,6 +5059,152 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-int
     width:76vw!important;
     max-width:420px!important;
   }
+}
+
+
+/* Player entry reference layout: preserve original artwork and form behavior.
+   Existing compact/mobile presentation is retained; decorative additions are hidden there. */
+.player-entry-reference-moon,.player-entry-reference-line{display:none!important}
+@media(min-width:900px) and (min-height:700px){
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) main{
+  padding:0 20px!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden){
+  width:100%!important;
+  max-width:none!important;
+  max-height:100%!important;
+  height:100%!important;
+  margin:0 auto!important;
+  padding:1.4dvh 12px 0!important;
+  justify-content:flex-start!important;
+  transform:none!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro{
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-height:0!important;
+  gap:0!important;
+  margin:0 auto 1dvh!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro h2{
+  order:1!important;
+  flex:0 0 17dvh!important;
+  height:17dvh!important;
+  min-height:0!important;
+  width:min(50vw,72dvh)!important;
+  margin:0 auto!important;
+  background-size:contain!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro::before{
+  order:2!important;
+  margin:.2dvh auto 0!important;
+  font-size:clamp(12px,1vw,16px)!important;
+  line-height:1.4!important;
+  letter-spacing:.46em!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) .player-entry-reference-moon{
+  display:block!important;
+  order:3!important;
+  flex:0 0 7.6dvh!important;
+  width:7.6dvh!important;
+  height:7.6dvh!important;
+  margin:.55dvh auto 0!important;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20x2%3D%221%22%20y1%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff0c8%22%2F%3E%3Cstop%20offset%3D%22.42%22%20stop-color%3D%22%23ceaa68%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2379502b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M48%205%20A35%2035%200%201%200%2069%2060%20A29%2029%200%200%201%2048%205Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23d8ba83%22%20stroke-width%3D%22.7%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat!important;
+  filter:drop-shadow(0 0 10px #b4874c55);
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro .player-invitation-art{
+  order:4!important;
+  flex:0 0 10.4dvh!important;
+  height:10.4dvh!important;
+  max-height:none!important;
+  width:min(36vw,35dvh)!important;
+  max-width:100%!important;
+  margin:-.5dvh auto 0!important;
+  object-fit:contain!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) .player-entry-reference-line{
+  display:block!important;
+  order:5!important;
+  margin:0 auto!important;
+  color:#d8c09a!important;
+  font:400 clamp(13px,1.3vw,20px)/1.25 "Noto Serif SC",serif!important;
+  letter-spacing:.48em!important;
+  text-shadow:0 2px 6px #000!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro::after{
+  order:6!important;
+  width:min(100%,44vw,80dvh)!important;
+  max-width:none!important;
+  height:5.5dvh!important;
+  min-height:5.5dvh!important;
+  flex:0 0 5.5dvh!important;
+  margin:.2dvh auto 0!important;
+  background-size:100% 285%,100% 1px!important;
+  background-position:center,center!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel{
+  width:min(100%,48vw,90dvh)!important;
+  max-width:none!important;
+  margin:0 auto!important;
+  padding:0!important;
+  flex:0 0 auto!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-action-block{
+  width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  gap:0!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-action-block h3{
+  margin:0 auto 2.5dvh!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-action-block h3::after{
+  content:"◇　输入你的入场凭证　◇"!important;
+  font-size:clamp(21px,1.9vw,32px)!important;
+  line-height:1.25!important;
+  letter-spacing:.12em!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-fields{
+  width:min(100%,38.5vw,76dvh)!important;
+  max-width:none!important;
+  gap:2.55dvh!important;
+  margin:0 auto 1.1dvh!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-fields input{
+  --player-entry-frame:url("assets/entry-gothic/night-feast-input-frame.png");
+  --player-entry-field-fill:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%2076%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M18%203H622L637%2018V58L622%2073H18L3%2058V18Z%22%20fill%3D%22%23090b10%22%20fill-opacity%3D%22.92%22%2F%3E%3C%2Fsvg%3E");
+  width:100%!important;
+  height:clamp(52px,8.1dvh,78px)!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:0 18px 0 17%!important;
+  border:0!important;
+  border-radius:0!important;
+  background-color:transparent!important;
+  background-repeat:no-repeat!important;
+  background-size:109% 286%,1px 52%,clamp(20px,1.6vw,27px) clamp(20px,1.6vw,27px),100% 100%!important;
+  background-position:50% 46.6%,14.5% center,8% center,center!important;
+  font-size:clamp(17px,1.5vw,24px)!important;
+  box-shadow:none!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-fields #code{
+  background-image:var(--player-entry-frame),linear-gradient(#a58550,#a58550),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%227.5%22%20r%3D%224.4%22%20fill%3D%22none%22%20stroke%3D%22%23d9b571%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M13%2011L4%2020l-2-2%203-3%202%202m1-5%202%202%22%20fill%3D%22none%22%20stroke%3D%22%23d9b571%22%20stroke-width%3D%222.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"),var(--player-entry-field-fill)!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-fields #name{
+  background-image:var(--player-entry-frame),linear-gradient(#a58550,#a58550),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%226.5%22%20r%3D%224.5%22%20fill%3D%22%23d9b571%22%2F%3E%3Cpath%20d%3D%22M3%2022v-3.5c0-4%204-7%209-7s9%203%209%207V22Z%22%20fill%3D%22%23d9b571%22%2F%3E%3C%2Fsvg%3E"),var(--player-entry-field-fill)!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-fields input:focus-visible{
+  outline:2px solid #e0b86c!important;
+  outline-offset:3px!important;
+ }
+ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-action-block>button{
+  width:min(100%,35.5vw,63dvh)!important;
+  height:auto!important;
+  aspect-ratio:500/153!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+ }
 }
 
 </style>
