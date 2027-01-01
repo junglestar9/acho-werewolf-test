@@ -2,8 +2,8 @@
   "title": "Acho 狼声夜宴 一觉醒一效果卡混合实测",
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
-  "scope": "六觉醒 × 十效果，共60个组合；每局仅1种觉醒及1种原效果卡，主动分裂转瞬属于斩击实际机制，其他组合独立持有。真实接口、真实触发、正式主持流程、完整胜负和投票验证，原始测试房间分离。",
-  "updated": "2027-01-01 21:25 MYT",
+  "scope": "原60种单觉醒单效果配对，万镜10组分别测5种目标职业（含无效目标），增加40分支，共100局。每局一次觉醒、一种原效果卡，独立实测完整胜负、结算和投票；斩击转瞬为机制内生。",
+  "updated": "2027-01-01 21:26 MYT",
   "combinations": [
     {
       "key": "AW-001+BUXIN",
@@ -14,7 +14,9 @@
       "room": "337218",
       "votes": "48/48",
       "conflicts": 0,
-      "sourceCommit": "bcae20cee1d661f1164f3c936145f8c7bae45404"
+      "sourceCommit": "bcae20cee1d661f1164f3c936145f8c7bae45404",
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+FANTAN",
@@ -25,63 +27,81 @@
       "room": "791132",
       "votes": "36/36",
       "conflicts": 0,
-      "sourceCommit": "af39ca659456e1c2bfa0aaf909d35f17a512bd3a"
+      "sourceCommit": "af39ca659456e1c2bfa0aaf909d35f17a512bd3a",
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+FANSHUI",
       "awakening": "万镜",
       "effect": "反水",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+HUANSHUAI",
       "awakening": "万镜",
       "effect": "换帅",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+DIANSHICHENGSHA",
       "awakening": "万镜",
       "effect": "点石成渣",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+SHENFA",
       "awakening": "万镜",
       "effect": "神罚",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+SHIJIAN",
       "awakening": "万镜",
       "effect": "视奸",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+FUHUO",
       "awakening": "万镜",
       "effect": "复活",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+YIHUAJEMU",
       "awakening": "万镜",
       "effect": "移花接木",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+YIZHI",
       "awakening": "万镜",
       "effect": "遗志",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-002+BUXIN",
@@ -456,6 +476,366 @@
       "effect": "遗志",
       "status": "pending",
       "notes": ""
+    },
+    {
+      "key": "AW-001+BUXIN@witch",
+      "awakening": "万镜",
+      "effect": "不信",
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+BUXIN@hunter",
+      "awakening": "万镜",
+      "effect": "不信",
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+BUXIN@wolf",
+      "awakening": "万镜",
+      "effect": "不信",
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+BUXIN@villager",
+      "awakening": "万镜",
+      "effect": "不信",
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+FANTAN@witch",
+      "awakening": "万镜",
+      "effect": "反弹",
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+FANTAN@hunter",
+      "awakening": "万镜",
+      "effect": "反弹",
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+FANTAN@wolf",
+      "awakening": "万镜",
+      "effect": "反弹",
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+FANTAN@villager",
+      "awakening": "万镜",
+      "effect": "反弹",
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+FANSHUI@witch",
+      "awakening": "万镜",
+      "effect": "反水",
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+FANSHUI@hunter",
+      "awakening": "万镜",
+      "effect": "反水",
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+FANSHUI@wolf",
+      "awakening": "万镜",
+      "effect": "反水",
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+FANSHUI@villager",
+      "awakening": "万镜",
+      "effect": "反水",
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+HUANSHUAI@witch",
+      "awakening": "万镜",
+      "effect": "换帅",
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+HUANSHUAI@hunter",
+      "awakening": "万镜",
+      "effect": "换帅",
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+HUANSHUAI@wolf",
+      "awakening": "万镜",
+      "effect": "换帅",
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+HUANSHUAI@villager",
+      "awakening": "万镜",
+      "effect": "换帅",
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+DIANSHICHENGSHA@witch",
+      "awakening": "万镜",
+      "effect": "点石成渣",
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+DIANSHICHENGSHA@hunter",
+      "awakening": "万镜",
+      "effect": "点石成渣",
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+DIANSHICHENGSHA@wolf",
+      "awakening": "万镜",
+      "effect": "点石成渣",
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+DIANSHICHENGSHA@villager",
+      "awakening": "万镜",
+      "effect": "点石成渣",
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+SHENFA@witch",
+      "awakening": "万镜",
+      "effect": "神罚",
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+SHENFA@hunter",
+      "awakening": "万镜",
+      "effect": "神罚",
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+SHENFA@wolf",
+      "awakening": "万镜",
+      "effect": "神罚",
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+SHENFA@villager",
+      "awakening": "万镜",
+      "effect": "神罚",
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+SHIJIAN@witch",
+      "awakening": "万镜",
+      "effect": "视奸",
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+SHIJIAN@hunter",
+      "awakening": "万镜",
+      "effect": "视奸",
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+SHIJIAN@wolf",
+      "awakening": "万镜",
+      "effect": "视奸",
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+SHIJIAN@villager",
+      "awakening": "万镜",
+      "effect": "视奸",
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+FUHUO@witch",
+      "awakening": "万镜",
+      "effect": "复活",
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+FUHUO@hunter",
+      "awakening": "万镜",
+      "effect": "复活",
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+FUHUO@wolf",
+      "awakening": "万镜",
+      "effect": "复活",
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+FUHUO@villager",
+      "awakening": "万镜",
+      "effect": "复活",
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+YIHUAJEMU@witch",
+      "awakening": "万镜",
+      "effect": "移花接木",
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+YIHUAJEMU@hunter",
+      "awakening": "万镜",
+      "effect": "移花接木",
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+YIHUAJEMU@wolf",
+      "awakening": "万镜",
+      "effect": "移花接木",
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+YIHUAJEMU@villager",
+      "awakening": "万镜",
+      "effect": "移花接木",
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+YIZHI@witch",
+      "awakening": "万镜",
+      "effect": "遗志",
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+YIZHI@hunter",
+      "awakening": "万镜",
+      "effect": "遗志",
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+YIZHI@wolf",
+      "awakening": "万镜",
+      "effect": "遗志",
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
+    },
+    {
+      "key": "AW-001+YIZHI@villager",
+      "awakening": "万镜",
+      "effect": "遗志",
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标分支；夜枭/平民应按规则消耗机会但不获得技能，其余实际触发，效果卡独立验证。"
     }
   ]
 }
