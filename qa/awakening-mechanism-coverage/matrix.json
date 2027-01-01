@@ -1,0 +1,194 @@
+{
+  "title": "六觉醒机制分支覆盖检查",
+  "scope": "每个机制分支至少一次真实验证，优先复用已通过测试证据或在尚未测试的组合中覆盖，单觉醒既有结果不重复。万镜与寻香职业全交叉另有矩阵，不再重复计数。",
+  "updated": "2027-01-01 21:43 MYT",
+  "items": [
+    {
+      "key": "AW003-BUXIN",
+      "skill": "斩击",
+      "branch": "不信原卡+转瞬两次独立免疫",
+      "status": "passed",
+      "evidence": "Acho混合 AW-003+BUXIN room646327 both consumed, third death"
+    },
+    {
+      "key": "AW003-FANTAN",
+      "skill": "斩击",
+      "branch": "反弹原卡+转瞬各反伤一次",
+      "status": "passed",
+      "evidence": "Acho混合 AW-003+FANTAN room805448 both consumed"
+    },
+    {
+      "key": "AW003-SHENFA",
+      "skill": "斩击",
+      "branch": "神罚原卡+转瞬独立执行",
+      "status": "passed",
+      "evidence": "Acho base triple e.g. room760003 and others"
+    },
+    {
+      "key": "AW003-FANSHUI",
+      "skill": "斩击",
+      "branch": "FANSHUI母卡实际分裂/适格规则",
+      "status": "queued_in_mixed",
+      "mixedKey": "AW-003+FANSHUI",
+      "notes": "使用实际合法触发；若本卡不可分裂或第一次牺牲使第二张无法使用，验证规则并报告，不冒称双触发。"
+    },
+    {
+      "key": "AW003-HUANSHUAI",
+      "skill": "斩击",
+      "branch": "HUANSHUAI母卡实际分裂/适格规则",
+      "status": "queued_in_mixed",
+      "mixedKey": "AW-003+HUANSHUAI",
+      "notes": "使用实际合法触发；若本卡不可分裂或第一次牺牲使第二张无法使用，验证规则并报告，不冒称双触发。"
+    },
+    {
+      "key": "AW003-DIANSHICHENGSHA",
+      "skill": "斩击",
+      "branch": "DIANSHICHENGSHA母卡实际分裂/适格规则",
+      "status": "queued_in_mixed",
+      "mixedKey": "AW-003+DIANSHICHENGSHA",
+      "notes": "使用实际合法触发；若本卡不可分裂或第一次牺牲使第二张无法使用，验证规则并报告，不冒称双触发。"
+    },
+    {
+      "key": "AW003-SHIJIAN",
+      "skill": "斩击",
+      "branch": "SHIJIAN母卡实际分裂/适格规则",
+      "status": "queued_in_mixed",
+      "mixedKey": "AW-003+SHIJIAN",
+      "notes": "使用实际合法触发；若本卡不可分裂或第一次牺牲使第二张无法使用，验证规则并报告，不冒称双触发。"
+    },
+    {
+      "key": "AW003-FUHUO",
+      "skill": "斩击",
+      "branch": "FUHUO母卡实际分裂/适格规则",
+      "status": "queued_in_mixed",
+      "mixedKey": "AW-003+FUHUO",
+      "notes": "使用实际合法触发；若本卡不可分裂或第一次牺牲使第二张无法使用，验证规则并报告，不冒称双触发。"
+    },
+    {
+      "key": "AW003-YIHUAJEMU",
+      "skill": "斩击",
+      "branch": "YIHUAJEMU母卡实际分裂/适格规则",
+      "status": "queued_in_mixed",
+      "mixedKey": "AW-003+YIHUAJEMU",
+      "notes": "使用实际合法触发；若本卡不可分裂或第一次牺牲使第二张无法使用，验证规则并报告，不冒称双触发。"
+    },
+    {
+      "key": "AW003-YIZHI",
+      "skill": "斩击",
+      "branch": "YIZHI母卡实际分裂/适格规则",
+      "status": "queued_in_mixed",
+      "mixedKey": "AW-003+YIZHI",
+      "notes": "使用实际合法触发；若本卡不可分裂或第一次牺牲使第二张无法使用，验证规则并报告，不冒称双触发。"
+    },
+    {
+      "key": "AW004-success",
+      "skill": "守护",
+      "branch": "成功保护且消耗",
+      "status": "passed",
+      "evidence": "Acho room317559 mixed AW004+BUXIN"
+    },
+    {
+      "key": "AW004-failure",
+      "skill": "守护",
+      "branch": "失败守护者替死、被守护者存活、重复攻击正常",
+      "status": "passed_prior",
+      "evidence": "Echo单觉醒实测7/7，用户确认后通过；已测不重复。"
+    },
+    {
+      "key": "AW004-failure-mixed",
+      "skill": "守护",
+      "branch": "组合场景守护失败与独立卡结算",
+      "status": "pending",
+      "notes": "可选未测混合组合、真实裁定失败，能覆盖则关联同一组合、不额外重复。"
+    },
+    {
+      "key": "AW005-target-seer",
+      "skill": "沉默",
+      "branch": "随机目标 seer",
+      "status": "passed_prior",
+      "evidence": "Echo此前5局实际随机命中对应职业通过，已测单项不重复。",
+      "notes": "结合后续未测组合实际覆盖；严格记录随机目标，不能直接改DB或强行指定。"
+    },
+    {
+      "key": "AW005-target-witch",
+      "skill": "沉默",
+      "branch": "随机目标 witch",
+      "status": "passed_prior",
+      "evidence": "Echo此前5局实际随机命中对应职业通过，已测单项不重复。",
+      "notes": "结合后续未测组合实际覆盖；严格记录随机目标，不能直接改DB或强行指定。"
+    },
+    {
+      "key": "AW005-target-hunter",
+      "skill": "沉默",
+      "branch": "随机目标 hunter",
+      "status": "passed_prior",
+      "evidence": "Echo此前5局实际随机命中对应职业通过，已测单项不重复。",
+      "notes": "结合后续未测组合实际覆盖；严格记录随机目标，不能直接改DB或强行指定。"
+    },
+    {
+      "key": "AW005-target-wolf",
+      "skill": "沉默",
+      "branch": "随机目标 wolf",
+      "status": "passed_prior",
+      "evidence": "Echo此前5局实际随机命中对应职业通过，已测单项不重复。",
+      "notes": "结合后续未测组合实际覆盖；严格记录随机目标，不能直接改DB或强行指定。"
+    },
+    {
+      "key": "AW005-target-villager",
+      "skill": "沉默",
+      "branch": "随机目标 villager",
+      "status": "pending",
+      "evidence": "",
+      "notes": "结合后续未测组合实际覆盖；严格记录随机目标，不能直接改DB或强行指定。"
+    },
+    {
+      "key": "AW005-effect-mirror",
+      "skill": "沉默",
+      "branch": "效果卡和独立觉醒仍可行动",
+      "status": "pending",
+      "notes": "优先已有未测三觉醒/混合选合适实际随机目标验证。"
+    },
+    {
+      "key": "AW006-night-knife",
+      "skill": "烈焰重生",
+      "branch": "刀首次免死",
+      "status": "passed",
+      "evidence": "Acho room454229，实际主持确认。"
+    },
+    {
+      "key": "AW006-day-vote",
+      "skill": "烈焰重生",
+      "branch": "白天投票首次免死、再死亡",
+      "status": "passed_prior",
+      "evidence": "Echo前次单独实测两局、15/15票通过，不重复单项。"
+    },
+    {
+      "key": "AW006-night-poison",
+      "skill": "烈焰重生",
+      "branch": "毒首次免死",
+      "status": "pending",
+      "notes": "优先 FANTAN+AW006反弹毒同时触发，另若直接毒源不同则代表场景。"
+    },
+    {
+      "key": "AW006-sniper",
+      "skill": "烈焰重生",
+      "branch": "狙击首次免死",
+      "status": "pending",
+      "notes": "用合法游侠反击/寻香主动狙击在组合局触发，不人工修改。"
+    },
+    {
+      "key": "AW006-card",
+      "skill": "烈焰重生",
+      "branch": "效果卡直接淘汰/神罚绕过免死",
+      "status": "pending",
+      "notes": "神罚规则明示绕过任何免死，不触发觉醒；实际验证，若需要其他效果卡死亡场景按规则。"
+    },
+    {
+      "key": "AW006-spent",
+      "skill": "烈焰重生",
+      "branch": "再次淘汰正常",
+      "status": "passed_prior",
+      "evidence": "Echo夜刀与投票首次免死、再次出局实测。"
+    }
+  ]
+}
