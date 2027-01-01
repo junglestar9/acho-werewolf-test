@@ -1,0 +1,1217 @@
+{
+  "title": "狼声夜宴三效果卡实测矩阵",
+  "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
+  "updated": "2027-01-01 15:56 MYT",
+  "combinations": [
+    {
+      "key": "BUXIN+FANTAN+SHENFA",
+      "cards": [
+        "不信",
+        "反弹",
+        "神罚"
+      ],
+      "status": "passed",
+      "room": "611539",
+      "workflowRun": 53106557142,
+      "job": 164450942247,
+      "votes": "14/14",
+      "conflicts": 0,
+      "notes": "两夜两天，毒药反弹被不信抵消，神罚直接淘汰；各消耗一次，结束清理",
+      "number": 1
+    },
+    {
+      "key": "FANSHUI+HUANSHUAI+SHIJIAN",
+      "cards": [
+        "反水",
+        "换帅",
+        "视奸"
+      ],
+      "status": "running",
+      "workflowRun": 53109563251,
+      "job": 164460246468,
+      "branch": "qa/three-effect-identity-20270101",
+      "notes": "等待结果",
+      "number": 2
+    },
+    {
+      "key": "DIANSHICHENGSHA+YIHUAJEMU+YIZHI",
+      "cards": [
+        "点石成渣",
+        "移花接木",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 3
+    },
+    {
+      "key": "SHENFA+SHIJIAN+FUHUO",
+      "cards": [
+        "神罚",
+        "视奸",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 4
+    },
+    {
+      "key": "BUXIN+FANTAN+FANSHUI",
+      "cards": [
+        "不信",
+        "反弹",
+        "反水"
+      ],
+      "status": "pending",
+      "number": 5
+    },
+    {
+      "key": "BUXIN+FANTAN+HUANSHUAI",
+      "cards": [
+        "不信",
+        "反弹",
+        "换帅"
+      ],
+      "status": "pending",
+      "number": 6
+    },
+    {
+      "key": "BUXIN+FANTAN+DIANSHICHENGSHA",
+      "cards": [
+        "不信",
+        "反弹",
+        "点石成渣"
+      ],
+      "status": "pending",
+      "number": 7
+    },
+    {
+      "key": "BUXIN+FANTAN+SHIJIAN",
+      "cards": [
+        "不信",
+        "反弹",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 8
+    },
+    {
+      "key": "BUXIN+FANTAN+FUHUO",
+      "cards": [
+        "不信",
+        "反弹",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 9
+    },
+    {
+      "key": "BUXIN+FANTAN+YIHUAJEMU",
+      "cards": [
+        "不信",
+        "反弹",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 10
+    },
+    {
+      "key": "BUXIN+FANTAN+YIZHI",
+      "cards": [
+        "不信",
+        "反弹",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 11
+    },
+    {
+      "key": "BUXIN+FANSHUI+HUANSHUAI",
+      "cards": [
+        "不信",
+        "反水",
+        "换帅"
+      ],
+      "status": "pending",
+      "number": 12
+    },
+    {
+      "key": "BUXIN+FANSHUI+DIANSHICHENGSHA",
+      "cards": [
+        "不信",
+        "反水",
+        "点石成渣"
+      ],
+      "status": "pending",
+      "number": 13
+    },
+    {
+      "key": "BUXIN+FANSHUI+SHENFA",
+      "cards": [
+        "不信",
+        "反水",
+        "神罚"
+      ],
+      "status": "pending",
+      "number": 14
+    },
+    {
+      "key": "BUXIN+FANSHUI+SHIJIAN",
+      "cards": [
+        "不信",
+        "反水",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 15
+    },
+    {
+      "key": "BUXIN+FANSHUI+FUHUO",
+      "cards": [
+        "不信",
+        "反水",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 16
+    },
+    {
+      "key": "BUXIN+FANSHUI+YIHUAJEMU",
+      "cards": [
+        "不信",
+        "反水",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 17
+    },
+    {
+      "key": "BUXIN+FANSHUI+YIZHI",
+      "cards": [
+        "不信",
+        "反水",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 18
+    },
+    {
+      "key": "BUXIN+HUANSHUAI+DIANSHICHENGSHA",
+      "cards": [
+        "不信",
+        "换帅",
+        "点石成渣"
+      ],
+      "status": "pending",
+      "number": 19
+    },
+    {
+      "key": "BUXIN+HUANSHUAI+SHENFA",
+      "cards": [
+        "不信",
+        "换帅",
+        "神罚"
+      ],
+      "status": "pending",
+      "number": 20
+    },
+    {
+      "key": "BUXIN+HUANSHUAI+SHIJIAN",
+      "cards": [
+        "不信",
+        "换帅",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 21
+    },
+    {
+      "key": "BUXIN+HUANSHUAI+FUHUO",
+      "cards": [
+        "不信",
+        "换帅",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 22
+    },
+    {
+      "key": "BUXIN+HUANSHUAI+YIHUAJEMU",
+      "cards": [
+        "不信",
+        "换帅",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 23
+    },
+    {
+      "key": "BUXIN+HUANSHUAI+YIZHI",
+      "cards": [
+        "不信",
+        "换帅",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 24
+    },
+    {
+      "key": "BUXIN+DIANSHICHENGSHA+SHENFA",
+      "cards": [
+        "不信",
+        "点石成渣",
+        "神罚"
+      ],
+      "status": "pending",
+      "number": 25
+    },
+    {
+      "key": "BUXIN+DIANSHICHENGSHA+SHIJIAN",
+      "cards": [
+        "不信",
+        "点石成渣",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 26
+    },
+    {
+      "key": "BUXIN+DIANSHICHENGSHA+FUHUO",
+      "cards": [
+        "不信",
+        "点石成渣",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 27
+    },
+    {
+      "key": "BUXIN+DIANSHICHENGSHA+YIHUAJEMU",
+      "cards": [
+        "不信",
+        "点石成渣",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 28
+    },
+    {
+      "key": "BUXIN+DIANSHICHENGSHA+YIZHI",
+      "cards": [
+        "不信",
+        "点石成渣",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 29
+    },
+    {
+      "key": "BUXIN+SHENFA+SHIJIAN",
+      "cards": [
+        "不信",
+        "神罚",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 30
+    },
+    {
+      "key": "BUXIN+SHENFA+FUHUO",
+      "cards": [
+        "不信",
+        "神罚",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 31
+    },
+    {
+      "key": "BUXIN+SHENFA+YIHUAJEMU",
+      "cards": [
+        "不信",
+        "神罚",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 32
+    },
+    {
+      "key": "BUXIN+SHENFA+YIZHI",
+      "cards": [
+        "不信",
+        "神罚",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 33
+    },
+    {
+      "key": "BUXIN+SHIJIAN+FUHUO",
+      "cards": [
+        "不信",
+        "视奸",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 34
+    },
+    {
+      "key": "BUXIN+SHIJIAN+YIHUAJEMU",
+      "cards": [
+        "不信",
+        "视奸",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 35
+    },
+    {
+      "key": "BUXIN+SHIJIAN+YIZHI",
+      "cards": [
+        "不信",
+        "视奸",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 36
+    },
+    {
+      "key": "BUXIN+FUHUO+YIHUAJEMU",
+      "cards": [
+        "不信",
+        "复活",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 37
+    },
+    {
+      "key": "BUXIN+FUHUO+YIZHI",
+      "cards": [
+        "不信",
+        "复活",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 38
+    },
+    {
+      "key": "BUXIN+YIHUAJEMU+YIZHI",
+      "cards": [
+        "不信",
+        "移花接木",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 39
+    },
+    {
+      "key": "FANTAN+FANSHUI+HUANSHUAI",
+      "cards": [
+        "反弹",
+        "反水",
+        "换帅"
+      ],
+      "status": "pending",
+      "number": 40
+    },
+    {
+      "key": "FANTAN+FANSHUI+DIANSHICHENGSHA",
+      "cards": [
+        "反弹",
+        "反水",
+        "点石成渣"
+      ],
+      "status": "pending",
+      "number": 41
+    },
+    {
+      "key": "FANTAN+FANSHUI+SHENFA",
+      "cards": [
+        "反弹",
+        "反水",
+        "神罚"
+      ],
+      "status": "pending",
+      "number": 42
+    },
+    {
+      "key": "FANTAN+FANSHUI+SHIJIAN",
+      "cards": [
+        "反弹",
+        "反水",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 43
+    },
+    {
+      "key": "FANTAN+FANSHUI+FUHUO",
+      "cards": [
+        "反弹",
+        "反水",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 44
+    },
+    {
+      "key": "FANTAN+FANSHUI+YIHUAJEMU",
+      "cards": [
+        "反弹",
+        "反水",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 45
+    },
+    {
+      "key": "FANTAN+FANSHUI+YIZHI",
+      "cards": [
+        "反弹",
+        "反水",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 46
+    },
+    {
+      "key": "FANTAN+HUANSHUAI+DIANSHICHENGSHA",
+      "cards": [
+        "反弹",
+        "换帅",
+        "点石成渣"
+      ],
+      "status": "pending",
+      "number": 47
+    },
+    {
+      "key": "FANTAN+HUANSHUAI+SHENFA",
+      "cards": [
+        "反弹",
+        "换帅",
+        "神罚"
+      ],
+      "status": "pending",
+      "number": 48
+    },
+    {
+      "key": "FANTAN+HUANSHUAI+SHIJIAN",
+      "cards": [
+        "反弹",
+        "换帅",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 49
+    },
+    {
+      "key": "FANTAN+HUANSHUAI+FUHUO",
+      "cards": [
+        "反弹",
+        "换帅",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 50
+    },
+    {
+      "key": "FANTAN+HUANSHUAI+YIHUAJEMU",
+      "cards": [
+        "反弹",
+        "换帅",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 51
+    },
+    {
+      "key": "FANTAN+HUANSHUAI+YIZHI",
+      "cards": [
+        "反弹",
+        "换帅",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 52
+    },
+    {
+      "key": "FANTAN+DIANSHICHENGSHA+SHENFA",
+      "cards": [
+        "反弹",
+        "点石成渣",
+        "神罚"
+      ],
+      "status": "pending",
+      "number": 53
+    },
+    {
+      "key": "FANTAN+DIANSHICHENGSHA+SHIJIAN",
+      "cards": [
+        "反弹",
+        "点石成渣",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 54
+    },
+    {
+      "key": "FANTAN+DIANSHICHENGSHA+FUHUO",
+      "cards": [
+        "反弹",
+        "点石成渣",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 55
+    },
+    {
+      "key": "FANTAN+DIANSHICHENGSHA+YIHUAJEMU",
+      "cards": [
+        "反弹",
+        "点石成渣",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 56
+    },
+    {
+      "key": "FANTAN+DIANSHICHENGSHA+YIZHI",
+      "cards": [
+        "反弹",
+        "点石成渣",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 57
+    },
+    {
+      "key": "FANTAN+SHENFA+SHIJIAN",
+      "cards": [
+        "反弹",
+        "神罚",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 58
+    },
+    {
+      "key": "FANTAN+SHENFA+FUHUO",
+      "cards": [
+        "反弹",
+        "神罚",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 59
+    },
+    {
+      "key": "FANTAN+SHENFA+YIHUAJEMU",
+      "cards": [
+        "反弹",
+        "神罚",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 60
+    },
+    {
+      "key": "FANTAN+SHENFA+YIZHI",
+      "cards": [
+        "反弹",
+        "神罚",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 61
+    },
+    {
+      "key": "FANTAN+SHIJIAN+FUHUO",
+      "cards": [
+        "反弹",
+        "视奸",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 62
+    },
+    {
+      "key": "FANTAN+SHIJIAN+YIHUAJEMU",
+      "cards": [
+        "反弹",
+        "视奸",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 63
+    },
+    {
+      "key": "FANTAN+SHIJIAN+YIZHI",
+      "cards": [
+        "反弹",
+        "视奸",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 64
+    },
+    {
+      "key": "FANTAN+FUHUO+YIHUAJEMU",
+      "cards": [
+        "反弹",
+        "复活",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 65
+    },
+    {
+      "key": "FANTAN+FUHUO+YIZHI",
+      "cards": [
+        "反弹",
+        "复活",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 66
+    },
+    {
+      "key": "FANTAN+YIHUAJEMU+YIZHI",
+      "cards": [
+        "反弹",
+        "移花接木",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 67
+    },
+    {
+      "key": "FANSHUI+HUANSHUAI+DIANSHICHENGSHA",
+      "cards": [
+        "反水",
+        "换帅",
+        "点石成渣"
+      ],
+      "status": "pending",
+      "number": 68
+    },
+    {
+      "key": "FANSHUI+HUANSHUAI+SHENFA",
+      "cards": [
+        "反水",
+        "换帅",
+        "神罚"
+      ],
+      "status": "pending",
+      "number": 69
+    },
+    {
+      "key": "FANSHUI+HUANSHUAI+FUHUO",
+      "cards": [
+        "反水",
+        "换帅",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 70
+    },
+    {
+      "key": "FANSHUI+HUANSHUAI+YIHUAJEMU",
+      "cards": [
+        "反水",
+        "换帅",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 71
+    },
+    {
+      "key": "FANSHUI+HUANSHUAI+YIZHI",
+      "cards": [
+        "反水",
+        "换帅",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 72
+    },
+    {
+      "key": "FANSHUI+DIANSHICHENGSHA+SHENFA",
+      "cards": [
+        "反水",
+        "点石成渣",
+        "神罚"
+      ],
+      "status": "pending",
+      "number": 73
+    },
+    {
+      "key": "FANSHUI+DIANSHICHENGSHA+SHIJIAN",
+      "cards": [
+        "反水",
+        "点石成渣",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 74
+    },
+    {
+      "key": "FANSHUI+DIANSHICHENGSHA+FUHUO",
+      "cards": [
+        "反水",
+        "点石成渣",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 75
+    },
+    {
+      "key": "FANSHUI+DIANSHICHENGSHA+YIHUAJEMU",
+      "cards": [
+        "反水",
+        "点石成渣",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 76
+    },
+    {
+      "key": "FANSHUI+DIANSHICHENGSHA+YIZHI",
+      "cards": [
+        "反水",
+        "点石成渣",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 77
+    },
+    {
+      "key": "FANSHUI+SHENFA+SHIJIAN",
+      "cards": [
+        "反水",
+        "神罚",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 78
+    },
+    {
+      "key": "FANSHUI+SHENFA+FUHUO",
+      "cards": [
+        "反水",
+        "神罚",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 79
+    },
+    {
+      "key": "FANSHUI+SHENFA+YIHUAJEMU",
+      "cards": [
+        "反水",
+        "神罚",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 80
+    },
+    {
+      "key": "FANSHUI+SHENFA+YIZHI",
+      "cards": [
+        "反水",
+        "神罚",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 81
+    },
+    {
+      "key": "FANSHUI+SHIJIAN+FUHUO",
+      "cards": [
+        "反水",
+        "视奸",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 82
+    },
+    {
+      "key": "FANSHUI+SHIJIAN+YIHUAJEMU",
+      "cards": [
+        "反水",
+        "视奸",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 83
+    },
+    {
+      "key": "FANSHUI+SHIJIAN+YIZHI",
+      "cards": [
+        "反水",
+        "视奸",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 84
+    },
+    {
+      "key": "FANSHUI+FUHUO+YIHUAJEMU",
+      "cards": [
+        "反水",
+        "复活",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 85
+    },
+    {
+      "key": "FANSHUI+FUHUO+YIZHI",
+      "cards": [
+        "反水",
+        "复活",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 86
+    },
+    {
+      "key": "FANSHUI+YIHUAJEMU+YIZHI",
+      "cards": [
+        "反水",
+        "移花接木",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 87
+    },
+    {
+      "key": "HUANSHUAI+DIANSHICHENGSHA+SHENFA",
+      "cards": [
+        "换帅",
+        "点石成渣",
+        "神罚"
+      ],
+      "status": "pending",
+      "number": 88
+    },
+    {
+      "key": "HUANSHUAI+DIANSHICHENGSHA+SHIJIAN",
+      "cards": [
+        "换帅",
+        "点石成渣",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 89
+    },
+    {
+      "key": "HUANSHUAI+DIANSHICHENGSHA+FUHUO",
+      "cards": [
+        "换帅",
+        "点石成渣",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 90
+    },
+    {
+      "key": "HUANSHUAI+DIANSHICHENGSHA+YIHUAJEMU",
+      "cards": [
+        "换帅",
+        "点石成渣",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 91
+    },
+    {
+      "key": "HUANSHUAI+DIANSHICHENGSHA+YIZHI",
+      "cards": [
+        "换帅",
+        "点石成渣",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 92
+    },
+    {
+      "key": "HUANSHUAI+SHENFA+SHIJIAN",
+      "cards": [
+        "换帅",
+        "神罚",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 93
+    },
+    {
+      "key": "HUANSHUAI+SHENFA+FUHUO",
+      "cards": [
+        "换帅",
+        "神罚",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 94
+    },
+    {
+      "key": "HUANSHUAI+SHENFA+YIHUAJEMU",
+      "cards": [
+        "换帅",
+        "神罚",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 95
+    },
+    {
+      "key": "HUANSHUAI+SHENFA+YIZHI",
+      "cards": [
+        "换帅",
+        "神罚",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 96
+    },
+    {
+      "key": "HUANSHUAI+SHIJIAN+FUHUO",
+      "cards": [
+        "换帅",
+        "视奸",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 97
+    },
+    {
+      "key": "HUANSHUAI+SHIJIAN+YIHUAJEMU",
+      "cards": [
+        "换帅",
+        "视奸",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 98
+    },
+    {
+      "key": "HUANSHUAI+SHIJIAN+YIZHI",
+      "cards": [
+        "换帅",
+        "视奸",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 99
+    },
+    {
+      "key": "HUANSHUAI+FUHUO+YIHUAJEMU",
+      "cards": [
+        "换帅",
+        "复活",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 100
+    },
+    {
+      "key": "HUANSHUAI+FUHUO+YIZHI",
+      "cards": [
+        "换帅",
+        "复活",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 101
+    },
+    {
+      "key": "HUANSHUAI+YIHUAJEMU+YIZHI",
+      "cards": [
+        "换帅",
+        "移花接木",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 102
+    },
+    {
+      "key": "DIANSHICHENGSHA+SHENFA+SHIJIAN",
+      "cards": [
+        "点石成渣",
+        "神罚",
+        "视奸"
+      ],
+      "status": "pending",
+      "number": 103
+    },
+    {
+      "key": "DIANSHICHENGSHA+SHENFA+FUHUO",
+      "cards": [
+        "点石成渣",
+        "神罚",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 104
+    },
+    {
+      "key": "DIANSHICHENGSHA+SHENFA+YIHUAJEMU",
+      "cards": [
+        "点石成渣",
+        "神罚",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 105
+    },
+    {
+      "key": "DIANSHICHENGSHA+SHENFA+YIZHI",
+      "cards": [
+        "点石成渣",
+        "神罚",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 106
+    },
+    {
+      "key": "DIANSHICHENGSHA+SHIJIAN+FUHUO",
+      "cards": [
+        "点石成渣",
+        "视奸",
+        "复活"
+      ],
+      "status": "pending",
+      "number": 107
+    },
+    {
+      "key": "DIANSHICHENGSHA+SHIJIAN+YIHUAJEMU",
+      "cards": [
+        "点石成渣",
+        "视奸",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 108
+    },
+    {
+      "key": "DIANSHICHENGSHA+SHIJIAN+YIZHI",
+      "cards": [
+        "点石成渣",
+        "视奸",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 109
+    },
+    {
+      "key": "DIANSHICHENGSHA+FUHUO+YIHUAJEMU",
+      "cards": [
+        "点石成渣",
+        "复活",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 110
+    },
+    {
+      "key": "DIANSHICHENGSHA+FUHUO+YIZHI",
+      "cards": [
+        "点石成渣",
+        "复活",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 111
+    },
+    {
+      "key": "SHENFA+SHIJIAN+YIHUAJEMU",
+      "cards": [
+        "神罚",
+        "视奸",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 112
+    },
+    {
+      "key": "SHENFA+SHIJIAN+YIZHI",
+      "cards": [
+        "神罚",
+        "视奸",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 113
+    },
+    {
+      "key": "SHENFA+FUHUO+YIHUAJEMU",
+      "cards": [
+        "神罚",
+        "复活",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 114
+    },
+    {
+      "key": "SHENFA+FUHUO+YIZHI",
+      "cards": [
+        "神罚",
+        "复活",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 115
+    },
+    {
+      "key": "SHENFA+YIHUAJEMU+YIZHI",
+      "cards": [
+        "神罚",
+        "移花接木",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 116
+    },
+    {
+      "key": "SHIJIAN+FUHUO+YIHUAJEMU",
+      "cards": [
+        "视奸",
+        "复活",
+        "移花接木"
+      ],
+      "status": "pending",
+      "number": 117
+    },
+    {
+      "key": "SHIJIAN+FUHUO+YIZHI",
+      "cards": [
+        "视奸",
+        "复活",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 118
+    },
+    {
+      "key": "SHIJIAN+YIHUAJEMU+YIZHI",
+      "cards": [
+        "视奸",
+        "移花接木",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 119
+    },
+    {
+      "key": "FUHUO+YIHUAJEMU+YIZHI",
+      "cards": [
+        "复活",
+        "移花接木",
+        "遗志"
+      ],
+      "status": "pending",
+      "number": 120
+    }
+  ]
+}
