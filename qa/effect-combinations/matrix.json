@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01 16:24 MYT",
+  "updated": "2027-01-01 16:28 MYT",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -77,8 +77,11 @@
         "反弹",
         "反水"
       ],
-      "status": "pending",
-      "number": 5
+      "status": "running",
+      "number": 5,
+      "workflowRun": 53113121292,
+      "branch": "qa/three-effect-rebound-batch-a-20270101",
+      "notes": "批次串行执行，max-parallel=1；此条可能尚在队列。"
     },
     {
       "key": "BUXIN+FANTAN+HUANSHUAI",
@@ -87,8 +90,11 @@
         "反弹",
         "换帅"
       ],
-      "status": "pending",
-      "number": 6
+      "status": "running",
+      "number": 6,
+      "workflowRun": 53113121292,
+      "branch": "qa/three-effect-rebound-batch-a-20270101",
+      "notes": "批次串行执行，max-parallel=1；此条可能尚在队列。"
     },
     {
       "key": "BUXIN+FANTAN+DIANSHICHENGSHA",
@@ -97,8 +103,11 @@
         "反弹",
         "点石成渣"
       ],
-      "status": "pending",
-      "number": 7
+      "status": "running",
+      "number": 7,
+      "workflowRun": 53113121292,
+      "branch": "qa/three-effect-rebound-batch-a-20270101",
+      "notes": "批次串行执行，max-parallel=1；此条可能尚在队列。"
     },
     {
       "key": "BUXIN+FANTAN+SHIJIAN",
