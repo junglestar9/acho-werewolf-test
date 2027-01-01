@@ -1,0 +1,13 @@
+name: Confirmed victory rule unit checks
+on:
+  push:
+    branches: [qa/confirmed-victory-rule-20270101]
+permissions:
+  contents: read
+jobs:
+  unit-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/confirmed-victory-rule.cjs
