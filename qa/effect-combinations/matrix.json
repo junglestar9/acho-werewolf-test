@@ -2043,11 +2043,15 @@
         "移花接木",
         "遗志"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 120,
       "branch": "qa/three-effect-general-batch-12-20270102",
       "workflowRun": 53178113170,
-      "notes": "第十二批最后六组串行实测已提交；超时项目优先重试。"
+      "notes": "三效果实际验证且分别消耗一次，光明胜，房间清理。",
+      "room": "457452",
+      "votes": "43/43",
+      "conflicts": 0,
+      "job": 164675328349
     }
   ]
 }
