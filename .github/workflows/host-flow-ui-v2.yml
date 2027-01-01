@@ -1,0 +1,22 @@
+name: Host flow presentation UI checks
+on:
+  push:
+    branches: [qa/host-flow-ui-v2-20270102]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check crossborder-v1/host-flow-ui-v2.js
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/host-flow-ui-v2.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: host-flow-screenshots
+          path: host-flow-*-ui.png
+          if-no-files-found: ignore
