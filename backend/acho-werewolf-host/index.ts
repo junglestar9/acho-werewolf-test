@@ -342,9 +342,13 @@ Deno.serve(async req=>{
    hostEvent("manual_role_mode_enabled",{});
   }else if(action==="set_player_assignment_bundle"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
+   const keepAutoRoleMode=b.keepAutoRoleMode===true;
+   if((keepAutoRoleMode&&e.manualRoleMode===true)||(b.expectedRoleMode==="manual"&&e.manualRoleMode!==true)||(b.expectedRoleMode==="auto"&&e.manualRoleMode===true))return out({error:"role_mode_changed"},409);
    const roleIncoming=b.roleAssignments||{},roleNext:Record<string,string>={},cfg:any={villager:0,wolf:0,witch:0,hunter:0,seer:0};
-   for(const p of players){const role=String(roleIncoming[String(p.seat)]||"");if(!ROLES.includes(role))return out({error:"manual_role_missing",seat:p.seat},400);roleNext[String(p.seat)]=role;cfg[role]++;}
-   if(Object.keys(roleIncoming).length!==players.length)return out({error:"manual_role_count_mismatch"},400);
+   if(!keepAutoRoleMode){
+    for(const p of players){const role=String(roleIncoming[String(p.seat)]||"");if(!ROLES.includes(role))return out({error:"manual_role_missing",seat:p.seat},400);roleNext[String(p.seat)]=role;cfg[role]++;}
+    if(Object.keys(roleIncoming).length!==players.length)return out({error:"manual_role_count_mismatch"},400);
+   }
    const validSeats=new Set(players.map((p:any)=>String(p.seat)));
    const effectIncoming=b.effectCardAssignments||{},effectNext:Record<string,string[]>={};
    for(const [seat,rawIds] of Object.entries(effectIncoming)){if(!validSeats.has(String(seat)))return out({error:"invalid_player_seat",seat},400);if(!Array.isArray(rawIds))return out({error:"effect_card_ids_must_be_array",seat},400);const ids=rawIds.map((x:any)=>String(x));if(ids.some((x:string)=>!x))return out({error:"invalid_effect_card_ids",seat},400);effectNext[String(seat)]=ids;}
@@ -367,8 +371,9 @@ Deno.serve(async req=>{
    if(Object.keys(splitNext).length>1)return out({error:"awakening_split_once_per_game",limit:1},409);
    const splitIds=[...new Set(Object.values(splitNext))];
    if(splitIds.length){const {data:cards,error:cardsError}=await db.from("acho_effect_cards").select("id,enabled").in("id",splitIds);if(cardsError)throw cardsError;const found=new Set((cards||[]).filter((c:any)=>c.enabled===true).map((c:any)=>String(c.id)));const missing=splitIds.filter((id:string)=>!found.has(id));if(missing.length)return out({error:"effect_card_missing_or_disabled",cardIds:missing},409);}
-   e.manualAssignments=roleNext;e.manualRoleMode=true;e.roleConfig=cfg;e.effectCardAssignments=effectNext;e.awakeningSkillAssignments=skillNext;e.awakeningSplitCardAssignments=splitNext;
-   hostEvent("manual_roles_assigned",{roleConfig:cfg});
+   if(!keepAutoRoleMode){e.manualAssignments=roleNext;e.manualRoleMode=true;e.roleConfig=cfg;hostEvent("manual_roles_assigned",{roleConfig:cfg});}
+   e.effectCardAssignments=effectNext;e.awakeningSkillAssignments=skillNext;e.awakeningSplitCardAssignments=splitNext;
+   if(keepAutoRoleMode)result.roleModePreserved=true;
   }else if(action==="set_manual_roles"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    const assignments=b.assignments||{},next:Record<string,string>={},cfg:any={villager:0,wolf:0,witch:0,hunter:0,seer:0};
