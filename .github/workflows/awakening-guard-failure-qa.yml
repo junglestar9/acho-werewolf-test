@@ -1,0 +1,14 @@
+name: Awakening guard failure QA
+on:
+  push:
+    branches: [qa/awakening-guard-failure-20270101]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/awakening-guard-failure-qa.cjs
+      - run: node tests/awakening-guard-failure-qa.cjs
