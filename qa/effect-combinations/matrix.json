@@ -1749,11 +1749,11 @@
         "神罚",
         "视奸"
       ],
-      "status": "pending",
+      "status": "running",
       "number": 103,
-      "branch": "qa/three-effect-general-batch-10-20270102",
-      "workflowRun": 53166293277,
-      "notes": "首夜请求超时，非规则判定，测试房间已清理；下一批优先重试，不计通过。",
+      "branch": "qa/three-effect-general-batch-11-20270102",
+      "workflowRun": 53172253367,
+      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。",
       "failedRoom": "907428",
       "failedJob": 164637987564,
       "failedRun": 53166293277
@@ -1816,8 +1816,11 @@
         "视奸",
         "复活"
       ],
-      "status": "pending",
-      "number": 107
+      "status": "running",
+      "number": 107,
+      "branch": "qa/three-effect-general-batch-11-20270102",
+      "workflowRun": 53172253367,
+      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
     },
     {
       "key": "DIANSHICHENGSHA+SHIJIAN+YIHUAJEMU",
@@ -1826,8 +1829,11 @@
         "视奸",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 108
+      "status": "running",
+      "number": 108,
+      "branch": "qa/three-effect-general-batch-11-20270102",
+      "workflowRun": 53172253367,
+      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
     },
     {
       "key": "DIANSHICHENGSHA+SHIJIAN+YIZHI",
@@ -1836,8 +1842,11 @@
         "视奸",
         "遗志"
       ],
-      "status": "pending",
-      "number": 109
+      "status": "running",
+      "number": 109,
+      "branch": "qa/three-effect-general-batch-11-20270102",
+      "workflowRun": 53172253367,
+      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
     },
     {
       "key": "DIANSHICHENGSHA+FUHUO+YIHUAJEMU",
@@ -1846,8 +1855,11 @@
         "复活",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 110
+      "status": "running",
+      "number": 110,
+      "branch": "qa/three-effect-general-batch-11-20270102",
+      "workflowRun": 53172253367,
+      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
     },
     {
       "key": "DIANSHICHENGSHA+FUHUO+YIZHI",
@@ -1856,8 +1868,11 @@
         "复活",
         "遗志"
       ],
-      "status": "pending",
-      "number": 111
+      "status": "running",
+      "number": 111,
+      "branch": "qa/three-effect-general-batch-11-20270102",
+      "workflowRun": 53172253367,
+      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
     },
     {
       "key": "SHENFA+SHIJIAN+YIHUAJEMU",
@@ -1866,8 +1881,11 @@
         "视奸",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 112
+      "status": "running",
+      "number": 112,
+      "branch": "qa/three-effect-general-batch-11-20270102",
+      "workflowRun": 53172253367,
+      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
     },
     {
       "key": "SHENFA+SHIJIAN+YIZHI",
@@ -1876,8 +1894,11 @@
         "视奸",
         "遗志"
       ],
-      "status": "pending",
-      "number": 113
+      "status": "running",
+      "number": 113,
+      "branch": "qa/three-effect-general-batch-11-20270102",
+      "workflowRun": 53172253367,
+      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
     },
     {
       "key": "SHENFA+FUHUO+YIHUAJEMU",
@@ -1886,8 +1907,11 @@
         "复活",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 114
+      "status": "running",
+      "number": 114,
+      "branch": "qa/three-effect-general-batch-11-20270102",
+      "workflowRun": 53172253367,
+      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
     },
     {
       "key": "SHENFA+FUHUO+YIZHI",
@@ -1896,8 +1920,11 @@
         "复活",
         "遗志"
       ],
-      "status": "pending",
-      "number": 115
+      "status": "running",
+      "number": 115,
+      "branch": "qa/three-effect-general-batch-11-20270102",
+      "workflowRun": 53172253367,
+      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
     },
     {
       "key": "SHENFA+YIHUAJEMU+YIZHI",
