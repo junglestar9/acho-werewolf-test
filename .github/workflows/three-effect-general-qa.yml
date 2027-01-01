@@ -1,0 +1,21 @@
+name: Accelerated general three-effect combo matrix pilot
+on:
+  push:
+    branches: [qa/three-effect-general-pilot-20270101]
+permissions:
+  contents: read
+jobs:
+  qa:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        cards: ['BUXIN,FANSHUI,HUANSHUAI','BUXIN,FANSHUI,DIANSHICHENGSHA','BUXIN,FANSHUI,SHENFA']
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_CARDS: ${{ matrix.cards }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/three-effect-general-qa.cjs
+      - run: node tests/three-effect-general-qa.cjs
