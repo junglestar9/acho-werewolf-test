@@ -35,16 +35,3 @@ nav.hf-top-nav .host-tab:last-child{border-right:0!important}nav.hf-top-nav .hos
 @media(max-width:850px){#hostFlowV2 .hf-mini{display:none!important}#hostFlowV2 .hf-cards{grid-auto-columns:minmax(0,1fr);gap:12px}#hostFlowV2 .hf-card .hf-icon{width:25px;height:25px}#hostFlowV2 .hf-card{aspect-ratio:1.02;gap:3px}#hostFlowV2 .hf-card-label{font-size:12px}#hostFlowV2 .hf-card-time{font-size:11px}#hostFlowV2 .hf-card:not(:last-child)::after{right:-12px;width:12px;font-size:18px}nav.hf-top-nav .host-tab{font-size:12px!important;padding:9px 3px!important}}
 @media(max-width:560px){#hostFlowV2 .hf-cards{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#hostFlowV2 .hf-card{max-width:130px;aspect-ratio:1}#hostFlowV2 .hf-card::after{display:none!important}#hostFlowSummariesV2 .hf-log-row{grid-template-columns:1fr;gap:4px}nav.hf-top-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}nav.hf-top-nav .host-tab{border-bottom:1px solid #65573f!important}}
 
-/* Optional true left sidebar, starting at the top of the host console. */
-@media(min-width:760px){
-#host.hf-left-nav:not(.hidden){display:grid!important;grid-template-columns:clamp(168px,16vw,222px) minmax(0,1fr)!important;column-gap:18px!important;row-gap:0!important;grid-auto-rows:max-content!important;align-items:start!important;align-content:start!important}
-#host.hf-left-nav>h2,#host.hf-left-nav>.host-room-toolbar,#host.hf-left-nav>#hostInfo,#host.hf-left-nav>#gameSessionControls,#host.hf-left-nav>div:not(.host-room-toolbar):not(#gameSessionControls){grid-column:2!important;min-width:0!important}
-#host.hf-left-nav>h2{margin-top:5px!important;margin-bottom:12px!important}
-#host.hf-left-nav>nav.hf-top-nav{grid-column:1!important;grid-row:1/span 28!important;position:sticky!important;top:12px!important;align-self:start!important;grid-template-columns:minmax(0,1fr)!important;display:grid!important;margin:0!important;overflow:hidden!important;padding:0!important;background:#131b25!important;border:1px solid #786644!important;border-radius:10px!important;box-shadow:none!important}
-#host.hf-left-nav>nav.hf-top-nav::before{content:'主持导航';display:block;color:#e1c48b;font-size:18px;letter-spacing:.08em;font-weight:800;padding:20px 16px 15px;border-bottom:1px solid #67583e;background:#18202a}
-#host.hf-left-nav>nav.hf-top-nav .host-tab{border-right:0!important;border-bottom:1px solid #474438!important;text-align:left!important;justify-content:flex-start!important;min-height:54px!important;padding:14px 14px!important;font-size:clamp(13px,1.35vw,17px)!important;line-height:1.35!important;background:#151d27!important;color:#e9d4af!important}
-#host.hf-left-nav>nav.hf-top-nav .host-tab:last-child{border-bottom:0!important}
-#host.hf-left-nav>nav.hf-top-nav .host-tab.active{background:linear-gradient(110deg,#775b2c,#534124)!important;color:#fff2ce!important;box-shadow:inset 4px 0 #d8b36c!important}
-#host.hf-left-nav>dialog{grid-column:auto!important}
-#host.hf-left-nav #hostFlowV2 .hf-card{max-width:166px!important}#host.hf-left-nav #hostFlowV2 .hf-card-label{font-size:clamp(12px,1.5vw,20px)!important}
-}
