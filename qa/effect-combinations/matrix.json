@@ -1765,11 +1765,15 @@
         "神罚",
         "复活"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 104,
       "branch": "qa/three-effect-general-batch-10-20270102",
       "workflowRun": 53166293277,
-      "notes": "第十批串行实测已提交，待运行。"
+      "notes": "三效果实际验证且分别消耗一次，光明胜，房间清理。",
+      "room": "193061",
+      "votes": "25/25",
+      "job": 164637987695,
+      "conflicts": 0
     },
     {
       "key": "DIANSHICHENGSHA+SHENFA+YIHUAJEMU",
@@ -1778,11 +1782,15 @@
         "神罚",
         "移花接木"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 105,
       "branch": "qa/three-effect-general-batch-10-20270102",
       "workflowRun": 53166293277,
-      "notes": "第十批串行实测已提交，待运行。"
+      "notes": "三效果实际验证且分别消耗一次，光明胜，房间清理。",
+      "room": "234167",
+      "votes": "24/24",
+      "job": 164637987638,
+      "conflicts": 0
     },
     {
       "key": "DIANSHICHENGSHA+SHENFA+YIZHI",
