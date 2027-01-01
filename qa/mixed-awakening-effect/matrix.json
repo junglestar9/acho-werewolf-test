@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "六觉醒 × 十效果，共60个组合；每局仅1种觉醒及1种原效果卡，主动分裂转瞬属于斩击实际机制，其他组合独立持有。真实接口、真实触发、正式主持流程、完整胜负和投票验证，原始测试房间分离。",
-  "updated": "2027-01-01 20:23 MYT",
+  "updated": "2027-01-01 20:31 MYT",
   "combinations": [
     {
       "key": "AW-001+BUXIN",
@@ -83,8 +83,12 @@
       "key": "AW-002+BUXIN",
       "awakening": "寻香魅影",
       "effect": "不信",
-      "status": "pending",
-      "notes": ""
+      "status": "passed",
+      "notes": "寻香双查四夜实际触发、不信抵挡一次后正常出局，光明胜，完整清理。",
+      "room": "208714",
+      "votes": "48/48",
+      "conflicts": 0,
+      "sourceCommit": "bcae20cee1d661f1164f3c936145f8c7bae45404"
     },
     {
       "key": "AW-002+FANTAN",
