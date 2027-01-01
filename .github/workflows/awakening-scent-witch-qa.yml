@@ -1,0 +1,12 @@
+name: Awakening scent witch fifth-round revival
+on:
+  push:
+    branches: ["qa/awakening-scent-witch-20270101"]
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - name: Four normal day cycles; revival on fifth round only
+        run: node tests/awakening-scent-witch-qa.cjs
