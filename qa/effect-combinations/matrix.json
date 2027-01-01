@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01T14:26:45Z",
+  "updated": "2027-01-01T14:34:18.014Z",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -1182,11 +1182,15 @@
         "换帅",
         "复活"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 70,
       "branch": "qa/three-effect-general-batch-07-20270101",
       "workflowRun": 53150860769,
-      "notes": "第七批串行实测已提交，待运行。"
+      "notes": "三张效果真实验证、光明胜、零冲突、房间清理。",
+      "room": "982499",
+      "job": 164589495050,
+      "votes": "38/38",
+      "conflicts": 0
     },
     {
       "key": "FANSHUI+HUANSHUAI+YIHUAJEMU",
@@ -1195,11 +1199,15 @@
         "换帅",
         "移花接木"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 71,
       "branch": "qa/three-effect-general-batch-07-20270101",
       "workflowRun": 53150860769,
-      "notes": "第七批串行实测已提交，待运行。"
+      "notes": "三张效果真实验证、光明胜、零冲突、房间清理。",
+      "room": "170233",
+      "job": 164589495271,
+      "votes": "33/33",
+      "conflicts": 0
     },
     {
       "key": "FANSHUI+HUANSHUAI+YIZHI",
@@ -1208,11 +1216,15 @@
         "换帅",
         "遗志"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 72,
       "branch": "qa/three-effect-general-batch-07-20270101",
       "workflowRun": 53150860769,
-      "notes": "第七批串行实测已提交，待运行。"
+      "notes": "三张效果真实验证、光明胜、零冲突、房间清理。",
+      "room": "404017",
+      "job": 164589495267,
+      "votes": "24/24",
+      "conflicts": 0
     },
     {
       "key": "FANSHUI+DIANSHICHENGSHA+SHENFA",
