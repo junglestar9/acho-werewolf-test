@@ -1,0 +1,14 @@
+name: Accelerated revival and voyeur QA
+on:
+  push:
+    branches: [qa/three-effect-revival-20270101]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/three-effect-revival-qa.cjs
+      - run: node tests/three-effect-revival-qa.cjs
