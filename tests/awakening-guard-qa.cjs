@@ -154,7 +154,7 @@ async function main(){
  ow=await pstate(pick(OWNER));other=await pstate(pick(8));assert(ow.me.awakeningGuard?.status==='待主持裁定'&&!other.me.awakeningGuard&&!JSON.stringify(other.publicState).includes(req.requestId),'pending privacy missing');
  await reject(()=>host('resolve_awakening_guard',{requestId:crypto.randomUUID(),decision:'success'}),/awakening_guard_request_mismatch/);
  const verdict=await host('resolve_awakening_guard',{requestId:req.requestId,decision:'success'});assert(verdict.ok!==false,'host decision denied');
- const settlement=await api('resolve',{roomCode:code,hostToken});s=await hstate();g=(engine(s).awakeningGuards||[]).find(g=>Number(g.guardianSeat)===OWNER);
+ s=await hstate();if(phase(s)==='night')await api('resolve',{roomCode:code,hostToken});s=await hstate();g=(engine(s).awakeningGuards||[]).find(g=>Number(g.guardianSeat)===OWNER);
  ow=await pstate(pick(OWNER));assert(phase(s)==='day'&&g?.used===true&&g?.lastDecision==='success'&&ow.me.awakeningGuard?.decision==='success'&&ow.me.alive===true&&(await pstate(pick(TARGET))).me.alive===true,'successful guard did not prevent death or consume');
  assert((s.publicState?.events||[]).some(x=>String(x).includes('守护成功')),'public result missing');
  report('GUARD_SUCCESS',{guardian:OWNER,target:TARGET,hostDecision:true,ownerAlive:true,targetAlive:true,consumed:true,private:true});
