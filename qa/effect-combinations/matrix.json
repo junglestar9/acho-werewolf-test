@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01 17:13 MYT",
+  "updated": "2027-01-01 17:23 MYT",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -230,11 +230,15 @@
         "反水",
         "神罚"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 14,
       "workflowRun": 53116724566,
       "branch": "qa/three-effect-general-pilot-20270101",
-      "notes": "通用三卡测试程序，三组串行试运行。"
+      "notes": "通用程序三效实际触发，光明获胜，零冲突，房间清理。",
+      "room": "486217",
+      "job": 164482576497,
+      "votes": "24/24",
+      "conflicts": 0
     },
     {
       "key": "BUXIN+FANSHUI+SHIJIAN",
@@ -243,8 +247,11 @@
         "反水",
         "视奸"
       ],
-      "status": "pending",
-      "number": 15
+      "status": "running",
+      "number": 15,
+      "workflowRun": 53118868813,
+      "branch": "qa/three-effect-general-batch-01-20270101",
+      "notes": "通用三卡程序串行八组批测。"
     },
     {
       "key": "BUXIN+FANSHUI+FUHUO",
@@ -253,8 +260,11 @@
         "反水",
         "复活"
       ],
-      "status": "pending",
-      "number": 16
+      "status": "running",
+      "number": 16,
+      "workflowRun": 53118868813,
+      "branch": "qa/three-effect-general-batch-01-20270101",
+      "notes": "通用三卡程序串行八组批测。"
     },
     {
       "key": "BUXIN+FANSHUI+YIHUAJEMU",
@@ -263,8 +273,11 @@
         "反水",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 17
+      "status": "running",
+      "number": 17,
+      "workflowRun": 53118868813,
+      "branch": "qa/three-effect-general-batch-01-20270101",
+      "notes": "通用三卡程序串行八组批测。"
     },
     {
       "key": "BUXIN+FANSHUI+YIZHI",
@@ -273,8 +286,11 @@
         "反水",
         "遗志"
       ],
-      "status": "pending",
-      "number": 18
+      "status": "running",
+      "number": 18,
+      "workflowRun": 53118868813,
+      "branch": "qa/three-effect-general-batch-01-20270101",
+      "notes": "通用三卡程序串行八组批测。"
     },
     {
       "key": "BUXIN+HUANSHUAI+DIANSHICHENGSHA",
@@ -283,8 +299,11 @@
         "换帅",
         "点石成渣"
       ],
-      "status": "pending",
-      "number": 19
+      "status": "running",
+      "number": 19,
+      "workflowRun": 53118868813,
+      "branch": "qa/three-effect-general-batch-01-20270101",
+      "notes": "通用三卡程序串行八组批测。"
     },
     {
       "key": "BUXIN+HUANSHUAI+SHENFA",
@@ -293,8 +312,11 @@
         "换帅",
         "神罚"
       ],
-      "status": "pending",
-      "number": 20
+      "status": "running",
+      "number": 20,
+      "workflowRun": 53118868813,
+      "branch": "qa/three-effect-general-batch-01-20270101",
+      "notes": "通用三卡程序串行八组批测。"
     },
     {
       "key": "BUXIN+HUANSHUAI+SHIJIAN",
@@ -303,8 +325,11 @@
         "换帅",
         "视奸"
       ],
-      "status": "pending",
-      "number": 21
+      "status": "running",
+      "number": 21,
+      "workflowRun": 53118868813,
+      "branch": "qa/three-effect-general-batch-01-20270101",
+      "notes": "通用三卡程序串行八组批测。"
     },
     {
       "key": "BUXIN+HUANSHUAI+FUHUO",
@@ -313,8 +338,11 @@
         "换帅",
         "复活"
       ],
-      "status": "pending",
-      "number": 22
+      "status": "running",
+      "number": 22,
+      "workflowRun": 53118868813,
+      "branch": "qa/three-effect-general-batch-01-20270101",
+      "notes": "通用三卡程序串行八组批测。"
     },
     {
       "key": "BUXIN+HUANSHUAI+YIHUAJEMU",
