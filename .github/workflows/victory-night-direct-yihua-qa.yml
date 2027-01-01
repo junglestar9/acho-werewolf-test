@@ -1,0 +1,23 @@
+name: Night and direct victory live QA
+on:
+  push:
+    branches: [qa/victory-night-direct-yihua-20270101]
+permissions:
+  contents: read
+jobs:
+  direct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/shenfa-victory-live-qa.cjs
+      - run: node tests/shenfa-victory-live-qa.cjs --dark
+      - run: node tests/shenfa-victory-live-qa.cjs --light
+  night:
+    needs: direct
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/yihua-night-victory-live-qa.cjs
+      - run: node tests/yihua-night-victory-live-qa.cjs
