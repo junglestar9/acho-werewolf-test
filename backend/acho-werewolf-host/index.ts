@@ -745,8 +745,9 @@ Deno.serve(async req=>{
     resumeRequestId=String((resolution as any)?.requestId||"");
    }
    if(resumeSource==="day"||resumeSource==="night"){
-    const slug=resumeSource==="day"?"acho-werewolf-day":"acho-werewolf-resolve";
-    const body:any={roomCode:code,token,role:"host"};
+    // Preview-only adjudication resume: use the matching test endpoint and its actual credential field.
+    const slug=resumeSource==="day"?"acho-werewolf-day-test":"acho-werewolf-resolve-test";
+    const body:any=resumeSource==="day"?{roomCode:code,token,role:"host"}:{roomCode:code,hostToken:token};
     if(resumeSource==="day"){body.action=resumeAction;if(resumeRequestId)body.requestId=resumeRequestId;}
     const response=await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/${slug}`,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify(body)});
     const payload=await response.json().catch(()=>({error:"invalid_awakening_resume_response"}));
