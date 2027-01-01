@@ -1,0 +1,17 @@
+name: Clone remaining identity art
+on:
+  push:
+    branches: [qa/clone-identity-assets-retry-20270101]
+permissions:
+  contents: read
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_URL: https://qhvndqlkoqvtleobukky.supabase.co
+      QA_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFodm5kcWxrb3F2dGxlb2J1a2t5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3ODQ5NDcsImV4cCI6MjExNDM2MDk0N30.6g__nLsK3rlH75xQxYcpNuvDneUb6h1oq0DlnOLLzw8'
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/clone-identity-assets-qa.cjs
+      - run: node tests/clone-identity-assets-qa.cjs
