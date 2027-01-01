@@ -1,0 +1,27 @@
+name: Verify independent Langsheng Yeyan QA copy
+on:
+  push:
+    branches: [qa/clone-isolation-parity-20270101]
+permissions:
+  contents: read
+env:
+  QA_URL: https://qhvndqlkoqvtleobukky.supabase.co
+  QA_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFodm5kcWxrb3F2dGxlb2J1a2t5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3ODQ5NDcsImV4cCI6MjExNDM2MDk0N30.6g__nLsK3rlH75xQxYcpNuvDneUb6h1oq0DlnOLLzw8'
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_CARDS: 'BUXIN,FANSHUI,DIANSHICHENGSHA'
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/clone-project-parity-qa.cjs
+      - run: node tests/clone-project-parity-qa.cjs
+  assets:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/clone-public-assets-qa.cjs
+      - run: node tests/clone-public-assets-qa.cjs
