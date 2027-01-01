@@ -1,0 +1,14 @@
+name: AW-006 isolated flame QA
+on:
+  push:
+    branches: [qa/awakening-flame-20270101]
+permissions:
+  contents: read
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sequential night and daytime elimination with native skill preserved
+        run: node tests/awakening-flame-qa.cjs
