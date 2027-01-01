@@ -485,11 +485,15 @@
         "点石成渣",
         "遗志"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 29,
       "workflowRun": 53124487438,
       "branch": "qa/three-effect-general-batch-02-20270101",
-      "notes": "Echo v97通用三卡批次02；已完整验证的普通夜间技能后续超时可按正常回合处理。"
+      "notes": "三张效果真实使用、光明胜、零冲突、房间清理。",
+      "room": "615730",
+      "job": 164506957861,
+      "votes": "33/33",
+      "conflicts": 0
     },
     {
       "key": "BUXIN+SHENFA+SHIJIAN",
@@ -498,8 +502,10 @@
         "神罚",
         "视奸"
       ],
-      "status": "pending",
-      "number": 30
+      "status": "running",
+      "number": 30,
+      "branch": "qa/three-effect-general-batch-03-20270101",
+      "notes": "第三批串行真实实测已提交，待运行。"
     },
     {
       "key": "BUXIN+SHENFA+FUHUO",
@@ -508,8 +514,10 @@
         "神罚",
         "复活"
       ],
-      "status": "pending",
-      "number": 31
+      "status": "running",
+      "number": 31,
+      "branch": "qa/three-effect-general-batch-03-20270101",
+      "notes": "第三批串行真实实测已提交，待运行。"
     },
     {
       "key": "BUXIN+SHENFA+YIHUAJEMU",
@@ -518,8 +526,10 @@
         "神罚",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 32
+      "status": "running",
+      "number": 32,
+      "branch": "qa/three-effect-general-batch-03-20270101",
+      "notes": "第三批串行真实实测已提交，待运行。"
     },
     {
       "key": "BUXIN+SHENFA+YIZHI",
@@ -528,8 +538,10 @@
         "神罚",
         "遗志"
       ],
-      "status": "pending",
-      "number": 33
+      "status": "running",
+      "number": 33,
+      "branch": "qa/three-effect-general-batch-03-20270101",
+      "notes": "第三批串行真实实测已提交，待运行。"
     },
     {
       "key": "BUXIN+SHIJIAN+FUHUO",
@@ -538,8 +550,10 @@
         "视奸",
         "复活"
       ],
-      "status": "pending",
-      "number": 34
+      "status": "running",
+      "number": 34,
+      "branch": "qa/three-effect-general-batch-03-20270101",
+      "notes": "第三批串行真实实测已提交，待运行。"
     },
     {
       "key": "BUXIN+SHIJIAN+YIHUAJEMU",
@@ -548,8 +562,10 @@
         "视奸",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 35
+      "status": "running",
+      "number": 35,
+      "branch": "qa/three-effect-general-batch-03-20270101",
+      "notes": "第三批串行真实实测已提交，待运行。"
     },
     {
       "key": "BUXIN+SHIJIAN+YIZHI",
@@ -558,8 +574,10 @@
         "视奸",
         "遗志"
       ],
-      "status": "pending",
-      "number": 36
+      "status": "running",
+      "number": 36,
+      "branch": "qa/three-effect-general-batch-03-20270101",
+      "notes": "第三批串行真实实测已提交，待运行。"
     },
     {
       "key": "BUXIN+FUHUO+YIHUAJEMU",
@@ -568,8 +586,10 @@
         "复活",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 37
+      "status": "running",
+      "number": 37,
+      "branch": "qa/three-effect-general-batch-03-20270101",
+      "notes": "第三批串行真实实测已提交，待运行。"
     },
     {
       "key": "BUXIN+FUHUO+YIZHI",
@@ -578,8 +598,10 @@
         "复活",
         "遗志"
       ],
-      "status": "pending",
-      "number": 38
+      "status": "running",
+      "number": 38,
+      "branch": "qa/three-effect-general-batch-03-20270101",
+      "notes": "第三批串行真实实测已提交，待运行。"
     },
     {
       "key": "BUXIN+YIHUAJEMU+YIZHI",
@@ -588,8 +610,10 @@
         "移花接木",
         "遗志"
       ],
-      "status": "pending",
-      "number": 39
+      "status": "running",
+      "number": 39,
+      "branch": "qa/three-effect-general-batch-03-20270101",
+      "notes": "第三批串行真实实测已提交，待运行。"
     },
     {
       "key": "FANTAN+FANSHUI+HUANSHUAI",
