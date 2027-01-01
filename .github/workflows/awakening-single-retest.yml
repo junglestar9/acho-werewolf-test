@@ -1,0 +1,59 @@
+name: Awakening single retest
+on:
+  push:
+    branches: [qa/awakening-single-retest-20270101]
+permissions:
+  contents: read
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/awakening-mirror-single-retest.cjs
+      - run: node tests/awakening-mirror-single-retest.cjs
+  scent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    needs: mirror
+    if: ${{ always() && !cancelled() }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/awakening-scent-single-retest.cjs
+      - run: node tests/awakening-scent-single-retest.cjs
+  slash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: scent
+    if: ${{ always() && !cancelled() }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/awakening-slash-single-retest.cjs
+      - run: node tests/awakening-slash-single-retest.cjs
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: slash
+    if: ${{ always() && !cancelled() }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/awakening-guard-single-retest.cjs
+      - run: node tests/awakening-guard-single-retest.cjs
+  silence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: guard
+    if: ${{ always() && !cancelled() }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/awakening-silence-single-retest.cjs
+      - run: node tests/awakening-silence-single-retest.cjs
+  flame:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: silence
+    if: ${{ always() && !cancelled() }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/awakening-flame-single-retest.cjs
+      - run: node tests/awakening-flame-single-retest.cjs
