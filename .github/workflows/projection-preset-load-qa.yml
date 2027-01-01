@@ -11,7 +11,7 @@ jobs:
         with:
           node-version: 24
       - run: node --test tests/static-invariants.test.cjs
-      - run: npm install --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 8000 >/tmp/projection-preset-server.log 2>&1 &
           node tests/projection-preset-load-qa.cjs
