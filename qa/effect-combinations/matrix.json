@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01T14:57:13.268Z",
+  "updated": "2027-01-01T15:03:31.868Z",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -1267,14 +1267,18 @@
         "点石成渣",
         "复活"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 75,
       "branch": "qa/three-effect-general-batch-08-20270101",
       "workflowRun": 53155173955,
-      "notes": "第八批首局复测原首夜查验超时，待运行。",
+      "notes": "原首夜查验超时复测通过；三效果真实生效、光明胜、零冲突，房间已清理。",
       "failedRoom": "728959",
       "failedWorkflowRun": 53150860769,
-      "failedJob": 164589495020
+      "failedJob": 164589495020,
+      "room": "404440",
+      "job": 164603063620,
+      "votes": "27/27",
+      "conflicts": 0
     },
     {
       "key": "FANSHUI+DIANSHICHENGSHA+YIHUAJEMU",
