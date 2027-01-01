@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "原6种觉醒任选3的20个基础组合已通过，包含万镜的10组分别补齐其他4种目标职业，共60个实测场景。每个觉醒仅1人持有；无额外效果，斩击必需母卡和转瞬除外，真实接口、完整胜负投票。；寻香魅影所有持有者原职业与组合（包括万镜的目标职业）交叉实测，已完成的原言灵师分支保留，不重复。",
-  "updated": "2027-01-01T16:31:33.204Z",
+  "updated": "2027-01-01T16:41:17.284Z",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -841,8 +841,13 @@
       ],
       "mirrorTarget": "hunter",
       "mirrorTargetName": "游侠",
-      "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "status": "passed",
+      "notes": "万镜复制游侠真实反击14并消耗，斩击原母卡和转瞬独立消耗，真实随机沉默3号夜枭，光明胜完整清理。",
+      "room": "416089",
+      "votes": "20/20",
+      "conflicts": 0,
+      "sourceCommit": "8872937339f216c46bc442866cf25245c68d7e81",
+      "execution": "private cloud actual hosted Acho API"
     },
     {
       "key": "AW-001+AW-003+AW-005@wolf",
