@@ -1098,8 +1098,15 @@
       "mirrorTargetName": "言灵师",
       "scentHolderRole": "witch",
       "scentHolderRoleName": "掌药者",
-      "status": "pending",
-      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+      "status": "passed",
+      "notes": "20名独立玩家，万镜复制言灵师实际查验，斩击双消耗，余香第1夜死亡、第5夜复活，药剂持续禁用；6夜6天光明胜，房间清理。",
+      "room": "700991",
+      "votes": "74/74",
+      "conflicts": 0,
+      "sourceBaseCommit": "8872937339f216c46bc442866cf25245c68d7e81",
+      "sourceFile": "qa/awakening-combinations/runners/awakening-scent-witch-mirror-slash-triple-qa.cjs",
+      "sourceSha256": "ad64971d8cf9f6e220d5b04203e4c3c5ae3661e916ccdb8ec29066299d88e96f",
+      "execution": "private cloud actual hosted Acho API"
     },
     {
       "key": "AW-001+AW-002+AW-003#scent-hunter",
