@@ -1,0 +1,429 @@
+{
+  "title": "Acho 狼声夜宴 一觉醒一效果卡混合实测",
+  "project": "Acho QA Copy",
+  "projectRef": "qhvndqlkoqvtleobukky",
+  "scope": "六觉醒 × 十效果，共60个组合；每局仅1种觉醒及1种原效果卡，主动分裂转瞬属于斩击实际机制，其他组合独立持有。真实接口、真实触发、正式主持流程、完整胜负和投票验证，原始测试房间分离。",
+  "updated": "2027-01-01 20:18 MYT",
+  "combinations": [
+    {
+      "key": "AW-001+BUXIN",
+      "awakening": "万镜",
+      "effect": "不信",
+      "status": "running",
+      "notes": ""
+    },
+    {
+      "key": "AW-001+FANTAN",
+      "awakening": "万镜",
+      "effect": "反弹",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-001+FANSHUI",
+      "awakening": "万镜",
+      "effect": "反水",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-001+HUANSHUAI",
+      "awakening": "万镜",
+      "effect": "换帅",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-001+DIANSHICHENGSHA",
+      "awakening": "万镜",
+      "effect": "点石成渣",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-001+SHENFA",
+      "awakening": "万镜",
+      "effect": "神罚",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-001+SHIJIAN",
+      "awakening": "万镜",
+      "effect": "视奸",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-001+FUHUO",
+      "awakening": "万镜",
+      "effect": "复活",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-001+YIHUAJEMU",
+      "awakening": "万镜",
+      "effect": "移花接木",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-001+YIZHI",
+      "awakening": "万镜",
+      "effect": "遗志",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-002+BUXIN",
+      "awakening": "寻香魅影",
+      "effect": "不信",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-002+FANTAN",
+      "awakening": "寻香魅影",
+      "effect": "反弹",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-002+FANSHUI",
+      "awakening": "寻香魅影",
+      "effect": "反水",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-002+HUANSHUAI",
+      "awakening": "寻香魅影",
+      "effect": "换帅",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-002+DIANSHICHENGSHA",
+      "awakening": "寻香魅影",
+      "effect": "点石成渣",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-002+SHENFA",
+      "awakening": "寻香魅影",
+      "effect": "神罚",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-002+SHIJIAN",
+      "awakening": "寻香魅影",
+      "effect": "视奸",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-002+FUHUO",
+      "awakening": "寻香魅影",
+      "effect": "复活",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-002+YIHUAJEMU",
+      "awakening": "寻香魅影",
+      "effect": "移花接木",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-002+YIZHI",
+      "awakening": "寻香魅影",
+      "effect": "遗志",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-003+BUXIN",
+      "awakening": "斩击",
+      "effect": "不信",
+      "status": "pending",
+      "notes": "斩击使用本组合唯一母卡，合法分裂独立转瞬；如卡自身不符合分裂条件须据实际规则验证。"
+    },
+    {
+      "key": "AW-003+FANTAN",
+      "awakening": "斩击",
+      "effect": "反弹",
+      "status": "pending",
+      "notes": "斩击使用本组合唯一母卡，合法分裂独立转瞬；如卡自身不符合分裂条件须据实际规则验证。"
+    },
+    {
+      "key": "AW-003+FANSHUI",
+      "awakening": "斩击",
+      "effect": "反水",
+      "status": "pending",
+      "notes": "斩击使用本组合唯一母卡，合法分裂独立转瞬；如卡自身不符合分裂条件须据实际规则验证。"
+    },
+    {
+      "key": "AW-003+HUANSHUAI",
+      "awakening": "斩击",
+      "effect": "换帅",
+      "status": "pending",
+      "notes": "斩击使用本组合唯一母卡，合法分裂独立转瞬；如卡自身不符合分裂条件须据实际规则验证。"
+    },
+    {
+      "key": "AW-003+DIANSHICHENGSHA",
+      "awakening": "斩击",
+      "effect": "点石成渣",
+      "status": "pending",
+      "notes": "斩击使用本组合唯一母卡，合法分裂独立转瞬；如卡自身不符合分裂条件须据实际规则验证。"
+    },
+    {
+      "key": "AW-003+SHENFA",
+      "awakening": "斩击",
+      "effect": "神罚",
+      "status": "pending",
+      "notes": "斩击使用本组合唯一母卡，合法分裂独立转瞬；如卡自身不符合分裂条件须据实际规则验证。"
+    },
+    {
+      "key": "AW-003+SHIJIAN",
+      "awakening": "斩击",
+      "effect": "视奸",
+      "status": "pending",
+      "notes": "斩击使用本组合唯一母卡，合法分裂独立转瞬；如卡自身不符合分裂条件须据实际规则验证。"
+    },
+    {
+      "key": "AW-003+FUHUO",
+      "awakening": "斩击",
+      "effect": "复活",
+      "status": "pending",
+      "notes": "斩击使用本组合唯一母卡，合法分裂独立转瞬；如卡自身不符合分裂条件须据实际规则验证。"
+    },
+    {
+      "key": "AW-003+YIHUAJEMU",
+      "awakening": "斩击",
+      "effect": "移花接木",
+      "status": "pending",
+      "notes": "斩击使用本组合唯一母卡，合法分裂独立转瞬；如卡自身不符合分裂条件须据实际规则验证。"
+    },
+    {
+      "key": "AW-003+YIZHI",
+      "awakening": "斩击",
+      "effect": "遗志",
+      "status": "pending",
+      "notes": "斩击使用本组合唯一母卡，合法分裂独立转瞬；如卡自身不符合分裂条件须据实际规则验证。"
+    },
+    {
+      "key": "AW-004+BUXIN",
+      "awakening": "守护",
+      "effect": "不信",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-004+FANTAN",
+      "awakening": "守护",
+      "effect": "反弹",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-004+FANSHUI",
+      "awakening": "守护",
+      "effect": "反水",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-004+HUANSHUAI",
+      "awakening": "守护",
+      "effect": "换帅",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-004+DIANSHICHENGSHA",
+      "awakening": "守护",
+      "effect": "点石成渣",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-004+SHENFA",
+      "awakening": "守护",
+      "effect": "神罚",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-004+SHIJIAN",
+      "awakening": "守护",
+      "effect": "视奸",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-004+FUHUO",
+      "awakening": "守护",
+      "effect": "复活",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-004+YIHUAJEMU",
+      "awakening": "守护",
+      "effect": "移花接木",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-004+YIZHI",
+      "awakening": "守护",
+      "effect": "遗志",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-005+BUXIN",
+      "awakening": "沉默",
+      "effect": "不信",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-005+FANTAN",
+      "awakening": "沉默",
+      "effect": "反弹",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-005+FANSHUI",
+      "awakening": "沉默",
+      "effect": "反水",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-005+HUANSHUAI",
+      "awakening": "沉默",
+      "effect": "换帅",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-005+DIANSHICHENGSHA",
+      "awakening": "沉默",
+      "effect": "点石成渣",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-005+SHENFA",
+      "awakening": "沉默",
+      "effect": "神罚",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-005+SHIJIAN",
+      "awakening": "沉默",
+      "effect": "视奸",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-005+FUHUO",
+      "awakening": "沉默",
+      "effect": "复活",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-005+YIHUAJEMU",
+      "awakening": "沉默",
+      "effect": "移花接木",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-005+YIZHI",
+      "awakening": "沉默",
+      "effect": "遗志",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-006+BUXIN",
+      "awakening": "烈焰重生",
+      "effect": "不信",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-006+FANTAN",
+      "awakening": "烈焰重生",
+      "effect": "反弹",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-006+FANSHUI",
+      "awakening": "烈焰重生",
+      "effect": "反水",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-006+HUANSHUAI",
+      "awakening": "烈焰重生",
+      "effect": "换帅",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-006+DIANSHICHENGSHA",
+      "awakening": "烈焰重生",
+      "effect": "点石成渣",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-006+SHENFA",
+      "awakening": "烈焰重生",
+      "effect": "神罚",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-006+SHIJIAN",
+      "awakening": "烈焰重生",
+      "effect": "视奸",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-006+FUHUO",
+      "awakening": "烈焰重生",
+      "effect": "复活",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-006+YIHUAJEMU",
+      "awakening": "烈焰重生",
+      "effect": "移花接木",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "key": "AW-006+YIZHI",
+      "awakening": "烈焰重生",
+      "effect": "遗志",
+      "status": "pending",
+      "notes": ""
+    }
+  ]
+}
