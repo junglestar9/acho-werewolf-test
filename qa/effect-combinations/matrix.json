@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01 19:37 MYT",
+  "updated": "2027-01-01 19:43 MYT",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -553,10 +553,10 @@
         "神罚",
         "遗志"
       ],
-      "status": "pending",
+      "status": "running",
       "number": 33,
-      "branch": "qa/three-effect-general-batch-03-20270101",
-      "notes": "遗志继承查验职业已生效；第二夜继承者首次操作超过角色窗口（role_turn_expired），未完成整局，待重新验证，房间清理。",
+      "branch": "qa/three-effect-general-batch-04-20270101",
+      "notes": "第四批串行真实实测已提交，待运行。",
       "room": "549364",
       "job": 164518990097,
       "workflowRun": 53128355497
@@ -653,10 +653,15 @@
         "移花接木",
         "遗志"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 39,
       "branch": "qa/three-effect-general-batch-03-20270101",
-      "notes": "第三批串行真实实测已提交，待运行。"
+      "notes": "三张效果真实验证、光明胜、零冲突、房间清理。",
+      "room": "979194",
+      "workflowRun": 53128355497,
+      "job": 164518990137,
+      "votes": "40/40",
+      "conflicts": 0
     },
     {
       "key": "FANTAN+FANSHUI+HUANSHUAI",
@@ -665,8 +670,10 @@
         "反水",
         "换帅"
       ],
-      "status": "pending",
-      "number": 40
+      "status": "running",
+      "number": 40,
+      "branch": "qa/three-effect-general-batch-04-20270101",
+      "notes": "第四批串行真实实测已提交，待运行。"
     },
     {
       "key": "FANTAN+FANSHUI+DIANSHICHENGSHA",
@@ -675,8 +682,10 @@
         "反水",
         "点石成渣"
       ],
-      "status": "pending",
-      "number": 41
+      "status": "running",
+      "number": 41,
+      "branch": "qa/three-effect-general-batch-04-20270101",
+      "notes": "第四批串行真实实测已提交，待运行。"
     },
     {
       "key": "FANTAN+FANSHUI+SHENFA",
@@ -685,8 +694,10 @@
         "反水",
         "神罚"
       ],
-      "status": "pending",
-      "number": 42
+      "status": "running",
+      "number": 42,
+      "branch": "qa/three-effect-general-batch-04-20270101",
+      "notes": "第四批串行真实实测已提交，待运行。"
     },
     {
       "key": "FANTAN+FANSHUI+SHIJIAN",
@@ -695,8 +706,10 @@
         "反水",
         "视奸"
       ],
-      "status": "pending",
-      "number": 43
+      "status": "running",
+      "number": 43,
+      "branch": "qa/three-effect-general-batch-04-20270101",
+      "notes": "第四批串行真实实测已提交，待运行。"
     },
     {
       "key": "FANTAN+FANSHUI+FUHUO",
@@ -705,8 +718,10 @@
         "反水",
         "复活"
       ],
-      "status": "pending",
-      "number": 44
+      "status": "running",
+      "number": 44,
+      "branch": "qa/three-effect-general-batch-04-20270101",
+      "notes": "第四批串行真实实测已提交，待运行。"
     },
     {
       "key": "FANTAN+FANSHUI+YIHUAJEMU",
@@ -715,8 +730,10 @@
         "反水",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 45
+      "status": "running",
+      "number": 45,
+      "branch": "qa/three-effect-general-batch-04-20270101",
+      "notes": "第四批串行真实实测已提交，待运行。"
     },
     {
       "key": "FANTAN+FANSHUI+YIZHI",
@@ -725,8 +742,10 @@
         "反水",
         "遗志"
       ],
-      "status": "pending",
-      "number": 46
+      "status": "running",
+      "number": 46,
+      "branch": "qa/three-effect-general-batch-04-20270101",
+      "notes": "第四批串行真实实测已提交，待运行。"
     },
     {
       "key": "FANTAN+HUANSHUAI+DIANSHICHENGSHA",
@@ -735,8 +754,10 @@
         "换帅",
         "点石成渣"
       ],
-      "status": "pending",
-      "number": 47
+      "status": "running",
+      "number": 47,
+      "branch": "qa/three-effect-general-batch-04-20270101",
+      "notes": "第四批串行真实实测已提交，待运行。"
     },
     {
       "key": "FANTAN+HUANSHUAI+SHENFA",
@@ -745,8 +766,10 @@
         "换帅",
         "神罚"
       ],
-      "status": "pending",
-      "number": 48
+      "status": "running",
+      "number": 48,
+      "branch": "qa/three-effect-general-batch-04-20270101",
+      "notes": "第四批串行真实实测已提交，待运行。"
     },
     {
       "key": "FANTAN+HUANSHUAI+SHIJIAN",
