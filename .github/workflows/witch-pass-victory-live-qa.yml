@@ -1,0 +1,14 @@
+name: Witch pass and victory live QA
+on:
+  push:
+    branches: [qa/witch-pass-victory-live-20270101]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/witch-pass-victory-live-qa.cjs
+      - run: node tests/witch-pass-victory-live-qa.cjs
