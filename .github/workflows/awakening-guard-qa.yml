@@ -1,0 +1,14 @@
+name: AW-004 isolated guard QA
+on:
+  push:
+    branches: [qa/awakening-guard-20270101]
+permissions:
+  contents: read
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Single guard holder and natural second-night attack
+        run: node tests/awakening-guard-qa.cjs
