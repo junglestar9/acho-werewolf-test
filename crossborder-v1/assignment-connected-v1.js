@@ -12,7 +12,7 @@
   const a=layout.getBoundingClientRect(),c=content.getBoundingClientRect(),t=active.getBoundingClientRect();
   if(a.width<10||a.height<10||t.height<10)return;
   const w=a.width,h=c.bottom-a.top, x=c.left-a.left, left=Math.max(1,t.left-a.left+1), top=Math.max(1,t.top-a.top+1),bottom=Math.min(h-1,t.bottom-a.top-1),right=w-1,low=h-1,up=1;
-  const r=Math.min(11,(bottom-top)/3,x-left-2),cr=Math.min(12,r+1),F=n=>Number(n.toFixed(2)),p=(x,y)=>F(x)+' '+F(y),first=top<=up+2;
+  const r=Math.min(11,(bottom-top)/3,x-left-2),cr=Math.min(12,r+1),F=n=>Number(n.toFixed(2)),p=(x,y)=>F(x)+' '+F(y),first=top<=up+r+cr+2;
   const arr=[];
   if(first){arr.push('M',p(left+r,up),'H',F(right-r));}
   else{arr.push('M',p(x+r,up),'H',F(right-r));}

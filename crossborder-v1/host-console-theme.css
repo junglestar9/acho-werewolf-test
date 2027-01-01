@@ -153,3 +153,10 @@ body:has(#host:not(.hidden)) #victoryModal .modal-card h2{color:#e6cc94!importan
  #playerAssignModal .assignment-pane>.muted{font-size:12px!important}
  #playerAssignModal .assignment-footer button{flex:1!important}
 }
+
+/* The content pane is the connected frame itself; remove the old generic section card. */
+#playerAssignModal .assignment-content>.assignment-pane{
+ background:transparent!important;background-image:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ margin:0!important;padding:0!important;
+}
