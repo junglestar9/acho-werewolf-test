@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "6种觉醒选3种，共20组；每局每种觉醒仅一位持有人，各自独立，不分配普通效果；斩击必需母卡例外。真实玩家接口、真实触发及加速主持流程，逐局验证。",
-  "updated": "2027-01-01 18:54 MYT",
+  "updated": "2027-01-01 19:02 MYT",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -180,11 +180,14 @@
         "沉默",
         "烈焰重生"
       ],
-      "status": "pending",
+      "status": "passed",
       "number": 11,
-      "execution": "private cloud runner, real Acho hosted project",
+      "execution": "private cloud actual hosted Acho API",
       "sourceCommit": "22c92f8935edc6a482fe7d7ae02be86d07e261b7",
-      "notes": "待运行；云电脑休眠会中断后台进程。"
+      "notes": "三觉醒真实触发，光明胜、零冲突、房间清理。",
+      "room": "162641",
+      "votes": "48/48",
+      "conflicts": 0
     },
     {
       "key": "AW-002+AW-003+AW-004",
