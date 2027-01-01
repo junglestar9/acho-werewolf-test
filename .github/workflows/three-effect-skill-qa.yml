@@ -1,0 +1,14 @@
+name: Accelerated skill interaction QA
+on:
+  push:
+    branches: [qa/three-effect-skill-20270101]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/three-effect-skill-qa.cjs
+      - run: node tests/three-effect-skill-qa.cjs
