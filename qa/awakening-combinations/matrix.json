@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "6种觉醒选3种，共20组；每局每种觉醒仅一位持有人，各自独立，不分配普通效果；斩击必需母卡例外。真实玩家接口、真实触发及加速主持流程，逐局验证。",
-  "updated": "2027-01-01 17:28 MYT",
+  "updated": "2027-01-01 17:34 MYT",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -12,11 +12,15 @@
         "寻香魅影",
         "斩击"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 1,
       "workflowRun": 53119358213,
       "branch": "qa/awakening-triple-pilot-20270101",
-      "notes": "Acho独立副本试跑，串行，一局三个实测觉醒。"
+      "notes": "Acho副本万镜复制查验、寻香双查、斩击原创母卡和转瞬双独立使用均验证，光明胜。",
+      "room": "760003",
+      "job": 164490881123,
+      "votes": "22/22",
+      "conflicts": 0
     },
     {
       "key": "AW-001+AW-004+AW-006",
