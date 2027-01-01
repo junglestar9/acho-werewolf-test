@@ -2,8 +2,8 @@
   "title": "狼声夜宴三觉醒组合实测",
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
-  "scope": "6种觉醒选3种，共20组；每局每种觉醒仅一位持有人，各自独立，不分配普通效果；斩击必需母卡例外。真实玩家接口、真实触发及加速主持流程，逐局验证。",
-  "updated": "2027-01-01 20:08 MYT",
+  "scope": "原6种觉醒任选3的20个基础组合已通过，包含万镜的10组分别补齐其他4种目标职业，共60个实测场景。每个觉醒仅1人持有；无额外效果，斩击必需母卡和转瞬除外，真实接口、完整胜负投票。",
+  "updated": "2027-01-01 21:27 MYT",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -20,7 +20,9 @@
       "room": "760003",
       "job": 164490881123,
       "votes": "22/22",
-      "conflicts": 0
+      "conflicts": 0,
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+AW-004+AW-006",
@@ -37,7 +39,9 @@
       "room": "742899",
       "job": 164490881045,
       "votes": "51/51",
-      "conflicts": 0
+      "conflicts": 0,
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-002+AW-005+AW-006",
@@ -71,7 +75,9 @@
       "room": "213433",
       "job": 164502578085,
       "votes": "48/48",
-      "conflicts": 0
+      "conflicts": 0,
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-005",
@@ -87,7 +93,9 @@
       "execution": "private cloud runner, real Acho hosted project",
       "sourceCommit": "22c92f8935edc6a482fe7d7ae02be86d07e261b7",
       "votes": "44/44",
-      "conflicts": 0
+      "conflicts": 0,
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-006",
@@ -104,7 +112,9 @@
       "room": "496011",
       "job": 164502578151,
       "votes": "48/48",
-      "conflicts": 0
+      "conflicts": 0,
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+AW-003+AW-004",
@@ -121,7 +131,9 @@
       "room": "867428",
       "job": 164502577787,
       "votes": "24/24",
-      "conflicts": 0
+      "conflicts": 0,
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+AW-003+AW-005",
@@ -138,7 +150,9 @@
       "room": "379983",
       "job": 164502578062,
       "votes": "22/22",
-      "conflicts": 0
+      "conflicts": 0,
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+AW-003+AW-006",
@@ -155,7 +169,9 @@
       "room": "164811",
       "job": 164502578152,
       "votes": "24/24",
-      "conflicts": 0
+      "conflicts": 0,
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+AW-004+AW-005",
@@ -171,7 +187,9 @@
       "notes": "休眠中断后完整重测，三个觉醒真实验证、光明胜，零冲突、房间清理。",
       "room": "303563",
       "votes": "48/48",
-      "conflicts": 0
+      "conflicts": 0,
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-001+AW-005+AW-006",
@@ -187,7 +205,9 @@
       "notes": "三觉醒真实触发，光明胜、零冲突、房间清理。",
       "room": "162641",
       "votes": "48/48",
-      "conflicts": 0
+      "conflicts": 0,
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师"
     },
     {
       "key": "AW-002+AW-003+AW-004",
@@ -332,9 +352,489 @@
       "execution": "private cloud actual hosted Acho API",
       "sourceCommit": "22c92f8935edc6a482fe7d7ae02be86d07e261b7",
       "notes": "守护、沉默、烈焰重生真实触发，光明胜、零冲突、房间清理。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-004+AW-006@witch",
+      "skills": [
+        "万镜",
+        "守护",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-004+AW-006@hunter",
+      "skills": [
+        "万镜",
+        "守护",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-004+AW-006@wolf",
+      "skills": [
+        "万镜",
+        "守护",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-004+AW-006@villager",
+      "skills": [
+        "万镜",
+        "守护",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-003+AW-004@witch",
+      "skills": [
+        "万镜",
+        "斩击",
+        "守护"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-003+AW-004@hunter",
+      "skills": [
+        "万镜",
+        "斩击",
+        "守护"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-003+AW-004@wolf",
+      "skills": [
+        "万镜",
+        "斩击",
+        "守护"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-003+AW-004@villager",
+      "skills": [
+        "万镜",
+        "斩击",
+        "守护"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-003+AW-005@witch",
+      "skills": [
+        "万镜",
+        "斩击",
+        "沉默"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-003+AW-005@hunter",
+      "skills": [
+        "万镜",
+        "斩击",
+        "沉默"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-003+AW-005@wolf",
+      "skills": [
+        "万镜",
+        "斩击",
+        "沉默"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-003+AW-005@villager",
+      "skills": [
+        "万镜",
+        "斩击",
+        "沉默"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-003+AW-006@witch",
+      "skills": [
+        "万镜",
+        "斩击",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-003+AW-006@hunter",
+      "skills": [
+        "万镜",
+        "斩击",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-003+AW-006@wolf",
+      "skills": [
+        "万镜",
+        "斩击",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-003+AW-006@villager",
+      "skills": [
+        "万镜",
+        "斩击",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-004+AW-005@witch",
+      "skills": [
+        "万镜",
+        "守护",
+        "沉默"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-004+AW-005@hunter",
+      "skills": [
+        "万镜",
+        "守护",
+        "沉默"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-004+AW-005@wolf",
+      "skills": [
+        "万镜",
+        "守护",
+        "沉默"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-004+AW-005@villager",
+      "skills": [
+        "万镜",
+        "守护",
+        "沉默"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-005+AW-006@witch",
+      "skills": [
+        "万镜",
+        "沉默",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-005+AW-006@hunter",
+      "skills": [
+        "万镜",
+        "沉默",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-005+AW-006@wolf",
+      "skills": [
+        "万镜",
+        "沉默",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-005+AW-006@villager",
+      "skills": [
+        "万镜",
+        "沉默",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "status": "pending",
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
     }
   ],
-  "summary": {
+  "baseMatrixSummary": {
     "passed": 20,
     "distinct": 20,
     "rooms": 20,
