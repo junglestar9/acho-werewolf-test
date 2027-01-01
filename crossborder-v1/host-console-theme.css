@@ -96,3 +96,20 @@ body:has(#host:not(.hidden)){background-color:#10161e;color:#f2e8d4}
 /* Operation-specific host dialogs can be created dynamically after a game event. */
 body:has(#host:not(.hidden)) #victoryModal .modal-card{background:#171e27!important;border:1px solid #756343!important;color:#f2e8d4!important}
 body:has(#host:not(.hidden)) #victoryModal .modal-card h2{color:#e6cc94!important}
+
+/* Host assignment dialog: selection is a state, not a blanket primary-button style. */
+#playerAssignModal .modal-card button.assignment-role-option:not(.active):not(:disabled),
+#playerAssignModal .modal-card button.assignment-tab:not(.active):not(:disabled){
+ background:#101820!important;border:1px solid #756343!important;color:#e6cc94!important;box-shadow:none!important;
+}
+#playerAssignModal .modal-card button.assignment-role-option.active:not(:disabled),
+#playerAssignModal .modal-card button.assignment-tab.active:not(:disabled){
+ background:linear-gradient(145deg,#957543,#785d32)!important;border:1px solid #d6b674!important;color:#fff3d6!important;box-shadow:inset 0 0 0 1px #d6b674!important;
+}
+#playerAssignModal .modal-card button:is(.assignment-role-option,.assignment-tab):disabled{
+ background:#30363d!important;color:#9ba1a7!important;border:1px solid #54585c!important;box-shadow:none!important;opacity:.6!important;cursor:not-allowed!important;
+}
+#playerAssignModal .assignment-choice-button:not(:has(input:checked)){background:#101820!important;border-color:#756343!important;color:#e6cc94!important}
+#playerAssignModal .assignment-choice-button:has(input:checked){background:linear-gradient(145deg,#957543,#785d32)!important;border-color:#d6b674!important;color:#fff3d6!important}
+#playerAssignModal .assignment-choice-button:has(input:disabled){background:#30363d!important;border-color:#54585c!important;color:#9ba1a7!important;opacity:.65!important}
+#playerAssignModal .assignment-tab[hidden]{display:none!important}
