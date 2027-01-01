@@ -994,8 +994,13 @@
       ],
       "mirrorTarget": "wolf",
       "mirrorTargetName": "夜枭",
-      "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "status": "passed",
+      "notes": "万镜复制夜枭正确失效消耗机会，守护与沉默真实触发；光明胜，房间清理。",
+      "room": "142573",
+      "votes": "48/48",
+      "conflicts": 0,
+      "sourceCommit": "8872937339f216c46bc442866cf25245c68d7e81",
+      "execution": "private cloud actual hosted Acho API"
     },
     {
       "key": "AW-001+AW-004+AW-005@villager",
