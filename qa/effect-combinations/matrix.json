@@ -1905,11 +1905,15 @@
         "视奸",
         "移花接木"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 112,
       "branch": "qa/three-effect-general-batch-11-20270102",
       "workflowRun": 53172253367,
-      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
+      "notes": "三效果实际验证且分别消耗一次，光明胜，房间清理。",
+      "room": "152413",
+      "votes": "33/33",
+      "job": 164656864656,
+      "conflicts": 0
     },
     {
       "key": "SHENFA+SHIJIAN+YIZHI",
@@ -1918,11 +1922,15 @@
         "视奸",
         "遗志"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 113,
       "branch": "qa/three-effect-general-batch-11-20270102",
       "workflowRun": 53172253367,
-      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
+      "notes": "三效果实际验证且分别消耗一次，光明胜，房间清理。",
+      "room": "405871",
+      "votes": "30/30",
+      "job": 164656864865,
+      "conflicts": 0
     },
     {
       "key": "SHENFA+FUHUO+YIHUAJEMU",
