@@ -960,8 +960,13 @@
       ],
       "mirrorTarget": "witch",
       "mirrorTargetName": "掌药者",
-      "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "status": "passed",
+      "notes": "万镜复制掌药者实际用药、守护与沉默真实触发；光明胜，房间清理。",
+      "room": "552750",
+      "votes": "51/51",
+      "conflicts": 0,
+      "sourceCommit": "8872937339f216c46bc442866cf25245c68d7e81",
+      "execution": "private cloud actual hosted Acho API"
     },
     {
       "key": "AW-001+AW-004+AW-005@hunter",
