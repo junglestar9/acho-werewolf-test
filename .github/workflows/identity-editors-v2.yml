@@ -1,0 +1,21 @@
+name: Identity and editor UI checks
+on:
+  push:
+    branches: [qa/identity-library-editors-20270102]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/identity-editors-v2.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: identity-editor-screenshots
+          path: '*-ui.png'
+          if-no-files-found: ignore
