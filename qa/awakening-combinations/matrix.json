@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "原6种觉醒任选3的20个基础组合已通过，包含万镜的10组分别补齐其他4种目标职业，共60个实测场景。每个觉醒仅1人持有；无额外效果，斩击必需母卡和转瞬除外，真实接口、完整胜负投票。；寻香魅影所有持有者原职业与组合（包括万镜的目标职业）交叉实测，已完成的原言灵师分支保留，不重复。",
-  "updated": "2027-01-02 MYT",
+  "updated": "2027-01-01T18:51:00Z",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -1119,8 +1119,15 @@
       "mirrorTargetName": "言灵师",
       "scentHolderRole": "hunter",
       "scentHolderRoleName": "游侠",
-      "status": "pending",
-      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+      "status": "passed",
+      "notes": "15名独立玩家，万镜复制查验、斩击双消耗；寻香游侠第一夜放弃、第二夜主动狙击11号并自身7号牺牲、被动反击4号夜枭，光明胜，房间清理。",
+      "room": "976800",
+      "votes": "12/12",
+      "conflicts": 0,
+      "sourceBaseCommit": "8872937339f216c46bc442866cf25245c68d7e81",
+      "sourceFile": "qa/awakening-combinations/runners/awakening-scent-hunter-mirror-slash-triple-qa.cjs",
+      "sourceSha256": "1b5622a154010fed56e67104426afc8f1c775131c643b9ad332ee5e79bd08f53",
+      "execution": "private cloud actual hosted Acho API"
     },
     {
       "key": "AW-001+AW-002+AW-003#scent-wolf",
