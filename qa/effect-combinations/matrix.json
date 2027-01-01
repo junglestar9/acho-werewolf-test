@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01T14:34:18.014Z",
+  "updated": "2027-01-01T14:46:27.420Z",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -1233,11 +1233,15 @@
         "点石成渣",
         "神罚"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 73,
       "branch": "qa/three-effect-general-batch-07-20270101",
       "workflowRun": 53150860769,
-      "notes": "第七批串行实测已提交，待运行。"
+      "notes": "三张效果真实验证、光明胜、零冲突、房间清理。",
+      "room": "203318",
+      "job": 164589494750,
+      "votes": "13/13",
+      "conflicts": 0
     },
     {
       "key": "FANSHUI+DIANSHICHENGSHA+SHIJIAN",
@@ -1246,11 +1250,15 @@
         "点石成渣",
         "视奸"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 74,
       "branch": "qa/three-effect-general-batch-07-20270101",
       "workflowRun": 53150860769,
-      "notes": "第七批串行实测已提交，待运行。"
+      "notes": "三张效果真实验证、光明胜、零冲突、房间清理。",
+      "room": "107832",
+      "job": 164589495116,
+      "votes": "26/26",
+      "conflicts": 0
     },
     {
       "key": "FANSHUI+DIANSHICHENGSHA+FUHUO",
@@ -1259,11 +1267,14 @@
         "点石成渣",
         "复活"
       ],
-      "status": "running",
+      "status": "pending",
       "number": 75,
       "branch": "qa/three-effect-general-batch-07-20270101",
       "workflowRun": 53150860769,
-      "notes": "第七批串行实测已提交，待运行。"
+      "notes": "房间728959首夜言灵师操作超时 role_turn_expired，已清理；下一批重测，不计通过。",
+      "failedRoom": "728959",
+      "failedWorkflowRun": 53150860769,
+      "failedJob": 164589495020
     },
     {
       "key": "FANSHUI+DIANSHICHENGSHA+YIHUAJEMU",
@@ -1272,11 +1283,15 @@
         "点石成渣",
         "移花接木"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 76,
       "branch": "qa/three-effect-general-batch-07-20270101",
       "workflowRun": 53150860769,
-      "notes": "第七批串行实测已提交，待运行。"
+      "notes": "三张效果真实验证、光明胜、零冲突、房间清理。",
+      "room": "779359",
+      "job": 164589495051,
+      "votes": "26/26",
+      "conflicts": 0
     },
     {
       "key": "FANSHUI+DIANSHICHENGSHA+YIZHI",
