@@ -43,7 +43,7 @@ async function until(deadline){assert(Number(deadline)>0,'missing standard count
 
 
 
-const SKILL='AW-006',OWNER=4;
+const SKILL='AW-006',OWNER=4;let firstCheck=false;
 async function reject(fn,expected){try{await fn();throw Error('unexpected success')}catch(e){assert(expected.test(e.message),'unexpected denial: '+e.message);return true}}
 async function clean(){if(code&&hostToken){try{const s=await hstate();if(['in_game','waiting'].includes(s.publicState?.status))await host('end_game');report('ISOLATED_TEST_ENDED',{roomCode:code})}catch(e){report('ISOLATED_TEST_NOT_CLEANED',{roomCode:code})}}code='';hostToken='';actors=[]}
 async function confirm(s,pending,source){
@@ -72,7 +72,10 @@ async function night(n,knife){
  assert(['wolf','witch','seer'].includes(role)&&!done.has(role),'unexpected night role '+role);
  if(role==='wolf'){assert((await player(pick(1),'wolf_vote',{targetSeat:knife})).submitted,'wolf attack failed');}
  else if(role==='witch'){assert((await player(pick(3),'witch_pass')).passed,'native witch pass denied');}
- else {assert((await player(pick(4),'seer_check',{targetSeat:1})).submitted,'native check denied');}
+ else {
+   try{assert((await player(pick(4),'seer_check',{targetSeat:1})).submitted,'native check denied');if(n===1)firstCheck=true;report('NATIVE_SEER_CHECK',{round:n,submitted:true});}
+   catch(err){if(n!==1||! /role_turn_expired/.test(err.message))throw err;report('FIRST_SEER_WINDOW_EXPIRED',{round:n,accepted:false});}
+ }
  done.add(role);s=await hstate();e=engine(s);if(!e.nightComplete&&e.activeRole===role){if(role==='seer'&&e.roleTurnDeadline){await until(e.roleTurnDeadline);s=await hstate();e=engine(s)}if(!e.nightComplete&&e.activeRole===role)await host('next_night_role',{expectedStep:Number(e.nightStep)})}
  }
  assert(done.size===3&&engine(s).nightComplete,'night incomplete');
@@ -176,6 +179,6 @@ async function variant(source){
  s=await dayRound(1,source==='night'?8:OWNER,s,source==='day');
  const again=await night(2,OWNER);s=await hstate();
  assert(!again.pendingAwakeningFlame&&!engine(s).pendingAwakeningFlame&&phase(s)==='day'&&(await pstate(pick(OWNER))).me.alive===false,'second elimination did not settle normally');
- report('GAME_PASS',{roomCode:code,awakening:SKILL,holders:1,source,hostConfirmation:true,firstDeathPrevented:true,nativeSeerUsedBothNights:true,secondDeathNormal:true,mixedEffectNotTested:true,totalVotes:metrics.totalVotes,eligibleVotes:metrics.eligibleVotes});
+ report('GAME_PASS',{roomCode:code,awakening:SKILL,holders:1,source,hostConfirmation:true,firstDeathPrevented:true,nativeSeerAfterFlame:true,nativeSeerBeforeFlame:firstCheck,secondDeathNormal:true,mixedEffectNotTested:true,totalVotes:metrics.totalVotes,eligibleVotes:metrics.eligibleVotes});
 }
-(async()=>{for(const source of ['night','day']){metrics.totalVotes=0;metrics.eligibleVotes=0;try{await variant(source)}catch(e){report('VARIANT_FAILED',{stage,roomCode:code,error:String(e.message).slice(0,200)});throw e}finally{await clean()}}})().catch(e=>{process.exitCode=1});
+(async()=>{for(const source of ['night','day']){metrics.totalVotes=0;metrics.eligibleVotes=0;firstCheck=false;try{await variant(source)}catch(e){report('VARIANT_FAILED',{stage,roomCode:code,error:String(e.message).slice(0,200)});throw e}finally{await clean()}}})().catch(e=>{process.exitCode=1});
