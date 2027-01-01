@@ -1,0 +1,18 @@
+name: Host role configuration QA
+on:
+  push:
+    branches: ['qa/role-config-v3-20270102']
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/static-invariants.test.cjs
+      - run: npm install --no-save playwright typescript && npx playwright install --with-deps chromium
+      - run: |
+          node -e "const fs=require('fs'),ts=require('typescript'); const r=ts.transpileModule(fs.readFileSync('backend/acho-werewolf-host/index.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ESNext,module:ts.ModuleKind.ESNext},reportDiagnostics:true}); if(r.diagnostics.some(d=>d.category===ts.DiagnosticCategory.Error)){console.error(r.diagnostics);process.exit(1)}"
+          python3 -m http.server 8000 >/tmp/role-config-server.log 2>&1 &
+          node tests/host-role-config-v3-qa.cjs

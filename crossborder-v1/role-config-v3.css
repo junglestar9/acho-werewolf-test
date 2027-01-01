@@ -1,0 +1,30 @@
+/* Role configuration panel: host-managed mode-aware read-only counts or steppers. */
+#host #hostPageMain #roleConfigV3{background:#171e27!important;border:1px solid #756343!important;padding:16px 18px!important;border-radius:12px;margin:12px 0 16px;color:#f2e8d4}
+#host #roleConfigV3 .rc-head,#host #roleConfigV3 .rc-footer{display:flex;justify-content:space-between;align-items:center;gap:12px 22px;flex-wrap:wrap}
+#host #roleConfigV3 .rc-head{margin-bottom:14px}
+#host #roleConfigV3 .rc-heading,#host #roleConfigV3 .rc-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+#host #roleConfigV3 .rc-heading h3{margin:0;font-size:clamp(18px,2.1vw,26px);color:#e6cc94!important}
+#host #roleCurrentMode{font-weight:650;font-size:14px;color:#e6cc94;border-left:1px solid #756343;padding-left:12px}
+#host #roleConfigV3 .rc-meta{font-size:14px;color:#e6cc94}
+#host #roleConfigV3 #totalPlayers{width:80px!important;margin:0!important;padding:7px!important}
+#host #roleAllocatedCount{padding:6px 10px;background:#101820;border:1px solid #756343;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#host #roleAllocatedCount.rc-count-mismatch{border-style:dashed;color:#f0c68d}
+#host #roleConfigV3 .rc-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;margin:0!important}
+#host #roleConfigV3 .rc-role{min-width:0;text-align:center;background:linear-gradient(155deg,#1d2630,#111820)!important;border:1px solid #927c51;border-radius:9px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:inset 0 1px #e6cc9410}
+#host #roleConfigV3 .rc-icon{width:clamp(34px,4vw,54px);height:clamp(34px,4vw,54px);color:#dfb971;flex:none}
+#host #roleConfigV3 .rc-role-name{font-size:clamp(15px,1.8vw,20px);font-weight:750;color:#f2e8d4!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;white-space:nowrap;line-height:1.35}
+#host #roleConfigV3 .rc-stepper{display:flex;align-items:center;justify-content:center;width:100%;gap:6px;min-width:0}
+#host #roleConfigV3 .rc-stepper input{min-width:0;max-width:60px;width:45%;margin:0!important;padding:7px 2px!important;text-align:center;color:#f1d08a!important;font-size:clamp(20px,2.4vw,31px);font-weight:800;line-height:1.1;appearance:textfield;-moz-appearance:textfield}
+#host #roleConfigV3 .rc-stepper input::-webkit-inner-spin-button,#host #roleConfigV3 .rc-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#host #roleConfigV3[data-role-editable="false"] .rc-stepper input{background:transparent!important;border:0!important;color:#f1d08a!important;opacity:1!important;-webkit-text-fill-color:#f1d08a;padding:4px 0!important}
+#host #roleConfigV3 .rc-adjust{display:inline-grid;place-items:center;width:34px;min-width:0;height:34px;margin:0!important;padding:0!important;background:#202832!important;color:#e6cc94!important;border:1px solid #927c51!important;font-size:20px;line-height:1}
+#host #roleConfigV3 .rc-adjust[hidden]{display:none!important}
+#host #roleConfigV3 .rc-adjust:disabled{opacity:.4!important;cursor:not-allowed}
+#host #roleConfigV3 .rc-footer{margin-top:12px}
+#host #roleConfigV3 #roleModeHelp{margin:0!important;font-size:13px;flex:1;min-width:175px}
+#host #roleConfigV3 .rc-actions{margin:0!important;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#host #roleConfigV3 #autoModeBtn:not(:disabled){background:linear-gradient(145deg,#957543,#785d32)!important;border:1px solid #b69761!important;color:#fff3d6!important;font-weight:700}
+#host #roleConfigV3 .rc-actions button.hidden{display:none!important}
+#host #players .rc-seat-role{display:inline-flex;align-items:center;color:#e6cc94;margin:0 4px;font-weight:650}
+#host #playerAssignModal .assignment-role-option:disabled{opacity:.42!important}
+@media(max-width:700px){#host #hostPageMain #roleConfigV3{padding:12px 10px!important}#host #roleConfigV3 .rc-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#host #roleConfigV3 .rc-role{padding:10px 5px 8px}#host #roleConfigV3 .rc-role:last-child{grid-column:1/-1;max-width:none}#host #roleConfigV3 .rc-heading{gap:8px}#host #roleConfigV3 .rc-meta{width:100%;gap:8px}#host #roleConfigV3 #roleAllocatedCount{margin-left:auto;font-size:12px}#host #roleConfigV3 #roleCurrentMode{font-size:12px}#host #roleConfigV3 .rc-actions{width:100%}#host #roleConfigV3 .rc-actions button:not(.hidden){flex:1}#host #roleConfigV3 .rc-stepper input{max-width:45px}}
