@@ -1749,14 +1749,18 @@
         "神罚",
         "视奸"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 103,
       "branch": "qa/three-effect-general-batch-11-20270102",
       "workflowRun": 53172253367,
-      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。",
+      "notes": "首轮请求超时后优先重试成功，三效果真实验证各消耗一次，光明胜，房间清理。",
       "failedRoom": "907428",
       "failedJob": 164637987564,
-      "failedRun": 53166293277
+      "failedRun": 53166293277,
+      "room": "663585",
+      "votes": "24/24",
+      "job": 164656864714,
+      "conflicts": 0
     },
     {
       "key": "DIANSHICHENGSHA+SHENFA+FUHUO",
@@ -1816,11 +1820,15 @@
         "视奸",
         "复活"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 107,
       "branch": "qa/three-effect-general-batch-11-20270102",
       "workflowRun": 53172253367,
-      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
+      "notes": "三效果实际验证且分别消耗一次，光明胜，房间清理。",
+      "room": "381495",
+      "votes": "38/38",
+      "job": 164656864929,
+      "conflicts": 0
     },
     {
       "key": "DIANSHICHENGSHA+SHIJIAN+YIHUAJEMU",
