@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01 15:56 MYT",
+  "updated": "2027-01-01 16:06 MYT",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -26,12 +26,15 @@
         "换帅",
         "视奸"
       ],
-      "status": "running",
+      "status": "passed",
       "workflowRun": 53109563251,
       "job": 164460246468,
       "branch": "qa/three-effect-identity-20270101",
-      "notes": "等待结果",
-      "number": 2
+      "notes": "反水阵营改变，旧夜枭失去聊天权限；换帅后新职业实际行动；视奸查询换帅后的掌药者身份且保密；光明胜，结束清理。",
+      "number": 2,
+      "room": "390666",
+      "votes": "8/8",
+      "conflicts": 0
     },
     {
       "key": "DIANSHICHENGSHA+YIHUAJEMU+YIZHI",
@@ -40,8 +43,11 @@
         "移花接木",
         "遗志"
       ],
-      "status": "pending",
-      "number": 3
+      "status": "running",
+      "number": 3,
+      "workflowRun": 53110852749,
+      "branch": "qa/three-effect-skill-20270101",
+      "notes": "加速实测，官方主持提前结算并开始投票，真实玩家操作。"
     },
     {
       "key": "SHENFA+SHIJIAN+FUHUO",
