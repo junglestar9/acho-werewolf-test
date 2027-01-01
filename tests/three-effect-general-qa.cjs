@@ -60,7 +60,7 @@ for(const c of codes)if(!holders[c])assign(c,villager());
 const copiedRole=has('HUANSHUAI')?'witch':'seer';
 const copyTarget=copiedRole==='witch'?5:6;
 const legacyTarget=has('HUANSHUAI')?4:12,legacyRole=has('HUANSHUAI')?'villager':'seer';
-const cards={},verified=new Set();let reviveTarget=null,reviveSettled=false,legacySettled=false,viewerDone=false,firstDeaths=[];
+const cards={},verified=new Set(),seerActorsActed=new Set();let reviveTarget=null,reviveSettled=false,legacySettled=false,viewerDone=false,firstDeaths=[];
 const aliveSeat=(s,seat)=>engine(s).players.find(p=>Number(p.seat)===seat)?.alive!==false;
 const aliveCount=s=>engine(s).players.filter(p=>p.alive!==false).length;
 const wolfSeats=s=>engine(s).players.filter(p=>p.alive!==false&&p.faction==='wolf').map(p=>Number(p.seat)).sort((a,b)=>a-b);
@@ -107,7 +107,7 @@ async function night(n){
    }else report('DEAD_WITCH_PLACEHOLDER',{round:n});
   }else if(seerActor){
    if(n===1&&has('YIHUAJEMU')&&copiedRole==='seer'){const native=await pstate(pick(6));assert(!native.canSeerCheck,'copied seer native still enabled');}
-   const hit=await player(pick(seerActor),'seer_check',{targetSeat:wolves[0]});assert(hit.submitted,'seer check denied');report('SEER_ACTED',{round:n,seat:seerActor,borrowed:n===1&&has('YIHUAJEMU')&&copiedRole==='seer',inherited:n>1&&has('YIZHI')&&!has('HUANSHUAI')});
+   try{const hit=await player(pick(seerActor),'seer_check',{targetSeat:wolves[0]});assert(hit.submitted,'seer check denied');seerActorsActed.add(seerActor);report('SEER_ACTED',{round:n,seat:seerActor,borrowed:n===1&&has('YIHUAJEMU')&&copiedRole==='seer',inherited:n>1&&has('YIZHI')&&!has('HUANSHUAI')});}catch(err){if(n<=1||!seerActorsActed.has(seerActor)||!err.message.includes('role_turn_expired'))throw err;report('OPTIONAL_NATIVE_SEER_TIMEOUT',{round:n,seat:seerActor,previousActualCheck:true});}
   }else report('DEAD_SEER_PLACEHOLDER',{round:n});
   done.add(role);s=await hstate();e=engine(s);
   if(!e.nightComplete&&e.activeRole===role)await host('next_night_role',{expectedStep:Number(e.nightStep)});

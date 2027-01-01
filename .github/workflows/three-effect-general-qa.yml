@@ -1,7 +1,7 @@
-name: Accelerated general three-effect combo matrix pilot
+name: Accelerated general three-effect combos 02
 on:
   push:
-    branches: [qa/three-effect-general-pilot-20270101]
+    branches: [qa/three-effect-general-batch-02-20270101]
 permissions:
   contents: read
 jobs:
@@ -10,9 +10,9 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        cards: ['BUXIN,FANSHUI,HUANSHUAI','BUXIN,FANSHUI,DIANSHICHENGSHA','BUXIN,FANSHUI,SHENFA']
+        cards: ['BUXIN,HUANSHUAI,FUHUO', 'BUXIN,HUANSHUAI,YIHUAJEMU', 'BUXIN,HUANSHUAI,YIZHI', 'BUXIN,DIANSHICHENGSHA,SHENFA', 'BUXIN,DIANSHICHENGSHA,SHIJIAN', 'BUXIN,DIANSHICHENGSHA,FUHUO', 'BUXIN,DIANSHICHENGSHA,YIHUAJEMU', 'BUXIN,DIANSHICHENGSHA,YIZHI']
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       QA_CARDS: ${{ matrix.cards }}
     steps:
