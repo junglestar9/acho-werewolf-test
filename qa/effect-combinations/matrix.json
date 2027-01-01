@@ -1939,14 +1939,18 @@
         "复活",
         "移花接木"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 114,
       "branch": "qa/three-effect-general-batch-12-20270102",
       "workflowRun": 53178113170,
-      "notes": "第十二批最后六组串行实测已提交；超时项目优先重试。",
+      "notes": "此前超时重试通过，三效果实际验证，清理。",
       "failedRoom": "160879",
       "failedJob": 164656864761,
-      "failedRun": 53172253367
+      "failedRun": 53172253367,
+      "room": "427131",
+      "votes": "35/35",
+      "job": 164675327886,
+      "conflicts": 0
     },
     {
       "key": "SHENFA+FUHUO+YIZHI",
@@ -1972,11 +1976,14 @@
         "移花接木",
         "遗志"
       ],
-      "status": "running",
+      "status": "pending",
       "number": 116,
       "branch": "qa/three-effect-general-batch-12-20270102",
       "workflowRun": 53178113170,
-      "notes": "第十二批最后六组串行实测已提交；超时项目优先重试。"
+      "notes": "第一夜言灵师操作超时，已清理，后续优先重试；不计通过。",
+      "failedRoom": "721728",
+      "failedJob": 164675328309,
+      "failedRun": 53178113170
     },
     {
       "key": "SHIJIAN+FUHUO+YIHUAJEMU",
@@ -1985,11 +1992,15 @@
         "复活",
         "移花接木"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 117,
       "branch": "qa/three-effect-general-batch-12-20270102",
       "workflowRun": 53178113170,
-      "notes": "第十二批最后六组串行实测已提交；超时项目优先重试。"
+      "notes": "三效果实际验证且分别消耗一次，光明胜，清理。",
+      "room": "247536",
+      "votes": "47/47",
+      "job": 164675328404,
+      "conflicts": 0
     },
     {
       "key": "SHIJIAN+FUHUO+YIZHI",
