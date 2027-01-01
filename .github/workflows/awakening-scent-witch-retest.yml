@@ -1,0 +1,12 @@
+name: Scent witch round-five revival retest
+on:
+  push:
+    branches: ["qa/awakening-scent-witch-retest-20270101"]
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - name: Four normal day cycles with stable death round marker
+        run: node tests/awakening-scent-witch-qa.cjs
