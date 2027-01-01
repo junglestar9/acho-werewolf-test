@@ -65,3 +65,8 @@
 
 /* Preserve the existing canvas baseline, including user-defined projection typography. */
 #host #psPreview,#host .ps-editor-stage,#host .ps-info-editor-stage,#host .eg-plaque-editor-stage{font-size:16px}
+
+/* Counters and the primary in-game action retain their intentional emphasis. */
+#host #hostPageFlow #hostFlowV2 .hf-action{font-size:var(--ht-subhead)!important;line-height:1.35!important}
+#host #hostPageMain #roleConfigV3 .rc-stepper input{font-size:var(--ht-count)!important;line-height:1.15!important}
+#host #hostPageMain #roleConfigV3 .rc-stepper .rc-adjust{font-size:var(--ht-section)!important;line-height:1!important}
