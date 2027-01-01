@@ -1,0 +1,14 @@
+name: Three effects live QA
+on:
+  push:
+    branches: [qa/three-effect-combination-20270101]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/three-effect-combination-qa.cjs
+      - run: node tests/three-effect-combination-qa.cjs
