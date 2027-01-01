@@ -76,7 +76,7 @@ async function variant(expiry){
  own=await pstate(a);s=await hstate();assert(own.me.effectCardsUsed===1&&own.me.usedEffectCards.some(c=>c.id===cardId),'original usage not recorded');
  assert((await pstate(pick(1))).me.alive===false,'original elimination did not persist');
  if(expiry){
-  assert(phase(s)==='ended'&&s.publicState?.winner==='good','last wolf elimination did not end with light victory');
+  assert(phase(s)==='ended'&&s.publicState?.winner==='光明阵营','last wolf elimination did not end with light victory');
   assert(!own.me.effectCards.some(c=>c.id===copyId)&&!own.me.usedEffectCards.some(c=>c.id===copyId),'unused transient not removed by actual victory');
   report('GAME_PASS',{roomCode:code,variant:'unused_transient_expiry',holders:1,originalUsed:1,unusedCopyRemovedBeforeReset:true,winner:s.publicState.winner});
  }else{
@@ -84,7 +84,7 @@ async function variant(expiry){
   await denied(()=>use(a,cardId,2),/effect_card_not_owned/);
   const hit2=await use(a,copyId,2);assert(hit2.ok&&hit2.executed&&Number(hit2.used)===2&&hit2.targetSeat===2,'transient not independently executed');
   own=await pstate(a);s=await hstate();assert(own.me.effectCardsUsed===2&&own.me.effectCards.length===0&&[cardId,copyId].every(id=>own.me.usedEffectCards.some(c=>c.id===id)),'two independent uses not retained');
-  assert((await pstate(pick(2))).me.alive===false&&phase(s)==='ended'&&s.publicState?.winner==='good','transient elimination or victory missing');
+  assert((await pstate(pick(2))).me.alive===false&&phase(s)==='ended'&&s.publicState?.winner==='光明阵营','transient elimination or victory missing');
   const records=(s.hostState?.usageRecords||[]).filter(x=>x.event_type==='effect_card_used'&&x.payload?.cardCode==='SHENFA'&&x.payload.outcome==='success');
   assert([cardId,copyId].every(id=>records.some(x=>x.payload.cardId===id)),'host separate use records missing');
   report('GAME_PASS',{roomCode:code,variant:'independent_uses',holders:1,independentCharges:2,originalReuseDenied:true,hostRecords:records.length,winner:s.publicState.winner});

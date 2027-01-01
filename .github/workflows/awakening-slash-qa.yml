@@ -1,0 +1,14 @@
+name: AW-003 isolated split QA
+on:
+  push:
+    branches: [qa/awakening-slash-20270101]
+permissions:
+  contents: read
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Single awakening holder and real sequential player sessions
+        run: node tests/awakening-slash-qa.cjs
