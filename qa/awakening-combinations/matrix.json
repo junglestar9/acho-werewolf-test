@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "6种觉醒选3种，共20组；每局每种觉醒仅一位持有人，各自独立，不分配普通效果；斩击必需母卡例外。真实玩家接口、真实触发及加速主持流程，逐局验证。",
-  "updated": "2027-01-01 18:13 MYT",
+  "updated": "2027-01-01 18:25 MYT",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -95,11 +95,15 @@
         "寻香魅影",
         "烈焰重生"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 6,
       "workflowRun": 53123096623,
       "branch": "qa/awakening-triple-batch-01-20270101",
-      "notes": "Acho独立觉醒批次串行。"
+      "notes": "三种效果/觉醒真实触发通过，光明胜、零冲突、房间清理。",
+      "room": "496011",
+      "job": 164502578151,
+      "votes": "48/48",
+      "conflicts": 0
     },
     {
       "key": "AW-001+AW-003+AW-004",
@@ -108,11 +112,15 @@
         "斩击",
         "守护"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 7,
       "workflowRun": 53123096623,
       "branch": "qa/awakening-triple-batch-01-20270101",
-      "notes": "Acho独立觉醒批次串行。"
+      "notes": "三种效果/觉醒真实触发通过，光明胜、零冲突、房间清理。",
+      "room": "867428",
+      "job": 164502577787,
+      "votes": "24/24",
+      "conflicts": 0
     },
     {
       "key": "AW-001+AW-003+AW-005",
@@ -121,11 +129,15 @@
         "斩击",
         "沉默"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 8,
       "workflowRun": 53123096623,
       "branch": "qa/awakening-triple-batch-01-20270101",
-      "notes": "Acho独立觉醒批次串行。"
+      "notes": "三种效果/觉醒真实触发通过，光明胜、零冲突、房间清理。",
+      "room": "379983",
+      "job": 164502578062,
+      "votes": "22/22",
+      "conflicts": 0
     },
     {
       "key": "AW-001+AW-003+AW-006",
