@@ -1165,8 +1165,11 @@
         "换帅",
         "神罚"
       ],
-      "status": "pending",
-      "number": 69
+      "status": "running",
+      "number": 69,
+      "branch": "qa/three-effect-general-batch-07-20270101",
+      "workflowRun": 53150860769,
+      "notes": "第七批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+HUANSHUAI+FUHUO",
@@ -1175,8 +1178,11 @@
         "换帅",
         "复活"
       ],
-      "status": "pending",
-      "number": 70
+      "status": "running",
+      "number": 70,
+      "branch": "qa/three-effect-general-batch-07-20270101",
+      "workflowRun": 53150860769,
+      "notes": "第七批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+HUANSHUAI+YIHUAJEMU",
@@ -1185,8 +1191,11 @@
         "换帅",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 71
+      "status": "running",
+      "number": 71,
+      "branch": "qa/three-effect-general-batch-07-20270101",
+      "workflowRun": 53150860769,
+      "notes": "第七批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+HUANSHUAI+YIZHI",
@@ -1195,8 +1204,11 @@
         "换帅",
         "遗志"
       ],
-      "status": "pending",
-      "number": 72
+      "status": "running",
+      "number": 72,
+      "branch": "qa/three-effect-general-batch-07-20270101",
+      "workflowRun": 53150860769,
+      "notes": "第七批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+DIANSHICHENGSHA+SHENFA",
@@ -1205,8 +1217,11 @@
         "点石成渣",
         "神罚"
       ],
-      "status": "pending",
-      "number": 73
+      "status": "running",
+      "number": 73,
+      "branch": "qa/three-effect-general-batch-07-20270101",
+      "workflowRun": 53150860769,
+      "notes": "第七批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+DIANSHICHENGSHA+SHIJIAN",
@@ -1215,8 +1230,11 @@
         "点石成渣",
         "视奸"
       ],
-      "status": "pending",
-      "number": 74
+      "status": "running",
+      "number": 74,
+      "branch": "qa/three-effect-general-batch-07-20270101",
+      "workflowRun": 53150860769,
+      "notes": "第七批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+DIANSHICHENGSHA+FUHUO",
@@ -1225,8 +1243,11 @@
         "点石成渣",
         "复活"
       ],
-      "status": "pending",
-      "number": 75
+      "status": "running",
+      "number": 75,
+      "branch": "qa/three-effect-general-batch-07-20270101",
+      "workflowRun": 53150860769,
+      "notes": "第七批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+DIANSHICHENGSHA+YIHUAJEMU",
@@ -1235,8 +1256,11 @@
         "点石成渣",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 76
+      "status": "running",
+      "number": 76,
+      "branch": "qa/three-effect-general-batch-07-20270101",
+      "workflowRun": 53150860769,
+      "notes": "第七批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+DIANSHICHENGSHA+YIZHI",
@@ -1245,8 +1269,11 @@
         "点石成渣",
         "遗志"
       ],
-      "status": "pending",
-      "number": 77
+      "status": "running",
+      "number": 77,
+      "branch": "qa/three-effect-general-batch-07-20270101",
+      "workflowRun": 53150860769,
+      "notes": "第七批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+SHENFA+SHIJIAN",
@@ -1255,8 +1282,11 @@
         "神罚",
         "视奸"
       ],
-      "status": "pending",
-      "number": 78
+      "status": "running",
+      "number": 78,
+      "branch": "qa/three-effect-general-batch-07-20270101",
+      "workflowRun": 53150860769,
+      "notes": "第七批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+SHENFA+FUHUO",
