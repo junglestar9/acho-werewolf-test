@@ -1,7 +1,7 @@
-name: Acho independent awakening triples pilot
+name: Acho awakening triple combinations 01
 on:
   push:
-    branches: [qa/awakening-triple-pilot-20270101]
+    branches: [qa/awakening-triple-batch-01-20270101]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        skills: ['AW-001,AW-002,AW-003','AW-001,AW-004,AW-006','AW-002,AW-005,AW-006']
+        skills: ['AW-001,AW-002,AW-004', 'AW-001,AW-002,AW-005', 'AW-001,AW-002,AW-006', 'AW-001,AW-003,AW-004', 'AW-001,AW-003,AW-005', 'AW-001,AW-003,AW-006']
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
