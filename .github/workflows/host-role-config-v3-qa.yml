@@ -11,7 +11,7 @@ jobs:
         with:
           node-version: 24
       - run: node --test tests/static-invariants.test.cjs
-      - run: npm install --no-save playwright typescript && npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright typescript@5.9.3 && npx playwright install --with-deps chromium
       - run: |
           node -e "const fs=require('fs'),ts=require('typescript'); const r=ts.transpileModule(fs.readFileSync('backend/acho-werewolf-host/index.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ESNext,module:ts.ModuleKind.ESNext},reportDiagnostics:true}); if(r.diagnostics.some(d=>d.category===ts.DiagnosticCategory.Error)){console.error(r.diagnostics);process.exit(1)}"
           python3 -m http.server 8000 >/tmp/role-config-server.log 2>&1 &
