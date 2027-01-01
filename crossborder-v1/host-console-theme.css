@@ -113,3 +113,43 @@ body:has(#host:not(.hidden)) #victoryModal .modal-card h2{color:#e6cc94!importan
 #playerAssignModal .assignment-choice-button:has(input:checked){background:linear-gradient(145deg,#957543,#785d32)!important;border-color:#d6b674!important;color:#fff3d6!important}
 #playerAssignModal .assignment-choice-button:has(input:disabled){background:#30363d!important;border-color:#54585c!important;color:#9ba1a7!important;opacity:.65!important}
 #playerAssignModal .assignment-tab[hidden]{display:none!important}
+
+/* Player assignment: one soft connected outline around the active tab and content. */
+#playerAssignModal .modal-card.assignment-modal-card{position:relative;isolation:isolate;background:transparent!important;border:0!important;border-radius:0!important;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);padding:20px!important;width:min(740px,calc(100vw - 28px))!important;max-width:740px!important}
+#playerAssignModal .assignment-modal-card::before,#playerAssignModal .assignment-modal-card::after{content:"";position:absolute;pointer-events:none;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+#playerAssignModal .assignment-modal-card::before{inset:0;background:#957749;z-index:-2}
+#playerAssignModal .assignment-modal-card::after{inset:1px;background:linear-gradient(155deg,#1b2025,#11161c);z-index:-1}
+#playerAssignModal .assignment-modal-card>h2{margin:0 0 7px!important;font-size:clamp(19px,2.4vw,25px);letter-spacing:.015em}
+#playerAssignModal #playerAssignSubtitle{margin:0 0 16px!important;color:#bac0c5!important}
+#playerAssignModal .assignment-layout{position:relative;isolation:isolate;display:grid!important;grid-template-columns:116px minmax(0,1fr)!important;gap:0!important;min-height:234px!important;flex:0 1 auto!important}
+#playerAssignModal .assignment-connected-outline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:-1}
+#playerAssignModal .assignment-connected-outline path{fill:#192027;stroke:#92794e;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#playerAssignModal .assignment-sidebar{position:relative;padding:0 12px 0 0!important;margin:0!important;border:0!important;background:transparent!important;gap:10px!important;border-radius:0!important;justify-content:flex-start}
+#playerAssignModal .modal-card button.assignment-tab{display:flex;align-items:center;justify-content:center;min-height:44px!important;margin:0!important;padding:10px 7px!important;text-align:center!important;font-weight:750;font-size:15px!important;line-height:1.3}
+#playerAssignModal .assignment-tab::before,#playerAssignModal .assignment-tab::after{content:none!important;display:none!important}
+#playerAssignModal .modal-card button.assignment-tab:not(.active):not(:disabled){background:#10161b!important;border:1px solid #5a5142!important;color:#e7d6b6!important;border-radius:8px!important;box-shadow:none!important}
+#playerAssignModal .modal-card button.assignment-tab.active:not(:disabled){width:calc(100% + 12px)!important;background:transparent!important;border:1px solid transparent!important;color:#efdbb3!important;border-radius:0!important;box-shadow:none!important}
+#playerAssignModal .assignment-content{position:relative;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;min-width:0!important;min-height:234px!important;padding:18px 18px 20px!important;overflow:auto;max-height:58vh;box-shadow:none!important}
+#playerAssignModal .assignment-pane>h3{font-size:clamp(16px,2.1vw,21px)!important;margin:0 0 8px!important;color:#e6cc94!important}
+#playerAssignModal .assignment-pane>.muted{font-size:13px!important;line-height:1.55;color:#b2b7bc!important;margin:0 0 16px!important}
+#playerAssignModal .assignment-role-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+#playerAssignModal .modal-card button.assignment-role-option{min-width:0;width:100%;min-height:46px!important;box-sizing:border-box;padding:9px 8px!important;margin:0!important;text-align:center;font-size:clamp(14px,1.6vw,16px);border-radius:8px!important;font-weight:750}
+#playerAssignModal .assignment-role-option:last-child{grid-column:1/-1;width:calc((100% - 10px)/2)!important;justify-self:center}
+#playerAssignModal .modal-card button.assignment-role-option:not(.active):not(:disabled){background:#10161b!important;color:#eadfc9!important;border:1px solid #665b4b!important;box-shadow:none!important}
+#playerAssignModal .modal-card button.assignment-role-option.active:not(:disabled){background:linear-gradient(135deg,#58462b,#403523)!important;color:#fff0d2!important;border:1px solid #b0915c!important;box-shadow:none!important}
+#playerAssignModal .assignment-footer{margin-top:16px!important;padding-top:0!important;border:0!important;justify-content:flex-end;gap:12px!important}
+#playerAssignModal .assignment-footer button{flex:0 1 152px!important;min-height:40px!important;margin:0!important;border-radius:8px!important}
+#playerAssignModal .assignment-footer #assignPlayerSave:not(:disabled){background:linear-gradient(145deg,#795f38,#5d482c)!important;border-color:#a68a55!important}
+@media(max-width:620px){
+ #playerAssignModal .modal-card.assignment-modal-card{width:calc(100vw - 18px)!important;padding:13px!important;max-height:92vh!important}
+ #playerAssignModal .assignment-layout{grid-template-columns:76px minmax(0,1fr)!important;min-height:220px!important}
+ #playerAssignModal .assignment-sidebar{padding-right:8px!important;gap:8px!important}
+ #playerAssignModal .modal-card button.assignment-tab{font-size:13px!important;min-height:42px!important}
+ #playerAssignModal .modal-card button.assignment-tab.active:not(:disabled){width:calc(100% + 8px)!important}
+ #playerAssignModal .assignment-content{padding:13px 10px 16px!important;min-height:220px!important;max-height:58vh!important}
+ #playerAssignModal .assignment-role-options{gap:7px!important}
+ #playerAssignModal .assignment-role-option:last-child{width:calc((100% - 7px)/2)!important}
+ #playerAssignModal .modal-card button.assignment-role-option{min-height:40px!important;padding:7px 3px!important;font-size:13px!important}
+ #playerAssignModal .assignment-pane>.muted{font-size:12px!important}
+ #playerAssignModal .assignment-footer button{flex:1!important}
+}
