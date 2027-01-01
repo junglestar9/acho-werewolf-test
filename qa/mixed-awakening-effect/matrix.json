@@ -2,8 +2,8 @@
   "title": "Acho 狼声夜宴 一觉醒一效果卡混合实测",
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
-  "scope": "原60种单觉醒单效果配对，万镜10组分别测5种目标职业（含无效目标），增加40分支，共100局。每局一次觉醒、一种原效果卡，独立实测完整胜负、结算和投票；斩击转瞬为机制内生。；寻香魅影所有持有者原职业与组合（包括万镜的目标职业）交叉实测，已完成的原言灵师分支保留，不重复。",
-  "updated": "2027-01-01 21:39 MYT",
+  "scope": "候选230场景：万镜5目标×10、寻香5原职业×10、斩击10母卡、守护成功失败2×10、沉默5目标职业×10、烈焰重生5淘汰来源×10。候选并非全部合法，验证每个交互可达性、明确不适用原因，实际完整局才记passed，保留已有结果。默认不同持有人，斩击同持有人；同持有人额外交互另列未确定。用户指定本矩阵暂停，三觉醒完成后恢复。",
+  "updated": "2027-01-01 21:50 MYT",
   "combinations": [
     {
       "key": "AW-001+BUXIN",
@@ -288,70 +288,90 @@
       "room": "317559",
       "votes": "51/51",
       "conflicts": 0,
-      "sourceCommit": "bcae20cee1d661f1164f3c936145f8c7bae45404"
+      "sourceCommit": "bcae20cee1d661f1164f3c936145f8c7bae45404",
+      "guardOutcome": "success",
+      "guardOutcomeName": "守护成功"
     },
     {
       "key": "AW-004+FANTAN",
       "awakening": "守护",
       "effect": "反弹",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "guardOutcome": "success",
+      "guardOutcomeName": "守护成功"
     },
     {
       "key": "AW-004+FANSHUI",
       "awakening": "守护",
       "effect": "反水",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "guardOutcome": "success",
+      "guardOutcomeName": "守护成功"
     },
     {
       "key": "AW-004+HUANSHUAI",
       "awakening": "守护",
       "effect": "换帅",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "guardOutcome": "success",
+      "guardOutcomeName": "守护成功"
     },
     {
       "key": "AW-004+DIANSHICHENGSHA",
       "awakening": "守护",
       "effect": "点石成渣",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "guardOutcome": "success",
+      "guardOutcomeName": "守护成功"
     },
     {
       "key": "AW-004+SHENFA",
       "awakening": "守护",
       "effect": "神罚",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "guardOutcome": "success",
+      "guardOutcomeName": "守护成功"
     },
     {
       "key": "AW-004+SHIJIAN",
       "awakening": "守护",
       "effect": "视奸",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "guardOutcome": "success",
+      "guardOutcomeName": "守护成功"
     },
     {
       "key": "AW-004+FUHUO",
       "awakening": "守护",
       "effect": "复活",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "guardOutcome": "success",
+      "guardOutcomeName": "守护成功"
     },
     {
       "key": "AW-004+YIHUAJEMU",
       "awakening": "守护",
       "effect": "移花接木",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "guardOutcome": "success",
+      "guardOutcomeName": "守护成功"
     },
     {
       "key": "AW-004+YIZHI",
       "awakening": "守护",
       "effect": "遗志",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "guardOutcome": "success",
+      "guardOutcomeName": "守护成功"
     },
     {
       "key": "AW-005+BUXIN",
@@ -362,70 +382,90 @@
       "room": "383409",
       "votes": "48/48",
       "conflicts": 0,
-      "sourceCommit": "bcae20cee1d661f1164f3c936145f8c7bae45404"
+      "sourceCommit": "bcae20cee1d661f1164f3c936145f8c7bae45404",
+      "silenceTargetRole": "wolf",
+      "silenceTargetRoleName": "夜枭"
     },
     {
       "key": "AW-005+FANTAN",
       "awakening": "沉默",
       "effect": "反弹",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "silenceTargetRole": "wolf",
+      "silenceTargetRoleName": "夜枭"
     },
     {
       "key": "AW-005+FANSHUI",
       "awakening": "沉默",
       "effect": "反水",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "silenceTargetRole": "wolf",
+      "silenceTargetRoleName": "夜枭"
     },
     {
       "key": "AW-005+HUANSHUAI",
       "awakening": "沉默",
       "effect": "换帅",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "silenceTargetRole": "wolf",
+      "silenceTargetRoleName": "夜枭"
     },
     {
       "key": "AW-005+DIANSHICHENGSHA",
       "awakening": "沉默",
       "effect": "点石成渣",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "silenceTargetRole": "wolf",
+      "silenceTargetRoleName": "夜枭"
     },
     {
       "key": "AW-005+SHENFA",
       "awakening": "沉默",
       "effect": "神罚",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "silenceTargetRole": "wolf",
+      "silenceTargetRoleName": "夜枭"
     },
     {
       "key": "AW-005+SHIJIAN",
       "awakening": "沉默",
       "effect": "视奸",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "silenceTargetRole": "wolf",
+      "silenceTargetRoleName": "夜枭"
     },
     {
       "key": "AW-005+FUHUO",
       "awakening": "沉默",
       "effect": "复活",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "silenceTargetRole": "wolf",
+      "silenceTargetRoleName": "夜枭"
     },
     {
       "key": "AW-005+YIHUAJEMU",
       "awakening": "沉默",
       "effect": "移花接木",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "silenceTargetRole": "wolf",
+      "silenceTargetRoleName": "夜枭"
     },
     {
       "key": "AW-005+YIZHI",
       "awakening": "沉默",
       "effect": "遗志",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "silenceTargetRole": "wolf",
+      "silenceTargetRoleName": "夜枭"
     },
     {
       "key": "AW-006+BUXIN",
@@ -436,70 +476,90 @@
       "room": "454229",
       "votes": "51/51",
       "conflicts": 0,
-      "sourceCommit": "bcae20cee1d661f1164f3c936145f8c7bae45404"
+      "sourceCommit": "bcae20cee1d661f1164f3c936145f8c7bae45404",
+      "flameTrigger": "knife",
+      "flameTriggerName": "夜枭袭击"
     },
     {
       "key": "AW-006+FANTAN",
       "awakening": "烈焰重生",
       "effect": "反弹",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "flameTrigger": "knife",
+      "flameTriggerName": "夜枭袭击"
     },
     {
       "key": "AW-006+FANSHUI",
       "awakening": "烈焰重生",
       "effect": "反水",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "flameTrigger": "knife",
+      "flameTriggerName": "夜枭袭击"
     },
     {
       "key": "AW-006+HUANSHUAI",
       "awakening": "烈焰重生",
       "effect": "换帅",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "flameTrigger": "knife",
+      "flameTriggerName": "夜枭袭击"
     },
     {
       "key": "AW-006+DIANSHICHENGSHA",
       "awakening": "烈焰重生",
       "effect": "点石成渣",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "flameTrigger": "knife",
+      "flameTriggerName": "夜枭袭击"
     },
     {
       "key": "AW-006+SHENFA",
       "awakening": "烈焰重生",
       "effect": "神罚",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "flameTrigger": "knife",
+      "flameTriggerName": "夜枭袭击"
     },
     {
       "key": "AW-006+SHIJIAN",
       "awakening": "烈焰重生",
       "effect": "视奸",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "flameTrigger": "knife",
+      "flameTriggerName": "夜枭袭击"
     },
     {
       "key": "AW-006+FUHUO",
       "awakening": "烈焰重生",
       "effect": "复活",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "flameTrigger": "knife",
+      "flameTriggerName": "夜枭袭击"
     },
     {
       "key": "AW-006+YIHUAJEMU",
       "awakening": "烈焰重生",
       "effect": "移花接木",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "flameTrigger": "knife",
+      "flameTriggerName": "夜枭袭击"
     },
     {
       "key": "AW-006+YIZHI",
       "awakening": "烈焰重生",
       "effect": "遗志",
       "status": "pending",
-      "notes": ""
+      "notes": "",
+      "flameTrigger": "knife",
+      "flameTriggerName": "夜枭袭击"
     },
     {
       "key": "AW-001+BUXIN@witch",
@@ -1220,6 +1280,816 @@
       "scentHolderRoleName": "平民",
       "status": "pending",
       "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-004+BUXIN#guardOutcome-failure",
+      "awakening": "守护",
+      "effect": "不信",
+      "guardOutcome": "failure",
+      "guardOutcomeName": "守护失败（守护者替死）",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-004+FANTAN#guardOutcome-failure",
+      "awakening": "守护",
+      "effect": "反弹",
+      "guardOutcome": "failure",
+      "guardOutcomeName": "守护失败（守护者替死）",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-004+FANSHUI#guardOutcome-failure",
+      "awakening": "守护",
+      "effect": "反水",
+      "guardOutcome": "failure",
+      "guardOutcomeName": "守护失败（守护者替死）",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-004+HUANSHUAI#guardOutcome-failure",
+      "awakening": "守护",
+      "effect": "换帅",
+      "guardOutcome": "failure",
+      "guardOutcomeName": "守护失败（守护者替死）",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-004+DIANSHICHENGSHA#guardOutcome-failure",
+      "awakening": "守护",
+      "effect": "点石成渣",
+      "guardOutcome": "failure",
+      "guardOutcomeName": "守护失败（守护者替死）",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-004+SHENFA#guardOutcome-failure",
+      "awakening": "守护",
+      "effect": "神罚",
+      "guardOutcome": "failure",
+      "guardOutcomeName": "守护失败（守护者替死）",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-004+SHIJIAN#guardOutcome-failure",
+      "awakening": "守护",
+      "effect": "视奸",
+      "guardOutcome": "failure",
+      "guardOutcomeName": "守护失败（守护者替死）",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-004+FUHUO#guardOutcome-failure",
+      "awakening": "守护",
+      "effect": "复活",
+      "guardOutcome": "failure",
+      "guardOutcomeName": "守护失败（守护者替死）",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-004+YIHUAJEMU#guardOutcome-failure",
+      "awakening": "守护",
+      "effect": "移花接木",
+      "guardOutcome": "failure",
+      "guardOutcomeName": "守护失败（守护者替死）",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-004+YIZHI#guardOutcome-failure",
+      "awakening": "守护",
+      "effect": "遗志",
+      "guardOutcome": "failure",
+      "guardOutcomeName": "守护失败（守护者替死）",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+BUXIN#silenceTargetRole-seer",
+      "awakening": "沉默",
+      "effect": "不信",
+      "silenceTargetRole": "seer",
+      "silenceTargetRoleName": "言灵师",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+BUXIN#silenceTargetRole-witch",
+      "awakening": "沉默",
+      "effect": "不信",
+      "silenceTargetRole": "witch",
+      "silenceTargetRoleName": "掌药者",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+BUXIN#silenceTargetRole-hunter",
+      "awakening": "沉默",
+      "effect": "不信",
+      "silenceTargetRole": "hunter",
+      "silenceTargetRoleName": "游侠",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+BUXIN#silenceTargetRole-villager",
+      "awakening": "沉默",
+      "effect": "不信",
+      "silenceTargetRole": "villager",
+      "silenceTargetRoleName": "平民",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+FANTAN#silenceTargetRole-seer",
+      "awakening": "沉默",
+      "effect": "反弹",
+      "silenceTargetRole": "seer",
+      "silenceTargetRoleName": "言灵师",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+FANTAN#silenceTargetRole-witch",
+      "awakening": "沉默",
+      "effect": "反弹",
+      "silenceTargetRole": "witch",
+      "silenceTargetRoleName": "掌药者",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+FANTAN#silenceTargetRole-hunter",
+      "awakening": "沉默",
+      "effect": "反弹",
+      "silenceTargetRole": "hunter",
+      "silenceTargetRoleName": "游侠",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+FANTAN#silenceTargetRole-villager",
+      "awakening": "沉默",
+      "effect": "反弹",
+      "silenceTargetRole": "villager",
+      "silenceTargetRoleName": "平民",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+FANSHUI#silenceTargetRole-seer",
+      "awakening": "沉默",
+      "effect": "反水",
+      "silenceTargetRole": "seer",
+      "silenceTargetRoleName": "言灵师",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+FANSHUI#silenceTargetRole-witch",
+      "awakening": "沉默",
+      "effect": "反水",
+      "silenceTargetRole": "witch",
+      "silenceTargetRoleName": "掌药者",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+FANSHUI#silenceTargetRole-hunter",
+      "awakening": "沉默",
+      "effect": "反水",
+      "silenceTargetRole": "hunter",
+      "silenceTargetRoleName": "游侠",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+FANSHUI#silenceTargetRole-villager",
+      "awakening": "沉默",
+      "effect": "反水",
+      "silenceTargetRole": "villager",
+      "silenceTargetRoleName": "平民",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+HUANSHUAI#silenceTargetRole-seer",
+      "awakening": "沉默",
+      "effect": "换帅",
+      "silenceTargetRole": "seer",
+      "silenceTargetRoleName": "言灵师",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+HUANSHUAI#silenceTargetRole-witch",
+      "awakening": "沉默",
+      "effect": "换帅",
+      "silenceTargetRole": "witch",
+      "silenceTargetRoleName": "掌药者",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+HUANSHUAI#silenceTargetRole-hunter",
+      "awakening": "沉默",
+      "effect": "换帅",
+      "silenceTargetRole": "hunter",
+      "silenceTargetRoleName": "游侠",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+HUANSHUAI#silenceTargetRole-villager",
+      "awakening": "沉默",
+      "effect": "换帅",
+      "silenceTargetRole": "villager",
+      "silenceTargetRoleName": "平民",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+DIANSHICHENGSHA#silenceTargetRole-seer",
+      "awakening": "沉默",
+      "effect": "点石成渣",
+      "silenceTargetRole": "seer",
+      "silenceTargetRoleName": "言灵师",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+DIANSHICHENGSHA#silenceTargetRole-witch",
+      "awakening": "沉默",
+      "effect": "点石成渣",
+      "silenceTargetRole": "witch",
+      "silenceTargetRoleName": "掌药者",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+DIANSHICHENGSHA#silenceTargetRole-hunter",
+      "awakening": "沉默",
+      "effect": "点石成渣",
+      "silenceTargetRole": "hunter",
+      "silenceTargetRoleName": "游侠",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+DIANSHICHENGSHA#silenceTargetRole-villager",
+      "awakening": "沉默",
+      "effect": "点石成渣",
+      "silenceTargetRole": "villager",
+      "silenceTargetRoleName": "平民",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+SHENFA#silenceTargetRole-seer",
+      "awakening": "沉默",
+      "effect": "神罚",
+      "silenceTargetRole": "seer",
+      "silenceTargetRoleName": "言灵师",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+SHENFA#silenceTargetRole-witch",
+      "awakening": "沉默",
+      "effect": "神罚",
+      "silenceTargetRole": "witch",
+      "silenceTargetRoleName": "掌药者",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+SHENFA#silenceTargetRole-hunter",
+      "awakening": "沉默",
+      "effect": "神罚",
+      "silenceTargetRole": "hunter",
+      "silenceTargetRoleName": "游侠",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+SHENFA#silenceTargetRole-villager",
+      "awakening": "沉默",
+      "effect": "神罚",
+      "silenceTargetRole": "villager",
+      "silenceTargetRoleName": "平民",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+SHIJIAN#silenceTargetRole-seer",
+      "awakening": "沉默",
+      "effect": "视奸",
+      "silenceTargetRole": "seer",
+      "silenceTargetRoleName": "言灵师",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+SHIJIAN#silenceTargetRole-witch",
+      "awakening": "沉默",
+      "effect": "视奸",
+      "silenceTargetRole": "witch",
+      "silenceTargetRoleName": "掌药者",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+SHIJIAN#silenceTargetRole-hunter",
+      "awakening": "沉默",
+      "effect": "视奸",
+      "silenceTargetRole": "hunter",
+      "silenceTargetRoleName": "游侠",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+SHIJIAN#silenceTargetRole-villager",
+      "awakening": "沉默",
+      "effect": "视奸",
+      "silenceTargetRole": "villager",
+      "silenceTargetRoleName": "平民",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+FUHUO#silenceTargetRole-seer",
+      "awakening": "沉默",
+      "effect": "复活",
+      "silenceTargetRole": "seer",
+      "silenceTargetRoleName": "言灵师",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+FUHUO#silenceTargetRole-witch",
+      "awakening": "沉默",
+      "effect": "复活",
+      "silenceTargetRole": "witch",
+      "silenceTargetRoleName": "掌药者",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+FUHUO#silenceTargetRole-hunter",
+      "awakening": "沉默",
+      "effect": "复活",
+      "silenceTargetRole": "hunter",
+      "silenceTargetRoleName": "游侠",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+FUHUO#silenceTargetRole-villager",
+      "awakening": "沉默",
+      "effect": "复活",
+      "silenceTargetRole": "villager",
+      "silenceTargetRoleName": "平民",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+YIHUAJEMU#silenceTargetRole-seer",
+      "awakening": "沉默",
+      "effect": "移花接木",
+      "silenceTargetRole": "seer",
+      "silenceTargetRoleName": "言灵师",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+YIHUAJEMU#silenceTargetRole-witch",
+      "awakening": "沉默",
+      "effect": "移花接木",
+      "silenceTargetRole": "witch",
+      "silenceTargetRoleName": "掌药者",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+YIHUAJEMU#silenceTargetRole-hunter",
+      "awakening": "沉默",
+      "effect": "移花接木",
+      "silenceTargetRole": "hunter",
+      "silenceTargetRoleName": "游侠",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+YIHUAJEMU#silenceTargetRole-villager",
+      "awakening": "沉默",
+      "effect": "移花接木",
+      "silenceTargetRole": "villager",
+      "silenceTargetRoleName": "平民",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+YIZHI#silenceTargetRole-seer",
+      "awakening": "沉默",
+      "effect": "遗志",
+      "silenceTargetRole": "seer",
+      "silenceTargetRoleName": "言灵师",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+YIZHI#silenceTargetRole-witch",
+      "awakening": "沉默",
+      "effect": "遗志",
+      "silenceTargetRole": "witch",
+      "silenceTargetRoleName": "掌药者",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+YIZHI#silenceTargetRole-hunter",
+      "awakening": "沉默",
+      "effect": "遗志",
+      "silenceTargetRole": "hunter",
+      "silenceTargetRoleName": "游侠",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-005+YIZHI#silenceTargetRole-villager",
+      "awakening": "沉默",
+      "effect": "遗志",
+      "silenceTargetRole": "villager",
+      "silenceTargetRoleName": "平民",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+BUXIN#flameTrigger-poison",
+      "awakening": "烈焰重生",
+      "effect": "不信",
+      "flameTrigger": "poison",
+      "flameTriggerName": "毒药",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+BUXIN#flameTrigger-sniper",
+      "awakening": "烈焰重生",
+      "effect": "不信",
+      "flameTrigger": "sniper",
+      "flameTriggerName": "狙击",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+BUXIN#flameTrigger-vote",
+      "awakening": "烈焰重生",
+      "effect": "不信",
+      "flameTrigger": "vote",
+      "flameTriggerName": "白天投票",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+BUXIN#flameTrigger-effect",
+      "awakening": "烈焰重生",
+      "effect": "不信",
+      "flameTrigger": "effect",
+      "flameTriggerName": "效果卡淘汰/绕过",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+FANTAN#flameTrigger-poison",
+      "awakening": "烈焰重生",
+      "effect": "反弹",
+      "flameTrigger": "poison",
+      "flameTriggerName": "毒药",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+FANTAN#flameTrigger-sniper",
+      "awakening": "烈焰重生",
+      "effect": "反弹",
+      "flameTrigger": "sniper",
+      "flameTriggerName": "狙击",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+FANTAN#flameTrigger-vote",
+      "awakening": "烈焰重生",
+      "effect": "反弹",
+      "flameTrigger": "vote",
+      "flameTriggerName": "白天投票",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+FANTAN#flameTrigger-effect",
+      "awakening": "烈焰重生",
+      "effect": "反弹",
+      "flameTrigger": "effect",
+      "flameTriggerName": "效果卡淘汰/绕过",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+FANSHUI#flameTrigger-poison",
+      "awakening": "烈焰重生",
+      "effect": "反水",
+      "flameTrigger": "poison",
+      "flameTriggerName": "毒药",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+FANSHUI#flameTrigger-sniper",
+      "awakening": "烈焰重生",
+      "effect": "反水",
+      "flameTrigger": "sniper",
+      "flameTriggerName": "狙击",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+FANSHUI#flameTrigger-vote",
+      "awakening": "烈焰重生",
+      "effect": "反水",
+      "flameTrigger": "vote",
+      "flameTriggerName": "白天投票",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+FANSHUI#flameTrigger-effect",
+      "awakening": "烈焰重生",
+      "effect": "反水",
+      "flameTrigger": "effect",
+      "flameTriggerName": "效果卡淘汰/绕过",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+HUANSHUAI#flameTrigger-poison",
+      "awakening": "烈焰重生",
+      "effect": "换帅",
+      "flameTrigger": "poison",
+      "flameTriggerName": "毒药",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+HUANSHUAI#flameTrigger-sniper",
+      "awakening": "烈焰重生",
+      "effect": "换帅",
+      "flameTrigger": "sniper",
+      "flameTriggerName": "狙击",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+HUANSHUAI#flameTrigger-vote",
+      "awakening": "烈焰重生",
+      "effect": "换帅",
+      "flameTrigger": "vote",
+      "flameTriggerName": "白天投票",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+HUANSHUAI#flameTrigger-effect",
+      "awakening": "烈焰重生",
+      "effect": "换帅",
+      "flameTrigger": "effect",
+      "flameTriggerName": "效果卡淘汰/绕过",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+DIANSHICHENGSHA#flameTrigger-poison",
+      "awakening": "烈焰重生",
+      "effect": "点石成渣",
+      "flameTrigger": "poison",
+      "flameTriggerName": "毒药",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+DIANSHICHENGSHA#flameTrigger-sniper",
+      "awakening": "烈焰重生",
+      "effect": "点石成渣",
+      "flameTrigger": "sniper",
+      "flameTriggerName": "狙击",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+DIANSHICHENGSHA#flameTrigger-vote",
+      "awakening": "烈焰重生",
+      "effect": "点石成渣",
+      "flameTrigger": "vote",
+      "flameTriggerName": "白天投票",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+DIANSHICHENGSHA#flameTrigger-effect",
+      "awakening": "烈焰重生",
+      "effect": "点石成渣",
+      "flameTrigger": "effect",
+      "flameTriggerName": "效果卡淘汰/绕过",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+SHENFA#flameTrigger-poison",
+      "awakening": "烈焰重生",
+      "effect": "神罚",
+      "flameTrigger": "poison",
+      "flameTriggerName": "毒药",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+SHENFA#flameTrigger-sniper",
+      "awakening": "烈焰重生",
+      "effect": "神罚",
+      "flameTrigger": "sniper",
+      "flameTriggerName": "狙击",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+SHENFA#flameTrigger-vote",
+      "awakening": "烈焰重生",
+      "effect": "神罚",
+      "flameTrigger": "vote",
+      "flameTriggerName": "白天投票",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+SHENFA#flameTrigger-effect",
+      "awakening": "烈焰重生",
+      "effect": "神罚",
+      "flameTrigger": "effect",
+      "flameTriggerName": "效果卡淘汰/绕过",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+SHIJIAN#flameTrigger-poison",
+      "awakening": "烈焰重生",
+      "effect": "视奸",
+      "flameTrigger": "poison",
+      "flameTriggerName": "毒药",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+SHIJIAN#flameTrigger-sniper",
+      "awakening": "烈焰重生",
+      "effect": "视奸",
+      "flameTrigger": "sniper",
+      "flameTriggerName": "狙击",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+SHIJIAN#flameTrigger-vote",
+      "awakening": "烈焰重生",
+      "effect": "视奸",
+      "flameTrigger": "vote",
+      "flameTriggerName": "白天投票",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+SHIJIAN#flameTrigger-effect",
+      "awakening": "烈焰重生",
+      "effect": "视奸",
+      "flameTrigger": "effect",
+      "flameTriggerName": "效果卡淘汰/绕过",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+FUHUO#flameTrigger-poison",
+      "awakening": "烈焰重生",
+      "effect": "复活",
+      "flameTrigger": "poison",
+      "flameTriggerName": "毒药",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+FUHUO#flameTrigger-sniper",
+      "awakening": "烈焰重生",
+      "effect": "复活",
+      "flameTrigger": "sniper",
+      "flameTriggerName": "狙击",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+FUHUO#flameTrigger-vote",
+      "awakening": "烈焰重生",
+      "effect": "复活",
+      "flameTrigger": "vote",
+      "flameTriggerName": "白天投票",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+FUHUO#flameTrigger-effect",
+      "awakening": "烈焰重生",
+      "effect": "复活",
+      "flameTrigger": "effect",
+      "flameTriggerName": "效果卡淘汰/绕过",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+YIHUAJEMU#flameTrigger-poison",
+      "awakening": "烈焰重生",
+      "effect": "移花接木",
+      "flameTrigger": "poison",
+      "flameTriggerName": "毒药",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+YIHUAJEMU#flameTrigger-sniper",
+      "awakening": "烈焰重生",
+      "effect": "移花接木",
+      "flameTrigger": "sniper",
+      "flameTriggerName": "狙击",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+YIHUAJEMU#flameTrigger-vote",
+      "awakening": "烈焰重生",
+      "effect": "移花接木",
+      "flameTrigger": "vote",
+      "flameTriggerName": "白天投票",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+YIHUAJEMU#flameTrigger-effect",
+      "awakening": "烈焰重生",
+      "effect": "移花接木",
+      "flameTrigger": "effect",
+      "flameTriggerName": "效果卡淘汰/绕过",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+YIZHI#flameTrigger-poison",
+      "awakening": "烈焰重生",
+      "effect": "遗志",
+      "flameTrigger": "poison",
+      "flameTriggerName": "毒药",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+YIZHI#flameTrigger-sniper",
+      "awakening": "烈焰重生",
+      "effect": "遗志",
+      "flameTrigger": "sniper",
+      "flameTriggerName": "狙击",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+YIZHI#flameTrigger-vote",
+      "awakening": "烈焰重生",
+      "effect": "遗志",
+      "flameTrigger": "vote",
+      "flameTriggerName": "白天投票",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
+    },
+    {
+      "key": "AW-006+YIZHI#flameTrigger-effect",
+      "awakening": "烈焰重生",
+      "effect": "遗志",
+      "flameTrigger": "effect",
+      "flameTriggerName": "效果卡淘汰/绕过",
+      "status": "pending",
+      "notes": "候选机制交叉分支；先核对规则合法性，如特定卡不能产生该触发，则记录不适用原因（不计实际通过）；随机沉默只能合法随机触发，不强改DB。"
     }
   ]
 }
