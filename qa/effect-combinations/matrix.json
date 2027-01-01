@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01 17:47 MYT",
+  "updated": "2027-01-01 18:04 MYT",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -60,11 +60,11 @@
         "视奸",
         "复活"
       ],
-      "status": "blocked",
+      "status": "running",
       "number": 4,
-      "workflowRun": 53111964369,
-      "branch": "qa/three-effect-revival-20270101",
-      "notes": "已复活仍存活的掌药者被视奸接受且重新变为出局（真实缺陷）；独立房间已清理。修复暂存e0382d79da556523afcac8759f500642cd95e36d，待共享玩家接口部署确认和完整重测。",
+      "workflowRun": 53123065773,
+      "branch": "qa/voyeur-revival-echo-retest-20270101",
+      "notes": "Echo v97修复已部署并核对，复活后活人视奸拒绝真实复测中；Acho不受影响继续觉醒。",
       "room": "264988",
       "job": 164467693563,
       "votes": "9/9",
@@ -332,11 +332,15 @@
         "换帅",
         "神罚"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 20,
       "workflowRun": 53118868813,
       "branch": "qa/three-effect-general-batch-01-20270101",
-      "notes": "通用三卡程序串行八组批测。"
+      "notes": "真实三效触发，光明获胜、零冲突、结束清理。",
+      "room": "764125",
+      "job": 164489333206,
+      "votes": "33/33",
+      "conflicts": 0
     },
     {
       "key": "BUXIN+HUANSHUAI+SHIJIAN",
@@ -345,11 +349,15 @@
         "换帅",
         "视奸"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 21,
       "workflowRun": 53118868813,
       "branch": "qa/three-effect-general-batch-01-20270101",
-      "notes": "通用三卡程序串行八组批测。"
+      "notes": "真实三效触发，光明获胜、零冲突、结束清理。",
+      "room": "714072",
+      "job": 164489333107,
+      "votes": "44/44",
+      "conflicts": 0
     },
     {
       "key": "BUXIN+HUANSHUAI+FUHUO",
@@ -358,11 +366,13 @@
         "换帅",
         "复活"
       ],
-      "status": "running",
+      "status": "pending",
       "number": 22,
       "workflowRun": 53118868813,
       "branch": "qa/three-effect-general-batch-01-20270101",
-      "notes": "通用三卡程序串行八组批测。"
+      "notes": "第四夜非关键原生查验超时 role_turn_expired，已清理。前三效果触发但未正常结束，不计通过，待重跑。",
+      "room": "494840",
+      "job": 164489333176
     },
     {
       "key": "BUXIN+HUANSHUAI+YIHUAJEMU",
