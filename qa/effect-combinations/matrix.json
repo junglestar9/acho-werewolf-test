@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01 16:36 MYT",
+  "updated": "2027-01-01 16:48 MYT",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -111,11 +111,15 @@
         "反弹",
         "点石成渣"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 7,
       "workflowRun": 53114273904,
       "branch": "qa/three-effect-rebound-batch-b-20270101",
-      "notes": "初次990795昵称过长导致join_room invalid_input，未进入游戏，已清理；缩短昵称后排队重跑。"
+      "notes": "昵称缩短后复测通过，毒药反弹被不信抵消、后续攻击正常，点石成渣职业降级正确。光明获胜，清理完成。",
+      "room": "946636",
+      "job": 164474876444,
+      "votes": "22/22",
+      "conflicts": 0
     },
     {
       "key": "BUXIN+FANTAN+SHIJIAN",
