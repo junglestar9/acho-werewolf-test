@@ -1267,11 +1267,11 @@
         "点石成渣",
         "复活"
       ],
-      "status": "pending",
+      "status": "running",
       "number": 75,
-      "branch": "qa/three-effect-general-batch-07-20270101",
-      "workflowRun": 53150860769,
-      "notes": "房间728959首夜言灵师操作超时 role_turn_expired，已清理；下一批重测，不计通过。",
+      "branch": "qa/three-effect-general-batch-08-20270101",
+      "workflowRun": 53155173955,
+      "notes": "第八批首局复测原首夜查验超时，待运行。",
       "failedRoom": "728959",
       "failedWorkflowRun": 53150860769,
       "failedJob": 164589495020
@@ -1334,8 +1334,11 @@
         "神罚",
         "复活"
       ],
-      "status": "pending",
-      "number": 79
+      "status": "running",
+      "number": 79,
+      "branch": "qa/three-effect-general-batch-08-20270101",
+      "workflowRun": 53155173955,
+      "notes": "第八批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+SHENFA+YIHUAJEMU",
@@ -1344,8 +1347,11 @@
         "神罚",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 80
+      "status": "running",
+      "number": 80,
+      "branch": "qa/three-effect-general-batch-08-20270101",
+      "workflowRun": 53155173955,
+      "notes": "第八批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+SHENFA+YIZHI",
@@ -1354,8 +1360,11 @@
         "神罚",
         "遗志"
       ],
-      "status": "pending",
-      "number": 81
+      "status": "running",
+      "number": 81,
+      "branch": "qa/three-effect-general-batch-08-20270101",
+      "workflowRun": 53155173955,
+      "notes": "第八批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+SHIJIAN+FUHUO",
@@ -1364,8 +1373,11 @@
         "视奸",
         "复活"
       ],
-      "status": "pending",
-      "number": 82
+      "status": "running",
+      "number": 82,
+      "branch": "qa/three-effect-general-batch-08-20270101",
+      "workflowRun": 53155173955,
+      "notes": "第八批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+SHIJIAN+YIHUAJEMU",
@@ -1374,8 +1386,11 @@
         "视奸",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 83
+      "status": "running",
+      "number": 83,
+      "branch": "qa/three-effect-general-batch-08-20270101",
+      "workflowRun": 53155173955,
+      "notes": "第八批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+SHIJIAN+YIZHI",
@@ -1384,8 +1399,11 @@
         "视奸",
         "遗志"
       ],
-      "status": "pending",
-      "number": 84
+      "status": "running",
+      "number": 84,
+      "branch": "qa/three-effect-general-batch-08-20270101",
+      "workflowRun": 53155173955,
+      "notes": "第八批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+FUHUO+YIHUAJEMU",
@@ -1394,8 +1412,11 @@
         "复活",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 85
+      "status": "running",
+      "number": 85,
+      "branch": "qa/three-effect-general-batch-08-20270101",
+      "workflowRun": 53155173955,
+      "notes": "第八批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+FUHUO+YIZHI",
@@ -1404,8 +1425,11 @@
         "复活",
         "遗志"
       ],
-      "status": "pending",
-      "number": 86
+      "status": "running",
+      "number": 86,
+      "branch": "qa/three-effect-general-batch-08-20270101",
+      "workflowRun": 53155173955,
+      "notes": "第八批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+YIHUAJEMU+YIZHI",
@@ -1414,8 +1438,11 @@
         "移花接木",
         "遗志"
       ],
-      "status": "pending",
-      "number": 87
+      "status": "running",
+      "number": 87,
+      "branch": "qa/three-effect-general-batch-08-20270101",
+      "workflowRun": 53155173955,
+      "notes": "第八批串行实测已提交，待运行。"
     },
     {
       "key": "HUANSHUAI+DIANSHICHENGSHA+SHENFA",
