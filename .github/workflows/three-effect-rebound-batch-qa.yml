@@ -1,0 +1,21 @@
+name: Accelerated rebound immunity combo batch B
+on:
+  push:
+    branches: [qa/three-effect-rebound-batch-b-20270101]
+permissions:
+  contents: read
+jobs:
+  qa:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        third: [DIANSHICHENGSHA, SHIJIAN, FUHUO, YIHUAJEMU, YIZHI]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_THIRD: ${{ matrix.third }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/three-effect-rebound-batch-qa.cjs
+      - run: node tests/three-effect-rebound-batch-qa.cjs
