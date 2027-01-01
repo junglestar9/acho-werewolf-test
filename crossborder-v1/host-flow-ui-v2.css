@@ -34,3 +34,16 @@ nav.hf-top-nav .host-tab:last-child{border-right:0!important}nav.hf-top-nav .hos
 #hostFlowSummariesV2 .hf-log-row:last-child{border-bottom:0}#hostFlowSummariesV2 .hf-log-label{display:flex;align-items:flex-start;gap:9px;color:var(--hf-light);font-weight:700}#hostFlowSummariesV2 .hf-log-label .hf-icon{width:22px;height:22px;margin-top:2px}#hostFlowSummariesV2 .hf-log-value{min-width:0;overflow-wrap:anywhere;color:var(--hf-white)}#hostFlowSummariesV2 .hf-empty{color:var(--hf-dim);padding:7px 10px;margin:6px 0}#hostFlowSummariesV2 .hf-ballot h4{color:var(--hf-light);margin:14px 0 0;font-size:17px}
 @media(max-width:850px){#hostFlowV2 .hf-mini{display:none!important}#hostFlowV2 .hf-cards{grid-auto-columns:minmax(0,1fr);gap:12px}#hostFlowV2 .hf-card .hf-icon{width:25px;height:25px}#hostFlowV2 .hf-card{aspect-ratio:1.02;gap:3px}#hostFlowV2 .hf-card-label{font-size:12px}#hostFlowV2 .hf-card-time{font-size:11px}#hostFlowV2 .hf-card:not(:last-child)::after{right:-12px;width:12px;font-size:18px}nav.hf-top-nav .host-tab{font-size:12px!important;padding:9px 3px!important}}
 @media(max-width:560px){#hostFlowV2 .hf-cards{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#hostFlowV2 .hf-card{max-width:130px;aspect-ratio:1}#hostFlowV2 .hf-card::after{display:none!important}#hostFlowSummariesV2 .hf-log-row{grid-template-columns:1fr;gap:4px}nav.hf-top-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}nav.hf-top-nav .host-tab{border-bottom:1px solid #65573f!important}}
+
+/* Optional desktop side navigation. The original top navigation remains the default. */
+@media(min-width:700px){
+#host.hf-left-nav:not(.hidden){display:grid!important;grid-template-columns:clamp(142px,15vw,218px) minmax(0,1fr)!important;column-gap:14px!important;align-items:start!important}
+#host.hf-left-nav>h2,#host.hf-left-nav>.host-room-toolbar,#host.hf-left-nav>#hostInfo,#host.hf-left-nav>#gameSessionControls{grid-column:1/-1!important;min-width:0!important}
+#host.hf-left-nav>nav.hf-top-nav{grid-column:1!important;grid-row:5/span 28!important;position:sticky!important;top:8px!important;align-self:start!important;grid-template-columns:minmax(0,1fr)!important;display:grid!important;margin:12px 0!important;overflow:hidden!important}
+#host.hf-left-nav>nav.hf-top-nav .host-tab{border-right:0!important;border-bottom:1px solid #65573f!important;text-align:left!important;justify-content:flex-start!important;min-height:48px!important;padding:12px 13px!important;font-size:clamp(12px,1.4vw,17px)!important;line-height:1.35!important}
+#host.hf-left-nav>nav.hf-top-nav .host-tab:last-child{border-bottom:0!important}
+#host.hf-left-nav>nav.hf-top-nav .host-tab.active{box-shadow:inset 3px 0 #e2be78!important}
+#host.hf-left-nav>div:not(.host-room-toolbar):not(#gameSessionControls){grid-column:2!important;min-width:0!important}
+#host.hf-left-nav>dialog{grid-column:auto!important}
+#host.hf-left-nav #hostFlowV2 .hf-card{max-width:166px!important}#host.hf-left-nav #hostFlowV2 .hf-card-label{font-size:clamp(12px,1.5vw,20px)!important}
+}
