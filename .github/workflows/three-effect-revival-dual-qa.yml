@@ -1,22 +1,15 @@
-name: Shared player fix parity regression
+name: Echo revival and voyeur approved patch regression
 on:
   push:
-    branches: [qa/voyeur-revival-dual-parity-20270101]
+    branches: [qa/voyeur-revival-echo-retest-20270101]
 permissions:
   contents: read
 jobs:
   qa:
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        project: [Echo, Acho]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      QA_PROJECT: ${{ matrix.project }}
-      ACHO_URL: https://qhvndqlkoqvtleobukky.supabase.co
-      ACHO_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFodm5kcWxrb3F2dGxlb2J1a2t5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3ODQ5NDcsImV4cCI6MjExNDM2MDk0N30.6g__nLsK3rlH75xQxYcpNuvDneUb6h1oq0DlnOLLzw8'
+      QA_PROJECT: Echo
     steps:
       - uses: actions/checkout@v4
       - run: node --check tests/three-effect-revival-dual-qa.cjs
