@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01 17:23 MYT",
+  "updated": "2027-01-01 17:34 MYT",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -247,11 +247,15 @@
         "反水",
         "视奸"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 15,
       "workflowRun": 53118868813,
       "branch": "qa/three-effect-general-batch-01-20270101",
-      "notes": "通用三卡程序串行八组批测。"
+      "notes": "Echo通用三卡程序，全部三效实际验证，胜负正常、零冲突。",
+      "room": "148490",
+      "job": 164489333211,
+      "votes": "36/36",
+      "conflicts": 0
     },
     {
       "key": "BUXIN+FANSHUI+FUHUO",
@@ -260,11 +264,15 @@
         "反水",
         "复活"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 16,
       "workflowRun": 53118868813,
       "branch": "qa/three-effect-general-batch-01-20270101",
-      "notes": "通用三卡程序串行八组批测。"
+      "notes": "Echo通用三卡程序，全部三效实际验证，胜负正常、零冲突。",
+      "room": "236078",
+      "job": 164489333067,
+      "votes": "38/38",
+      "conflicts": 0
     },
     {
       "key": "BUXIN+FANSHUI+YIHUAJEMU",
