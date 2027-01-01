@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "原60种单觉醒单效果配对，万镜10组分别测5种目标职业（含无效目标），增加40分支，共100局。每局一次觉醒、一种原效果卡，独立实测完整胜负、结算和投票；斩击转瞬为机制内生。",
-  "updated": "2027-01-01 21:26 MYT",
+  "updated": "2027-01-01 21:32 MYT",
   "combinations": [
     {
       "key": "AW-001+BUXIN",
@@ -196,8 +196,12 @@
       "key": "AW-003+FANTAN",
       "awakening": "斩击",
       "effect": "反弹",
-      "status": "pending",
-      "notes": "斩击使用本组合唯一母卡，合法分裂独立转瞬；如卡自身不符合分裂条件须据实际规则验证。"
+      "status": "passed",
+      "notes": "斩击分裂反弹原卡和转瞬各触发独立反伤，夜枭3、4出局，第三次正常死亡，光明胜完整清理。",
+      "room": "805448",
+      "votes": "36/36",
+      "conflicts": 0,
+      "sourceCommit": "af39ca659456e1c2bfa0aaf909d35f17a512bd3a"
     },
     {
       "key": "AW-003+FANSHUI",
