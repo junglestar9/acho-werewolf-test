@@ -1,0 +1,12 @@
+name: Scent witch full normal revival final retest
+on:
+  push:
+    branches: ["qa/awakening-scent-witch-final-20270101"]
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Eleven independent player sessions; round-five revival
+        run: node tests/awakening-scent-witch-qa.cjs
