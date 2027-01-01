@@ -2,8 +2,8 @@
   "title": "狼声夜宴三觉醒组合实测",
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
-  "scope": "原6种觉醒任选3的20个基础组合已通过，包含万镜的10组分别补齐其他4种目标职业，共60个实测场景。每个觉醒仅1人持有；无额外效果，斩击必需母卡和转瞬除外，真实接口、完整胜负投票。",
-  "updated": "2027-01-01 21:38 MYT",
+  "scope": "原6种觉醒任选3的20个基础组合已通过，包含万镜的10组分别补齐其他4种目标职业，共60个实测场景。每个觉醒仅1人持有；无额外效果，斩击必需母卡和转瞬除外，真实接口、完整胜负投票。；寻香魅影所有持有者原职业与组合（包括万镜的目标职业）交叉实测，已完成的原言灵师分支保留，不重复。",
+  "updated": "2027-01-01 21:39 MYT",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -22,7 +22,9 @@
       "votes": "22/22",
       "conflicts": 0,
       "mirrorTarget": "seer",
-      "mirrorTargetName": "言灵师"
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-004+AW-006",
@@ -58,7 +60,9 @@
       "room": "700360",
       "job": 164490880914,
       "votes": "48/48",
-      "conflicts": 0
+      "conflicts": 0,
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-004",
@@ -77,7 +81,9 @@
       "votes": "48/48",
       "conflicts": 0,
       "mirrorTarget": "seer",
-      "mirrorTargetName": "言灵师"
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-005",
@@ -95,7 +101,9 @@
       "votes": "44/44",
       "conflicts": 0,
       "mirrorTarget": "seer",
-      "mirrorTargetName": "言灵师"
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-006",
@@ -114,7 +122,9 @@
       "votes": "48/48",
       "conflicts": 0,
       "mirrorTarget": "seer",
-      "mirrorTargetName": "言灵师"
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-003+AW-004",
@@ -223,7 +233,9 @@
       "notes": "三觉醒真实触发，斩击仅需母卡，光明胜、零冲突、房间清理。",
       "room": "697201",
       "votes": "24/24",
-      "conflicts": 0
+      "conflicts": 0,
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-002+AW-003+AW-005",
@@ -239,7 +251,9 @@
       "notes": "寻香、斩击、沉默三觉醒真实触发，斩击仅需母卡，光明胜、零冲突、房间清理。",
       "room": "746645",
       "votes": "22/22",
-      "conflicts": 0
+      "conflicts": 0,
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-002+AW-003+AW-006",
@@ -255,7 +269,9 @@
       "notes": "寻香、斩击、烈焰重生三觉醒真实触发，斩击仅需母卡，光明胜、零冲突、房间清理。",
       "room": "279386",
       "votes": "24/24",
-      "conflicts": 0
+      "conflicts": 0,
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-002+AW-004+AW-005",
@@ -271,7 +287,9 @@
       "conflicts": 0,
       "execution": "private cloud actual hosted Acho API",
       "sourceCommit": "22c92f8935edc6a482fe7d7ae02be86d07e261b7",
-      "notes": "寻香、守护、沉默三觉醒真实触发，光明胜、零冲突、房间清理。"
+      "notes": "寻香、守护、沉默三觉醒真实触发，光明胜、零冲突、房间清理。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-002+AW-004+AW-006",
@@ -287,7 +305,9 @@
       "conflicts": 0,
       "execution": "private cloud actual hosted Acho API",
       "sourceCommit": "22c92f8935edc6a482fe7d7ae02be86d07e261b7",
-      "notes": "寻香、守护、烈焰重生三觉醒真实触发，光明胜、零冲突、房间清理。"
+      "notes": "寻香、守护、烈焰重生三觉醒真实触发，光明胜、零冲突、房间清理。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-003+AW-004+AW-005",
@@ -368,7 +388,9 @@
       "votes": "24/24",
       "conflicts": 0,
       "sourceCommit": "8872937339f216c46bc442866cf25245c68d7e81",
-      "execution": "private cloud actual hosted Acho API"
+      "execution": "private cloud actual hosted Acho API",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-003@hunter",
@@ -380,7 +402,9 @@
       "mirrorTarget": "hunter",
       "mirrorTargetName": "游侠",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-003@wolf",
@@ -392,7 +416,9 @@
       "mirrorTarget": "wolf",
       "mirrorTargetName": "夜枭",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-003@villager",
@@ -404,7 +430,9 @@
       "mirrorTarget": "villager",
       "mirrorTargetName": "平民",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-004+AW-006@witch",
@@ -464,7 +492,9 @@
       "mirrorTarget": "witch",
       "mirrorTargetName": "掌药者",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-004@hunter",
@@ -476,7 +506,9 @@
       "mirrorTarget": "hunter",
       "mirrorTargetName": "游侠",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-004@wolf",
@@ -488,7 +520,9 @@
       "mirrorTarget": "wolf",
       "mirrorTargetName": "夜枭",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-004@villager",
@@ -500,7 +534,9 @@
       "mirrorTarget": "villager",
       "mirrorTargetName": "平民",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-005@witch",
@@ -512,7 +548,9 @@
       "mirrorTarget": "witch",
       "mirrorTargetName": "掌药者",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-005@hunter",
@@ -524,7 +562,9 @@
       "mirrorTarget": "hunter",
       "mirrorTargetName": "游侠",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-005@wolf",
@@ -536,7 +576,9 @@
       "mirrorTarget": "wolf",
       "mirrorTargetName": "夜枭",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-005@villager",
@@ -548,7 +590,9 @@
       "mirrorTarget": "villager",
       "mirrorTargetName": "平民",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-006@witch",
@@ -560,7 +604,9 @@
       "mirrorTarget": "witch",
       "mirrorTargetName": "掌药者",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-006@hunter",
@@ -572,7 +618,9 @@
       "mirrorTarget": "hunter",
       "mirrorTargetName": "游侠",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-006@wolf",
@@ -584,7 +632,9 @@
       "mirrorTarget": "wolf",
       "mirrorTargetName": "夜枭",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-002+AW-006@villager",
@@ -596,7 +646,9 @@
       "mirrorTarget": "villager",
       "mirrorTargetName": "平民",
       "status": "pending",
-      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+      "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。",
+      "scentHolderRole": "seer",
+      "scentHolderRoleName": "言灵师"
     },
     {
       "key": "AW-001+AW-003+AW-004@witch",
@@ -837,6 +889,1414 @@
       "mirrorTargetName": "平民",
       "status": "pending",
       "notes": "真实复制目标职业分支；夜枭/平民应正确失效并消耗机会，其余验证实际技能，另外两觉醒亦真实触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-005+AW-006#scent-witch",
+      "skills": [
+        "寻香魅影",
+        "沉默",
+        "烈焰重生"
+      ],
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-005+AW-006#scent-hunter",
+      "skills": [
+        "寻香魅影",
+        "沉默",
+        "烈焰重生"
+      ],
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-005+AW-006#scent-wolf",
+      "skills": [
+        "寻香魅影",
+        "沉默",
+        "烈焰重生"
+      ],
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-005+AW-006#scent-villager",
+      "skills": [
+        "寻香魅影",
+        "沉默",
+        "烈焰重生"
+      ],
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "seer",
+      "mirrorTargetName": "言灵师",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-003+AW-004#scent-witch",
+      "skills": [
+        "寻香魅影",
+        "斩击",
+        "守护"
+      ],
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-003+AW-004#scent-hunter",
+      "skills": [
+        "寻香魅影",
+        "斩击",
+        "守护"
+      ],
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-003+AW-004#scent-wolf",
+      "skills": [
+        "寻香魅影",
+        "斩击",
+        "守护"
+      ],
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-003+AW-004#scent-villager",
+      "skills": [
+        "寻香魅影",
+        "斩击",
+        "守护"
+      ],
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-003+AW-005#scent-witch",
+      "skills": [
+        "寻香魅影",
+        "斩击",
+        "沉默"
+      ],
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-003+AW-005#scent-hunter",
+      "skills": [
+        "寻香魅影",
+        "斩击",
+        "沉默"
+      ],
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-003+AW-005#scent-wolf",
+      "skills": [
+        "寻香魅影",
+        "斩击",
+        "沉默"
+      ],
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-003+AW-005#scent-villager",
+      "skills": [
+        "寻香魅影",
+        "斩击",
+        "沉默"
+      ],
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-003+AW-006#scent-witch",
+      "skills": [
+        "寻香魅影",
+        "斩击",
+        "烈焰重生"
+      ],
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-003+AW-006#scent-hunter",
+      "skills": [
+        "寻香魅影",
+        "斩击",
+        "烈焰重生"
+      ],
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-003+AW-006#scent-wolf",
+      "skills": [
+        "寻香魅影",
+        "斩击",
+        "烈焰重生"
+      ],
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-003+AW-006#scent-villager",
+      "skills": [
+        "寻香魅影",
+        "斩击",
+        "烈焰重生"
+      ],
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-004+AW-005#scent-witch",
+      "skills": [
+        "寻香魅影",
+        "守护",
+        "沉默"
+      ],
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-004+AW-005#scent-hunter",
+      "skills": [
+        "寻香魅影",
+        "守护",
+        "沉默"
+      ],
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-004+AW-005#scent-wolf",
+      "skills": [
+        "寻香魅影",
+        "守护",
+        "沉默"
+      ],
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-004+AW-005#scent-villager",
+      "skills": [
+        "寻香魅影",
+        "守护",
+        "沉默"
+      ],
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-004+AW-006#scent-witch",
+      "skills": [
+        "寻香魅影",
+        "守护",
+        "烈焰重生"
+      ],
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-004+AW-006#scent-hunter",
+      "skills": [
+        "寻香魅影",
+        "守护",
+        "烈焰重生"
+      ],
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-004+AW-006#scent-wolf",
+      "skills": [
+        "寻香魅影",
+        "守护",
+        "烈焰重生"
+      ],
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-002+AW-004+AW-006#scent-villager",
+      "skills": [
+        "寻香魅影",
+        "守护",
+        "烈焰重生"
+      ],
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@witch#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@witch#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@witch#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@witch#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@hunter#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@hunter#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@hunter#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@hunter#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@wolf#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@wolf#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@wolf#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@wolf#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@villager#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@villager#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@villager#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-003@villager#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "斩击"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@witch#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@witch#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@witch#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@witch#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@hunter#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@hunter#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@hunter#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@hunter#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@wolf#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@wolf#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@wolf#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@wolf#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@villager#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@villager#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@villager#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-004@villager#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "守护"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@witch#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@witch#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@witch#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@witch#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@hunter#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@hunter#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@hunter#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@hunter#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@wolf#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@wolf#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@wolf#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@wolf#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@villager#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@villager#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@villager#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-005@villager#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "沉默"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@witch#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@witch#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@witch#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@witch#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "witch",
+      "mirrorTargetName": "掌药者",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@hunter#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@hunter#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@hunter#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@hunter#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "hunter",
+      "mirrorTargetName": "游侠",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@wolf#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@wolf#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@wolf#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@wolf#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "wolf",
+      "mirrorTargetName": "夜枭",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@villager#scent-witch",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "witch",
+      "scentHolderRoleName": "掌药者",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@villager#scent-hunter",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "hunter",
+      "scentHolderRoleName": "游侠",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@villager#scent-wolf",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "wolf",
+      "scentHolderRoleName": "夜枭",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+    },
+    {
+      "key": "AW-001+AW-002+AW-006@villager#scent-villager",
+      "skills": [
+        "万镜",
+        "寻香魅影",
+        "烈焰重生"
+      ],
+      "mirrorTarget": "villager",
+      "mirrorTargetName": "平民",
+      "scentHolderRole": "villager",
+      "scentHolderRoleName": "平民",
+      "status": "pending",
+      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
     }
   ],
   "baseMatrixSummary": {
