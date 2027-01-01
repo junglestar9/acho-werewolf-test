@@ -1939,11 +1939,11 @@
         "复活",
         "移花接木"
       ],
-      "status": "pending",
+      "status": "running",
       "number": 114,
-      "branch": "qa/three-effect-general-batch-11-20270102",
-      "workflowRun": 53172253367,
-      "notes": "首夜言灵师操作超时(role_turn_expired)，已清理房间，下一批优先重试；不计通过。",
+      "branch": "qa/three-effect-general-batch-12-20270102",
+      "workflowRun": 53178113170,
+      "notes": "第十二批最后六组串行实测已提交；超时项目优先重试。",
       "failedRoom": "160879",
       "failedJob": 164656864761,
       "failedRun": 53172253367
@@ -1972,8 +1972,11 @@
         "移花接木",
         "遗志"
       ],
-      "status": "pending",
-      "number": 116
+      "status": "running",
+      "number": 116,
+      "branch": "qa/three-effect-general-batch-12-20270102",
+      "workflowRun": 53178113170,
+      "notes": "第十二批最后六组串行实测已提交；超时项目优先重试。"
     },
     {
       "key": "SHIJIAN+FUHUO+YIHUAJEMU",
@@ -1982,8 +1985,11 @@
         "复活",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 117
+      "status": "running",
+      "number": 117,
+      "branch": "qa/three-effect-general-batch-12-20270102",
+      "workflowRun": 53178113170,
+      "notes": "第十二批最后六组串行实测已提交；超时项目优先重试。"
     },
     {
       "key": "SHIJIAN+FUHUO+YIZHI",
@@ -1992,8 +1998,11 @@
         "复活",
         "遗志"
       ],
-      "status": "pending",
-      "number": 118
+      "status": "running",
+      "number": 118,
+      "branch": "qa/three-effect-general-batch-12-20270102",
+      "workflowRun": 53178113170,
+      "notes": "第十二批最后六组串行实测已提交；超时项目优先重试。"
     },
     {
       "key": "SHIJIAN+YIHUAJEMU+YIZHI",
@@ -2002,8 +2011,11 @@
         "移花接木",
         "遗志"
       ],
-      "status": "pending",
-      "number": 119
+      "status": "running",
+      "number": 119,
+      "branch": "qa/three-effect-general-batch-12-20270102",
+      "workflowRun": 53178113170,
+      "notes": "第十二批最后六组串行实测已提交；超时项目优先重试。"
     },
     {
       "key": "FUHUO+YIHUAJEMU+YIZHI",
@@ -2012,8 +2024,11 @@
         "移花接木",
         "遗志"
       ],
-      "status": "pending",
-      "number": 120
+      "status": "running",
+      "number": 120,
+      "branch": "qa/three-effect-general-batch-12-20270102",
+      "workflowRun": 53178113170,
+      "notes": "第十二批最后六组串行实测已提交；超时项目优先重试。"
     }
   ]
 }
