@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01 16:13 MYT",
+  "updated": "2027-01-01 16:24 MYT",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -60,11 +60,15 @@
         "视奸",
         "复活"
       ],
-      "status": "running",
+      "status": "blocked",
       "number": 4,
       "workflowRun": 53111964369,
       "branch": "qa/three-effect-revival-20270101",
-      "notes": "加速实测：神罚直杀、复活死者，重新存活后视奸应拒绝，再查看仍出局玩家。"
+      "notes": "已复活仍存活的掌药者被视奸接受且重新变为出局（真实缺陷）；独立房间已清理。修复暂存e0382d79da556523afcac8759f500642cd95e36d，待共享玩家接口部署确认和完整重测。",
+      "room": "264988",
+      "job": 164467693563,
+      "votes": "9/9",
+      "conflicts": 0
     },
     {
       "key": "BUXIN+FANTAN+FANSHUI",
