@@ -995,8 +995,10 @@
         "神罚",
         "复活"
       ],
-      "status": "pending",
-      "number": 59
+      "status": "running",
+      "number": 59,
+      "branch": "qa/three-effect-general-batch-06-20270101",
+      "notes": "第六批串行实测已提交，待运行。"
     },
     {
       "key": "FANTAN+SHENFA+YIHUAJEMU",
@@ -1005,8 +1007,10 @@
         "神罚",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 60
+      "status": "running",
+      "number": 60,
+      "branch": "qa/three-effect-general-batch-06-20270101",
+      "notes": "第六批串行实测已提交，待运行。"
     },
     {
       "key": "FANTAN+SHENFA+YIZHI",
@@ -1015,8 +1019,10 @@
         "神罚",
         "遗志"
       ],
-      "status": "pending",
-      "number": 61
+      "status": "running",
+      "number": 61,
+      "branch": "qa/three-effect-general-batch-06-20270101",
+      "notes": "第六批串行实测已提交，待运行。"
     },
     {
       "key": "FANTAN+SHIJIAN+FUHUO",
@@ -1025,8 +1031,10 @@
         "视奸",
         "复活"
       ],
-      "status": "pending",
-      "number": 62
+      "status": "running",
+      "number": 62,
+      "branch": "qa/three-effect-general-batch-06-20270101",
+      "notes": "第六批串行实测已提交，待运行。"
     },
     {
       "key": "FANTAN+SHIJIAN+YIHUAJEMU",
@@ -1035,8 +1043,10 @@
         "视奸",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 63
+      "status": "running",
+      "number": 63,
+      "branch": "qa/three-effect-general-batch-06-20270101",
+      "notes": "第六批串行实测已提交，待运行。"
     },
     {
       "key": "FANTAN+SHIJIAN+YIZHI",
@@ -1045,8 +1055,10 @@
         "视奸",
         "遗志"
       ],
-      "status": "pending",
-      "number": 64
+      "status": "running",
+      "number": 64,
+      "branch": "qa/three-effect-general-batch-06-20270101",
+      "notes": "第六批串行实测已提交，待运行。"
     },
     {
       "key": "FANTAN+FUHUO+YIHUAJEMU",
@@ -1055,8 +1067,10 @@
         "复活",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 65
+      "status": "running",
+      "number": 65,
+      "branch": "qa/three-effect-general-batch-06-20270101",
+      "notes": "第六批串行实测已提交，待运行。"
     },
     {
       "key": "FANTAN+FUHUO+YIZHI",
@@ -1065,8 +1079,10 @@
         "复活",
         "遗志"
       ],
-      "status": "pending",
-      "number": 66
+      "status": "running",
+      "number": 66,
+      "branch": "qa/three-effect-general-batch-06-20270101",
+      "notes": "第六批串行实测已提交，待运行。"
     },
     {
       "key": "FANTAN+YIHUAJEMU+YIZHI",
@@ -1075,8 +1091,10 @@
         "移花接木",
         "遗志"
       ],
-      "status": "pending",
-      "number": 67
+      "status": "running",
+      "number": 67,
+      "branch": "qa/three-effect-general-batch-06-20270101",
+      "notes": "第六批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+HUANSHUAI+DIANSHICHENGSHA",
@@ -1085,8 +1103,10 @@
         "换帅",
         "点石成渣"
       ],
-      "status": "pending",
-      "number": 68
+      "status": "running",
+      "number": 68,
+      "branch": "qa/three-effect-general-batch-06-20270101",
+      "notes": "第六批串行实测已提交，待运行。"
     },
     {
       "key": "FANSHUI+HUANSHUAI+SHENFA",
