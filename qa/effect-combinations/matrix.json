@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01 18:34 MYT",
+  "updated": "2027-01-01 18:47 MYT",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -417,11 +417,15 @@
         "点石成渣",
         "神罚"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 25,
       "workflowRun": 53124487438,
       "branch": "qa/three-effect-general-batch-02-20270101",
-      "notes": "Echo v97通用三卡批次02；已完整验证的普通夜间技能后续超时可按正常回合处理。"
+      "notes": "三张效果真实消耗验证，光明胜、零冲突、房间清理。",
+      "room": "747297",
+      "job": 164506957967,
+      "votes": "24/24",
+      "conflicts": 0
     },
     {
       "key": "BUXIN+DIANSHICHENGSHA+SHIJIAN",
@@ -430,11 +434,15 @@
         "点石成渣",
         "视奸"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 26,
       "workflowRun": 53124487438,
       "branch": "qa/three-effect-general-batch-02-20270101",
-      "notes": "Echo v97通用三卡批次02；已完整验证的普通夜间技能后续超时可按正常回合处理。"
+      "notes": "三张效果真实消耗验证，光明胜、零冲突、房间清理。",
+      "room": "316768",
+      "job": 164506957893,
+      "votes": "36/36",
+      "conflicts": 0
     },
     {
       "key": "BUXIN+DIANSHICHENGSHA+FUHUO",
@@ -443,11 +451,15 @@
         "点石成渣",
         "复活"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 27,
       "workflowRun": 53124487438,
       "branch": "qa/three-effect-general-batch-02-20270101",
-      "notes": "Echo v97通用三卡批次02；已完整验证的普通夜间技能后续超时可按正常回合处理。"
+      "notes": "三张效果真实消耗验证，光明胜、零冲突、房间清理。",
+      "room": "896400",
+      "job": 164506957912,
+      "votes": "38/38",
+      "conflicts": 0
     },
     {
       "key": "BUXIN+DIANSHICHENGSHA+YIHUAJEMU",
