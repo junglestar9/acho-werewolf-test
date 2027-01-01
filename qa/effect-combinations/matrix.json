@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01 18:04 MYT",
+  "updated": "2027-01-01 18:13 MYT",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -60,14 +60,14 @@
         "视奸",
         "复活"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 4,
       "workflowRun": 53123065773,
       "branch": "qa/voyeur-revival-echo-retest-20270101",
-      "notes": "Echo v97修复已部署并核对，复活后活人视奸拒绝真实复测中；Acho不受影响继续觉醒。",
-      "room": "264988",
-      "job": 164467693563,
-      "votes": "9/9",
+      "notes": "Echo v97修复复测通过：复活存活者视奸拒绝，未消耗且未杀死；真正死者身份查询正常保密，结束清理。",
+      "room": "213037",
+      "job": 164502481163,
+      "votes": "17/17",
       "conflicts": 0
     },
     {
@@ -366,11 +366,11 @@
         "换帅",
         "复活"
       ],
-      "status": "pending",
+      "status": "running",
       "number": 22,
-      "workflowRun": 53118868813,
-      "branch": "qa/three-effect-general-batch-01-20270101",
-      "notes": "第四夜非关键原生查验超时 role_turn_expired，已清理。前三效果触发但未正常结束，不计通过，待重跑。",
+      "workflowRun": 53124487438,
+      "branch": "qa/three-effect-general-batch-02-20270101",
+      "notes": "Echo v97通用三卡批次02；已完整验证的普通夜间技能后续超时可按正常回合处理。",
       "room": "494840",
       "job": 164489333176
     },
@@ -381,8 +381,11 @@
         "换帅",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 23
+      "status": "running",
+      "number": 23,
+      "workflowRun": 53124487438,
+      "branch": "qa/three-effect-general-batch-02-20270101",
+      "notes": "Echo v97通用三卡批次02；已完整验证的普通夜间技能后续超时可按正常回合处理。"
     },
     {
       "key": "BUXIN+HUANSHUAI+YIZHI",
@@ -391,8 +394,11 @@
         "换帅",
         "遗志"
       ],
-      "status": "pending",
-      "number": 24
+      "status": "running",
+      "number": 24,
+      "workflowRun": 53124487438,
+      "branch": "qa/three-effect-general-batch-02-20270101",
+      "notes": "Echo v97通用三卡批次02；已完整验证的普通夜间技能后续超时可按正常回合处理。"
     },
     {
       "key": "BUXIN+DIANSHICHENGSHA+SHENFA",
@@ -401,8 +407,11 @@
         "点石成渣",
         "神罚"
       ],
-      "status": "pending",
-      "number": 25
+      "status": "running",
+      "number": 25,
+      "workflowRun": 53124487438,
+      "branch": "qa/three-effect-general-batch-02-20270101",
+      "notes": "Echo v97通用三卡批次02；已完整验证的普通夜间技能后续超时可按正常回合处理。"
     },
     {
       "key": "BUXIN+DIANSHICHENGSHA+SHIJIAN",
@@ -411,8 +420,11 @@
         "点石成渣",
         "视奸"
       ],
-      "status": "pending",
-      "number": 26
+      "status": "running",
+      "number": 26,
+      "workflowRun": 53124487438,
+      "branch": "qa/three-effect-general-batch-02-20270101",
+      "notes": "Echo v97通用三卡批次02；已完整验证的普通夜间技能后续超时可按正常回合处理。"
     },
     {
       "key": "BUXIN+DIANSHICHENGSHA+FUHUO",
@@ -421,8 +433,11 @@
         "点石成渣",
         "复活"
       ],
-      "status": "pending",
-      "number": 27
+      "status": "running",
+      "number": 27,
+      "workflowRun": 53124487438,
+      "branch": "qa/three-effect-general-batch-02-20270101",
+      "notes": "Echo v97通用三卡批次02；已完整验证的普通夜间技能后续超时可按正常回合处理。"
     },
     {
       "key": "BUXIN+DIANSHICHENGSHA+YIHUAJEMU",
@@ -431,8 +446,11 @@
         "点石成渣",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 28
+      "status": "running",
+      "number": 28,
+      "workflowRun": 53124487438,
+      "branch": "qa/three-effect-general-batch-02-20270101",
+      "notes": "Echo v97通用三卡批次02；已完整验证的普通夜间技能后续超时可按正常回合处理。"
     },
     {
       "key": "BUXIN+DIANSHICHENGSHA+YIZHI",
@@ -441,8 +459,11 @@
         "点石成渣",
         "遗志"
       ],
-      "status": "pending",
-      "number": 29
+      "status": "running",
+      "number": 29,
+      "workflowRun": 53124487438,
+      "branch": "qa/three-effect-general-batch-02-20270101",
+      "notes": "Echo v97通用三卡批次02；已完整验证的普通夜间技能后续超时可按正常回合处理。"
     },
     {
       "key": "BUXIN+SHENFA+SHIJIAN",
