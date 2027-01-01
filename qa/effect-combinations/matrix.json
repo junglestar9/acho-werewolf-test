@@ -1939,11 +1939,14 @@
         "复活",
         "移花接木"
       ],
-      "status": "running",
+      "status": "pending",
       "number": 114,
       "branch": "qa/three-effect-general-batch-11-20270102",
       "workflowRun": 53172253367,
-      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
+      "notes": "首夜言灵师操作超时(role_turn_expired)，已清理房间，下一批优先重试；不计通过。",
+      "failedRoom": "160879",
+      "failedJob": 164656864761,
+      "failedRun": 53172253367
     },
     {
       "key": "SHENFA+FUHUO+YIZHI",
@@ -1952,11 +1955,15 @@
         "复活",
         "遗志"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 115,
       "branch": "qa/three-effect-general-batch-11-20270102",
       "workflowRun": 53172253367,
-      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
+      "notes": "三效果真实验证，分别消耗一次，光明胜，房间清理。",
+      "room": "567332",
+      "votes": "32/32",
+      "conflicts": 0,
+      "job": 164656864729
     },
     {
       "key": "SHENFA+YIHUAJEMU+YIZHI",
