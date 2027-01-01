@@ -862,19 +862,12 @@ Deno.serve(async req=>{
     if(!targetRow)return out({error:"voyeur_target_not_found"},404);
     if(String(targetRow.id)===String(actor.id))return out({error:"voyeur_self_not_allowed"},409);
     const engineTarget=(players||[]).find((p:any)=>String(p.id)===String(targetRow.id)||Number(p.seat)===targetSeat);
-    const eliminatedInHistory=(e.dayVoteHistory||[]).some((h:any)=>
-     (Array.isArray(h.eliminated)&&h.eliminated.some((d:any)=>Number(d.seat)===targetSeat))||
-     Number(h.eliminatedSeat)===targetSeat
-    )||(e.nightHistory||[]).some((h:any)=>
-     Array.isArray(h.deathResults)&&h.deathResults.some((d:any)=>Number(d.target?.seat??d.seat)===targetSeat)
-    );
-    const targetIsEliminated=targetRow.is_alive===false||engineTarget?.alive===false||engineTarget?.is_alive===false||eliminatedInHistory;
+    // An elimination history entry is not a permanent death: a later revival can make
+    // the same player alive. Only inspect a currently eliminated player. Fail closed
+    // if current sources disagree, and never let an identity lookup change target life.
+    const currentLifeFlags=[targetRow.is_alive,engineTarget?.alive,engineTarget?.is_alive].filter((value:any)=>typeof value==="boolean");
+    const targetIsEliminated=currentLifeFlags.length>0&&currentLifeFlags.every((value:any)=>value===false);
     if(!targetIsEliminated)return out({error:"voyeur_target_not_eliminated"},409);
-    // Reconcile stale alive flags when the authoritative elimination history confirms this seat.
-    if(eliminatedInHistory){
-     targetRow.is_alive=false;
-     if(engineTarget)engineTarget.alive=false;
-    }
     if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
     const targetRole=String(targetRow.private_state?.originalRole||targetRow.role||"unknown");
     const targetRoleName=NAMES[targetRole]||targetRole;
@@ -896,7 +889,7 @@ Deno.serve(async req=>{
     ];
     const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
      p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,
-     p_player_updates:[{player_id:actor.id,private_state:privateState},...(eliminatedInHistory?[{player_id:targetRow.id,is_alive:false}]:[])],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+     p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
     });
     if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
     return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name||"视奸",usageId,targetSeat,targetName,targetRole,targetRoleName,used:settlement?.usageCount??used+1,limit:2,version:settlement?.version,message:"voyeur_result_revealed"});

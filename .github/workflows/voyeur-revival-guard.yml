@@ -1,0 +1,12 @@
+name: Voyeur revival guard regression
+on:
+  push:
+    branches: [qa/voyeur-revival-guard-20270101]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/voyeur-revival-guard.test.cjs
