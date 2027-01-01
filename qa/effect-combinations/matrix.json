@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01 20:03 MYT",
+  "updated": "2027-01-01 20:24 MYT",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -740,10 +740,15 @@
         "反水",
         "复活"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 44,
       "branch": "qa/three-effect-general-batch-04-20270101",
-      "notes": "第四批串行真实实测已提交，待运行。"
+      "notes": "三张效果真实验证、光明胜、零冲突、房间清理。",
+      "room": "803444",
+      "workflowRun": 53133780517,
+      "job": 164535963640,
+      "votes": "35/35",
+      "conflicts": 0
     },
     {
       "key": "FANTAN+FANSHUI+YIHUAJEMU",
@@ -752,10 +757,15 @@
         "反水",
         "移花接木"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 45,
       "branch": "qa/three-effect-general-batch-04-20270101",
-      "notes": "第四批串行真实实测已提交，待运行。"
+      "notes": "三张效果真实验证、光明胜、零冲突、房间清理。",
+      "room": "540893",
+      "workflowRun": 53133780517,
+      "job": 164535963605,
+      "votes": "33/33",
+      "conflicts": 0
     },
     {
       "key": "FANTAN+FANSHUI+YIZHI",
@@ -764,10 +774,15 @@
         "反水",
         "遗志"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 46,
       "branch": "qa/three-effect-general-batch-04-20270101",
-      "notes": "第四批串行真实实测已提交，待运行。"
+      "notes": "三张效果真实验证、光明胜、零冲突、房间清理。",
+      "room": "127010",
+      "workflowRun": 53133780517,
+      "job": 164535963491,
+      "votes": "30/30",
+      "conflicts": 0
     },
     {
       "key": "FANTAN+HUANSHUAI+DIANSHICHENGSHA",
