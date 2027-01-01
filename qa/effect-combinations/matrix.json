@@ -1888,11 +1888,15 @@
         "复活",
         "遗志"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 111,
       "branch": "qa/three-effect-general-batch-11-20270102",
       "workflowRun": 53172253367,
-      "notes": "第十一批串行实测已提交，待运行；超时项目优先重试。"
+      "notes": "三效果实际验证且分别消耗一次，光明胜，房间清理。",
+      "room": "837066",
+      "votes": "35/35",
+      "conflicts": 0,
+      "job": 164656864769
     },
     {
       "key": "SHENFA+SHIJIAN+YIHUAJEMU",
