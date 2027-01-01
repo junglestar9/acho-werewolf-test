@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01 21:36 MYT",
+  "updated": "2027-01-01 21:47 MYT",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -1029,10 +1029,15 @@
         "神罚",
         "遗志"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 61,
       "branch": "qa/three-effect-general-batch-06-20270101",
-      "notes": "第六批串行实测已提交，待运行。"
+      "notes": "三张效果真实验证、光明胜、零冲突、房间清理。",
+      "room": "951821",
+      "workflowRun": 53144593374,
+      "job": 164569783730,
+      "votes": "27/27",
+      "conflicts": 0
     },
     {
       "key": "FANTAN+SHIJIAN+FUHUO",
@@ -1041,10 +1046,15 @@
         "视奸",
         "复活"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 62,
       "branch": "qa/three-effect-general-batch-06-20270101",
-      "notes": "第六批串行实测已提交，待运行。"
+      "notes": "三张效果真实验证、光明胜、零冲突、房间清理。",
+      "room": "800257",
+      "workflowRun": 53144593374,
+      "job": 164569783738,
+      "votes": "43/43",
+      "conflicts": 0
     },
     {
       "key": "FANTAN+SHIJIAN+YIHUAJEMU",
