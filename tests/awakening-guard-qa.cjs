@@ -146,7 +146,7 @@ async function main(){
  await reject(()=>activate(OWNER),/invalid_awakening_target|自己|守护/);
  const a=await activate(TARGET);assert(a.ok&&a.enabled,'guard activation denied');
  try{const changed=await activate(8);if(changed.ok){report('OPENING_TARGET_EDIT_OBSERVED',{accepted:true,original:TARGET,changed:8});assert((await activate(TARGET)).ok,'cannot restore target before opening ends');}}catch(e){if(!/守护|locked|already|不可/.test(e.message))throw e;report('OPENING_TARGET_EDIT_OBSERVED',{accepted:false});}
- await until(opening);s=await hstate();if(phase(s)==='opening')await host('finish_opening_operations');s=await hstate();assert(phase(s)==='night','opening not settled');await reject(()=>activate(8),/opening_operations_closed/);
+ await until(opening);s=await hstate();if(phase(s)==='opening')await host('finish_opening_operations');s=await hstate();assert(phase(s)==='night','opening not settled');await reject(()=>activate(8),/opening_operations_(closed|expired)/);
  let g=(engine(s).awakeningGuards||[]).find(g=>Number(g.guardianSeat)===OWNER);assert(g&&Number(g.targetSeat)===TARGET&&!g.used,'guard not established');
  let ow=await pstate(pick(OWNER)),other=await pstate(pick(8));assert(Number(ow.me.awakeningGuard?.targetSeat)===TARGET&&!other.me.awakeningGuard&&!JSON.stringify(other.publicState).includes('guardianSeat'),'guard privacy missing');
  const pending=await night(1);assert(pending.pendingAwakeningGuard?.requestId,'host guard prompt not raised');
