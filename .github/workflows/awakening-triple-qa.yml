@@ -1,0 +1,23 @@
+name: Acho independent awakening triples pilot
+on:
+  push:
+    branches: [qa/awakening-triple-pilot-20270101]
+permissions:
+  contents: read
+jobs:
+  qa:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        skills: ['AW-001,AW-002,AW-003','AW-001,AW-004,AW-006','AW-002,AW-005,AW-006']
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QA_URL: https://qhvndqlkoqvtleobukky.supabase.co
+      QA_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFodm5kcWxrb3F2dGxlb2J1a2t5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3ODQ5NDcsImV4cCI6MjExNDM2MDk0N30.6g__nLsK3rlH75xQxYcpNuvDneUb6h1oq0DlnOLLzw8'
+      QA_AWAKENINGS: ${{ matrix.skills }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/awakening-triple-qa.cjs
+      - run: node tests/awakening-triple-qa.cjs
