@@ -1749,11 +1749,14 @@
         "神罚",
         "视奸"
       ],
-      "status": "running",
+      "status": "pending",
       "number": 103,
       "branch": "qa/three-effect-general-batch-10-20270102",
       "workflowRun": 53166293277,
-      "notes": "第十批串行实测已提交，待运行。"
+      "notes": "首夜请求超时，非规则判定，测试房间已清理；下一批优先重试，不计通过。",
+      "failedRoom": "907428",
+      "failedJob": 164637987564,
+      "failedRun": 53166293277
     },
     {
       "key": "DIANSHICHENGSHA+SHENFA+FUHUO",
