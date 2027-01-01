@@ -1,7 +1,7 @@
 {
   "title": "狼声夜宴三效果卡实测矩阵",
   "scope": "10张卡任选3，120种无序组合；每局不同持有人，无觉醒，正常结算，逐局验证。只有完整真实测试通过进入passed。",
-  "updated": "2027-01-01 16:28 MYT",
+  "updated": "2027-01-01 16:36 MYT",
   "combinations": [
     {
       "key": "BUXIN+FANTAN+SHENFA",
@@ -77,11 +77,15 @@
         "反弹",
         "反水"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 5,
       "workflowRun": 53113121292,
       "branch": "qa/three-effect-rebound-batch-a-20270101",
-      "notes": "批次串行执行，max-parallel=1；此条可能尚在队列。"
+      "notes": "加速实测：毒药反弹被不信抵消且后续攻击正常；第三张卡独立实际触发，光明获胜、零冲突、清理完成。",
+      "room": "728650",
+      "job": 164471277818,
+      "votes": "22/22",
+      "conflicts": 0
     },
     {
       "key": "BUXIN+FANTAN+HUANSHUAI",
@@ -90,11 +94,15 @@
         "反弹",
         "换帅"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 6,
       "workflowRun": 53113121292,
       "branch": "qa/three-effect-rebound-batch-a-20270101",
-      "notes": "批次串行执行，max-parallel=1；此条可能尚在队列。"
+      "notes": "加速实测：毒药反弹被不信抵消且后续攻击正常；第三张卡独立实际触发，光明获胜、零冲突、清理完成。",
+      "room": "507592",
+      "job": 164471277436,
+      "votes": "30/30",
+      "conflicts": 0
     },
     {
       "key": "BUXIN+FANTAN+DIANSHICHENGSHA",
@@ -105,9 +113,9 @@
       ],
       "status": "running",
       "number": 7,
-      "workflowRun": 53113121292,
-      "branch": "qa/three-effect-rebound-batch-a-20270101",
-      "notes": "批次串行执行，max-parallel=1；此条可能尚在队列。"
+      "workflowRun": 53114273904,
+      "branch": "qa/three-effect-rebound-batch-b-20270101",
+      "notes": "初次990795昵称过长导致join_room invalid_input，未进入游戏，已清理；缩短昵称后排队重跑。"
     },
     {
       "key": "BUXIN+FANTAN+SHIJIAN",
@@ -116,8 +124,11 @@
         "反弹",
         "视奸"
       ],
-      "status": "pending",
-      "number": 8
+      "status": "running",
+      "number": 8,
+      "workflowRun": 53114273904,
+      "branch": "qa/three-effect-rebound-batch-b-20270101",
+      "notes": "官方主持加速，串行批次排队。"
     },
     {
       "key": "BUXIN+FANTAN+FUHUO",
@@ -126,8 +137,11 @@
         "反弹",
         "复活"
       ],
-      "status": "pending",
-      "number": 9
+      "status": "running",
+      "number": 9,
+      "workflowRun": 53114273904,
+      "branch": "qa/three-effect-rebound-batch-b-20270101",
+      "notes": "官方主持加速，串行批次排队。"
     },
     {
       "key": "BUXIN+FANTAN+YIHUAJEMU",
@@ -136,8 +150,11 @@
         "反弹",
         "移花接木"
       ],
-      "status": "pending",
-      "number": 10
+      "status": "running",
+      "number": 10,
+      "workflowRun": 53114273904,
+      "branch": "qa/three-effect-rebound-batch-b-20270101",
+      "notes": "官方主持加速，串行批次排队。"
     },
     {
       "key": "BUXIN+FANTAN+YIZHI",
@@ -146,8 +163,11 @@
         "反弹",
         "遗志"
       ],
-      "status": "pending",
-      "number": 11
+      "status": "running",
+      "number": 11,
+      "workflowRun": 53114273904,
+      "branch": "qa/three-effect-rebound-batch-b-20270101",
+      "notes": "官方主持加速，串行批次排队。"
     },
     {
       "key": "BUXIN+FANSHUI+HUANSHUAI",
