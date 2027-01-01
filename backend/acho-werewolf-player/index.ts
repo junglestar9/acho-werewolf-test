@@ -1172,11 +1172,29 @@ Deno.serve(async req=>{
    if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_pass"||a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_submitted"},409);
    actions.push({type:"witch_pass",playerId:actor.id,targetPlayerId:null,createdAt:new Date().toISOString(),skillSource:copiedRole==="witch"?"万镜复制":stolenRoleSkill==="witch"?"移花接木":"native"});
    e.actions=actions;
-   e.nightStep=Number(e.nightStep??-1)+1;
-   if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.nightComplete=true;}else{e.activeRole=e.nightQueue[e.nightStep];}
-   e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;
-   e.wolfTurnDeadline=e.activeRole==="wolf"?Date.now()+nightRoleDurationMs(e.activeRole):null;
-   e.roleTurnDeadline=(e.activeRole==="seer"||e.activeRole==="witch"||e.activeRole==="hunter_scent")?Date.now()+nightRoleDurationMs(e.activeRole):null;
+   // WITCH_PASS_PENDING_BEGIN: a pass is private to its actor; don't close another holder's turn.
+   const otherWitchPending=players.some((p:any)=>{
+    if(!alive(p)||String(p.id)===String(actor.id))return false;
+    const row=(dbps||[]).find((x:any)=>String(x.id)===String(p.id));
+    if(!row||row.is_alive===false)return false;
+    if(actions.some((a:any)=>String(a.playerId)===String(p.id)&&["witch_pass","witch_save","witch_poison"].includes(a.type)))return false;
+    const ps=row.private_state||{};
+    const source=String(ps.stolenRoleSkill||"")==="witch"||String(ps.copiedRole||"")==="witch";
+    const borrowedAvailable=source&&(ps.stolenPotion?.type?ps.stolenPotion.used!==true:firstNight);
+    const nativeBlocked=firstNight&&(dbps||[]).some((x:any)=>(Object.values(x.private_state?.effectCardChoices||{}) as any[]).some((c:any)=>c?.yihuaResolved===true&&String(c.targetPlayerId)===String(p.id)));
+    const baseRole=String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||ps.awakeningBaseRole||p.originalRole||p.role||"");
+    const silenced=e.openingOperationsCompleted===true&&[...(Array.isArray(e.awakeningSilences)?e.awakeningSilences:[]),...(e.awakeningSilence?.enabled?[e.awakeningSilence]:[])].some((item:any)=>item?.enabled&&String(item.targetPlayerId)===String(p.id));
+    const nativeAvailable=p.role==="witch"&&!nativeBlocked&&!isWolfFactionMember(p)&&!(silenced&&baseRole==="witch")&&!(baseRole==="witch"&&ps.awakeningSkillChoices?.["AW-002"]?.enabled===true)&&!(ps.used?.save===true&&ps.used?.poison===true);
+    return nativeAvailable||borrowedAvailable;
+   });
+   // WITCH_PASS_PENDING_END
+   if(!otherWitchPending){
+    e.nightStep=Number(e.nightStep??-1)+1;
+    if(e.nightStep>=e.nightQueue.length){e.activeRole=null;e.nightComplete=true;}else{e.activeRole=e.nightQueue[e.nightStep];}
+    e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;
+    e.wolfTurnDeadline=e.activeRole==="wolf"?Date.now()+nightRoleDurationMs(e.activeRole):null;
+    e.roleTurnDeadline=(e.activeRole==="seer"||e.activeRole==="witch"||e.activeRole==="hunter_scent")?Date.now()+nightRoleDurationMs(e.activeRole):null;
+   }
    const hs=structuredClone(r.host_state||{}),hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));
    hs.players=hostPlayers;hs.activeRole=e.activeRole;hs.nightStep=e.nightStep;hs.nightComplete=e.nightComplete;
    addPrivate("witch_action_ack",{action:"witch_pass",success:true,message:"本夜不使用药剂，药剂保留。"});
@@ -1199,7 +1217,8 @@ Deno.serve(async req=>{
   }
   if(!nativeRole&&copiedRoleAllowed&&privateState.copiedSkillUsed===true)return out({error:"万镜复制的言灵师技能已使用，本局不能再次查验"},409);
   if(e.activeRole!==actingRole)return out({error:"not_your_action_turn"},409);
-  if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
+    if(actingRole==="witch"&&actions.some((a:any)=>a.playerId===actor.id&&a.type==="witch_pass"))return out({error:"witch_action_already_submitted"},409);
+if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline))return out({error:"role_turn_expired"},409);}
   const effectiveAction=action==="wolf_vote"&&e.wolfRunoff?"wolf_runoff_vote":action;
   const scentSeerEnabled=awakeningScentSeer;
   const scentWitchDisabled=actor.role==="witch"&&String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.role)==="witch"&&actorRow.private_state?.awakeningSkillChoices?.["AW-002"]?.enabled===true;

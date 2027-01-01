@@ -1,0 +1,13 @@
+name: Witch pass and victory rule QA
+on:
+  push:
+    branches: [qa/witch-pass-victory-20270101]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/confirmed-victory-rule.cjs
+      - run: node tests/witch-pass-qa.cjs
