@@ -1,0 +1,17 @@
+name: Assignment frame polish QA
+on:
+  push:
+    branches: ['qa/assignment-frame-polish-20270102']
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/static-invariants.test.cjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 >/tmp/modal-polish-server.log 2>&1 &
+          node tests/assignment-frame-polish-qa.cjs

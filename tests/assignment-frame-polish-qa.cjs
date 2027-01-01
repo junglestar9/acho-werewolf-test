@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const assert=require('node:assert/strict');
+(async()=>{const browser=await chromium.launch({headless:true});for(const [width,height,zoom] of [[1366,768,1],[1366,768,0.9],[390,844,1]]){const page=await browser.newPage({viewport:{width,height}});
+await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8000/')?r.continue():r.abort());
+await page.goto('http://127.0.0.1:8000/crossborder-v1/host.html?entry=host',{waitUntil:'load'});
+await page.evaluate(z=>{document.body.style.zoom=z;document.querySelector('#playerAssignModal').classList.remove('hidden');document.querySelector('[data-assign-role="seer"]').click()},zoom);
+const sel='#playerAssignModal .assignment-connected-outline';
+await page.waitForFunction(()=>document.querySelector('.assignment-connected-outline')?.dataset.activeTab==='role'&&document.querySelector('.assignment-connected-outline path')?.getAttribute('d')?.length>40);
+const first=await page.locator(sel+' path').getAttribute('d');assert(Number(first.split(' ')[1])<30,'first contour should start at active tab left edge, not right panel: '+first);
+for(const name of ['role','awakening','effects']){await page.locator('[data-assignment-tab="'+name+'"]').click();await page.waitForFunction(n=>document.querySelector('.assignment-connected-outline')?.dataset.activeTab===n,name);
+const p=page.locator('[data-assignment-pane="'+name+'"]');assert(await p.isVisible());const c=await p.evaluate(el=>({background:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,shadow:getComputedStyle(el).boxShadow}));assert.deepEqual(c,{background:'rgba(0, 0, 0, 0)',border:'0px',shadow:'none'});
+const path=await page.locator(sel+' path').getAttribute('d');assert(path.includes('Q'));if(name!=='role')assert.notEqual(path,first);}
+await page.locator('[data-assignment-tab="role"]').click();await page.waitForFunction(()=>document.querySelector('.assignment-connected-outline')?.dataset.activeTab==='role');
+const d=await page.evaluate(()=>{const a=document.querySelector('[data-assign-role="villager"]').getBoundingClientRect(),b=document.querySelector('[data-assign-role="hunter"]').getBoundingClientRect();return{widthA:a.width,widthB:b.width,active:document.querySelector('.assignment-role-option.active')?.dataset.assignRole}});assert(Math.abs(d.widthA-d.widthB)<1.5);assert.equal(d.active,'seer');await page.close();console.log('ASSIGNMENT POLISH PASS '+width+'x'+height+' zoom='+zoom+' continuous first tab, no nested panel, all tabs preserved');}await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
