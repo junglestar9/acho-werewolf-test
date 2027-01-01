@@ -1715,11 +1715,15 @@
         "复活",
         "遗志"
       ],
-      "status": "running",
+      "status": "passed",
       "number": 101,
       "branch": "qa/three-effect-general-batch-10-20270102",
       "workflowRun": 53166293277,
-      "notes": "第十批串行实测已提交，待运行。"
+      "notes": "三效果实际验证且分别消耗一次，光明胜，房间清理。",
+      "room": "215310",
+      "votes": "35/35",
+      "conflicts": 0,
+      "job": 164637987708
     },
     {
       "key": "HUANSHUAI+YIHUAJEMU+YIZHI",
