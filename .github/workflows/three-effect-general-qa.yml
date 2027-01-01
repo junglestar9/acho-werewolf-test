@@ -1,7 +1,7 @@
-name: Accelerated general three-effect combos 08
+name: Accelerated general three-effect combos 09
 on:
   push:
-    branches: [qa/three-effect-general-batch-08-20270101]
+    branches: [qa/three-effect-general-batch-09-20270101]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        cards: ['FANSHUI,DIANSHICHENGSHA,FUHUO', 'FANSHUI,SHENFA,FUHUO', 'FANSHUI,SHENFA,YIHUAJEMU', 'FANSHUI,SHENFA,YIZHI', 'FANSHUI,SHIJIAN,FUHUO', 'FANSHUI,SHIJIAN,YIHUAJEMU', 'FANSHUI,SHIJIAN,YIZHI', 'FANSHUI,FUHUO,YIHUAJEMU', 'FANSHUI,FUHUO,YIZHI', 'FANSHUI,YIHUAJEMU,YIZHI']
+        cards: ['HUANSHUAI,DIANSHICHENGSHA,SHENFA', 'HUANSHUAI,DIANSHICHENGSHA,SHIJIAN', 'HUANSHUAI,DIANSHICHENGSHA,FUHUO', 'HUANSHUAI,DIANSHICHENGSHA,YIHUAJEMU', 'HUANSHUAI,DIANSHICHENGSHA,YIZHI', 'HUANSHUAI,SHENFA,SHIJIAN', 'HUANSHUAI,SHENFA,FUHUO', 'HUANSHUAI,SHENFA,YIHUAJEMU', 'HUANSHUAI,SHENFA,YIZHI', 'HUANSHUAI,SHIJIAN,FUHUO']
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
