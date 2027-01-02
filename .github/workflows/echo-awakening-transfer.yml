@@ -1,7 +1,7 @@
-name: Echo awakening transfer case 151
+name: Echo awakening transfer case 151 retry
 on:
   push:
-    branches: [qa/echo-awakening-transfer-151-20270102]
+    branches: [qa/echo-awakening-transfer-151-retry-20270102]
 permissions:
   contents: read
 concurrency:
