@@ -1,5 +1,12 @@
 import { flameV2,registerFlameGrace,flameTargetBlocked } from "./flame-grace.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
+
+// Room-scoped action durations in seconds. The current game keeps the saved values.
+const TIMING_SPEC:Record<string,[number,number,number]>={"opening":[60,10,600],"wolf":[20,5,180],"wolfRunoff":[10,5,180],"seer":[10,5,180],"witch":[10,5,180],"hunter":[10,5,180],"speech":[20,5,600],"discussion":[300,10,1800],"vote":[20,5,180],"runoff":[10,5,180]};
+function timingSeconds(engine:any,key:string):number{const spec=TIMING_SPEC[key];if(!spec)return 0;const n=engine?.timingSettings?.[key];return typeof n==="number"&&Number.isInteger(n)&&n>=spec[1]&&n<=spec[2]?n:spec[0];}
+function timingMs(engine:any,key:string):number{return timingSeconds(engine,key)*1000;}
+function timingSnapshot(engine:any){return Object.fromEntries(Object.keys(TIMING_SPEC).map(key=>[key,timingSeconds(engine,key)]));}
+function nightRoleTimingKey(role:string):string{return role==="hunter_scent"?"hunter":role;}
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -40,6 +47,15 @@ Deno.serve(async req=>{
   const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code).maybeSingle();
   if(re)throw re;if(!r||new Date(r.expires_at).getTime()<=Date.now())return out({error:"room_not_found_or_expired"},404);
   const hostAuth=await authenticateHostSession(r.id,token,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
+  if(String(b.action||"")==="set_timing_settings"){
+   if(!["waiting","ended"].includes(r.status))return out({error:"timing_settings_game_running"},409);
+   const values=b.timingSettings,keys=Object.keys(TIMING_SPEC);
+   if(!values||typeof values!=="object"||Array.isArray(values)||Object.keys(values).length!==keys.length||keys.some(key=>{const n=values[key],spec=TIMING_SPEC[key];return typeof n!=="number"||!Number.isInteger(n)||n<spec[1]||n>spec[2]}))return out({error:"invalid_timing_settings"},400);
+   const timingSettings=Object.fromEntries(keys.map(key=>[key,values[key]])),engine={...(r.engine_state||{}),timingSettings},publicState={...(r.public_state||{}),timingSettings},hostState={...(r.host_state||{}),timingSettings};
+   const {data:version,error:commitError}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:engine,p_public_state:publicState,p_host_state:hostState,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:[{audience:"host",event_type:"timing_settings_updated",payload:{timingSettings}}]});
+   if(commitError){if(commitError.code==="40001")return out({error:"state_conflict_retry"},409);throw commitError;}
+   return out({ok:true,version,timingSettings});
+  }
   if(String(b.action||"")==="clear_usage_records"){
    const gameStartMs=Number(r.engine_state?.gameStartedAt||0);
    if(!Number.isFinite(gameStartMs)||gameStartMs<=0)return out({error:"current_game_not_started"},409);
@@ -245,7 +261,7 @@ Deno.serve(async req=>{
    const skippedBots=e.testModeEnabled===true?allAlive.filter((p:any)=>p.isBot):[];
    const speakerSeats=allAlive.filter((p:any)=>!skippedBots.some((bot:any)=>bot.id===p.id)).map((p:any)=>p.seat);
    const now=Date.now();
-   e.dayFlow={stage:speakerSeats.length?"speech":"speech_complete",speakerSeats,index:0,currentSeat:speakerSeats[0]??null,deadline:speakerSeats.length?now+20000:0,startedAt:now,speakerDuration:20000};
+   e.dayFlow={stage:speakerSeats.length?"speech":"speech_complete",speakerSeats,index:0,currentSeat:speakerSeats[0]??null,deadline:speakerSeats.length?now+timingMs(e,"speech"):0,startedAt:now,speakerDuration:timingMs(e,"speech")};
    hs.daySpeakerMessage=speakerSeats.length?"天亮了，按号码顺序依次发言":"测试人机已自动略过发言，等待主持人开始讨论";
    if(speakerSeats.length)screenEvent("day_flow_started",{stage:"speech",seat:speakerSeats[0],deadline:e.dayFlow.deadline,round:e.round||0});
    else screenEvent("day_speech_complete",{stage:"speech_complete",round:e.round||0});
@@ -260,7 +276,7 @@ Deno.serve(async req=>{
    flow.speakerSeats=seats;flow.index=index;
    if(index>=seats.length){flow.currentSeat=null;flow.stage="speech_complete";flow.deadline=0;
     screenEvent("day_speech_complete",{stage:"speech_complete",round:e.round||0});hostEvent("day_speech_complete",{stage:"speech_complete"});
-   }else{flow.currentSeat=seats[index];flow.deadline=Date.now()+20000;flow.speakerDuration=20000;
+   }else{flow.currentSeat=seats[index];flow.deadline=Date.now()+timingMs(e,"speech");flow.speakerDuration=timingMs(e,"speech");
     const speaker=players.find((p:any)=>p.seat===flow.currentSeat&&alive(p));
     hs.daySpeakerMessage=`请 ${speaker?.seat}号玩家 ${speaker?.name} 开始发言`;
     screenEvent("day_speaker_selected",{seat:speaker?.seat,name:speaker?.name,message:hs.daySpeakerMessage,phase,round:e.round||0});
@@ -270,13 +286,13 @@ Deno.serve(async req=>{
    const flow=e.dayFlow;
    if(phase!=="day"||!flow||!["speech","speech_complete"].includes(flow.stage))return out({error:"speech_not_active"},409);
    // Host may force-end individual speeches and start the public discussion timer at any time.
-   const now=Date.now();flow.stage="discussion";flow.currentSeat=null;flow.deadline=now+300000;flow.discussionStartedAt=now;
+   const now=Date.now();flow.stage="discussion";flow.currentSeat=null;flow.deadline=now+timingMs(e,"discussion");flow.discussionStartedAt=now;
    screenEvent("day_discussion_started",{stage:"discussion",deadline:flow.deadline,round:e.round||0});
    hostEvent("day_discussion_started",{deadline:flow.deadline});
   }else if(action==="start_day_voting"){
    const flow=e.dayFlow;
    if(phase!=="day"||!flow||flow.stage!=="discussion")return out({error:"discussion_not_active"},409);
-   flow.stage="voting";flow.deadline=Date.now()+20000;e.phase="voting";e.actions=[];e.lastVoteResults=[];
+   flow.stage="voting";flow.deadline=Date.now()+timingMs(e,"vote");e.phase="voting";e.actions=[];e.lastVoteResults=[];
    screenEvent("day_voting_started",{stage:"voting",deadline:flow.deadline,round:e.round||0});
    hostEvent("day_voting_started",{deadline:flow.deadline});
   }else if(action==="day_flow_tick"){
@@ -289,7 +305,7 @@ Deno.serve(async req=>{
    }else if(flow.stage==="speech_complete"){
     return out({error:"speech_already_complete"},409);
    }else if(flow.stage==="discussion"){
-    flow.stage="voting";flow.deadline=now+20000;phase="voting";e.phase="voting";e.actions=[];e.lastVoteResults=[];
+    flow.stage="voting";flow.deadline=now+timingMs(e,"vote");phase="voting";e.phase="voting";e.actions=[];e.lastVoteResults=[];
     screenEvent("day_discussion_started",{stage:"discussion",deadline:flow.deadline,round:e.round||0});
     hostEvent("day_discussion_started",{deadline:flow.deadline});
    }else return out({error:"day_flow_stage_invalid"},409);
@@ -583,7 +599,7 @@ Deno.serve(async req=>{
     return {id:p.id,seat:p.seat,name:p.display_name,role,originalRole:role,awakeningBaseRole:role,alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null,faction:role==="wolf"?"wolf":"good",factionAlias:null,effectCards,effectCardsUsed:0,awakeningSkills,awakeningSplitCardId,awakeningSkillChoices:{}};
    });
    e.nightMode=e.nightMode||"auto";e.dayMode=e.dayMode||"auto";
-   e.players=ep;e.dayFlow=null;delete e.awakeningSilence;e.awakeningSilences=[];e.awakeningGuards=[];e.awakeningGuardResolutions={};e.pendingAwakeningGuard=null;e.pendingDayDeath=null;e.pendingAwakeningFlame=null;e.awakeningFlameUsed={};e.awakeningFlameResolutions={};e.awakeningFlameHistory=[];e.awakeningFlameRuleVersion=2;e.awakeningFlameGrace={};delete e.awakeningFlameDayBoundary;delete e.pendingNightFlameProtectedTargets;e.awakeningSlashUsed=false;e.gameStartedAt=Date.now();e.status="in_game";e.phase="opening";e.openingOperationsDeadline=Date.now()+60000;e.openingOperationsCompleted=false;e.pendingEffectCardApprovals=[];e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="lobby";hs.screenTitle="第一夜";hs.screenMessage="第一夜即将开始。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.lastNight=null;e.nightHistory=[];e.dayVoteHistory=[];e.lastVoteResults=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
+   e.players=ep;e.dayFlow=null;delete e.awakeningSilence;e.awakeningSilences=[];e.awakeningGuards=[];e.awakeningGuardResolutions={};e.pendingAwakeningGuard=null;e.pendingDayDeath=null;e.pendingAwakeningFlame=null;e.awakeningFlameUsed={};e.awakeningFlameResolutions={};e.awakeningFlameHistory=[];e.awakeningFlameRuleVersion=2;e.awakeningFlameGrace={};delete e.awakeningFlameDayBoundary;delete e.pendingNightFlameProtectedTargets;e.awakeningSlashUsed=false;e.gameStartedAt=Date.now();e.status="in_game";e.phase="opening";e.timingSettings=timingSnapshot(e);e.openingOperationsDeadline=Date.now()+timingMs(e,"opening");e.openingOperationsCompleted=false;e.pendingEffectCardApprovals=[];e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="lobby";hs.screenTitle="第一夜";hs.screenMessage="第一夜即将开始。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.lastNight=null;e.nightHistory=[];e.dayVoteHistory=[];e.lastVoteResults=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
    e.nightQueue=["wolf","witch","seer"].filter(role=>ep.some((p:any)=>p.alive&&p.role===role));e.nightStep=-1;e.activeRole=null;e.wolfTurnDeadline=null;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfVoteFinalType=null;e.nightComplete=e.nightQueue.length===0;
    status="in_game";phase="opening";
    updates=ep.map((p:any)=>({player_id:p.id,role:p.role,is_alive:true,private_state:{...(players.find((x:any)=>x.id===p.id)?.private_state||{}),isTestBot:!!p.isBot,testBotToken:players.find((x:any)=>x.id===p.id)?.private_state?.testBotToken||null,avatar:players.find((x:any)=>x.id===p.id)?.private_state?.avatar||null,customAvatar:players.find((x:any)=>x.id===p.id)?.private_state?.customAvatar||null,used:p.used,privateResult:null,lastWords:null,originalRole:p.role,awakeningBaseRole:p.role,faction:p.faction,factionAlias:null,effectCards:p.effectCards,effectCardsUsed:0,effectCardUsageIds:[],awakeningSkills:p.awakeningSkills,awakeningSplitCardId:p.awakeningSplitCardId||null,awakeningSkillChoices:{},effectCardChoices:{}}}));
@@ -642,8 +658,8 @@ Deno.serve(async req=>{
    if(Date.now()<Number(e.roleIntroDeadline))return out({error:"role_intro_not_expired"},409);
    const role=e.pendingRole;
    e.activeRole=role;e.pendingRole=null;e.roleIntroDeadline=null;
-   e.wolfTurnDeadline=role==="wolf"?Date.now()+20000:null;
-   e.roleTurnDeadline=(role==="seer"||role==="witch"||role==="hunter_scent")?Date.now()+10000:null;
+   e.wolfTurnDeadline=role==="wolf"?Date.now()+timingMs(e,"wolf"):null;
+   e.roleTurnDeadline=(role==="seer"||role==="witch"||role==="hunter_scent")?Date.now()+timingMs(e,nightRoleTimingKey(role)):null;
    hostEvent("night_role_activated",{role,roleName:role==="hunter_scent"?"寻香魅影狙击":NAMES[role],step:e.nightStep,automatic:true,source:"host_fallback"});
   }else if(action==="role_turn_timeout_fallback"){
    const role=String(b.expectedRole||""),step=Number(b.expectedStep);
@@ -669,7 +685,7 @@ Deno.serve(async req=>{
      const enginePlayer=(e.players||[]).find((player:any)=>String(player.id)===String(mirrorRow.id));
      if(enginePlayer)enginePlayer.stolenPotion=privateState.stolenPotion;
      updates.push({player_id:mirrorRow.id,private_state:privateState});
-     events.push({audience:"player_private",recipient_player_id:mirrorRow.id,event_type:"mirror_potion_auto_selected",payload:{potionType,autoSelected:true,message:potionType==="save"?"未在10秒内选择，系统随机给予解药，保留至之后符合条件的夜晚使用。":"未在10秒内选择，系统随机给予毒药，保留至之后符合条件的夜晚使用。"}});
+     events.push({audience:"player_private",recipient_player_id:mirrorRow.id,event_type:"mirror_potion_auto_selected",payload:{potionType,autoSelected:true,message:potionType==="save"?"未在规定时间内选择，系统随机给予解药，保留至之后符合条件的夜晚使用。":"未在规定时间内选择，系统随机给予毒药，保留至之后符合条件的夜晚使用。"}});
      hostEvent("mirror_potion_auto_selected",{playerId:mirrorRow.id,seat:mirrorRow.seat,potionType,autoSelected:true,source:"host_timeout_fallback"});
     }
    }

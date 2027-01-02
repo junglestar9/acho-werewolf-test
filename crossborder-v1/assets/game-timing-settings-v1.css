@@ -1,0 +1,23 @@
+#gameSessionControls .acho-timing-session-head{display:flex;align-items:center;justify-content:space-between;gap:12px}#gameSessionControls .acho-timing-session-head h3{margin:0}
+#gameSessionControls .acho-timing-open{width:auto;padding:8px 14px;white-space:nowrap;color:#e4c88b!important;border:1px solid #9f8253!important;background:#1b1813!important;margin-top:0}
+#achoTimingSettingsDialog{box-sizing:border-box;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 28px);overflow:auto;padding:22px;color:#f1dfbb;background:#151617;border:1px solid #b49763;border-radius:15px;box-shadow:0 18px 80px #000a;font:inherit}
+#achoTimingSettingsDialog::backdrop{background:#000b}
+#achoTimingSettingsDialog .acho-timing-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+#achoTimingSettingsDialog .acho-timing-heading h2{font-size:23px;margin:4px 0;color:#f1d395;letter-spacing:1px}
+#achoTimingSettingsDialog .acho-timing-heading span{font-size:11px;color:#9e8c6e}
+#achoTimingSettingsDialog #gameTimingClose{width:36px;height:36px;padding:0;background:transparent;border:1px solid #746044;color:#e9d6b0;font-size:24px}
+#achoTimingSettingsDialog .acho-timing-note{font-size:13px;line-height:1.55;color:#b4aa99;margin:10px 0 14px}
+#achoTimingSettingsDialog fieldset{min-width:0;border:1px solid #524535;border-radius:9px;padding:12px;margin:12px 0;background:#191a1a}
+#achoTimingSettingsDialog legend{color:#d7b978;font-weight:700;padding:0 8px;font-size:14px}
+#achoTimingSettingsDialog .acho-timing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
+#achoTimingSettingsDialog label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border-radius:6px;background:#101111;color:#d8cbb3;font-size:13px}
+#achoTimingSettingsDialog .acho-timing-input{display:flex;align-items:center;gap:4px}
+#achoTimingSettingsDialog input{box-sizing:border-box;width:64px;min-width:0;height:35px;background:#212121;border:1px solid #776440;border-radius:5px;color:#f8d996;font:inherit;text-align:center;padding:4px}
+#achoTimingSettingsDialog .acho-timing-input small{font-size:11px;color:#b8a98d}
+#achoTimingSettingsDialog .acho-timing-actions{display:flex;justify-content:flex-end;gap:9px}
+#achoTimingSettingsDialog .acho-timing-actions button{min-height:40px;padding:8px 16px;border-radius:6px}
+#achoTimingSettingsDialog #gameTimingSave{background:linear-gradient(135deg,#b28b47,#75582f);color:#fff4d9;border:1px solid #dbbd83}
+#achoTimingSettingsDialog #gameTimingReset{background:transparent;color:#d4c09b;border:1px solid #6a593f}
+#achoTimingSettingsDialog .acho-timing-feedback{min-height:20px;font-size:13px;color:#f5c47d;margin:8px 0}
+#achoTimingSettingsDialog :disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:540px){#achoTimingSettingsDialog{padding:15px;max-height:calc(100dvh - 16px)}#achoTimingSettingsDialog .acho-timing-grid{grid-template-columns:1fr;gap:7px}#achoTimingSettingsDialog fieldset{padding:9px;margin:10px 0}#achoTimingSettingsDialog label{padding:5px 8px}#achoTimingSettingsDialog input{height:32px}#achoTimingSettingsDialog .acho-timing-actions{position:sticky;bottom:0;background:#151617;padding-top:8px}}

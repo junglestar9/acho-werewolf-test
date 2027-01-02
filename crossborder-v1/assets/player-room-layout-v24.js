@@ -1,6 +1,8 @@
 /* UI-only adapter. Existing game renderers, data, requests and permission checks remain the authority. */
 (() => {
  'use strict';
+ const timingInitial={"opening":60,"wolf":20,"wolfRunoff":10,"seer":10,"witch":10,"hunter":10,"speech":20,"discussion":300,"vote":20,"runoff":10};const durationFor=(settings,key)=>{const n=Number(settings?.[key]);return Number.isInteger(n)&&n>0?n:timingInitial[key]||0;};
+
  const $=id=>document.getElementById(id),root=$('player');
  if(!root)return;
  const section=root.querySelector('.player-action-section'),identity=root.querySelector('.player-identity-section'),head=root.querySelector('.player-panel-header'),info=$('playerInfo'),side=root.querySelector('.player-profile-side');
@@ -53,7 +55,7 @@
   // Use the existing room status text; move the nickname into the dedicated profile only.
   if(p.status!=='ended'){const stage=p.status==='waiting'?'等待中':d.paused?'已暂停':phase==='opening'?'开局操作':phase==='night'?'第 '+(p.round||1)+' 夜':phase==='hunter'?'游侠反击':phase==='runoff'?'第 '+(p.round||1)+' 天 · 加投':phase==='voting'?'第 '+(p.round||1)+' 天 · 投票':'第 '+(p.round||1)+' 天 · 白天';info.textContent='房间 '+roomCode+' · '+m.seat+' 号 · '+stage}
   const nodes=[],add=(node,profile=false)=>{if(node&&!nodes.some(x=>x.node===node))nodes.push({node,profile})};
-  let title='等待主持人',label='开始操作',note='',deadline=0,duration=10,preparing=false,minutes=false,kind='';
+  const seconds=key=>durationFor(p.timingSettings,key);let title='等待主持人',label='开始操作',note='',deadline=0,duration=seconds('seer'),preparing=false,minutes=false,kind='';
   const nowMs=Number(now)||Date.now(),alive=m.alive!==false,round=Number(p.round||1),flow=p.dayFlow||{};
   const opening=$('playerOpeningTimer'),ownIntro=phase==='night'&&d.pendingRole&&Number(d.roleIntroDeadline)>nowMs&&[d.role,d.copiedRole,d.stolenRoleSkill].includes(d.pendingRole);
   const role=$('roleActionPopup'),wolf=$('wolfActionPopup'),hunter=$('hunterCountdown'),scent=$('scentHunterActionPopup');
@@ -61,21 +63,21 @@
   else if(p.status==='waiting'||phase==='waiting'){title='等待开局'}
   else if(d.paused){title='游戏已暂停'}
   else if(phase==='opening'){
-    title='开局操作';kind='opening';label='打开开局操作';deadline=Number(window.__playerOpeningDeadline||0);duration=60;
+    title='开局操作';kind='opening';label='打开开局操作';deadline=Number(window.__playerOpeningDeadline||0);duration=seconds('opening');
     if(opening&&!opening.hidden)add(opening);if(opening&&!opening.hidden&&$('playerInventory'))add($('playerInventory'),true);
     for(const id of ['playerYihuaTargetArea']){const n=$(id);if(n?.children.length)add(n)}
   }
   else if(ownIntro){title='即将行动';kind='intro';preparing=true;deadline=Number(d.roleIntroDeadline);duration=3;add($('roleIntroCountdown'))}
-  else if(phase==='night'&&alive&&wolf){title='夜枭行动';kind='wolf';label='开始袭击';deadline=Number(d.wolfTurnDeadline);duration=20;add($('wolfCountdown'));add(wolf)}
-  else if(phase==='night'&&alive&&role){title=role.firstElementChild?.textContent||'职业行动';kind='role';label=title.includes('查验')?'开始查验':'开始行动';deadline=Number(d.roleTurnDeadline);duration=10;add(role)}
-  else if(phase==='night'&&alive&&scent){title='寻香魅影 · 游侠狙击';kind='scentHunter';label='开始狙击';deadline=Number(d.hunterScentDeadline);duration=10;if(Number(d.roleIntroDeadline)>nowMs){deadline=Number(d.roleIntroDeadline);duration=3;preparing=true}add(scent)}
-  else if(phase==='hunter'&&hunter&&d.canHunterShot){title='游侠反击';kind='hunter';label='开始反击';deadline=Number(d.hunterTurnDeadline);duration=10;if(Number(d.hunterIntroDeadline)>nowMs){deadline=Number(d.hunterIntroDeadline);duration=3;preparing=true}add(hunter.parentElement)}
+  else if(phase==='night'&&alive&&wolf){title='夜枭行动';kind='wolf';label='开始袭击';deadline=Number(d.wolfTurnDeadline);duration=seconds(d.wolfRunoff?'wolfRunoff':'wolf');add($('wolfCountdown'));add(wolf)}
+  else if(phase==='night'&&alive&&role){title=role.firstElementChild?.textContent||'职业行动';kind='role';label=title.includes('查验')?'开始查验':'开始行动';deadline=Number(d.roleTurnDeadline);duration=seconds(title.includes('查验')?'seer':'witch');add(role)}
+  else if(phase==='night'&&alive&&scent){title='寻香魅影 · 游侠狙击';kind='scentHunter';label='开始狙击';deadline=Number(d.hunterScentDeadline);duration=seconds('hunter');if(Number(d.roleIntroDeadline)>nowMs){deadline=Number(d.roleIntroDeadline);duration=3;preparing=true}add(scent)}
+  else if(phase==='hunter'&&hunter&&d.canHunterShot){title='游侠反击';kind='hunter';label='开始反击';deadline=Number(d.hunterTurnDeadline);duration=seconds('hunter');if(Number(d.hunterIntroDeadline)>nowMs){deadline=Number(d.hunterIntroDeadline);duration=3;preparing=true}add(hunter.parentElement)}
   else if(phase==='voting'||phase==='runoff'){
-    title=phase==='runoff'?'二次投票':'白天投票';kind='vote';label='打开投票';deadline=Number(flow.deadline||0);duration=20;
+    title=phase==='runoff'?'二次投票':'白天投票';kind='vote';label='打开投票';deadline=Number(flow.deadline||0);duration=seconds(phase==='runoff'?'runoff':'vote');
     if(alive){add($('dayVoteSeats')?.closest('.day-flow-card'));add($('dayAbstain'))}
     previousVote={round,target:Number(d.myVoteTargetSeat||0),submitted:!!d.submittedVote,eliminated:new Set((p.players||[]).filter(x=>x.alive===false).map(x=>Number(x.seat)))};
   }
-  else if(phase==='day'){if(flow.stage==='speech'){title=Number(flow.currentSeat)===Number(m.seat)?'轮到你发言':'个人发言';const speaker=(p.players||[]).find(x=>Number(x.seat)===Number(flow.currentSeat));note=String(flow.currentSeat||'')+' 号 · '+(speaker?.name||'玩家')+' 正在发言';deadline=Number(flow.deadline||0);duration=20}else if(flow.stage==='discussion'){title='公讨时间';deadline=Number(flow.deadline||0);duration=300;minutes=true}else if(flow.stage==='speech_complete'){title='发言结束'}else title='白天阶段'}
+  else if(phase==='day'){if(flow.stage==='speech'){title=Number(flow.currentSeat)===Number(m.seat)?'轮到你发言':'个人发言';const speaker=(p.players||[]).find(x=>Number(x.seat)===Number(flow.currentSeat));note=String(flow.currentSeat||'')+' 号 · '+(speaker?.name||'玩家')+' 正在发言';deadline=Number(flow.deadline||0);duration=seconds('speech')}else if(flow.stage==='discussion'){title='公讨时间';deadline=Number(flow.deadline||0);duration=seconds('discussion');minutes=true}else if(flow.stage==='speech_complete'){title='发言结束'}else title='白天阶段'}
   else if(phase==='night'){title=alive?'今夜无需行动':'已出局'}
   else if(phase==='hunter'){title='等待游侠行动'}
   // Only show elimination confirmed by the public state after the preceding observed ballot.
