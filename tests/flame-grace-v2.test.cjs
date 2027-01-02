@@ -51,3 +51,14 @@ test('all pages filter attack and vote targets without disabling seer and give p
  for(const page of ['index','host','player']){const s=read('crossborder-v1/'+page+'.html');assert(s.includes('wolfTargets=wolfTargets.filter(x=>!attackBlocked.has(Number(x.seat)))'));assert(s.includes('roleTargets.filter(x=>!attackBlocked.has(Number(x.seat)))'));assert.equal(s.split("voteTargets.map(x=>'<button type=\"button\" data-day-vote=").length-1,2);assert(s.includes('window.AchoFlameGraceUI?.host(d)'));assert(s.includes('window.AchoFlameGraceUI?.player(d)'));}
  const ui=read('crossborder-v1/assets/flame-grace-ui.js');assert(ui.includes('d?.me?.awakeningFlameGrace'));assert(!ui.includes('screen'));
 });
+test('an auto-rebirth ballot never marks a living holder as eliminated in public vote history',()=>{
+ const d=source('day');
+ assert.equal(d.split('eliminatedSeat:flameV2(e)?(deaths[0]?.seat??null):seat').length-1,2);
+ assert.equal(d.split('before.has(String(x.id))&&!alive(x)').length-1,2);
+ assert(d.includes('eliminatedSeat:result.eliminatedSeat??null'));
+ const e=engine(1),p=player('holder'),events=[];e.players=[p];
+ const before=new Set(e.players.filter(x=>x.alive).map(x=>x.id));
+ helper.activateFlameGrace(e,p,'day','被投票放逐','voting',events);
+ const deaths=e.players.filter(x=>before.has(x.id)&&!x.alive);
+ assert.equal(deaths[0]?.seat??null,null);assert.equal(p.alive,true);
+});

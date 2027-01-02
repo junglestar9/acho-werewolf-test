@@ -412,10 +412,10 @@ Deno.serve(async req=>{
     const mode=e.rules?.tieMode||"runoff";
     if(mode==="random"){
      const seat=Number(tied[crypto.getRandomValues(new Uint32Array(1))[0]%tied.length]);
-     const p=players.find((x:any)=>x.seat===seat);if(p&&die(e,p,"平票后随机抽选放逐","",updates,events))deaths.push(p);
+     const p=players.find((x:any)=>x.seat===seat);if(p){const before=flameV2(e)?new Set(players.filter(alive).map((x:any)=>String(x.id))):null;const died=die(e,p,"平票后随机抽选放逐","",updates,events);if(before)deaths.push(...players.filter((x:any)=>before.has(String(x.id))&&!alive(x)));else if(died)deaths.push(p);}
      e.runoffCandidates=[];
      const win=finishAfterDeaths(e,players,"day",updates,events);
-     result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
+     result={...result,phase:e.phase,eliminatedSeat:flameV2(e)?(deaths[0]?.seat??null):seat,winner:win?.winner||null};
     }else if(mode==="no_kill"||phase==="runoff"){
      e.publicEvents=[...(e.publicEvents||[]),phase==="runoff"?"二次投票仍然平票，本轮无人出局":"投票平票，本轮无人出局"];
      e.runoffCandidates=[];
@@ -428,10 +428,10 @@ Deno.serve(async req=>{
     }
    }else{
     const seat=Number(tied[0]),p=players.find((x:any)=>x.seat===seat);
-    if(p&&die(e,p,"被投票放逐","",updates,events))deaths.push(p);
+    if(p){const before=flameV2(e)?new Set(players.filter(alive).map((x:any)=>String(x.id))):null;const died=die(e,p,"被投票放逐","",updates,events);if(before)deaths.push(...players.filter((x:any)=>before.has(String(x.id))&&!alive(x)));else if(died)deaths.push(p);}
     e.runoffCandidates=[];
     const win=finishAfterDeaths(e,players,"day",updates,events);
-    result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
+    result={...result,phase:e.phase,eliminatedSeat:flameV2(e)?(deaths[0]?.seat??null):seat,winner:win?.winner||null};
    }
    
 
