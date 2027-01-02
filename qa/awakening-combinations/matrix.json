@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "原6种觉醒任选3的20个基础组合已通过，包含万镜的10组分别补齐其他4种目标职业，共60个实测场景。每个觉醒仅1人持有；无额外效果，斩击必需母卡和转瞬除外，真实接口、完整胜负投票。；寻香魅影所有持有者原职业与组合（包括万镜的目标职业）交叉实测，已完成的原言灵师分支保留，不重复。",
-  "updated": "2027-01-02T04:13:57.137Z",
+  "updated": "2027-01-02T04:17:44.612Z",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -2835,8 +2835,15 @@
       "mirrorTargetName": "游侠",
       "scentHolderRole": "villager",
       "scentHolderRoleName": "平民",
-      "status": "pending",
-      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+      "status": "passed",
+      "notes": "15 independent players, invalid villager scent consumed/private/no extra power; flame13 knife revival first night, copied hunter8 retaliated at15 second night and marked used, light victory, 45/45 votes zero conflicts; isolated cleanup.",
+      "room": "304452",
+      "votes": "45/45",
+      "conflicts": 0,
+      "sourceBaseCommit": "c08de46b3583af160a60aa58f5b8826eef758d19",
+      "sourceFile": "qa/awakening-combinations/runners/awakening-scent-invalid-mirror-silence-flame-v2-qa.cjs",
+      "sourceSha256": "0bcdbbac2cccdcda6c137d30f61cdf366051a998a7313e83c0889e810b51fc99",
+      "execution": "private cloud actual hosted Acho API"
     },
     {
       "key": "AW-001+AW-002+AW-006@wolf#scent-witch",
