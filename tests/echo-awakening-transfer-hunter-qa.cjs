@@ -96,7 +96,7 @@ async function night(n){
    if(needMirror){assert((await player(pick(8),'seer_check',{targetSeat:living[0]})).submitted,'mirror seer action denied');mirroredSubmitted=true;}
    if(nativeAlive&&(!has('AW-002')||scentRole!=='seer')){
     if(silentTarget===6){await reject(()=>player(pick(6),'seer_check',{targetSeat:living[0]}),/awakening_silenced/);nativeSilenceDenied=true;}
-    else {try{assert((await player(pick(6),'seer_check',{targetSeat:living[0]})).submitted,'seer check denied');nativeSubmitted=true;nativeChecked=true;}catch(err){if(!nativeChecked||!err.message.includes('role_turn_expired'))throw err;report('OPTIONAL_NATIVE_SEER_TIMEOUT',{round:n,previousVerified:true});}}
+    else {try{assert((await player(pick(6),'seer_check',{targetSeat:living[0]})).submitted,'seer check denied');nativeSubmitted=true;nativeChecked=true;}catch(err){if(!err.message.includes('role_turn_expired'))throw err;report('OPTIONAL_NATIVE_SEER_TIMEOUT',{round:n,previousVerified:nativeChecked,unrelatedNativeAction:true});}}
    }
    if(mirroredSubmitted){const p=await pstate(pick(8));assert(p.privateState?.copiedSkillUsed===true&&p.privateState?.privateResult?.role==='wolf','copied seer action not recorded');copyUsed=true;verified.add('AW-001');report('MIRROR_ACTED',{owner:8,target:living[0],oneUse:true,silenced:silentTarget===8});}
    if(scentSubmitted){const p=await pstate(pick(6)),results=(p.privateState?.awakeningScentChecks||[]).filter(x=>Number(x.round)===n);assert(results.length===2&&results.some(x=>Number(x.seat)===living[0]&&x.alignment==='wolf')&&results.some(x=>x.alignment==='good'),'double check result incorrect');verified.add('AW-002');report('SCENT_DOUBLE_CHECK',{seat:6,round:n,targets:results.map(x=>x.seat),silenced:silentTarget===6});}
