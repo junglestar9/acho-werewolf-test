@@ -1,4 +1,4 @@
-// Actual Echo AW-002+AW-003+AW-005 scent witch, slash and silence triple; preserve fifth-round revival.
+// Actual Echo AW-002+AW-003+AW-006 scent witch, slash and flame triple; preserve fifth-round revival.
 // No DB writes outside the game's existing public functions; no tokens written to logs.
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto'),vm=require('node:vm');
 // Exact deployed voting helper from player.html, commit 42553c0b6cafc5323b048c21fa75386016c4cdd5.
@@ -47,7 +47,7 @@ async function until(deadline){assert(Number(deadline)>0,'missing standard count
 const skills=(process.env.QA_AWAKENINGS||'').split(',').filter(Boolean);
 const mirrorTarget=null,mirrorSeat=null;assert(!process.env.QA_MIRROR_TARGET,'no mirror target in this suite');
 assert(skills.length===3&&new Set(skills).size===3&&skills.every(x=>/^AW-00[1-6]$/.test(x)),'invalid awakening triple');
-const has=c=>skills.includes(c);assert(!has('AW-001')&&has('AW-002')&&has('AW-003')&&has('AW-005'),'Expected scent witch + slash + silence, no mirror');const scentRole='witch',scentSeat=5;
+const has=c=>skills.includes(c);assert(!has('AW-001')&&has('AW-002')&&has('AW-003')&&has('AW-006'),'Expected scent witch + slash + flame, no mirror');const scentRole='witch',scentSeat=5;
 const holders={'AW-001':8,'AW-002':scentSeat,'AW-003':9,'AW-004':10,'AW-005':12,'AW-006':13};
 const roles={1:'wolf',2:'wolf',3:'wolf',4:'wolf',5:'witch',6:'seer',7:'hunter'};for(let i=8;i<=N;i++)roles[i]='villager';
 const verified=new Set();let nativeChecked=false,silentTarget=null,guardDone=false,flameDone=false,hunterSilenceDone=false,copyUsed=false,slashId=null,copyId=null;
@@ -57,7 +57,7 @@ const wolves=s=>engine(s).players.filter(p=>p.alive!==false&&p.faction==='wolf')
 async function reject(fn,re){let ok=false;try{await fn()}catch(e){if(re.test(e.message))ok=true;else throw e}assert(ok,'unexpected action success');}
 async function night(n){
  stage='night '+n;let s=await hstate();const living=wolves(s);assert(living.length,'no wolves in night');
- const ordinaryTarget=arr=>arr.find(x=>aliveSeat(s,x)&&!living.includes(x)&&x!==scentSeat&&x!==silentTarget&&!skills.some(c=>holders[c]===x&&!verified.has(c)));let knife;if(n===1)knife=scentSeat;else if(n===3&&silentTarget===7&&!hunterSilenceDone)knife=7;else knife=ordinaryTarget(({2:[13,11,17,20,8,10],3:[18,11,17,20,8,10],4:[16,11,17,20,8,10]}[n]||[11,13,10,8,17,18,19,20,14,15,16]));
+ const ordinaryTarget=arr=>arr.find(x=>aliveSeat(s,x)&&!living.includes(x)&&x!==scentSeat&&x!==silentTarget&&!skills.some(c=>holders[c]===x&&!verified.has(c)));let knife;if(n===1)knife=scentSeat;else if(n===2&&has('AW-006')&&!flameDone)knife=13;else if(n===3&&silentTarget===7&&!hunterSilenceDone)knife=7;else knife=ordinaryTarget(({2:[13,11,17,20,8,10],3:[18,11,17,20,8,10],4:[16,11,17,20,8,10]}[n]||[11,13,10,8,17,18,19,20,14,15,16]));
  assert(knife&&aliveSeat(s,knife),'no valid knife target');const scentBefore=await pstate(pick(scentSeat)),scentEngine=engine(s).players.find(x=>Number(x.seat)===scentSeat);assert(!scentBefore.canWitchSave&&!scentBefore.canWitchPoison,'scent witch potions unexpectedly available');if(n===1)assert(scentBefore.me.alive===true,'scent witch not initially alive');if(n>1&&n<5)assert(scentBefore.me.alive===false&&Number(scentEngine.awakeningScentDeathRound)===1,'scent witch revived prematurely');if(n>=5)assert(scentBefore.me.alive===true&&scentBefore.role==='witch','scent witch not revived on night five');assert(!(engine(s).nightQueue||[]).includes('witch'),'scent witch unexpectedly occupies native witch action');
  const wasGuard=has('AW-004')&&!guardDone&&knife===11,wasFlame=has('AW-006')&&!flameDone&&knife===13;
  if(Number(engine(s).nightStep??-1)<0&&!engine(s).pendingRole&&!engine(s).activeRole)await host('next_night_role',{expectedStep:-1});
