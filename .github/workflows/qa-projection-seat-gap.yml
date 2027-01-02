@@ -1,0 +1,18 @@
+name: Projection seat spacing QA
+on:
+  push:
+    branches: [qa/projection-seat-gap-20270103]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 > /tmp/seat-gap-server.log 2>&1 &
+          node tests/projection-seat-gap-browser.cjs
