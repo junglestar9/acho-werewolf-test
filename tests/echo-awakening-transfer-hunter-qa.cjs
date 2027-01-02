@@ -1,4 +1,4 @@
-// Actual Echo AW-002+AW-003+AW-005 scent hunter, slash and silence triple.
+// Actual Echo AW-002+AW-004+AW-005 scent hunter, guard and silence triple.
 // No DB writes outside the game's existing public functions; no tokens written to logs.
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto'),vm=require('node:vm');
 // Exact deployed voting helper from player.html, commit 42553c0b6cafc5323b048c21fa75386016c4cdd5.
@@ -50,7 +50,7 @@ async function until(deadline){assert(Number(deadline)>0,'missing standard count
 const skills=(process.env.QA_AWAKENINGS||'').split(',').filter(Boolean);
 const mirrorTarget=null,mirrorSeat=null;assert(!process.env.QA_MIRROR_TARGET,'no mirror target in this suite');
 assert(skills.length===3&&new Set(skills).size===3&&skills.every(x=>/^AW-00[1-6]$/.test(x)),'invalid awakening triple');
-const has=c=>skills.includes(c);assert(!has('AW-001')&&has('AW-002')&&has('AW-003')&&has('AW-005'),'Expected scent hunter + slash + silence, no mirror');const scentRole='hunter',scentSeat=7;
+const has=c=>skills.includes(c);assert(!has('AW-001')&&has('AW-002')&&has('AW-004')&&has('AW-005'),'Expected scent hunter + guard + silence, no mirror');const scentRole='hunter',scentSeat=7;
 const holders={'AW-001':8,'AW-002':scentSeat,'AW-003':9,'AW-004':10,'AW-005':12,'AW-006':13};
 const roles={1:'wolf',2:'wolf',3:'wolf',4:'wolf',5:'witch',6:'seer',7:'hunter'};for(let i=8;i<=N;i++)roles[i]='villager';
 const verified=new Set();let nativeChecked=false,silentTarget=null,guardDone=false,flameDone=false,hunterSilenceDone=false,copyUsed=false,slashId=null,copyId=null;
