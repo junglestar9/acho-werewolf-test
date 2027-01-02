@@ -1,0 +1,66 @@
+/* Host-only player management. Single semantic list; desktop table, mobile stacked cards. */
+#host #hostPlayerList{min-width:0;overflow:visible!important}
+#host #hostPlayerList>.grid{display:flex!important;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+#host #hostPlayerList>.grid #addTestBot{order:2;flex:0 0 auto;margin:0!important;min-height:40px;padding:8px 12px!important}
+#host #hostPlayerList>.grid>.muted{flex:1 1 160px;line-height:1.45}
+#host #players .hpl-table{--hpl-cols: minmax(42px,.45fr) minmax(92px,1.2fr) minmax(78px,.8fr) minmax(70px,.8fr) minmax(96px,1fr) minmax(130px,2fr) minmax(98px,1fr);min-width:0}
+#host #players .hpl-head,#host #players .hpl-row{display:grid!important;grid-template-columns:var(--hpl-cols);align-items:center;column-gap:12px;min-width:0}
+#host #players .hpl-head{padding:10px 12px;background:#1d252c;border:1px solid #514938;border-radius:7px;color:#e4cfaa;font-size:var(--ht-body,15px);font-weight:650}
+#host #players .seat.hpl-row{padding:12px!important;margin:0!important;border:0!important;border-bottom:1px solid #393e42!important;background:transparent!important;border-radius:0!important;color:#ede3d0;box-shadow:none!important;min-height:58px}
+#host #players .hpl-row>div{min-width:0;overflow-wrap:anywhere}
+#host #players .hpl-seat>span{display:inline-flex;align-items:center;justify-content:center;color:#e0c38a;font-weight:750;font-variant-numeric:tabular-nums;min-width:2em}
+#host #players .hpl-name{display:flex;flex-direction:column;gap:2px}
+#host #players .hpl-name strong{font-weight:650;color:#eee5d6}
+#host #players .hpl-name small,#host #players .hpl-life{font-size:var(--ht-caption,12px);color:#a9adb2;line-height:1.4}
+#host #players .hpl-status{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center}
+#host #players .hpl-connection{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#host #players .hpl-connection i{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#949ba0}
+#host #players .hpl-online i{background:#54c88a}
+#host #players .hpl-offline{color:#b0b4b8}
+#host #players .hpl-role{color:#e7d1a6;font-weight:650;line-height:1.45}
+#host #players .hpl-tags{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
+#host #players .hpl-tag{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:2px 4px;max-width:100%;border:1px solid #65563c;background:#211f1d;color:#ebd5a5;border-radius:5px;padding:3px 6px;line-height:1.35;font-size:var(--ht-caption,12px);overflow-wrap:anywhere}
+#host #players .hpl-skill{background:#252337;border-color:#5d546e;color:#d8cde7}
+#host #players .hpl-transient{border-style:dashed}
+#host #players .hpl-tag small{color:#b6b0a4;font-size:11px;line-height:1.4}
+#host #players .hpl-tag-muted{background:#1a2025;color:#a6a9ad;border-color:#454b52}
+#host #players .hpl-empty{color:#91979e}
+#host #players .hpl-actions{display:flex;align-items:center;justify-content:flex-start;gap:6px;position:relative}
+#host #players .hpl-actions .hpl-assign:not(:disabled){min-height:36px!important;min-width:52px;padding:6px 9px!important;margin:0!important;color:#f2dfb7!important;background:#493b26!important;border:1px solid #92784c!important;box-shadow:none!important;border-radius:6px!important;white-space:nowrap}
+#host #players .hpl-more{position:relative;flex:0 0 auto}
+#host #players .hpl-more summary{list-style:none;display:flex;align-items:center;justify-content:center;min-width:34px;min-height:36px;border:1px solid #655a48;border-radius:6px;background:#181f25;color:#e8d7bb;cursor:pointer;font-weight:750;font-size:20px;line-height:1}
+#host #players .hpl-more summary::-webkit-details-marker{display:none}
+#host #players .hpl-more summary:focus-visible{outline:2px solid #c9a76d;outline-offset:2px}
+#host #players .hpl-more[open]{z-index:5}
+#host #players .hpl-menu{position:absolute;right:0;top:calc(100% + 5px);min-width:116px;display:grid;gap:6px;background:#171e25;border:1px solid #756343;border-radius:8px;box-shadow:0 8px 20px #0009;padding:6px;z-index:10}
+#host #players .hpl-more:not([open]) .hpl-menu{display:none!important}
+#host #players .hpl-menu button{width:100%;min-height:38px!important;padding:6px 8px!important;margin:0!important;white-space:nowrap;text-align:center}
+#host #players .hpl-mobile-label{display:none}
+#host #players .hpl-dead :is(.hpl-name strong,.hpl-role,.hpl-seat>span,.hpl-connection,.hpl-life,.hpl-tag){color:#a1a3a5}
+#host #players .hpl-dead .hpl-seat span{background:transparent}
+#host #players .hpl-dead .hpl-life{font-weight:800;color:#b2a8a0}
+@media(max-width:850px),(pointer:coarse) and (max-width:1023px){
+ #host #hostPlayerList>.grid{align-items:center;justify-content:space-between}
+ #host #players .hpl-head{display:none!important}
+ #host #players .seat.hpl-row{grid-template-columns:minmax(33px,auto) minmax(0,1fr) minmax(44px,auto) minmax(55px,auto)!important;grid-template-areas:"seat name status role" "awake awake actions actions" "effects effects effects effects";gap:8px!important;padding:10px!important;margin:0 0 9px!important;background:#141c23!important;border:1px solid #554838!important;border-radius:8px!important;min-height:0}
+ #host #players .hpl-seat{grid-area:seat}
+ #host #players .hpl-seat>span{background:#29251f;border:1px solid #625337;border-radius:5px;min-width:30px;height:29px;padding:2px 5px}
+ #host #players .hpl-name{grid-area:name}
+ #host #players .hpl-status{grid-area:status;flex-direction:column;align-items:flex-start;gap:1px;font-size:12px}
+ #host #players .hpl-role{grid-area:role;justify-self:end;text-align:right;font-size:13px}
+ #host #players .hpl-awakening{grid-area:awake}
+ #host #players .hpl-effects{grid-area:effects}
+ #host #players :is(.hpl-awakening,.hpl-effects){display:flex;align-items:flex-start;gap:7px}
+ #host #players .hpl-mobile-label{display:inline-block;color:#b5aa95;font-size:12px;line-height:24px;flex:0 0 auto}
+ #host #players .hpl-actions{grid-area:actions;justify-content:flex-end}
+ #host #players .hpl-actions .hpl-assign:not(:disabled),#host #players .hpl-more summary{min-height:40px!important}
+ #host #players .hpl-more summary{min-width:40px}
+ #host #players .hpl-menu button{min-height:44px!important}
+ #host #players .hpl-tag{font-size:12px}
+}
+@media(max-width:360px){
+ #host #players .seat.hpl-row{column-gap:5px!important;padding:8px!important;grid-template-columns:31px minmax(0,1fr) 42px minmax(46px,auto)!important}
+ #host #players .hpl-role{font-size:12px}
+ #host #players .hpl-name strong{font-size:13px}
+ #host #players .hpl-actions .hpl-assign:not(:disabled){min-width:46px;padding:5px!important}
+}
