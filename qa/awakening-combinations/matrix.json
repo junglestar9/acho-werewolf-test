@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "原6种觉醒任选3的20个基础组合已通过，包含万镜的10组分别补齐其他4种目标职业，共60个实测场景。每个觉醒仅1人持有；无额外效果，斩击必需母卡和转瞬除外，真实接口、完整胜负投票。；寻香魅影所有持有者原职业与组合（包括万镜的目标职业）交叉实测，已完成的原言灵师分支保留，不重复。",
-  "updated": "2027-01-02T11:00:37.463Z",
+  "updated": "2027-01-02T11:09:22.303Z",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -1792,8 +1792,19 @@
       ],
       "scentHolderRole": "wolf",
       "scentHolderRoleName": "夜枭",
-      "status": "pending",
-      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+      "status": "passed",
+      "notes": "15 independent players; invalid scent wolf4 privately consumed/no extra skill, native wolf votes all4 nights; silence locked villager11, guard10 protected11 on night1 and consumed, later night4 knife killed11 normally; light victory48/48 zero conflicts, isolated cleanup.",
+      "room": "807813",
+      "votes": "48/48",
+      "conflicts": 0,
+      "project": "Echo",
+      "projectRef": "yukyfbxyhpkoaxrgvxfs",
+      "workflowRun": 53288113746,
+      "job": 165026091789,
+      "branch": "qa/echo-awakening-transfer-157-20270102",
+      "sourceCommit": "ff665a8d2d8a22e4bf23fc00b9ab0beb4b13e482",
+      "sourceFile": "tests/echo-awakening-transfer-qa.cjs",
+      "execution": "real isolated Echo hosted API; GitHub Actions"
     },
     {
       "key": "AW-002+AW-004+AW-005#scent-villager",
