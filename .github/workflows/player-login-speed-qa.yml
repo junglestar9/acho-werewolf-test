@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test tests/static-invariants.test.cjs tests/main-release.test.cjs tests/flame-grace-v2.test.cjs tests/login-fast.test.cjs
+      - run: node --test tests/static-invariants.test.cjs tests/main-release.test.cjs tests/flame-grace-v2.test.cjs tests/login-fast.test.cjs tests/room-compact.test.cjs
       - run: npm install --prefix /tmp/login-speed playwright
       - run: /tmp/login-speed/node_modules/.bin/playwright install chromium
       - run: |

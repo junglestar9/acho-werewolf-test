@@ -4,14 +4,16 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
  const ctx=await browser.newContext({viewport}),page=await ctx.newPage(),joins=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
  let fontsReleased=false,releaseFonts,releaseState;const fontGate=new Promise(r=>releaseFonts=r),stateGate=new Promise(r=>releaseState=r);
- let stateReads=0,identityReads=0,roomJoined=false;const me={id:'fixture-player',seat:8,name:'模拟玩家',alive:true,status:'存活',awakeningSkills:[],effectCards:[]};
+ let stateReads=0,identityReads=0,avatarReads=0,roomJoined=false;const me={id:'fixture-player',seat:8,name:'模拟玩家',alive:true,status:'存活',awakeningSkills:[],effectCards:[]};
  await ctx.route('**/*',async route=>{
  const req=route.request(),u=req.url();if(u.startsWith('http://127.0.0.1:8765/'))return route.continue();
  const send=body=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
  if(u.includes('fonts.googleapis.com')){await fontGate;return route.fulfill({status:200,contentType:'text/css',body:''}).catch(()=>{})}
  if(u.includes('/functions/v1/acho-werewolf-room')&&req.postDataJSON()?.action==='join_room'){const b=req.postDataJSON();joins.push({fastJoin:b.fastJoin,requestId:b.joinRequestId,resume:!!b.resumeToken});if(!b.resumeToken&&joins.length===1)return route.fulfill({status:409,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"error":"seat_race_retry_join"}'});await sleep(500);roomJoined=true;return send({ok:true,roomCode:'123456',playerToken:'fixture-token',me,resumed:!!b.resumeToken})}
- if(u.includes('/functions/v1/acho-werewolf-state')){stateReads++;await stateGate;return send({ok:true,serverNow:Date.now(),publicState:{status:'waiting',phase:'waiting',round:0,players:[me],maxPlayers:20},me,privateState:{},role:null,roleName:null,paused:false,openingOperationsCompleted:false})}
+ if(u.includes('/functions/v1/acho-werewolf-state')){assert.equal(req.postDataJSON()?.compactPlayerRoster,true);stateReads++;await stateGate;return send({ok:true,serverNow:Date.now(),publicState:{status:'waiting',phase:'waiting',round:0,players:[me],maxPlayers:20},me,privateState:{},role:null,roleName:null,paused:false,openingOperationsCompleted:false})}
  if(u.includes('acho-identity-card-library')){identityReads++;await sleep(650);return send({assets:[{asset_key:'BACK_GLOBAL',enabled:true,image_url:base+'assets/player-task-night.png'}]})}
+ if(u.includes('acho-room-avatars')){avatarReads++;await sleep(500);return send({avatars:[{url:'https://fixture.invalid/avatar.webp'},{url:'https://fixture.invalid/avatar2.webp'}]})}
+ if(u.startsWith('https://fixture.invalid/'))return route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVQIHWMABQABAAEAAa+kVLAAAAAASUVORK5CYII=','base64')});
  if(u.includes('/functions/v1/'))return send({ok:true,assets:[],avatars:[],presets:[]});
  return route.abort()});
  try {
@@ -32,6 +34,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await page.locator('.player-room-brand').waitFor({state:'visible'});await page.waitForFunction(()=>document.querySelector('.player-room-brand')?.naturalWidth===1910);
  assert((await page.locator('.player-room-brand').getAttribute('src')).includes('/fast/lobby-title-v1.webp'));
  assert.equal(identityReads,1);
+ await page.waitForFunction(()=>document.querySelectorAll('.player-avatar-shared-choice').length===2);
+ const avatarResult=await page.evaluate(async()=>{const picker=document.querySelector('.player-avatar-picker'),first=picker.querySelector('.player-avatar-shared-choice');await Promise.all([renderCustomPlayerAvatarTile('','',window.__achoSharedDefaultAvatars),renderCustomPlayerAvatarTile('','',window.__achoSharedDefaultAvatars)]);return {same:first===picker.querySelector('.player-avatar-shared-choice'),lazy:first.querySelector('img').loading==='lazy'}});
+ assert(avatarResult.same);assert(avatarResult.lazy);assert(avatarReads<=2,'duplicate avatar metadata requests: '+avatarReads);
  fontsReleased=true;releaseFonts();
  const resumed=await ctx.newPage();resumed.on('pageerror',e=>errors.push(e.message));await resumed.goto(base+'player.html?entry=player&rev=fastlogin1',{waitUntil:'domcontentloaded'});
  await resumed.waitForFunction(()=>document.querySelector('#playerInfo')?.textContent.includes('8 号'),null,{timeout:12000});assert.equal(joins.at(-1).resume,true);assert.equal(joins.at(-1).fastJoin,true);
