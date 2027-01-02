@@ -172,3 +172,15 @@ dialog:is(.effect-card-dialog,.projection-editor-dialog) button.alt{
  #player .player-role-card:is(.is-waiting,.has-custom-art)::after,#player.player-layout-v24 .player-role-card::after{inset:-3px!important;border-width:16px!important;border-image-width:16px!important}
  #playerIdentityZoom .player-identity-zoom-frame::after{inset:-3px!important;border-width:20px!important;border-image-width:20px!important}
 }
+
+#achoUniversalConfirmDialog #achoUniversalConfirmAccept{
+ background:var(--acho-confirm-action)!important;color:#fff0d0!important;border:1px solid #c5a36b!important
+}
+#achoUniversalConfirmDialog #achoUniversalConfirmCancel{
+ background:#171820!important;color:#d2c7b4!important;border:1px solid rgba(190,157,100,.55)!important
+}
+#achoUniversalConfirmDialog [hidden]{display:none!important}
+#achoUniversalConfirmDialog.acho-confirm-fallback-open{
+ display:block!important;position:fixed!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%);margin:0!important;z-index:2147483646!important;
+ box-shadow:0 0 0 200vmax rgba(0,0,0,.76),var(--acho-confirm-shadow)!important
+}
