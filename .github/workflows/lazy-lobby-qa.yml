@@ -1,0 +1,23 @@
+name: Lazy lobby and projection loading QA
+on:
+  push:
+    branches: [qa/lazy-lobby-20270103]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/static-invariants.test.cjs tests/main-release.test.cjs tests/flame-grace-v2.test.cjs tests/victory-elimination-only.test.cjs tests/connection-grace.test.cjs tests/room-compact.test.cjs tests/avatar-sync.test.cjs tests/login-fast.test.cjs
+      - run: npm install --prefix /tmp/lazy-lobby playwright
+      - run: /tmp/lazy-lobby/node_modules/.bin/playwright install chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/lazy-lobby.log 2>&1 &
+          export NODE_PATH=/tmp/lazy-lobby/node_modules
+          node tests/lazy-lobby-browser.cjs
+          node tests/projection-preset-speed-qa.cjs
+          node tests/room-reconnect-browser.cjs
+          node tests/avatar-sync-browser.cjs
