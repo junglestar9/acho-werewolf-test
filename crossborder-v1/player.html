@@ -1,6 +1,12 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23131a2b%27/%3E%3Cpath d=%27M32 7 39 24 57 32 39 40 32 57 25 40 7 32 25 24Z%27 fill=%27%23d8b56b%27/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23131a2b%27/%3E%3Cpath d=%27M32 7 39 24 57 32 39 40 32 57 25 40 7 32 25 24Z%27 fill=%27%23d8b56b%27/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://yukyfbxyhpkoaxrgvxfs.supabase.co" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <title>狼声夜宴 · 跨境联机测试</title>
+<link rel="preload" as="image" href="assets/entry-gothic/fast/lobby-title-v1.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/entry-gothic/fast/entry-background-v1.webp" type="image/webp">
+<style>#joinPendingStatus{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:10000;padding:9px 16px;max-width:calc(100vw - 32px);color:#f5d9a2;background:#15130e;border:1px solid #977d4f;border-radius:7px;font-size:14px;text-align:center;white-space:normal;pointer-events:none}#joinPendingStatus[hidden]{display:none!important}
+@supports (background-image:image-set(url("assets/entry-gothic/fast/night-feast-input-frame-v1.webp") type("image/webp"))){body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-fields input{--player-entry-frame:image-set(url("assets/entry-gothic/fast/night-feast-input-frame-v1.webp") type("image/webp"),url("assets/entry-gothic/night-feast-input-frame.png") type("image/png"))!important}}
+</style>
 <link rel="stylesheet" href="assets/flame-grace-ui.css?v=2"><script src="assets/flame-grace-ui.js?v=2"></script><link rel="stylesheet" href="./card-symbols-v1.css?v=1"><script src="./card-symbols-v1.js?v=1"></script>
 <style>
 /* Inactive entry must never participate in the room layout. */
@@ -1102,6 +1108,8 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro::after{
   margin:clamp(8px,1.3vh,14px) auto 0!important;
   background:
     url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat,
+    linear-gradient(90deg,transparent 0%,#9c7748 18%,#d7b77d 50%,#9c7748 82%,transparent 100%) center/100% 1px no-repeat!important;background:
+    image-set(url("assets/entry-gothic/fast/divider-gold-v1.webp") type("image/webp"),url("assets/entry-gothic/divider-gold.png") type("image/png")) center/100% 100% no-repeat,
     linear-gradient(90deg,transparent 0%,#9c7748 18%,#d7b77d 50%,#9c7748 82%,transparent 100%) center/100% 1px no-repeat!important;
 }
 @media(max-width:560px){
@@ -1117,10 +1125,10 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro::after{
 </style><main>
 <div class="acho-topbar"><div><h1>狼声夜宴</h1></div><button id="openCredentialManager" class="alt credential-top-button" type="button">🔐 房间创建凭证管理</button></div>
 <div id="home" class="lobby-home">
-<div class="lobby-intro"><h2>狼声夜宴</h2><img class="player-invitation-art" src="assets/entry-gothic/night-feast-invitation-text.png" alt="夜宴召集"><span class="player-entry-reference-line" aria-hidden="true">ENTER THE NIGHT</span></div>
+<div class="lobby-intro"><h2>狼声夜宴</h2><img class="player-invitation-art" src="assets/entry-gothic/fast/night-feast-invitation-text-v1.webp" data-original-src="assets/entry-gothic/night-feast-invitation-text.png" onerror="this.onerror=null;this.src=this.dataset.originalSrc" decoding="async" alt="夜宴召集"><span class="player-entry-reference-line" aria-hidden="true">ENTER THE NIGHT</span></div>
 <div id="lobbyEntryChoices" class="lobby-entry-grid">
-<a id="openHostEntry" class="lobby-entry-card host-entry" href="host.html?entry=host" aria-label="主持入口"><img src="assets/entry-gothic/panel-host-entry.png" alt="主持入口：创建或恢复夜宴房间"></a>
-<a id="openPlayerEntry" class="lobby-entry-card player-entry" href="player.html?entry=player" aria-label="玩家入口"><img src="assets/entry-gothic/panel-player-entry.png" alt="玩家入口：加入房间，参与夜宴"></a>
+<a id="openHostEntry" class="lobby-entry-card host-entry" href="host.html?entry=host&amp;rev=fastlogin1" aria-label="主持入口"><img src="assets/entry-gothic/fast/panel-host-entry-v1.webp" data-original-src="assets/entry-gothic/panel-host-entry.png" onerror="this.onerror=null;this.src=this.dataset.originalSrc" decoding="async" alt="主持入口：创建或恢复夜宴房间" loading="lazy" fetchpriority="low"></a>
+<a id="openPlayerEntry" class="lobby-entry-card player-entry" href="player.html?entry=player&amp;rev=fastlogin1" aria-label="玩家入口"><img src="assets/entry-gothic/fast/panel-player-entry-v1.webp" data-original-src="assets/entry-gothic/panel-player-entry.png" onerror="this.onerror=null;this.src=this.dataset.originalSrc" decoding="async" alt="玩家入口：加入房间，参与夜宴" loading="lazy" fetchpriority="low"></a>
 </div>
 <div id="credentialManager" class="phase-controls hidden"><h3>管理员验证</h3><p id="credentialManagerHint" class="muted">正在检查管理员设置…</p><input id="credentialSetupKey" class="hidden" placeholder="首次设置密钥" autocomplete="off"><input id="credentialAdminPassword" type="password" placeholder="管理员密码" autocomplete="new-password"><button id="credentialAdminLogin" type="button">验证 / 初始化</button><div id="credentialAdminPanel" class="hidden"><h3>创建房间凭证</h3><button id="createCreationCode" type="button">生成创建凭证</button><p id="newCreationCodeResult" class="muted"></p><div id="creationCodeList"></div></div></div>
 <div id="hostEntryPanel" class="lobby-entry-panel hidden"><a id="backFromHostEntry" class="lobby-back" href="index.html">← 返回大厅</a><div class="lobby-panel-heading"><span>♜</span><div><h2>主持入口</h2><p class="muted">创建新的夜宴，或恢复已有房间的主持身份。</p></div></div><div class="lobby-action-block"><h3>开启新房间</h3><p class="muted">直接创建房间，无需管理员登录或创建凭证。</p><button id="create" type="button">直接创建房间</button></div><div class="lobby-restore-block"><h3>恢复主持身份</h3><div class="lobby-fields"><input id="hostRestoreCode" placeholder="6 位房间号" maxlength="6"><input id="hostRestoreToken" placeholder="主持人恢复凭证" autocomplete="off"></div><button id="restoreHost" class="alt" type="button">进入控制台</button></div></div>
@@ -1153,7 +1161,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro::after{
   <div class="projection-preview-column">
    <div class="projection-preview-toolbar"><div class="ps-preview-heading"><strong id="psPreviewHeading">实时画面预览</strong><span id="psPreviewHint">修改后即时呈现 · 16:9 投屏画面</span></div><div class="ps-preview-mode-switch"><button type="button" id="psPreviewLiveMode" class="active">实时投屏</button><button type="button" id="psPreviewEndgameMode">结算页面</button><span class="ps-endgame-winner-switch" id="psEndgameWinnerSwitch" hidden><button type="button" id="psPreviewLightWin">光明阵营胜利</button><button type="button" id="psPreviewDarkWin" class="active">黑暗阵营胜利</button></span></div></div>
    <div id="psPreview" class="projection-preview">
-    <div class="ps-sky-glow"></div><img id="psTableTitleImage" class="ps-table-title-image" src="assets/wolf-night-feast-title.png" alt="狼声夜宴">
+    <div class="ps-sky-glow"></div><img id="psTableTitleImage" class="ps-table-title-image" loading="lazy" decoding="async" src="assets/wolf-night-feast-title.png" alt="狼声夜宴">
     <div class="ps-info-panel"><img id="psInfoFrameImage" class="ps-info-frame-image" alt=""><span id="psPreviewRound">第 1 轮</span><span id="psPreviewPhase">白天 · 自由讨论</span><strong id="psPreviewTimer">05:00</strong></div>
     <div class="ps-table-surface"><div class="ps-seats" id="psPreviewSeats">
      <div class="ps-preview-empty">进入主持端房间后，这里会显示真实玩家。</div>
@@ -1372,7 +1380,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro::after{
 
 <dialog id="hostRecoveryCredentialDialog" class="host-credential-dialog"><div class="host-credential-dialog-content"><div class="host-credential-icon">🔐</div><h2>房间创建成功</h2><p>请立即保存主持人恢复凭证。更换浏览器或设备时，需要房间号和此凭证才能恢复主持端。</p><label>房间号</label><code id="hostRecoveryRoomCode"></code><label>主持人恢复凭证</label><code id="hostRecoveryCredentialValue"></code><div class="host-credential-actions"><button id="copyHostRecoveryCredential" type="button">复制恢复凭证</button><button id="confirmHostRecoveryCredential" type="button" class="alt">我已保存，进入主持端</button></div><p class="muted">请勿将凭证分享给其他玩家。</p></div></dialog>
 <p id="status" class="muted">准备就绪</p></main>
-<script src="assets/player-room-layout-v24.js?rev=25"></script>
+<script src="assets/player-room-layout-v24.js?rev=27"></script>
 <script src="../supabase.min.js"></script>
 
 <dialog id="playerLeaveConfirmDialog" class="acho-leave-confirm">
@@ -1943,6 +1951,20 @@ $('createCreationCode').onclick=async()=>{try{const name='新凭证';const d=awa
 $('creationCodeList').onclick=async e=>{const copy=e.target.closest('[data-code-copy]');if(copy){let recent=[];try{recent=JSON.parse(sessionStorage.getItem('achoCredentialRecentCodes')||'[]')}catch(err){}const item=recent[Number(copy.dataset.codeCopy)];if(!item?.code)return;try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(item.code);else{const t=document.createElement('textarea');t.value=item.code;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}say('凭证已复制');}catch(err){say('复制失败，请手动复制凭证号码');}return;}const del=e.target.closest('[data-code-delete]');if(del){if(!confirm('确定永久删除这组房间创建凭证？删除后无法恢复，使用它创建新房间的权限会立即失效，已创建的房间不受影响。'))return;try{await credentialApi({action:'delete',session:credentialSession,id:del.dataset.codeDelete});await renderCreationCodes();say('凭证已删除');}catch(err){say('删除失败：'+err.message);}return;}const b=e.target.closest('[data-code-id]');if(!b)return;try{await credentialApi({action:'toggle',session:credentialSession,id:b.dataset.codeId,status:b.dataset.codeStatus});await renderCreationCodes();}catch(err){say('操作失败：'+err.message);}};
 function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const room=(action,extra={})=>api('room',{action,...extra});
+async function joinPlayerFast(payload){
+ for(let i=0;i<4;i++){
+  try{return await room('join_room',{...payload,fastJoin:true})}
+  catch(error){if(!payload.joinRequestId||!String(error.message).includes('seat_race_retry_join')||i===3)throw error;const el=document.getElementById('joinPendingStatus');if(el)el.textContent='正在同步玩家座位…';await new Promise(resolve=>setTimeout(resolve,90+i*90+Math.random()*100))}
+ }
+}
+let joinNoticeTimer=0;
+function setJoinPendingStatus(active){
+ let el=document.getElementById('joinPendingStatus');if(!el&&active){el=document.createElement('div');el.id='joinPendingStatus';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}
+ if(joinNoticeTimer)clearTimeout(joinNoticeTimer);joinNoticeTimer=0;
+ if(!el)return;el.hidden=!active;if(active){el.textContent='正在连接房间…';joinNoticeTimer=setTimeout(()=>{if(!el.hidden)el.textContent='网络较慢，仍在连接，请稍候…'},4000)}
+ const button=$('join');if(button)button.setAttribute('aria-busy',active?'true':'false');
+}
+
 const host=(action,extra={})=>api('host',{roomCode:s.code,hostToken:s.host,action,...extra});
 window.__achoHostAction=host;window.__achoApi=api;
 const day=(action,extra={})=>api('day',{roomCode:s.code,role:'host',token:s.host,action,...extra});
@@ -2211,7 +2233,9 @@ async function identityAssetApi(action,extra={}){const payload={action,...extra}
 async function loadIdentityAssets(){const box=$('identityAssetList');if(!box)return;box.textContent='正在读取身份牌…';try{const data=await identityAssetApi('list');identityAssetsCache=data.assets||[];box.innerHTML=IDENTITY_PRESETS.map(p=>{const found=identityAssetsCache.find(a=>a.asset_key===p.asset_key);return '<article class="identity-asset-card"><div class="identity-asset-thumb">'+(found?'<img src="'+esc(found.image_url)+'" alt="">':'<span>🂠</span>')+'</div><div class="identity-asset-info"><strong>'+esc(p.display_name)+'</strong><small>'+(found?'已上传':'尚未上传')+'</small><button type="button" data-identity-edit="'+esc(p.asset_key)+'">编辑</button></div></article>'}).join('');}catch(e){box.textContent='读取失败：'+e.message;}}
 $('identityAssetList')?.addEventListener('click',e=>{const btn=e.target.closest('[data-identity-edit]');if(!btn||btn.disabled)return;identityEditingPreset=IDENTITY_PRESETS.find(p=>p.asset_key===btn.dataset.identityEdit);if(identityEditingPreset)$('identityAssetFile').click();});
 $('identityAssetFile')?.addEventListener('change',async()=>{const file=$('identityAssetFile').files?.[0],p=identityEditingPreset;if(!file||!p)return;if(file.size>5*1024*1024){$('identityAssetStatus').textContent='图片超过 5 MB，请重新选择';$('identityAssetFile').value='';identityEditingPreset=null;return;}const cardBtn=$('identityAssetList')?.querySelector('[data-identity-edit="'+p.asset_key+'"]');try{if(cardBtn){cardBtn.disabled=true;cardBtn.textContent='上传中…';} $('identityAssetStatus').textContent='正在上传 '+p.display_name+'，请稍候…';const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});const uploaded=await identityAssetApi('upload_image',{dataUrl});$('identityAssetStatus').textContent='图片已上传，正在保存…';await identityAssetApi('save',{asset:{...p,image_url:uploaded.image_url,storage_path:uploaded.storage_path,enabled:true}});$('identityAssetStatus').textContent=p.display_name+'上传成功！';await loadIdentityAssets();}catch(err){$('identityAssetStatus').textContent='上传失败：'+err.message;if(cardBtn){cardBtn.disabled=false;cardBtn.textContent='重试上传';}}finally{$('identityAssetFile').value='';identityEditingPreset=null;}});
-async function getIdentityAssetsForPlayer(){if(identityAssetsCache.length)return identityAssetsCache;try{const d=await identityAssetApi('list');identityAssetsCache=d.assets||[]}catch(_e){}return identityAssetsCache;}
+let identityAssetsPlayerInFlight=null;
+async function getIdentityAssetsForPlayer(){if(identityAssetsCache.length)return identityAssetsCache;if(identityAssetsPlayerInFlight)return identityAssetsPlayerInFlight;identityAssetsPlayerInFlight=(async()=>{try{const d=await identityAssetApi('list');identityAssetsCache=d.assets||[]}catch(_e){}return identityAssetsCache;})();try{return await identityAssetsPlayerInFlight}finally{identityAssetsPlayerInFlight=null}}
+
 async function renderPlayerIdentityCard(roleName,roleCode){
  const card=document.querySelector('#player .player-role-card');if(!card)return;
  const roleMap={wolf:'夜枭',seer:'言灵师',witch:'掌药者',hunter:'游侠',villager:'平民'};
@@ -2766,7 +2790,7 @@ $('playerActionCancel').onclick=()=>{closePlayerActionModal();$('playerActionNam
 const lobbyPageUrl=(entry)=>{const url=new URL(location.href);url.search='';url.hash='';if(entry)url.searchParams.set('entry',entry);return url.pathname+(url.search||'')};
 // Lobby navigation uses native links so it still works if later page scripts fail.
 $('create').onclick=async()=>{const btn=$('create');if(btn.disabled)return;btn.disabled=true;const oldText=btn.textContent;btn.textContent='正在创建房间…';try{let d,roomCode='';for(let attempt=0;attempt<5;attempt++){roomCode=String(Math.floor(100000+Math.random()*900000));try{d=await room('create_room',{maxPlayers:20,roomCode});break}catch(e){if(e.message!=='room_code_taken'||attempt===4)throw e}}const hostToken=d.hostToken||d.credentials?.hostToken,hostSessionToken=d.hostSessionToken||d.credentials?.hostSessionToken,screenTopic=d.screenTopic||d.credentials?.screenTopic;if(!d.roomCode||!hostToken||!hostSessionToken||!screenTopic)throw Error('创建接口未返回完整主持凭证，请检查房间服务版本');Object.assign(s,{mode:'host',code:d.roomCode,host:hostSessionToken,hostRecovery:hostToken,deviceId:d.deviceId||'',hostSlot:Number(d.hostSlot||1),screen:screenTopic});persist();$('hostRestoreCode').value=d.roomCode;$('hostRestoreToken').value=hostToken;$('hostRecoveryCredentialValue').textContent=hostToken;$('hostRecoveryRoomCode').textContent=d.roomCode;show('host');const credentialDialog=$('hostRecoveryCredentialDialog');if(credentialDialog&&!credentialDialog.open)credentialDialog.showModal();$('roomCodeDisplay').textContent=s.code;$('hostInfo').textContent='房间 '+s.code+' · 等待玩家加入';poll();say('房间创建成功：'+s.code+'，请保存主持人恢复凭证')}catch(e){say(e.message)}finally{btn.disabled=false;btn.textContent=oldText}};
-$('join').onclick=async()=>{if(joinBusy)return;const roomCode=$('code').value.trim().replace(/[\s-]/g,''),name=$('name').value.trim();if(!/^\d{6}$/.test(roomCode)){say('房间号格式不正确，请输入主持人提供的 6 位数字房间号');$('code').focus();return}if(!name){say('请先填写玩家昵称');$('name').focus();return}if(Array.from(name).length>16){say('玩家昵称最多 16 个字符，请缩短后重试');$('name').focus();return}joinBusy=true;$('join').disabled=true;try{say('正在加入房间 '+roomCode+'…');const joinRequestId=pendingJoinId(roomCode,name);const d=await room('join_room',{roomCode,name,joinRequestId});if(!d.playerToken||!d.me)throw Error('加入结果未完整返回，请保持房间号和昵称不变后重试');Object.assign(s,{mode:'player',code:d.roomCode,player:d.playerToken,me:d.me});persist();clearPendingJoin();show('player');window.AchoPlayerRoomLayout?.hydrateSession(s.me,s.code);renderPlayerIdentityCard('','');poll();notifyRoomWakeup('players_changed');say((d.resumed?'已恢复原座位：':'加入成功：')+d.me.seat+'号')}catch(e){const messages={room_not_found_or_expired:'找不到这个房间，可能房间号输入错误或房间已过期，请向主持人确认最新房间号。',room_not_accepting_players:'房间已经开始游戏，暂时不接受新玩家加入。',room_full:'房间人数已满，无法加入。',invalid_input:'房间号或昵称格式不正确，请检查后重试。',seat_race_retry_join:'加入请求正在同步，请保持房间号和昵称不变，再点击一次加入房间。',join_failed:'加入失败，请保持房间号和昵称不变，再点击一次加入房间。'};showJoinError(messages[e.message]||('加入遇到问题：'+e.message+'。请保持房间号和昵称不变后重试。'))}finally{joinBusy=false;$('join').disabled=false}};
+$('join').onclick=async()=>{if(joinBusy)return;const roomCode=$('code').value.trim().replace(/[\s-]/g,''),name=$('name').value.trim();if(!/^\d{6}$/.test(roomCode)){say('房间号格式不正确，请输入主持人提供的 6 位数字房间号');$('code').focus();return}if(!name){say('请先填写玩家昵称');$('name').focus();return}if(Array.from(name).length>16){say('玩家昵称最多 16 个字符，请缩短后重试');$('name').focus();return}joinBusy=true;$('join').disabled=true;setJoinPendingStatus(true);try{say('正在加入房间 '+roomCode+'…');const joinRequestId=pendingJoinId(roomCode,name);const d=await joinPlayerFast({roomCode,name,joinRequestId});if(!d.playerToken||!d.me)throw Error('加入结果未完整返回，请保持房间号和昵称不变后重试');Object.assign(s,{mode:'player',code:d.roomCode,player:d.playerToken,me:d.me});persist();clearPendingJoin();show('player');window.AchoPlayerRoomLayout?.hydrateSession(s.me,s.code);renderPlayerIdentityCard('','');poll();notifyRoomWakeup('players_changed');say((d.resumed?'已恢复原座位：':'加入成功：')+d.me.seat+'号')}catch(e){const messages={room_not_found_or_expired:'找不到这个房间，可能房间号输入错误或房间已过期，请向主持人确认最新房间号。',room_not_accepting_players:'房间已经开始游戏，暂时不接受新玩家加入。',room_full:'房间人数已满，无法加入。',invalid_input:'房间号或昵称格式不正确，请检查后重试。',seat_race_retry_join:'加入请求正在同步，请保持房间号和昵称不变，再点击一次加入房间。',join_failed:'加入失败，请保持房间号和昵称不变，再点击一次加入房间。'};showJoinError(messages[e.message]||('加入遇到问题：'+e.message+'。请保持房间号和昵称不变后重试。'))}finally{joinBusy=false;$('join').disabled=false;setJoinPendingStatus(false)}};
 $('autoRoles').onclick=()=>{const n=Number(hostPlayerCount);if(!Number.isInteger(n)||n<1||n>20){say('请先让玩家加入房间，再进行身份分配');return}const wolf=1,seer=n>=4?1:0,witch=n>=4?1:0,hunter=n>=9?1:0,villager=n-wolf-seer-witch-hunter;if(villager<0){say('当前玩家人数不足以分配这些身份');return}for(const [k,v] of Object.entries({wolf,seer,witch,hunter,villager}))$(k).value=v;say('已按当前 '+n+' 名玩家完成身份分配，合计 '+n+' 人。至少 4 名玩家才能开始游戏。请保存配置。')};$('saveRoleConfig').onclick=async()=>{const roles=Object.fromEntries(['wolf','seer','witch','hunter','villager'].map(k=>[k,Number($(k).value)])),sum=Object.values(roles).reduce((a,b)=>a+b,0);if(sum!==hostPlayerCount){say('身份人数合计为 '+sum+' 人，但当前房间只有 '+hostPlayerCount+' 名玩家。请调整身份人数，或等待玩家加入后再保存。');return}try{await host('set_roles',{roles});await refresh();say('身份配置已保存')}catch(e){say(e.message==='role_count_must_match_players'?'玩家人数刚刚发生变化，请重新核对身份人数。':e.message)}};
 $('endGame').onclick=()=>{$('endGameModal').classList.remove('hidden')};$('endGameCancel').onclick=()=>$('endGameModal').classList.add('hidden');$('endGameModal').addEventListener('click',ev=>{if(ev.target===$('endGameModal'))$('endGameModal').classList.add('hidden')});$('endGameConfirm').onclick=async()=>{const btn=$('endGameConfirm');btn.disabled=true;btn.textContent='正在结束本局…';try{let done=false,lastError=null;for(let attempt=0;attempt<4&&!done;attempt++){try{await host('end_game');done=true}catch(e){lastError=e;if(e.message==='game_not_started'){done=true;break}if(e.message!=='state_conflict_retry')throw e;await new Promise(r=>setTimeout(r,250*(attempt+1)));await api('state',{mode:'host',roomCode:s.code,hostToken:s.host})}}if(!done)throw lastError||Error('state_conflict_retry');resetHostDanmakuForGame();$('endGameModal').classList.add('hidden');await refresh();say('本局已结束，玩家仍留在原房间，可配置后开启下一局。')}catch(e){say('结束本局失败：'+(e.message==='state_conflict_retry'?'房间状态正在同步，请稍后再点一次。':e.message))}finally{btn.disabled=false;btn.textContent='确认结束本局'}};$('restartGame').onclick=()=>{$('restartModal').classList.remove('hidden')};$('restartCancel').onclick=()=>$('restartModal').classList.add('hidden');$('restartModal').addEventListener('click',ev=>{if(ev.target===$('restartModal'))$('restartModal').classList.add('hidden')});$('restartConfirm').onclick=async()=>{const btn=$('restartConfirm');btn.disabled=true;btn.textContent='正在重新开始…';try{const d=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host}),h=d.hostState||{},engine=d.engineState||{},roles=Object.fromEntries(['wolf','seer','witch','hunter','villager'].map(k=>[k,Number($(k).value)]));if(!engine.manualRoleMode&&Object.values(roles).reduce((a,b)=>a+b,0)!==(h.players||[]).length)throw Error('身份人数合计必须与房间玩家人数一致');await host('end_game');if(!engine.manualRoleMode)await host('set_roles',{roles});await host('set_flow_modes',{nightMode:'auto',dayMode:'auto'});await host('start_game');resetHostDanmakuForGame();notifyRoomWakeup('game_started');$('restartModal').classList.add('hidden');await refresh();say('已在原房间重新开始，身份已重新分配。')}catch(e){say('重新开始失败：'+e.message)}finally{btn.disabled=false;btn.textContent='确认重新开始'}};let pendingRoleConfirmation=null;
 function showRoleConfirmation(counts,total,mode,extraAssignments={}){
@@ -2921,7 +2945,7 @@ function syncAwakeningFlameModal(engine,hostState){
   }catch(err){say("确认烈焰重生失败："+err.message);button.disabled=false;}
  };
 }
-const q=new URLSearchParams(location.hash.slice(1));const lobbyEntryRoute=location.pathname.endsWith('/player.html')?'player':new URLSearchParams(location.search).get('entry');if(q.get('view')==='screen'&&q.get('room')&&q.get('t')){Object.assign(s,{mode:'screen',code:q.get('room'),screen:q.get('t')});persist();show('screen');poll()}else if(restore()){show(s.mode==='host'?'host':s.mode==='player'?'player':'screen');if(s.mode==='host'){$('roomCodeDisplay').textContent=s.code||'------';$('hostInfo').textContent='房间 '+s.code+' · 正在恢复连接';const savedHostPage=sessionStorage.getItem('acho_ww_host_page_v1');if(savedHostPage)document.querySelector('[data-host-page="'+savedHostPage+'"]')?.click()}if(s.mode==='player'){window.AchoPlayerRoomLayout?.hydrateSession(s.me,s.code);say('正在恢复玩家座位…');room('join_room',{roomCode:s.code,resumeToken:s.player}).then(d=>{if(!d.playerToken||!d.me)throw Error('恢复结果不完整');s.player=d.playerToken;s.me=d.me;persist();show('player');window.AchoPlayerRoomLayout?.hydrateSession(s.me,s.code);renderPlayerIdentityCard('','');poll();say('已重新连接：'+d.me.seat+'号玩家')}).catch(e=>{const oldCode=s.code||'',oldName=s.me?.name||'';if(e.message==='invalid_player_token'){try{localStorage.removeItem('acho_ww_player_session_v1');sessionStorage.removeItem('acho_ww_session_v1')}catch(storageError){}s={mode:'',code:'',host:'',screen:'',player:'',me:null};}show('home');$('home').classList.add('entry-mode');$('lobbyEntryChoices').classList.add('hidden');$('lobbyEntryChoices').style.setProperty('display','none','important');$('hostEntryPanel').classList.add('hidden');$('playerEntryPanel').classList.remove('hidden');$('code').value=oldCode;$('name').value=oldName;say(e.message==='invalid_player_token'?'原玩家资料已清除，请重新加入，系统会将你视为新玩家。':'暂时无法恢复连接：'+e.message+'。请保持原房间号和昵称，稍后重试。')})}else poll();if(s.mode!=='player')say('已恢复房间连接')}else if(lobbyEntryRoute==='host'||lobbyEntryRoute==='player'){show('home');$('home').classList.add('entry-mode');const entryChoices=$('lobbyEntryChoices');entryChoices.classList.add('hidden');entryChoices.style.setProperty('display','none','important');$('hostEntryPanel').classList.toggle('hidden',lobbyEntryRoute!=='host');$('playerEntryPanel').classList.toggle('hidden',lobbyEntryRoute!=='player');}
+const q=new URLSearchParams(location.hash.slice(1));const lobbyEntryRoute=location.pathname.endsWith('/player.html')?'player':new URLSearchParams(location.search).get('entry');if(q.get('view')==='screen'&&q.get('room')&&q.get('t')){Object.assign(s,{mode:'screen',code:q.get('room'),screen:q.get('t')});persist();show('screen');poll()}else if(restore()){show(s.mode==='host'?'host':s.mode==='player'?'player':'screen');if(s.mode==='host'){$('roomCodeDisplay').textContent=s.code||'------';$('hostInfo').textContent='房间 '+s.code+' · 正在恢复连接';const savedHostPage=sessionStorage.getItem('acho_ww_host_page_v1');if(savedHostPage)document.querySelector('[data-host-page="'+savedHostPage+'"]')?.click()}if(s.mode==='player'){window.AchoPlayerRoomLayout?.hydrateSession(s.me,s.code);say('正在恢复玩家座位…');joinPlayerFast({roomCode:s.code,resumeToken:s.player}).then(d=>{if(!d.playerToken||!d.me)throw Error('恢复结果不完整');s.player=d.playerToken;s.me=d.me;persist();show('player');window.AchoPlayerRoomLayout?.hydrateSession(s.me,s.code);renderPlayerIdentityCard('','');poll();say('已重新连接：'+d.me.seat+'号玩家')}).catch(e=>{const oldCode=s.code||'',oldName=s.me?.name||'';if(e.message==='invalid_player_token'){try{localStorage.removeItem('acho_ww_player_session_v1');sessionStorage.removeItem('acho_ww_session_v1')}catch(storageError){}s={mode:'',code:'',host:'',screen:'',player:'',me:null};}show('home');$('home').classList.add('entry-mode');$('lobbyEntryChoices').classList.add('hidden');$('lobbyEntryChoices').style.setProperty('display','none','important');$('hostEntryPanel').classList.add('hidden');$('playerEntryPanel').classList.remove('hidden');$('code').value=oldCode;$('name').value=oldName;say(e.message==='invalid_player_token'?'原玩家资料已清除，请重新加入，系统会将你视为新玩家。':'暂时无法恢复连接：'+e.message+'。请保持原房间号和昵称，稍后重试。')})}else poll();if(s.mode!=='player')say('已恢复房间连接')}else if(lobbyEntryRoute==='host'||lobbyEntryRoute==='player'){show('home');$('home').classList.add('entry-mode');const entryChoices=$('lobbyEntryChoices');entryChoices.classList.add('hidden');entryChoices.style.setProperty('display','none','important');$('hostEntryPanel').classList.toggle('hidden',lobbyEntryRoute!=='host');$('playerEntryPanel').classList.toggle('hidden',lobbyEntryRoute!=='player');}
 window.addEventListener('acho-host-restored',function(e){const session=e.detail||{};if(session.mode!=='host'||!session.code||!session.host)return;Object.assign(s,session);persist();show('host');$('roomCodeDisplay').textContent=s.code;$('hostInfo').textContent='房间 '+s.code+' · 正在恢复连接';say('已进入主持端，正在读取房间资料…');poll();});
 
 document.getElementById('playerCardRuleClose')?.addEventListener('click',()=>document.getElementById('playerCardRuleModal')?.classList.add('hidden'));
@@ -4158,7 +4182,7 @@ body [role="button"]:focus-visible{
 #home.entry-mode .lobby-moon-emblem{display:block;width:86px;height:64px;object-fit:contain;margin:4px auto 8px;filter:drop-shadow(0 0 12px #d4a24b88)}
 #home.entry-mode .lobby-intro p{font-size:clamp(24px,3vw,38px);font-family:"Noto Serif SC",serif;letter-spacing:.16em;color:#f2d6a4;margin:0 0 6px}
 #home.entry-mode .lobby-panel-heading{display:none!important}
-#home.entry-mode .lobby-back{position:fixed;left:28px;top:26px;z-index:5;width:180px;height:60px;box-sizing:border-box;justify-content:center;padding:0!important;border:0!important;background:url("assets/entry-gothic/btn-back-lobby.png") center/contain no-repeat!important;color:transparent!important;font-size:0!important}
+#home.entry-mode .lobby-back{position:fixed;left:28px;top:26px;z-index:5;width:180px;height:60px;box-sizing:border-box;justify-content:center;padding:0!important;border:0!important;background:url("assets/entry-gothic/btn-back-lobby.png") center/contain no-repeat!important;background:image-set(url("assets/entry-gothic/fast/btn-back-lobby-v1.webp") type("image/webp"),url("assets/entry-gothic/btn-back-lobby.png") type("image/png")) center/contain no-repeat!important;color:transparent!important;font-size:0!important}
 #home.entry-mode .lobby-back::after{content:none!important;display:none!important}
 #home.entry-mode #playerEntryPanel{width:100%;max-width:520px;margin:0 auto!important;padding:12px 14px 22px!important;box-sizing:border-box;background:transparent!important;border:0!important;box-shadow:none!important}
 #home.entry-mode .lobby-action-block{display:flex;flex-direction:column;align-items:center;width:100%;padding:0!important}
@@ -4167,7 +4191,7 @@ body [role="button"]:focus-visible{
 #home.entry-mode .lobby-fields input{height:62px;box-sizing:border-box;width:100%;border:2px solid #b58a4f!important;border-radius:12px!important;background:rgba(8,10,16,.84)!important;color:#f8e8cc!important;padding:0 24px 0 72px!important;font-size:21px;box-shadow:inset 0 0 16px #0009,0 0 10px #0007}
 #home.entry-mode .lobby-fields input:first-child{background-image:linear-gradient(90deg,transparent 0 54px,#9b794b 54px,#9b794b 56px,transparent 56px)!important}
 #home.entry-mode .lobby-fields input::placeholder{color:#c6b9a7}
-#home.entry-mode .lobby-action-block>button{width:min(100%,460px);height:96px;min-width:0;margin:0!important;border:0!important;border-radius:0!important;background:url("assets/entry-gothic/btn-open-night-banquet.png") center/100% 100% no-repeat!important;color:transparent!important;font-size:0!important;box-shadow:none!important}
+#home.entry-mode .lobby-action-block>button{width:min(100%,460px);height:96px;min-width:0;margin:0!important;border:0!important;border-radius:0!important;background:url("assets/entry-gothic/btn-open-night-banquet.png") center/100% 100% no-repeat!important;background:image-set(url("assets/entry-gothic/fast/btn-open-night-banquet-v1.webp") type("image/webp"),url("assets/entry-gothic/btn-open-night-banquet.png") type("image/png")) center/100% 100% no-repeat!important;color:transparent!important;font-size:0!important;box-shadow:none!important}
 @media(max-width:560px){#home.entry-mode{margin:76px auto 0!important;padding:0 12px 24px!important}#home.entry-mode .lobby-back{left:10px;top:10px;width:142px;height:48px}#home.entry-mode .lobby-moon-emblem{width:68px;height:52px}#home.entry-mode #playerEntryPanel{padding:8px 4px 16px!important}#home.entry-mode .lobby-fields input{height:58px;font-size:16px}#home.entry-mode .lobby-action-block>button{height:82px}}
 
 
@@ -4203,7 +4227,7 @@ body:has(#home:not(.hidden)) #home{max-height:100%;overflow:hidden!important;ove
 /* Gothic lobby background: fixed viewport layer, independent of page containers */
 html:has(.lobby-home),body:has(.lobby-home){min-height:100%;background:#090b12!important}
 body:has(.lobby-home){position:relative;background:transparent!important;isolation:isolate}
-body:has(.lobby-home)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,13,.22),rgba(5,7,13,.42)),url("assets/entry-gothic/entry-background.png") center center/cover no-repeat}
+body:has(.lobby-home)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,13,.22),rgba(5,7,13,.42)),url("assets/entry-gothic/entry-background.png") center center/cover no-repeat;background:linear-gradient(180deg,rgba(5,7,13,.22),rgba(5,7,13,.42)),image-set(url("assets/entry-gothic/fast/entry-background-v1.webp") type("image/webp"),url("assets/entry-gothic/entry-background.png") type("image/png")) center center/cover no-repeat}
 body:has(.lobby-home) main{position:relative;z-index:1;background:transparent!important}
 body:has(.lobby-home) .lobby-home{background:transparent!important}
 body:has(.lobby-home) .acho-topbar{position:relative;z-index:2;justify-content:flex-end!important;background:transparent!important;border:0!important;box-shadow:none!important}
@@ -4237,7 +4261,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro h2{order:1
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-moon-emblem{order:2!important;width:clamp(56px,6vw,82px)!important;height:clamp(48px,5.2vw,70px)!important;margin:3px auto 5px!important}
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro p{order:3!important;font-family:"Noto Serif SC",serif!important;font-size:clamp(30px,3.5vw,46px)!important;line-height:1.2!important;letter-spacing:.18em!important;color:#f0d4a5!important;margin:0 0 3px!important;text-shadow:0 2px 8px #000!important}
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-kicker{order:4!important;font-family:"Noto Serif SC",serif!important;font-size:clamp(10px,1.15vw,15px)!important;letter-spacing:.48em!important;color:#d8bd91!important;margin:0 0 14px!important}
-body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro::after{content:"";display:block;width:min(100%,610px);height:22px;margin:0 auto;background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat;opacity:.92}
+body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro::after{content:"";display:block;width:min(100%,610px);height:22px;margin:0 auto;background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat;background:image-set(url("assets/entry-gothic/fast/divider-gold-v1.webp") type("image/webp"),url("assets/entry-gothic/divider-gold.png") type("image/png")) center/100% 100% no-repeat;opacity:.92}
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode #playerEntryPanel{width:100%!important;max-width:560px!important;margin:0 auto!important;padding:0 8px!important;display:block!important}
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-action-block{width:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;padding:0!important;margin:0!important}
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode #playerEntryPanel .lobby-action-block h3{font-family:"Noto Serif SC",serif!important;font-size:clamp(22px,2.4vw,30px)!important;line-height:1.25!important;letter-spacing:.12em!important;color:#f2d7aa!important;margin:0 0 clamp(14px,2vh,22px)!important;text-shadow:0 2px 7px #000!important}
@@ -4247,7 +4271,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-fields input{hei
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-fields input:first-child{background-image:linear-gradient(90deg,transparent 0 52px,#927347 52px,#927347 54px,transparent 54px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z' fill='none' stroke='%23d6b477' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-size:auto,23px 23px!important;background-position:left top,left 17px center!important}
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-fields input:last-child{background-image:linear-gradient(90deg,transparent 0 52px,#927347 52px,#927347 54px,transparent 54px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7' r='4' fill='%23d6b477'/%3E%3Cpath d='M4 21v-2a8 8 0 0 1 16 0v2z' fill='%23d6b477'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-size:auto,23px 23px!important;background-position:left top,left 17px center!important}
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-fields input::placeholder{color:#c8bba8!important;opacity:1!important}
-body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-action-block>button{width:min(100%,480px)!important;height:auto!important;aspect-ratio:500/153!important;min-height:0!important;margin:0!important;background:url("assets/entry-gothic/btn-open-night-banquet.png") center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}
+body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-action-block>button{width:min(100%,480px)!important;height:auto!important;aspect-ratio:500/153!important;min-height:0!important;margin:0!important;background:url("assets/entry-gothic/btn-open-night-banquet.png") center/100% 100% no-repeat!important;background:image-set(url("assets/entry-gothic/fast/btn-open-night-banquet-v1.webp") type("image/webp"),url("assets/entry-gothic/btn-open-night-banquet.png") type("image/png")) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-back{position:fixed!important;left:clamp(16px,2vw,34px)!important;top:clamp(14px,3vh,30px)!important;width:clamp(145px,12vw,190px)!important;height:auto!important;aspect-ratio:3/1!important;margin:0!important;z-index:20!important}
 @media(max-width:560px){
  body:has(#home.entry-mode:not(.hidden)) main{padding:8px 10px!important}
@@ -4285,7 +4309,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro h2{
  font-size:0!important;
  line-height:0!important;
  color:transparent!important;
- background:url("assets/entry-gothic/lobby-title.png") center center/contain no-repeat!important;
+ background:url("assets/entry-gothic/lobby-title.png") center center/contain no-repeat!important;background:image-set(url("assets/entry-gothic/fast/lobby-title-v1.webp") type("image/webp"),url("assets/entry-gothic/lobby-title.png") type("image/png")) center center/contain no-repeat!important;
  text-shadow:none!important;
 }
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-kicker{
@@ -4377,7 +4401,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro::after{
  height:clamp(22px,3.2vh,34px)!important;
  flex:0 0 auto!important;
  margin:clamp(8px,1.2vh,14px) auto 0!important;
- background-image:url("assets/entry-gothic/divider-gold.png")!important;
+ background-image:url("assets/entry-gothic/divider-gold.png")!important;background-image:image-set(url("assets/entry-gothic/fast/divider-gold-v1.webp") type("image/webp"),url("assets/entry-gothic/divider-gold.png") type("image/png"))!important;
  background-position:center!important;
  background-repeat:no-repeat!important;
  background-size:100% 100%!important;
@@ -4426,7 +4450,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro::after{
  height:clamp(24px,3.4vh,36px)!important;
  flex:0 0 auto!important;
  margin:clamp(8px,1.2vh,14px) auto 0!important;
- background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;
+ background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;background:image-set(url("assets/entry-gothic/fast/divider-gold-v1.webp") type("image/webp"),url("assets/entry-gothic/divider-gold.png") type("image/png")) center/100% 100% no-repeat!important;
  opacity:1!important;
 }
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode #playerEntryPanel{
@@ -4636,7 +4660,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro::after{
  width:min(100%,760px)!important;
  height:clamp(48px,6vh,58px)!important;
  margin:clamp(12px,1.8vh,18px) auto 0!important;
- background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;
+ background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;background:image-set(url("assets/entry-gothic/fast/divider-gold-v1.webp") type("image/webp"),url("assets/entry-gothic/divider-gold.png") type("image/png")) center/100% 100% no-repeat!important;
 }
 @media(max-width:560px){
  body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .player-invitation-art{
@@ -4711,7 +4735,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-fields input{
  color:transparent!important;
  font-size:0!important;
  line-height:0!important;
- background:url("assets/entry-gothic/lobby-title.png") center/contain no-repeat!important;
+ background:url("assets/entry-gothic/lobby-title.png") center/contain no-repeat!important;background:image-set(url("assets/entry-gothic/fast/lobby-title-v1.webp") type("image/webp"),url("assets/entry-gothic/lobby-title.png") type("image/png")) center/contain no-repeat!important;
  text-shadow:none!important;
 }
 #home.entry-mode:not(.hidden) .lobby-intro .player-invitation-art{
@@ -4728,7 +4752,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-fields input{
  width:min(100%,680px)!important;
  height:clamp(46px,5.5vh,54px)!important;
  margin:clamp(10px,1.4vh,14px) auto 0!important;
- background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;
+ background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;background:image-set(url("assets/entry-gothic/fast/divider-gold-v1.webp") type("image/webp"),url("assets/entry-gothic/divider-gold.png") type("image/png")) center/100% 100% no-repeat!important;
 }
 @media(max-width:560px){
  #home.entry-mode:not(.hidden) .lobby-intro h2{width:min(420px,84vw)!important;height:clamp(100px,14vh,124px)!important}
@@ -4818,7 +4842,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-fields input{
  height:150px!important;
  flex:0 0 150px!important;
  margin:0 auto clamp(4px,.6vh,8px)!important;
- background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;
+ background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;background:image-set(url("assets/entry-gothic/fast/divider-gold-v1.webp") type("image/webp"),url("assets/entry-gothic/divider-gold.png") type("image/png")) center/100% 100% no-repeat!important;
 }
 @media(max-width:560px){
  #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-action-block h3{
@@ -4895,7 +4919,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro h2{
   height:clamp(100px,15vh,142px)!important;
   min-height:0!important;
   margin:0 auto 2px!important;
-  background:url("assets/entry-gothic/lobby-title.png") center/contain no-repeat!important;
+  background:url("assets/entry-gothic/lobby-title.png") center/contain no-repeat!important;background:image-set(url("assets/entry-gothic/fast/lobby-title-v1.webp") type("image/webp"),url("assets/entry-gothic/lobby-title.png") type("image/png")) center/contain no-repeat!important;
 }
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .player-invitation-art{
   order:2!important;
@@ -4915,7 +4939,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro::after{
   min-height:0!important;
   flex:0 0 auto!important;
   margin:clamp(8px,1.2vh,13px) auto 0!important;
-  background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;
+  background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;background:image-set(url("assets/entry-gothic/fast/divider-gold-v1.webp") type("image/webp"),url("assets/entry-gothic/divider-gold.png") type("image/png")) center/100% 100% no-repeat!important;
 }
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-moon-emblem,
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-panel-heading>span{
@@ -4976,7 +5000,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode #playerEntryPanel .lobb
   aspect-ratio:500/153!important;
   min-height:0!important;
   margin:0!important;
-  background:url("assets/entry-gothic/btn-open-night-banquet.png") center/100% 100% no-repeat!important;
+  background:url("assets/entry-gothic/btn-open-night-banquet.png") center/100% 100% no-repeat!important;background:image-set(url("assets/entry-gothic/fast/btn-open-night-banquet-v1.webp") type("image/webp"),url("assets/entry-gothic/btn-open-night-banquet.png") type("image/png")) center/100% 100% no-repeat!important;
   border:0!important;
   box-shadow:none!important;
 }
@@ -5038,7 +5062,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro::after{
   min-height:34px!important;
   flex:0 0 34px!important;
   margin:12px auto 0!important;
-  background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;
+  background:url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat!important;background:image-set(url("assets/entry-gothic/fast/divider-gold-v1.webp") type("image/webp"),url("assets/entry-gothic/divider-gold.png") type("image/png")) center/100% 100% no-repeat!important;
 }
 body:has(#home.entry-mode:not(.hidden)) #home.entry-mode #playerEntryPanel .lobby-fields::before{
   content:none!important;
@@ -5085,6 +5109,8 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-int
   margin:8px auto 0!important;
   background:
     url("assets/entry-gothic/divider-gold.png") center/100% 100% no-repeat,
+    linear-gradient(90deg,transparent 0%,rgba(185,145,82,.9) 17%,#e6c98f 50%,rgba(185,145,82,.9) 83%,transparent 100%) center/100% 1px no-repeat!important;background:
+    image-set(url("assets/entry-gothic/fast/divider-gold-v1.webp") type("image/webp"),url("assets/entry-gothic/divider-gold.png") type("image/png")) center/100% 100% no-repeat,
     linear-gradient(90deg,transparent 0%,rgba(185,145,82,.9) 17%,#e6c98f 50%,rgba(185,145,82,.9) 83%,transparent 100%) center/100% 1px no-repeat!important;
 }
 @media(max-width:560px){

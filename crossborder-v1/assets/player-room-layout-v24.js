@@ -6,7 +6,7 @@
  const section=root.querySelector('.player-action-section'),identity=root.querySelector('.player-identity-section'),head=root.querySelector('.player-panel-header'),info=$('playerInfo'),side=root.querySelector('.player-profile-side');
  if(!section||!identity||!head||!info||!side)return;
  root.classList.add('player-layout-v24');
- const logo=document.createElement('img');logo.src='assets/entry-gothic/lobby-title.png';logo.alt='狼声夜宴';logo.className='player-room-brand';logo.width=1910;logo.height=823;head.querySelector('h2').replaceWith(logo);head.insertBefore(info,$('playerExit'));
+ const logo=document.createElement('img');logo.src='assets/entry-gothic/fast/lobby-title-v1.webp';logo.onerror=()=>{logo.onerror=null;logo.src='assets/entry-gothic/lobby-title.png'};logo.decoding='async';logo.alt='狼声夜宴';logo.className='player-room-brand';logo.width=1910;logo.height=823;head.querySelector('h2').replaceWith(logo);head.insertBefore(info,$('playerExit'));
  root.insertBefore(section,identity);
  const current=document.createElement('div');current.className='player-live-task';current.innerHTML='<div class="task-eyebrow">当前任务</div><h2 id="playerTaskActualTitle">正在同步房间</h2><div id="playerTaskActualNote" hidden></div><div id="playerTaskActualClock" hidden>剩余 <b></b> <span>秒</span></div><button type="button" id="playerTaskLaunch" hidden>开始操作</button><div id="playerTaskActualResult" hidden></div>';
  section.prepend(current);
