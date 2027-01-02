@@ -99,7 +99,7 @@ function die(e:any,p:any,reason:string,attackType:string,updates:any[],events:an
  const deathUpdate=updates.find((u:any)=>String(u.player_id)===String(actual.id));if(deathUpdate)deathUpdate.is_alive=false;else updates.push({player_id:actual.id,is_alive:false});
  if(String(actual.awakeningBaseRole||actual.privateState?.awakeningBaseRole||actual.originalRole||actual.role)==="witch"&&(actual.awakeningSkillChoices?.["AW-002"]||actual.privateState?.awakeningSkillChoices?.["AW-002"])?.enabled===true)actual.awakeningScentDeathRound=Number(e.round||1);
  const hunterSkillLocked=actual.privateState?.borrowedSkillLock?.role==="hunter"&&Number(actual.privateState?.borrowedSkillLock?.round)===Number(e.round||1)&&(actual.privateState?.borrowedSkillLock?.source!=="YIHUA"||e.phase==="night");
- if(!hunterSkillLocked&&(actual.copiedRole==="hunter"||actual.stolenRoleSkill==="hunter"||actual.role==="hunter"))e.pendingHunters.push(actual.seat);
+ if(!hunterSkillLocked&&(actual.copiedRole==="hunter"||actual.stolenRoleSkill==="hunter"||actual.privateState?.stolenRoleSkill==="hunter"||actual.role==="hunter"))e.pendingHunters.push(actual.seat);
  (e.publicEvents??=[]).push({text:actualReason,seat:actual.seat,name:actual.name});
  return true;
 }
@@ -107,7 +107,7 @@ function hasNightRole(players:any[],role:string){
  return players.some((p:any)=>{
   if(isWolfFactionMember(p))return false;
   const baseRole=String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role||"");
-  const nativeRole=p.role===role||(role==="seer"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="seer"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
+  const nativeRole=p.role===role||(role==="seer"&&baseRole==="seer"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
   const stolenRole=p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role;
   const copiedRole=p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true);
   return (nativeRole&&!(role==="witch"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))||stolenRole||copiedRole;
@@ -485,7 +485,7 @@ Deno.serve(async req=>{
    result={...result,phase:e.phase,skippedHunterSeats:skipped,winner:win?.winner||null};
   }else if(action==="hunter_shot"||action==="hunter_pass"){
    if(host||!actor)return out({error:"players_only"},403);
-   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||(actor.role!=="hunter"&&actor.copiedRole!=="hunter"&&actor.stolenRoleSkill!=="hunter")||alive(actor))return out({error:"not_your_hunter_turn"},409);
+   if(e.phase!=="hunter"||e.pendingHunters?.[0]!==actor.seat||(actor.role!=="hunter"&&actor.copiedRole!=="hunter"&&actor.stolenRoleSkill!=="hunter"&&actor.privateState?.stolenRoleSkill!=="hunter")||alive(actor))return out({error:"not_your_hunter_turn"},409);
    const actorIsSilenced=e.openingOperationsCompleted===true&&[...(Array.isArray(e.awakeningSilences)?e.awakeningSilences:[]),...(e.awakeningSilence?.enabled?[e.awakeningSilence]:[])].some((item:any)=>item?.enabled&&String(item.targetPlayerId)===String(actor.id));
    const awakeningBaseRole=String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actor.originalRole||actor.role||"");
    const hasIndependentHunterSkill=actor.copiedRole==="hunter"||actor.stolenRoleSkill==="hunter"||actor.privateState?.stolenRoleSkill==="hunter";
@@ -508,6 +508,14 @@ Deno.serve(async req=>{
    }else{
     e.hunterHistory=Array.isArray(e.hunterHistory)?e.hunterHistory:[];e.hunterHistory.push({round:e.round,hunterSeat:actor.seat,targetSeat:null,action:"pass"});
     events.push({audience:"host",event_type:"hunter_passed",payload:{hunterSeat:actor.seat}});
+   }
+   // 万镜复制的反击是本局一次机会；行动结束时保留技能并标记已使用。
+   if(!silenceBlocksNativeHunter&&(actor.copiedRole==="hunter"||actor.privateState?.copiedRole==="hunter")){
+    actor.copiedSkillUsed=true;
+    actor.privateState={...(actor.privateState||{}),copiedSkillUsed:true};
+    const existing=updates.find((u:any)=>String(u.player_id)===String(actor.id));
+    if(existing)existing.private_state={...(existing.private_state||{}),...actor.privateState};
+    else updates.push({player_id:actor.id,private_state:actor.privateState});
    }
    // 本次开枪已经消耗当前游侠行动；若目标触发守护，先停在待裁定状态，不推进下一位游侠。
    e.pendingHunters.shift();

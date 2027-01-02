@@ -40,10 +40,13 @@ Deno.serve(async req=>{
   if(re)throw re;if(!r||new Date(r.expires_at).getTime()<=Date.now())return out({error:"room_not_found_or_expired"},404);
   const hostAuth=await authenticateHostSession(r.id,token,String(r.host_token_hash||""));if(!hostAuth)return out({error:"invalid_host_token"},403);
   if(String(b.action||"")==="clear_usage_records"){
-   const {data:deletedUsage,error:deleteUsageError}=await db.from("ww_events").delete().eq("room_id",r.id).eq("audience","host").or("event_type.like.awakening_%,event_type.like.effect_card_%,event_type.eq.player_action_submitted").not("event_type","in","(awakening_skill_assignments_updated,awakening_split_card_assignments_updated,effect_card_assignments_updated)").select("id");
+   const gameStartMs=Number(r.engine_state?.gameStartedAt||0);
+   if(!Number.isFinite(gameStartMs)||gameStartMs<=0)return out({error:"current_game_not_started"},409);
+   const gameStartedAt=new Date(gameStartMs).toISOString();
+   const {data:deletedUsage,error:deleteUsageError}=await db.from("ww_events").delete().eq("room_id",r.id).eq("audience","host").or("event_type.like.awakening_%,event_type.like.effect_card_%,event_type.eq.player_action_submitted").not("event_type","in","(awakening_skill_assignments_updated,awakening_split_card_assignments_updated,effect_card_assignments_updated)").gte("created_at",gameStartedAt).select("id");
    if(deleteUsageError)throw deleteUsageError;
    const deletedCount=(deletedUsage||[]).length;
-   const {count:remainingUsage,error:verifyUsageError}=await db.from("ww_events").select("id",{count:"exact",head:true}).eq("room_id",r.id).eq("audience","host").or("event_type.like.awakening_%,event_type.like.effect_card_%,event_type.eq.player_action_submitted").not("event_type","in","(awakening_skill_assignments_updated,awakening_split_card_assignments_updated,effect_card_assignments_updated)");
+   const {count:remainingUsage,error:verifyUsageError}=await db.from("ww_events").select("id",{count:"exact",head:true}).eq("room_id",r.id).eq("audience","host").or("event_type.like.awakening_%,event_type.like.effect_card_%,event_type.eq.player_action_submitted").not("event_type","in","(awakening_skill_assignments_updated,awakening_split_card_assignments_updated,effect_card_assignments_updated)").gte("created_at",gameStartedAt);
    if(verifyUsageError)throw verifyUsageError;
    if((remainingUsage||0)>0)throw new Error("usage_records_clear_verification_failed");
    return out({ok:true,usageRecordsCleared:true,deletedCount});
@@ -57,7 +60,8 @@ Deno.serve(async req=>{
   const {data:dbps,error:pe}=await db.from("ww_players").select("id,seat,display_name,is_alive,is_online,role,private_state,token_hash").eq("room_id",r.id).order("seat");
   if(pe)throw pe;
   const players=dbps||[], e=structuredClone(r.engine_state||{}), hs=structuredClone(r.host_state||{});
-  e.players=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,originalRole:p.private_state?.originalRole||p.role,awakeningBaseRole:p.private_state?.awakeningBaseRole||p.role,alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null,faction:p.private_state?.faction||(p.role==="wolf"?"wolf":p.role?"good":null),factionAlias:p.private_state?.factionAlias||null,effectCards:Array.isArray(p.private_state?.effectCards)?p.private_state.effectCards:[],effectCardsUsed:Number(p.private_state?.effectCardsUsed||0),awakeningSkills:Array.isArray(p.private_state?.awakeningSkills)?p.private_state.awakeningSkills:[],awakeningSplitCardId:p.private_state?.awakeningSplitCardId||null,awakeningSkillChoices:p.private_state?.awakeningSkillChoices||{},copiedRole:p.private_state?.copiedRole||null,copiedSkillUsed:p.private_state?.copiedSkillUsed===true,stolenPotion:p.private_state?.stolenPotion||null}));
+  const priorEnginePlayers=new Map<string,any>((Array.isArray(e.players)?e.players:[]).map((p:any)=>[String(p.id),p]));
+  e.players=players.map((p:any)=>({id:p.id,seat:p.seat,name:p.display_name,role:p.role,originalRole:p.private_state?.originalRole||p.role,awakeningBaseRole:p.private_state?.awakeningBaseRole||p.role,awakeningScentDeathRound:r.status==="in_game"?(Number(priorEnginePlayers.get(String(p.id))?.awakeningScentDeathRound||0)||null):null,alive:alive(p),online:p.is_online,isBot:!!p.private_state?.isTestBot,used:p.private_state?.used||{save:false,poison:false},privateResult:p.private_state?.privateResult||null,lastWords:p.private_state?.lastWords||null,faction:p.private_state?.faction||(p.role==="wolf"?"wolf":p.role?"good":null),factionAlias:p.private_state?.factionAlias||null,effectCards:Array.isArray(p.private_state?.effectCards)?p.private_state.effectCards:[],effectCardsUsed:Number(p.private_state?.effectCardsUsed||0),awakeningSkills:Array.isArray(p.private_state?.awakeningSkills)?p.private_state.awakeningSkills:[],awakeningSplitCardId:p.private_state?.awakeningSplitCardId||null,awakeningSkillChoices:p.private_state?.awakeningSkillChoices||{},copiedRole:p.private_state?.copiedRole||null,copiedSkillUsed:p.private_state?.copiedSkillUsed===true,stolenPotion:p.private_state?.stolenPotion||null}));
   e.rules={...DEFAULT_RULES,...(e.rules||{})};e.roleConfig=e.roleConfig||roleConfigFor(r.max_players);
   // 等候室人数变化时，自动用平民人数补足/扣减，其他职业配置保持不变。
   if(r.status==="waiting"){
@@ -338,9 +342,13 @@ Deno.serve(async req=>{
    hostEvent("manual_role_mode_enabled",{});
   }else if(action==="set_player_assignment_bundle"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
+   const keepAutoRoleMode=b.keepAutoRoleMode===true;
+   if((keepAutoRoleMode&&e.manualRoleMode===true)||(b.expectedRoleMode==="manual"&&e.manualRoleMode!==true)||(b.expectedRoleMode==="auto"&&e.manualRoleMode===true))return out({error:"role_mode_changed"},409);
    const roleIncoming=b.roleAssignments||{},roleNext:Record<string,string>={},cfg:any={villager:0,wolf:0,witch:0,hunter:0,seer:0};
-   for(const p of players){const role=String(roleIncoming[String(p.seat)]||"");if(!ROLES.includes(role))return out({error:"manual_role_missing",seat:p.seat},400);roleNext[String(p.seat)]=role;cfg[role]++;}
-   if(Object.keys(roleIncoming).length!==players.length)return out({error:"manual_role_count_mismatch"},400);
+   if(!keepAutoRoleMode){
+    for(const p of players){const role=String(roleIncoming[String(p.seat)]||"");if(!ROLES.includes(role))return out({error:"manual_role_missing",seat:p.seat},400);roleNext[String(p.seat)]=role;cfg[role]++;}
+    if(Object.keys(roleIncoming).length!==players.length)return out({error:"manual_role_count_mismatch"},400);
+   }
    const validSeats=new Set(players.map((p:any)=>String(p.seat)));
    const effectIncoming=b.effectCardAssignments||{},effectNext:Record<string,string[]>={};
    for(const [seat,rawIds] of Object.entries(effectIncoming)){if(!validSeats.has(String(seat)))return out({error:"invalid_player_seat",seat},400);if(!Array.isArray(rawIds))return out({error:"effect_card_ids_must_be_array",seat},400);const ids=rawIds.map((x:any)=>String(x));if(ids.some((x:string)=>!x))return out({error:"invalid_effect_card_ids",seat},400);effectNext[String(seat)]=ids;}
@@ -352,15 +360,20 @@ Deno.serve(async req=>{
    if(mirrorOwners.length>1)return out({error:"awakening_mirror_once_per_game",limit:1,seats:mirrorOwners},409);
    const guardianOwners=Object.entries(skillNext).filter(([,codes])=>codes.includes("AW-004")).map(([seat])=>seat);
    if(guardianOwners.length>1)return out({error:"awakening_guard_once_per_game",message:"守护每局只能分配给一名玩家。",limit:1,seats:guardianOwners},409);
+   for(const skillCode of [...new Set((Object.values(skillNext) as any[][]).flat().map(code=>String(code).toUpperCase()))]){const seats=Object.entries(skillNext).filter(([,codes])=>(codes as any[]).some(code=>String(code).toUpperCase()===skillCode)).map(([seat])=>seat);if(seats.length>1)return out({error:skillCode==="AW-001"?"awakening_mirror_once_per_game":skillCode==="AW-003"?"awakening_split_once_per_game":skillCode==="AW-004"?"awakening_guard_once_per_game":"awakening_skill_once_per_game",skillCode,limit:1,seats},409);}
    const allCodes=[...new Set(Object.values(skillNext).flat())];
    if(allCodes.length){const {data:skills,error:skillsError}=await db.from("acho_awakening_skills").select("skill_code,enabled").in("skill_code",allCodes);if(skillsError)throw skillsError;const found=new Set((skills||[]).filter((x:any)=>x.enabled===true).map((x:any)=>String(x.skill_code)));const missing=allCodes.filter((x:string)=>!found.has(x));if(missing.length)return out({error:"awakening_skill_missing_or_disabled",skillCodes:missing},409);}
    const splitIncoming=b.awakeningSplitCardAssignments||{},splitNext:Record<string,string>={};
-   for(const [seat,rawId] of Object.entries(splitIncoming)){if(!validSeats.has(String(seat)))return out({error:"invalid_player_seat",seat},400);const id=String(rawId||"").trim();if(!id)continue;if(!(skillNext[String(seat)]||[]).includes("AW-003"))return out({error:"斩击未分配，不能指定分裂卡",seat},409);splitNext[String(seat)]=id;}
+   for(const [seat,rawId] of Object.entries(splitIncoming)){if(!validSeats.has(String(seat)))return out({error:"invalid_player_seat",seat},400);const id=String(rawId||"").trim();if(!id)continue;if(!(skillNext[String(seat)]||[]).includes("AW-003"))return out({error:"斩击未分配，不能指定分裂卡",seat},409);if(!(effectNext[String(seat)]||[]).includes(id))return out({error:"斩击指定卡必须是该玩家已分配的效果卡",seat},409);splitNext[String(seat)]=id;}
+   const slashOwners=Object.entries(skillNext).filter(([,codes])=>codes.includes("AW-003")).map(([seat])=>seat);
+   if(slashOwners.length>1)return out({error:"awakening_split_once_per_game",limit:1,seats:slashOwners},409);
+   for(const seat of slashOwners){if(!splitNext[seat])return out({error:"斩击必须指定一张已分配的效果卡",seat},409);}
    if(Object.keys(splitNext).length>1)return out({error:"awakening_split_once_per_game",limit:1},409);
    const splitIds=[...new Set(Object.values(splitNext))];
    if(splitIds.length){const {data:cards,error:cardsError}=await db.from("acho_effect_cards").select("id,enabled").in("id",splitIds);if(cardsError)throw cardsError;const found=new Set((cards||[]).filter((c:any)=>c.enabled===true).map((c:any)=>String(c.id)));const missing=splitIds.filter((id:string)=>!found.has(id));if(missing.length)return out({error:"effect_card_missing_or_disabled",cardIds:missing},409);}
-   e.manualAssignments=roleNext;e.manualRoleMode=true;e.roleConfig=cfg;e.effectCardAssignments=effectNext;e.awakeningSkillAssignments=skillNext;e.awakeningSplitCardAssignments=splitNext;
-   hostEvent("manual_roles_assigned",{roleConfig:cfg});
+   if(!keepAutoRoleMode){e.manualAssignments=roleNext;e.manualRoleMode=true;e.roleConfig=cfg;hostEvent("manual_roles_assigned",{roleConfig:cfg});}
+   e.effectCardAssignments=effectNext;e.awakeningSkillAssignments=skillNext;e.awakeningSplitCardAssignments=splitNext;
+   if(keepAutoRoleMode)result.roleModePreserved=true;
   }else if(action==="set_manual_roles"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    const assignments=b.assignments||{},next:Record<string,string>={},cfg:any={villager:0,wolf:0,witch:0,hunter:0,seer:0};
@@ -388,6 +401,7 @@ Deno.serve(async req=>{
    if(mirrorOwners.length>1)return out({error:"awakening_mirror_once_per_game",limit:1,seats:mirrorOwners},409);
    const guardianOwners=Object.entries(next).filter(([,codes])=>codes.includes("AW-004")).map(([seat])=>seat);
    if(guardianOwners.length>1)return out({error:"awakening_guard_once_per_game",message:"守护每局只能分配给一名玩家。",limit:1,seats:guardianOwners},409);
+   for(const skillCode of [...new Set((Object.values(next) as any[][]).flat().map(code=>String(code).toUpperCase()))]){const seats=Object.entries(next).filter(([,codes])=>(codes as any[]).some(code=>String(code).toUpperCase()===skillCode)).map(([seat])=>seat);if(seats.length>1)return out({error:skillCode==="AW-001"?"awakening_mirror_once_per_game":skillCode==="AW-003"?"awakening_split_once_per_game":skillCode==="AW-004"?"awakening_guard_once_per_game":"awakening_skill_once_per_game",skillCode,limit:1,seats},409);}
    const allCodes=[...new Set(Object.values(next).flat())];
    if(allCodes.length){
     const {data:skills,error:skillsError}=await db.from("acho_awakening_skills").select("skill_code,enabled").in("skill_code",allCodes);
@@ -405,6 +419,7 @@ Deno.serve(async req=>{
     if(!validSeats.has(String(seat)))return out({error:"invalid_player_seat",seat},400);
     const id=String(rawId||"").trim();if(!id)continue;
     if(!(e.awakeningSkillAssignments?.[String(seat)]||[]).includes("AW-003"))return out({error:"斩击未分配，不能指定分裂卡",seat},409);
+    if(!(e.effectCardAssignments?.[String(seat)]||[]).map(String).includes(id))return out({error:"斩击指定卡必须是该玩家已分配的效果卡",seat},409);
     next[String(seat)]=id;
    }
    if(Object.keys(next).length>1)return out({error:"awakening_split_once_per_game",limit:1},409);
@@ -506,20 +521,13 @@ Deno.serve(async req=>{
   }else if(action==="kick_player"){
    if(status!=="waiting")return out({error:"kick_only_before_game"},409);
    const seat=Number(b.seat),p=players.find((x:any)=>x.seat===seat);if(!p)return out({error:"player_not_found"},404);
-   const oldRemaining=players.filter((x:any)=>x.id!==p.id).sort((a:any,b:any)=>a.seat-b.seat);
-   const {error:compactError}=await db.rpc("ww_kick_and_compact_players",{p_room_id:r.id,p_player_id:p.id});if(compactError)throw compactError;
-   const {data:renumberedPlayers,error:renumberReadError}=await db.from("ww_players").select("id,seat,display_name,is_alive,is_online,role,private_state,token_hash").eq("room_id",r.id).order("seat");
-   if(renumberReadError)throw renumberReadError;
-   const remaining=renumberedPlayers||[];
-   if(remaining.length!==oldRemaining.length||remaining.some((x:any,i:number)=>Number(x.seat)!==i+1))throw new Error("player_renumber_verification_failed");
-   const nextAssignments:Record<string,string>={},nextCardAssignments:Record<string,string[]>={};
-   for(let i=0;i<remaining.length;i++){
-    const oldSeat=oldRemaining[i].seat,newSeat=Number(remaining[i].seat);
-    if(e.manualAssignments?.[String(oldSeat)])nextAssignments[String(newSeat)]=e.manualAssignments[String(oldSeat)];
-    if(Array.isArray(e.effectCardAssignments?.[String(oldSeat)]))nextCardAssignments[String(newSeat)]=e.effectCardAssignments[String(oldSeat)];
-   }
-   e.manualAssignments=nextAssignments;e.effectCardAssignments=nextCardAssignments;const nextSplitAssignments:Record<string,string>={};for(let i=0;i<remaining.length;i++){const oldSeat=oldRemaining[i].seat,newSeat=Number(remaining[i].seat);if(e.awakeningSplitCardAssignments?.[String(oldSeat)])nextSplitAssignments[String(newSeat)]=String(e.awakeningSplitCardAssignments[String(oldSeat)]);}e.awakeningSplitCardAssignments=nextSplitAssignments;e.players=remaining.map((x:any)=>({id:x.id,seat:x.seat,name:x.display_name,role:x.role,alive:alive(x),online:x.is_online,isBot:!!x.private_state?.isTestBot,used:x.private_state?.used||{save:false,poison:false},privateResult:x.private_state?.privateResult||null,lastWords:x.private_state?.lastWords||null}));
-   hostEvent("player_kicked",{seat,name:p.display_name,playersRenumbered:true});
+   const {error:compactError}=await db.rpc("ww_kick_and_compact_players",{p_room_id:r.id,p_player_id:p.id});
+   if(compactError)throw compactError;
+   // The RPC atomically deletes the player, compacts seats, scrubs room state and increments version.
+   // Return immediately so the generic commit path cannot reuse the stale pre-RPC room version.
+   const {data:updatedRoom,error:versionError}=await db.from("ww_rooms").select("version").eq("id",r.id).single();
+   if(versionError)throw versionError;
+   return out({ok:true,kicked:true,seat,name:p.display_name,playersRenumbered:true,version:updatedRoom.version});
   }else if(action==="set_flow_modes"){
    if(status!=="waiting")return out({error:"game_already_started"},409);
    const nightMode=String(b.nightMode||"auto"),dayMode=String(b.dayMode||"auto");
@@ -546,16 +554,36 @@ Deno.serve(async req=>{
    const bag:string[]=[];for(const role of ROLES)for(let i=0;i<Number(cfg[role]||0);i++)bag.push(role);
    for(let i=bag.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[bag[i],bag[j]]=[bag[j],bag[i]];}
    if(e.manualRoleMode&&players.some((p:any)=>!ROLES.includes(e.manualAssignments?.[String(p.seat)])))return out({error:"manual_role_missing"},409);
-   // 觉醒与效果模块暂时停用：本局不读取分配，也不向玩家发放相关内容。
+   const effectAssignments=e.effectCardAssignments||{},skillAssignments=e.awakeningSkillAssignments||{},splitAssignments=e.awakeningSplitCardAssignments||{};
+   const assignedCardIds=[...new Set(Object.values(effectAssignments).flat().map((id:any)=>String(id)))];
+   for(const skillCode of [...new Set((Object.values(skillAssignments) as any[][]).flat().map(code=>String(code).toUpperCase()))]){const seats=Object.entries(skillAssignments).filter(([,codes])=>(codes as any[]).some(code=>String(code).toUpperCase()===skillCode)).map(([seat])=>seat);if(seats.length>1)return out({error:skillCode==="AW-001"?"awakening_mirror_once_per_game":skillCode==="AW-003"?"awakening_split_once_per_game":skillCode==="AW-004"?"awakening_guard_once_per_game":"awakening_skill_once_per_game",skillCode,limit:1,seats},409);}
+   const assignedSkillCodes=[...new Set(Object.values(skillAssignments).flat().map((code:any)=>String(code).toUpperCase()))];
+   const [cardResult,skillResult]=await Promise.all([
+    assignedCardIds.length?db.from("acho_effect_cards").select("id,card_code,name,image_url,effect_text,usage_condition,usage_limit,allow_duplicate,enabled").in("id",assignedCardIds):Promise.resolve({data:[],error:null}),
+    assignedSkillCodes.length?db.from("acho_awakening_skills").select("id,skill_code,name,description,image_url,rules_json,enabled,sort_order").in("skill_code",assignedSkillCodes):Promise.resolve({data:[],error:null})
+   ]);
+   if(cardResult.error)throw cardResult.error;if(skillResult.error)throw skillResult.error;
+   const cardById=new Map((cardResult.data||[]).filter((c:any)=>c.enabled===true).map((c:any)=>[String(c.id),c]));
+   const skillByCode=new Map((skillResult.data||[]).filter((x:any)=>x.enabled===true).map((x:any)=>[String(x.skill_code),x]));
+   const missingCards=assignedCardIds.filter((id:string)=>!cardById.has(id)),missingSkills=assignedSkillCodes.filter((code:string)=>!skillByCode.has(code));
+   if(missingCards.length)return out({error:"effect_card_missing_or_disabled",cardIds:missingCards},409);
+   if(missingSkills.length)return out({error:"awakening_skill_missing_or_disabled",skillCodes:missingSkills},409);
+   const slashSeats=Object.entries(skillAssignments).filter(([,codes])=>(codes as any[]).includes("AW-003")).map(([seat])=>seat);
+   if(slashSeats.length>1)return out({error:"awakening_split_once_per_game",limit:1,seats:slashSeats},409);
+   for(const seat of slashSeats){const splitId=String(splitAssignments[seat]||"");if(!splitId||!(effectAssignments[seat]||[]).map(String).includes(splitId))return out({error:"斩击必须指定一张该玩家已分配的效果卡",seat},409);}
    const ep=players.map((p:any,i:number)=>{
-    const effectCards:any[]=[];
-    const role=e.manualRoleMode?e.manualAssignments[String(p.seat)]:bag[i];const awakeningSkills:any[]=[];const awakeningSplitCardId=null;return {id:p.id,seat:p.seat,name:p.display_name,role,originalRole:role,awakeningBaseRole:role,alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null,faction:role==="wolf"?"wolf":"good",factionAlias:null,effectCards,effectCardsUsed:0,awakeningSkills,awakeningSplitCardId,awakeningSkillChoices:{}};
+    const seat=String(p.seat);
+    const effectCards=(effectAssignments[seat]||[]).map((id:any)=>{const c=cardById.get(String(id));return {id:c.id,cardCode:c.card_code,name:c.name,imageUrl:c.image_url||null,effectText:c.effect_text||"",usageCondition:c.usage_condition||"",usageLimit:Number(c.usage_limit||1),allowDuplicate:c.allow_duplicate===true};});
+    const role=e.manualRoleMode?e.manualAssignments[seat]:bag[i];
+    const awakeningSkills=(skillAssignments[seat]||[]).map((code:any)=>{const x=skillByCode.get(String(code));return {id:x.id,code:x.skill_code,skill_code:x.skill_code,name:x.name,description:x.description||"",imageUrl:x.image_url||null,rulesJson:x.rules_json||{}};});
+    const awakeningSplitCardId=String(splitAssignments[seat]||"")||null;
+    return {id:p.id,seat:p.seat,name:p.display_name,role,originalRole:role,awakeningBaseRole:role,alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null,faction:role==="wolf"?"wolf":"good",factionAlias:null,effectCards,effectCardsUsed:0,awakeningSkills,awakeningSplitCardId,awakeningSkillChoices:{}};
    });
    e.nightMode=e.nightMode||"auto";e.dayMode=e.dayMode||"auto";
    e.players=ep;e.dayFlow=null;delete e.awakeningSilence;e.awakeningSilences=[];e.awakeningGuards=[];e.awakeningGuardResolutions={};e.pendingAwakeningGuard=null;e.pendingDayDeath=null;e.pendingAwakeningFlame=null;e.awakeningFlameUsed={};e.awakeningFlameResolutions={};e.awakeningFlameHistory=[];e.awakeningSlashUsed=false;e.gameStartedAt=Date.now();e.status="in_game";e.phase="opening";e.openingOperationsDeadline=Date.now()+60000;e.openingOperationsCompleted=false;e.pendingEffectCardApprovals=[];e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="lobby";hs.screenTitle="第一夜";hs.screenMessage="第一夜即将开始。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.lastNight=null;e.nightHistory=[];e.dayVoteHistory=[];e.lastVoteResults=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
    e.nightQueue=["wolf","witch","seer"].filter(role=>ep.some((p:any)=>p.alive&&p.role===role));e.nightStep=-1;e.activeRole=null;e.wolfTurnDeadline=null;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfVoteFinalType=null;e.nightComplete=e.nightQueue.length===0;
    status="in_game";phase="opening";
-   updates=ep.map((p:any)=>({player_id:p.id,role:p.role,is_alive:true,private_state:{isTestBot:!!p.isBot,testBotToken:players.find((x:any)=>x.id===p.id)?.private_state?.testBotToken||null,avatar:players.find((x:any)=>x.id===p.id)?.private_state?.avatar||null,customAvatar:players.find((x:any)=>x.id===p.id)?.private_state?.customAvatar||null,used:p.used,privateResult:null,lastWords:null,originalRole:p.role,awakeningBaseRole:p.role,faction:p.faction,factionAlias:null,effectCards:p.effectCards,effectCardsUsed:0,effectCardUsageIds:[],awakeningSkills:p.awakeningSkills,awakeningSplitCardId:p.awakeningSplitCardId||null,awakeningSkillChoices:{},effectCardChoices:{}}}));
+   updates=ep.map((p:any)=>({player_id:p.id,role:p.role,is_alive:true,private_state:{...(players.find((x:any)=>x.id===p.id)?.private_state||{}),isTestBot:!!p.isBot,testBotToken:players.find((x:any)=>x.id===p.id)?.private_state?.testBotToken||null,avatar:players.find((x:any)=>x.id===p.id)?.private_state?.avatar||null,customAvatar:players.find((x:any)=>x.id===p.id)?.private_state?.customAvatar||null,used:p.used,privateResult:null,lastWords:null,originalRole:p.role,awakeningBaseRole:p.role,faction:p.faction,factionAlias:null,effectCards:p.effectCards,effectCardsUsed:0,effectCardUsageIds:[],awakeningSkills:p.awakeningSkills,awakeningSplitCardId:p.awakeningSplitCardId||null,awakeningSkillChoices:{},effectCardChoices:{}}}));
    events.push(...privateRoleEvents(ep));events.push(...ep.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"effect_cards_assigned",payload:{effectCards:p.effectCards,effectCardsUsed:0}})));hostEvent("game_started",{phase,round:1,playerCount:players.length});
    // Screen is deliberately not switched here. Only an explicit host action changes the projection.
    result={...result,started:true,playerCount:players.length};
@@ -722,8 +750,9 @@ Deno.serve(async req=>{
     resumeRequestId=String((resolution as any)?.requestId||"");
    }
    if(resumeSource==="day"||resumeSource==="night"){
+    // Adjudication resume: use the matching production endpoint and its actual credential field.
     const slug=resumeSource==="day"?"acho-werewolf-day":"acho-werewolf-resolve";
-    const body:any={roomCode:code,token,role:"host"};
+    const body:any=resumeSource==="day"?{roomCode:code,token,role:"host"}:{roomCode:code,hostToken:token};
     if(resumeSource==="day"){body.action=resumeAction;if(resumeRequestId)body.requestId=resumeRequestId;}
     const response=await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/${slug}`,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify(body)});
     const payload=await response.json().catch(()=>({error:"invalid_awakening_resume_response"}));

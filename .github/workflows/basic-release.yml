@@ -1,14 +1,14 @@
-name: Basic release checks
+name: Main release checks
 on:
   push:
-    branches: ['main', 'release/basic-20270101']
+    branches: ['main']
   pull_request:
     branches: ['main']
 permissions:
   contents: read
 jobs:
-  basic:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: node --test tests/basic-release.test.cjs
+      - run: node --test tests/static-invariants.test.cjs tests/main-release.test.cjs
