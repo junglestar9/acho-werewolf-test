@@ -3358,13 +3358,12 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const extra=count>1?Math.min(height*.30,baseHeight*.92)*verticalProgress:0;
   if(count>1){topLimit-=extra/2;bottomStart+=extra/2}
   const maxSeatHeight=Math.max(1,count>1?Math.min(topLimit-topSafe,height-bottomSafe-bottomStart):topLimit-topSafe);
-  // 40% is the previous maximum. Larger plaques may use the clear area beside
-  // the title or information panel; change only the center aisle if necessary.
+  // 40% is the previous maximum. Grow only when the same equally spaced
+  // column grid fits above and below the title/information obstacles.
   const baseline=Math.max(1,Math.min(horizontal,maxSeatHeight*ratio));
   let seatWidth=baseline,seatHeight=baseline/ratio;
   let top=count>1?Math.max(topSafe,topLimit-seatHeight):topSafe;
   let bottom=count>1?Math.max(bottomSafe,height-bottomStart-seatHeight):bottomSafe;
-  let aisles=[null,null];
   const rows=[...host.querySelectorAll('.ps-seat-row')];
   const obstacles=[];
   const sx=width/(rootBox.width||width),sy=height/(rootBox.height||height);
@@ -3378,24 +3377,13 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   addObstacle(info);if(frame?.naturalWidth)addObstacle(frame);
   const rowCounts=rows.map(r=>r.querySelectorAll('.ps-seat').length);
   const fitRow=(n,w,y,h)=>{
-   if(!n)return {split:0,extra:0};
-   const base=n*w+(n-1)*gap;
-   const maxExtra=available-base;if(maxExtra<-.01)return null;
+   if(!n)return true;
+   const total=columns*w+(columns-1)*gap;
+   if(total>available+.01)return false;
    const blocks=obstacles.filter(o=>y<o.bottom&&y+h>o.top);
-   const fits=(split,add)=>{
-    let x=(width-base-add)/2;
-    for(let i=0;i<n;i++){if(i===split&&split>0)x+=add;if(blocks.some(o=>x<o.right&&x+w>o.left))return false;x+=w+gap}
-    return true;
-   };
-   if(fits(0,0))return {split:0,extra:0};
-   let best=null;
-   const left=Math.min(...blocks.map(o=>o.left)),right=Math.max(...blocks.map(o=>o.right));
-   for(let k=1;k<n;k++){
-    const middle=width/2+(k-n/2)*(w+gap);
-    const add=Math.max(0,2*(middle-left)-gap,2*(right-middle)-gap)+.25;
-    if(add<=maxExtra&&(!best||add<best.extra)&&fits(k,add))best={split:k,extra:add};
-   }
-   return best;
+   let x=(width-total)/2;
+   for(let i=0;i<n;i++){if(blocks.some(o=>x<o.right&&x+w>o.left))return false;x+=w+gap}
+   return true;
   };
   const desiredGap=count>1?Math.max(clearance*2,bottomStart-topLimit):0;
   const margin=height*.025;
@@ -3411,8 +3399,8 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    // Prefer the alignment closest to the original game-information center.
    const ys=[...new Set(candidates.map(v=>Math.max(minY,Math.min(maxY,v))))].sort((a,b)=>Math.abs(a-preferred)-Math.abs(b-preferred));
    for(const y of ys){const first=fitRow(rowCounts[0],w,y,h);if(!first)continue;
-    const lowerY=y+h+desiredGap,second=count>1?fitRow(rowCounts[1],w,lowerY,h):{split:0,extra:0};
-    if(second)return {top:y,bottom:count>1?height-lowerY-h:bottomSafe,aisles:[first,second]};
+    const lowerY=y+h+desiredGap,second=count>1?fitRow(rowCounts[1],w,lowerY,h):true;
+    if(second)return {top:y,bottom:count>1?height-lowerY-h:bottomSafe};
    }
    return null;
   };
@@ -3422,9 +3410,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    for(let k=0;k<9;k++){const mid=(lo+hi)/2;if(tryFit(mid))lo=mid;else hi=mid}
    const wanted=baseline+(lo-baseline)*sizeProgress;
    const found=wanted>baseline+.05?tryFit(wanted):null;
-   if(found){seatWidth=wanted;seatHeight=wanted/ratio;top=found.top;bottom=found.bottom;aisles=found.aisles}
+   if(found){seatWidth=wanted;seatHeight=wanted/ratio;top=found.top;bottom=found.bottom}
   }
-  rows.forEach((row,idx)=>[...row.querySelectorAll('.ps-seat')].forEach((seat,i)=>{const plan=aisles[idx];seat.style.marginLeft=plan&&i===plan.split&&plan.extra>0?plan.extra.toFixed(2)+'px':''}));
+  const leftInset=Math.max(0,(available-(columns*seatWidth+(columns-1)*gap))/2);
+  rows.forEach(row=>{row.style.justifyContent='flex-start';[...row.querySelectorAll('.ps-seat')].forEach((seat,i)=>{seat.style.marginLeft=i===0?leftInset.toFixed(2)+'px':''})});
   host.style.setProperty('inset','0 auto 0 50%','important');
   host.style.width=available.toFixed(1)+'px';
   host.style.setProperty('--ps-seat-width',seatWidth.toFixed(1)+'px');
