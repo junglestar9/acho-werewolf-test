@@ -1,7 +1,7 @@
-name: Echo awakening transfer case 151 retry
+name: Echo awakening transfer case 152
 on:
   push:
-    branches: [qa/echo-awakening-transfer-151-retry-20270102]
+    branches: [qa/echo-awakening-transfer-152-20270102]
 permissions:
   contents: read
 concurrency:
@@ -13,8 +13,8 @@ jobs:
     timeout-minutes: 25
     env:
       QA_AWAKENINGS: AW-002,AW-003,AW-005
-      QA_SCENT_ROLE: hunter
+      QA_SCENT_ROLE: witch
     steps:
       - uses: actions/checkout@v4
-      - run: node --check tests/echo-awakening-transfer-hunter-qa.cjs
-      - run: node tests/echo-awakening-transfer-hunter-qa.cjs
+      - run: node --check tests/echo-awakening-transfer-witch-qa.cjs
+      - run: node tests/echo-awakening-transfer-witch-qa.cjs
