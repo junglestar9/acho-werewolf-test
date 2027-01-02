@@ -1282,18 +1282,18 @@ input::placeholder,textarea::placeholder{
   <div class="player-section-heading"><h3>您的身份</h3><span id="playerCurrentStatus" class="player-status-chip">存活</span><span id="playerSilenceNotice" class="player-status-chip hidden" role="status">沉默中：本局不能使用神职技能</span></div>
   <div class="player-identity-layout">
     <div class="player-role-card"><span>当前身份</span><strong id="role">等待分配身份</strong><small id="playerIdentityAssetStatus" class="muted"></small></div>
-    <div id="playerAvatarBox" class="player-avatar-box"><div class="player-avatar-picker"><label class="player-avatar-choice player-avatar-upload" title="上传自定义头像"><span aria-hidden="true">＋</span><input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" aria-label="上传自定义头像"></label></div><span class="muted" style="font-size:12px">可上传自定义头像；未上传时显示空白头像框。</span></div>
+    <div id="playerAvatarBox" class="player-avatar-box"><div class="player-avatar-picker"><label class="player-avatar-choice player-avatar-upload" title="上传自定义头像"><span aria-hidden="true">＋</span><input id="playerAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" aria-label="上传自定义头像"></label></div><p id="playerAvatarUploadFeedback" role="status" aria-live="polite" hidden style="margin:8px 0 0;color:#ff9e95;font-size:13px;line-height:1.5;text-align:center"></p><span class="muted" style="font-size:12px">可上传自定义头像；未上传时显示空白头像框。</span></div>
   </div>
 </section>
 <div id="playerAvatarPreviewModal" class="avatar-preview-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="avatarPreviewTitle">
   <div class="avatar-preview-dialog">
     <h3 id="avatarPreviewTitle">预览头像</h3>
     <p class="muted">确认后才会新增头像并同步到玩家列表及投屏端。</p>
-    <div class="avatar-preview-frame"><img id="playerAvatarPreviewImage" alt="待确认的头像预览"></div><p id="playerAvatarPreviewFeedback" role="status" aria-live="polite" hidden style="margin:0;color:#e9cf98;font-size:14px;text-align:center;line-height:1.5"></p>
+    <div class="avatar-preview-frame"><img id="playerAvatarPreviewImage" alt="待确认的头像预览"></div>
     <div class="avatar-preview-actions">
       <button id="cancelPlayerAvatarPreview" type="button" class="alt">重新选择</button>
       <button id="confirmPlayerAvatar" type="button">确认使用</button>
-    </div>
+    </div><p id="playerAvatarPreviewFeedback" role="status" aria-live="polite" hidden style="margin:0;color:#e9cf98;font-size:14px;text-align:center;line-height:1.5"></p>
   </div>
 </div>
 <div id="playerInventory" class="player-inventory-grid">
@@ -2232,7 +2232,16 @@ $('identityAssetFile')?.addEventListener('change',async()=>{const file=$('identi
 let identityAssetsPlayerInFlight=null;
 async function getIdentityAssetsForPlayer(){if(identityAssetsCache.length)return identityAssetsCache;if(identityAssetsPlayerInFlight)return identityAssetsPlayerInFlight;identityAssetsPlayerInFlight=(async()=>{try{const d=await identityAssetApi('list');identityAssetsCache=d.assets||[]}catch(_e){}return identityAssetsCache;})();try{return await identityAssetsPlayerInFlight}finally{identityAssetsPlayerInFlight=null}}
 
-async function renderPlayerIdentityCard(roleName,roleCode){
+// Prepare only the common card back while the player is entering a valid room code. No seat or private identity is cached.
+ let entryIdentityWarmTimer=0,entryIdentityWarmStarted=false,entryIdentityBackImage=null;
+ function warmPlayerEntryIdentity(){
+  if(entryIdentityWarmStarted||s.mode&&s.mode!=='player')return;
+  const code=String($('code')?.value||'').trim();if(!/^[A-Z0-9]{4,12}$/i.test(code))return;
+  clearTimeout(entryIdentityWarmTimer);
+  entryIdentityWarmTimer=setTimeout(async()=>{if(entryIdentityWarmStarted||s.mode&&s.mode!=='player')return;entryIdentityWarmStarted=true;try{const assets=await getIdentityAssetsForPlayer(),back=assets.find(a=>a.asset_key==='BACK_GLOBAL'&&a.enabled!==false&&typeof a.image_url==='string');if(back?.image_url){entryIdentityBackImage=new Image();entryIdentityBackImage.decoding='async';entryIdentityBackImage.src=back.image_url}}catch(_){}},180);
+ }
+ $('code')?.addEventListener('input',warmPlayerEntryIdentity);$('name')?.addEventListener('focus',warmPlayerEntryIdentity);$('name')?.addEventListener('input',warmPlayerEntryIdentity);$('join')?.addEventListener('pointerdown',warmPlayerEntryIdentity);
+ async function renderPlayerIdentityCard(roleName,roleCode){
  const card=document.querySelector('#player .player-role-card');if(!card)return;
  const roleMap={wolf:'夜枭',seer:'言灵师',witch:'掌药者',hunter:'游侠',villager:'平民'};
  const role=String(roleName||roleMap[String(roleCode||'')]||'').trim();
@@ -2626,8 +2635,8 @@ function renderPlayerInventory(d){
 }
 
 let pendingPlayerAvatar='',avatarPreparationGeneration=0;
- function setAvatarPreviewFeedback(message='',error=false){const el=$('playerAvatarPreviewFeedback');if(el){el.textContent=message;el.hidden=!message;el.style.color=error?'#ff9e95':'#e9cf98'}}
- function closePlayerAvatarPreview(){avatarPreparationGeneration++;pendingPlayerAvatar='';$('playerAvatarPreviewModal').classList.add('hidden');$('playerAvatarPreviewImage').removeAttribute('src');$('playerAvatarPreviewImage').closest('.avatar-preview-frame').classList.remove('hidden');$('playerAvatarFile').value='';setAvatarPreviewFeedback();$('confirmPlayerAvatar').disabled=false}
+ function setAvatarPreviewFeedback(message='',error=false,keepPicker=false){const el=$('playerAvatarPreviewFeedback'),picker=$('playerAvatarUploadFeedback');if(el){el.textContent=message;el.hidden=!message;el.style.color=error?'#ff9e95':'#e9cf98'}if(picker&&!keepPicker){picker.textContent=error?message:'';picker.hidden=!(error&&message)}}
+ function closePlayerAvatarPreview(){avatarPreparationGeneration++;pendingPlayerAvatar='';$('playerAvatarPreviewModal').classList.add('hidden');$('playerAvatarPreviewImage').removeAttribute('src');$('playerAvatarPreviewImage').closest('.avatar-preview-frame').classList.remove('hidden');$('playerAvatarFile').value='';setAvatarPreviewFeedback('',false,true);$('confirmPlayerAvatar').disabled=false}
  async function prepareCustomAvatarImage(file){
   const accepted=/^image\//i.test(file.type||'')||/\.(png|jpe?g|webp|gif|bmp|avif|hei[cf])$/i.test(file.name||'');
   if(!accepted)throw Error('请选择图片文件（JPG、PNG 或 WebP）。');
