@@ -1,6 +1,13 @@
 import { flameV2,activateFlameGrace,flameTargetBlocked,dueFlamePlayers,endFlameGrace } from "./flame-grace.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { evaluateFactionVictory, isWolfFactionMember } from "./faction-runtime.js";
+
+// Room-scoped action durations in seconds. The current game keeps the saved values.
+const TIMING_SPEC:Record<string,[number,number,number]>={"opening":[60,10,600],"wolf":[20,5,180],"wolfRunoff":[10,5,180],"seer":[10,5,180],"witch":[10,5,180],"hunter":[10,5,180],"speech":[20,5,600],"discussion":[300,10,1800],"vote":[20,5,180],"runoff":[10,5,180]};
+function timingSeconds(engine:any,key:string):number{const spec=TIMING_SPEC[key];if(!spec)return 0;const n=engine?.timingSettings?.[key];return typeof n==="number"&&Number.isInteger(n)&&n>=spec[1]&&n<=spec[2]?n:spec[0];}
+function timingMs(engine:any,key:string):number{return timingSeconds(engine,key)*1000;}
+function timingSnapshot(engine:any){return Object.fromEntries(Object.keys(TIMING_SPEC).map(key=>[key,timingSeconds(engine,key)]));}
+function nightRoleTimingKey(role:string):string{return role==="hunter_scent"?"hunter":role;}
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
@@ -118,7 +125,7 @@ function hasNightRole(players:any[],role:string){
 }
 function finishAfterDeaths(e:any,players:any[],resume:string,updates:any[]=[],events:any[]=[]){
  if(e.pendingAwakeningGuard||e.pendingAwakeningFlame||e.pendingDayDeath)return null;
- if(e.pendingHunters.length){e.resumePhase=resume;e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;return null;}
+ if(e.pendingHunters.length){e.resumePhase=resume;e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+3000+timingMs(e,"hunter");return null;}
  // Expire only after a final daytime ballot and any resulting adjudication/hunter action.
  if(resume==="day"&&flameV2(e)&&Number(e.awakeningFlameDayBoundary||0)>0){
   for(const p of dueFlamePlayers(e,players,"day")){
@@ -281,7 +288,7 @@ Deno.serve(async req=>{
    }else{
     const resume=String(pending.resumePhase||"day");
     let win=null;
-    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
+    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+3000+timingMs(e,"hunter");}
     else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,resume,updates,events);}
     events.push({audience:"host",event_type:"awakening_guard_day_resumed",payload:{decision:resolution.decision,phase:e.phase,deathProcessed:!!died}});
     events.push({audience:"screen",event_type:"day_death_resolved",payload:{phase:e.phase}});
@@ -299,7 +306,7 @@ Deno.serve(async req=>{
    e.pendingDayDeath=null;
    const resume=String(pending.resumePhase||"day");
    let win=null;
-   if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
+   if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+3000+timingMs(e,"hunter");}
    else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,resume,updates,events);}
    events.push({audience:"host",event_type:"awakening_flame_day_resumed",payload:{playerId:resolution.playerId,playerSeat:resolution.playerSeat,phase:e.phase}});
    result={...result,resumed:true,phase:e.phase,winner:win?.winner||null};
@@ -349,7 +356,7 @@ Deno.serve(async req=>{
     events.push({audience:"host",event_type:"day_speech_complete",payload:{stage:"speech_complete"}});
     events.push({audience:"screen",event_type:"day_speech_complete",payload:{stage:"speech_complete"}});
    }else{
-    flow.currentSeat=seats[index];flow.deadline=Date.now()+20000;flow.speakerDuration=20000;
+    flow.currentSeat=seats[index];flow.deadline=Date.now()+timingMs(e,"speech");flow.speakerDuration=timingMs(e,"speech");
     const speaker=players.find((p:any)=>p.seat===flow.currentSeat&&alive(p));
     events.push({audience:"host",event_type:"day_speaker_selected",payload:{seat:speaker?.seat,name:speaker?.name,index,total:seats.length}});
     events.push({audience:"screen",event_type:"day_speaker_selected",payload:{seat:speaker?.seat,name:speaker?.name,index,total:seats.length}});
@@ -380,7 +387,7 @@ Deno.serve(async req=>{
    if(!["day","runoff"].includes(e.phase))return out({error:"not_day_or_runoff_phase"},409);
    const isRunoff=e.phase==="runoff";
    if(!isRunoff)e.phase="voting";
-   const voteNow=Date.now();e.dayFlow={stage:"voting",deadline:voteNow+(isRunoff?10000:20000),startedAt:voteNow,runoff:isRunoff};
+   const voteNow=Date.now();e.dayFlow={stage:"voting",deadline:voteNow+timingMs(e,isRunoff?"runoff":"vote"),startedAt:voteNow,runoff:isRunoff};
    e.actions=[];e.lastVoteResults=[];
    events.push({audience:"host",event_type:"voting_started",payload:{round:e.round,phase:e.phase}});
    
@@ -422,7 +429,7 @@ Deno.serve(async req=>{
      const win=finishAfterDeaths(e,players,"day",updates,events);
      result={...result,phase:e.phase,winner:win?.winner||null};
     }else{
-     e.runoffCandidates=tied.map(Number);e.phase="runoff";const runoffNow=Date.now();e.dayFlow={stage:"voting",deadline:runoffNow+10000,startedAt:runoffNow,runoff:true};
+     e.runoffCandidates=tied.map(Number);e.phase="runoff";const runoffNow=Date.now();e.dayFlow={stage:"voting",deadline:runoffNow+timingMs(e,"runoff"),startedAt:runoffNow,runoff:true};
      e.publicEvents=[...(e.publicEvents||[]),`出现平票，进入二次投票：${e.runoffCandidates.map((x:number)=>x+"号").join("、")}`];
      result={...result,phase:"runoff",runoffCandidates:e.runoffCandidates};
     }
@@ -539,7 +546,7 @@ Deno.serve(async req=>{
    if(e.pendingDayDeath){
     result={...result,phase:e.phase,targetSeat:target?.seat||null,guardPending:true};
    }else{
-    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
+    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+3000+timingMs(e,"hunter");}
     else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,e.resumePhase||"day",updates,events);}
     result={...result,phase:e.phase,targetSeat:target?.seat||null,winner:win?.winner||null};
    }

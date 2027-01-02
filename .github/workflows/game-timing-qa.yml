@@ -1,0 +1,24 @@
+name: Room timing settings QA
+on:
+  push:
+    branches: [qa/game-timing-20270103]
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/static-invariants.test.cjs tests/main-release.test.cjs tests/flame-grace-v2.test.cjs tests/victory-elimination-only.test.cjs tests/connection-grace.test.cjs tests/room-compact.test.cjs tests/avatar-sync.test.cjs tests/login-fast.test.cjs tests/game-timing-settings.test.cjs
+      - run: npm install --prefix /tmp/timing-qa playwright
+      - run: /tmp/timing-qa/node_modules/.bin/playwright install chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/timing-qa.log 2>&1 &
+          NODE_PATH=/tmp/timing-qa/node_modules node tests/game-timing-settings-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game-timing-preview
+          path: timing-preview/
