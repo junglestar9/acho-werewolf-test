@@ -10,7 +10,7 @@ const originalPreset={id:'screen-preset-fixture',name:'旧墓圣堂 fixture',ver
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async route=>{
  const req=route.request(),u=req.url();
- if(u.startsWith('http://127.0.0.1:8000/'))return route.continue();
+ if(u.startsWith('http://127.0.0.1:8765/'))return route.continue();
  if(u.includes('/functions/v1/acho-screen-presets')){
   const action=req.postDataJSON()?.action;
   if(action!=='list'){writes.push(action);return route.fulfill({status:409,contentType:'application/json',body:'{"error":"fixture_writes_forbidden"}',headers:{'Access-Control-Allow-Origin':'*'}})}
@@ -19,12 +19,11 @@ const originalPreset={id:'screen-preset-fixture',name:'旧墓圣堂 fixture',ver
  if(u.includes('/storage/v1/object/public/ww-screen-preset-assets/shared/qa-preset/')){downloads.push(u);activeDownloads++;maxConcurrent=Math.max(maxConcurrent,activeDownloads);await sleep(220);activeDownloads--;if(u.includes('failplate-'))return route.fulfill({status:503,body:'fixture unavailable',headers:{'Access-Control-Allow-Origin':'*'}});return route.fulfill({status:200,contentType:'image/png',body:PNG,headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'public,max-age=31536000'}});}
  return route.abort();
  });
- await page.goto('http://127.0.0.1:8000/crossborder-v1/host.html?entry=host',{waitUntil:'load'});
- await page.waitForFunction(()=>document.getElementById('psCloudStatus').textContent.includes('已读取 1 个云端预设'));
- assert.equal(await page.locator('#psCloudPresetSelect').inputValue(),preset.id);
+ await page.goto('http://127.0.0.1:8765/crossborder-v1/host.html?entry=host',{waitUntil:'load'});
+ await page.waitForTimeout(350);assert.equal(listCalls,0,'host entrance should not prefetch projection list');
  await page.evaluate((hasCreds)=>{document.getElementById('home').classList.add('hidden');document.getElementById('home').classList.remove('entry-mode');document.getElementById('hostEntryPanel').classList.add('hidden');document.getElementById('home').style.setProperty('display','none','important');document.getElementById('host').classList.remove('hidden');document.body.classList.remove('home-mode');document.body.classList.add('host-mode');window.__fixtureAvatarReads=0;if(hasCreds){window.__achoHasProjectionRoomCredentials=()=>true;window.loadSharedDefaultAvatars=async()=>{window.__fixtureAvatarReads++;window.__achoSharedAvatarLoadSucceeded=true;window.__achoSharedAvatarRecords=[];return []}}},hasCreds);
  await page.locator('[data-host-page="projectionSettings"]').click();
- assert(await page.locator('#hostPageProjectionSettings').isVisible());
+ assert(await page.locator('#hostPageProjectionSettings').isVisible());await page.waitForFunction(()=>document.getElementById('psCloudStatus').textContent.includes('已读取 1 个云端预设'));assert.equal(await page.locator('#psCloudPresetSelect').inputValue(),preset.id);
  const firstStart=Date.now();await page.locator('#psCloudLoad').click();
  await page.waitForFunction(()=>document.getElementById('psCloudStatus').textContent.includes('已载入「旧墓圣堂 fixture」'),null,{timeout:15000});
  const firstMs=Date.now()-firstStart;await page.waitForTimeout(500);
