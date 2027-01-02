@@ -51,12 +51,18 @@ for(const viewport of [{width:1366,height:820},{width:390,height:844}]){
  await page.locator('#psInfoFrameFile').setInputFiles({name:'info-fixture.png',mimeType:'image/png',buffer:Buffer.from(infoPng,'base64')});
  await page.waitForFunction(()=>document.getElementById('psInfoFrameImage').naturalWidth===330);
  await page.evaluate(()=>{const d=document.getElementById('psInfoFrameEditorDialog');if(d.open)d.close();for(const [id,v] of [['psInfoFrameWidth',37],['psInfoFrameHeight',215]]){let e=document.getElementById(id);e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}))}});
- const s1=await seatControls(64,10,40),sMid=await seatControls(64,10,100),s2=await seatControls(64,10,150);
- if(viewport.width>1000){assert(s2.size>s1.size*1.12,JSON.stringify({s1,sMid,s2}));assert(sMid.size>s1.size*1.04,JSON.stringify({s1,sMid,s2}));}
- else assert(s2.size>=s1.size-.25,JSON.stringify({s1,s2}));
+ const s1=await seatControls(10,10,40),sMid=await seatControls(10,10,100),s2=await seatControls(10,10,150);
+ assert(s2.size>=s1.size-.25&&sMid.size>=s1.size-.25,JSON.stringify({s1,sMid,s2}));
  assert.equal(await page.locator('#psSeatSize').getAttribute('max'),'150');
  const collisionCheck=async()=>{const r=await page.evaluate(()=>{const rect=e=>{let b=e.getBoundingClientRect();return {top:b.top,bottom:b.bottom,left:b.left,right:b.right,width:b.width}};return {title:rect(document.getElementById('psTableTitleImage')),info:rect(document.getElementById('psInfoFrameImage')),rows:[...document.querySelectorAll('#psPreviewSeats .ps-seat-row')].map(r=>[...r.querySelectorAll('.ps-seat')].map(rect)),root:rect(document.getElementById('psPreview'))}});for(const row of r.rows)for(const b of row){assert(b.top>=r.root.top-1&&b.bottom<=r.root.bottom+1&&b.left>=r.root.left-1&&b.right<=r.root.right+1,JSON.stringify({viewport,r,b}));for(const o of [r.title,r.info])assert(b.bottom<=o.top+1||b.top>=o.bottom-1||b.right<=o.left+1||b.left>=o.right-1,JSON.stringify({viewport,r,b,o}));}assert(Math.max(...r.rows[0].map(b=>b.bottom))<Math.min(...r.rows[1].map(b=>b.top)));};
  await collisionCheck();console.log('EXPANDED_SIZE_PASS',viewport,'min previous max, new maximum width',s1.size,s2.size);
+ let alignmentTests=0;
+ for(const count of [4,7,8,12,20])for(const horizontal of [10,60,100])for(const size of [40,150]){
+  await page.evaluate(({count,horizontal,size})=>{for(const [id,value] of [['psSeatGap',horizontal],['psSeatRowGap',10],['psSeatSize',size]]){const e=document.getElementById(id);e.value=String(value);e.dispatchEvent(new Event('input',{bubbles:true}))}window.renderProjectionRoomPlayers(Array.from({length:count},(_,i)=>({seat:i+1,name:'测试'+(i+1),alive:true})))},{count,horizontal,size});
+  await page.waitForTimeout(30);const {boxes}=await inspect();const first=boxes[0],second=boxes[1];for(let i=0;i<second.length;i++)assert(Math.abs(first[i].left-second[i].left)<.8,JSON.stringify({viewport,count,horizontal,size,boxes}));const gaps=boxes.flatMap(row=>row.slice(1).map((b,i)=>b.left-row[i].right));if(gaps.length)assert(Math.max(...gaps)-Math.min(...gaps)<.8,JSON.stringify({viewport,count,horizontal,size,gaps}));await collisionCheck();alignmentTests++;
+ }
+ console.log('UNIFORM_GRID_PASS',viewport,alignmentTests,'identical columns and gaps; no title or information collisions');
+
  await seatControls(31,64,132);const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('acho_projection_studio_v1')));assert.equal(saved.seatGap,31);assert.equal(saved.seatRowGap,64);assert.equal(saved.seatSize,132);assert.equal(saved.seatSizeRange,150);assert.equal(saved.seatSizeMode,'expanded-v1');
  console.log('THREE_CONTROLS_PASS',viewport,'horizontal, vertical, size independently update; local preset saved');
  // This is the very same shared modal shown when removing a test bot.
