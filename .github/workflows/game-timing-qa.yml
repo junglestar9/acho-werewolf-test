@@ -12,6 +12,17 @@ jobs:
         with:
           node-version: 24
       - run: node --test tests/static-invariants.test.cjs tests/main-release.test.cjs tests/flame-grace-v2.test.cjs tests/victory-elimination-only.test.cjs tests/connection-grace.test.cjs tests/room-compact.test.cjs tests/avatar-sync.test.cjs tests/login-fast.test.cjs tests/game-timing-settings.test.cjs
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          fc-match -f '%{family}\n' :lang=zh-cn
+          python3 - <<'PY'
+          p='tests/game-timing-settings-browser.cjs'
+          s=open(p).read()
+          s=s.replace("await page.screenshot({path:", "await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:")
+          s=s.replace("for(const [key,val] of Object.entries(custom))", "if(viewport.width<540){await page.locator('#timing-runoff').scrollIntoViewIfNeeded();await page.locator('#gameTimingSave').scrollIntoViewIfNeeded();const b=await page.locator('#gameTimingSave').boundingBox();assert(b&&b.y>=0&&b.y+b.height<=viewport.height,'mobile footer remains in viewport');await page.screenshot({path:'timing-preview/'+viewport.width+'x'+viewport.height+'-bottom.png'});}for(const [key,val] of Object.entries(custom))")
+          open(p,'w').write(s)
+          PY
       - run: npm install --prefix /tmp/timing-qa playwright
       - run: /tmp/timing-qa/node_modules/.bin/playwright install chromium
       - run: |
