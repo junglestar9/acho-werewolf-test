@@ -3332,8 +3332,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const horizontalSetting=normalizeSeatGap(settings.seatGap);
   const verticalSetting=normalizeSeatGap(settings.seatRowGap??settings.seatGap);
   const verticalProgress=(verticalSetting-10)/90,sizeProgress=(normalizeSeatSize(settings.seatSize)-40)/110;
-  const gap=Math.min(horizontalSetting*width/1000,available/columns*.38);
-  const horizontal=Math.max(1,(available-(columns-1)*gap)/columns);
+  const gapFor=value=>Math.min(value*width/1000,available/columns*.38);
+  const minimumGap=gapFor(10),requestedGap=gapFor(horizontalSetting),referenceGap=gapFor(64);
+  const horizontal=Math.max(1,(available-(columns-1)*minimumGap)/columns);
+  const referenceWidth=Math.max(1,(available-(columns-1)*referenceGap)/columns);
   const ratio=plateUrl?Math.max(.05,Number(plateRatio.split('/')[0])||2.5):2.5;
   const info=root.querySelector('.ps-info-panel'),frame=$('psInfoFrameImage');
   const frameHeight=frame&&frame.style.display!=='none'&&frame.offsetHeight?frame.offsetHeight:0;
@@ -3352,15 +3354,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    else topSafe=belowTop;
    bottomStart=Math.max(bottomStart,titleBottom+clearance);
   }
-  // Vertical spacing sets the clear space between the rows, independently of the
-  // horizontal gap. Limit the additional space to the room left after the title.
-  const baseHeight=Math.max(1,count>1?Math.min(topLimit-topSafe,height-bottomSafe-bottomStart):topLimit-topSafe);
-  const extra=count>1?Math.min(height*.30,baseHeight*.92)*verticalProgress:0;
-  if(count>1){topLimit-=extra/2;bottomStart+=extra/2}
+  // FIXED size budget: only the canvas, player count, title/info frame and
+  // plaque size control determine width. Spacing sliders never shrink plaques.
   const maxSeatHeight=Math.max(1,count>1?Math.min(topLimit-topSafe,height-bottomSafe-bottomStart):topLimit-topSafe);
-  // 40% is the previous maximum. Grow only when the same equally spaced
-  // column grid fits above and below the title/information obstacles.
-  const baseline=Math.max(1,Math.min(horizontal,maxSeatHeight*ratio));
+  const baseline=Math.max(1,Math.min(referenceWidth,maxSeatHeight*ratio));
   let seatWidth=baseline,seatHeight=baseline/ratio;
   let top=count>1?Math.max(topSafe,topLimit-seatHeight):topSafe;
   let bottom=count>1?Math.max(bottomSafe,height-bottomStart-seatHeight):bottomSafe;
@@ -3376,7 +3373,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   if(title?.naturalWidth)addObstacle(title);
   addObstacle(info);if(frame?.naturalWidth)addObstacle(frame);
   const rowCounts=rows.map(r=>r.querySelectorAll('.ps-seat').length);
-  const fitRow=(n,w,y,h)=>{
+  const fitRow=(n,w,y,h,gap)=>{
    if(!n)return true;
    const total=columns*w+(columns-1)*gap;
    if(total>available+.01)return false;
@@ -3385,9 +3382,9 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    for(let i=0;i<n;i++){if(blocks.some(o=>x<o.right&&x+w>o.left))return false;x+=w+gap}
    return true;
   };
-  const desiredGap=count>1?Math.max(clearance*2,bottomStart-topLimit):0;
+  const minimumRowGap=count>1?Math.max(clearance*2,bottomStart-topLimit):0;
   const margin=height*.025;
-  const tryFit=w=>{
+  const tryFit=(w,gap,desiredGap)=>{
    const h=w/ratio,span=count>1?2*h+desiredGap:h,minY=margin,maxY=height-margin-span;
    if(maxY<minY)return null;
    const preferred=count>1?center-desiredGap/2-h:top;
@@ -3398,20 +3395,40 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
    }
    // Prefer the alignment closest to the original game-information center.
    const ys=[...new Set(candidates.map(v=>Math.max(minY,Math.min(maxY,v))))].sort((a,b)=>Math.abs(a-preferred)-Math.abs(b-preferred));
-   for(const y of ys){const first=fitRow(rowCounts[0],w,y,h);if(!first)continue;
-    const lowerY=y+h+desiredGap,second=count>1?fitRow(rowCounts[1],w,lowerY,h):true;
+   for(const y of ys){const first=fitRow(rowCounts[0],w,y,h,gap);if(!first)continue;
+    const lowerY=y+h+desiredGap,second=count>1?fitRow(rowCounts[1],w,lowerY,h,gap):true;
     if(second)return {top:y,bottom:count>1?height-lowerY-h:bottomSafe};
    }
    return null;
   };
+  // Find the maximum size at the minimum spacing, independent of either
+  // spacing slider. The old maximum remains the lower endpoint.
   if(sizeProgress>0&&count>0&&rows.length){
-   const limit=Math.min(horizontal,baseline*1.5,(height-margin*2-desiredGap)/(count>1?2:1)*ratio);
+   const limit=Math.min(horizontal,baseline*1.5,(height-margin*2-minimumRowGap)/(count>1?2:1)*ratio);
    let lo=baseline,hi=Math.max(baseline,limit);
-   for(let k=0;k<9;k++){const mid=(lo+hi)/2;if(tryFit(mid))lo=mid;else hi=mid}
+   for(let k=0;k<9;k++){const mid=(lo+hi)/2;if(tryFit(mid,minimumGap,minimumRowGap))lo=mid;else hi=mid}
    const wanted=baseline+(lo-baseline)*sizeProgress;
-   const found=wanted>baseline+.05?tryFit(wanted):null;
-   if(found){seatWidth=wanted;seatHeight=wanted/ratio;top=found.top;bottom=found.bottom}
+   if(wanted>baseline+.05&&tryFit(wanted,minimumGap,minimumRowGap)){seatWidth=wanted;seatHeight=wanted/ratio}
   }
+  // Clamp the requested horizontal gap to the space left by that fixed width.
+  const maxHorizontalGap=columns>1?Math.max(0,(available-columns*seatWidth)/(columns-1)):requestedGap;
+  let gap=Math.min(requestedGap,maxHorizontalGap);
+  const gapFloor=Math.min(minimumGap,maxHorizontalGap);
+  let fitted=tryFit(seatWidth,gap,minimumRowGap);
+  if(!fitted&&gap>gapFloor){let lo=gapFloor,hi=gap;fitted=tryFit(seatWidth,lo,minimumRowGap);if(fitted){for(let k=0;k<9;k++){const mid=(lo+hi)/2,attempt=tryFit(seatWidth,mid,minimumRowGap);if(attempt){lo=mid;fitted=attempt}else hi=mid}gap=lo}}
+  if(fitted){
+   // Move rows apart only as far as the unchanged plaque size and obstacles permit.
+   const maxRowGap=count>1?Math.max(minimumRowGap,height-2*margin-2*seatHeight):0;
+   // First determine the actual safe maximum, then map the entire slider to
+   // that range; the second half of the slider must not be a dead zone.
+   let safeMax=minimumRowGap,hi=maxRowGap,maxFit=fitted;
+   if(hi>safeMax){const direct=tryFit(seatWidth,gap,hi);if(direct){safeMax=hi;maxFit=direct}else for(let k=0;k<10;k++){const mid=(safeMax+hi)/2,attempt=tryFit(seatWidth,gap,mid);if(attempt){safeMax=mid;maxFit=attempt}else hi=mid}}
+   const desiredGap=minimumRowGap+(safeMax-minimumRowGap)*verticalProgress;
+   let chosen=verticalProgress>=1?maxFit:tryFit(seatWidth,gap,desiredGap)||fitted;
+   top=chosen.top;bottom=chosen.bottom;
+   const slider=$('psSeatRowGap');if(slider)slider.title=safeMax-minimumRowGap<.75?'当前铭牌已占满可用高度，缩小铭牌可增大间距':'';
+  }
+  const horizontalSlider=$('psSeatGap');if(horizontalSlider)horizontalSlider.title=gap+.75<requestedGap?'已达到当前铭牌大小允许的左右间距':'';
   const leftInset=Math.max(0,(available-(columns*seatWidth+(columns-1)*gap))/2);
   rows.forEach(row=>{row.style.justifyContent='flex-start';[...row.querySelectorAll('.ps-seat')].forEach((seat,i)=>{seat.style.marginLeft=i===0?leftInset.toFixed(2)+'px':''})});
   host.style.setProperty('inset','0 auto 0 50%','important');
