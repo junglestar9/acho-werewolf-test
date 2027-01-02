@@ -59,26 +59,26 @@ body:has(#host:not(.hidden)){background-color:#10161e;color:#f2e8d4}
 #host #hostPageProjectionSettings :is(.projection-settings,.projection-preset-manager) :is(input[type=checkbox],input[type=range]){accent-color:#c5a365}
 #host #hostPageProjectionSettings .projection-settings input[type=file]::file-selector-button{background:var(--hc-raised);border:1px solid var(--hc-edge);color:var(--hc-gold);padding:5px 9px;border-radius:5px}
 /* Management and host-only dialog chrome. No player modal selector. */
-:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog){background:#171e27!important;color:#f2e8d4!important;border:1px solid #8f754b!important;border-radius:14px!important;box-shadow:0 20px 70px #000b!important}
-:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog)::backdrop{background:#070b10d6!important}
-:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog) :is(h2,h3,.credential-section-kicker,.credential-eyebrow){color:#e6cc94!important}
-:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog) .muted{color:#b2b7bc!important}
-:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog) :is(input:not([type=checkbox]),select,textarea,code){background:#101820!important;border:1px solid #756343!important;color:#f2e8d4!important}
-#host .projection-editor-dialog :is(.projection-editor-size-controls,.projection-editor-foot,.projection-editor-head) :is(input:not([type=color]):not([type=range]),select,textarea){background:#101820!important;border:1px solid #756343!important;color:#f2e8d4!important}
-:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog) button:not(:disabled):not(.danger){background:linear-gradient(145deg,#957543,#785d32)!important;border:1px solid #b69761!important;color:#fff3d6!important}
-:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog) button.alt:not(:disabled):not(.danger),#credentialManager .credential-manager-close{background:#202832!important;border-color:#756343!important;color:#e6cc94!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog){background:var(--acho-confirm-bg,linear-gradient(155deg,#17151a,#090a10))!important;color:var(--acho-confirm-text,#e8dfcc)!important;border:1px solid var(--acho-confirm-border,#b49763)!important;border-radius:16px!important;box-shadow:var(--acho-confirm-shadow,0 20px 70px #000b)!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog)::backdrop{background:rgba(0,0,0,.76)!important;backdrop-filter:blur(4px)}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog) :is(h2,h3,.credential-section-kicker,.credential-eyebrow){color:var(--acho-confirm-title,#e6cf9f)!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog) .muted{color:var(--acho-confirm-muted,#b9b0a1)!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog) :is(input:not([type=checkbox]),select,textarea,code){background:#171820!important;border:1px solid #846c45!important;color:#e8dfcc!important}
+#host .projection-editor-dialog :is(.projection-editor-size-controls,.projection-editor-foot,.projection-editor-head) :is(input:not([type=color]):not([type=range]),select,textarea){background:#171820!important;border:1px solid #846c45!important;color:#e8dfcc!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog) button:not(:disabled):not(.danger){background:var(--acho-confirm-action,linear-gradient(135deg,#8b6938,#5d4028))!important;border:1px solid #c5a36b!important;color:#fff0d0!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog) button.alt:not(:disabled):not(.danger),#credentialManager .credential-manager-close{background:#171820!important;border-color:rgba(190,157,100,.55)!important;color:#d2c7b4!important}
 #credentialManager :is(.credential-login-panel,.credential-admin-panel,.credential-item){background:#101820!important;border-color:#756343!important}
 #credentialManager :is(.credential-manager-head,.credential-section-head){border-color:#4e473b!important}
-#credentialManager .credential-item-main strong{color:#e6cc94!important}
-#credentialManager .credential-item-main small{color:#b2b7bc!important}
+#credentialManager .credential-item-main strong{color:var(--acho-confirm-title,#e6cf9f)!important}
+#credentialManager .credential-item-main small{color:var(--acho-confirm-muted,#b9b0a1)!important}
 #hostRecoveryCredentialDialog code{color:#ffe4a6!important}
 #openCredentialManager{background:#171e27!important;border:1px solid #a58b5c!important;color:#e6cc94!important}
-:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card{background:var(--hc-panel)!important;border:1px solid var(--hc-edge)!important;color:var(--hc-cream)!important;box-shadow:0 18px 65px #000a!important}
-:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card :is(h2,h3,h4){color:var(--hc-gold)!important}
-:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card .muted{color:var(--hc-dim)!important}
-:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card :is(input:not([type=checkbox]),select,textarea){background:var(--hc-inset)!important;border-color:var(--hc-edge)!important;color:var(--hc-cream)!important}
-:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card button:not(:disabled):not(.danger){background:linear-gradient(145deg,var(--hc-action-hi),var(--hc-action))!important;border:1px solid #b69761!important;color:#fff3d6!important}
-:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card button.alt:not(:disabled):not(.danger),#playerAssignModal .assignment-tab:not(.active){background:var(--hc-raised)!important;border-color:var(--hc-edge)!important;color:var(--hc-gold)!important}
+:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card{background:var(--acho-confirm-bg,linear-gradient(155deg,#17151a,#090a10))!important;border:1px solid var(--acho-confirm-border,#b49763)!important;color:var(--acho-confirm-text,#e8dfcc)!important;box-shadow:var(--acho-confirm-shadow,0 18px 65px #000a)!important}
+:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card :is(h2,h3,h4){color:var(--acho-confirm-title,#e6cf9f)!important}
+:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card .muted{color:var(--acho-confirm-muted,#b9b0a1)!important}
+:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card :is(input:not([type=checkbox]),select,textarea){background:#171820!important;border-color:#846c45!important;color:#e8dfcc!important}
+:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card button:not(:disabled):not(.danger){background:var(--acho-confirm-action,linear-gradient(135deg,#8b6938,#5d4028))!important;border:1px solid #c5a36b!important;color:#fff0d0!important}
+:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card button.alt:not(:disabled):not(.danger),#playerAssignModal .assignment-tab:not(.active){background:#171820!important;border-color:rgba(190,157,100,.55)!important;color:#d2c7b4!important}
 #roleConfirmModal .role-confirm-counts div,#playerAssignModal :is(.assignment-sidebar,.assignment-content,.assignment-role-option,.assignment-split-card){background:var(--hc-inset)!important;border-color:var(--hc-edge-soft)!important}
 #playerAssignModal :is(.assignment-role-option.active,.assignment-choice-button.active,.assignment-tab.active){border-color:#d6b674!important;box-shadow:inset 0 0 0 1px #d6b674!important}
 /* Keep danger/online/out status semantically distinct. Focus rings for keyboard use. */
@@ -94,13 +94,13 @@ body:has(#host:not(.hidden)){background-color:#10161e;color:#f2e8d4}
 }
 
 /* Operation-specific host dialogs can be created dynamically after a game event. */
-body:has(#host:not(.hidden)) #victoryModal .modal-card{background:#171e27!important;border:1px solid #756343!important;color:#f2e8d4!important}
+body:has(#host:not(.hidden)) #victoryModal .modal-card{background:var(--acho-confirm-bg,linear-gradient(155deg,#17151a,#090a10))!important;border:1px solid var(--acho-confirm-border,#b49763)!important;color:var(--acho-confirm-text,#e8dfcc)!important}
 body:has(#host:not(.hidden)) #victoryModal .modal-card h2{color:#e6cc94!important}
 
 /* Host assignment dialog: selection is a state, not a blanket primary-button style. */
 #playerAssignModal .modal-card button.assignment-role-option:not(.active):not(:disabled),
 #playerAssignModal .modal-card button.assignment-tab:not(.active):not(:disabled){
- background:#101820!important;border:1px solid #756343!important;color:#e6cc94!important;box-shadow:none!important;
+ background:#171820!important;border:1px solid #756343!important;color:#e6cc94!important;box-shadow:none!important;
 }
 #playerAssignModal .modal-card button.assignment-role-option.active:not(:disabled),
 #playerAssignModal .modal-card button.assignment-tab.active:not(:disabled){
@@ -109,7 +109,7 @@ body:has(#host:not(.hidden)) #victoryModal .modal-card h2{color:#e6cc94!importan
 #playerAssignModal .modal-card button:is(.assignment-role-option,.assignment-tab):disabled{
  background:#30363d!important;color:#9ba1a7!important;border:1px solid #54585c!important;box-shadow:none!important;opacity:.6!important;cursor:not-allowed!important;
 }
-#playerAssignModal .assignment-choice-button:not(:has(input:checked)){background:#101820!important;border-color:#756343!important;color:#e6cc94!important}
+#playerAssignModal .assignment-choice-button:not(:has(input:checked)){background:#171820!important;border-color:#756343!important;color:#e6cc94!important}
 #playerAssignModal .assignment-choice-button:has(input:checked){background:linear-gradient(145deg,#957543,#785d32)!important;border-color:#d6b674!important;color:#fff3d6!important}
 #playerAssignModal .assignment-choice-button:has(input:disabled){background:#30363d!important;border-color:#54585c!important;color:#9ba1a7!important;opacity:.65!important}
 #playerAssignModal .assignment-tab[hidden]{display:none!important}
@@ -118,24 +118,24 @@ body:has(#host:not(.hidden)) #victoryModal .modal-card h2{color:#e6cc94!importan
 #playerAssignModal .modal-card.assignment-modal-card{position:relative;isolation:isolate;background:transparent!important;border:0!important;border-radius:0!important;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);padding:20px!important;width:min(740px,calc(100vw - 28px))!important;max-width:740px!important}
 #playerAssignModal .assignment-modal-card::before,#playerAssignModal .assignment-modal-card::after{content:"";position:absolute;pointer-events:none;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
 #playerAssignModal .assignment-modal-card::before{inset:0;background:#957749;z-index:-2}
-#playerAssignModal .assignment-modal-card::after{inset:1px;background:linear-gradient(155deg,#1b2025,#11161c);z-index:-1}
+#playerAssignModal .assignment-modal-card::after{inset:1px;background:var(--acho-confirm-bg,linear-gradient(155deg,#17151a,#090a10));z-index:-1}
 #playerAssignModal .assignment-modal-card>h2{margin:0 0 7px!important;font-size:clamp(19px,2.4vw,25px);letter-spacing:.015em}
-#playerAssignModal #playerAssignSubtitle{margin:0 0 16px!important;color:#bac0c5!important}
+#playerAssignModal #playerAssignSubtitle{margin:0 0 16px!important;color:#b9b0a1!important}
 #playerAssignModal .assignment-layout{position:relative;isolation:isolate;display:grid!important;grid-template-columns:116px minmax(0,1fr)!important;gap:0!important;min-height:234px!important;flex:0 1 auto!important}
 #playerAssignModal .assignment-connected-outline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:-1}
-#playerAssignModal .assignment-connected-outline path{fill:#192027;stroke:#92794e;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#playerAssignModal .assignment-connected-outline path{fill:#211c17;stroke:#92794e;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 #playerAssignModal .assignment-sidebar{position:relative;padding:0 12px 0 0!important;margin:0!important;border:0!important;background:transparent!important;gap:10px!important;border-radius:0!important;justify-content:flex-start}
 #playerAssignModal .modal-card button.assignment-tab{display:flex;align-items:center;justify-content:center;min-height:44px!important;margin:0!important;padding:10px 7px!important;text-align:center!important;font-weight:750;font-size:15px!important;line-height:1.3}
 #playerAssignModal .assignment-tab::before,#playerAssignModal .assignment-tab::after{content:none!important;display:none!important}
-#playerAssignModal .modal-card button.assignment-tab:not(.active):not(:disabled){background:#10161b!important;border:1px solid #5a5142!important;color:#e7d6b6!important;border-radius:8px!important;box-shadow:none!important}
+#playerAssignModal .modal-card button.assignment-tab:not(.active):not(:disabled){background:#171820!important;border:1px solid #5a5142!important;color:#e7d6b6!important;border-radius:8px!important;box-shadow:none!important}
 #playerAssignModal .modal-card button.assignment-tab.active:not(:disabled){width:calc(100% + 12px)!important;background:transparent!important;border:1px solid transparent!important;color:#efdbb3!important;border-radius:0!important;box-shadow:none!important}
 #playerAssignModal .assignment-content{position:relative;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;min-width:0!important;min-height:234px!important;padding:18px 18px 20px!important;overflow:auto;max-height:58vh;box-shadow:none!important}
 #playerAssignModal .assignment-pane>h3{font-size:clamp(16px,2.1vw,21px)!important;margin:0 0 8px!important;color:#e6cc94!important}
-#playerAssignModal .assignment-pane>.muted{font-size:13px!important;line-height:1.55;color:#b2b7bc!important;margin:0 0 16px!important}
+#playerAssignModal .assignment-pane>.muted{font-size:13px!important;line-height:1.55;color:#b9b0a1!important;margin:0 0 16px!important}
 #playerAssignModal .assignment-role-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
 #playerAssignModal .modal-card button.assignment-role-option{min-width:0;width:100%;min-height:46px!important;box-sizing:border-box;padding:9px 8px!important;margin:0!important;text-align:center;font-size:clamp(14px,1.6vw,16px);border-radius:8px!important;font-weight:750}
 #playerAssignModal .assignment-role-option:last-child{grid-column:1/-1;width:calc((100% - 10px)/2)!important;justify-self:center}
-#playerAssignModal .modal-card button.assignment-role-option:not(.active):not(:disabled){background:#10161b!important;color:#eadfc9!important;border:1px solid #665b4b!important;box-shadow:none!important}
+#playerAssignModal .modal-card button.assignment-role-option:not(.active):not(:disabled){background:#171820!important;color:#eadfc9!important;border:1px solid #665b4b!important;box-shadow:none!important}
 #playerAssignModal .modal-card button.assignment-role-option.active:not(:disabled){background:linear-gradient(135deg,#58462b,#403523)!important;color:#fff0d2!important;border:1px solid #b0915c!important;box-shadow:none!important}
 #playerAssignModal .assignment-footer{margin-top:16px!important;padding-top:0!important;border:0!important;justify-content:flex-end;gap:12px!important}
 #playerAssignModal .assignment-footer button{flex:0 1 152px!important;min-height:40px!important;margin:0!important;border-radius:8px!important}
