@@ -1,0 +1,20 @@
+name: Main advanced release regression
+on:
+  push:
+    branches: [qa/main-advanced-20270102]
+jobs:
+  advanced:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/static-invariants.test.cjs tests/main-release.test.cjs
+      - run: npm install --prefix /tmp/advanced-release playwright
+      - run: /tmp/advanced-release/node_modules/.bin/playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/advanced-release-server.log 2>&1 &
+          NODE_PATH=/tmp/advanced-release/node_modules node tests/main-advanced-host-qa.cjs
+          NODE_PATH=/tmp/advanced-release/node_modules node tests/main-advanced-player-qa.cjs

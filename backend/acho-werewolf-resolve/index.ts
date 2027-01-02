@@ -85,6 +85,48 @@ Deno.serve(async req=>{
   const publicEvents:string[]=[];
   const resolvedDeaths:{id:string;reason:string}[]=[];
   const effectEvents:any[]=[];
+  const conflictPairKey=(a:string,b:string)=>[String(a||"").trim().toLowerCase(),String(b||"").trim().toLowerCase()].sort().join("::");
+  const reboundFlamePairKey=conflictPairKey("反弹","烈焰重生");
+  const {data:enabledConflictRules,error:conflictRulesError}=await db.from("acho_conflict_rules").select("*").eq("enabled",true);
+  if(conflictRulesError)throw conflictRulesError;
+  const reboundFlameRule=(enabledConflictRules||[]).find((rule:any)=>rule.conflict_type==="card_skill"&&conflictPairKey(rule.item_a,rule.item_b)===reboundFlamePairKey)||null;
+  const conflictScopeMatches=(reboundOwner:any,flameOwner:any)=>{
+   if(!reboundFlameRule?.holder_scope)return true; // 旧规则保持原有不限制持有者的行为
+   const same=String(reboundOwner?.id||"")===String(flameOwner?.id||"");
+   return reboundFlameRule.holder_scope==="same_player"?same:reboundFlameRule.holder_scope==="different_players"?!same:false;
+  };
+  const hasEnabledRebound=(player:any)=>{
+   const ps=player?.privateState||{},cards=Array.isArray(ps.effectCards)?ps.effectCards:[];
+   return Number(ps.effectCardsUsed||0)<2&&cards.some((card:any)=>(String(card.cardCode||"").toUpperCase()==="FANTAN"||String(card.name||"")==="反弹")&&ps.effectCardChoices?.[String(card.id)]?.decision==="use");
+  };
+  const hasAvailableFlame=(player:any)=>{
+   const choice=player?.awakeningSkillChoices?.["AW-006"]||player?.privateState?.awakeningSkillChoices?.["AW-006"]||{};
+   return choice.enabled===true&&e.awakeningFlameUsed?.[String(player.id)]!==true;
+  };
+  if(e.pendingConflictDecision&&(!reboundFlameRule||reboundFlameRule.resolution==="host_choice")){
+   return out({ok:true,pendingConflict:true,pendingConflictDecision:e.pendingConflictDecision,status:r.status,phase:r.phase});
+  }
+  if(e.pendingConflictDecision&&reboundFlameRule&&reboundFlameRule.resolution!=="host_choice")delete e.pendingConflictDecision;
+  const plannedConflictAttacks:any[]=[];
+  if(wolfTargetId&&!save)plannedConflictAttacks.push({targetId:wolfTargetId,sourceId:wolfAttackSourceId,attackType:"knife"});
+  if(poison?.targetPlayerId)plannedConflictAttacks.push({targetId:poison.targetPlayerId,sourceId:poison.playerId||null,attackType:"poison"});
+  const scentShots=actions.filter((a:any)=>a.type==="hunter_scent_shot");
+  for(const shot of scentShots)plannedConflictAttacks.push({targetId:shot.targetPlayerId,sourceId:shot.playerId||null,attackType:"sniper"});
+  if(!reboundFlameRule||reboundFlameRule.resolution==="host_choice"){
+   for(const attack of plannedConflictAttacks){
+    const target=players.find((p:any)=>String(p.id)===String(attack.targetId)&&alive(p));
+    const sourcePlayer=attack.sourceId?players.find((p:any)=>String(p.id)===String(attack.sourceId)&&alive(p)):null;
+    if(target&&sourcePlayer&&hasEnabledRebound(target)&&hasAvailableFlame(sourcePlayer)&&conflictScopeMatches(target,sourcePlayer)){
+     const pending={requestId:crypto.randomUUID(),conflictType:"card_skill",itemA:"反弹",itemB:"烈焰重生",holderScope:reboundFlameRule.holder_scope||"legacy_all",targetSeat:sourcePlayer.seat,targetName:sourcePlayer.name,attackType:attack.attackType,reboundOwnerId:target.id,reboundOwnerSeat:target.seat,reboundOwnerName:target.name,flameOwnerId:sourcePlayer.id,flameOwnerSeat:sourcePlayer.seat,flameOwnerName:sourcePlayer.name,createdAt:new Date().toISOString()};
+     e.pendingConflictDecision=pending;
+     const hostState={...(r.host_state||{}),pendingConflictDecision:pending};
+     const publicState={...(r.public_state||{}),status:r.status,phase:r.phase,round:e.round||0};
+     const {data:conflictVersion,error:conflictError}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:[{audience:"host",event_type:"conflict_decision_pending",payload:pending}]});
+     if(conflictError){if(conflictError.code==="40001")return out({error:"state_conflict_retry"},409);throw conflictError;}
+     return out({ok:true,pendingConflict:true,pendingConflictDecision:pending,version:conflictVersion,status:r.status,phase:r.phase});
+    }
+   }
+  }
   const tryBuxin=(target:any,attackType:string,sourcePlayerId:string|null=null)=>{
    if(!target||!alive(target))return false;
    const privateState=structuredClone(target.privateState||{});
@@ -143,7 +185,11 @@ Deno.serve(async req=>{
    let source=sourcePlayerId?players.find((p:any)=>String(p.id)===String(sourcePlayerId)&&alive(p)):null;
    if(!target||deaths.some(d=>d.id===target.id))return;
    // 同时持有不信并启用反弹时，按发牌顺序优先处理第一张符合本次攻击条件的卡。
-   const firstDefense=applyFirstAssignedDefense(target,attackType,source);
+   const reboundFlameInteraction=!!(reboundFlameRule&&hasEnabledRebound(target)&&hasAvailableFlame(source)&&conflictScopeMatches(target,source));
+   if(reboundFlameInteraction){
+    effectEvents.push({audience:"host",event_type:"conflict_rule_applied",payload:{conflictType:"card_skill",itemA:"反弹",itemB:"烈焰重生",resolution:reboundFlameRule.resolution,holderScope:reboundFlameRule.holder_scope||"legacy_all",targetSeat:source.seat,targetName:source.name,reboundOwnerSeat:target.seat,reboundOwnerName:target.name,attackType,createdAt:new Date().toISOString()}});
+   }
+   const firstDefense=reboundFlameInteraction&&reboundFlameRule.resolution==="both_cancel"?"none":applyFirstAssignedDefense(target,attackType,source);
    if(firstDefense==="immune")return;
    // 寻香狙击者必定殉身；若目标反弹，狙击者原本的殉身不重复结算。
    if(source&&deaths.some(x=>String(x.id)===String(source.id)&&x.attackType==="scent_shooter_sacrifice")){
@@ -176,7 +222,7 @@ Deno.serve(async req=>{
   if(wolfTied)e.publicEvents=[...(e.publicEvents||[]),e.wolfRunoff?"夜枭第二轮袭击仍平票，今晚无人被袭击":"夜枭袭击投票平票，今晚无人被袭击"].slice(-30);
   if(wolfTargetId&&!save)addAttack(wolfTargetId,"昨夜出局","knife",wolfAttackSourceId);
   if(poison?.targetPlayerId)addAttack(poison.targetPlayerId,"昨夜中毒出局","poison",poison.playerId||null);
-  const scentShots=actions.filter((a:any)=>a.type==="hunter_scent_shot");
+  
   for(const shot of scentShots){
    const shooter=players.find((p:any)=>p.id===shot.playerId&&alive(p));
    const target=players.find((p:any)=>p.id===shot.targetPlayerId&&alive(p));
@@ -201,7 +247,7 @@ Deno.serve(async req=>{
     e.pendingAwakeningGuard=pending;e.pendingHunters=pendingHunters;e.pendingNightResolvedDeaths=resolvedDeaths;e.pendingNightPublicEvents=publicEvents;e.pendingNightDeaths=deaths.map((d:any)=>({...d}));e.pendingNightEffectEvents=effectEvents.map((x:any)=>({...x}));
     const hostState={...(r.host_state||{}),pendingAwakeningGuard:pending};
     const publicState={...(r.public_state||{}),status:r.status,phase:r.phase,round:e.round||0};
-    const {data:guardVersion,error:guardError}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_player_updates:updates,p_events:[{audience:"host",event_type:"awakening_guard_pending",payload:{requestId:pending.requestId,guardianSeat:guard.guardianSeat,targetSeat:p.seat,reason:d.reason}}]});
+    const {data:guardVersion,error:guardError}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:r.status,p_phase:r.phase,p_player_updates:updates,p_events:[{audience:"host",event_type:"awakening_guard_pending",payload:{requestId:pending.requestId,guardianSeat:guard.guardianSeat,targetSeat:p.seat,reason:d.reason}}]});
     if(guardError){if(guardError.code==="40001")return out({error:"state_conflict_retry"},409);throw guardError;}
     return out({ok:true,status:r.status,phase:r.phase,pendingAwakeningGuard:{requestId:pending.requestId,guardianSeat:pending.guardianSeat,targetSeat:pending.targetSeat},version:guardVersion});
    }
@@ -221,7 +267,7 @@ Deno.serve(async req=>{
     e.pendingAwakeningFlame=pending;e.pendingHunters=pendingHunters;e.pendingNightResolvedDeaths=resolvedDeaths;e.pendingNightPublicEvents=publicEvents;e.pendingNightDeaths=deaths.map((d:any)=>({...d}));e.pendingNightEffectEvents=effectEvents.map((x:any)=>({...x}));
     const hostState={...(r.host_state||{}),pendingAwakeningFlame:pending};
     const publicState={...(r.public_state||{}),status:r.status,phase:r.phase,round:e.round||0};
-    const {data:flameVersion,error:flameError}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_player_updates:updates,p_events:[{audience:"host",event_type:"awakening_flame_rebirth_pending",payload:{requestId:pending.requestId,playerId:actualDeath.id,playerSeat:actualDeath.seat,playerName:actualDeath.name,reason:actualReason,source:"night",round:pending.round}}]});
+    const {data:flameVersion,error:flameError}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:publicState,p_host_state:hostState,p_status:r.status,p_phase:r.phase,p_player_updates:updates,p_events:[{audience:"host",event_type:"awakening_flame_rebirth_pending",payload:{requestId:pending.requestId,playerId:actualDeath.id,playerSeat:actualDeath.seat,playerName:actualDeath.name,reason:actualReason,source:"night",round:pending.round}}]});
     if(flameError){if(flameError.code==="40001")return out({error:"state_conflict_retry"},409);throw flameError;}
     return out({ok:true,status:r.status,phase:r.phase,pendingAwakeningFlame:{requestId:pending.requestId,playerSeat:pending.seat,reason:pending.reason},version:flameVersion});
    }

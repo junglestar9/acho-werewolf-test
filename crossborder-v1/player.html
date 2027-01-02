@@ -1,10 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23131a2b%27/%3E%3Cpath d=%27M32 7 39 24 57 32 39 40 32 57 25 40 7 32 25 24Z%27 fill=%27%23d8b56b%27/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<title>狼声夜宴 · 跨境联机测试</title>
-<style id="acho-basic-release">
-/* Main release: basic game only; the preview branch retains advanced modules. */
-[data-host-page="conflicts"],[data-host-card-tab="awakening"],[data-host-card-tab="effects"],[data-summary-tab="awakening"],[data-summary-tab="effects"],[data-assignment-tab="awakening"],[data-assignment-tab="effects"],[data-assignment-pane="awakening"],[data-assignment-pane="effects"],#hostPageConflicts,#hostPageAwakeningSkills,#hostPageEffectCards,#hostPageAwakeningLegacy,#hostPageUsageRecords,#roleConfirmExtras,#playerAwakeningSection,#playerEffectSection,#playerEffectUsageRecords,#playerInventory {display:none!important}
-</style><link rel="stylesheet" href="./card-symbols-v1.css?v=1"><script src="./card-symbols-v1.js?v=1"></script>
+<title>狼声夜宴 · 跨境联机测试</title><link rel="stylesheet" href="./card-symbols-v1.css?v=1"><script src="./card-symbols-v1.js?v=1"></script>
 <style>
 /* Inactive entry must never participate in the room layout. */
 #home.hidden{display:none!important}
@@ -1370,7 +1366,7 @@ body:has(#home.entry-mode:not(.hidden)) #home.entry-mode .lobby-intro::after{
 <div id="playerActionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-card"><h2 id="playerActionTitle">玩家操作</h2><p id="playerActionDescription" class="muted"></p><label id="playerActionNameWrap" class="hidden">新玩家昵称<input id="playerActionName" maxlength="16" placeholder="请输入新玩家昵称"></label><label id="playerActionSeatWrap" class="hidden">目标号码<input id="playerActionSeat" type="number" min="1" max="20" step="1"></label><div class="modal-actions"><button id="playerActionConfirm" type="button">确认</button><button id="playerActionCancel" class="alt" type="button">取消</button></div></div></div>
 <div id="victoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victoryModalTitle"><div class="modal-card" style="text-align:center"><div style="font-size:42px;margin-bottom:8px">🏆</div><h2 id="victoryModalTitle">本局胜利</h2><p id="victoryModalMessage" style="font-size:20px;font-weight:900;color:#e8c875"></p><p id="victoryModalReason" class="muted"></p><div class="modal-actions"><button id="victoryModalClose" type="button">确定</button></div></div></div>
 <div id="endGameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="endGameTitle"><div class="modal-card"><h2 id="endGameTitle">结束当前对局？</h2><p>房间和玩家座位会保留，身份会清除；本局历史记录会保留到下一局开始。</p><p class="muted">结束后可重新配置身份，再开始下一局。</p><div class="modal-actions"><button id="endGameConfirm" type="button">确认结束本局</button><button id="endGameCancel" class="alt" type="button">取消</button></div></div></div>
-<div id="playerAssignModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="playerAssignTitle"><div class="modal-card assignment-modal-card"><h2 id="playerAssignTitle">玩家配置</h2><p id="playerAssignSubtitle" class="muted"></p><div class="assignment-layout"><nav class="assignment-sidebar" aria-label="玩家配置分类"><button type="button" class="assignment-tab active" data-assignment-tab="role" aria-selected="true">职业</button><button type="button" class="assignment-tab" data-assignment-tab="awakening" aria-selected="false">觉醒</button><button type="button" class="assignment-tab" data-assignment-tab="effects" aria-selected="false">效果</button></nav><div class="assignment-content"><section class="assignment-pane active" data-assignment-pane="role"><h3>职业身份</h3><p class="muted">选择该玩家本局的职业身份。</p><input id="assignPlayerRole" type="hidden" value="villager"><div class="assignment-role-options" role="group" aria-label="选择职业身份"><button type="button" class="assignment-role-option" data-assign-role="villager">平民</button><button type="button" class="assignment-role-option" data-assign-role="wolf">夜枭</button><button type="button" class="assignment-role-option" data-assign-role="seer">言灵师</button><button type="button" class="assignment-role-option" data-assign-role="witch">掌药者</button><button type="button" class="assignment-role-option" data-assign-role="hunter">游侠</button></div></section><section class="assignment-pane" data-assignment-pane="effects"><h3>主持人发放效果卡</h3><p class="muted">只有主持人能分配。可多选，数量不限；玩家只能看到自己的卡牌。</p><div id="assignPlayerEffectCards" class="grid"><span class="muted">正在读取效果卡库…</span></div><section id="assignPlayerSplitCardSection" class="assignment-split-card hidden"><h3>斩击分裂指定</h3><p class="muted">从该玩家已分配的效果卡中预先指定一张。玩家启用斩击后，系统保留原卡并生成一张独立的「转瞬」副本。</p><div id="assignPlayerSplitCards" class="grid"></div></section></section><section class="assignment-pane" data-assignment-pane="awakening"><h3>主持人分配觉醒技能</h3><p class="muted">玩家开局前选择是否启用。</p><div id="assignPlayerAwakeningSkills" class="grid"><span class="muted">正在读取觉醒技能库…</span></div></section></div></div><div class="assignment-footer"><button id="assignPlayerSave" type="button">保存分配</button><button id="assignPlayerClose" type="button" class="alt">关闭</button></div></div></div><div id="roleConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="roleConfirmTitle"><div class="modal-card"><h2 id="roleConfirmTitle">确认本局职业分配</h2><p id="roleConfirmSummary" class="muted"></p><div id="roleConfirmCounts" class="role-confirm-counts"></div><div id="roleConfirmExtras" class="role-confirm-extras hidden"></div><p class="muted">请核对职业分配。基础模式不发放觉醒技能和效果卡。确认后将立即开始游戏。</p><div class="modal-actions"><button id="roleConfirmStart" type="button">确认分配并开始</button><button id="roleConfirmCancel" class="alt" type="button">返回检查</button></div></div></div>
+<div id="playerAssignModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="playerAssignTitle"><div class="modal-card assignment-modal-card"><h2 id="playerAssignTitle">玩家配置</h2><p id="playerAssignSubtitle" class="muted"></p><div class="assignment-layout"><nav class="assignment-sidebar" aria-label="玩家配置分类"><button type="button" class="assignment-tab active" data-assignment-tab="role" aria-selected="true">职业</button><button type="button" class="assignment-tab" data-assignment-tab="awakening" aria-selected="false">觉醒</button><button type="button" class="assignment-tab" data-assignment-tab="effects" aria-selected="false">效果</button></nav><div class="assignment-content"><section class="assignment-pane active" data-assignment-pane="role"><h3>职业身份</h3><p class="muted">选择该玩家本局的职业身份。</p><input id="assignPlayerRole" type="hidden" value="villager"><div class="assignment-role-options" role="group" aria-label="选择职业身份"><button type="button" class="assignment-role-option" data-assign-role="villager">平民</button><button type="button" class="assignment-role-option" data-assign-role="wolf">夜枭</button><button type="button" class="assignment-role-option" data-assign-role="seer">言灵师</button><button type="button" class="assignment-role-option" data-assign-role="witch">掌药者</button><button type="button" class="assignment-role-option" data-assign-role="hunter">游侠</button></div></section><section class="assignment-pane" data-assignment-pane="effects"><h3>主持人发放效果卡</h3><p class="muted">只有主持人能分配。可多选，数量不限；玩家只能看到自己的卡牌。</p><div id="assignPlayerEffectCards" class="grid"><span class="muted">正在读取效果卡库…</span></div><section id="assignPlayerSplitCardSection" class="assignment-split-card hidden"><h3>斩击分裂指定</h3><p class="muted">从该玩家已分配的效果卡中预先指定一张。玩家启用斩击后，系统保留原卡并生成一张独立的「转瞬」副本。</p><div id="assignPlayerSplitCards" class="grid"></div></section></section><section class="assignment-pane" data-assignment-pane="awakening"><h3>主持人分配觉醒技能</h3><p class="muted">玩家开局前选择是否启用。</p><div id="assignPlayerAwakeningSkills" class="grid"><span class="muted">正在读取觉醒技能库…</span></div></section></div></div><div class="assignment-footer"><button id="assignPlayerSave" type="button">保存分配</button><button id="assignPlayerClose" type="button" class="alt">关闭</button></div></div></div><div id="roleConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="roleConfirmTitle"><div class="modal-card"><h2 id="roleConfirmTitle">确认本局职业分配</h2><p id="roleConfirmSummary" class="muted"></p><div id="roleConfirmCounts" class="role-confirm-counts"></div><div id="roleConfirmExtras" class="role-confirm-extras hidden"></div><p class="muted">请核对职业、效果卡与觉醒技能分配。确认后将立即开始游戏，并向玩家发放身份与卡牌技能。</p><div class="modal-actions"><button id="roleConfirmStart" type="button">确认分配并开始</button><button id="roleConfirmCancel" class="alt" type="button">返回检查</button></div></div></div>
 <div id="restartModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="restartTitle"><div class="modal-card"><h2 id="restartTitle">重新开始本局？</h2><p>将保留当前房间和玩家座位，重新分配身份，并清空上一局的行动与历史记录。</p><p class="muted">此操作无法恢复上一局记录。</p><div class="modal-actions"><button id="restartConfirm" type="button">确认重新开始</button><button id="restartCancel" class="alt" type="button">取消</button></div></div></div>
 
 <dialog id="hostRecoveryCredentialDialog" class="host-credential-dialog"><div class="host-credential-dialog-content"><div class="host-credential-icon">🔐</div><h2>房间创建成功</h2><p>请立即保存主持人恢复凭证。更换浏览器或设备时，需要房间号和此凭证才能恢复主持端。</p><label>房间号</label><code id="hostRecoveryRoomCode"></code><label>主持人恢复凭证</label><code id="hostRecoveryCredentialValue"></code><div class="host-credential-actions"><button id="copyHostRecoveryCredential" type="button">复制恢复凭证</button><button id="confirmHostRecoveryCredential" type="button" class="alt">我已保存，进入主持端</button></div><p class="muted">请勿将凭证分享给其他玩家。</p></div></dialog>
@@ -1873,25 +1869,66 @@ async function openPlayerAssignment(seat){
  const player=(window.__lastHostPlayers||[]).find(x=>Number(x.seat)===Number(seat));
  if(!player)return;
  __assigningPlayer=player;
+ window.__draftEffectCardOrder=[...((window.__lastEffectCardAssignments||{})[String(seat)]||[])].map(String);
+ const savedDispatch=(window.__lastAssignmentDispatchOrder||{})[String(seat)];
+ window.__draftDispatchOrder=Array.isArray(savedDispatch)?savedDispatch.map(String):[...window.__draftEffectCardOrder.map(id=>'card:'+id),...(((window.__lastAwakeningSkillAssignments||{})[String(seat)]||[]).slice(0,1).map(code=>'skill:'+code))];
  $('playerAssignTitle').textContent='玩家职业分配';
  $('playerAssignSubtitle').textContent=player.seat+'号 '+player.name+' · 设置该玩家的职业身份';
- renderAssignmentRoleButtons((window.__lastManualAssignments||{})[String(seat)]||player.role||'villager');
+ $('assignPlayerRole').value=(window.__lastManualAssignments||{})[String(seat)]||player.role||'villager';renderAssignmentRoleButtons($('assignPlayerRole').value);
+ renderAssignmentEffectCards((window.__lastEffectCardAssignments||{})[String(seat)]||[]);renderAssignmentSplitCards(window.__draftAwakeningSplitCardId);
+ renderAssignmentAwakeningSkills((window.__lastAwakeningSkillAssignments||{})[String(seat)]||[]);
+ syncAssignmentDispatchOrder();
+ window.__draftAwakeningSplitCardId=String((window.__lastAwakeningSplitCardAssignments||{})[String(seat)]||"");
+ renderAssignmentSplitCards(window.__draftAwakeningSplitCardId);
+ syncAssignmentSplitCardPanel();
  setPlayerAssignmentTab('role');
- $('assignPlayerSave').disabled=false;
  $('playerAssignModal').classList.remove('hidden');
+ window.__effectCardCatalogReady=false;window.__awakeningSkillCatalogReady=false;$('assignPlayerSave').disabled=true;
+ try{
+  const [cardData,awakeningData]=await Promise.all([effectCardApi('list'),awakeningSkillApi('list')]);
+  window.__effectCardCatalog=cardData.cards||[];window.__effectCardCatalogReady=true;
+  window.__awakeningSkillCatalog=awakeningData.skills||[];window.__awakeningSkillCatalogReady=true;
+  renderAssignmentEffectCards((window.__lastEffectCardAssignments||{})[String(seat)]||[]);
+  renderAssignmentSplitCards(window.__draftAwakeningSplitCardId);
+  syncAssignmentSplitCardPanel();
+  renderAssignmentAwakeningSkills((window.__lastAwakeningSkillAssignments||{})[String(seat)]||[]);
+  syncAssignmentDispatchOrder();
+ }catch(error){$('assignPlayerAwakeningSkills').innerHTML='<span class="muted">读取觉醒技能库失败：'+escapeHtml(error.message)+'。请关闭后重试。</span>';if(!window.__effectCardCatalogReady)$('assignPlayerEffectCards').innerHTML='<span class="muted">读取效果卡失败：'+escapeHtml(error.message)+'</span>'}
+ finally{$('assignPlayerSave').disabled=false}
 }
 async function savePlayerAssignment(){
  if(!__assigningPlayer)return;
- const player=__assigningPlayer,btn=$('assignPlayerSave');btn.disabled=true;
+ if(!window.__effectCardCatalogReady||!window.__awakeningSkillCatalogReady){say('效果卡库或觉醒技能库尚未成功读取，请关闭后重新打开分配窗口');return}
+ const player=__assigningPlayer,btn=$('assignPlayerSave');
+ btn.disabled=true;
  try{
   const assignments={...(window.__lastManualAssignments||{})};
   (window.__lastHostPlayers||[]).forEach(p=>{if(!assignments[String(p.seat)])assignments[String(p.seat)]='villager'});
   assignments[String(player.seat)]=$('assignPlayerRole').value;
-  await host('set_manual_roles',{assignments});
+  syncAssignmentEffectCardOrder();
+  const selectedCards=[...(window.__draftEffectCardOrder||[])];
+  const cardAssignments={...(window.__lastEffectCardAssignments||{}),[String(player.seat)]:selectedCards};
+  const selectedSkills=[...document.querySelectorAll('[data-assign-awakening-skill]:checked')].map(x=>x.dataset.assignAwakeningSkill);
+  const awakeningAssignments={...(window.__lastAwakeningSkillAssignments||{}),[String(player.seat)]:selectedSkills};
+  const dispatchAssignments={...(window.__lastAssignmentDispatchOrder||{})};
+  (window.__lastHostPlayers||[]).forEach(p=>{const seat=String(p.seat);if(seat===String(player.seat)){dispatchAssignments[seat]=[...(window.__draftDispatchOrder||[])];return;}if(!Array.isArray(dispatchAssignments[seat]))dispatchAssignments[seat]=[...((cardAssignments[seat]||[]).map(id=>'card:'+String(id))),...((awakeningAssignments[seat]||[]).map(code=>'skill:'+String(code)))];});
+  const splitAssignments={...(window.__lastAwakeningSplitCardAssignments||{})};
+  const selectedSplitCard=document.querySelector("[data-assign-split-card]:checked")?.dataset.assignSplitCard||"";
+  if(awakeningAssignments[String(player.seat)]?.includes("AW-003")){
+   if(!selectedSplitCard)throw Error("斩击必须指定一张该玩家已分配的效果卡");
+   if(!selectedCards.map(String).includes(String(selectedSplitCard)))throw Error("斩击指定卡必须属于该玩家已分配的效果卡");
+   splitAssignments[String(player.seat)]=selectedSplitCard;
+  }else delete splitAssignments[String(player.seat)];
+  await host('set_player_assignment_bundle',{roleAssignments:assignments,effectCardAssignments:cardAssignments,awakeningSkillAssignments:awakeningAssignments,awakeningSplitCardAssignments:splitAssignments,assignmentDispatchOrder:dispatchAssignments});
   window.__lastManualAssignments=assignments;
-  say(player.seat+'号玩家的职业分配已保存');
+  window.__lastEffectCardAssignments=cardAssignments;
+  window.__lastAwakeningSkillAssignments=awakeningAssignments;
+  window.__lastAssignmentDispatchOrder=dispatchAssignments;
+  window.__lastAwakeningSplitCardAssignments=splitAssignments;
+  say(player.seat+'号玩家的职业、效果卡与觉醒技能分配已保存');
   $('playerAssignModal').classList.add('hidden');
- }catch(e){say('玩家职业分配保存失败：'+e.message)}finally{btn.disabled=false}
+ }catch(e){say('玩家职业分配保存失败：'+e.message)}
+ finally{btn.disabled=false}
 }
 $('assignPlayerSave').onclick=savePlayerAssignment;
 $('assignPlayerClose').onclick=()=>$('playerAssignModal').classList.add('hidden');
@@ -2734,7 +2771,15 @@ function showRoleConfirmation(counts,total,mode,extraAssignments={}){
  $('roleConfirmSummary').textContent='本局共 '+total+' 名玩家 · '+(mode==='manual'?'手动分配':'自动分配');
  const labels=[['wolf','夜枭'],['seer','言灵师'],['witch','掌药者'],['hunter','游侠'],['villager','平民']];
  $('roleConfirmCounts').innerHTML=labels.map(([key,label])=>'<div><span>'+label+'</span><strong>'+Number(counts[key]||0)+' 人</strong></div>').join('')+'<div><span>总人数</span><strong>'+total+' 人</strong></div>';
- $('roleConfirmExtras').classList.add('hidden');
+ const effectMap=extraAssignments.effects||{},skillMap=extraAssignments.skills||{},players=extraAssignments.players||[];
+ const effectCatalog=window.__effectCardCatalog||[],skillCatalog=window.__awakeningSkillCatalog||[];
+ const findName=(catalog,id)=>{const item=catalog.find(x=>String(x.id||x.cardCode||x.code||x.skillCode||x.skill_code)===String(id));return item?.name||item?.title||String(id)};
+ const sections=[];
+ const effectRows=players.map(player=>{const seat=String(player.seat),ids=Array.isArray(effectMap[seat])?effectMap[seat]:[];return ids.length?'<div><b>'+seat+'号 '+esc(player.name||'玩家')+'：</b>'+ids.map(id=>esc(extraAssignments.effectDetails?.[id]?.name||findName(effectCatalog,id))).join('、')+'</div>':''}).filter(Boolean);
+ const skillRows=players.map(player=>{const seat=String(player.seat),ids=Array.isArray(skillMap[seat])?skillMap[seat]:[];return ids.length?'<div><b>'+seat+'号 '+esc(player.name||'玩家')+'：</b>'+ids.map(id=>esc(findName(skillCatalog,id))).join('、')+'</div>':''}).filter(Boolean);
+ sections.push('<section><strong>🃏 效果卡分配</strong>'+(effectRows.length?effectRows.join(''):'<div>未分配</div>')+'</section>');
+ sections.push('<section><strong>✨ 觉醒技能分配</strong>'+(skillRows.length?skillRows.join(''):'<div>未分配</div>')+'</section>');
+ const extra=$('roleConfirmExtras');extra.innerHTML=sections.join('');extra.classList.remove('hidden');
  $('roleConfirmModal').classList.remove('hidden');
 }
 $('roleConfirmCancel').onclick=()=>{$('roleConfirmModal').classList.add('hidden');pendingRoleConfirmation=null};
@@ -2764,7 +2809,12 @@ $('start').onclick=async()=>{
    if(counts.wolf<1)throw Error('至少需要配置 1 名夜枭');
   }
   pendingRoleConfirmation={counts,total:count,mode:engine.manualRoleMode?'manual':'auto'};
-  showRoleConfirmation(counts,count,pendingRoleConfirmation.mode);
+  const effectAssignments=hs.effectCardAssignments||engine.effectCardAssignments||window.__lastEffectCardAssignments||{};
+  const skillAssignments=hs.awakeningSkillAssignments||engine.awakeningSkillAssignments||window.__lastAwakeningSkillAssignments||{};
+  const effectDetails=hs.effectCardAssignmentDetails||engine.effectCardAssignmentDetails||{};
+  let catalogs={effects:window.__effectCardCatalog||[],skills:window.__awakeningSkillCatalog||[]};
+  try{const [cardsData,skillsData]=await Promise.all([effectCardApi('list'),awakeningSkillApi('list')]);catalogs={effects:cardsData.cards||[],skills:skillsData.skills||[]};window.__effectCardCatalog=catalogs.effects;window.__awakeningSkillCatalog=catalogs.skills}catch(e){}
+  showRoleConfirmation(counts,count,pendingRoleConfirmation.mode,{effects:effectAssignments,skills:skillAssignments,players,effectDetails});
  }catch(e){say('操作失败：'+e.message)}finally{btn.disabled=false}
 };
 async function executeStartGame(){const btn=$('start');if(btn.disabled)return;btn.disabled=true;try{say('正在读取最新房间人数与身份配置…');const state=await api('state',{mode:'host',roomCode:s.code,hostToken:s.host}),pub=state.publicState||{},hs=state.hostState||{},engine=state.engineState||{},players=hs.players||[];const count=players.length;if(pub.status==='in_game'){if(engine.paused){await host('resume_game');await refresh();say('游戏已继续，倒计时从暂停时剩余时间继续')}else{await host('pause_game');await refresh();say('游戏已暂停，倒计时已冻结')}return}if(pub.status!=='waiting')throw Error('房间当前不是等待状态，请先结束上一局');if(count<4)throw Error('至少需要 4 名玩家才能开始，目前只有 '+count+' 人');if(count>(pub.maxPlayers||20))throw Error('当前玩家人数超过房间上限');if(!engine.manualRoleMode){let roles=Object.fromEntries(['wolf','seer','witch','hunter','villager'].map(k=>[k,Math.max(0,Number($(k).value)||0)]));let sum=Object.values(roles).reduce((x,y)=>x+y,0);if(sum!==count){const wolf=Math.max(1,Math.floor(count/4)),seer=1,witch=1,hunter=count>=9?1:0;roles={wolf,seer,witch,hunter,villager:count-wolf-seer-witch-hunter};for(const k of Object.keys(roles))$(k).value=roles[k];say('已按最新 '+count+' 名玩家自动校正身份人数，正在保存…')}if(roles.wolf<1)throw Error('至少需要配置 1 名夜枭');await host('set_roles',{roles});}else{const assignments={...(engine.manualAssignments||{})};players.forEach(p=>{if(!assignments[String(p.seat)])assignments[String(p.seat)]='villager'});await host('set_manual_roles',{assignments});}await host('set_flow_modes',{nightMode:'auto',dayMode:'auto'});manualRoleDraft={};await host('start_game');notifyRoomWakeup('game_started');await refresh();say('游戏已开始，进入第一夜。')}catch(e){const map={invalid_player_count:'玩家人数需为 4 至房间上限',role_count_must_match_players:'身份人数与最新玩家人数不一致，请重新检查分配',at_least_one_wolf_required:'至少需要 1 名夜枭',edge_mode_requires_villager_and_god_role:'当前胜利规则需要配置平民及至少一种神职',game_already_started:'本局已经开始'};say(map[e.message]||('开局准备失败：'+e.message))}finally{btn.disabled=false}};
@@ -5347,5 +5397,3 @@ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.ent
 </style>
 
 <link rel="stylesheet" href="assets/player-room-layout-v24.css?rev=26">
-
-<style id="acho-basic-release-final">#hostPageSummary .summary-subtabs [data-summary-tab="awakening"],#hostPageSummary .summary-subtabs [data-summary-tab="effects"],#player #playerInventory,#player #playerAwakeningSection,#player #playerEffectSection,#player #playerEffectUsageRecords,#player #playerInventory[style],#player #playerOpeningTimer #playerInventory{display:none!important}</style>
