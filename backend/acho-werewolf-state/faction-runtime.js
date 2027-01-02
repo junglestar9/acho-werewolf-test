@@ -1,6 +1,6 @@
 /**
  * Canonical faction helpers for identity/faction separation.
- * role is the current runtime profession; originalRole preserves the identity-card profession after faction conversion.
+ * Profession role remains the identity card; faction is a separate runtime field.
  */
 export const FACTIONS = Object.freeze({ GOOD: "good", WOLF: "wolf" });
 
@@ -37,27 +37,30 @@ export function countLivingFactions(players) {
   };
 }
 
+/**
+ * The confirmed victory conditions are mode-independent:
+ * all wolves eliminated => good faction wins;
+ * all villagers OR all gods eliminated => wolf faction wins.
+ * Headcounts, parity, and numerical advantages never end the game.
+ * Parity/city/edge settings must not override these agreed rules.
+ */
 export function evaluateFactionVictory(players, rules = {}) {
   const counts = countLivingFactions(players);
   if (counts.unresolved.length) return null;
+
   const living = (players || []).filter((p) => p && p.alive !== false && p.is_alive !== false);
-  const villagers = living.filter((p) => p.role === "villager").length;
+  const villagers = living.filter((p) => String(p.role) === "villager").length;
   const gods = living.filter((p) => ["seer", "witch", "hunter"].includes(String(p.role))).length;
-  const mode = rules?.victoryMode || "parity";
+
+  // Priority: once the wolf faction is completely eliminated, the good side wins.
   if (counts.wolves === 0) {
-    return { winner: "光明阵营", reason: "所有黑暗阵营玩家均已离开黑暗阵营，光明阵营获胜！" };
+    return { winner: "光明阵营", reason: "所有狼人均已出局，光明阵营获胜！" };
   }
-  if (mode === "parity" && counts.wolves >= counts.good) {
-    return { winner: "黑暗阵营", reason: "黑暗阵营人数达到或超过光明阵营，黑暗阵营获胜！" };
+  if (gods === 0) {
+    return { winner: "黑暗阵营", reason: "所有神职均已出局，黑暗阵营获胜！" };
   }
-  if (mode === "city" && counts.good === 0) {
-    return { winner: "黑暗阵营", reason: "所有光明阵营玩家均已离开光明阵营，黑暗阵营获胜！" };
-  }
-  if (mode === "edge" && villagers === 0) {
-    return { winner: "黑暗阵营", reason: "所有平民均已出局，黑暗阵营屠边获胜！" };
-  }
-  if (mode === "edge" && gods === 0) {
-    return { winner: "黑暗阵营", reason: "所有神职均已出局，黑暗阵营屠边获胜！" };
+  if (villagers === 0) {
+    return { winner: "黑暗阵营", reason: "所有平民均已出局，黑暗阵营获胜！" };
   }
   return null;
 }
