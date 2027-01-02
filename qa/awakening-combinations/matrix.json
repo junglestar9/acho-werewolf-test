@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "原6种觉醒任选3的20个基础组合已通过，包含万镜的10组分别补齐其他4种目标职业，共60个实测场景。每个觉醒仅1人持有；无额外效果，斩击必需母卡和转瞬除外，真实接口、完整胜负投票。；寻香魅影所有持有者原职业与组合（包括万镜的目标职业）交叉实测，已完成的原言灵师分支保留，不重复。",
-  "updated": "2027-01-02T11:34:31.027Z",
+  "updated": "2027-01-02T11:46:04.208Z",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -1768,8 +1768,19 @@
       ],
       "scentHolderRole": "witch",
       "scentHolderRoleName": "掌药者",
-      "status": "pending",
-      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+      "status": "passed",
+      "notes": "20 independent players, silence locked villager17; scent witch5 died night1, stayed dead to round4, revived round5 with role and potions disabled; guard10 successfully protected11 night2 and consumed; light victory80/80 zero conflicts, isolated cleanup.",
+      "room": "478946",
+      "votes": "80/80",
+      "conflicts": 0,
+      "project": "Echo",
+      "projectRef": "yukyfbxyhpkoaxrgvxfs",
+      "workflowRun": 53291716351,
+      "job": 165037428046,
+      "branch": "qa/echo-awakening-transfer-160-20270102",
+      "sourceCommit": "3bcf010f6b98d5a8464fa0c62a5ebdbaf0d80d65",
+      "sourceFile": "tests/echo-awakening-transfer-witch-qa.cjs",
+      "execution": "real isolated Echo hosted API; GitHub Actions"
     },
     {
       "key": "AW-002+AW-004+AW-005#scent-hunter",
