@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23131a2b%27/%3E%3Cpath d=%27M32 7 39 24 57 32 39 40 32 57 25 40 7 32 25 24Z%27 fill=%27%23d8b56b%27/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<title>狼声夜宴 · 跨境联机测试</title>
+<title>狼声夜宴 · 跨境联机测试</title><link rel="stylesheet" href="./card-symbols-v1.css?v=1"><script src="./card-symbols-v1.js?v=1"></script>
 <style>
 
 
@@ -2076,7 +2076,7 @@ function renderOpeningOperations(data){
   $("playerRandomCardDescription").textContent=(typeof EFFECT_CARD_DESCRIPTION!=="undefined"&&EFFECT_CARD_DESCRIPTION[reveal.cardName])||"按本卡专属规则执行";
  }else if(revealBox)revealBox.hidden=true;
  $("playerOpeningTaskList").innerHTML=(data.tasks||[]).map(task=>{
-  const title=labels[task.kind]||task.kind;
+  const title=labels[task.kind]||task.kind;const iconCode={mirror_target:"AW-001",scent_activation:"AW-002",slash_card:"AW-003",guardian_target:"AW-004",silence_activation:"AW-005",flame_activation:"AW-006"}[task.kind];
   const selected=task.status==="selected"&&task.choice!==null,unavailable=task.unavailable===true;
   const choices=(task.legalChoices||[]).map(choice=>{
    const value=typeof choice==="string"?choice:String(choice.id);
@@ -2085,7 +2085,7 @@ function renderOpeningOperations(data){
   }).join("");
   const status=unavailable?"本局斩击已由其他玩家发动，每局只能发动一次":task.kind==="silence_activation"&&selected?"已启用，系统已随机选择目标":task.kind==="silence_activation"&&task.skipped?"已放弃，本局不再启用":selected?"已选择，可在倒计时结束前更换":task.skipped?"已选择不启用，截止时不会触发":"尚未决定";
   const skipControl=unavailable?'<small class="muted">本局斩击已使用，不能再次启用。</small>':(task.kind==="slash_card"&&selected)||(task.kind==="silence_activation"&&(selected||task.skipped))?'<small class="muted">'+(task.kind==="slash_card"?"斩击启用后不可撤销。":selected?"沉默启用后不可撤销，目标由系统随机选择。":"沉默已放弃，本局不能重新启用。")+'</small>':'<button type="button" data-opening-skip="'+esc(task.id)+'" class="alt" style="margin-top:5px">'+(["slash_card","scent_activation","silence_activation","flame_activation"].includes(task.kind)?"不启用":"不选择")+'</button>';
-  return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>'+esc(title)+'</strong><div class="muted" style="font-size:12px;margin:4px 0">'+status+'</div><div>'+choices+'</div>'+skipControl+'</div>';
+  return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>'+(window.AchoCardIcons?.markup({name:title},iconCode)||'')+esc(title)+'</strong><div class="muted" style="font-size:12px;margin:4px 0">'+status+'</div><div>'+choices+'</div>'+skipControl+'</div>';
  }).join("")||'';
  $("playerOpeningTaskList").querySelectorAll("[data-opening-choice]").forEach(button=>button.addEventListener("click",()=>submitOpeningOperation(button,false)));
  $("playerOpeningTaskList").querySelectorAll("[data-opening-skip]").forEach(button=>button.addEventListener("click",()=>submitOpeningOperation(button,true)));
@@ -2361,7 +2361,7 @@ function renderPlayerInventory(d){
    }
   const skillRules=skill.rules_json&&typeof skill.rules_json==="object"?skill.rules_json:{};
   const skillDescription=code==="AW-001"?"复制一名其他玩家的原职业技能":String(skill.description||skillRules.summary||skillRules.description||skillRules.effect||skillRules.text||"点击技能名称查看详细规则").replace(/\\s+/g," ").trim();
-  return '<article class="player-inventory-card text-player-card awakening-text-card"><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+escapeText(skill.name||"觉醒技能")+'</button><span class="player-inventory-meta">觉醒技能</span></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small><p class="player-card-brief">'+escapeText(skillDescription)+'</p>'+controls+'</article>';
+  return '<article class="player-inventory-card text-player-card awakening-text-card"><div class="player-card-title"><button type="button" data-player-skill-rule="'+index+'">'+(window.AchoCardIcons?.markup(skill,code)||'')+escapeText(skill.name||"觉醒技能")+'</button><span class="player-inventory-meta">觉醒技能</span></div><small>'+escapeText(status)+(choice.targetSeat?' · 目标 '+Number(choice.targetSeat)+' 号':'')+'</small><p class="player-card-brief">'+escapeText(skillDescription)+'</p>'+controls+'</article>';
  }).join("");
  if(effectBox&&phase!=="waiting"&&phase!=="ended"&&cards.length)effectBox.innerHTML=cards.map((card,index)=>{
   const id=String(card.id),choice=effectChoices[id]||{},decision=choice.decision||"";
@@ -2404,7 +2404,7 @@ function renderPlayerInventory(d){
   const effectBriefs={"换帅":"选择一名玩家，与自己交换职业身份。","反水":"转换至相反阵营，并失去原职业及其技能。","复活":"第三天夜间可复活第一或第二回合出局的玩家。","遗志":"选择一名存活玩家，继承其职业技能。","视奸":"每局一次，查看一名已出局玩家的真实身份，仅自己与主持人可见。","点石成渣":"选择另一名玩家，将其职业降级为平民。","移花接木":"偷取目标原职业第一夜的技能使用权；当夜未使用则保留至之后符合规则的夜晚。目标第二夜起恢复原职业技能。掌药者只取得一瓶药剂；若目标是游侠，双方均保留反击权。","神罚":"夜晚选择一名其他存活玩家，直接淘汰且不触发被动效果。","反弹":"将符合条件的袭击效果反弹给袭击来源。","不信":"整局免疫一次被刀、被毒或被狙击。"};
   const effectRules=card.rules_json&&typeof card.rules_json==="object"?card.rules_json:{};
   const effectDescription=String(card.description||effectRules.summary||effectRules.description||effectRules.effect||effectRules.text||effectBriefs[String(card.name||"")]||"点击卡牌名称查看详细规则").replace(/\\s+/g," ").trim();
-  return '<article class="player-inventory-card text-player-card effect-text-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+escapeText(card.name||"效果卡")+'</button><span class="player-inventory-meta">效果卡</span></div><small>'+escapeText(status)+'</small><p class="player-card-brief">'+escapeText(effectDescription)+'</p>'+controls+'</article>';
+  return '<article class="player-inventory-card text-player-card effect-text-card"><div class="player-card-title"><button type="button" data-player-effect-rule="'+index+'">'+(window.AchoCardIcons?.markup(card,cardCode)||'')+escapeText(card.name||"效果卡")+'</button><span class="player-inventory-meta">效果卡</span></div><small>'+escapeText(status)+'</small><p class="player-card-brief">'+escapeText(effectDescription)+'</p>'+controls+'</article>';
  }).join("");
 
  [skillBox,effectBox].forEach(box=>box?.querySelectorAll(".physical-player-card").forEach(card=>{
