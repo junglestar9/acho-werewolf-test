@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "原6种觉醒任选3的20个基础组合已通过，包含万镜的10组分别补齐其他4种目标职业，共60个实测场景。每个觉醒仅1人持有；无额外效果，斩击必需母卡和转瞬除外，真实接口、完整胜负投票。；寻香魅影所有持有者原职业与组合（包括万镜的目标职业）交叉实测，已完成的原言灵师分支保留，不重复。",
-  "updated": "2027-01-02T00:38:57.994Z",
+  "updated": "2027-01-02T00:56:44.347Z",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -1342,8 +1342,15 @@
       "mirrorTargetName": "言灵师",
       "scentHolderRole": "wolf",
       "scentHolderRoleName": "夜枭",
-      "status": "pending",
-      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+      "status": "passed",
+      "notes": "15 independent players: invalid wolf scent consumed without extra power, native wolf votes four nights, copied seer8 checks wolf1, random silence hunter7 native passive denied and wolf alive; prior temporary 503 recovered on retest, light victory and isolated cleanup.",
+      "room": "645011",
+      "votes": "44/44",
+      "conflicts": 0,
+      "sourceBaseCommit": "ff54dba049b8549e729456f73b5f33bf3d3ae541",
+      "sourceFile": "qa/awakening-combinations/runners/awakening-scent-invalid-mirror-silence-flame-qa.cjs",
+      "sourceSha256": "42764560851a2944c58ae6eeda61dd615691bfa87695d294bcbc269918cb7446",
+      "execution": "private cloud actual hosted Acho API"
     },
     {
       "key": "AW-001+AW-002+AW-005#scent-villager",
