@@ -1,7 +1,7 @@
-name: Echo awakening transfer case 161
+name: Echo awakening transfer case 162
 on:
   push:
-    branches: [qa/echo-awakening-transfer-161-20270102]
+    branches: [qa/echo-awakening-transfer-162-20270102]
 permissions:
   contents: read
 concurrency:
@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 25
     env:
       QA_AWAKENINGS: AW-002,AW-004,AW-006
-      QA_SCENT_ROLE: wolf
+      QA_SCENT_ROLE: villager
     steps:
       - uses: actions/checkout@v4
       - run: node --check tests/echo-awakening-transfer-qa.cjs
