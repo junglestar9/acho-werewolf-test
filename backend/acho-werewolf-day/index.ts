@@ -1,3 +1,4 @@
+import { flameV2,activateFlameGrace,flameTargetBlocked,dueFlamePlayers,endFlameGrace } from "./flame-grace.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { evaluateFactionVictory, isWolfFactionMember } from "./faction-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
@@ -91,10 +92,12 @@ function die(e:any,p:any,reason:string,attackType:string,updates:any[],events:an
  const actualReason=actual.id===p.id?reason:"守护失败，守护者替目标承受死亡";
  const flameChoice=actual.awakeningSkillChoices?.["AW-006"]||actual.privateState?.awakeningSkillChoices?.["AW-006"]||{};
  if((!skipAwakeningFlame||actual.id!==p.id)&&flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actual.id)]!==true){
+  if(flameV2(e)&&activateFlameGrace(e,actual,"day",actualReason,e.phase,events))return false;
   const pending={requestId:crypto.randomUUID(),playerId:actual.id,seat:actual.seat,name:actual.name,reason:actualReason,source:"day",round:Number(e.round||1),phase:e.phase,createdAt:new Date().toISOString()};
   e.pendingAwakeningFlame=pending;e.pendingDayDeath={targetPlayerId:actual.id,reason:actualReason,source:"day",resumePhase:e.phase==="hunter"?(e.resumePhase||"day"):"day",flameRebirth:true};
   return false;
  }
+ endFlameGrace(e,actual,"other_death",events);
  actual.alive=false;actual.eliminatedRound=Number(e.round||1);actual.lastWords=null;invalidatePendingLegacy(e,actual);
  const deathUpdate=updates.find((u:any)=>String(u.player_id)===String(actual.id));if(deathUpdate)deathUpdate.is_alive=false;else updates.push({player_id:actual.id,is_alive:false});
  if(String(actual.awakeningBaseRole||actual.privateState?.awakeningBaseRole||actual.originalRole||actual.role)==="witch"&&(actual.awakeningSkillChoices?.["AW-002"]||actual.privateState?.awakeningSkillChoices?.["AW-002"])?.enabled===true)actual.awakeningScentDeathRound=Number(e.round||1);
@@ -113,9 +116,20 @@ function hasNightRole(players:any[],role:string){
   return (nativeRole&&!(role==="witch"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))||stolenRole||copiedRole;
  });
 }
-function finishAfterDeaths(e:any,players:any[],resume:string){
+function finishAfterDeaths(e:any,players:any[],resume:string,updates:any[]=[],events:any[]=[]){
  if(e.pendingAwakeningGuard||e.pendingAwakeningFlame||e.pendingDayDeath)return null;
  if(e.pendingHunters.length){e.resumePhase=resume;e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;return null;}
+ // Expire only after a final daytime ballot and any resulting adjudication/hunter action.
+ if(resume==="day"&&flameV2(e)&&Number(e.awakeningFlameDayBoundary||0)>0){
+  for(const p of dueFlamePlayers(e,players,"day")){
+   endFlameGrace(e,p,"expired",events);p.alive=false;p.is_alive=false;p.eliminatedRound=Number(e.round||1);p.lastWords=null;invalidatePendingLegacy(e,p);
+   const existing=updates.find((u:any)=>String(u.player_id)===String(p.id));if(existing)existing.is_alive=false;else updates.push({player_id:p.id,is_alive:false});
+   if(String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="witch"&&(p.awakeningSkillChoices?.["AW-002"]||p.privateState?.awakeningSkillChoices?.["AW-002"])?.enabled===true)p.awakeningScentDeathRound=Number(e.round||1);
+   (e.publicEvents??=[]).push({text:"玩家出局",seat:p.seat,name:p.name});
+   events.push({audience:"host",event_type:"player_eliminated",payload:{playerId:p.id,seat:p.seat,name:p.name,reason:"烈焰重生延寿期满",round:Number(e.round||1)}},{audience:"screen",event_type:"player_eliminated",payload:{seat:p.seat,name:p.name,reason:"玩家出局",round:Number(e.round||1)}});
+  }
+  delete e.awakeningFlameDayBoundary;
+ }
  // AW-002「余香归来」必须在胜负判定前结算，避免玩家本应复活却先被判定结束游戏。
  if(resume==="night"){
   e.round=(e.round||1)+1;
@@ -245,7 +259,7 @@ Deno.serve(async req=>{
      events.push({audience:"host",event_type:"player_eliminated",payload:{playerId:dead.id,seat:dead.seat,name:dead.name,reason:dead.id===victim.id?String(pending.reason||"使用遗志"):"守护失败，守护者替目标承受死亡",round:Number(pending.round||e.round||1)}});
      events.push({audience:"screen",event_type:"player_eliminated",payload:{seat:dead.seat,name:dead.name,reason:dead.id===victim.id?String(pending.reason||"使用遗志"):"守护失败，守护者替目标承受死亡"}});
     }
-    const win=finishAfterDeaths(e,players,"day");
+    const win=finishAfterDeaths(e,players,"day",updates,events);
     result={...result,phase:e.phase,playerEliminated:!alive(victim),playerSeat:victim.seat,deathProcessed:!!died,winner:win?.winner||null};
    }
   }else if(action==="resume_awakening_guard"){
@@ -268,7 +282,7 @@ Deno.serve(async req=>{
     const resume=String(pending.resumePhase||"day");
     let win=null;
     if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
-    else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,resume);}
+    else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,resume,updates,events);}
     events.push({audience:"host",event_type:"awakening_guard_day_resumed",payload:{decision:resolution.decision,phase:e.phase,deathProcessed:!!died}});
     events.push({audience:"screen",event_type:"day_death_resolved",payload:{phase:e.phase}});
     result={...result,resumed:true,phase:e.phase,winner:win?.winner||null,deathProcessed:!!died};
@@ -286,7 +300,7 @@ Deno.serve(async req=>{
    const resume=String(pending.resumePhase||"day");
    let win=null;
    if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
-   else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,resume);}
+   else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,resume,updates,events);}
    events.push({audience:"host",event_type:"awakening_flame_day_resumed",payload:{playerId:resolution.playerId,playerSeat:resolution.playerSeat,phase:e.phase}});
    result={...result,resumed:true,phase:e.phase,winner:win?.winner||null};
   }else if(action==="activate_test_bot_hunter"){
@@ -350,7 +364,7 @@ Deno.serve(async req=>{
    let target=null;
    if(!abstain){
     target=players.find((p:any)=>alive(p)&&p.seat===targetSeat);
-    if(!target||target.id===actor.id)return out({error:"invalid_vote_target"},400);
+    if(!target||target.id===actor.id||flameTargetBlocked(e,target))return out({error:"invalid_vote_target"},400);
     if(e.phase==="runoff"&&!(e.runoffCandidates||[]).includes(targetSeat))return out({error:"target_not_in_runoff"},400);
    }
    const actions=Array.isArray(e.actions)?e.actions:[];
@@ -375,7 +389,7 @@ Deno.serve(async req=>{
    if(!host)return out({error:"host_only"},403);
    if(!["voting","runoff"].includes(e.phase))return out({error:"not_voting_phase"},409);
    const phase=e.phase,kind=phase==="runoff"?"runoff_vote":"vote";
-   const submissions=(e.actions||[]).filter((a:any)=>a.kind===kind);
+   const submissions=(e.actions||[]).filter((a:any)=>a.kind===kind).map((a:any)=>{const t=players.find((p:any)=>Number(p.seat)===Number(a.target));return !a.abstain&&flameTargetBlocked(e,t)?{...a,target:null,abstain:true}:a;});
    const eligible=players.filter(alive);
    const seen=new Set(submissions.map((a:any)=>a.playerId));
    for(const p of eligible)if(!seen.has(p.id))submissions.push({kind,playerId:p.id,target:null,abstain:true});
@@ -387,23 +401,25 @@ Deno.serve(async req=>{
    e.lastVoteResults=reveal?submissions.map((v:any)=>{const voter=players.find((p:any)=>p.id===v.playerId),t=players.find((p:any)=>p.seat===Number(v.target));return{seat:voter?.seat,target:v.abstain?null:Number(v.target),targetName:v.abstain?"弃票":t?.name||"玩家",abstain:!!v.abstain};}):[];
    e.actions=[];e.dayFlow=null;
    let deaths:any[]=[];
+   const tieMode=e.rules?.tieMode||"runoff";
+   if(flameV2(e)&&(!votes.length||tied.length===1||(tied.length>1&&(tieMode==="random"||tieMode==="no_kill"||phase==="runoff"))))e.awakeningFlameDayBoundary=Number(e.round||1);
    if(!votes.length){
     e.publicEvents=[...(e.publicEvents||[]),submissions.length?"本轮所有投票均为弃票，无人出局":"本轮无人投票，无人出局"];
     e.runoffCandidates=[];
-    const win=finishAfterDeaths(e,players,"day");
+    const win=finishAfterDeaths(e,players,"day",updates,events);
     result={...result,phase:e.phase,winner:win?.winner||null};
    }else if(tied.length>1){
     const mode=e.rules?.tieMode||"runoff";
     if(mode==="random"){
      const seat=Number(tied[crypto.getRandomValues(new Uint32Array(1))[0]%tied.length]);
-     const p=players.find((x:any)=>x.seat===seat);if(p&&die(e,p,"平票后随机抽选放逐","",updates,events))deaths.push(p);
+     const p=players.find((x:any)=>x.seat===seat);if(p){const before=flameV2(e)?new Set(players.filter(alive).map((x:any)=>String(x.id))):null;const died=die(e,p,"平票后随机抽选放逐","",updates,events);if(before)deaths.push(...players.filter((x:any)=>before.has(String(x.id))&&!alive(x)));else if(died)deaths.push(p);}
      e.runoffCandidates=[];
-     const win=finishAfterDeaths(e,players,"day");
-     result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
+     const win=finishAfterDeaths(e,players,"day",updates,events);
+     result={...result,phase:e.phase,eliminatedSeat:flameV2(e)?(deaths[0]?.seat??null):seat,winner:win?.winner||null};
     }else if(mode==="no_kill"||phase==="runoff"){
      e.publicEvents=[...(e.publicEvents||[]),phase==="runoff"?"二次投票仍然平票，本轮无人出局":"投票平票，本轮无人出局"];
      e.runoffCandidates=[];
-     const win=finishAfterDeaths(e,players,"day");
+     const win=finishAfterDeaths(e,players,"day",updates,events);
      result={...result,phase:e.phase,winner:win?.winner||null};
     }else{
      e.runoffCandidates=tied.map(Number);e.phase="runoff";const runoffNow=Date.now();e.dayFlow={stage:"voting",deadline:runoffNow+10000,startedAt:runoffNow,runoff:true};
@@ -412,10 +428,10 @@ Deno.serve(async req=>{
     }
    }else{
     const seat=Number(tied[0]),p=players.find((x:any)=>x.seat===seat);
-    if(p&&die(e,p,"被投票放逐","",updates,events))deaths.push(p);
+    if(p){const before=flameV2(e)?new Set(players.filter(alive).map((x:any)=>String(x.id))):null;const died=die(e,p,"被投票放逐","",updates,events);if(before)deaths.push(...players.filter((x:any)=>before.has(String(x.id))&&!alive(x)));else if(died)deaths.push(p);}
     e.runoffCandidates=[];
-    const win=finishAfterDeaths(e,players,"day");
-    result={...result,phase:e.phase,eliminatedSeat:seat,winner:win?.winner||null};
+    const win=finishAfterDeaths(e,players,"day",updates,events);
+    result={...result,phase:e.phase,eliminatedSeat:flameV2(e)?(deaths[0]?.seat??null):seat,winner:win?.winner||null};
    }
    
 
@@ -438,7 +454,7 @@ Deno.serve(async req=>{
    if(e.pendingHunters.length)return out({error:"hunter_action_pending"},409);
    const latest=e.dayVoteHistory?.[e.dayVoteHistory.length-1];
    if(!latest||Number(latest.round)!==Number(e.round||1))return out({error:"day_vote_not_resolved"},409);
-   finishAfterDeaths(e,players,"night");
+   finishAfterDeaths(e,players,"night",updates,events);
    if(e.phase==="night"&&Array.isArray(e.pendingLegacy)&&e.pendingLegacy.length){
     const pending=e.pendingLegacy.slice(),remaining:any[]=[];let legacyApplied=false;
     for(const item of pending){
@@ -479,7 +495,7 @@ Deno.serve(async req=>{
    for(const hunterSeat of skipped)e.hunterHistory.push({round:e.round,hunterSeat,targetSeat:null,action:"forced_skip"});
    e.pendingHunters=[];
    delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;
-   const resume=e.resumePhase||"day",win=finishAfterDeaths(e,players,resume);
+   const resume=e.resumePhase||"day",win=finishAfterDeaths(e,players,resume,updates,events);
    events.push({audience:"host",event_type:"hunter_forced_skipped",payload:{hunterSeats:skipped,phase:e.phase,winner:win?.winner||null}});
    events.push({audience:"screen",event_type:"hunter_phase_skipped",payload:{phase:e.phase}});
    result={...result,phase:e.phase,skippedHunterSeats:skipped,winner:win?.winner||null};
@@ -524,7 +540,7 @@ Deno.serve(async req=>{
     result={...result,phase:e.phase,targetSeat:target?.seat||null,guardPending:true};
    }else{
     if(e.pendingHunters.length){e.phase="hunter";e.hunterIntroDeadline=Date.now()+3000;e.hunterTurnDeadline=Date.now()+13000;}
-    else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,e.resumePhase||"day");}
+    else{delete e.hunterTurnDeadline;delete e.hunterIntroDeadline;win=finishAfterDeaths(e,players,e.resumePhase||"day",updates,events);}
     result={...result,phase:e.phase,targetSeat:target?.seat||null,winner:win?.winner||null};
    }
    

@@ -30,7 +30,11 @@ function renderUsage(rows,kind){
   }else if(event==='awakening_guard_decision_saved'){
    label=q.decision==='success'?'守护成功':q.decision==='failure'||q.decision==='failed'?'守护失败':'已裁定';state=q.decision==='success'?'success':q.decision==='failure'||q.decision==='failed'?'failure':'neutral';
   }else if(event==='awakening_flame_rebirth_confirmed'){
-   label='已确认免除淘汰';state='success';detail='原因：'+(q.reason||'淘汰');if(target==='—')target='自己';
+   label=q.automatic?'自动延寿生效':'已确认免除淘汰';state='success';detail=q.expiryRound?'延寿至第'+q.expiryRound+'轮'+(q.expiryPhase==='night'?'夜晚':'白天投票')+'结算；原因：'+(q.reason||'淘汰'):'原因：'+(q.reason||'淘汰');if(target==='—')target='自己';
+  }else if(event==='awakening_flame_expired'){
+   name='烈焰重生';label='延寿期满';state='neutral';detail='已自动出局';if(target==='—')target='自己';
+  }else if(event==='awakening_flame_grace_ended'){
+   name='烈焰重生';label='延寿结束';state='neutral';detail=q.reason||'已出局';if(target==='—')target='自己';
   }else if(event==='awakening_skill_activation_changed'){
    label=q.enabled?'已启用':'未启用';state=q.enabled?'pending':'neutral';
   }else if(event==='awakening_split_card_created'){
@@ -40,7 +44,7 @@ function renderUsage(rows,kind){
   }
   if(q.reason&&event!=='awakening_flame_rebirth_confirmed')detail+=(detail?' · ':'')+String(q.reason);
   // Keep the full original server-derived detail, including unrecognized event types.
-  const known=['effect_card_used','awakening_mirror_resolved','awakening_guard_decision_saved','awakening_flame_rebirth_confirmed','awakening_skill_activation_changed','awakening_split_card_created'].includes(event);const legacy=known?'':(original[i]?.querySelector('div')?.textContent||'');
+  const known=['effect_card_used','awakening_mirror_resolved','awakening_guard_decision_saved','awakening_flame_rebirth_confirmed','awakening_flame_expired','awakening_flame_grace_ended','awakening_skill_activation_changed','awakening_split_card_created'].includes(event);const legacy=known?'':(original[i]?.querySelector('div')?.textContent||'');
   const vals=['<strong>'+esc(actor)+'</strong>','<strong>'+esc(name)+'</strong>',esc(target)+(sourceRole?'<span class="record-detail">原职业：'+esc(sourceRole)+'</span>':''),badge(label,state)+(detail?'<span class="record-detail">'+esc(detail)+'</span>':'')+(legacy?'<span class="record-detail">'+esc(legacy)+'</span>':''),esc(phaseLabel(q))+(time(x)?'<span class="record-detail">'+esc(time(x))+'</span>':'')];
   return '<div class="record-table-row">'+vals.map((v,j)=>'<div><span class="record-caption">'+columns[j]+'</span>'+v+'</div>').join('')+'</div>';
  }).join('');

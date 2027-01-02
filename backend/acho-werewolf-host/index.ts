@@ -1,3 +1,4 @@
+import { flameV2,registerFlameGrace,flameTargetBlocked } from "./flame-grace.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -145,7 +146,9 @@ Deno.serve(async req=>{
    }
    const confirmedAt=new Date().toISOString();
    e.awakeningFlameUsed={...(e.awakeningFlameUsed||{}),[String(player.id)]:true};
-   const resolution={requestId,playerId:player.id,playerSeat:player.seat,playerName:player.name,reason:pending.reason,source:"effect_card",phase:pending.phase||"effect_card",round:Number(pending.round||e.round||1),confirmed:true,confirmedAt,applied:decision!=="legacy_only",adjudicationDecision:decision};
+   const grace=decision!=="legacy_only"&&flameV2(e)?registerFlameGrace(e,player,"effect_card",pending.reason,requestId,pending.phase||e.phase):null;
+   const resolution={...(grace||{}),requestId,playerId:player.id,playerSeat:player.seat,playerName:player.name,reason:pending.reason,source:"effect_card",phase:pending.phase||"effect_card",round:Number(pending.round||e.round||1),confirmed:true,confirmedAt,applied:decision!=="legacy_only",adjudicationDecision:decision};
+   if(grace)events.push({audience:"player_private",recipient_player_id:player.id,event_type:"awakening_flame_triggered",payload:{requestId,round:grace.round,expiryRound:grace.expiryRound,expiryPhase:grace.expiryPhase,message:"烈焰重生已触发"}});
    e.awakeningFlameResolutions={...(e.awakeningFlameResolutions||{}),[String(player.id)]:resolution};
    e.awakeningFlameHistory=[...(Array.isArray(e.awakeningFlameHistory)?e.awakeningFlameHistory:[]),{...resolution,cardName:pending.cardName||null}].slice(-30);
    hostEvent("awakening_flame_rebirth_confirmed",{...resolution,cardName:pending.cardName||null,used:true});
@@ -580,7 +583,7 @@ Deno.serve(async req=>{
     return {id:p.id,seat:p.seat,name:p.display_name,role,originalRole:role,awakeningBaseRole:role,alive:true,online:p.is_online,isBot:!!p.private_state?.isTestBot,used:{save:false,poison:false},privateResult:null,lastWords:null,faction:role==="wolf"?"wolf":"good",factionAlias:null,effectCards,effectCardsUsed:0,awakeningSkills,awakeningSplitCardId,awakeningSkillChoices:{}};
    });
    e.nightMode=e.nightMode||"auto";e.dayMode=e.dayMode||"auto";
-   e.players=ep;e.dayFlow=null;delete e.awakeningSilence;e.awakeningSilences=[];e.awakeningGuards=[];e.awakeningGuardResolutions={};e.pendingAwakeningGuard=null;e.pendingDayDeath=null;e.pendingAwakeningFlame=null;e.awakeningFlameUsed={};e.awakeningFlameResolutions={};e.awakeningFlameHistory=[];e.awakeningSlashUsed=false;e.gameStartedAt=Date.now();e.status="in_game";e.phase="opening";e.openingOperationsDeadline=Date.now()+60000;e.openingOperationsCompleted=false;e.pendingEffectCardApprovals=[];e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="lobby";hs.screenTitle="第一夜";hs.screenMessage="第一夜即将开始。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.lastNight=null;e.nightHistory=[];e.dayVoteHistory=[];e.lastVoteResults=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
+   e.players=ep;e.dayFlow=null;delete e.awakeningSilence;e.awakeningSilences=[];e.awakeningGuards=[];e.awakeningGuardResolutions={};e.pendingAwakeningGuard=null;e.pendingDayDeath=null;e.pendingAwakeningFlame=null;e.awakeningFlameUsed={};e.awakeningFlameResolutions={};e.awakeningFlameHistory=[];e.awakeningFlameRuleVersion=2;e.awakeningFlameGrace={};delete e.awakeningFlameDayBoundary;delete e.pendingNightFlameProtectedTargets;e.awakeningSlashUsed=false;e.gameStartedAt=Date.now();e.status="in_game";e.phase="opening";e.openingOperationsDeadline=Date.now()+60000;e.openingOperationsCompleted=false;e.pendingEffectCardApprovals=[];e.paused=false;e.pauseState=null;e.round=1;hs.screenScene="lobby";hs.screenTitle="第一夜";hs.screenMessage="第一夜即将开始。";hs.daySpeakerMessage="";e.actions=[];e.actionLog=[];e.seerHistory=[];e.witchHistory=[];e.wolfSelectionHistory=[];e.hunterHistory=[];e.lastNight=null;e.nightHistory=[];e.dayVoteHistory=[];e.lastVoteResults=[];e.publicEvents=["第一夜降临"];e.pendingHunters=[];e.runoffCandidates=[];e.winner=null;e.winReason=null;
    e.nightQueue=["wolf","witch","seer"].filter(role=>ep.some((p:any)=>p.alive&&p.role===role));e.nightStep=-1;e.activeRole=null;e.wolfTurnDeadline=null;e.wolfRunoff=false;e.wolfRunoffCandidates=[];e.wolfRunoffDeadline=null;e.wolfVoteFinalType=null;e.nightComplete=e.nightQueue.length===0;
    status="in_game";phase="opening";
    updates=ep.map((p:any)=>({player_id:p.id,role:p.role,is_alive:true,private_state:{...(players.find((x:any)=>x.id===p.id)?.private_state||{}),isTestBot:!!p.isBot,testBotToken:players.find((x:any)=>x.id===p.id)?.private_state?.testBotToken||null,avatar:players.find((x:any)=>x.id===p.id)?.private_state?.avatar||null,customAvatar:players.find((x:any)=>x.id===p.id)?.private_state?.customAvatar||null,used:p.used,privateResult:null,lastWords:null,originalRole:p.role,awakeningBaseRole:p.role,faction:p.faction,factionAlias:null,effectCards:p.effectCards,effectCardsUsed:0,effectCardUsageIds:[],awakeningSkills:p.awakeningSkills,awakeningSplitCardId:p.awakeningSplitCardId||null,awakeningSkillChoices:{},effectCardChoices:{}}}));
@@ -835,7 +838,7 @@ Deno.serve(async req=>{
    for(const bot of living.filter((p:any)=>p.isBot===true)){
     const row=players.find((p:any)=>p.id===bot.id),botToken=String(row?.private_state?.testBotToken||"");
     if(!botToken){testBotVotes.push({seat:bot.seat,ok:false,error:"test_bot_token_missing"});continue;}
-    const choices=candidates.filter((p:any)=>p.id!==bot.id);
+    const choices=candidates.filter((p:any)=>p.id!==bot.id&&!flameTargetBlocked(e,p));
     if(!choices.length){testBotVotes.push({seat:bot.seat,ok:false,abstain:true,error:"no_legal_vote_target"});continue;}
     const target=choices[crypto.getRandomValues(new Uint32Array(1))[0]%choices.length];
     const response=await fetch(botUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!}`},body:JSON.stringify({roomCode:code,token:botToken,action:"submit_vote",kind:"vote",targetSeat:Number(target.seat)})});
