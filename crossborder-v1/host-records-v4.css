@@ -1,0 +1,61 @@
+/* V4 compact connected records tabs; scoped to history page only. */
+#hostPageSummary{--records-edge:#88724c;--records-bg:#171d24}
+#hostPageSummary .summary-subtabs{display:flex!important;flex-wrap:nowrap;justify-content:flex-start!important;align-items:flex-start;gap:9px!important;border:0!important;background:transparent!important;overflow:visible!important;margin:0 0 -1px!important;padding:0 12px!important;position:relative;z-index:2}
+#hostPageSummary .summary-subtabs .host-tab{position:relative;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:30px!important;padding:5px 13px!important;border:1px solid #63543b!important;border-radius:7px!important;background:#111820!important;color:#c8b58f!important;font-size:14px!important;line-height:20px!important;white-space:nowrap;box-shadow:none!important;margin:0 0 6px!important}
+#hostPageSummary .summary-subtabs .host-tab.active{margin-bottom:0!important;padding-bottom:11px!important;border-color:var(--records-edge)!important;border-bottom:1px solid var(--records-bg)!important;border-radius:8px 8px 0 0!important;background:var(--records-bg)!important;color:#f0d5a0!important;font-weight:600;z-index:3}
+#hostPageSummary .summary-subtabs .host-tab.active::before,#hostPageSummary .summary-subtabs .host-tab.active::after{content:"";position:absolute;bottom:-1px;width:9px;height:9px;pointer-events:none}
+#hostPageSummary .summary-subtabs .host-tab.active::before{left:-9px;background:radial-gradient(circle at 0 0,transparent 7.5px,var(--records-edge) 7.8px,var(--records-edge) 8.5px,var(--records-bg) 8.8px)}
+#hostPageSummary .summary-subtabs .host-tab.active::after{right:-9px;background:radial-gradient(circle at 100% 0,transparent 7.5px,var(--records-edge) 7.8px,var(--records-edge) 8.5px,var(--records-bg) 8.8px)}
+#hostPageSummary #hostSummaryVotes,#hostPageSummary #hostPageUsageRecords{border:1px solid var(--records-edge);border-radius:10px;padding:16px;background:var(--records-bg);min-width:0}
+#hostPageSummary #hostPageUsageRecords>.phase-controls{margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#hostPageSummary .record-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #4b463a;padding:0 0 11px;margin:0 0 12px}
+#hostPageSummary .record-heading h3{font-size:19px!important;margin:0!important;color:#e5c995}
+#hostPageSummary .record-tools{display:flex;gap:8px;align-items:center}
+#hostPageSummary .record-tools button,#hostPageSummary .record-tools select{min-height:34px;margin:0;padding:5px 10px;font-size:13px;width:auto}
+#hostPageSummary .record-tools #clearUsageRecords{background:#292125!important;color:#e8b6ae;border:1px solid #755152!important}
+#hostPageSummary .record-round{border:1px solid #6b5a40;border-radius:9px;background:#111820;margin:0 0 11px;overflow:hidden}
+#hostPageSummary .record-round>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;background:#1c242d;color:#e5c995;font-size:16px;font-weight:600;padding:12px 14px;list-style:none}
+#hostPageSummary .record-round>summary::-webkit-details-marker{display:none}
+#hostPageSummary .record-round>summary::after{content:"＋";margin-left:auto}
+#hostPageSummary .record-round[open]>summary::after{content:"−"}
+#hostPageSummary .record-round-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px}
+#hostPageSummary .record-stage{border:1px solid #414952;border-radius:8px;background:#151d25;padding:12px;min-width:0}
+#hostPageSummary .record-stage h4{color:#e5c995;font-size:16px;margin:0 0 8px}
+#hostPageSummary .record-stage .night-record-card,#hostPageSummary .record-stage .day-vote-card{margin:0 0 8px!important;padding:8px!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#hostPageSummary .record-stage .night-record-title{display:none}
+#hostPageSummary .record-stage .day-vote-title{color:#e5c995}
+#hostPageSummary .record-vote-bar{display:grid;grid-template-columns:minmax(75px,1fr) minmax(60px,1.4fr) 45px;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+#hostPageSummary .record-vote-bar b{overflow-wrap:anywhere;font-size:14px;font-weight:500}
+#hostPageSummary .record-vote-track{height:7px;background:#29313a;border-radius:4px;overflow:hidden}
+#hostPageSummary .record-vote-track span{display:block;height:100%;background:#ac8951;border-radius:4px}
+#hostPageSummary .record-vote-bar small{text-align:right}
+#hostPageSummary .record-table{border:1px solid #575344;border-radius:9px;overflow:hidden}
+#hostPageSummary .record-table-head,#hostPageSummary .record-table-row{display:grid;grid-template-columns:minmax(80px,1fr) minmax(90px,1.2fr) minmax(100px,1.3fr) minmax(100px,1.25fr) minmax(72px,.8fr);gap:10px;align-items:center;padding:12px 14px;font-size:14px;overflow-wrap:anywhere}
+#hostPageSummary .record-table-head{background:#1d2630;color:#dbc08a}
+#hostPageSummary .record-table-row{background:#131a21;border-top:1px solid #39424a;min-height:64px;color:#ede0c5}
+#hostPageSummary .record-table-row strong{font-size:15px;color:#eddbb4}
+#hostPageSummary .record-caption{display:none;color:#a6b1b7;font-size:12px}
+#hostPageSummary .record-detail{display:block;font-size:13px;color:#c7c9bf;margin-top:3px;line-height:1.5}
+#hostPageSummary .record-badge{display:inline-block;border:1px solid;border-radius:6px;padding:3px 8px;line-height:1.4;font-size:13px}
+#hostPageSummary .record-badge.success{color:#91d2aa;border-color:#537e64;background:#20382b}
+#hostPageSummary .record-badge.failure{color:#f2a49e;border-color:#945a54;background:#39272a}
+#hostPageSummary .record-badge.pending{color:#ebc582;border-color:#92794d;background:#3a3021}
+#hostPageSummary .record-badge.neutral{color:#bfc6ca;border-color:#53606a;background:#222b33}
+#hostPageSummary .record-conflict{margin-top:16px;border:1px solid #575344;border-radius:8px;background:#121920;padding:12px}
+#hostPageSummary .record-conflict>summary{cursor:pointer;color:#e5c995;font-size:15px}
+#hostPageSummary .record-empty{color:#aeb7bb;padding:20px;text-align:center;border:1px dashed #66583f;border-radius:8px;font-size:14px}
+#hostPageSummary [hidden]{display:none!important}
+@media(max-width:760px),(pointer:coarse){
+ #hostPageSummary .summary-subtabs{padding:0 10px!important;gap:9px!important}
+ #hostPageSummary .summary-subtabs .host-tab{font-size:13px!important;padding:5px 9px!important}
+ #hostPageSummary .summary-subtabs .host-tab.active{padding-bottom:11px!important}
+ #hostPageSummary #hostSummaryVotes,#hostPageSummary #hostPageUsageRecords{padding:11px;border-radius:9px}
+ #hostPageSummary .record-round-body{grid-template-columns:1fr;padding:8px;gap:8px}
+ #hostPageSummary .record-stage{padding:9px}
+ #hostPageSummary .record-table-head{display:none}
+ #hostPageSummary .record-table-row{grid-template-columns:1fr 1fr;padding:12px;gap:10px}
+ #hostPageSummary .record-table-row>div:nth-child(3){grid-column:1/-1}
+ #hostPageSummary .record-caption{display:block}
+ #hostPageSummary .record-heading h3{font-size:17px!important}
+}
+@media(max-width:340px){#hostPageSummary .summary-subtabs{gap:8px!important;padding:0 9px!important}#hostPageSummary .summary-subtabs .host-tab{padding-left:7px!important;padding-right:7px!important}}

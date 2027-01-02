@@ -1,0 +1,7 @@
+/* Keep visual-only symbols compact and aligned on desktop and phone. */
+#player .acho-card-symbol{display:inline-block;width:30px;height:30px;object-fit:contain;flex:0 0 30px;vertical-align:middle;pointer-events:none;max-width:100%;border:0;background:none;border-radius:0;margin:0}
+#player .acho-card-symbol[hidden]{display:none!important}
+#player .player-card-title button:has(.acho-card-symbol){display:flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
+#player .player-card-title button .acho-card-symbol{width:30px;height:30px;flex-basis:30px}
+#player #playerOpeningTaskList .acho-card-symbol{width:28px;height:28px;margin-right:5px;vertical-align:middle}
+@media(max-width:640px){#player .player-card-title button .acho-card-symbol{width:24px;height:24px;flex-basis:24px}#player #playerOpeningTaskList .acho-card-symbol{width:24px;height:24px}}

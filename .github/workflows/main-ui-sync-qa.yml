@@ -1,0 +1,20 @@
+name: Basic UI sync isolated browser regression
+on:
+  push:
+    branches: [qa/main-ui-sync-20270102]
+jobs:
+  basic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/basic-release.test.cjs
+      - run: npm install --prefix /tmp/basic-ui-sync playwright
+      - run: /tmp/basic-ui-sync/node_modules/.bin/playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/basic-sync-server.log 2>&1 &
+          NODE_PATH=/tmp/basic-ui-sync/node_modules node tests/main-basic-host-qa.cjs
+          NODE_PATH=/tmp/basic-ui-sync/node_modules node tests/main-basic-player-qa.cjs

@@ -1,0 +1,170 @@
+/* 狼声夜宴 · Host console theme
+   Scope: moderator chrome only. The entry artwork, uploaded assets, player UI,
+   projection preview canvas, editor art and all gameplay handlers stay intact. */
+:is(#host,#credentialManager,#hostRecoveryCredentialDialog,#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal){
+ --hc-ink:#10161e;--hc-panel:#171e27;--hc-inset:#101820;--hc-raised:#202832;
+ --hc-edge:#756343;--hc-edge-soft:#4e473b;--hc-gold:#e6cc94;--hc-cream:#f2e8d4;
+ --hc-dim:#b2b7bc;--hc-action:#785d32;--hc-action-hi:#957543;--hc-disabled:#30363d;
+ color:var(--hc-cream);
+}
+body:has(#host:not(.hidden)){background-color:#10161e;color:#f2e8d4}
+#host>h2{color:var(--hc-gold);font-weight:800;letter-spacing:.055em;margin:6px 0 16px}
+#host .room-banner{background:linear-gradient(110deg,#29251e,#171e27)!important;border:1px solid var(--hc-edge)!important;border-radius:12px}
+#host #roomCodeDisplay{color:#f2d89e}
+#host #hostInfo{background:var(--hc-inset)!important;border-color:var(--hc-edge-soft)!important;color:var(--hc-cream)!important}
+#host #gameSessionControls{background:var(--hc-panel)!important;border-color:var(--hc-edge)!important}
+#host #gameSessionControls h3,#hostPageMain>h3,#host #hostPlayerList h3{color:var(--hc-gold)!important}
+#host #gameSessionControls button:not(:disabled){background:linear-gradient(145deg,var(--hc-action-hi),var(--hc-action))!important;color:#fff3d6!important;border:1px solid #b69761!important}
+#host #gameSessionControls button:disabled{background:var(--hc-disabled)!important;color:#a5abb0!important;border:1px solid #4e5154!important;opacity:1!important}
+#host :is(.host-room-actions,.role-action-buttons,.role-tools) button:not(:disabled),#host #hostPlayerList button:not(:disabled),#host #hostRecoveryCredentialPanel button:not(:disabled){background:linear-gradient(145deg,var(--hc-action-hi),var(--hc-action))!important;border:1px solid #b69761!important;color:#fff3d6!important}
+#host :is(.host-room-actions,.role-action-buttons,.role-tools) button.alt:not(:disabled),#host #hostPlayerList button.alt:not(:disabled),#host #hostRecoveryCredentialPanel button.alt:not(:disabled){background:var(--hc-raised)!important;border-color:var(--hc-edge)!important;color:var(--hc-gold)!important}
+#host :is(.host-room-actions,.role-action-buttons,.role-tools) button:disabled,#host #hostPlayerList button:disabled{background:var(--hc-disabled)!important;border-color:#4e5154!important;color:#a5abb0!important;opacity:1!important}
+#host #hostRecoveryCredentialPanel{background:var(--hc-panel)!important;border-color:var(--hc-edge)!important}
+/* Main, history and conflict page panels; leave the approved flow and card decks alone. */
+#host :is(#hostPageMain,#hostPageSummary,#hostPageConflicts) :is(.phase-controls,.summary-line,.day-vote-card,.conflict-rule-card){background:var(--hc-panel)!important;border-color:var(--hc-edge)!important;color:var(--hc-cream)!important;box-shadow:none}
+#host :is(#hostPageMain,#hostPageSummary,#hostPageConflicts) :is(h3,h4,.conflict-rule-title,.day-vote-title,.night-record-title){color:var(--hc-gold)!important}
+#host :is(#hostPageMain,#hostPageSummary,#hostPageConflicts) .muted,#host .host-room-toolbar+.muted,#host #gameSessionControls .muted{color:var(--hc-dim)!important}
+#host #hostPageMain>h3{padding:12px 15px 10px;border-bottom:1px solid var(--hc-edge);margin:13px 0 10px}
+#host #hostPageMain :is(.role-grid label,.role-tools label){background:var(--hc-panel);border:1px solid var(--hc-edge-soft);border-radius:8px;padding:10px 12px;color:var(--hc-gold);font-weight:650}
+#host #hostPageMain .role-tools label{max-width:100%}
+#host #hostPageMain .role-tools input{width:100%;max-width:150px}
+#host #hostPageMain input:not([type=checkbox]){background:var(--hc-inset)!important;border:1px solid var(--hc-edge)!important;color:var(--hc-cream)!important}
+#host #hostPlayerList .player-count{background:var(--hc-inset);border:1px solid var(--hc-edge);color:var(--hc-gold)}
+#host #players .seat{background:var(--hc-inset)!important;border:1px solid var(--hc-edge-soft);padding:10px 12px;margin:8px 0;color:var(--hc-cream)}
+#host #players .seat.muted{color:var(--hc-dim)!important}
+#host #players .seat-actions{flex-wrap:wrap}
+#host .seat-actions button{min-height:34px}
+#host :is(.summary-subtabs,.card-management-tabs,.conflict-library-tabs) .host-tab{background:var(--hc-raised)!important;color:var(--hc-gold)!important;border:1px solid var(--hc-edge)!important}
+#host :is(.summary-subtabs,.card-management-tabs,.conflict-library-tabs) .host-tab.active{background:linear-gradient(145deg,var(--hc-action-hi),var(--hc-action))!important;color:#fff3d6!important;border-color:#c4aa73!important}
+#host #hostPageSummary :is(.summary-line,.day-vote-card){background:var(--hc-inset)!important;border-color:var(--hc-edge-soft)!important}
+#host #hostPageSummary :is(.day-vote-section,.day-vote-title){border-color:var(--hc-edge-soft)!important}
+#host #hostPageSummary :is(.day-vote-label,.night-record-row>b,.summary-muted){color:var(--hc-dim)!important}
+#host #hostPageSummary .day-vote-count{background:var(--hc-raised);border:1px solid var(--hc-edge-soft);color:var(--hc-gold)}
+#host #hostPageSummary .day-vote-result{color:var(--hc-gold)}
+#host #hostPageSummary .night-record-separator{background:linear-gradient(90deg,transparent,var(--hc-edge),transparent)}
+#host #hostPageConflicts #conflictRuleList{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))!important;gap:12px!important}
+#host #hostPageConflicts #conflictRuleList .conflict-rule-card{background:var(--hc-inset)!important;border-color:var(--hc-edge-soft)!important}
+#host :is(#hostPageConflicts,#hostPageSummary) button:not(.host-tab):not(:disabled):not(.danger){background:linear-gradient(145deg,var(--hc-action-hi),var(--hc-action))!important;border:1px solid #b69761!important;color:#fff3d6!important}
+#host :is(#hostPageConflicts,#hostPageSummary) button.alt:not(.host-tab):not(:disabled):not(.danger){background:var(--hc-raised)!important;border-color:var(--hc-edge)!important;color:var(--hc-gold)!important}
+/* Projection studio outer controls only. Do NOT style #psPreview or editor preview stages. */
+#host #hostPageProjectionSettings :is(.projection-studio,.projection-preset-manager,.projection-setting-group.ps-accordion){background:var(--hc-panel)!important;border:1px solid var(--hc-edge)!important;color:var(--hc-cream)!important;box-shadow:none!important}
+#host #hostPageProjectionSettings .ps-accordion[open]{background:var(--hc-inset)!important;border-color:#a18759!important}
+#host #hostPageProjectionSettings :is(.projection-studio-head,.ps-accordion-body){border-color:var(--hc-edge-soft)!important}
+#host #hostPageProjectionSettings :is(.projection-studio-head h3,.projection-preview-toolbar strong,.ps-accordion-title,.ps-accordion-chevron){color:var(--hc-gold)!important}
+#host #hostPageProjectionSettings :is(.projection-preview-toolbar span,.ps-accordion-title small,.projection-settings .muted,.projection-preset-manager .muted){color:var(--hc-dim)!important}
+#host #hostPageProjectionSettings :is(.ps-accordion-number,.projection-local-tag){background:var(--hc-inset)!important;border:1px solid var(--hc-edge)!important;color:var(--hc-gold)!important}
+#host #hostPageProjectionSettings :is(.projection-settings,.projection-preset-manager) :is(input:not([type=color]):not([type=range]):not([type=checkbox]),select,textarea){background:var(--hc-inset)!important;border:1px solid var(--hc-edge)!important;color:var(--hc-cream)!important;max-width:100%}
+#host #hostPageProjectionSettings :is(.projection-settings,.projection-preset-manager,.projection-preview-toolbar) button:not(:disabled){background:var(--hc-raised)!important;border:1px solid var(--hc-edge)!important;color:var(--hc-gold)!important}
+#host #hostPageProjectionSettings :is(.projection-settings,.projection-preset-manager,.projection-preview-toolbar) button.active:not(:disabled),#host #hostPageProjectionSettings #psSave:not(:disabled){background:linear-gradient(145deg,var(--hc-action-hi),var(--hc-action))!important;border-color:#b69761!important;color:#fff3d6!important}
+#host #hostPageProjectionSettings :is(.projection-settings,.projection-preset-manager) :is(input[type=checkbox],input[type=range]){accent-color:#c5a365}
+#host #hostPageProjectionSettings .projection-settings input[type=file]::file-selector-button{background:var(--hc-raised);border:1px solid var(--hc-edge);color:var(--hc-gold);padding:5px 9px;border-radius:5px}
+/* Management and host-only dialog chrome. No player modal selector. */
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog){background:#171e27!important;color:#f2e8d4!important;border:1px solid #8f754b!important;border-radius:14px!important;box-shadow:0 20px 70px #000b!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog)::backdrop{background:#070b10d6!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog) :is(h2,h3,.credential-section-kicker,.credential-eyebrow){color:#e6cc94!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog) .muted{color:#b2b7bc!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog) :is(input:not([type=checkbox]),select,textarea,code){background:#101820!important;border:1px solid #756343!important;color:#f2e8d4!important}
+#host .projection-editor-dialog :is(.projection-editor-size-controls,.projection-editor-foot,.projection-editor-head) :is(input:not([type=color]):not([type=range]),select,textarea){background:#101820!important;border:1px solid #756343!important;color:#f2e8d4!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog) button:not(:disabled):not(.danger){background:linear-gradient(145deg,#957543,#785d32)!important;border:1px solid #b69761!important;color:#fff3d6!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#conflictRuleDialog,#featureDevelopingDialog,#host .projection-editor-dialog) button.alt:not(:disabled):not(.danger),#credentialManager .credential-manager-close{background:#202832!important;border-color:#756343!important;color:#e6cc94!important}
+#credentialManager :is(.credential-login-panel,.credential-admin-panel,.credential-item){background:#101820!important;border-color:#756343!important}
+#credentialManager :is(.credential-manager-head,.credential-section-head){border-color:#4e473b!important}
+#credentialManager .credential-item-main strong{color:#e6cc94!important}
+#credentialManager .credential-item-main small{color:#b2b7bc!important}
+#hostRecoveryCredentialDialog code{color:#ffe4a6!important}
+#openCredentialManager{background:#171e27!important;border:1px solid #a58b5c!important;color:#e6cc94!important}
+:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card{background:var(--hc-panel)!important;border:1px solid var(--hc-edge)!important;color:var(--hc-cream)!important;box-shadow:0 18px 65px #000a!important}
+:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card :is(h2,h3,h4){color:var(--hc-gold)!important}
+:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card .muted{color:var(--hc-dim)!important}
+:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card :is(input:not([type=checkbox]),select,textarea){background:var(--hc-inset)!important;border-color:var(--hc-edge)!important;color:var(--hc-cream)!important}
+:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card button:not(:disabled):not(.danger){background:linear-gradient(145deg,var(--hc-action-hi),var(--hc-action))!important;border:1px solid #b69761!important;color:#fff3d6!important}
+:is(#endGameModal,#restartModal,#roleConfirmModal,#playerAssignModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal) .modal-card button.alt:not(:disabled):not(.danger),#playerAssignModal .assignment-tab:not(.active){background:var(--hc-raised)!important;border-color:var(--hc-edge)!important;color:var(--hc-gold)!important}
+#roleConfirmModal .role-confirm-counts div,#playerAssignModal :is(.assignment-sidebar,.assignment-content,.assignment-role-option,.assignment-split-card){background:var(--hc-inset)!important;border-color:var(--hc-edge-soft)!important}
+#playerAssignModal :is(.assignment-role-option.active,.assignment-choice-button.active,.assignment-tab.active){border-color:#d6b674!important;box-shadow:inset 0 0 0 1px #d6b674!important}
+/* Keep danger/online/out status semantically distinct. Focus rings for keyboard use. */
+:is(#host,#credentialManager,#hostRecoveryCredentialDialog,#playerAssignModal) button.danger:not(:disabled){background:#382b2c!important;border:1px solid #91605d!important;color:#f3c7bb!important}
+:is(#host,#credentialManager,#hostRecoveryCredentialDialog,#playerAssignModal) :is(button,input,select,textarea):focus-visible{outline:2px solid #e2be78;outline-offset:2px}
+@media(max-width:620px){
+ #host #hostPageMain :is(.role-grid label,.role-tools label){padding:8px}
+ #host #players .seat{padding:9px}
+ #host #players .seat-actions{margin-left:0;width:100%;justify-content:flex-start}
+ #host :is(.summary-subtabs,.card-management-tabs,.conflict-library-tabs){gap:5px}
+ #host :is(.summary-subtabs,.card-management-tabs,.conflict-library-tabs) .host-tab{flex:1 1 auto;font-size:clamp(12px,3.3vw,14px);margin:0;padding:9px 7px}
+ #host #hostPageProjectionSettings .projection-settings label{flex-wrap:wrap}
+}
+
+/* Operation-specific host dialogs can be created dynamically after a game event. */
+body:has(#host:not(.hidden)) #victoryModal .modal-card{background:#171e27!important;border:1px solid #756343!important;color:#f2e8d4!important}
+body:has(#host:not(.hidden)) #victoryModal .modal-card h2{color:#e6cc94!important}
+
+/* Host assignment dialog: selection is a state, not a blanket primary-button style. */
+#playerAssignModal .modal-card button.assignment-role-option:not(.active):not(:disabled),
+#playerAssignModal .modal-card button.assignment-tab:not(.active):not(:disabled){
+ background:#101820!important;border:1px solid #756343!important;color:#e6cc94!important;box-shadow:none!important;
+}
+#playerAssignModal .modal-card button.assignment-role-option.active:not(:disabled),
+#playerAssignModal .modal-card button.assignment-tab.active:not(:disabled){
+ background:linear-gradient(145deg,#957543,#785d32)!important;border:1px solid #d6b674!important;color:#fff3d6!important;box-shadow:inset 0 0 0 1px #d6b674!important;
+}
+#playerAssignModal .modal-card button:is(.assignment-role-option,.assignment-tab):disabled{
+ background:#30363d!important;color:#9ba1a7!important;border:1px solid #54585c!important;box-shadow:none!important;opacity:.6!important;cursor:not-allowed!important;
+}
+#playerAssignModal .assignment-choice-button:not(:has(input:checked)){background:#101820!important;border-color:#756343!important;color:#e6cc94!important}
+#playerAssignModal .assignment-choice-button:has(input:checked){background:linear-gradient(145deg,#957543,#785d32)!important;border-color:#d6b674!important;color:#fff3d6!important}
+#playerAssignModal .assignment-choice-button:has(input:disabled){background:#30363d!important;border-color:#54585c!important;color:#9ba1a7!important;opacity:.65!important}
+#playerAssignModal .assignment-tab[hidden]{display:none!important}
+
+/* Player assignment: one soft connected outline around the active tab and content. */
+#playerAssignModal .modal-card.assignment-modal-card{position:relative;isolation:isolate;background:transparent!important;border:0!important;border-radius:0!important;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);padding:20px!important;width:min(740px,calc(100vw - 28px))!important;max-width:740px!important}
+#playerAssignModal .assignment-modal-card::before,#playerAssignModal .assignment-modal-card::after{content:"";position:absolute;pointer-events:none;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+#playerAssignModal .assignment-modal-card::before{inset:0;background:#957749;z-index:-2}
+#playerAssignModal .assignment-modal-card::after{inset:1px;background:linear-gradient(155deg,#1b2025,#11161c);z-index:-1}
+#playerAssignModal .assignment-modal-card>h2{margin:0 0 7px!important;font-size:clamp(19px,2.4vw,25px);letter-spacing:.015em}
+#playerAssignModal #playerAssignSubtitle{margin:0 0 16px!important;color:#bac0c5!important}
+#playerAssignModal .assignment-layout{position:relative;isolation:isolate;display:grid!important;grid-template-columns:116px minmax(0,1fr)!important;gap:0!important;min-height:234px!important;flex:0 1 auto!important}
+#playerAssignModal .assignment-connected-outline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:-1}
+#playerAssignModal .assignment-connected-outline path{fill:#192027;stroke:#92794e;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#playerAssignModal .assignment-sidebar{position:relative;padding:0 12px 0 0!important;margin:0!important;border:0!important;background:transparent!important;gap:10px!important;border-radius:0!important;justify-content:flex-start}
+#playerAssignModal .modal-card button.assignment-tab{display:flex;align-items:center;justify-content:center;min-height:44px!important;margin:0!important;padding:10px 7px!important;text-align:center!important;font-weight:750;font-size:15px!important;line-height:1.3}
+#playerAssignModal .assignment-tab::before,#playerAssignModal .assignment-tab::after{content:none!important;display:none!important}
+#playerAssignModal .modal-card button.assignment-tab:not(.active):not(:disabled){background:#10161b!important;border:1px solid #5a5142!important;color:#e7d6b6!important;border-radius:8px!important;box-shadow:none!important}
+#playerAssignModal .modal-card button.assignment-tab.active:not(:disabled){width:calc(100% + 12px)!important;background:transparent!important;border:1px solid transparent!important;color:#efdbb3!important;border-radius:0!important;box-shadow:none!important}
+#playerAssignModal .assignment-content{position:relative;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;min-width:0!important;min-height:234px!important;padding:18px 18px 20px!important;overflow:auto;max-height:58vh;box-shadow:none!important}
+#playerAssignModal .assignment-pane>h3{font-size:clamp(16px,2.1vw,21px)!important;margin:0 0 8px!important;color:#e6cc94!important}
+#playerAssignModal .assignment-pane>.muted{font-size:13px!important;line-height:1.55;color:#b2b7bc!important;margin:0 0 16px!important}
+#playerAssignModal .assignment-role-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+#playerAssignModal .modal-card button.assignment-role-option{min-width:0;width:100%;min-height:46px!important;box-sizing:border-box;padding:9px 8px!important;margin:0!important;text-align:center;font-size:clamp(14px,1.6vw,16px);border-radius:8px!important;font-weight:750}
+#playerAssignModal .assignment-role-option:last-child{grid-column:1/-1;width:calc((100% - 10px)/2)!important;justify-self:center}
+#playerAssignModal .modal-card button.assignment-role-option:not(.active):not(:disabled){background:#10161b!important;color:#eadfc9!important;border:1px solid #665b4b!important;box-shadow:none!important}
+#playerAssignModal .modal-card button.assignment-role-option.active:not(:disabled){background:linear-gradient(135deg,#58462b,#403523)!important;color:#fff0d2!important;border:1px solid #b0915c!important;box-shadow:none!important}
+#playerAssignModal .assignment-footer{margin-top:16px!important;padding-top:0!important;border:0!important;justify-content:flex-end;gap:12px!important}
+#playerAssignModal .assignment-footer button{flex:0 1 152px!important;min-height:40px!important;margin:0!important;border-radius:8px!important}
+#playerAssignModal .assignment-footer #assignPlayerSave:not(:disabled){background:linear-gradient(145deg,#795f38,#5d482c)!important;border-color:#a68a55!important}
+@media(max-width:620px){
+ #playerAssignModal .modal-card.assignment-modal-card{width:calc(100vw - 18px)!important;padding:13px!important;max-height:92vh!important}
+ #playerAssignModal .assignment-layout{grid-template-columns:76px minmax(0,1fr)!important;min-height:220px!important}
+ #playerAssignModal .assignment-sidebar{padding-right:8px!important;gap:8px!important}
+ #playerAssignModal .modal-card button.assignment-tab{font-size:13px!important;min-height:42px!important}
+ #playerAssignModal .modal-card button.assignment-tab.active:not(:disabled){width:calc(100% + 8px)!important}
+ #playerAssignModal .assignment-content{padding:13px 10px 16px!important;min-height:220px!important;max-height:58vh!important}
+ #playerAssignModal .assignment-role-options{gap:7px!important}
+ #playerAssignModal .assignment-role-option:last-child{width:calc((100% - 7px)/2)!important}
+ #playerAssignModal .modal-card button.assignment-role-option{min-height:40px!important;padding:7px 3px!important;font-size:13px!important}
+ #playerAssignModal .assignment-pane>.muted{font-size:12px!important}
+ #playerAssignModal .assignment-footer button{flex:1!important}
+}
+
+/* The content pane is the connected frame itself; remove the old generic section card. */
+#playerAssignModal .assignment-content>.assignment-pane{
+ background:transparent!important;background-image:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ margin:0!important;padding:0!important;
+}
+
+/* Transient-card source selection: no duplicate explanatory boxes. */
+#playerAssignModal #assignPlayerSplitCardSection{background:transparent!important;border:0!important;margin:9px 0 0!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
+#playerAssignModal #assignPlayerSplitCardSection.hidden{display:none!important}
+#playerAssignModal #assignPlayerSplitCards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:0!important}
+#playerAssignModal #assignPlayerSplitCards .assignment-transient-choice{margin:0!important;min-width:0;min-height:44px!important}
+#playerAssignModal #assignPlayerSplitCards .assignment-transient-empty{grid-column:1/-1;font-size:12px;color:#b2b7bc}
+@media(max-width:620px){#playerAssignModal #assignPlayerSplitCards{grid-template-columns:1fr!important}}

@@ -1,0 +1,81 @@
+/* Moderator typography only. All artwork, player UI and projection canvases retain their own display sizes. */
+:is(#host,#credentialManager,#hostRecoveryCredentialDialog,#playerAssignModal,#roleConfirmModal,#endGameModal,#restartModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,.cl-detail,#effectCardDialog,#awakeningSkillDialog,#conflictRuleDialog,#featureDevelopingDialog){
+ --ht-title:23px;--ht-section:20px;--ht-subhead:16px;--ht-body:15px;--ht-control:14px;--ht-caption:13px;--ht-card:18px;--ht-count:26px;--ht-room:34px;--ht-timer:44px;--ht-nav:15px;
+ font-size:var(--ht-body);line-height:1.5;
+}
+#host>h2{font-size:var(--ht-title)!important;line-height:1.35!important}
+#host #roomCodeDisplay{font-size:var(--ht-room)!important;line-height:1.2!important}
+#host .room-banner span,#host #hostInfo{font-size:var(--ht-body)!important;line-height:1.5!important}
+#host .host-room-actions button,#host #gameSessionControls button,#host #hostRecoveryCredentialPanel button{font-size:var(--ht-control)!important;line-height:1.35!important}
+#host .host-tabs .host-tab,#host nav.hf-top-nav .host-tab{font-size:var(--ht-nav)!important;line-height:1.35!important}
+#host #gameSessionControls>h3,#host :is(#hostPageMain,#hostPageSummary,#hostPageConflicts,#hostPageIdentityCards,#hostPageEffectCards,#hostPageAwakeningSkills,#hostPageFlow)>section>h3,#host #hostPlayerList>h3,#host #roleConfigV3 .rc-heading h3,#host #conflictRulesPane h3,#host #hostSummaryVotes h3,#host #hostPageUsageRecords h3{font-size:var(--ht-section)!important;line-height:1.4!important}
+#host :is(#hostPageMain,#hostPageSummary,#hostPageConflicts,#hostPageIdentityCards,#hostPageEffectCards,#hostPageAwakeningSkills,#hostPageFlow,#gameSessionControls,#hostRecoveryCredentialPanel) :is(p,label,pre,li,td,th){font-size:var(--ht-body)!important;line-height:1.5!important}
+#host :is(#hostPageMain,#hostPageSummary,#hostPageConflicts,#hostPageIdentityCards,#hostPageEffectCards,#hostPageAwakeningSkills,#hostPageFlow,#gameSessionControls,#hostRecoveryCredentialPanel) :is(.muted,.summary-muted,small){font-size:var(--ht-caption)!important;line-height:1.5!important}
+#host :is(#hostPageMain,#hostPageSummary,#hostPageConflicts,#hostPageIdentityCards,#hostPageEffectCards,#hostPageAwakeningSkills,#hostPageFlow) :is(button,select,textarea,input:not([type=checkbox]):not([type=radio])){font-size:var(--ht-control)!important;line-height:1.35!important}
+#host #players .seat,#host #players .rc-seat-role,#host #hostPageSummary :is(.summary-content,.summary-line,.day-vote-card,.day-vote-section,.day-vote-values,.night-record-rows,.night-record-row,.night-detail-line),#host #hostPageUsageRecords :is(.phase-controls,.summary-line),#host #conflictRuleList .conflict-rule-card{font-size:var(--ht-body)!important;line-height:1.55!important}
+#host #players .host-player-decisions,#host .player-count,#host #roleCurrentMode,#host #roleAllocatedCount,#host #roleModeHelp{font-size:var(--ht-caption)!important;line-height:1.45!important}
+#host #hostPageSummary :is(.day-vote-title,.night-record-title),#host #hostPageConflicts .conflict-rule-title{font-size:var(--ht-subhead)!important;line-height:1.4!important}
+#host #roleConfigV3 .rc-role-name{font-size:var(--ht-card)!important;line-height:1.35!important}
+#host #roleConfigV3 .rc-stepper input{font-size:var(--ht-count)!important;line-height:1.15!important}
+#host #roleConfigV3 .rc-adjust{font-size:var(--ht-section)!important;line-height:1!important}
+#host #roleConfigV3 .rc-meta label{font-size:var(--ht-body)!important}
+#host #hostFlowV2 .hf-heading,#host #hostFlowV2 .hf-stage-title,#host #hostFlowSummariesV2 .hf-log-title{font-size:var(--ht-section)!important;line-height:1.4!important}
+#host #hostFlowV2 .hf-card-label,#host #hostFlowV2 .hf-current,#host #hostFlowV2 .hf-action{font-size:var(--ht-subhead)!important;line-height:1.35!important}
+#host #hostFlowV2 .hf-card-time,#host #hostFlowV2 .hf-chevron,#host #hostFlowV2 .hf-mini{font-size:var(--ht-caption)!important;line-height:1.35!important}
+#host #hostFlowV2 .hf-clock{font-size:var(--ht-timer)!important;line-height:1.15!important}
+#host #hostFlowSummariesV2 .hf-log-row{font-size:var(--ht-body)!important;line-height:1.55!important}
+#host :is(#hostPageEffectCards,#hostPageAwakeningSkills) .cl-name,#host #identityAssetList .identity-asset-info strong{font-size:var(--ht-card)!important;line-height:1.3!important}
+#host :is(#hostPageEffectCards,#hostPageAwakeningSkills) .cl-grid .cl-name{font-size:var(--ht-card)!important}
+#host #identityAssetList :is(.identity-asset-info small,[data-identity-edit]){font-size:var(--ht-caption)!important;line-height:1.4!important}
+#host #identityAssetList [data-identity-edit]{font-size:var(--ht-control)!important}
+#host #identityAssetStatus{font-size:var(--ht-caption)!important}
+/* Editor chrome only: never set typography on #psPreview or custom graphics/editor stages. */
+#host #hostPageProjectionSettings .projection-studio-head h3{font-size:var(--ht-section)!important;line-height:1.4!important}
+#host #hostPageProjectionSettings :is(.projection-preview-toolbar strong,.ps-accordion-title,.projection-settings h4){font-size:var(--ht-subhead)!important;line-height:1.4!important}
+#host #hostPageProjectionSettings :is(.projection-preview-toolbar span,.ps-accordion-title small,.projection-local-tag,.projection-settings .muted,.projection-preset-manager .muted){font-size:var(--ht-caption)!important;line-height:1.45!important}
+#host #hostPageProjectionSettings :is(.projection-settings,.projection-preset-manager) :is(label,p){font-size:var(--ht-body)!important;line-height:1.5!important}
+#host #hostPageProjectionSettings :is(.projection-settings,.projection-preset-manager) .muted{font-size:var(--ht-caption)!important}
+#host #hostPageProjectionSettings :is(.projection-settings,.projection-preset-manager,.projection-preview-toolbar,.projection-editor-head,.projection-editor-size-controls,.projection-editor-foot) :is(button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range])){font-size:var(--ht-control)!important;line-height:1.35!important}
+#host #hostPageProjectionSettings .projection-editor-dialog :is(.projection-editor-head h3,.projection-editor-head h2){font-size:var(--ht-section)!important;line-height:1.4!important}
+#host #hostPageProjectionSettings .projection-editor-dialog :is(.projection-editor-size-controls,.projection-editor-foot) :is(label,p){font-size:var(--ht-body)!important;line-height:1.5!important}
+#host #hostPageProjectionSettings .projection-editor-dialog :is(.projection-editor-head,.projection-editor-size-controls,.projection-editor-foot) :is(.muted,small){font-size:var(--ht-caption)!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#playerAssignModal,#roleConfirmModal,#endGameModal,#restartModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#effectCardDialog,#awakeningSkillDialog,#conflictRuleDialog,#featureDevelopingDialog) :is(h2,h3.effect-card-dialog-head,.effect-card-dialog-head h3){font-size:var(--ht-title)!important;line-height:1.35!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#playerAssignModal,#roleConfirmModal,#endGameModal,#restartModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#effectCardDialog,#awakeningSkillDialog,#conflictRuleDialog,#featureDevelopingDialog) :is(h3,h4){font-size:var(--ht-section)!important;line-height:1.4!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#playerAssignModal,#roleConfirmModal,#endGameModal,#restartModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#effectCardDialog,#awakeningSkillDialog,#conflictRuleDialog,#featureDevelopingDialog) :is(p,label,pre,li){font-size:var(--ht-body)!important;line-height:1.5!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#playerAssignModal,#roleConfirmModal,#endGameModal,#restartModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#effectCardDialog,#awakeningSkillDialog,#conflictRuleDialog,#featureDevelopingDialog) :is(.muted,small){font-size:var(--ht-caption)!important;line-height:1.45!important}
+:is(#credentialManager,#hostRecoveryCredentialDialog,#playerAssignModal,#roleConfirmModal,#endGameModal,#restartModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,#effectCardDialog,#awakeningSkillDialog,#conflictRuleDialog,#featureDevelopingDialog) :is(button,select,textarea,input:not([type=checkbox]):not([type=radio])){font-size:var(--ht-control)!important;line-height:1.35!important}
+#playerAssignModal .modal-card :is(button.assignment-tab,button.assignment-role-option),#playerAssignModal label.assignment-choice-button{font-size:var(--ht-control)!important;line-height:1.4!important}
+#playerAssignModal .assignment-pane>h3,#playerAssignModal .assignment-split-card h3{font-size:var(--ht-section)!important}
+#playerAssignModal .assignment-pane>.muted,#playerAssignModal #playerAssignSubtitle,#playerAssignModal .assignment-transient-empty{font-size:var(--ht-caption)!important}
+#playerAssignModal .assignment-card-order{font-size:var(--ht-caption)!important}
+#host #hostPageEffectCards .cl-dialog-header h2,#host #hostPageAwakeningSkills .cl-dialog-header h2,.cl-detail .cl-dialog-header h2{font-size:var(--ht-title,23px)!important}
+.cl-detail :is(.cl-text,.cl-rule){font-size:var(--ht-body,15px)!important;line-height:1.55!important}
+.cl-detail .cl-rule strong{font-size:var(--ht-subhead,16px)!important}
+.cl-detail :is(button,select){font-size:var(--ht-control,14px)!important}
+@media(max-width:700px){
+ :is(#host,#credentialManager,#hostRecoveryCredentialDialog,#playerAssignModal,#roleConfirmModal,#endGameModal,#restartModal,#clearUsageRecordsModal,#tieDecisionModal,#conflictDecisionModal,#awakeningGuardDecisionModal,#awakeningFlameDecisionModal,.cl-detail,#effectCardDialog,#awakeningSkillDialog,#conflictRuleDialog,#featureDevelopingDialog){
+ --ht-title:20px;--ht-section:18px;--ht-subhead:15px;--ht-body:14px;--ht-control:13px;--ht-caption:12px;--ht-card:16px;--ht-count:23px;--ht-room:28px;--ht-timer:36px;--ht-nav:12px;
+ }
+ #host #hostFlowV2 .hf-card-label{font-size:var(--ht-caption)!important}
+ #host #hostFlowV2 .hf-action{font-size:var(--ht-subhead)!important}
+}
+
+:is(#effectCardDialog,#awakeningSkillDialog,#conflictRuleDialog,#featureDevelopingDialog) .effect-card-dialog-head h3{font-size:var(--ht-title)!important;line-height:1.35!important}
+.cl-detail .cl-name{font-size:var(--ht-card)!important;line-height:1.35!important}
+
+/* Preserve the existing canvas baseline, including user-defined projection typography. */
+#host #psPreview,#host .ps-editor-stage,#host .ps-info-editor-stage,#host .eg-plaque-editor-stage{font-size:16px}
+
+/* Counters and the primary in-game action retain their intentional emphasis. */
+#host #hostPageFlow #hostFlowV2 .hf-action{font-size:var(--ht-subhead)!important;line-height:1.35!important}
+#host #hostPageMain #roleConfigV3 .rc-stepper input{font-size:var(--ht-count)!important;line-height:1.15!important}
+#host #hostPageMain #roleConfigV3 .rc-stepper .rc-adjust{font-size:var(--ht-section)!important;line-height:1!important}
+
+/* Primary host navigation only; keep the library and projection controls untouched. */
+#host nav.host-tabs:has(>[data-host-page="flow"]){grid-template-columns:repeat(6,minmax(0,1fr))!important}
+#host nav.host-tabs:has(>[data-host-page="flow"])>.host-tab{font-size:14px!important;font-weight:650!important;line-height:1.35!important;min-width:0!important;min-height:44px;white-space:nowrap!important;padding:10px 5px!important;background:#18212a!important;color:#cfbea1!important}
+#host nav.host-tabs:has(>[data-host-page="flow"])>.host-tab.active{background:linear-gradient(120deg,#5d4829,#806237)!important;color:#fff0cc!important;box-shadow:inset 0 -2px #c6a367!important}
+@media(max-width:850px),(pointer:coarse) and (max-width:1023px){
+ #host nav.host-tabs:has(>[data-host-page="flow"]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #host nav.host-tabs:has(>[data-host-page="flow"])>.host-tab{font-size:13px!important;padding:9px 3px!important;min-height:40px}
+}
