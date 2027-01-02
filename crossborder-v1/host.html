@@ -3320,13 +3320,14 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const bottom=top;
   const verticalSlider=$('psSeatRowGap');if(verticalSlider)verticalSlider.title=maxRowGap-minimumRowGap<.75?'当前铭牌已占满可用高度，缩小铭牌可增大间距':'';
   const horizontalSlider=$('psSeatGap');if(horizontalSlider)horizontalSlider.title=gap+.75<requestedGap?'已达到当前铭牌大小允许的左右间距':'';
-  const leftInset=Math.max(0,(available-(columns*seatWidth+(columns-1)*gap))/2);
-  const map=normalizeSeatRowPositions(settings.seatRowPositions),rowPlans=[],gridWidth=columns*seatWidth+(columns-1)*gap;
+  // Each row is centered using its own player count, including odd totals.
+  const map=normalizeSeatRowPositions(settings.seatRowPositions),rowPlans=[];
   [...host.querySelectorAll('.ps-seat-row')].forEach((row,rowIndex)=>{
    row.style.justifyContent='flex-start';const seats=[...row.querySelectorAll('.ps-seat')];
-   seats.forEach((seat,i)=>{seat.style.marginLeft=i===0?leftInset.toFixed(2)+'px':''});
-   const key=rowIndex===0?'top':'bottom',rw=seats.length*seatWidth+Math.max(0,seats.length-1)*gap,baseX=(width-available)/2+leftInset+rw/2,baseY=rowIndex===0?top+seatHeight/2:height-bottom-seatHeight/2,pos=map[key];
-   rowPlans.push({row,key,baseX,baseY,x:pos?clampLayout(pos.x/100*width,gridWidth/2,width-gridWidth/2)-(gridWidth-rw)/2:baseX,y:pos?clampLayout(pos.y/100*height,seatHeight/2,height-seatHeight/2):baseY});
+   const rw=seats.length*seatWidth+Math.max(0,seats.length-1)*gap,rowInset=Math.max(0,(available-rw)/2);
+   seats.forEach((seat,i)=>{seat.style.marginLeft=i===0?rowInset.toFixed(2)+'px':''});
+   const key=rowIndex===0?'top':'bottom',baseX=width/2,baseY=rowIndex===0?top+seatHeight/2:height-bottom-seatHeight/2,pos=map[key];
+   rowPlans.push({row,key,baseX,baseY,x:pos?clampLayout(pos.x/100*width,rw/2,width-rw/2):baseX,y:pos?clampLayout(pos.y/100*height,seatHeight/2,height-seatHeight/2):baseY});
   });
   if(rowPlans.length===2){const [a,b]=rowPlans,sep=seatHeight+minimumRowGap,half=seatHeight/2;
    if(b.y-a.y<sep){if(projectionDrag?.kind==='row'&&projectionDrag.key==='top')a.y=clampLayout(b.y-sep,half,height-half-sep);
@@ -3421,18 +3422,17 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const d=projectionDrag;if(!d||e.pointerId!==d.pointer)return;const el=getLayoutEditorTarget(d.kind,d.key),b=editorTargetRect(d.kind,el),r=root.getBoundingClientRect();if(!b||!r.width||!r.height)return;
   if(d.kind==='row'&&String(root.querySelectorAll('.ps-seat').length)!==d.count){finishProjectionDrag();return}
   const halfX=Math.min(50,b.width/r.width*50),halfY=Math.min(50,b.height/r.height*50);
-  const topRow=editorTargetRect('row',getLayoutEditorTarget('row','top')),missing=d.kind==='row'?Math.max(0,((topRow?.width||b.width)-b.width)/r.width*50):0;
-  const maxX=Math.max(halfX,100-halfX-2*missing);
+  const maxX=Math.max(halfX,100-halfX);
   let x=clampLayout((e.clientX-r.left)/r.width*100-d.dx,halfX,maxX),y=clampLayout((e.clientY-r.top)/r.height*100-d.dy,halfY,100-halfY);
-  const xs=[d.kind==='row'?50-missing:50],ys=[50];
+  const xs=[50],ys=[50];
   for(const other of [ ...root.querySelectorAll('.ps-seat-row'),$('psTableTitleImage'),root.querySelector('.ps-info-panel')]){
-   if(!other||other===el||getComputedStyle(other).display==='none')continue;const q=other.classList.contains('ps-seat-row')?editorTargetRect('row',other):other.getBoundingClientRect();if(!q?.width||!q.height)continue;xs.push((q.left+q.width/2-r.left)/r.width*100);if(d.kind==='row'&&other.classList.contains('ps-seat-row'))xs.push((q.left+b.width/2-r.left)/r.width*100);ys.push((q.top+q.height/2-r.top)/r.height*100);
+   if(!other||other===el||getComputedStyle(other).display==='none')continue;const q=other.classList.contains('ps-seat-row')?editorTargetRect('row',other):other.getBoundingClientRect();if(!q?.width||!q.height)continue;xs.push((q.left+q.width/2-r.left)/r.width*100);ys.push((q.top+q.height/2-r.top)/r.height*100);
   }
   const near=(values,value,pixels,min,max)=>{let best=null,dist=8/pixels*100;for(const n of values){const delta=Math.abs(n-value);if(n>=min&&n<=max&&delta<dist){dist=delta;best=n}}return best};
   let minY=halfY,maxY=100-halfY;if(d.kind==='row'){const other=getLayoutEditorTarget('row',d.key==='top'?'bottom':'top'),q=editorTargetRect('row',other);if(q){const minimum=100* Math.max(2,r.height*.03)/r.height;if(d.key==='top')maxY=Math.max(minY,Math.min(maxY,(q.top-r.top)/r.height*100-halfY-minimum));else minY=Math.min(maxY,Math.max(minY,(q.bottom-r.top)/r.height*100+halfY+minimum));}y=clampLayout(y,minY,maxY)}
   const nx=near(xs,x,r.width,halfX,maxX),ny=near(ys,y,r.height,minY,maxY);if(nx!=null)x=nx;if(ny!=null)y=ny;setLayoutGuide('x',nx);setLayoutGuide('y',ny);
   x=layoutRound(x);y=layoutRound(y);d.moved=true;
-  if(d.kind==='row'){const positions=normalizeSeatRowPositions(settings.seatRowPositions);settings.seatRowPositions={...positions,[d.key]:{x:layoutRound(x+missing),y}};updateSeatGroupGeometry()}
+  if(d.kind==='row'){const positions=normalizeSeatRowPositions(settings.seatRowPositions);settings.seatRowPositions={...positions,[d.key]:{x,y}};updateSeatGroupGeometry()}
   else if(d.kind==='title'){settings.title={...defaults.title,...settings.title,x,y};root.style.setProperty('--ps-title-x',x+'%');root.style.setProperty('--ps-title-y',y+'%');$('psTitleX').value=x;$('psTitleY').value=y;updateLayoutEditorHandles()}
   else{settings.infoFrame={...defaults.infoFrame,...settings.infoFrame,x,y};root.style.setProperty('--ps-info-x',x+'%');root.style.setProperty('--ps-info-y',y+'%');updateLayoutEditorHandles()}
   e.preventDefault();
