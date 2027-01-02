@@ -1276,7 +1276,7 @@ input::placeholder,textarea::placeholder{
   <div class="avatar-preview-dialog">
     <h3 id="avatarPreviewTitle">预览头像</h3>
     <p class="muted">确认后才会新增头像并同步到玩家列表及投屏端。</p>
-    <div class="avatar-preview-frame"><img id="playerAvatarPreviewImage" alt="待确认的头像预览"></div>
+    <div class="avatar-preview-frame"><img id="playerAvatarPreviewImage" alt="待确认的头像预览"></div><p id="playerAvatarPreviewFeedback" role="status" aria-live="polite" hidden style="margin:0;color:#e9cf98;font-size:14px;text-align:center;line-height:1.5"></p>
     <div class="avatar-preview-actions">
       <button id="cancelPlayerAvatarPreview" type="button" class="alt">重新选择</button>
       <button id="confirmPlayerAvatar" type="button">确认使用</button>
@@ -2558,8 +2558,32 @@ function renderPlayerInventory(d){
  // 开局倒数由 renderOpeningOperations 独立管理，背包渲染不得覆盖倒数面板。
 }
 
-let pendingPlayerAvatar='';
-function closePlayerAvatarPreview(){pendingPlayerAvatar='';$('playerAvatarPreviewModal').classList.add('hidden');$('playerAvatarPreviewImage').removeAttribute('src');$('playerAvatarFile').value=''}
+let pendingPlayerAvatar='',avatarPreparationGeneration=0;
+ function setAvatarPreviewFeedback(message='',error=false){const el=$('playerAvatarPreviewFeedback');if(el){el.textContent=message;el.hidden=!message;el.style.color=error?'#ff9e95':'#e9cf98'}}
+ function closePlayerAvatarPreview(){avatarPreparationGeneration++;pendingPlayerAvatar='';$('playerAvatarPreviewModal').classList.add('hidden');$('playerAvatarPreviewImage').removeAttribute('src');$('playerAvatarPreviewImage').closest('.avatar-preview-frame').classList.remove('hidden');$('playerAvatarFile').value='';setAvatarPreviewFeedback();$('confirmPlayerAvatar').disabled=false}
+ async function prepareCustomAvatarImage(file){
+  const accepted=/^image\//i.test(file.type||'')||/\.(png|jpe?g|webp|gif|bmp|avif|hei[cf])$/i.test(file.name||'');
+  if(!accepted)throw Error('请选择图片文件（JPG、PNG 或 WebP）。');
+  if(file.size>30*1024*1024)throw Error('图片超过30 MB，请选择较小的照片或截图。');
+  let url='';const img=new Image();
+  try{
+   if(typeof URL.createObjectURL==='function'){url=URL.createObjectURL(file)}else{url=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(Error('图片读取失败'));reader.readAsDataURL(file)})}
+   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('无法读取这种图片，请使用 JPG、PNG 或 WebP；HEIC 照片可先截图。'));img.src=url});
+   let sx=0,sy=0,sw=img.naturalWidth||img.width,sh=img.naturalHeight||img.height;if(!sw||!sh)throw Error('图片尺寸无法读取');
+   if(sw/sh>2.4){sw=sw/3;sx=(img.naturalWidth||img.width)-sw*2;}
+   const canvas=document.createElement('canvas'),jpeg=/image\/jpe?g/i.test(file.type||'')||/\.jpe?g$/i.test(file.name||''),valid=data=>/^data:image\/(?:webp|png|jpeg);base64,/.test(data)&&data.length<=135000;
+   // Preserve aspect ratio and the existing panorama crop. Try quality first, then reduce resolution.
+   for(const side of [512,448,384,320,256,192,128]){
+    const scale=Math.min(1,side/Math.max(sw,sh));canvas.width=Math.max(1,Math.round(sw*scale));canvas.height=Math.max(1,Math.round(sh*scale));const ctx=canvas.getContext('2d');if(!ctx)throw Error('当前浏览器不支持图片处理');
+    ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+    for(const quality of [.90,.80,.70,.60,.50]){const data=canvas.toDataURL('image/webp',quality);if(valid(data))return data;
+     if(!data.startsWith('data:image/webp;')){if(jpeg){const fallback=canvas.toDataURL('image/jpeg',quality);if(valid(fallback))return fallback;continue}break}}
+   }
+   throw Error('图片仍无法压缩到上传限制，请尝试截图或使用较小的图片。');
+  }finally{if(url.startsWith('blob:'))URL.revokeObjectURL(url)}
+ }
+ function avatarSaveErrorMessage(e){const message=String(e?.message||'');if(message.includes('invalid_avatar'))return '服务器未接受此图，请重新选择图片。';if(message.includes('invalid_player_token')||message.includes('player_session_changed_retry'))return '房间连接正在变化，请先恢复连接后再确认。';if(message.includes('state_conflict_retry'))return '房间正在同步，请稍后再次确认。';return message||'网络暂时不稳定，请重新确认。'}
+
 
 let customAvatarDeleteArmed=false;
 let confirmedPlayerAvatar=null;
@@ -2696,9 +2720,14 @@ async function renderCustomPlayerAvatarTile(avatar,customAvatar='',sharedAvatars
  uploadTile.title='上传自定义头像';uploadTile.setAttribute('aria-label','上传自定义头像');
  uploadTile.classList.remove('is-selected');uploadTile.setAttribute('aria-pressed','false');
 }
-$('playerAvatarFile').onchange=async ev=>{const file=ev.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){say('请选择图片文件');ev.target.value='';return}try{const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(Error('图片读取失败'));reader.readAsDataURL(file)});const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('图片无法解码，请更换图片'));img.src=source});let sx=0,sy=0,sw=img.width,sh=img.height;if(img.width/img.height>2.4){sw=img.width/3;sx=img.width-sw*2;}const maxSide=512,scale=Math.min(1,maxSide/Math.max(sw,sh)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(sw*scale));canvas.height=Math.max(1,Math.round(sh*scale));const ctx=canvas.getContext('2d');if(!ctx)throw Error('浏览器不支持图片处理');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,sx,sy,sw,sh,0,0,canvas.width,canvas.height);pendingPlayerAvatar=canvas.toDataURL('image/webp',.92);if(pendingPlayerAvatar.length>140000)throw Error('头像文件仍过大，请换一张图片');$('playerAvatarPreviewImage').src=pendingPlayerAvatar;$('playerAvatarPreviewModal').classList.remove('hidden')}catch(e){say('头像预览失败：'+e.message);ev.target.value=''}};
+$('playerAvatarFile').onchange=async ev=>{
+ const file=ev.target.files?.[0];if(!file)return;const generation=++avatarPreparationGeneration;pendingPlayerAvatar='';
+ const btn=$('confirmPlayerAvatar'),modal=$('playerAvatarPreviewModal'),preview=$('playerAvatarPreviewImage');btn.disabled=true;preview.removeAttribute('src');preview.closest('.avatar-preview-frame').classList.add('hidden');modal.classList.remove('hidden');setAvatarPreviewFeedback('正在处理图片…');
+ try{const encoded=await prepareCustomAvatarImage(file);if(generation!==avatarPreparationGeneration)return;pendingPlayerAvatar=encoded;preview.src=encoded;preview.closest('.avatar-preview-frame').classList.remove('hidden');btn.disabled=false;setAvatarPreviewFeedback()}
+ catch(e){if(generation!==avatarPreparationGeneration)return;setAvatarPreviewFeedback(e.message||'图片读取失败，请重新选择。',true);ev.target.value='';btn.disabled=true}
+};
 $('cancelPlayerAvatarPreview').onclick=closePlayerAvatarPreview;
-$('confirmPlayerAvatar').onclick=async()=>{if(!pendingPlayerAvatar)return;const btn=$('confirmPlayerAvatar');btn.disabled=true;btn.textContent='正在保存…';try{const savedAvatar=pendingPlayerAvatar,result=await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar:savedAvatar,saveCustomAvatar:true});try{localStorage.removeItem(playerAvatarSelectionStorageKey())}catch(_){}applyConfirmedPlayerAvatar(result,savedAvatar,savedAvatar);closePlayerAvatarPreview();say('头像已新增，投屏和玩家列表将同步显示');refresh()}catch(e){say('头像保存失败：'+e.message)}finally{btn.disabled=false;btn.textContent='确认使用'}};
+$('confirmPlayerAvatar').onclick=async()=>{if(!pendingPlayerAvatar)return;const btn=$('confirmPlayerAvatar');btn.disabled=true;btn.textContent='正在保存…';setAvatarPreviewFeedback('正在保存头像…');try{const savedAvatar=pendingPlayerAvatar,result=await api('player',{roomCode:s.code,playerToken:s.player,action:'update_avatar',avatar:savedAvatar,saveCustomAvatar:true});try{localStorage.removeItem(playerAvatarSelectionStorageKey())}catch(_){}applyConfirmedPlayerAvatar(result,savedAvatar,savedAvatar);closePlayerAvatarPreview();say('头像已新增，投屏和玩家列表将同步显示');refresh()}catch(e){const message=avatarSaveErrorMessage(e);setAvatarPreviewFeedback(message,true);say('头像保存失败：'+message)}finally{btn.disabled=!pendingPlayerAvatar&&(!$('playerAvatarPreviewModal').classList.contains('hidden'));btn.textContent='确认使用'}};
 
 // Restore handler is delegated near startup so it remains active even if later UI setup fails.
 $('copyRoomCode').onclick=async()=>{const code=String(s.code||$('roomCodeDisplay').textContent||'').trim();if(!code||code==='------'){say('当前没有可复制的房间号码');return}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(code);else{const t=document.createElement('textarea');t.value=code;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('浏览器不允许复制')}say('房间号码 '+code+' 已复制')}catch(e){say('复制失败，请手动选择房间号码复制')}};
