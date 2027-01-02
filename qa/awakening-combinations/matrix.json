@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "原6种觉醒任选3的20个基础组合已通过，包含万镜的10组分别补齐其他4种目标职业，共60个实测场景。每个觉醒仅1人持有；无额外效果，斩击必需母卡和转瞬除外，真实接口、完整胜负投票。；寻香魅影所有持有者原职业与组合（包括万镜的目标职业）交叉实测，已完成的原言灵师分支保留，不重复。",
-  "updated": "2027-01-02T07:12:50.315Z",
+  "updated": "2027-01-02T07:23:56.500Z",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -1551,8 +1551,15 @@
       ],
       "scentHolderRole": "villager",
       "scentHolderRoleName": "平民",
-      "status": "pending",
-      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+      "status": "passed",
+      "notes": "Acho真实15人两夜。平民14号寻香魅影失效并消耗，斩击9号独立使用神罚母卡与转瞬副本淘汰1、2号，守护10号保护11号成功一次。光明胜利24/24票，零冲突，测试房间结束。上次房间669933开局请求超时，已正常结束后重试成功。",
+      "room": "273011",
+      "votes": "24/24",
+      "conflicts": 0,
+      "sourceBaseCommit": "c40d9b705c590160283da24cd3a33bd191bc93a0",
+      "sourceFile": "qa/awakening-combinations/runners/awakening-scent-invalid-no-mirror-triple-qa.cjs",
+      "sourceSha256": "2e253d9fefe178ff41c0a8ce4059a6a56779e16814318aed83e94d00ae668233",
+      "execution": "private cloud actual hosted Acho API"
     },
     {
       "key": "AW-002+AW-003+AW-005#scent-witch",
