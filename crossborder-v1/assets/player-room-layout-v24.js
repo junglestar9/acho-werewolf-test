@@ -12,7 +12,7 @@
  section.prepend(current);
  const profile=document.createElement('div');profile.className='player-compact-profile';profile.innerHTML='<div class="player-actual-avatar"><img alt="当前头像" hidden><span>玩家</span></div><div class="player-profile-text"><strong id="playerDisplayName">玩家</strong><button id="playerAvatarToggle" type="button" class="alt" aria-expanded="false" aria-controls="playerAvatarBox">更换头像</button></div>';
  side.prepend(profile);$('playerAvatarBox').classList.add('player-avatar-collapsed');
- $('playerAvatarToggle').addEventListener('click',()=>{const picker=$('playerAvatarBox'),collapsed=picker.classList.toggle('player-avatar-collapsed');$('playerAvatarToggle').setAttribute('aria-expanded',String(!collapsed));});
+ $('playerAvatarToggle').addEventListener('click',()=>{const picker=$('playerAvatarBox'),collapsed=picker.classList.toggle('player-avatar-collapsed');$('playerAvatarToggle').setAttribute('aria-expanded',String(!collapsed));if(!collapsed)window.__achoRefreshPlayerAvatarPicker?.();});
  const dialog=document.createElement('dialog');dialog.id='playerLiveTaskDialog';dialog.setAttribute('aria-labelledby','playerLiveTaskTitle');
  dialog.innerHTML='<div class="player-modal-handle"></div><button type="button" class="player-modal-x" aria-label="关闭操作">×</button><h2 id="playerLiveTaskTitle">当前操作</h2><div id="playerLiveTaskRing" class="player-live-ring" hidden><b></b><small>秒</small></div><div id="playerLiveTaskControls"></div><button type="button" id="playerLiveTaskClose" class="alt">关闭</button>';
  root.append(dialog);
