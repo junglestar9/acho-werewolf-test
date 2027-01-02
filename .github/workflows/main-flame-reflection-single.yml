@@ -1,0 +1,23 @@
+name: One advanced interaction regression
+on:
+  push:
+    branches: [qa/main-flame-reflection-single-20270102]
+permissions:
+  contents: read
+concurrency:
+  group: one-main-flame-reflection
+  cancel-in-progress: false
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      QA_AWAKENINGS: AW-006
+      QA_EFFECT: FANTAN
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --check tests/main-flame-reflection-single.cjs
+      - run: node tests/main-flame-reflection-single.cjs
