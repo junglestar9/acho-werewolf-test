@@ -52,8 +52,8 @@ test('vote submission supports abstain, changing a vote, and deadline enforcemen
 });
 
 test('normal vote and runoff timers remain 20 and 10 seconds', () => {
-  assert.match(day, /deadline:voteNow\+\(isRunoff\?10000:20000\)/);
-  assert.match(day, /deadline:runoffNow\+10000/);
+  assert.match(day, /deadline:voteNow\+timingMs\(e,isRunoff\?"runoff":"vote"\)/);
+  assert.match(day, /deadline:runoffNow\+timingMs\(e,"runoff"\)/);
 });
 
 test('night progression validates expected step and timeout state', () => {
@@ -143,11 +143,11 @@ test('20-seat bot allocation never selects a locked or out-of-range seat', () =>
 });
 
 test('day speech, discussion, and voting durations match the agreed game rules', () => {
-  assert.match(host, /deadline:speakerSeats\.length\?now\+20000:0/);
-  assert.match(host, /speakerDuration:20000/);
-  assert.match(host, /flow\.deadline=now\+300000/);
-  assert.match(host, /flow\.deadline=Date\.now\(\)\+20000;e\.phase="voting"/);
-  assert.match(host, /flow\.stage==="discussion"[\s\S]{0,220}flow\.deadline=now\+20000/);
+  assert.match(host, /deadline:speakerSeats\.length\?now\+timingMs\(e,"speech"\):0/);
+  assert.match(host, /speakerDuration:timingMs\(e,"speech"\)/);
+  assert.match(host, /flow\.deadline=now\+timingMs\(e,"discussion"\)/);
+  assert.match(host, /flow\.deadline=Date\.now\(\)\+timingMs\(e,"vote"\);e\.phase="voting"/);
+  assert.match(host, /flow\.stage==="discussion"[\s\S]{0,220}flow\.deadline=now\+timingMs\(e,"vote"\)/);
 });
 
 test('day test mode skips bot speeches and manual day mode blocks automatic ticks', () => {
@@ -161,7 +161,7 @@ test('personal speech timeout advances only the active living speaker', () => {
   assert.match(day, /action==="speech_timeout"/);
   assert.match(day, /Number\(flow\.currentSeat\)!==Number\(actor\.seat\)/);
   assert.match(day, /Date\.now\(\)<Number\(flow\.deadline\|\|0\)/);
-  assert.match(day, /flow\.deadline=Date\.now\(\)\+20000;flow\.speakerDuration=20000/);
+  assert.match(day, /flow\.deadline=Date\.now\(\)\+timingMs\(e,"speech"\);flow\.speakerDuration=timingMs\(e,"speech"\)/);
 });
 
 test('revive card can be used at any non-opening phase in rounds one through three', () => {

@@ -1,6 +1,13 @@
 import { flameV2,activateFlameGrace,flameTargetBlocked,dueFlamePlayers,endFlameGrace } from "./flame-grace.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isWolfFactionMember, evaluateFactionVictory, getFactionAlignment } from "./acho-werewolf-effects/faction-runtime.js";
+
+// Room-scoped action durations in seconds. The current game keeps the saved values.
+const TIMING_SPEC:Record<string,[number,number,number]>={"opening":[60,10,600],"wolf":[20,5,180],"wolfRunoff":[10,5,180],"seer":[10,5,180],"witch":[10,5,180],"hunter":[10,5,180],"speech":[20,5,600],"discussion":[300,10,1800],"vote":[20,5,180],"runoff":[10,5,180]};
+function timingSeconds(engine:any,key:string):number{const spec=TIMING_SPEC[key];if(!spec)return 0;const n=engine?.timingSettings?.[key];return typeof n==="number"&&Number.isInteger(n)&&n>=spec[1]&&n<=spec[2]?n:spec[0];}
+function timingMs(engine:any,key:string):number{return timingSeconds(engine,key)*1000;}
+function timingSnapshot(engine:any){return Object.fromEntries(Object.keys(TIMING_SPEC).map(key=>[key,timingSeconds(engine,key)]));}
+function nightRoleTimingKey(role:string):string{return role==="hunter_scent"?"hunter":role;}
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
@@ -317,7 +324,7 @@ Deno.serve(async req=>{
   if(pendingHunters.length){
    phase="hunter";e.resumePhase="day";
    // Match the existing daytime hunter flow: 3s intro, then 10s to act.
-   const hunterStart=Date.now();e.hunterIntroDeadline=hunterStart+3000;e.hunterTurnDeadline=hunterStart+13000;
+   const hunterStart=Date.now();e.hunterIntroDeadline=hunterStart+3000;e.hunterTurnDeadline=hunterStart+3000+timingMs(e,"hunter");
   }
   else{
    delete e.hunterIntroDeadline;delete e.hunterTurnDeadline;

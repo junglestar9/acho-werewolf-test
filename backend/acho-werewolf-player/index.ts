@@ -1,6 +1,13 @@
 import { flameTargetBlocked,endFlameGrace } from "./flame-grace.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isWolfFactionMember, getFactionAlignment, evaluateFactionVictory } from "./acho-werewolf-effects/faction-runtime.js";
+
+// Room-scoped action durations in seconds. The current game keeps the saved values.
+const TIMING_SPEC:Record<string,[number,number,number]>={"opening":[60,10,600],"wolf":[20,5,180],"wolfRunoff":[10,5,180],"seer":[10,5,180],"witch":[10,5,180],"hunter":[10,5,180],"speech":[20,5,600],"discussion":[300,10,1800],"vote":[20,5,180],"runoff":[10,5,180]};
+function timingSeconds(engine:any,key:string):number{const spec=TIMING_SPEC[key];if(!spec)return 0;const n=engine?.timingSettings?.[key];return typeof n==="number"&&Number.isInteger(n)&&n>=spec[1]&&n<=spec[2]?n:spec[0];}
+function timingMs(engine:any,key:string):number{return timingSeconds(engine,key)*1000;}
+function timingSnapshot(engine:any){return Object.fromEntries(Object.keys(TIMING_SPEC).map(key=>[key,timingSeconds(engine,key)]));}
+function nightRoleTimingKey(role:string):string{return role==="hunter_scent"?"hunter":role;}
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const out=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -951,7 +958,7 @@ Deno.serve(async req=>{
    return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name,usageId,used:settlement?.usageCount??used+1,limit:2,faction:nextFaction,gameEnded:!!factionVictory,winner:factionVictory?.winner||null,winReason:factionVictory?.reason||null,version:settlement?.version,message:"effect_card_executed"});
   }
   const actorIsWolf=isWolfFactionMember(actor);
-  const nightRoleDurationMs=(role:string)=>role==="wolf"?20000:(role==="seer"||role==="witch"||role==="hunter_scent")?10000:0;
+  const nightRoleDurationMs=(role:string)=>timingMs(e,nightRoleTimingKey(role));
   if(action==="role_intro_timeout"){
    if(r.status!=="in_game"||r.phase!=="night"||!e.pendingRole||!e.roleIntroDeadline)return out({error:"role_intro_not_active"},409);
    if(Date.now()<Number(e.roleIntroDeadline))return out({error:"role_intro_not_expired"},409);
@@ -1058,8 +1065,8 @@ Deno.serve(async req=>{
     const counts:Record<string,number>={};for(const v of votes)counts[v.targetPlayerId]=(counts[v.targetPlayerId]||0)+1;
     const values=Object.values(counts),max=values.length?Math.max(...values):0,leaders=Object.keys(counts).filter(k=>counts[k]===max);
     if(max>0&&leaders.length>1){
-     e.wolfRunoff=true;e.wolfRunoffCandidates=leaders;e.wolfRunoffDeadline=Date.now()+10000;e.wolfTurnDeadline=e.wolfRunoffDeadline;
-     const summary={candidates:leaders.map(id=>{const p=players.find((x:any)=>x.id===id);return p?{seat:p.seat,name:p.name}:null}).filter(Boolean),seconds:10};
+     e.wolfRunoff=true;e.wolfRunoffCandidates=leaders;e.wolfRunoffDeadline=Date.now()+timingMs(e,"wolfRunoff");e.wolfTurnDeadline=e.wolfRunoffDeadline;
+     const summary={candidates:leaders.map(id=>{const p=players.find((x:any)=>x.id===id);return p?{seat:p.seat,name:p.name}:null}).filter(Boolean),seconds:timingSeconds(e,"wolfRunoff")};
      const events=[...wolves.map((p:any)=>({audience:"player_private",recipient_player_id:p.id,event_type:"wolf_runoff_started",payload:summary})),{audience:"host",event_type:"wolf_runoff_started",payload:summary}];
      const hs=structuredClone(r.host_state||{}),hostPlayers=(e.players||[]).map((p:any)=>({...p,roleName:NAMES[p.role]}));hs.players=hostPlayers;hs.activeRole="wolf";hs.nightStep=e.nightStep;hs.nightComplete=false;
      const {data:v,error:ce}=await db.rpc("ww_commit_game_state",{p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,p_player_updates:[],p_events:events});
@@ -1082,7 +1089,7 @@ Deno.serve(async req=>{
     const mirrorEnginePlayer=players.find((p:any)=>String(p.id)===String(actorRow.id));
     if(mirrorEnginePlayer){mirrorEnginePlayer.privateState=updatedPrivateState;mirrorEnginePlayer.stolenPotion=updatedPrivateState.stolenPotion;}
     timeoutPlayerUpdates.push({player_id:actorRow.id,private_state:updatedPrivateState});
-    timeoutEvents.push({audience:"player_private",recipient_player_id:actorRow.id,event_type:"mirror_potion_auto_selected",payload:{potionType,autoSelected:true,message:potionType==="save"?"未在10秒内选择，系统随机给予解药，保留至之后符合条件的夜晚使用。":"未在10秒内选择，系统随机给予毒药，保留至之后符合条件的夜晚使用。"}});
+    timeoutEvents.push({audience:"player_private",recipient_player_id:actorRow.id,event_type:"mirror_potion_auto_selected",payload:{potionType,autoSelected:true,message:potionType==="save"?"未在规定时间内选择，系统随机给予解药，保留至之后符合条件的夜晚使用。":"未在规定时间内选择，系统随机给予毒药，保留至之后符合条件的夜晚使用。"}});
    }
    if(isWolfTimeout&&e.wolfRunoff)e.wolfVoteFinalType="wolf_runoff_vote";
    e.nightStep=Number(e.nightStep??-1)+1;
@@ -1200,7 +1207,7 @@ Deno.serve(async req=>{
    return out({ok:true,passed:true,nightComplete:e.nightComplete,activeRole:e.activeRole,version:v});
   }
   if(selectStolenPotionAction){
-   if(!(stolenRoleSkill==="witch"||copiedRole==="witch")||!firstNight||e.activeRole!=="witch"||!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline)||actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison"||a.type==="witch_pass")))return out({error:"掌药者10秒选择时间已结束"},409);
+   if(!(stolenRoleSkill==="witch"||copiedRole==="witch")||!firstNight||e.activeRole!=="witch"||!e.roleTurnDeadline||Date.now()>Number(e.roleTurnDeadline)||actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison"||a.type==="witch_pass")))return out({error:"掌药者选择时间已结束"},409);
    const potionType=String(b.potionType||"");
    if(!["save","poison"].includes(potionType))return out({error:"请选择解药或毒药"},400);
    privateState.stolenPotion={...(privateState.stolenPotion||{}),type:potionType,used:false,selectedAt:new Date().toISOString(),source:copiedRole==="witch"?"万镜复制":"移花接木",expiresAt:"game_end"};
@@ -1251,8 +1258,8 @@ if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()
    events.push({audience:"host",event_type:"player_action_submitted",payload:{seat:actor.seat,role:actor.role,action}});
    // 夜枭全员完成第一轮投票且平票时，立即开启10秒复投，避免主持端提前推进到下一职业。
    if(!e.wolfRunoff&&votes.length>=wolves.length&&tied){
-    e.wolfRunoff=true;e.wolfRunoffCandidates=leaders;e.wolfRunoffDeadline=Date.now()+10000;e.wolfTurnDeadline=e.wolfRunoffDeadline;
-    const runoffSummary={candidates:leaders.map((id:string)=>{const p=players.find((x:any)=>x.id===id);return p?{seat:p.seat,name:p.name}:null}).filter(Boolean),seconds:10};
+    e.wolfRunoff=true;e.wolfRunoffCandidates=leaders;e.wolfRunoffDeadline=Date.now()+timingMs(e,"wolfRunoff");e.wolfTurnDeadline=e.wolfRunoffDeadline;
+    const runoffSummary={candidates:leaders.map((id:string)=>{const p=players.find((x:any)=>x.id===id);return p?{seat:p.seat,name:p.name}:null}).filter(Boolean),seconds:timingSeconds(e,"wolfRunoff")};
     for(const p of wolves)events.push({audience:"player_private",recipient_player_id:p.id,event_type:"wolf_runoff_started",payload:runoffSummary});
     events.push({audience:"host",event_type:"wolf_runoff_started",payload:runoffSummary});
    }
