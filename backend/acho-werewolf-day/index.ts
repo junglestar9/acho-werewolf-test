@@ -26,7 +26,7 @@ const roleName:Record<string,string>={villager:"平民",wolf:"夜枭",witch:"掌
 function victory(players:any[],rules:any){
  return evaluateFactionVictory(players,rules);
 }
-function die(e:any,p:any,reason:string,attackType:string="",updates:any[]=[],events:any[]=[],sourcePlayerId:string|null=null,skipAwakeningFlame=false){
+function die(e:any,p:any,reason:string,attackType:string,updates:any[],events:any[],sourcePlayerId:string|null=null,skipAwakeningFlame=false){
  if(!p||!alive(p))return false;
  const defenseState=p.privateState||{},defenseCards=Array.isArray(defenseState.effectCards)?defenseState.effectCards:[];
  const defenseSource=sourcePlayerId?(e.players||[]).find((x:any)=>String(x.id)===String(sourcePlayerId)&&alive(x)):null;
@@ -107,7 +107,7 @@ function hasNightRole(players:any[],role:string){
  return players.some((p:any)=>{
   if(isWolfFactionMember(p))return false;
   const baseRole=String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role||"");
-  const nativeRole=p.role===role||(role==="seer"&&String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="seer"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
+  const nativeRole=p.role===role||(role==="seer"&&baseRole==="seer"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true);
   const stolenRole=p.stolenRoleSkill===role||p.privateState?.stolenRoleSkill===role;
   const copiedRole=p.copiedRole===role&&(role!=="seer"||p.copiedSkillUsed!==true)&&(role!=="witch"||p.stolenPotion?.used!==true);
   return (nativeRole&&!(role==="witch"&&p.awakeningSkillChoices?.["AW-002"]?.enabled===true))||stolenRole||copiedRole;
@@ -166,6 +166,22 @@ Deno.serve(async req=>{
  try{
   const b=await req.json(),code=String(b.roomCode||""),action=String(b.action||""),token=String(b.token||"");
   if(!/^\d{6}$/.test(code)||!token||!action)return out({error:"invalid_input"},400);
+  // Submit ordinary player votes in one database transaction. Authentication, phase,
+  // deadline, target and event write are checked together under the room row lock.
+  // Special pending effects use the existing complete handler below.
+  if(action==="submit_vote"){
+   if(b.role==="host")return out({error:"players_only"},403);
+   const seat=Number(b.targetSeat),round=Number(b.round);
+   const {data:ballot,error:ballotError}=await db.rpc("ww_submit_day_vote_atomic",{
+    p_room_code:code,p_token_hash:await hash(token),p_kind:String(b.kind||""),
+    p_target_seat:Number.isSafeInteger(seat)&&seat>=-2147483648&&seat<=2147483647?seat:null,
+    p_abstain:b.abstain===true,
+    p_expected_round:b.round!=null&&Number.isSafeInteger(round)&&round>=0&&round<=2147483647?round:null
+   });
+   if(ballotError){if(ballotError.code==="40001")return out({error:"state_conflict_retry"},409);throw ballotError;}
+   if(!ballot||typeof ballot!=="object")throw Error("invalid_atomic_vote_response");
+   if(ballot.fallback!==true){const {httpStatus,...payload}=ballot;return out(payload,Number(httpStatus||200));}
+  }
   const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code).maybeSingle();
   if(re)throw re;if(!r||(r.status!=="in_game"&&new Date(r.expires_at).getTime()<=Date.now()))return out({error:"room_not_found_or_expired"},404);
   if(r.status==="waiting"){

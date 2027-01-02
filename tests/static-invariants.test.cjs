@@ -215,7 +215,15 @@ test('寻香魅影 follows the holder original profession after role changes', (
   assert.ok(player.includes('String(actor.awakeningBaseRole||actor.privateState?.awakeningBaseRole||actorRow.private_state?.awakeningBaseRole||actor.originalRole||actor.role)!=="hunter"'));
   assert.ok(host.includes('if(role==="hunter_scent")return String(row.private_state?.awakeningBaseRole'));
   assert.ok(host.includes('role==="seer"&&String(p.awakeningBaseRole'));
-  assert.ok(day.includes('role==="seer"&&String(p.awakeningBaseRole'));
+  // Night-role eligibility follows the original profession only while AW-002 is enabled,
+  // and still excludes dark-faction holders.
+  const roleHelper=day.match(/function hasNightRole\(players:any\[\],role:string\)\{[\s\S]*?\n\}/)?.[0];
+  assert.ok(roleHelper);
+  const hasNightRole=new Function('isWolfFactionMember',roleHelper.replace('players:any[],role:string','players,role').replace('(p:any)','(p)')+';return hasNightRole;')(p=>p.role==='wolf'||p.dark===true);
+  assert.equal(hasNightRole([{role:'villager',awakeningBaseRole:'seer',awakeningSkillChoices:{'AW-002':{enabled:true}}}],'seer'),true);
+  assert.equal(hasNightRole([{role:'villager',awakeningBaseRole:'seer',awakeningSkillChoices:{'AW-002':{enabled:false}}}],'seer'),false);
+  assert.equal(hasNightRole([{role:'wolf',awakeningBaseRole:'seer',awakeningSkillChoices:{'AW-002':{enabled:true}}}],'seer'),false);
+  assert.equal(hasNightRole([{role:'witch',awakeningSkillChoices:{'AW-002':{enabled:true}}}],'witch'),false);
   assert.ok(day.includes('!isWolfFactionMember(p)&&String(p.awakeningBaseRole'));
 });
 
