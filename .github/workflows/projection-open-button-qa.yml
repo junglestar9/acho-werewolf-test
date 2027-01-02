@@ -1,0 +1,19 @@
+name: Projection real button click regression
+on:
+  push:
+    branches: [qa/projection-open-button-20270102]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/static-invariants.test.cjs
+      - run: npm install --prefix /tmp/projection-avatar-test playwright
+      - run: /tmp/projection-avatar-test/node_modules/.bin/playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/projection-avatar-server.log 2>&1 &
+          NODE_PATH=/tmp/projection-avatar-test/node_modules node tests/projection-open-button-qa.cjs
