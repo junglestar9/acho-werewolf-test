@@ -34,6 +34,31 @@ Deno.serve(async req=>{
   const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const internalForce=action==="finish_opening_operations"&&b.force===true&&req.headers.get("authorization")===`Bearer ${serviceKey}`;
   if(!/^\d{6}$/.test(code)||(!token&&!internalForce))return out({error:"invalid_input"},400);
+  // Avatar changes are independent of the game engine and do not need other players' private state.
+  if(action==="update_avatar"){
+   const {data:avatarRoom,error:roomError}=await db.from("ww_rooms").select("id,status,expires_at").eq("room_code",code).is("deleted_at",null).maybeSingle();
+   if(roomError)throw roomError;if(!avatarRoom||(avatarRoom.status!=="in_game"&&new Date(avatarRoom.expires_at).getTime()<=Date.now()))return out({error:"room_not_found_or_expired"},404);
+   const tokenHash=await hash(token);
+   const {data:avatarActor,error:actorError}=await db.from("ww_players").select("id,token_hash,customAvatar:private_state->>customAvatar").eq("room_id",avatarRoom.id).eq("token_hash",tokenHash).maybeSingle();
+   if(actorError)throw actorError;if(!avatarActor||!eq(avatarActor.token_hash,tokenHash))return out({error:"invalid_player_token"},403);
+   const avatar=String(b.avatar||"");
+   const customAvatar=b.clearCustomAvatar===true?"":(b.saveCustomAvatar===true?avatar:String(b.customAvatar||avatarActor.customAvatar||""));
+   if(avatar&&(!/^data:image\/(jpeg|png|webp);base64,/.test(avatar)||avatar.length>140000))return out({error:"invalid_avatar"},400);
+   if(customAvatar&&(!/^data:image\/(jpeg|png|webp);base64,/.test(customAvatar)||customAvatar.length>140000))return out({error:"invalid_avatar"},400);
+   const {data:updated,error:ue}=await db.rpc("ww_update_player_avatar",{p_room_id:avatarRoom.id,p_player_id:avatarActor.id,p_expected_token_hash:avatarActor.token_hash,p_avatar:avatar||null,p_custom_avatar:customAvatar});
+   if(ue)throw ue;if(!updated)return out({error:"player_session_changed_retry"},409);
+   const [{data:currentPlayer,error:currentPlayerError},{data:currentRoom,error:currentRoomError}]=await Promise.all([
+    db.from("ww_players").select("id,seat,display_name,is_alive,avatar:private_state->>avatar,customAvatar:private_state->>customAvatar").eq("id",avatarActor.id).eq("room_id",avatarRoom.id).eq("token_hash",avatarActor.token_hash).maybeSingle(),
+    db.from("ww_rooms").select("version").eq("id",avatarRoom.id).maybeSingle()
+   ]);
+   if(currentPlayerError)throw currentPlayerError;if(currentRoomError)throw currentRoomError;if(!currentPlayer)return out({error:"invalid_player_token"},403);
+   // Broadcast only a refresh hint after the database commit; never send an image, player ID or credential on a room-wide channel.
+   let avatarSyncNotified=false;try{
+    const response=await fetch(Deno.env.get("SUPABASE_URL")+"/realtime/v1/api/broadcast",{method:"POST",headers:{"Content-Type":"application/json","apikey":serviceKey,"Authorization":"Bearer "+serviceKey},body:JSON.stringify({messages:[{topic:"acho-room-"+code,event:"room_wakeup",payload:{reason:"players_changed",avatarChanged:true,version:currentRoom?.version??null}}]}),signal:AbortSignal.timeout(1500)});
+    avatarSyncNotified=response.ok;if(!response.ok)console.warn("avatar refresh broadcast unavailable",response.status);
+   }catch(error){console.warn("avatar refresh broadcast unavailable");}
+   return out({ok:true,avatarUpdated:true,avatarSyncNotified,version:currentRoom?.version??null,me:{id:currentPlayer.id,seat:currentPlayer.seat,name:currentPlayer.display_name,alive:currentPlayer.is_alive,avatar:currentPlayer.avatar||null,customAvatar:currentPlayer.customAvatar||null}});
+  }
   const {data:r,error:re}=await db.from("ww_rooms").select("*").eq("room_code",code).maybeSingle();
   if(re)throw re;if(!r||(r.status!=="in_game"&&new Date(r.expires_at).getTime()<=Date.now()))return out({error:"room_not_found_or_expired"},404);
   if(r.status==="waiting"){
@@ -45,30 +70,6 @@ Deno.serve(async req=>{
   dbps=loadedPlayers||[];
   const th=token?await hash(token):"",actorRow=(dbps||[]).find((p:any)=>token&&eq(p.token_hash,th));
   if(!actorRow&&!internalForce)return out({error:"invalid_player_token"},403);
-  // Avatar is a profile setting, not a game action: allow it while paused or after elimination.
-  if(action==="update_avatar"){
-   const avatar=String(b.avatar||"");
-   const customAvatar=b.clearCustomAvatar===true?"":(b.saveCustomAvatar===true?avatar:String(b.customAvatar||actorRow.private_state?.customAvatar||""));
-   if(avatar && (!/^data:image\/(jpeg|png|webp);base64,/.test(avatar)||avatar.length>140000))return out({error:"invalid_avatar"},400);
-   if(customAvatar && (!/^data:image\/(jpeg|png|webp);base64,/.test(customAvatar)||customAvatar.length>140000))return out({error:"invalid_avatar"},400);
-   const {data:updated,error:ue}=await db.rpc("ww_update_player_avatar",{
-    p_room_id:r.id,
-    p_player_id:actorRow.id,
-    p_expected_token_hash:actorRow.token_hash,
-    p_avatar:avatar||null,
-    p_custom_avatar:customAvatar
-   });
-   if(ue)throw ue;
-   if(!updated)return out({error:"player_session_changed_retry"},409);
-   const [{data:currentPlayer,error:currentPlayerError},{data:currentRoom,error:currentRoomError}]=await Promise.all([
-    db.from("ww_players").select("id,seat,display_name,is_alive,private_state,token_hash").eq("id",actorRow.id).eq("room_id",r.id).eq("token_hash",actorRow.token_hash).maybeSingle(),
-    db.from("ww_rooms").select("version").eq("id",r.id).maybeSingle()
-   ]);
-   if(currentPlayerError)throw currentPlayerError;
-   if(currentRoomError)throw currentRoomError;
-   if(!currentPlayer)return out({error:"invalid_player_token"},403);
-   return out({ok:true,avatarUpdated:true,version:currentRoom?.version??null,me:{id:currentPlayer.id,seat:currentPlayer.seat,name:currentPlayer.display_name,alive:currentPlayer.is_alive,avatar:currentPlayer.private_state?.avatar||null,customAvatar:currentPlayer.private_state?.customAvatar||null}});
-  }
   const e=structuredClone(r.engine_state||{}),players=Array.isArray(e.players)?e.players:[],actor=internalForce?null:players.find((p:any)=>p.id===actorRow.id);
   if(actor){actor.privateState=actor.privateState||actorRow.private_state||{};actor.faction=actor.faction||actor.privateState?.faction||(actor.role==="wolf"?"wolf":actor.role?"good":null);actor.factionAlias=actor.factionAlias||actor.privateState?.factionAlias||null;}
   if(!actor&&!internalForce)return out({error:"player_state_missing"},409);
@@ -864,19 +865,12 @@ Deno.serve(async req=>{
     if(!targetRow)return out({error:"voyeur_target_not_found"},404);
     if(String(targetRow.id)===String(actor.id))return out({error:"voyeur_self_not_allowed"},409);
     const engineTarget=(players||[]).find((p:any)=>String(p.id)===String(targetRow.id)||Number(p.seat)===targetSeat);
-    const eliminatedInHistory=(e.dayVoteHistory||[]).some((h:any)=>
-     (Array.isArray(h.eliminated)&&h.eliminated.some((d:any)=>Number(d.seat)===targetSeat))||
-     Number(h.eliminatedSeat)===targetSeat
-    )||(e.nightHistory||[]).some((h:any)=>
-     Array.isArray(h.deathResults)&&h.deathResults.some((d:any)=>Number(d.target?.seat??d.seat)===targetSeat)
-    );
-    const targetIsEliminated=targetRow.is_alive===false||engineTarget?.alive===false||engineTarget?.is_alive===false||eliminatedInHistory;
+    // An elimination history entry is not a permanent death: a later revival can make
+    // the same player alive. Only inspect a currently eliminated player. Fail closed
+    // if current sources disagree, and never let an identity lookup change target life.
+    const currentLifeFlags=[targetRow.is_alive,engineTarget?.alive,engineTarget?.is_alive].filter((value:any)=>typeof value==="boolean");
+    const targetIsEliminated=currentLifeFlags.length>0&&currentLifeFlags.every((value:any)=>value===false);
     if(!targetIsEliminated)return out({error:"voyeur_target_not_eliminated"},409);
-    // Reconcile stale alive flags when the authoritative elimination history confirms this seat.
-    if(eliminatedInHistory){
-     targetRow.is_alive=false;
-     if(engineTarget)engineTarget.alive=false;
-    }
     if(used>=2)return out({error:"effect_card_game_limit_reached",used,limit:2},409);
     const targetRole=String(targetRow.private_state?.originalRole||targetRow.role||"unknown");
     const targetRoleName=NAMES[targetRole]||targetRole;
@@ -898,7 +892,7 @@ Deno.serve(async req=>{
     ];
     const {data:settlement,error:settlementError}=await db.rpc("ww_commit_effect_card_settlement_atomic",{
      p_room_id:r.id,p_expected_version:r.version,p_engine_state:e,p_public_state:r.public_state||{},p_host_state:hs,p_status:r.status,p_phase:r.phase,
-     p_player_updates:[{player_id:actor.id,private_state:privateState},...(eliminatedInHistory?[{player_id:targetRow.id,is_alive:false}]:[])],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
+     p_player_updates:[{player_id:actor.id,private_state:privateState}],p_events:events,p_usage_player_id:actor.id,p_usage_id:usageId,p_usage_kind:"active",p_count_usage:true
     });
     if(settlementError){if(settlementError.code==="40001")return out({error:"state_conflict_retry"},409);if(String(settlementError.message||"").includes("EFFECT_CARD_GAME_LIMIT_REACHED"))return out({error:"effect_card_game_limit_reached",used,limit:2},409);throw settlementError;}
     return out({ok:true,authorized:true,executed:true,cardId,cardName:card.name||"视奸",usageId,targetSeat,targetName,targetRole,targetRoleName,used:settlement?.usageCount??used+1,limit:2,version:settlement?.version,message:"voyeur_result_revealed"});

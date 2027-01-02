@@ -105,5 +105,5 @@
   else{restore();if(dialog.open)dialog.close()}
  }
  // The existing player renderer calls these hooks; no API calls or game-state mutations occur here.
- window.AchoPlayerRoomLayout={beforeActions,afterState,hydrateSession};
+ window.AchoPlayerRoomLayout={beforeActions,afterState,hydrateSession,updateAvatar:renderProfile};
 })();
