@@ -12,5 +12,5 @@ jobs:
         with:
           node-version: 24
       - run: |
-          for fn in host day resolve player state; do node --check "backend/acho-werewolf-$fn/index.ts"; done
+          node -e 'const {stripTypeScriptTypes}=require("node:module"),fs=require("node:fs");for(const n of ["host","day","resolve","player","state"]){const s=fs.readFileSync("backend/acho-werewolf-"+n+"/index.ts","utf8");new Function(stripTypeScriptTypes(s).replace(/^import.*$/gm,""));console.log(n+" TypeScript syntax OK")}'
       - run: node --test tests/static-invariants.test.cjs tests/main-release.test.cjs tests/flame-grace-v2.test.cjs
