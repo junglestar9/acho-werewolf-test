@@ -1,5 +1,27 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23131a2b%27/%3E%3Cpath d=%27M32 7 39 24 57 32 39 40 32 57 25 40 7 32 25 24Z%27 fill=%27%23d8b56b%27/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<html lang="zh-CN"><meta charset="utf-8"><script id="acho-lobby-resume-route-v2">
+(function(){
+ try {
+  const params=new URLSearchParams(location.search),hash=new URLSearchParams(location.hash.slice(1));
+  if(['host-entry','player-entry','lobby'].includes(params.get('from'))||hash.get('view')==='screen')return;
+  const explicit=params.get('entry');
+  const savedHost=JSON.parse(localStorage.getItem('acho_ww_host_session_v1')||'null');
+  const savedPlayer=JSON.parse(localStorage.getItem('acho_ww_player_session_v1')||'null');
+  const host=savedHost?.mode==='host'&&savedHost?.code&&savedHost?.host;
+  const player=savedPlayer?.mode==='player'&&savedPlayer?.code&&savedPlayer?.player;
+  const here=JSON.parse(sessionStorage.getItem('acho_ww_session_v1')||'null');
+  const last=localStorage.getItem('acho_ww_last_active_role_v1');
+  const route=['host','player'].includes(explicit)?explicit:
+   here?.mode==='host'&&host&&here.code===savedHost.code&&here.host===savedHost.host?'host':
+   here?.mode==='player'&&player&&here.code===savedPlayer.code&&here.player===savedPlayer.player?'player':
+   last==='host'&&host?'host':last==='player'&&player?'player':host?'host':player?'player':null;
+  if(!route)return;
+  const url=new URL(route+'.html',location.href);url.searchParams.set('entry',route);
+  if(params.has('rev'))url.searchParams.set('rev',params.get('rev'));
+  location.replace(url.href);
+ }catch(e){console.warn('无法自动选择房间入口',e);}
+})();
+</script><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23131a2b%27/%3E%3Cpath d=%27M32 7 39 24 57 32 39 40 32 57 25 40 7 32 25 24Z%27 fill=%27%23d8b56b%27/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/lobby-entry.css">
 <title>狼声夜宴 · 跨境联机测试</title>
 <style>
