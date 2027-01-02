@@ -35,3 +35,27 @@ nav.hf-top-nav .host-tab:last-child{border-right:0!important}nav.hf-top-nav .hos
 @media(max-width:850px){#hostFlowV2 .hf-mini{display:none!important}#hostFlowV2 .hf-cards{grid-auto-columns:minmax(0,1fr);gap:12px}#hostFlowV2 .hf-card .hf-icon{width:25px;height:25px}#hostFlowV2 .hf-card{aspect-ratio:1.02;gap:3px}#hostFlowV2 .hf-card-label{font-size:12px}#hostFlowV2 .hf-card-time{font-size:11px}#hostFlowV2 .hf-card:not(:last-child)::after{right:-12px;width:12px;font-size:18px}nav.hf-top-nav .host-tab{font-size:12px!important;padding:9px 3px!important}}
 @media(max-width:560px){#hostFlowV2 .hf-cards{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#hostFlowV2 .hf-card{max-width:130px;aspect-ratio:1}#hostFlowV2 .hf-card::after{display:none!important}#hostFlowSummariesV2 .hf-log-row{grid-template-columns:1fr;gap:4px}nav.hf-top-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}nav.hf-top-nav .host-tab{border-bottom:1px solid #65573f!important}}
 
+
+/* Mobile flow shares the same action handlers, with compact square cards and room to scroll. */
+@media(max-width:560px){
+ #host #hostFlowV2,#host #hostFlowSummariesV2{padding:10px;margin:10px 0;border-radius:9px}
+ #host #hostFlowV2 .hf-stage-toggle{padding:10px!important;gap:6px!important}
+ #host #hostFlowV2 .hf-stage-title{font-size:15px!important;gap:6px!important;line-height:1.4!important}
+ #host #hostFlowV2 .hf-stage-title .hf-icon{width:20px;height:20px}
+ #host #hostFlowV2 .hf-stage-body{padding:10px!important}
+ #host #hostFlowV2 .hf-stage:first-of-type .hf-cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+ #host #hostFlowV2 .hf-stage:first-of-type .hf-card{grid-column:span 2;max-width:108px}
+ #host #hostFlowV2 .hf-stage:first-of-type .hf-card:nth-child(4){grid-column:2 / span 2}
+ #host #hostFlowV2 .hf-stage:first-of-type .hf-card:nth-child(5){grid-column:4 / span 2}
+ #host #hostFlowV2 .hf-stage:nth-of-type(2) .hf-card{max-width:108px}
+ #host #hostFlowV2 .hf-card{aspect-ratio:1!important;padding:5px 2px!important;gap:3px!important;min-width:0}
+ #host #hostFlowV2 .hf-card-label{font-size:12px!important;line-height:1.25!important;white-space:nowrap}
+ #host #hostFlowV2 .hf-card-time{font-size:11px!important;line-height:1.2!important}
+ #host #hostFlowV2 .hf-detail{margin:13px auto 0;gap:7px}
+ #host #hostFlowV2 .hf-current{font-size:15px!important;line-height:1.4!important;overflow-wrap:anywhere}
+ #host #hostFlowV2 .hf-clock{font-size:32px!important}
+ #host #hostFlowV2 .hf-progress{height:10px}
+ #host #hostFlowV2 .hf-action{min-height:44px!important;width:100%!important;padding:9px 10px!important;font-size:15px!important}
+ #host #hostFlowSummariesV2 .hf-log-title{font-size:16px!important}
+ #host #hostFlowSummariesV2 .hf-log-row{padding:9px 2px;font-size:13px!important;gap:4px}
+}

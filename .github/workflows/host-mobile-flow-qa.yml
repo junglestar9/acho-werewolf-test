@@ -1,0 +1,15 @@
+name: Host mobile flow QA
+on:
+  push:
+    branches: [qa/host-mobile-flow-20270102]
+jobs:
+  flow:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/host-mobile-flow-qa.cjs
