@@ -1,0 +1,15 @@
+name: Host player list responsive QA
+on:
+  push:
+    branches: [qa/host-player-list-20270102]
+jobs:
+  visual-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node --check crossborder-v1/host-player-list-v1.js && node qa/host-player-list/verify.cjs
