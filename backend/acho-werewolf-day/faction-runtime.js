@@ -40,7 +40,8 @@ export function countLivingFactions(players) {
 /**
  * The confirmed victory conditions are mode-independent:
  * all wolves eliminated => good faction wins;
- * all villagers OR all gods eliminated OR living villagers < living wolves => wolf faction wins.
+ * all villagers OR all gods eliminated => wolf faction wins.
+ * Headcounts, parity, and numerical advantages never end the game.
  * Parity/city/edge settings must not override these agreed rules.
  */
 export function evaluateFactionVictory(players, rules = {}) {
@@ -60,9 +61,6 @@ export function evaluateFactionVictory(players, rules = {}) {
   }
   if (villagers === 0) {
     return { winner: "黑暗阵营", reason: "所有平民均已出局，黑暗阵营获胜！" };
-  }
-  if (villagers < counts.wolves) {
-    return { winner: "黑暗阵营", reason: "存活平民人数少于夜枭，黑暗阵营获胜！" };
   }
   return null;
 }
