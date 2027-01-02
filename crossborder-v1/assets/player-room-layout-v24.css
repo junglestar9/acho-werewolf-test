@@ -116,3 +116,8 @@ body.player-mode:has(#player.player-layout-v24:not(.hidden)) main{width:100%!imp
 #player.player-layout-v24:not(.hidden){max-width:none!important;width:100%!important;margin:0!important}
 #player.player-layout-v24 .player-action-section:not([data-task-period]){background:linear-gradient(135deg,#181510,#100f0c)!important}
 @media(max-width:760px){body.player-mode:has(#player.player-layout-v24:not(.hidden)) main{padding:7px!important}}
+
+/* One saved custom avatar occupies its own slot; show the upload placeholder only when absent. */
+#player.player-layout-v24 #playerAvatarBox .player-avatar-upload[hidden]{display:none!important}
+#player.player-layout-v24 #playerAvatarBox .player-avatar-custom-choice img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important}
+#player.player-layout-v24 #playerAvatarBox .player-avatar-custom-choice{padding:0!important}

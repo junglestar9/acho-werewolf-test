@@ -1,0 +1,21 @@
+name: Projection aperture and avatar slot and host status verification
+on:
+  push:
+    branches: [qa/projection-aperture-avatar-slot-20270102]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --check crossborder-v1/assets/projection-avatar-aperture.js
+      - run: node --test tests/static-invariants.test.cjs
+      - run: npm install --prefix /tmp/layout-test playwright
+      - run: /tmp/layout-test/node_modules/.bin/playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/layout-test-server.log 2>&1 &
+          NODE_PATH=/tmp/layout-test/node_modules node tests/player-avatar-slot-qa.cjs
+          NODE_PATH=/tmp/layout-test/node_modules node tests/projection-avatar-aperture-qa.cjs
