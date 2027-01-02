@@ -3300,11 +3300,14 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   if(fitted){
    // Move rows apart only as far as the unchanged plaque size and obstacles permit.
    const maxRowGap=count>1?Math.max(minimumRowGap,height-2*margin-2*seatHeight):0;
-   const desiredGap=minimumRowGap+(maxRowGap-minimumRowGap)*verticalProgress;
-   let lo=minimumRowGap,hi=desiredGap,chosen=fitted;
-   if(desiredGap>lo){const direct=tryFit(seatWidth,gap,desiredGap);if(direct){lo=desiredGap;chosen=direct}else for(let k=0;k<10;k++){const mid=(lo+hi)/2,attempt=tryFit(seatWidth,gap,mid);if(attempt){lo=mid;chosen=attempt}else hi=mid}}
+   // First determine the actual safe maximum, then map the entire slider to
+   // that range; the second half of the slider must not be a dead zone.
+   let safeMax=minimumRowGap,hi=maxRowGap,maxFit=fitted;
+   if(hi>safeMax){const direct=tryFit(seatWidth,gap,hi);if(direct){safeMax=hi;maxFit=direct}else for(let k=0;k<10;k++){const mid=(safeMax+hi)/2,attempt=tryFit(seatWidth,gap,mid);if(attempt){safeMax=mid;maxFit=attempt}else hi=mid}}
+   const desiredGap=minimumRowGap+(safeMax-minimumRowGap)*verticalProgress;
+   let chosen=verticalProgress>=1?maxFit:tryFit(seatWidth,gap,desiredGap)||fitted;
    top=chosen.top;bottom=chosen.bottom;
-   const slider=$('psSeatRowGap');if(slider)slider.title=lo+.75<desiredGap?'已达到当前铭牌大小允许的上下间距':'';
+   const slider=$('psSeatRowGap');if(slider)slider.title=safeMax-minimumRowGap<.75?'当前铭牌已占满可用高度，缩小铭牌可增大间距':'';
   }
   const horizontalSlider=$('psSeatGap');if(horizontalSlider)horizontalSlider.title=gap+.75<requestedGap?'已达到当前铭牌大小允许的左右间距':'';
   const leftInset=Math.max(0,(available-(columns*seatWidth+(columns-1)*gap))/2);
