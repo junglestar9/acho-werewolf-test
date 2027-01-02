@@ -8,7 +8,7 @@
  root.classList.add('player-layout-v24');
  const logo=document.createElement('img');logo.src='assets/entry-gothic/lobby-title.png';logo.alt='狼声夜宴';logo.className='player-room-brand';logo.width=1910;logo.height=823;head.querySelector('h2').replaceWith(logo);head.insertBefore(info,$('playerExit'));
  root.insertBefore(section,identity);
- const current=document.createElement('div');current.className='player-live-task';current.innerHTML='<div class="task-eyebrow">当前任务</div><h2 id="playerTaskActualTitle">等待开局</h2><div id="playerTaskActualNote" hidden></div><div id="playerTaskActualClock" hidden>剩余 <b></b> <span>秒</span></div><button type="button" id="playerTaskLaunch" hidden>开始操作</button><div id="playerTaskActualResult" hidden></div>';
+ const current=document.createElement('div');current.className='player-live-task';current.innerHTML='<div class="task-eyebrow">当前任务</div><h2 id="playerTaskActualTitle">正在同步房间</h2><div id="playerTaskActualNote" hidden></div><div id="playerTaskActualClock" hidden>剩余 <b></b> <span>秒</span></div><button type="button" id="playerTaskLaunch" hidden>开始操作</button><div id="playerTaskActualResult" hidden></div>';
  section.prepend(current);
  const profile=document.createElement('div');profile.className='player-compact-profile';profile.innerHTML='<div class="player-actual-avatar"><img alt="当前头像" hidden><span>玩家</span></div><div class="player-profile-text"><strong id="playerDisplayName">玩家</strong><button id="playerAvatarToggle" type="button" class="alt" aria-expanded="false" aria-controls="playerAvatarBox">更换头像</button></div>';
  side.prepend(profile);$('playerAvatarBox').classList.add('player-avatar-collapsed');
@@ -29,13 +29,27 @@
  document.addEventListener('click',e=>{if(e.target.closest?.('#identityRevealConfirm'))queueMicrotask(()=>{if(currentKey&&openedKey!==currentKey)open()})});
  const clockText=(n,minutes)=>minutes?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):String(n);
  const tick=()=>{if(!state||root.classList.contains('hidden')){clock.hidden=true;ring.hidden=true;if(dialog.open)close();return}const n=state.deadline?Math.max(0,Math.ceil((state.deadline-(state.paused?state.sample:Date.now()+state.offset))/1000)):0;clock.hidden=!state.deadline;clock.querySelector('b').textContent=clockText(n,state.minutes);clock.querySelector('span').hidden=state.minutes;ring.hidden=!state.deadline;ring.querySelector('b').textContent=clockText(n,false);ring.classList.toggle('preparing',state.preparing);ring.style.setProperty('--progress',Math.min(100,100*n/Math.max(1,state.duration))+'%');clock.classList.toggle('preparing',state.preparing);};
+ function renderProfile(m={}){
+  $('playerDisplayName').textContent=m.name||'玩家';
+  const av=profile.querySelector('img'),fallback=profile.querySelector('.player-actual-avatar span'),src=typeof m.avatar==='string'&&/^(data:image\/(?:webp|png|jpe?g|gif|avif);base64,|https:\/\/)/i.test(m.avatar)?m.avatar:'';
+  if(src){if(av.getAttribute('src')!==src)av.src=src;av.hidden=false;fallback.hidden=true}else{av.removeAttribute('src');av.hidden=true;fallback.hidden=false;fallback.textContent=(m.name||'玩家').slice(0,1)}
+
+ }
+ function hydrateSession(m={},roomCode){
+  if(!roomCode||!m)return;
+  renderProfile(m);
+  const context=String(roomCode)+'|'+String(m.id||m.seat||'');
+  if(!state||lastContext!==context){
+   info.textContent='房间 '+roomCode+(m.seat?' · '+m.seat+' 号':'')+' · 正在同步';
+   $('playerTaskActualTitle').textContent='正在同步房间';
+   launch.hidden=true;
+  }
+ }
  const beforeActions=()=>{restore()};
  function afterState(d,now,roomCode){
   const p=d.publicState||{},m=d.me||{},phase=p.phase||'waiting',context=String(roomCode||'')+'|'+String(m.id||m.seat||'');
   if(context!==lastContext||p.status==='waiting'){previousVote=null;previousPhase='';openedKey='';lastContext=context;result.hidden=true}
-  $('playerDisplayName').textContent=m.name||'玩家';
-  const av=profile.querySelector('img'),fallback=profile.querySelector('.player-actual-avatar span'),src=typeof m.avatar==='string'&&/^(data:image\/(?:webp|png|jpe?g|gif|avif);base64,|https:\/\/)/i.test(m.avatar)?m.avatar:'';
-  if(src){if(av.getAttribute('src')!==src)av.src=src;av.hidden=false;fallback.hidden=true}else{av.removeAttribute('src');av.hidden=true;fallback.hidden=false;fallback.textContent=(m.name||'玩家').slice(0,1)}
+  renderProfile(m);
   // Use the existing room status text; move the nickname into the dedicated profile only.
   if(p.status!=='ended'){const stage=p.status==='waiting'?'等待中':d.paused?'已暂停':phase==='opening'?'开局操作':phase==='night'?'第 '+(p.round||1)+' 夜':phase==='hunter'?'游侠反击':phase==='runoff'?'第 '+(p.round||1)+' 天 · 加投':phase==='voting'?'第 '+(p.round||1)+' 天 · 投票':'第 '+(p.round||1)+' 天 · 白天';info.textContent='房间 '+roomCode+' · '+m.seat+' 号 · '+stage}
   const nodes=[],add=(node,profile=false)=>{if(node&&!nodes.some(x=>x.node===node))nodes.push({node,profile})};
@@ -91,5 +105,5 @@
   else{restore();if(dialog.open)dialog.close()}
  }
  // The existing player renderer calls these hooks; no API calls or game-state mutations occur here.
- window.AchoPlayerRoomLayout={beforeActions,afterState};
+ window.AchoPlayerRoomLayout={beforeActions,afterState,hydrateSession};
 })();
