@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "原6种觉醒任选3的20个基础组合已通过，包含万镜的10组分别补齐其他4种目标职业，共60个实测场景。每个觉醒仅1人持有；无额外效果，斩击必需母卡和转瞬除外，真实接口、完整胜负投票。；寻香魅影所有持有者原职业与组合（包括万镜的目标职业）交叉实测，已完成的原言灵师分支保留，不重复。",
-  "updated": "2027-01-02T01:23:54.992Z",
+  "updated": "2027-01-02T01:28:49.611Z",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -2450,8 +2450,15 @@
       "mirrorTargetName": "游侠",
       "scentHolderRole": "wolf",
       "scentHolderRoleName": "夜枭",
-      "status": "pending",
-      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+      "status": "passed",
+      "notes": "15 independent players: invalid wolf scent consumed without extra power, native wolf votes four nights, random silence targeted mirror holder8 original villager; independent copied ranger retaliation shot14 still works, marked used, light victory isolated cleanup.",
+      "room": "857365",
+      "votes": "40/40",
+      "conflicts": 0,
+      "sourceBaseCommit": "0655f8489e612ef1ee463579fcc3dbfc7477539b",
+      "sourceFile": "qa/awakening-combinations/runners/awakening-scent-invalid-mirror-silence-flame-qa.cjs",
+      "sourceSha256": "42764560851a2944c58ae6eeda61dd615691bfa87695d294bcbc269918cb7446",
+      "execution": "private cloud actual hosted Acho API"
     },
     {
       "key": "AW-001+AW-002+AW-005@hunter#scent-villager",
