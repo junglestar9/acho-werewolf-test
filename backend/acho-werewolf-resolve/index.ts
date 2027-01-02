@@ -1,3 +1,4 @@
+import { flameV2,activateFlameGrace,flameTargetBlocked,dueFlamePlayers,endFlameGrace } from "./flame-grace.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isWolfFactionMember, evaluateFactionVictory, getFactionAlignment } from "./acho-werewolf-effects/faction-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
@@ -68,7 +69,7 @@ Deno.serve(async req=>{
   const livingWolfFaction=players.filter((p:any)=>alive(p)&&isWolfFactionMember(p));
   const wolves=livingWolfFaction.length===1?livingWolfFaction:livingWolfFaction.filter((p:any)=>p.factionAlias!=="反水者");
   const voteType=e.wolfVoteFinalType||(e.wolfRunoff?"wolf_runoff_vote":"wolf_vote");
-  const wolfVotes=actions.filter((a:any)=>a.type===voteType&&wolves.some((p:any)=>p.id===a.playerId)&&players.some((p:any)=>p.id===a.targetPlayerId&&alive(p)));
+  const wolfVotes=actions.filter((a:any)=>a.type===voteType&&wolves.some((p:any)=>p.id===a.playerId)&&players.some((p:any)=>p.id===a.targetPlayerId&&alive(p)&&!flameTargetBlocked(e,p)));
   const counts:Record<string,number>={};
   for(const a of wolfVotes)counts[a.targetPlayerId]=(counts[a.targetPlayerId]||0)+1;
   const values=Object.values(counts),max=values.length?Math.max(...values):0;
@@ -79,7 +80,7 @@ Deno.serve(async req=>{
   const wolfAttackVoters=wolfTargetId?wolfVotes.filter((a:any)=>String(a.targetPlayerId)===String(wolfTargetId)).map((a:any)=>String(a.playerId)):[];
   const wolfAttackSourceId=wolfAttackVoters.length?wolfAttackVoters[Math.floor(Math.random()*wolfAttackVoters.length)]:null;
   const save=actions.find((a:any)=>a.type==="witch_save");
-  const poison=actions.find((a:any)=>a.type==="witch_poison");
+  const poison=actions.find((a:any)=>a.type==="witch_poison"&&!flameTargetBlocked(e,players.find((p:any)=>p.id===a.targetPlayerId)));
   const deaths:{id:string;reason:string}[]=[];
   const updates:any[]=[];
   const publicEvents:string[]=[];
@@ -183,7 +184,7 @@ Deno.serve(async req=>{
   const addAttack=(targetId:string,reason:string,attackType:string,sourcePlayerId:string|null=null)=>{
    let target=players.find((p:any)=>String(p.id)===String(targetId)&&alive(p));
    let source=sourcePlayerId?players.find((p:any)=>String(p.id)===String(sourcePlayerId)&&alive(p)):null;
-   if(!target||deaths.some(d=>d.id===target.id))return;
+   if(!target||deaths.some(d=>d.id===target.id)||(["knife","poison"].includes(attackType)&&flameTargetBlocked(e,target)))return;
    // 同时持有不信并启用反弹时，按发牌顺序优先处理第一张符合本次攻击条件的卡。
    const reboundFlameInteraction=!!(reboundFlameRule&&hasEnabledRebound(target)&&hasAvailableFlame(source)&&conflictScopeMatches(target,source));
    if(reboundFlameInteraction){
@@ -204,7 +205,7 @@ Deno.serve(async req=>{
     effectEvents.push({audience:"screen",event_type:"effect_card_rebound",payload:{fromSeat:target.seat,toSeat:source.seat,attackType}});
     publicEvents.push("反弹生效，攻击已反向传递");
     const previous=target;target=source;source=previous;
-    if(deaths.some(x=>x.id===target.id))return;
+    if(deaths.some(x=>x.id===target.id)||(["knife","poison"].includes(attackType)&&flameTargetBlocked(e,target)))return;
     currentReason="被反弹攻击击中出局";
     while(source&&alive(source)&&!deaths.some(x=>String(x.id)===String(source.id))){
      const defense=applyFirstAssignedDefense(target,attackType,source);
@@ -213,7 +214,7 @@ Deno.serve(async req=>{
      effectEvents.push({audience:"screen",event_type:"effect_card_rebound",payload:{fromSeat:target.seat,toSeat:source.seat,attackType}});
      publicEvents.push("反弹生效，攻击已反向传递");
      const previousTarget=target;target=source;source=previousTarget;
-     if(deaths.some(x=>x.id===target.id))return;
+     if(deaths.some(x=>x.id===target.id)||(["knife","poison"].includes(attackType)&&flameTargetBlocked(e,target)))return;
      currentReason="被反弹攻击击中出局";
     }
    }
@@ -238,7 +239,7 @@ Deno.serve(async req=>{
   delete e.pendingNightResolvedDeaths;delete e.pendingNightPublicEvents;if(Array.isArray(e.pendingNightDeaths)){deaths.splice(0,deaths.length,...e.pendingNightDeaths);delete e.pendingNightDeaths;}if(Array.isArray(e.pendingNightEffectEvents)){effectEvents.splice(0,effectEvents.length,...e.pendingNightEffectEvents);delete e.pendingNightEffectEvents;}
   for(const d of deaths){
    const p=players.find((x:any)=>x.id===d.id);
-   if(!p||!alive(p))continue;
+   if(!p||!alive(p)||(e.pendingNightFlameProtectedTargets||[]).includes(String(p.id))||(["knife","poison"].includes(d.attackType)&&flameTargetBlocked(e,p)))continue;
    const prior=(e.awakeningGuardResolutions||{})[p.id];
    const scentShooterSacrifice=d.attackType==="scent_shooter_sacrifice";
    const guard=scentShooterSacrifice||prior?null:(Array.isArray(e.awakeningGuards)?e.awakeningGuards:[]).find((g:any)=>g.targetPlayerId===p.id&&!g.used&&!g.triggered&&players.some((x:any)=>x.id===g.guardianPlayerId&&alive(x)));
@@ -263,6 +264,11 @@ Deno.serve(async req=>{
    }
    const flameChoice=actualDeath.awakeningSkillChoices?.["AW-006"]||actualDeath.privateState?.awakeningSkillChoices?.["AW-006"]||{};
    if(!scentShooterSacrifice&&flameChoice.enabled===true&&e.awakeningFlameUsed?.[String(actualDeath.id)]!==true){
+    if(flameV2(e)&&activateFlameGrace(e,actualDeath,"night",actualReason,"night",effectEvents)){
+     e.pendingNightFlameProtectedTargets=[...new Set([...(e.pendingNightFlameProtectedTargets||[]),String(p.id)])];
+     if(prior)delete e.awakeningGuardResolutions[p.id];
+     continue;
+    }
     const pending={requestId:crypto.randomUUID(),playerId:actualDeath.id,seat:actualDeath.seat,name:actualDeath.name,reason:actualReason,source:"night",round:Number(e.round||1),phase:"night",createdAt:new Date().toISOString()};
     e.pendingAwakeningFlame=pending;e.pendingHunters=pendingHunters;e.pendingNightResolvedDeaths=resolvedDeaths;e.pendingNightPublicEvents=publicEvents;e.pendingNightDeaths=deaths.map((d:any)=>({...d}));e.pendingNightEffectEvents=effectEvents.map((x:any)=>({...x}));
     const hostState={...(r.host_state||{}),pendingAwakeningFlame:pending};
@@ -272,6 +278,7 @@ Deno.serve(async req=>{
     return out({ok:true,status:r.status,phase:r.phase,pendingAwakeningFlame:{requestId:pending.requestId,playerSeat:pending.seat,reason:pending.reason},version:flameVersion});
    }
    if(prior)delete e.awakeningGuardResolutions[p.id];
+   endFlameGrace(e,actualDeath,"other_death",effectEvents);
    actualDeath.alive=false;actualDeath.eliminatedRound=Number(e.round||1);invalidatePendingLegacy(e,actualDeath);
    if(String(actualDeath.awakeningBaseRole||actualDeath.privateState?.awakeningBaseRole||actualDeath.originalRole||actualDeath.role)==="witch"&&(actualDeath.awakeningSkillChoices?.["AW-002"]||actualDeath.privateState?.awakeningSkillChoices?.["AW-002"])?.enabled===true)actualDeath.awakeningScentDeathRound=Number(e.round||1);
    if(actualDeath.id!==p.id){d.id=actualDeath.id;d.reason=actualReason;}
@@ -281,7 +288,15 @@ Deno.serve(async req=>{
    const hasHunterSkill=(actualDeath.role==="hunter"||actualDeath.copiedRole==="hunter"||actualDeath.stolenRoleSkill==="hunter"||actualDeath.privateState?.stolenRoleSkill==="hunter"||actualDeath.privateState?.borrowedSkill?.role==="hunter")&&!(actualDeath.privateState?.borrowedSkillLock?.role==="hunter"&&Number(actualDeath.privateState?.borrowedSkillLock?.round)===Number(e.round||1)&&(actualDeath.privateState?.borrowedSkillLock?.source!=="YIHUA"||r.phase==="night"));
    if(hasHunterSkill&&(d.reason!=="昨夜中毒出局"||(e.rules||{}).hunterPoisonShot===true))pendingHunters.push(actualDeath.seat);
   }
-  delete e.pendingNightResolvedDeaths;delete e.pendingNightPublicEvents;
+  delete e.pendingNightResolvedDeaths;delete e.pendingNightPublicEvents;delete e.pendingNightFlameProtectedTargets;
+  // Complete the extra night first, then force the scheduled expiry before victory is evaluated.
+  for(const p of dueFlamePlayers(e,players,"night")){
+   endFlameGrace(e,p,"expired",effectEvents);p.alive=false;p.is_alive=false;p.eliminatedRound=Number(e.round||1);invalidatePendingLegacy(e,p);
+   if(String(p.awakeningBaseRole||p.privateState?.awakeningBaseRole||p.originalRole||p.role)==="witch"&&(p.awakeningSkillChoices?.["AW-002"]||p.privateState?.awakeningSkillChoices?.["AW-002"])?.enabled===true)p.awakeningScentDeathRound=Number(e.round||1);
+   const existing=updates.find((u:any)=>String(u.player_id)===String(p.id));if(existing)existing.is_alive=false;else updates.push({player_id:p.id,is_alive:false});
+   resolvedDeaths.push({id:p.id,reason:"烈焰重生延寿期满"});publicEvents.push("玩家出局");
+   effectEvents.push({audience:"host",event_type:"player_eliminated",payload:{playerId:p.id,seat:p.seat,name:p.name,reason:"烈焰重生延寿期满",round:Number(e.round||1)}},{audience:"screen",event_type:"player_eliminated",payload:{seat:p.seat,name:p.name,reason:"玩家出局",round:Number(e.round||1)}});
+  }
   if(!resolvedDeaths.length&&!publicEvents.length)publicEvents.push("昨夜是平安夜");
   e.lastNight={wolfTargetId,witchSave:!!save,poisonTargetId:poison?.targetPlayerId||null,deaths:resolvedDeaths.map(d=>({playerId:d.id,reason:d.reason})),wolfTied};
   const playerLabel=(id:string)=>{const p=players.find((x:any)=>x.id===id);return p?{playerId:p.id,seat:p.seat,name:p.name}:null;};
