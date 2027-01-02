@@ -62,10 +62,32 @@
   ctx.putImageData(matte,0,0);
   return {url:canvas.toDataURL('image/png'),bounds:aperture.bounds};
  }
+ // The screen API intentionally redacts customAvatar. Classify the *displayed*
+ // image locally instead: opaque, full-bleed photos need the aperture fit; alpha
+ // cutout art keeps its configured diameter. No additional network requests.
+ const opacityCache=new Map();
+ function classifyImage(image){
+  const source=image?.currentSrc||image?.getAttribute('src')||'';if(!source)return Promise.resolve(false);
+  if(opacityCache.has(source))return opacityCache.get(source);
+  const task=(async()=>{
+   try{
+    await image.decode();if(!image.naturalWidth||!image.naturalHeight)return false;
+    const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,32,32);
+    const pixels=ctx.getImageData(0,0,32,32).data;let edge=0,edgeOpaque=0,totalOpaque=0;
+    for(let y=0;y<32;y++)for(let x=0;x<32;x++){const opaque=pixels[(y*32+x)*4+3]>=230;if(opaque)totalOpaque++;if(x<2||x>=30||y<2||y>=30){edge++;if(opaque)edgeOpaque++}}
+    return edgeOpaque/edge>=.90&&totalOpaque/1024>=.90;
+   }catch{return false}
+  })();
+  opacityCache.set(source,task);if(opacityCache.size>48)opacityCache.delete(opacityCache.keys().next().value);
+  return task;
+ }
  function apply(root,value){
   if(!root)return;
   for(const layer of root.querySelectorAll('.ps-avatar-aperture')){
    layer.classList.toggle('has-aperture',!!value);
+   const image=layer.querySelector('.ps-avatar img'),avatar=image?.closest('.ps-avatar');
+   if(image&&avatar&&value){const source=image.currentSrc||image.getAttribute('src');classifyImage(image).then(full=>{if(avatar.isConnected&&source===(image.currentSrc||image.getAttribute('src')))avatar.classList.toggle('is-full-bleed-avatar',full)})}
    if(value){
     layer.style.setProperty('--avatar-aperture','url("'+value.url+'")');
     for(const [key,number] of Object.entries(value.bounds))layer.style.setProperty('--aperture-'+key,number.toFixed(4)+'%');

@@ -14,15 +14,15 @@
  max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:inherit!important;transform:none!important
 }
 /* On custom photos the detected aperture, not the old generic circle, defines the visible shape. */
-#psPreviewSeats .ps-avatar-aperture.has-aperture .ps-avatar.is-custom-avatar{
+#psPreviewSeats .ps-avatar-aperture.has-aperture .ps-avatar.is-full-bleed-avatar{
  left:var(--aperture-x)!important;top:var(--aperture-y)!important;width:var(--aperture-w)!important;height:var(--aperture-h)!important;
  max-width:none!important;aspect-ratio:auto!important;clip-path:none!important;border-radius:0!important
 }
-#psPreviewSeats .ps-avatar-aperture.has-aperture .ps-avatar.is-custom-avatar img{border-radius:0!important;clip-path:none!important}
+#psPreviewSeats .ps-avatar-aperture.has-aperture .ps-avatar.is-full-bleed-avatar img{border-radius:0!important;clip-path:none!important}
 #psPreviewSeats .ps-seat>.ps-avatar-out-anchor{
  position:absolute!important;left:var(--x,50%);top:var(--y,50%);width:0!important;height:0!important;
  overflow:visible!important;z-index:8!important;pointer-events:none;transform:translate(-50%,-50%)!important
 }
-#psPreviewSeats .ps-seat:has(.ps-avatar-aperture.has-aperture .is-custom-avatar)>.ps-avatar-out-anchor{
+#psPreviewSeats .ps-seat:has(.ps-avatar-aperture.has-aperture .is-full-bleed-avatar)>.ps-avatar-out-anchor{
  left:var(--custom-mask-x,var(--x,50%))!important;top:var(--custom-mask-y,var(--y,50%))!important
 }
