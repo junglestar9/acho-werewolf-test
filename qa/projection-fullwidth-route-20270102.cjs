@@ -14,18 +14,22 @@ try { for(const [width,height,mobile] of [[1366,900,false],[1024,768,false],[390
  for(const id of expected) assert.equal(await page.locator('#'+id).count(),1,id);
  const assertFullWidth=async()=>{const dims=await sections.evaluateAll(els=>els.map(e=>({width:e.getBoundingClientRect().width,x:e.getBoundingClientRect().x,container:e.parentElement.clientWidth-parseFloat(getComputedStyle(e.parentElement).paddingLeft||0)-parseFloat(getComputedStyle(e.parentElement).paddingRight||0)})));for(const d of dims){assert(Math.abs(d.width-d.container)<=3, 'not full width '+width+' '+JSON.stringify(dims));assert(Math.abs(d.x-dims[0].x)<=2,'not same column');}};await assertFullWidth();
  for(const [i,ids] of [[0,['psBgMode','psSeatGap']],[1,['psDefaultAvatarFile','psPlateFile']],[2,['psInfoFrameFile','psTitleImageFile']],[3,['psDanmakuFrameFile','psDanmakuSize']]]) {
-  await sections.nth(i).locator('summary').click();await page.waitForTimeout(80);
+  await sections.nth(i).locator('summary').click();await page.waitForTimeout(80); const hints=await sections.nth(i).locator('.ps-accordion-body p.muted:not([id])').evaluateAll(els=>els.every(x=>getComputedStyle(x).display==='none'));assert(hints,'redundant hints shown');
   assert.equal(await page.locator('.ps-live-group[open]').count(),1); await assertFullWidth();
   for(const id of ids) assert.equal(await page.locator('#'+id).isVisible(),true,id);
   assert.equal(await sections.nth(i).evaluate(el=>el.scrollWidth<=el.clientWidth+2),true,'overflow at '+width+' group '+i);
  }
+ await sections.nth(2).locator('summary').click(); await page.waitForTimeout(80);
+ const checkbox=page.locator('#psShowRound');const toggleStyle=await checkbox.evaluate(x=>({grid:getComputedStyle(x).gridColumnStart,appearance:getComputedStyle(x).appearance}));assert.equal(toggleStyle.grid,'2');assert.equal(toggleStyle.appearance,'none');
+ const checked=await checkbox.isChecked();await checkbox.click();assert.equal(await checkbox.isChecked(),!checked);await checkbox.click();assert.equal(await checkbox.isChecked(),checked);
+ assert.equal(await page.locator('#psInfoFrameStatus').evaluate(x=>x.getBoundingClientRect().width<=2),true);
  await page.locator('#psPreviewEndgameMode').click();
  await page.waitForTimeout(150);
  assert.equal(await page.locator('#psEndgameSettings').isVisible(),true,'end mode');
  assert.equal(await sections.first().isVisible(),false);
  assert.equal(await page.locator('#psEndgameWinnerSwitch').isVisible(),true);
  await page.locator('#psEndgameSettings>details').first().locator('summary').click();
- assert.equal(await page.locator('#egLightBgFile').isVisible(),true);
+ assert.equal(await page.locator('#egLightBgFile').isVisible(),true); assert.equal(await page.locator('#egLightBgFile').evaluate(x=>getComputedStyle(x.parentElement).display),'grid'); assert(await page.locator('#psEndgameSettings .ps-accordion-body p.muted:not([id])').evaluateAll(els=>els.every(x=>getComputedStyle(x).display==='none')));
  await page.locator('#psPreviewLiveMode').click(); await page.waitForTimeout(100);
  assert.equal(await sections.first().isVisible(),true);
  assert.equal(await page.locator('#psEndgameSettings').isVisible(),false);

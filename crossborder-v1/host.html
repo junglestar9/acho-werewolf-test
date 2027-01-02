@@ -4391,4 +4391,28 @@ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-fields input:
  #hostPageProjectionSettings .ps-live-group .ps-group-body{grid-template-columns:minmax(0,1fr);gap:15px;padding:12px}
  #hostPageProjectionSettings .ps-live-group .ps-group-section+.ps-group-section{border-left:0;border-top:1px solid #6e5b394f;padding-left:0;padding-top:15px}
 }
+
+/* Projection studio controls: uniform columns, minimal copy, explicit toggles. */
+#hostPageProjectionSettings .projection-settings .ps-accordion-title small{display:none!important}
+#hostPageProjectionSettings .projection-settings .ps-accordion-body p.muted:not([id]){display:none!important}
+#hostPageProjectionSettings .projection-settings :is(#psDayFileStatus,#psNightFileStatus,#psDefaultAvatarStatus,#psPlateStatus,#psPlateBgStatus,#psInfoFrameStatus,#psTitleImageStatus,#psDanmakuFrameStatus){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+#hostPageProjectionSettings .projection-settings .ps-accordion-body label{font-size:14px;line-height:1.45;min-width:0}
+#hostPageProjectionSettings .projection-settings .ps-accordion-body label:has(>input[type=file],>select,>input[type=range]),
+#hostPageProjectionSettings #psEndgameSettings .eg-upload-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)!important;align-items:center!important;gap:10px!important;margin:12px 0!important}
+#hostPageProjectionSettings .projection-settings .ps-accordion-body :is(label,.eg-upload-row)>:is(input[type=file],select,input[type=range]){width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#hostPageProjectionSettings .projection-settings .ps-accordion-body input[type=file]{padding:7px!important;font-size:13px!important;min-height:42px}
+#hostPageProjectionSettings .projection-settings .ps-accordion-body label:has(>input[type=checkbox]){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;min-height:32px;gap:12px!important}
+#hostPageProjectionSettings .projection-settings .ps-accordion-body label>input[type=checkbox]{grid-column:2;grid-row:1;justify-self:end;appearance:none!important;width:36px!important;height:20px!important;flex:none!important;margin:0!important;padding:0!important;border:1px solid #756749!important;border-radius:999px!important;background:#1c242c!important;position:relative!important;cursor:pointer;box-shadow:inset 0 1px 3px #0006}
+#hostPageProjectionSettings .projection-settings .ps-accordion-body label>input[type=checkbox]::before{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#92918a;transition:transform .15s,background .15s}
+#hostPageProjectionSettings .projection-settings .ps-accordion-body label>input[type=checkbox]:checked{background:#806238!important;border-color:#d6b674!important}
+#hostPageProjectionSettings .projection-settings .ps-accordion-body label>input[type=checkbox]:checked::before{transform:translateX(16px);background:#f2dfa8}
+#hostPageProjectionSettings .projection-settings .ps-accordion-body label>input[type=checkbox]:focus-visible{outline:2px solid #e0b86c;outline-offset:3px}
+#hostPageProjectionSettings .projection-settings .ps-group-title{margin-bottom:14px}
+#hostPageProjectionSettings .projection-settings .projection-studio-actions{gap:9px}
+#hostPageProjectionSettings .projection-settings .ps-default-avatar-item>small{display:none!important}
+@media(max-width:760px),(pointer:coarse){
+ #hostPageProjectionSettings .projection-settings .ps-accordion-body label:has(>input[type=file],>select),
+ #hostPageProjectionSettings #psEndgameSettings .eg-upload-row{grid-template-columns:minmax(0,1fr)!important;gap:7px!important}
+ #hostPageProjectionSettings .projection-settings .ps-accordion-body label:has(>input[type=range]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+}
 </style>
