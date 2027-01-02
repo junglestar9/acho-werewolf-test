@@ -3404,7 +3404,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  function closeProjectionLayoutEditor(commit=false){const changed=restoreProjectionLayoutEditor(commit===true);$('psLayoutEditorDialog').close();return changed}
  $('psLayoutEditorClose')?.addEventListener('click',()=>closeProjectionLayoutEditor(false));
  $('psLayoutEditorApply')?.addEventListener('click',async()=>{if(closeProjectionLayoutEditor(true))await save()});
- $('psLayoutEditorDialog')?.addEventListener('close',()=>restoreProjectionLayoutEditor(false));
+ $('psLayoutEditorDialog')?.addEventListener('close',()=>{if(!$('psLayoutEditorDialog')?.open&&projectionEditorOrigin)restoreProjectionLayoutEditor(false)});
  $('psLayoutResetSeats')?.addEventListener('click',()=>{const count=String(root.querySelectorAll('.ps-seat').length);if(Number(count)>0){settings.seatRowPositions={top:null,bottom:null};updateSeatGroupGeometry()}});
  for(const [id,kind,key] of [['psLayoutSeatGap','gap','seatGap'],['psLayoutSeatSize','size','seatSize'],['psLayoutTitleWidth','title','width'],['psLayoutInfoWidth','info','width'],['psLayoutInfoHeight','info','height']]){
   $(id)?.addEventListener('input',e=>{const value=Number(e.target.value);if(kind==='size')settings.seatSize=normalizeSeatSize(value);else if(kind==='gap')settings.seatGap=normalizeSeatGap(value);else if(kind==='title')settings.title={...defaults.title,...settings.title,[key]:value};else settings.infoFrame={...defaults.infoFrame,...settings.infoFrame,[key]:value};apply()});
