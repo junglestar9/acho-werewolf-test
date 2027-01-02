@@ -3,7 +3,7 @@
   "project": "Acho QA Copy",
   "projectRef": "qhvndqlkoqvtleobukky",
   "scope": "原6种觉醒任选3的20个基础组合已通过，包含万镜的10组分别补齐其他4种目标职业，共60个实测场景。每个觉醒仅1人持有；无额外效果，斩击必需母卡和转瞬除外，真实接口、完整胜负投票。；寻香魅影所有持有者原职业与组合（包括万镜的目标职业）交叉实测，已完成的原言灵师分支保留，不重复。",
-  "updated": "2027-01-02T07:34:12.646Z",
+  "updated": "2027-01-02T07:43:39.589Z",
   "combinations": [
     {
       "key": "AW-001+AW-002+AW-003",
@@ -1508,8 +1508,15 @@
       ],
       "scentHolderRole": "witch",
       "scentHolderRoleName": "掌药者",
-      "status": "pending",
-      "notes": "按寻香魅影持有者原职业真实验证，各职业分支独立；掌药者第5回合复活、游侠主动狙击及自身死亡、夜枭/平民失效并消耗机会；其余搭配均实际触发。"
+      "status": "passed",
+      "notes": "20 independent players five nights; slash9 mother/transient independently consumed on14,15; guard10 protected11 night2 and normal later attack; scent witch5 death night1 revived round5 with native potions still disabled; natural light victory; 70/70 votes zero conflict, isolated room ended.",
+      "room": "793311",
+      "votes": "70/70",
+      "conflicts": 0,
+      "sourceBaseCommit": "5802189c77ef2d8ce53c57cca9a2e5acb3bc01e8",
+      "sourceFile": "qa/awakening-combinations/runners/awakening-scent-witch-no-mirror-slash-guard-qa.cjs",
+      "sourceSha256": "5dd4f94f6a718808c4a9fefd2be539284ad1e8ddb8466a547acbc37fc4302742",
+      "execution": "private cloud actual hosted Acho API"
     },
     {
       "key": "AW-002+AW-003+AW-004#scent-hunter",
