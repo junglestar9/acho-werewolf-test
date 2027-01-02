@@ -1,0 +1,23 @@
+name: Warm black and gold modal theme QA
+on:
+  push:
+    branches: [qa/modal-warm-theme-20270103]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/static-invariants.test.cjs tests/main-release.test.cjs tests/flame-grace-v2.test.cjs tests/victory-elimination-only.test.cjs tests/connection-grace.test.cjs tests/room-compact.test.cjs tests/avatar-sync.test.cjs tests/login-fast.test.cjs tests/game-timing-settings.test.cjs
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+      - run: npm install --prefix /tmp/modal-theme playwright && /tmp/modal-theme/node_modules/.bin/playwright install chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/modal-theme.log 2>&1 &
+          NODE_PATH=/tmp/modal-theme/node_modules node tests/confirm-dialog-theme-browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: warm-black-gold-modal-preview
+          path: modal-preview/

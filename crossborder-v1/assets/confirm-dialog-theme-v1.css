@@ -1,0 +1,138 @@
+/* Shared warm black/gold confirmation theme. Match the existing leave-room dialog. */
+:root{
+ --acho-confirm-bg:radial-gradient(ellipse at 50% 0%,rgba(104,73,47,.32),transparent 58%),linear-gradient(155deg,#17151a 0%,#090a10 100%);
+ --acho-confirm-border:rgba(190,157,100,.72);
+ --acho-confirm-title:#e6cf9f;
+ --acho-confirm-text:#e8dfcc;
+ --acho-confirm-muted:#b9b0a1;
+ --acho-confirm-action:linear-gradient(135deg,#8b6938,#5d4028);
+ --acho-confirm-shadow:0 22px 70px rgba(0,0,0,.72),inset 0 0 24px rgba(180,143,86,.08);
+}
+.modal-backdrop{background:rgba(0,0,0,.76)!important;backdrop-filter:blur(4px)}
+.modal-backdrop>.modal-card,
+.avatar-preview-backdrop>.avatar-preview-dialog,
+#player .player-rule-dialog,
+dialog.host-credential-dialog,
+dialog.projection-editor-dialog,
+dialog.effect-card-dialog{
+ background:var(--acho-confirm-bg)!important;color:var(--acho-confirm-text)!important;
+ border:1px solid var(--acho-confirm-border)!important;border-radius:16px!important;
+ box-shadow:var(--acho-confirm-shadow)!important;
+}
+dialog:is(.host-credential-dialog,.projection-editor-dialog,.effect-card-dialog)::backdrop{background:rgba(0,0,0,.76)!important;backdrop-filter:blur(4px)}
+.modal-backdrop>.modal-card h2,.modal-backdrop>.modal-card h3,
+.avatar-preview-dialog h3,#player .player-rule-dialog h3,
+dialog:is(.host-credential-dialog,.projection-editor-dialog,.effect-card-dialog) h2{color:var(--acho-confirm-title)!important}
+.modal-backdrop>.modal-card>.muted,
+.modal-backdrop>.modal-card p.muted,
+.host-credential-dialog-content label{color:var(--acho-confirm-muted)!important}
+.modal-backdrop>.modal-card .role-confirm-counts div,
+.modal-backdrop>.modal-card .recovery-code,
+.host-credential-dialog-content code{
+ background:#131217!important;color:#ecd5a5!important;border-color:#6e5a3c!important;
+}
+.modal-backdrop>.modal-card .modal-actions button,
+.avatar-preview-dialog .avatar-preview-actions button,
+.host-credential-dialog .host-credential-actions button{
+ color:#fff0d0!important;background:var(--acho-confirm-action)!important;
+ border:1px solid #c5a36b!important;border-radius:8px!important;
+}
+.modal-backdrop>.modal-card .modal-actions button.alt,
+.avatar-preview-dialog .avatar-preview-actions button.alt,
+.host-credential-dialog .host-credential-actions button.alt{
+ color:#d2c7b4!important;background:#171820!important;border:1px solid rgba(190,157,100,.55)!important;
+}
+.modal-backdrop>.modal-card .modal-actions button:disabled,
+.avatar-preview-dialog .avatar-preview-actions button:disabled{opacity:.55;cursor:not-allowed}
+:is(#victoryModal,#playerActionModal,#endGameModal,#restartModal,#roleConfirmModal,#joinErrorModal,#clearUsageRecordsModal)>.modal-card{
+ box-sizing:border-box;width:min(440px,100%);max-width:calc(100vw - 36px);
+ max-height:calc(100dvh - 36px);overflow:auto;padding:30px 28px 24px!important;
+ text-align:center!important;
+}
+:is(#victoryModal,#playerActionModal,#endGameModal,#restartModal,#roleConfirmModal,#joinErrorModal,#clearUsageRecordsModal)>.modal-card::before{
+ content:"✦";display:block;color:#c9a96e;font-size:24px;line-height:1;
+ margin:0 auto 10px;text-shadow:0 0 14px rgba(201,169,110,.45)
+}
+:is(#victoryModal,#playerActionModal,#endGameModal,#restartModal,#roleConfirmModal,#joinErrorModal,#clearUsageRecordsModal)>.modal-card h2{
+ margin:0 0 14px!important;color:var(--acho-confirm-title)!important;font-family:inherit;font-size:22px!important;letter-spacing:2px;
+}
+:is(#victoryModal,#playerActionModal,#endGameModal,#restartModal,#roleConfirmModal,#joinErrorModal,#clearUsageRecordsModal)>.modal-card p{
+ margin:0 0 9px!important;font-size:15px!important;line-height:1.65!important;color:var(--acho-confirm-text)!important;
+}
+:is(#victoryModal,#playerActionModal,#endGameModal,#restartModal,#roleConfirmModal,#joinErrorModal,#clearUsageRecordsModal)>.modal-card p.muted{
+ font-size:13px!important;line-height:1.8!important;color:var(--acho-confirm-muted)!important;
+}
+#victoryModalMessage{font-size:20px!important;font-weight:900!important;color:var(--acho-confirm-title)!important}
+:is(#victoryModal,#playerActionModal,#endGameModal,#restartModal,#roleConfirmModal,#joinErrorModal,#clearUsageRecordsModal)>.modal-card .modal-actions{
+ display:flex!important;justify-content:center!important;gap:12px!important;margin-top:22px!important;flex-wrap:wrap!important;
+}
+:is(#victoryModal,#playerActionModal,#endGameModal,#restartModal,#roleConfirmModal,#joinErrorModal,#clearUsageRecordsModal)>.modal-card .modal-actions button{
+ flex:0 1 auto!important;width:auto!important;min-width:116px!important;max-width:100%;
+ padding:10px 18px!important;margin:0!important;border-radius:8px!important;
+}
+:is(#playerActionModal,#endGameModal,#restartModal,#roleConfirmModal,#clearUsageRecordsModal)>.modal-card .modal-actions button.alt{order:-1}
+#playerActionModal .modal-card>label{text-align:left!important;color:var(--acho-confirm-text)!important}
+#playerActionModal .modal-card input{background:#171820!important;color:#e8dfcc!important;border:1px solid #846c45!important}
+@media(max-width:440px){
+ :is(#victoryModal,#playerActionModal,#endGameModal,#restartModal,#roleConfirmModal,#joinErrorModal,#clearUsageRecordsModal)>.modal-card{padding:26px 20px 22px!important}
+ :is(#victoryModal,#playerActionModal,#endGameModal,#restartModal,#roleConfirmModal,#joinErrorModal,#clearUsageRecordsModal)>.modal-card .modal-actions button{min-width:106px!important;padding:9px 13px!important}
+}
+
+/* Native dialogs: compact confirmations use the same centered layout,
+   complex editing panels keep their existing grid, sizes and functionality. */
+:is(#featureDevelopingDialog,#psResetConfirmDialog,#psCreatePresetDialog,#psDeletePresetDialog,#psUnsavedDialog){
+ box-sizing:border-box;width:min(440px,calc(100vw - 36px))!important;max-width:calc(100vw - 36px)!important;
+ padding:30px 28px 24px!important;text-align:center!important;
+ background:var(--acho-confirm-bg)!important;border:1px solid var(--acho-confirm-border)!important;
+}
+:is(#featureDevelopingDialog,#psResetConfirmDialog,#psCreatePresetDialog,#psDeletePresetDialog,#psUnsavedDialog)::before{
+ content:"✦";display:block;color:#c9a96e;font-size:24px;line-height:1;margin:0 auto 10px;text-shadow:0 0 14px rgba(201,169,110,.45)
+}
+:is(#featureDevelopingDialog,#psResetConfirmDialog,#psCreatePresetDialog,#psDeletePresetDialog,#psUnsavedDialog) :is(.projection-editor-head,.effect-card-dialog-head){
+ display:flex!important;justify-content:center!important;text-align:center!important;align-items:center!important
+}
+:is(#featureDevelopingDialog,#psResetConfirmDialog,#psCreatePresetDialog,#psDeletePresetDialog,#psUnsavedDialog) h3{
+ margin:0 0 14px!important;font-size:22px!important;color:var(--acho-confirm-title)!important;letter-spacing:2px
+}
+:is(#featureDevelopingDialog,#psResetConfirmDialog,#psCreatePresetDialog,#psDeletePresetDialog,#psUnsavedDialog) .muted{
+ color:var(--acho-confirm-muted)!important;font-size:13px!important;line-height:1.8!important
+}
+:is(#psResetConfirmDialog,#psCreatePresetDialog,#psDeletePresetDialog,#psUnsavedDialog) .projection-studio-actions,
+#featureDevelopingDialog>div:last-child{display:flex!important;justify-content:center!important;gap:12px!important;flex-wrap:wrap!important;margin-top:22px!important}
+:is(#psResetConfirmDialog,#psCreatePresetDialog,#psDeletePresetDialog,#psUnsavedDialog) .projection-studio-actions button,
+#featureDevelopingConfirm{flex:0 1 auto!important;width:auto!important;min-width:116px!important;padding:10px 18px!important;border-radius:8px!important}
+:is(#psResetConfirmDialog,#psCreatePresetDialog,#psDeletePresetDialog,#psUnsavedDialog) .projection-studio-actions button.alt{order:-1}
+#psCreatePresetDialog>label{text-align:left!important}
+:is(#effectCardDialog,#awakeningSkillDialog,#conflictRuleDialog,#psPlateEditorDialog,#psInfoFrameEditorDialog,#egPlaqueEditorDialog,#hostRecoveryCredentialDialog){
+ background:var(--acho-confirm-bg)!important;color:var(--acho-confirm-text)!important;border:1px solid var(--acho-confirm-border)!important;box-shadow:var(--acho-confirm-shadow)!important;
+}
+dialog:is(.effect-card-dialog,.projection-editor-dialog) h3{color:var(--acho-confirm-title)!important}
+dialog:is(.effect-card-dialog,.projection-editor-dialog) .muted{color:var(--acho-confirm-muted)!important}
+dialog:is(.effect-card-dialog,.projection-editor-dialog) input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),
+dialog:is(.effect-card-dialog,.projection-editor-dialog) select,
+dialog:is(.effect-card-dialog,.projection-editor-dialog) textarea{
+ background:#171820!important;color:var(--acho-confirm-text)!important;border-color:#846c45!important;
+}
+dialog:is(.effect-card-dialog,.projection-editor-dialog) :is(.projection-studio-actions,.projection-editor-foot,.effect-card-dialog-actions) button:not(.alt),
+#featureDevelopingConfirm{
+ color:#fff0d0!important;background:var(--acho-confirm-action)!important;border:1px solid #c5a36b!important;border-radius:8px!important;
+}
+dialog:is(.effect-card-dialog,.projection-editor-dialog) button.alt{
+ color:#d2c7b4!important;background:#171820!important;border:1px solid rgba(190,157,100,.55)!important;
+}
+:is(.avatar-preview-backdrop,.player-rule-modal){background:rgba(0,0,0,.76)!important;backdrop-filter:blur(4px)}
+/* Player operation surfaces: retain countdown colours, selected targets and original art. */
+#playerLiveTaskDialog,
+#player :is(#roleActionPopup,#wolfActionPopup,#scentHunterActionPopup,#playerOpeningTimer){
+ background:var(--acho-confirm-bg)!important;color:var(--acho-confirm-text)!important;border:1px solid var(--acho-confirm-border)!important;
+}
+#playerLiveTaskDialog::backdrop{background:rgba(0,0,0,.76)!important;backdrop-filter:blur(4px)}
+#player :is(#roleActionPopup,#wolfActionPopup,#scentHunterActionPopup,#playerOpeningTimer) button:is(.alt,[style*="background:#39465e"],[style*="background:#596273"],[style*="background: #39465e"],[style*="background:#34435b"]){
+ background:#171820!important;color:#d2c7b4!important;border-color:#9b8154!important
+}
+/* Other functional overlays, identity cards, timer rings and win result art keep their own semantics. */
+
+#achoTimingSettingsDialog{background:var(--acho-confirm-bg)!important;color:var(--acho-confirm-text)!important;border:1px solid var(--acho-confirm-border)!important;box-shadow:var(--acho-confirm-shadow)!important}
+#achoTimingSettingsDialog::backdrop{background:rgba(0,0,0,.76)!important;backdrop-filter:blur(4px)}
+#achoTimingSettingsDialog #gameTimingSave{background:var(--acho-confirm-action)!important;color:#fff0d0!important;border-color:#c5a36b!important}
+#achoTimingSettingsDialog #gameTimingReset{background:#171820!important;color:#d2c7b4!important;border-color:rgba(190,157,100,.55)!important}
