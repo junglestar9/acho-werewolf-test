@@ -68,6 +68,36 @@ for(const viewport of [{width:1366,height:820},{width:390,height:844}]){
  }
  console.log('UNIFORM_GRID_PASS',viewport,alignmentTests,'identical columns and gaps; dimensions invariant across both spacing sliders; all seats inside screen');
 
+ // Open the real layout editor. All position controls are visually replaced by this modal;
+ // drag any player in a row and assert the entire row moves as one unit.
+ await seatControls(22,10,40);
+ await page.evaluate(()=>{for(const [id,val] of [['psTitleX',50],['psTitleY',12],['psTitleWidth',28]]){let e=document.getElementById(id);e.value=String(val);e.dispatchEvent(new Event('input',{bubbles:true}))}document.getElementById('psLayoutEditorOpen').click()});
+ await page.locator('#psLayoutEditorDialog').waitFor({state:'visible'});
+ assert(await page.locator('#psLayoutSeatSize').isVisible());assert(await page.locator('#psLayoutSeatGap').isVisible());assert.equal(await page.locator('#psSeatRowGap').getAttribute('type'),'hidden');assert.equal(await page.locator('#psTitleX').getAttribute('type'),'hidden');
+ await page.locator('#psLayoutEditorStage').scrollIntoViewIfNeeded();await page.waitForTimeout(90);
+ const layoutMetrics=()=>page.evaluate(()=>{const r=document.getElementById('psPreview').getBoundingClientRect(),rows=[...document.querySelectorAll('#psPreviewSeats .ps-seat-row')].map(row=>[...row.querySelectorAll('.ps-seat')].map(e=>{let q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2,w:q.width,h:q.height}}));let title=document.getElementById('psTableTitleImage').getBoundingClientRect(),info=document.querySelector('#psPreview .ps-info-panel').getBoundingClientRect();return {root:{x:r.left,y:r.top,w:r.width,h:r.height},rows,title:{x:title.left+title.width/2,y:title.top+title.height/2},info:{x:info.left+info.width/2,y:info.top+info.height/2}}});
+ const drag=async(locator,dx,dy,beforeUp)=>{await locator.scrollIntoViewIfNeeded();let box=await locator.boundingBox();assert(box&&box.width&&box.height);let x=box.x+box.width/2,y=box.y+box.height/2;await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx,y+dy,{steps:4});if(beforeUp)await beforeUp();await page.mouse.up();await page.waitForTimeout(35)};
+ const editorSeat=page.locator('#psPreviewSeats .is-top-row .ps-seat').first();
+ let old=await layoutMetrics();await drag(editorSeat,19,-12);let moved=await layoutMetrics();
+ const dx=moved.rows[0][0].x-old.rows[0][0].x,dy=moved.rows[0][0].y-old.rows[0][0].y;assert(dx>8&&dy<-5,JSON.stringify({viewport,old,moved}));for(let i=0;i<moved.rows[0].length;i++){assert(Math.abs(moved.rows[0][i].x-old.rows[0][i].x-dx)<1);assert(Math.abs(moved.rows[0][i].y-old.rows[0][i].y-dy)<1);assert.equal(moved.rows[0][i].w,old.rows[0][i].w)}for(let i=0;i<moved.rows[1].length;i++){assert(Math.abs(moved.rows[1][i].x-old.rows[1][i].x)<1);assert(Math.abs(moved.rows[1][i].y-old.rows[1][i].y)<1)}
+ let center=moved.rows[0].reduce((a,b)=>a+b.x,0)/moved.rows[0].length;
+ await drag(editorSeat,moved.root.x+moved.root.w/2-center+2,0,async()=>{assert(await page.locator('#psPreview .ps-layout-guide-vertical').isVisible(),'vertical snap guide visible while dragging')});assert(await page.locator('#psPreview .ps-layout-guide-vertical').isHidden(),'alignment guide hidden after release');
+ let bottomBefore=await layoutMetrics();await drag(page.locator('#psPreviewSeats .is-bottom-row .ps-seat').first(),0,12);let bottomAfter=await layoutMetrics();assert(bottomAfter.rows[1][0].y>bottomBefore.rows[1][0].y+5);assert(Math.abs(bottomAfter.rows[0][0].y-bottomBefore.rows[0][0].y)<1);
+ const titleHandle=page.locator('#psPreview [data-layout-drag="title"]'),infoHandle=page.locator('#psPreview [data-layout-drag="info"]');await titleHandle.waitFor({state:'visible'});await infoHandle.waitFor({state:'visible'});
+ let beforeTitle=await layoutMetrics();await drag(titleHandle,17,10);let afterTitle=await layoutMetrics();assert(afterTitle.title.x>beforeTitle.title.x+8);assert(Math.abs(afterTitle.rows[0][0].x-beforeTitle.rows[0][0].x)<1);
+ let beforeIF=await layoutMetrics();await drag(infoHandle,-15,10);let afterIF=await layoutMetrics();assert(afterIF.info.x<beforeIF.info.x-7);assert(afterIF.info.y>beforeIF.info.y+4);assert(Math.abs(afterIF.rows[1][0].y-beforeIF.rows[1][0].y)<1);
+ const storedLayout=await page.evaluate(()=>JSON.parse(localStorage.getItem('acho_projection_studio_v1')));assert(storedLayout.seatRowPositions['8'].top&&storedLayout.seatRowPositions['8'].bottom);assert(storedLayout.title.x>50);assert(storedLayout.infoFrame.x<50);
+ await page.evaluate(()=>{const e=document.getElementById('psLayoutSeatSize');e.value='85';e.dispatchEvent(new Event('input',{bubbles:true}))});let resized=await layoutMetrics();assert(resized.rows[0][0].w>afterIF.rows[0][0].w);
+ await page.locator('#psLayoutEditorApply').click();await page.locator('#psLayoutEditorDialog').waitFor({state:'hidden'});assert(await page.locator('#hostPageProjectionSettings #psPreview').count()===1);
+ await page.evaluate(()=>document.getElementById('psLayoutEditorOpen').click());await page.locator('#psLayoutEditorDialog').waitFor({state:'visible'});let reopened=await layoutMetrics();assert.equal(await page.locator('#psLayoutSeatSize').inputValue(),'85');assert(reopened.rows.length===2);
+ // Different player counts use their own templates; the prior 8-seat coordinates survive.
+ await page.evaluate(()=>window.renderProjectionRoomPlayers(Array.from({length:7},(_,i)=>({seat:i+1,name:'测试'+(i+1),alive:true}))));let seven=await layoutMetrics();assert.equal(seven.rows[0].length+seven.rows[1].length,7);
+ await page.evaluate(()=>window.renderProjectionRoomPlayers(Array.from({length:8},(_,i)=>({seat:i+1,name:'测试'+(i+1),alive:true}))));let eight=await layoutMetrics();assert.equal(eight.rows[0].length+eight.rows[1].length,8);
+ // A same-room projection receives the sanitized layout, not player identities.
+ const sameBrowser=await page.evaluate(()=>{const old=window.__achoGetRoomMode;window.__achoGetRoomMode=()=> 'screen';const saved=JSON.parse(localStorage.getItem('acho_projection_studio_v1'));const next=JSON.parse(JSON.stringify(saved));next.seatRowPositions['8'].top.x=51;const ok=window.__achoApplyRemoteProjectionLayout(next);window.__achoApplyRemoteProjectionLayout(saved);window.__achoGetRoomMode=old;return ok});assert.equal(sameBrowser,true);
+ await page.locator('#psLayoutResetSeats').click();let reset=await page.evaluate(()=>JSON.parse(localStorage.getItem('acho_projection_studio_v1')).seatRowPositions['8']);assert.equal(reset,null);
+ await page.locator('#psLayoutEditorClose').click();await page.locator('#psLayoutEditorDialog').waitFor({state:'hidden'});
+ console.log('ROW_DRAG_EDITOR_PASS',viewport,'modal, side sliders, independent row drag, snapping, title/info drag, templates, remote layout and reset');
  await seatControls(31,64,132);const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('acho_projection_studio_v1')));assert.equal(saved.seatGap,31);assert.equal(saved.seatRowGap,64);assert.equal(saved.seatSize,132);assert.equal(saved.seatSizeRange,150);assert.equal(saved.seatSizeMode,'expanded-v1');
  console.log('THREE_CONTROLS_PASS',viewport,'horizontal, vertical, size independently update; local preset saved');
  // This is the very same shared modal shown when removing a test bot.

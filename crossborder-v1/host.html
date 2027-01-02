@@ -1177,9 +1177,9 @@ input::placeholder,textarea::placeholder{
     <div id="psUnifiedUpload"><label>背景图片<input id="psUnifiedFile" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
     <div id="psDayNightUpload" class="hidden"><label>白天背景图片<input id="psDayFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="psDayFileStatus" class="muted">尚未上传白天背景</p><label>黑夜背景图片<input id="psNightFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="psNightFileStatus" class="muted">尚未上传黑夜背景</p><div id="psTransitionControls" class="hidden" style="margin-top:12px;padding:12px;border:1px solid #46536b;border-radius:9px;background:#151e2d"><strong>昼夜预览与转场</strong><label style="margin-top:8px">当前预览<select id="psPreviewTime"><option value="day">白天</option><option value="night">黑夜</option></select></label><div id="psTransitionButtons" class="projection-transition-buttons hidden" style="margin-top:8px"><button id="psNightDemo" type="button" class="alt">预览黑夜降临</button><button id="psDawnDemo" type="button" class="alt">预览黎明到来</button></div><p class="muted">两张背景都上传后，可在这里预览背景切换效果，约 5 秒完成。</p></div></div>
     <p class="muted">图片最大 5 MB。未上传时使用默认暗色背景。</p>
-   </div><div class="ps-group-section"><h4 class="ps-group-title">座位距离</h4><p class="muted">当前固定使用长桌布局。铭牌按上传图片原始比例自动适配。</p><label>左右间距 <input id="psSeatGap" type="range" min="10" max="100" step="1" value="22"></label><label>上下间距 <input id="psSeatRowGap" type="range" min="10" max="100" step="1" value="22"></label><label>铭牌大小 <input id="psSeatSize" type="range" min="40" max="150" step="1" value="40"></label></div></div></details>
+   </div><div class="ps-group-section"><h4 class="ps-group-title">画面布局</h4><button id="psLayoutEditorOpen" type="button">编辑投屏布局</button><input id="psSeatGap" type="hidden" min="10" max="100" step="1" value="22"><input id="psSeatRowGap" type="hidden" min="10" max="100" step="1" value="22"><input id="psSeatSize" type="hidden" min="40" max="150" step="1" value="40"></div></div></details>
    <details class="projection-setting-group ps-accordion ps-live-group" data-live-only data-ps-accordion="02" ontoggle="if(this.open){document.querySelectorAll('#hostPageProjectionSettings .ps-live-group').forEach(x=>{if(x!==this)x.open=false})}"><summary><span class="ps-accordion-number">02</span><span class="ps-accordion-title">玩家外观<small>默认头像 · 玩家铭牌</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body ps-group-body"><div class="ps-group-section"><h4 class="ps-group-title">默认头像</h4><label>上传默认玩家头像 <input id="psDefaultAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" multiple></label><p class="muted">可一次选择多张头像。此图库为全局共享，所有房间共用；上传或删除后，其他房间会自动刷新。单张最大 5 MB。</p><div id="psDefaultAvatarGallery" class="ps-default-avatar-gallery"></div><p id="psDefaultAvatarStatus" class="muted">尚未设置默认头像。</p></div><div class="ps-group-section"><h4 class="ps-group-title">玩家铭牌</h4><label>铭牌图片（外框） <input id="psPlateFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传铭牌外框图片，保留原始比例。头像会显示在铭牌背景与外框之间。单张最大 5 MB。</p><div id="psPlateActions" class="projection-studio-actions hidden"><button id="psPlateEdit" type="button" class="alt">编辑铭牌</button><button id="psPlateRemove" type="button" class="alt">移除铭牌</button></div><p id="psPlateStatus" class="muted">尚未上传铭牌图片。</p><label style="margin-top:10px">铭牌背景 <input id="psPlateBgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">背景显示在头像后方、铭牌外框下方。单张最大 5 MB。</p><div id="psPlateBgActions" class="projection-studio-actions hidden"><button id="psPlateBgRemove" type="button" class="alt">移除铭牌背景</button></div><p id="psPlateBgStatus" class="muted">尚未上传铭牌背景。</p></div></div></details>
-   <details class="projection-setting-group ps-accordion ps-live-group" data-live-only data-ps-accordion="03" ontoggle="if(this.open){document.querySelectorAll('#hostPageProjectionSettings .ps-live-group').forEach(x=>{if(x!==this)x.open=false})}"><summary><span class="ps-accordion-number">03</span><span class="ps-accordion-title">画面文字<small>游戏信息 · 游戏标题</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body ps-group-body"><div class="ps-group-section"><h4 class="ps-group-title">游戏信息</h4><label>游戏信息框图片 <input id="psInfoFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传透明 PNG、JPG 或 WebP 外框。文字和倒计时仍由游戏实时显示，图片只作为外框。单张最大 5 MB。</p><div id="psInfoFrameActions" class="projection-studio-actions hidden"><button id="psInfoFrameEdit" type="button" class="alt">编辑游戏信息框</button><button id="psInfoFrameRemove" type="button" class="alt">移除外框</button></div><p id="psInfoFrameStatus" class="muted">当前使用系统默认外框。</p><label><input id="psShowRound" type="checkbox" checked> 显示轮数</label><label><input id="psShowPhase" type="checkbox" checked> 显示白天 / 黑夜与阶段</label><label><input id="psShowTimer" type="checkbox" checked> 显示倒计时</label></div><div class="ps-group-section"><h4 class="ps-group-title">游戏标题</h4><label>自定义游戏标题图片 <input id="psTitleImageFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">支持透明 PNG、JPG 或 WebP，单张最大 5 MB。未上传时使用系统默认「狼声夜宴」标题。</p><div class="projection-studio-actions"><button id="psTitleImageRemove" type="button" class="alt">恢复默认标题</button></div><label>标题水平位置 <input id="psTitleX" type="range" min="5" max="95" value="50"></label><label>标题垂直位置 <input id="psTitleY" type="range" min="3" max="35" value="12"></label><label>标题宽度 <input id="psTitleWidth" type="range" min="10" max="60" value="28"></label><p id="psTitleImageStatus" class="muted">当前使用系统默认标题。</p></div></div></details>
+   <details class="projection-setting-group ps-accordion ps-live-group" data-live-only data-ps-accordion="03" ontoggle="if(this.open){document.querySelectorAll('#hostPageProjectionSettings .ps-live-group').forEach(x=>{if(x!==this)x.open=false})}"><summary><span class="ps-accordion-number">03</span><span class="ps-accordion-title">画面文字<small>游戏信息 · 游戏标题</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body ps-group-body"><div class="ps-group-section"><h4 class="ps-group-title">游戏信息</h4><label>游戏信息框图片 <input id="psInfoFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传透明 PNG、JPG 或 WebP 外框。文字和倒计时仍由游戏实时显示，图片只作为外框。单张最大 5 MB。</p><div id="psInfoFrameActions" class="projection-studio-actions hidden"><button id="psInfoFrameEdit" type="button" class="alt">编辑游戏信息框</button><button id="psInfoFrameRemove" type="button" class="alt">移除外框</button></div><p id="psInfoFrameStatus" class="muted">当前使用系统默认外框。</p><label><input id="psShowRound" type="checkbox" checked> 显示轮数</label><label><input id="psShowPhase" type="checkbox" checked> 显示白天 / 黑夜与阶段</label><label><input id="psShowTimer" type="checkbox" checked> 显示倒计时</label></div><div class="ps-group-section"><h4 class="ps-group-title">游戏标题</h4><label>自定义游戏标题图片 <input id="psTitleImageFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">支持透明 PNG、JPG 或 WebP，单张最大 5 MB。未上传时使用系统默认「狼声夜宴」标题。</p><div class="projection-studio-actions"><button id="psTitleImageRemove" type="button" class="alt">恢复默认标题</button></div><input id="psTitleX" type="hidden" value="50"><input id="psTitleY" type="hidden" value="12"><input id="psTitleWidth" type="hidden" value="28"><p id="psTitleImageStatus" class="muted">当前使用系统默认标题。</p></div></div></details>
    <details class="projection-setting-group ps-accordion ps-live-group" data-live-only data-ps-accordion="04" ontoggle="if(this.open){document.querySelectorAll('#hostPageProjectionSettings .ps-live-group').forEach(x=>{if(x!==this)x.open=false})}"><summary><span class="ps-accordion-number">04</span><span class="ps-accordion-title">弹幕设置<small>气泡 · 显示 · 字号 · 颜色</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body ps-group-body"><div class="ps-group-section"><label>弹幕气泡框图片 <input id="psDanmakuFrameFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">上传气泡框图片，建议使用透明背景 PNG。文字会显示在图片中央，单张最大 5 MB。</p><div id="psDanmakuFramePreview" class="ps-danmaku-frame-preview"></div><button id="psDanmakuFrameRemove" type="button" class="alt">移除气泡框图片</button><p id="psDanmakuFrameStatus" class="muted">使用默认弹幕气泡框。</p><label><input id="psShowDanmaku" type="checkbox" checked> 显示弹幕</label><label>弹幕大小 <input id="psDanmakuSize" type="range" min="12" max="36" value="28"></label><label>弹幕文字颜色 <input id="psDanmakuTextColor" type="color" value="#fff0c5"></label></div></div></details>
    <div id="psEndgameSettings" class="ps-endgame-settings" hidden>
     <details class="projection-setting-group ps-accordion" data-eg-accordion="01" ontoggle="if(this.open){document.querySelectorAll('#psEndgameSettings>.ps-accordion').forEach(x=>{if(x!==this)x.open=false})}"><summary><span class="ps-accordion-number">01</span><span class="ps-accordion-title">结算背景<small>胜利阵营对应的背景方案</small></span><span class="ps-accordion-chevron">⌄</span></summary><div class="ps-accordion-body">
@@ -1203,6 +1203,20 @@ input::placeholder,textarea::placeholder{
 <dialog id="psCreatePresetDialog" class="projection-editor-dialog"><div class="projection-editor-head"><div><h3>新增云端预设</h3><p class="muted">为当前投屏设置建立一个独立预设。</p></div></div><label>预设名称<input id="psNewPresetName" type="text" maxlength="40" placeholder="例如：旧墓圣堂"></label><div class="projection-studio-actions"><button type="button" id="psCreatePreset">创建预设</button><button type="button" class="alt" id="psCreatePresetCancel">取消</button></div></dialog>
 <dialog id="psDeletePresetDialog" class="projection-editor-dialog"><div class="projection-editor-head"><div><h3>删除云端预设</h3><p id="psDeletePresetMessage" class="muted">确定删除选中的预设吗？此操作无法撤销。</p></div></div><div class="projection-studio-actions"><button type="button" id="psDeletePresetConfirm">确认删除</button><button type="button" class="alt" id="psDeletePresetCancel">取消</button></div></dialog>
 <dialog id="psUnsavedDialog" class="projection-editor-dialog"><div class="projection-editor-head"><div><h3>设置尚未同步</h3><p class="muted">当前修改已保存在本机，但还没有同步到云端。建议先保存设置再离开。</p></div></div><div class="projection-studio-actions"><button type="button" id="psUnsavedSave">保存设置</button><button type="button" class="alt" id="psUnsavedStay">继续编辑</button></div></dialog>
+<dialog id="psLayoutEditorDialog" class="projection-editor-dialog">
+ <div class="projection-editor-head"><div><h3>编辑投屏布局</h3><p class="muted">拖动整排铭牌、标题或游戏信息框；靠近对齐线自动吸附。</p></div><button id="psLayoutEditorClose" type="button" class="alt">关闭</button></div>
+ <div class="ps-layout-editor-workarea">
+  <div id="psLayoutEditorStage" class="ps-layout-editor-stage"></div>
+  <div class="projection-editor-size-controls ps-layout-editor-controls">
+   <label>排内间距 <input id="psLayoutSeatGap" type="range" min="10" max="100" step="1" value="22"></label><label>铭牌大小 <input id="psLayoutSeatSize" type="range" min="40" max="150" step="1" value="40"></label>
+   <label>标题宽度 <input id="psLayoutTitleWidth" type="range" min="10" max="60" step="1" value="28"></label>
+   <label>信息框宽度 <input id="psLayoutInfoWidth" type="range" min="15" max="80" step="1" value="40"></label>
+   <label>信息框高度 <input id="psLayoutInfoHeight" type="range" min="100" max="320" step="5" value="190"></label>
+   <button id="psLayoutResetSeats" type="button" class="alt">恢复默认座位位置</button>
+  </div>
+ </div>
+ <div class="projection-editor-foot"><button id="psLayoutEditorApply" type="button">完成并应用</button></div>
+</dialog>
 <dialog id="psPlateEditorDialog" class="projection-editor-dialog">
  <div class="projection-editor-head"><div><h3>编辑玩家铭牌</h3><p class="muted">拖动元素调整位置，所有玩家将使用相同排版。</p></div><button id="psPlateEditorClose" type="button" class="alt">关闭</button></div>
  <div class="projection-editor-workarea">
@@ -1420,7 +1434,7 @@ function ensureRoomRealtime(){
    if(s.mode!=='host'||!realtimeReady)return;
    try{await window.broadcastAchoEndgamePreset?.()}catch(error){console.warn('[Acho endgame] preset reply failed',error)}
   })
-  .on('broadcast',{event:'room_projection_title'},msg=>{const p=msg?.payload||msg;const url=typeof p.url==='string'?p.url:'';document.querySelectorAll('.ps-table-title-image,.screen-table-title-image').forEach(img=>{img.src=url||'';img.style.display=url?'block':'none';img.style.visibility=url?'visible':'hidden';img.style.opacity=url?'1':'0';const root=img.closest('#psPreview');if(root){root.style.setProperty('--ps-title-x',(Number(p.x)||50)+'%');root.style.setProperty('--ps-title-y',(Number(p.y)||12)+'%');root.style.setProperty('--ps-title-width',(Number(p.width)||28)+'cqw');window.__achoRefreshProjectionSeatGeometry?.()}else{img.style.left=(Number(p.x)||50)+'%';img.style.top=(Number(p.y)||12)+'%';img.style.width='clamp(100px,'+(Number(p.width)||28)+'cqw,60cqw)'}img.onerror=()=>console.error('[Acho title] projection title image failed to load',img.src)})})
+  .on('broadcast',{event:'room_projection_title'},msg=>{const p=msg?.payload||msg;if(s.mode==='screen'&&p.layout&&typeof p.layout==='object'){if(window.__achoApplyRemoteProjectionLayout)window.__achoApplyRemoteProjectionLayout(p.layout);else window.__achoPendingRemoteProjectionLayout=p.layout}const url=typeof p.url==='string'?p.url:'';document.querySelectorAll('.ps-table-title-image,.screen-table-title-image').forEach(img=>{img.src=url||'';img.style.display=url?'block':'none';img.style.visibility=url?'visible':'hidden';img.style.opacity=url?'1':'0';const root=img.closest('#psPreview');if(root){root.style.setProperty('--ps-title-x',(Number(p.x)||50)+'%');root.style.setProperty('--ps-title-y',(Number(p.y)||12)+'%');root.style.setProperty('--ps-title-width',(Number(p.width)||28)+'cqw');window.__achoRefreshProjectionSeatGeometry?.()}else{img.style.left=(Number(p.x)||50)+'%';img.style.top=(Number(p.y)||12)+'%';img.style.width='clamp(100px,'+(Number(p.width)||28)+'cqw,60cqw)'}img.onerror=()=>console.error('[Acho title] projection title image failed to load',img.src)})})
   .on('broadcast',{event:'room_projection_title_request'},async()=>{if(s.mode!=='host'||!realtimeReady)return;try{await window.broadcastAchoProjectionTitle?.()}catch(error){console.warn('[Acho title] preset reply failed',error)}})
   .on('broadcast',{event:'room_danmaku_style'},msg=>{const p=msg?.payload||msg;screenDanmakuFrameUrl=typeof p.frameUrl==='string'?p.frameUrl:'';screenDanmakuTextColor=/^#[0-9a-f]{6}$/i.test(p.textColor||'')?p.textColor:screenDanmakuTextColor;if(p.fontSize!=null)setScreenDanmakuFontSize(p.fontSize);document.querySelectorAll('.screen-danmaku-bubble').forEach(bubble=>{bubble.style.setProperty('color',screenDanmakuTextColor,'important')});console.info('[Acho danmaku] frame URL received',screenDanmakuFrameUrl,'text color',screenDanmakuTextColor);if(!screenDanmakuFrameUrl){document.querySelectorAll('.screen-danmaku-bubble').forEach(bubble=>{bubble.style.removeProperty('background-image');bubble.classList.remove('has-custom-frame')});return}const probe=new Image();probe.onload=()=>{console.info('[Acho danmaku] frame image loaded',probe.naturalWidth,probe.naturalHeight);document.querySelectorAll('.screen-danmaku-bubble').forEach(bubble=>{bubble.style.setProperty('background-image','url("'+screenDanmakuFrameUrl.replace(/["\\]/g,'')+'")','important');bubble.classList.add('has-custom-frame')})};probe.onerror=()=>console.error('[Acho danmaku] frame image failed to load',screenDanmakuFrameUrl);probe.src=screenDanmakuFrameUrl})
    .on('broadcast',{event:'room_danmaku_style_request'},async()=>{if(s.mode!=='host'||!realtimeReady)return;try{const frameUrl=await getSavedDanmakuFrameUrl();if(realtimeChannel&&realtimeReady)await realtimeChannel.send({type:'broadcast',event:'room_danmaku_style',payload:{frameUrl,textColor:window.__achoSavedDanmakuStyle?.textColor||window.__achoGetProjectionDanmakuColor?.()||'#fff0c5',fontSize:window.__achoSavedDanmakuStyle?.fontSize||window.__achoGetProjectionDanmakuSize?.()||28}})}catch(e){console.warn('[Acho danmaku] failed to reply with saved frame',e)}})
@@ -3200,7 +3214,7 @@ input::placeholder,textarea::placeholder {
  const normalizeSeatGap=value=>Math.max(10,Math.min(100,Number(value)||22));
  const normalizeSeatSize=value=>Math.max(40,Math.min(150,Number(value)||40));
  const migrateSeatSize=(value,mode)=>mode==='expanded-v1'?normalizeSeatSize(value):40;
- const defaults={bgMode:'unified',previewTime:'day',seatGap:22,seatRowGap:22,seatSize:40,seatSizeRange:150,seatSizeMode:'expanded-v1',showRound:true,showPhase:true,showTimer:true,showStatus:true,showDanmaku:true,danmakuSize:28,danmakuSpeed:'normal',avatarSize:30,numberSize:22,nameSize:5.8,statusSize:4.4,danmakuTextColor:'#fff0c5',title:{x:50,y:12,width:28},infoFrame:{x:50,y:54,width:40,height:190},layout:{avatar:{x:48,y:34},number:{x:25,y:19},name:{x:48,y:68},status:{x:48,y:79}}};
+ const defaults={bgMode:'unified',previewTime:'day',seatGap:22,seatRowGap:22,seatSize:40,seatSizeRange:150,seatSizeMode:'expanded-v1',seatRowPositions:{},showRound:true,showPhase:true,showTimer:true,showStatus:true,showDanmaku:true,danmakuSize:28,danmakuSpeed:'normal',avatarSize:30,numberSize:22,nameSize:5.8,statusSize:4.4,danmakuTextColor:'#fff0c5',title:{x:50,y:12,width:28},infoFrame:{x:50,y:54,width:40,height:190},layout:{avatar:{x:48,y:34},number:{x:25,y:19},name:{x:48,y:68},status:{x:48,y:79}}};
  let settings={...defaults,layout:{...defaults.layout}}, plateUrl='',defaultAvatarUrl='',defaultAvatarUrls=[],plateRatio='2.5 / 1',danmakuFrameUrl='';
  let plateAperture=null,plateApertureKey='',plateApertureRevision=0;
  function paintAvatarAperture(){const seats=$('psPreviewSeats');window.AchoProjectionAperture?.apply(seats,plateAperture);seats?.querySelectorAll('.ps-seat').forEach(seat=>{if(plateAperture){seat.style.setProperty('--custom-mask-x',plateAperture.bounds.x+'%');seat.style.setProperty('--custom-mask-y',plateAperture.bounds.y+'%')}else{seat.style.removeProperty('--custom-mask-x');seat.style.removeProperty('--custom-mask-y')}})}
@@ -3221,7 +3235,7 @@ input::placeholder,textarea::placeholder {
   const state=window.__achoGetRoomRealtimeState?.();if(!state?.channel||!state.ready)return false;
   const list=await refreshCloudPresets({sync:false,cacheMs:3000}),item=list.find(x=>String(x.id)===String(selectedCloudPresetId||CLOUD_PRESET_ID)),url=item?.preset?.assets?.titleImage||'';
   const t=settings.title||defaults.title;
-  const result=await state.channel.send({type:'broadcast',event:'room_projection_title',payload:{url,x:t.x,y:t.y,width:t.width}});
+  const result=await state.channel.send({type:'broadcast',event:'room_projection_title',payload:{url,x:t.x,y:t.y,width:t.width,layout:projectionLayoutSnapshot()}});
   if(result!=='ok')throw Error('游戏标题同步失败');return true;
  };
  window.applyAchoRemoteEndgamePreset=payload=>{
@@ -3265,7 +3279,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   $('psPreviewSeats').style.gap=settings.seatGap+'px';
   setProjectionBackgroundUploadMode(settings.bgMode);$('psPreviewTime').value=settings.previewTime||'day';root.style.setProperty('--ps-danmaku',settings.danmakuSize+'px');root.style.setProperty('--ps-danmaku-duration','8s');
   $('psBgMode').value=settings.bgMode;$('psPreviewTime').value=settings.previewTime||'day';$('psSeatGap').value=settings.seatGap;$('psSeatRowGap').value=settings.seatRowGap??settings.seatGap;$('psSeatSize').value=normalizeSeatSize(settings.seatSize);$('psShowRound').checked=settings.showRound;$('psShowPhase').checked=settings.showPhase;$('psShowTimer').checked=settings.showTimer;$('psShowDanmaku').checked=settings.showDanmaku;$('psDanmakuSize').value=settings.danmakuSize;$('psDanmakuTextColor').value=settings.danmakuTextColor||'#fff0c5';
-  applyLayout();
+  applyLayout();syncProjectionLayoutControls();updateLayoutEditorHandles();
  }
  window.addEventListener('resize',updateSeatGroupGeometry);window.__achoRefreshProjectionSeatGeometry=updateSeatGroupGeometry;const seatTitleImage=$('psTableTitleImage');seatTitleImage?.addEventListener('load',updateSeatGroupGeometry);if(typeof ResizeObserver==='function'){const seatObserver=new ResizeObserver(updateSeatGroupGeometry);seatObserver.observe(root);if(seatTitleImage)seatObserver.observe(seatTitleImage)}
  function updateSeatGroupGeometry(){
@@ -3299,14 +3313,130 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const verticalSlider=$('psSeatRowGap');if(verticalSlider)verticalSlider.title=maxRowGap-minimumRowGap<.75?'当前铭牌已占满可用高度，缩小铭牌可增大间距':'';
   const horizontalSlider=$('psSeatGap');if(horizontalSlider)horizontalSlider.title=gap+.75<requestedGap?'已达到当前铭牌大小允许的左右间距':'';
   const leftInset=Math.max(0,(available-(columns*seatWidth+(columns-1)*gap))/2);
-  [...host.querySelectorAll('.ps-seat-row')].forEach(row=>{row.style.justifyContent='flex-start';[...row.querySelectorAll('.ps-seat')].forEach((seat,i)=>{seat.style.marginLeft=i===0?leftInset.toFixed(2)+'px':''})});
+  const map=normalizeSeatRowPositions(settings.seatRowPositions)[String(count)]||{},rowPlans=[];
+  [...host.querySelectorAll('.ps-seat-row')].forEach((row,rowIndex)=>{
+   row.style.justifyContent='flex-start';const seats=[...row.querySelectorAll('.ps-seat')];
+   seats.forEach((seat,i)=>{seat.style.marginLeft=i===0?leftInset.toFixed(2)+'px':''});
+   const key=rowIndex===0?'top':'bottom',rw=seats.length*seatWidth+Math.max(0,seats.length-1)*gap,baseX=(width-available)/2+leftInset+rw/2,baseY=rowIndex===0?top+seatHeight/2:height-bottom-seatHeight/2,pos=map[key];
+   rowPlans.push({row,key,baseX,baseY,x:pos?clampLayout(pos.x/100*width,rw/2,width-rw/2):baseX,y:pos?clampLayout(pos.y/100*height,seatHeight/2,height-seatHeight/2):baseY});
+  });
+  if(rowPlans.length===2){const [a,b]=rowPlans,sep=seatHeight+minimumRowGap,half=seatHeight/2;
+   if(b.y-a.y<sep){if(projectionDrag?.kind==='row'&&projectionDrag.key==='top')a.y=clampLayout(b.y-sep,half,height-half-sep);
+    else if(projectionDrag?.kind==='row'&&projectionDrag.key==='bottom')b.y=clampLayout(a.y+sep,half+sep,height-half);
+    if(b.y-a.y<sep){const mid=clampLayout((a.y+b.y)/2,half+sep/2,height-half-sep/2);a.y=mid-sep/2;b.y=mid+sep/2}}
+  }
+  rowPlans.forEach(q=>{q.row.style.transform='translate('+(q.x-q.baseX).toFixed(2)+'px,'+(q.y-q.baseY).toFixed(2)+'px)'});
+
   host.style.setProperty('inset','0 auto 0 50%','important');
   host.style.width=available.toFixed(1)+'px';
   host.style.setProperty('--ps-seat-width',seatWidth.toFixed(1)+'px');
   host.style.setProperty('--ps-gap',gap.toFixed(1)+'px');
   host.style.setProperty('--ps-safe-top',top.toFixed(1)+'px');
-  host.style.setProperty('--ps-safe-bottom',bottom.toFixed(1)+'px');
+  host.style.setProperty('--ps-safe-bottom',bottom.toFixed(1)+'px');updateLayoutEditorHandles();
  }
+ // Per-player-count row templates. Coordinates are percentages of the preview.
+ function normalizeSeatRowPositions(raw){
+  const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+  for(const [count,layout] of Object.entries(raw)){if(!/^(?:[1-9]|1\d|20)$/.test(count))continue;if(layout===null){out[count]=null;continue}if(!layout||typeof layout!=='object'||Array.isArray(layout))continue;const map={};for(const [row,pos] of Object.entries(layout)){if(!['top','bottom'].includes(row)||!pos||pos.x==null||pos.y==null||!Number.isFinite(Number(pos.x))||!Number.isFinite(Number(pos.y)))continue;map[row]={x:Math.max(0,Math.min(100,Number(pos.x))),y:Math.max(0,Math.min(100,Number(pos.y)))}}out[count]=map}
+  return out;
+ }
+ const clampLayout=(v,min,max)=>Math.max(min,Math.min(max,v));
+ const layoutRound=v=>Number(v.toFixed(2));
+ const layoutMode=()=>window.__achoGetRoomMode?.();
+ let projectionEditorOrigin=null,projectionDrag=null;
+ function syncProjectionLayoutControls(){
+  const d=$('psLayoutEditorDialog');if(!d?.open)return;
+  const t=settings.title||defaults.title,f=settings.infoFrame||defaults.infoFrame;
+  $('psLayoutSeatGap').value=normalizeSeatGap(settings.seatGap);$('psLayoutSeatSize').value=normalizeSeatSize(settings.seatSize);$('psLayoutTitleWidth').value=t.width;$('psLayoutInfoWidth').value=f.width;$('psLayoutInfoHeight').value=f.height;
+ }
+ function getLayoutEditorTarget(kind,seat){
+  if(kind==='row')return root.querySelector('.ps-seat-row.is-'+seat+'-row');
+  if(kind==='title')return $('psTableTitleImage');
+  return root.querySelector('.ps-info-panel');
+ }
+ function editorTargetRect(kind,el){
+  if(!el)return null;if(kind==='row'){const boxes=[...el.querySelectorAll('.ps-seat')].map(n=>n.getBoundingClientRect());if(!boxes.length)return null;const left=Math.min(...boxes.map(q=>q.left)),right=Math.max(...boxes.map(q=>q.right)),top=Math.min(...boxes.map(q=>q.top)),bottom=Math.max(...boxes.map(q=>q.bottom));return {left,right,top,bottom,width:right-left,height:bottom-top}}const b=el.getBoundingClientRect();
+  if(kind==='info'){const image=$('psInfoFrameImage');if(image?.naturalWidth&&getComputedStyle(image).display!=='none'){const r=image.getBoundingClientRect();return {left:Math.min(b.left,r.left),right:Math.max(b.right,r.right),top:Math.min(b.top,r.top),bottom:Math.max(b.bottom,r.bottom),width:Math.max(b.right,r.right)-Math.min(b.left,r.left),height:Math.max(b.bottom,r.bottom)-Math.min(b.top,r.top)}}}
+  return b;
+ }
+ function ensureLayoutGuides(){
+  if(root.querySelector('.ps-layout-guide-vertical'))return;
+  root.insertAdjacentHTML('beforeend','<div class="ps-layout-guide ps-layout-guide-vertical" hidden></div><div class="ps-layout-guide ps-layout-guide-horizontal" hidden></div><button class="ps-layout-drag-handle" data-layout-drag="title" type="button" hidden>标题</button><button class="ps-layout-drag-handle" data-layout-drag="info" type="button" hidden>信息框</button>');
+ }
+ function hideLayoutGuides(){root.querySelectorAll('.ps-layout-guide').forEach(g=>g.hidden=true)}
+ function updateLayoutEditorHandles(){
+  if(!$('psLayoutEditorDialog')?.open||!root.classList.contains('ps-layout-editor-active'))return;
+  ensureLayoutGuides();const r=root.getBoundingClientRect();if(!r.width||!r.height)return;
+  for(const h of root.querySelectorAll('[data-layout-drag]')){
+   const el=getLayoutEditorTarget(h.dataset.layoutDrag),b=editorTargetRect(h.dataset.layoutDrag,el);
+   const visible=!!(b?.width&&b?.height&&getComputedStyle(el).display!=='none'&&(h.dataset.layoutDrag!=='title'||el.naturalWidth));h.hidden=!visible;
+   if(visible){h.style.left=clampLayout((b.right-r.left)/r.width*100-4,6,94)+'%';h.style.top=clampLayout((b.top-r.top)/r.height*100+3,8,97)+'%'}
+  }
+ }
+ function setLayoutGuide(axis,point){
+  const g=root.querySelector(axis==='x'?'.ps-layout-guide-vertical':'.ps-layout-guide-horizontal');if(!g)return;g.hidden=point==null;if(point!=null)g.style[axis==='x'?'left':'top']=point+'%';
+ }
+ function openProjectionLayoutEditor(){
+  const d=$('psLayoutEditorDialog');if(!d||d.open||root.classList.contains('acho-endgame-active'))return;
+  projectionEditorOrigin={parent:root.parentNode,next:root.nextSibling};$('psLayoutEditorStage').appendChild(root);root.classList.add('ps-layout-editor-active');ensureLayoutGuides();
+  d.showModal();syncProjectionLayoutControls();updateSeatGroupGeometry();requestAnimationFrame(()=>{updateSeatGroupGeometry();updateLayoutEditorHandles()});
+ }
+ function restoreProjectionLayoutEditor(){
+  finishProjectionDrag();hideLayoutGuides();root.classList.remove('ps-layout-editor-active','ps-layout-dragging');root.querySelectorAll('[data-layout-drag]').forEach(h=>h.hidden=true);
+  if(projectionEditorOrigin){const {parent,next}=projectionEditorOrigin;if(parent?.isConnected)parent.insertBefore(root,next?.parentNode===parent?next:null);projectionEditorOrigin=null;requestAnimationFrame(updateSeatGroupGeometry)}
+ }
+ $('psLayoutEditorOpen')?.addEventListener('click',openProjectionLayoutEditor);
+ $('psLayoutEditorClose')?.addEventListener('click',()=>$('psLayoutEditorDialog').close());
+ $('psLayoutEditorApply')?.addEventListener('click',async()=>{finishProjectionDrag();await save();$('psLayoutEditorDialog').close()});
+ $('psLayoutEditorDialog')?.addEventListener('close',restoreProjectionLayoutEditor);
+ $('psLayoutResetSeats')?.addEventListener('click',()=>{const count=String(root.querySelectorAll('.ps-seat').length);if(Number(count)>0){settings.seatRowPositions={...normalizeSeatRowPositions(settings.seatRowPositions),[count]:null};updateSeatGroupGeometry();save()}});
+ for(const [id,kind,key] of [['psLayoutSeatGap','gap','seatGap'],['psLayoutSeatSize','size','seatSize'],['psLayoutTitleWidth','title','width'],['psLayoutInfoWidth','info','width'],['psLayoutInfoHeight','info','height']]){
+  $(id)?.addEventListener('input',e=>{const value=Number(e.target.value);if(kind==='size')settings.seatSize=normalizeSeatSize(value);else if(kind==='gap')settings.seatGap=normalizeSeatGap(value);else if(kind==='title')settings.title={...defaults.title,...settings.title,[key]:value};else settings.infoFrame={...defaults.infoFrame,...settings.infoFrame,[key]:value};apply();save()});
+ }
+ root.addEventListener('pointerdown',e=>{
+  if(!$('psLayoutEditorDialog')?.open||!root.classList.contains('ps-layout-editor-active')||e.button!==0)return;
+  const handle=e.target.closest('[data-layout-drag]'),row=e.target.closest('.ps-seat-row'),kind=handle?.dataset.layoutDrag||(row?'row':e.target.closest('#psTableTitleImage')?'title':e.target.closest('.ps-info-panel')?'info':'');if(!kind)return;
+  const key=row?(row.classList.contains('is-bottom-row')?'bottom':'top'):'',el=getLayoutEditorTarget(kind,key),b=editorTargetRect(kind,el),r=root.getBoundingClientRect();if(!b?.width||!r.width||!r.height)return;
+  const cx=(b.left+b.right)/2,cy=(b.top+b.bottom)/2;
+  projectionDrag={kind,key,count:String(root.querySelectorAll('.ps-seat').length),pointer:e.pointerId,dx:(e.clientX-cx)/r.width*100,dy:(e.clientY-cy)/r.height*100,moved:false};
+  root.classList.add('ps-layout-dragging');e.preventDefault();try{root.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ root.addEventListener('pointermove',e=>{
+  const d=projectionDrag;if(!d||e.pointerId!==d.pointer)return;const el=getLayoutEditorTarget(d.kind,d.key),b=editorTargetRect(d.kind,el),r=root.getBoundingClientRect();if(!b||!r.width||!r.height)return;
+  if(d.kind==='row'&&String(root.querySelectorAll('.ps-seat').length)!==d.count){finishProjectionDrag();return}
+  const halfX=Math.min(50,b.width/r.width*50),halfY=Math.min(50,b.height/r.height*50);
+  let x=clampLayout((e.clientX-r.left)/r.width*100-d.dx,halfX,100-halfX),y=clampLayout((e.clientY-r.top)/r.height*100-d.dy,halfY,100-halfY);
+  const xs=[50],ys=[50];
+  for(const other of [ ...root.querySelectorAll('.ps-seat-row'),$('psTableTitleImage'),root.querySelector('.ps-info-panel')]){
+   if(!other||other===el||getComputedStyle(other).display==='none')continue;const q=other.classList.contains('ps-seat-row')?editorTargetRect('row',other):other.getBoundingClientRect();if(!q?.width||!q.height)continue;xs.push((q.left+q.width/2-r.left)/r.width*100);ys.push((q.top+q.height/2-r.top)/r.height*100);
+  }
+  const near=(values,value,pixels,min,max)=>{let best=null,dist=8/pixels*100;for(const n of values){const delta=Math.abs(n-value);if(n>=min&&n<=max&&delta<dist){dist=delta;best=n}}return best};
+  let minY=halfY,maxY=100-halfY;if(d.kind==='row'){const other=getLayoutEditorTarget('row',d.key==='top'?'bottom':'top'),q=editorTargetRect('row',other);if(q){const minimum=100* Math.max(2,r.height*.03)/r.height;if(d.key==='top')maxY=Math.max(minY,Math.min(maxY,(q.top-r.top)/r.height*100-halfY-minimum));else minY=Math.min(maxY,Math.max(minY,(q.bottom-r.top)/r.height*100+halfY+minimum));}y=clampLayout(y,minY,maxY)}
+  const nx=near(xs,x,r.width,halfX,100-halfX),ny=near(ys,y,r.height,minY,maxY);if(nx!=null)x=nx;if(ny!=null)y=ny;setLayoutGuide('x',nx);setLayoutGuide('y',ny);
+  x=layoutRound(x);y=layoutRound(y);d.moved=true;
+  if(d.kind==='row'){const positions=normalizeSeatRowPositions(settings.seatRowPositions),map={...(positions[d.count]||{}),[d.key]:{x,y}};settings.seatRowPositions={...positions,[d.count]:map};updateSeatGroupGeometry()}
+  else if(d.kind==='title'){settings.title={...defaults.title,...settings.title,x,y};root.style.setProperty('--ps-title-x',x+'%');root.style.setProperty('--ps-title-y',y+'%');$('psTitleX').value=x;$('psTitleY').value=y;updateLayoutEditorHandles()}
+  else{settings.infoFrame={...defaults.infoFrame,...settings.infoFrame,x,y};root.style.setProperty('--ps-info-x',x+'%');root.style.setProperty('--ps-info-y',y+'%');updateLayoutEditorHandles()}
+  e.preventDefault();
+ });
+ function finishProjectionDrag(e){
+  const d=projectionDrag;if(!d||e&&e.pointerId!==d.pointer)return;projectionDrag=null;root.classList.remove('ps-layout-dragging');hideLayoutGuides();try{if(root.hasPointerCapture(d.pointer))root.releasePointerCapture(d.pointer)}catch(_){}if(d.moved){apply();save()}
+ }
+ root.addEventListener('pointerup',finishProjectionDrag);root.addEventListener('pointercancel',finishProjectionDrag);root.addEventListener('lostpointercapture',finishProjectionDrag);
+ // Same-browser projection refreshes from the saved layout without any network
+ // call. The existing title broadcast also carries the sanitized layout for a
+ // projection connected in another browser, after the normal preset save.
+ function projectionLayoutSnapshot(){return {seatRowPositions:normalizeSeatRowPositions(settings.seatRowPositions),seatSize:normalizeSeatSize(settings.seatSize),seatGap:normalizeSeatGap(settings.seatGap),seatRowGap:normalizeSeatGap(settings.seatRowGap),title:{...defaults.title,...settings.title},infoFrame:{...defaults.infoFrame,...settings.infoFrame}}}
+ function applyRemoteProjectionLayout(raw){
+  if(!raw||typeof raw!=='object')return false;
+  settings.seatRowPositions=normalizeSeatRowPositions(raw.seatRowPositions);settings.seatSize=normalizeSeatSize(raw.seatSize);settings.seatGap=normalizeSeatGap(raw.seatGap);settings.seatRowGap=normalizeSeatGap(raw.seatRowGap);
+  const t=raw.title||{},f=raw.infoFrame||{},num=(value,def,min,max)=>Number.isFinite(Number(value))?clampLayout(Number(value),min,max):def;
+  settings.title={x:num(t.x,defaults.title.x,0,100),y:num(t.y,defaults.title.y,0,100),width:num(t.width,defaults.title.width,10,60)};
+  settings.infoFrame={x:num(f.x,defaults.infoFrame.x,0,100),y:num(f.y,defaults.infoFrame.y,0,100),width:num(f.width,defaults.infoFrame.width,15,80),height:num(f.height,defaults.infoFrame.height,100,320)};
+  apply();return true;
+ }
+ window.__achoApplyRemoteProjectionLayout=raw=>{if(layoutMode()!=='screen')return false;return applyRemoteProjectionLayout(raw)};
+ window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue&&layoutMode()==='screen')try{window.__achoApplyRemoteProjectionLayout(JSON.parse(e.newValue))}catch(_){}});
  window.renderProjectionRoomPlayers=function(players,activeSpeakerSeat=Number(window.__achoActiveSpeakerSeat||0)){
   window.__projectionStudioPlayers=Array.isArray(players)?players:[];
   const host=$('psPreviewSeats');if(!host)return;
@@ -3416,13 +3546,13 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  const oldAvatarKeys=hasPresetAvatars?(await listDefaultAvatarAssets()).map(entry=>entry.key):[];
  if(cloudPresetDirty||cloudPresetSaving||localSaveFailed||startingRevision!==cloudPresetRevision)throw Error('检测到本机有新修改，已取消载入，请先保存。');
  await commitPresetImages(images,oldAvatarKeys);
- selectedCloudPresetName=String(item.name||item.id);window.setAchoEndgameSettings?.(preset.endgameSettings||null);if(preset.settings&&typeof preset.settings==='object')settings={...defaults,...preset.settings,seatGap:normalizeSeatGap(preset.settings.seatGap),seatRowGap:normalizeSeatGap(preset.settings.seatRowGap??preset.settings.seatGap),seatSize:migrateSeatSize(preset.settings.seatSize,preset.settings.seatSizeMode),seatSizeRange:150,seatSizeMode:'expanded-v1',infoFrame:{...defaults.infoFrame,...(preset.settings.infoFrame||{})},title:{...defaults.title,...(preset.settings.title||{})},layout:{...defaults.layout,...(preset.settings.layout||{})}};cloudPresetBaseSettings=clonePresetValue(settings);cloudPresetDirtyAssets.clear();cloudPresetAvatarsDirty=false;window.__achoDanmakuFrameCloudUrl=typeof assetMap.danmakuFrame==='string'?assetMap.danmakuFrame:'';
+ selectedCloudPresetName=String(item.name||item.id);window.setAchoEndgameSettings?.(preset.endgameSettings||null);if(preset.settings&&typeof preset.settings==='object')settings={...defaults,...preset.settings,seatGap:normalizeSeatGap(preset.settings.seatGap),seatRowGap:normalizeSeatGap(preset.settings.seatRowGap??preset.settings.seatGap),seatSize:migrateSeatSize(preset.settings.seatSize,preset.settings.seatSizeMode),seatSizeRange:150,seatSizeMode:'expanded-v1',seatRowPositions:normalizeSeatRowPositions(preset.settings.seatRowPositions),infoFrame:{...defaults.infoFrame,...(preset.settings.infoFrame||{})},title:{...defaults.title,...(preset.settings.title||{})},layout:{...defaults.layout,...(preset.settings.layout||{})}};cloudPresetBaseSettings=clonePresetValue(settings);cloudPresetDirtyAssets.clear();cloudPresetAvatarsDirty=false;window.__achoDanmakuFrameCloudUrl=typeof assetMap.danmakuFrame==='string'?assetMap.danmakuFrame:'';
  await Promise.all([window.refreshAchoEndgameAssets?.(),window.refreshAchoEndgameUploadStatuses?.()]);
  apply();await loadBg();localStorage.setItem(KEY,JSON.stringify(settings));localSaveFailed=false;cloudPresetDirty=false;window.__achoSavedDanmakuStyle={textColor:settings.danmakuTextColor,fontSize:window.__achoGetProjectionDanmakuSize()};window.__achoSetProjectionDanmakuSize?.(settings.danmakuSize);const realtimeState=window.__achoGetRoomRealtimeState?.();if(realtimeState?.channel&&realtimeState.ready)realtimeState.channel.send({type:'broadcast',event:'room_danmaku_style',payload:{frameUrl:assetMap.danmakuFrame||'',textColor:settings.danmakuTextColor,fontSize:window.__achoGetProjectionDanmakuSize()}}).catch(()=>{});cloudStatus('已载入「'+item.name+'」，并恢复背景、标题、铭牌、头像与弹幕气泡框。');try{hostCredentials();broadcastDefaultAvatarsToRoom(window.__achoProjectionAvatarUrls||[]).catch(error=>console.warn('[Acho avatars] preset broadcast skipped',error))}catch(_){}}catch(e){cloudStatus('载入失败：'+e.message)}finally{button.disabled=false}}
  const guardUnsavedNavigation=()=>{if(cloudPresetDirty||localSaveFailed)showUnsavedDialog()};document.querySelectorAll('a[href]').forEach(link=>link.addEventListener('click',e=>{if(cloudPresetDirty||localSaveFailed){e.preventDefault();showUnsavedDialog()}}));window.addEventListener('pagehide',()=>{});$('psCloudLoad').addEventListener('click',loadCloudPreset);$('psCreatePreset').addEventListener('click',createCloudPreset);$('psCreatePresetCancel').addEventListener('click',()=>{$('psCreatePresetDialog').close();$('psNewPresetName').value=''});$('psCloudDelete').addEventListener('click',deleteCloudPreset);$('psDeletePresetConfirm').addEventListener('click',confirmDeleteCloudPreset);$('psDeletePresetCancel').addEventListener('click',()=>{$('psDeletePresetDialog').close();pendingDeletePreset=null});$('psCloudPresetSelect').addEventListener('change',async()=>{const select=$('psCloudPresetSelect');if(cloudPresetDirty||cloudPresetSaving||localSaveFailed){select.value=selectedCloudPresetId||CLOUD_PRESET_ID;cloudStatus('当前预设仍有未保存修改，请先保存后再切换。');return}if(select.value==='__create_new__'){select.value=selectedCloudPresetId||CLOUD_PRESET_ID;$('psCreatePresetDialog').showModal();$('psNewPresetName').focus();return}selectedCloudPresetId=select.value;selectedCloudPresetName=select.selectedOptions[0]?.textContent||select.value;try{await loadBg();hostCredentials();await broadcastDefaultAvatarsToRoom(window.__achoProjectionAvatarUrls||[])}catch(error){if(!String(error.message||'').includes('请先进入主持端'))cloudStatus('切换预设后同步头像失败：'+error.message)}});
 
  $('psSave').textContent='立即保存';$('psSave').addEventListener('click',()=>{if(cloudPresetAutoSaveTimer){clearTimeout(cloudPresetAutoSaveTimer);cloudPresetAutoSaveTimer=0}cloudPresetRetryCount=0;saveCloudPreset()});$('psUnsavedSave').addEventListener('click',async()=>{await saveCloudPreset();if(!cloudPresetDirty&&!localSaveFailed)$('psUnsavedDialog').close()});$('psUnsavedStay').addEventListener('click',()=>$('psUnsavedDialog').close());
- $('psReset').addEventListener('click',()=>$('psResetConfirmDialog').showModal());$('psResetCancel').addEventListener('click',()=>$('psResetConfirmDialog').close());$('psResetConfirm').addEventListener('click',async()=>{$('psResetConfirmDialog').close();settings={...defaults,infoFrame:{...defaults.infoFrame},layout:{...defaults.layout}};apply();root.classList.remove('night-mode','dawn-mode');await Promise.all(['unified','day','night','plate','plateBg','danmakuFrame','infoFrame','titleImage'].map(delAsset));['psUnifiedFile','psDayFile','psNightFile','psPlateFile','psPlateBgFile','psDanmakuFrameFile','psInfoFrameFile','psTitleImageFile'].forEach(id=>$(id).value='');try{localStorage.removeItem(KEY)}catch(_){}await loadBg();apply();status('已恢复默认设置，背景与铭牌已清除。')});
+ $('psReset').addEventListener('click',()=>$('psResetConfirmDialog').showModal());$('psResetCancel').addEventListener('click',()=>$('psResetConfirmDialog').close());$('psResetConfirm').addEventListener('click',async()=>{$('psResetConfirmDialog').close();settings={...defaults,seatRowPositions:Object.fromEntries(Object.keys(settings.seatRowPositions||{}).map(k=>[k,null])),infoFrame:{...defaults.infoFrame},layout:{...defaults.layout}};apply();root.classList.remove('night-mode','dawn-mode');await Promise.all(['unified','day','night','plate','plateBg','danmakuFrame','infoFrame','titleImage'].map(delAsset));['psUnifiedFile','psDayFile','psNightFile','psPlateFile','psPlateBgFile','psDanmakuFrameFile','psInfoFrameFile','psTitleImageFile'].forEach(id=>$(id).value='');try{localStorage.removeItem(KEY)}catch(_){}await loadBg();apply();status('已恢复默认设置，背景与铭牌已清除。')});
  let transitionTimer=0,transitionUrl='';
  async function demo(kind){
   if(settings.bgMode!=='daynight'){status('请先将背景模式切换为「白天 / 黑夜分别设置」，并上传两张背景图。');return}
@@ -3446,7 +3576,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   },5200);
  }
  $('psNightDemo').addEventListener('click',()=>demo('night'));$('psDawnDemo').addEventListener('click',()=>demo('dawn'));
- try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);parsed.seatGap=normalizeSeatGap(parsed.seatGap);parsed.seatRowGap=normalizeSeatGap(parsed.seatRowGap??parsed.seatGap);parsed.seatSize=migrateSeatSize(parsed.seatSize,parsed.seatSizeMode);parsed.seatSizeRange=150;parsed.seatSizeMode='expanded-v1';if(Number(parsed.nameSize)===3.2)parsed.nameSize=5.8;if(Number(parsed.statusSize)===2.4)parsed.statusSize=4.4;const oldLayout={avatar:{x:12,y:50},number:{x:27,y:50},name:{x:57,y:50},status:{x:88,y:50}};const sameOld=Object.keys(oldLayout).every(k=>parsed.layout&&Number(parsed.layout[k]?.x)===oldLayout[k].x&&Number(parsed.layout[k]?.y)===oldLayout[k].y);settings={...defaults,...parsed,infoFrame:{...defaults.infoFrame,...(parsed.infoFrame||{})},avatarSize:parsed.avatarSize!=null&&parsed.avatarSize<10?parsed.avatarSize/22*100:(parsed.avatarSize??defaults.avatarSize),numberSize:parsed.numberSize!=null&&parsed.numberSize<10?parsed.numberSize/22*100:(parsed.numberSize??defaults.numberSize),layout:sameOld?{...defaults.layout}:{...defaults.layout,...(parsed.layout||{})}}}}catch(_){}cloudPresetBaseSettings=clonePresetValue(settings);apply();
+ try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);parsed.seatGap=normalizeSeatGap(parsed.seatGap);parsed.seatRowGap=normalizeSeatGap(parsed.seatRowGap??parsed.seatGap);parsed.seatSize=migrateSeatSize(parsed.seatSize,parsed.seatSizeMode);parsed.seatSizeRange=150;parsed.seatSizeMode='expanded-v1';parsed.seatRowPositions=normalizeSeatRowPositions(parsed.seatRowPositions);if(Number(parsed.nameSize)===3.2)parsed.nameSize=5.8;if(Number(parsed.statusSize)===2.4)parsed.statusSize=4.4;const oldLayout={avatar:{x:12,y:50},number:{x:27,y:50},name:{x:57,y:50},status:{x:88,y:50}};const sameOld=Object.keys(oldLayout).every(k=>parsed.layout&&Number(parsed.layout[k]?.x)===oldLayout[k].x&&Number(parsed.layout[k]?.y)===oldLayout[k].y);settings={...defaults,...parsed,infoFrame:{...defaults.infoFrame,...(parsed.infoFrame||{})},avatarSize:parsed.avatarSize!=null&&parsed.avatarSize<10?parsed.avatarSize/22*100:(parsed.avatarSize??defaults.avatarSize),numberSize:parsed.numberSize!=null&&parsed.numberSize<10?parsed.numberSize/22*100:(parsed.numberSize??defaults.numberSize),layout:sameOld?{...defaults.layout}:{...defaults.layout,...(parsed.layout||{})}}}}catch(_){}cloudPresetBaseSettings=clonePresetValue(settings);apply();if(window.__achoPendingRemoteProjectionLayout&&layoutMode()==='screen'){window.__achoApplyRemoteProjectionLayout(window.__achoPendingRemoteProjectionLayout);window.__achoPendingRemoteProjectionLayout=null}
  let projectionStudioReady=false,projectionStudioPending=null;
  function ensureProjectionStudio(){
   if(projectionStudioReady)return Promise.resolve(true);
@@ -4643,4 +4773,23 @@ body:has(#hostEntryPanel:not(.hidden)) #hostEntryPanel .host-entry-fields input:
 /* Keep the live plaque layer above title/info, but below danmaku; settlement unaffected. */
 #psPreview:not(.acho-endgame-active)>.ps-table-surface{z-index:11!important}
 #psPreview:not(.acho-endgame-active)>.ps-preview-danmaku{z-index:12!important}
+</style>
+
+<style id="projection-free-layout-editor">
+#psLayoutEditorDialog{width:min(1180px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:92dvh!important}
+#psLayoutEditorDialog .ps-layout-editor-workarea{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,260px);gap:18px;align-items:center}
+#psLayoutEditorDialog .ps-layout-editor-stage{min-width:0;width:100%;display:flex;align-items:center;justify-content:center}
+#psLayoutEditorDialog #psPreview{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/9!important;margin:0!important;position:relative!important;touch-action:none;user-select:none}
+#psLayoutEditorDialog .ps-layout-editor-controls{grid-template-columns:1fr;margin:0!important;align-content:center}
+#psLayoutEditorDialog .projection-editor-foot{justify-content:flex-end}
+#psPreview.ps-layout-editor-active .ps-table-surface .ps-seat,#psPreview.ps-layout-editor-active .ps-table-title-image,#psPreview.ps-layout-editor-active .ps-info-panel,#psPreview.ps-layout-editor-active #psInfoFrameImage{pointer-events:auto!important;cursor:grab;touch-action:none}
+#psPreview.ps-layout-editor-active .ps-seat img{user-select:none;-webkit-user-drag:none}
+#psPreview.ps-layout-editor-active.ps-layout-dragging :is(.ps-seat,.ps-table-title-image,.ps-info-panel,.ps-layout-drag-handle){cursor:grabbing!important}
+#psPreview .ps-layout-drag-handle{display:none;position:absolute;z-index:24;min-height:0!important;width:auto!important;padding:3px 7px!important;font-size:11px!important;line-height:1.2!important;white-space:nowrap;color:#f1d9a2!important;background:rgba(20,17,15,.88)!important;border:1px solid #bb9a65!important;border-radius:4px!important;cursor:grab;touch-action:none;transform:translate(-50%,-100%);pointer-events:auto}
+#psPreview.ps-layout-editor-active .ps-layout-drag-handle:not([hidden]){display:block!important}
+#psPreview .ps-layout-guide{display:none;position:absolute;z-index:26;pointer-events:none;background:#e7c481;box-shadow:0 0 6px #bda16c;opacity:.9}
+#psPreview.ps-layout-editor-active .ps-layout-guide:not([hidden]){display:block}
+#psPreview .ps-layout-guide-vertical{top:0;bottom:0;width:1px;transform:translateX(-50%)}
+#psPreview .ps-layout-guide-horizontal{left:0;right:0;height:1px;transform:translateY(-50%)}
+@media(max-width:760px){#psLayoutEditorDialog .ps-layout-editor-workarea{grid-template-columns:1fr;gap:12px}#psLayoutEditorDialog .ps-layout-editor-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#psLayoutEditorDialog .ps-layout-editor-controls>button{grid-column:1/-1}}
 </style>
