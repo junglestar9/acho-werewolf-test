@@ -4114,7 +4114,7 @@ input[type="submit"]:disabled{
  const endgameAssetMeta={};
  const warmEndgameImage=url=>new Promise(resolve=>{if(!url)return resolve(null);const img=new Image();img.decoding='async';img.onload=()=>resolve({width:img.naturalWidth,height:img.naturalHeight});img.onerror=()=>resolve(null);img.src=url;if(img.complete&&img.naturalWidth)resolve({width:img.naturalWidth,height:img.naturalHeight});});
  const ENDGAME_ASSET_KEYS={egLightBg:'egLightBg',egDarkBg:'egDarkBg',egLightTitle:'egLightTitle',egDarkTitle:'egDarkTitle',egPlateBg:'egPlateBg',egPlateFrame:'egPlateFrame',egStatsFrame:'egStatsFrame'};
- const loadEndgameAssetUrls=async()=>{await Promise.all(Object.entries(ENDGAME_ASSET_KEYS).map(async([id,key])=>{const url=await window.loadProjectionEndgameAsset?.(key);if(url){endgameAssetUrls[id]=url;endgameAssetMeta[id]=await warmEndgameImage(url)}}));applyEndgameSettings()};
+ const loadEndgameAssetUrls=async()=>{await Promise.all(Object.entries(ENDGAME_ASSET_KEYS).map(async([id,key])=>{const url=await window.loadProjectionEndgameAsset?.(key);if(url){endgameAssetUrls[id]=url;endgameAssetMeta[id]=await warmEndgameImage(url)}else{delete endgameAssetUrls[id];delete endgameAssetMeta[id]}}));applyEndgameSettings()};
  window.refreshAchoEndgameAssets=loadEndgameAssetUrls;
  const cloneEndgameSettings=value=>{const v=value&&typeof value==='object'?value:{};const base={...ENDGAME_DEFAULTS,...v};['playerHeight','playerGap','avatarX','avatarY','seatX','seatY','nameX','nameY','roleX','roleY'].forEach(key=>delete base[key]);if(Number(v.avatarSize)>55)base.avatarSize=24;if(Number(v.nameSize)>8)base.nameSize=3.2;if(Number(v.roleSize)>6.5)base.roleSize=2.8;base.plaqueLayout={...ENDGAME_DEFAULTS.plaqueLayout,...(v.plaqueLayout||{})};for(const part of ['avatar','seat','name','role'])base.plaqueLayout[part]={...ENDGAME_DEFAULTS.plaqueLayout[part],...(v.plaqueLayout?.[part]||{})};return base};
  window.getAchoEndgameSettings=()=>({...endgameSettings});
@@ -4125,6 +4125,24 @@ input[type="submit"]:disabled{
   Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.type==='checkbox'?el.checked=!!endgameSettings[key]:el.value=endgameSettings[key]});
   applyEndgameSettings();
  };
+ let endgameRosterObserver=null,endgameRosterTargets=[];
+ function fitEndgameRoster(){
+  const scene=root()?.querySelector('.acho-endgame-scene');if(!scene||scene.classList.contains('is-generic-preview'))return;
+  const sides=[...scene.querySelectorAll('.acho-eg-side')];const largest=Math.max(0,...sides.map(side=>side.querySelectorAll('.acho-eg-player').length));if(!largest||sides.length!==2||!scene.clientHeight)return;
+  const meta=endgameAssetMeta.egPlateFrame,ratio=meta?.width&&meta?.height?Math.max(.1,meta.width/meta.height):2.97;
+  scene.style.setProperty('--eg-plaque-ratio',String(ratio));
+  const usable=sides.map(side=>{const c=getComputedStyle(side);return {height:side.clientHeight-(parseFloat(c.paddingTop)||0)-(parseFloat(c.paddingBottom)||0),width:side.clientWidth-(parseFloat(c.paddingLeft)||0)-(parseFloat(c.paddingRight)||0)}});
+  const height=Math.min(...usable.map(v=>v.height)),width=Math.min(...usable.map(v=>v.width));if(height<=0||width<=0)return;
+  // A single size for both columns, fitting the column with more players.
+  const gap=Math.max(2,Math.min(5,height*.009)),fitHeight=Math.max(1,(height-gap*Math.max(0,largest-1)-1)/largest);
+  const fitWidth=Math.max(1,Math.floor(Math.min(width,fitHeight*ratio)*10)/10);
+  sides.forEach(side=>{side.style.setProperty('--eg-fit-gap',gap.toFixed(2)+'px');side.querySelectorAll('.acho-eg-player').forEach(player=>{player.style.setProperty('width',fitWidth+'px','important');player.style.setProperty('height','auto','important');player.style.setProperty('aspect-ratio',String(ratio),'important')})});
+ }
+ function observeEndgameRoster(scene){
+  const targets=[scene,...scene.querySelectorAll('.acho-eg-side')];
+  if(typeof ResizeObserver==='function'&&(targets.length!==endgameRosterTargets.length||targets.some((t,i)=>t!==endgameRosterTargets[i]))){endgameRosterObserver?.disconnect();endgameRosterTargets=targets;endgameRosterObserver=new ResizeObserver(fitEndgameRoster);targets.forEach(t=>endgameRosterObserver.observe(t))}
+  fitEndgameRoster();requestAnimationFrame(fitEndgameRoster);
+ }
  function applyEndgameSettings(){
   const scene=root()?.querySelector('.acho-endgame-scene');if(!scene)return;
   const backdrop=scene.querySelector('.acho-eg-backdrop');
@@ -4164,13 +4182,14 @@ input[type="submit"]:disabled{
   scene.querySelectorAll('.acho-eg-player-role').forEach(role=>role.style.display='');
   const badge=scene.querySelector('.acho-eg-hero');if(badge)badge.style.display='';
   const stats=scene.querySelector('.acho-eg-stats');if(stats)stats.style.display='';
-  const reason=scene.querySelector('.acho-eg-reason');if(reason)reason.remove();
+  const reason=scene.querySelector('.acho-eg-reason');if(reason)reason.remove();observeEndgameRoster(scene);
  }
  window.setAchoRemoteEndgamePreset=payload=>{
   const urls=payload?.assets||{};
-  for(const id of Object.keys(ENDGAME_ASSET_KEYS))delete endgameAssetUrls[id];
+  for(const id of Object.keys(ENDGAME_ASSET_KEYS)){delete endgameAssetUrls[id];delete endgameAssetMeta[id]}
   for(const [id,url] of Object.entries(urls)){if(ENDGAME_ASSET_KEYS[id]&&typeof url==='string'&&url)endgameAssetUrls[id]=url}
   if(payload?.settings)window.setAchoEndgameSettings?.(payload.settings);
+  const frame=endgameAssetUrls.egPlateFrame;if(frame)warmEndgameImage(frame).then(meta=>{if(endgameAssetUrls.egPlateFrame===frame&&meta){endgameAssetMeta.egPlateFrame=meta;applyEndgameSettings()}});
   applyEndgameSettings();
   if(window.__achoLastScreenState?.status==='ended'&&typeof window.renderAchoEndgameScene==='function'){window.__achoEndgameSignature='';window.renderAchoEndgameScene(window.__achoLastScreenState);applyEndgameSettings()}
  };
@@ -4216,7 +4235,7 @@ input[type="submit"]:disabled{
  window.renderAchoEndgameScene=state=>{
   const preview=root();if(!preview)return;
   if(window.__psEndgamePreviewMode&&preview.closest('#hostPageProjectionSettings')&&!window.__psEndgamePreviewRendering)return;
-  if(state?.status!=='ended'){if(window.__achoEndgameStageTimer)clearTimeout(window.__achoEndgameStageTimer);window.__achoEndgameStageTimer=0;preview.classList.remove('acho-endgame-active');preview.querySelector('.acho-endgame-scene')?.remove();window.__achoEndgameSignature='';return}
+  if(state?.status!=='ended'){if(window.__achoEndgameStageTimer)clearTimeout(window.__achoEndgameStageTimer);window.__achoEndgameStageTimer=0;preview.classList.remove('acho-endgame-active');preview.querySelector('.acho-endgame-scene')?.remove();endgameRosterObserver?.disconnect();endgameRosterTargets=[];window.__achoEndgameSignature='';return}
   const players=Array.isArray(state.players)?state.players:[];
   const winner=state.winner||state.winningFaction||state.winnerFaction||'';
   const wolf=darkWinner(winner);
@@ -5792,4 +5811,10 @@ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.ent
 #hostPageProjectionSettings .ps-preview-mode-switch #psLayoutEditorOpen{margin-left:5px}
 #hostPageProjectionSettings.ps-endgame-mode #psLayoutEditorOpen{display:none!important}
 #hostPageProjectionSettings .ps-background-only{grid-template-columns:minmax(0,1fr)!important}
+</style>
+
+<style id="projection-endgame-fit-roster">
+#psPreview.acho-endgame-active .acho-eg-results{min-height:0!important;grid-template-rows:minmax(0,1fr)!important}
+#psPreview.acho-endgame-active .acho-eg-side{box-sizing:border-box!important;align-self:stretch!important;align-items:center!important;justify-content:center!important;gap:var(--eg-fit-gap,4px)!important;overflow:hidden!important;min-height:0!important}
+#psPreview.acho-endgame-active .acho-eg-side>.acho-eg-player{flex:0 0 auto!important;align-self:center!important;max-width:100%!important;min-width:0!important}
 </style>
