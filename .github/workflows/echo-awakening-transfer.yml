@@ -1,0 +1,20 @@
+name: Echo awakening transfer case 149
+on:
+  push:
+    branches: [qa/echo-awakening-transfer-149-20270102]
+permissions:
+  contents: read
+concurrency:
+  group: echo-awakening-transfer
+  cancel-in-progress: false
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QA_AWAKENINGS: AW-002,AW-003,AW-005
+      QA_SCENT_ROLE: wolf
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tests/echo-awakening-transfer-qa.cjs
+      - run: node tests/echo-awakening-transfer-qa.cjs
