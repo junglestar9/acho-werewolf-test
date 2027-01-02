@@ -1,7 +1,7 @@
-name: Echo awakening transfer case 149
+name: Echo awakening transfer case 153
 on:
   push:
-    branches: [qa/echo-awakening-transfer-149-20270102]
+    branches: [qa/echo-awakening-transfer-153-20270102]
 permissions:
   contents: read
 concurrency:
@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      QA_AWAKENINGS: AW-002,AW-003,AW-005
+      QA_AWAKENINGS: AW-002,AW-003,AW-006
       QA_SCENT_ROLE: wolf
     steps:
       - uses: actions/checkout@v4
