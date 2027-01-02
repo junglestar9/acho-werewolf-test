@@ -1,0 +1,20 @@
+name: Player room background and reconnect verification
+on:
+  push:
+    branches: [qa/player-room-reconnect-v25-20270102]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --check crossborder-v1/assets/player-room-layout-v24.js
+      - run: node --test tests/static-invariants.test.cjs
+      - run: npm install --prefix /tmp/player-layout-test playwright
+      - run: /tmp/player-layout-test/node_modules/.bin/playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/player-layout-server.log 2>&1 &
+          NODE_PATH=/tmp/player-layout-test/node_modules node tests/player-room-reconnect-v25-qa.cjs

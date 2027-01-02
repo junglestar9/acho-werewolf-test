@@ -106,3 +106,13 @@ body:has(#player.player-layout-v24:not(.hidden)) .acho-topbar{display:none!impor
 #player.player-layout-v24 #playerInventory .text-player-card>small[data-tone="success"]{color:#93dbb1!important}
 #player.player-layout-v24 #playerInventory .text-player-card>small[data-tone="failure"]{color:#ffa39c!important}
 #player.player-layout-v24 #playerInventory .text-player-card>small[data-tone="waiting"]{color:#e6c98e!important}
+
+/* Joined room is a full-width black-gold scrolling page, never the lobby backdrop. */
+html:has(body.player-mode #player.player-layout-v24:not(.hidden)),
+body.player-mode:has(#player.player-layout-v24:not(.hidden)){background:#0b0a09!important;background-image:none!important;padding:0!important}
+body.player-mode:has(#player.player-layout-v24:not(.hidden))::before,
+body.player-mode:has(#player.player-layout-v24:not(.hidden))::after{content:none!important;display:none!important;background:none!important}
+body.player-mode:has(#player.player-layout-v24:not(.hidden)) main{width:100%!important;max-width:none!important;margin:0!important;padding:14px 18px 24px!important}
+#player.player-layout-v24:not(.hidden){max-width:none!important;width:100%!important;margin:0!important}
+#player.player-layout-v24 .player-action-section:not([data-task-period]){background:linear-gradient(135deg,#181510,#100f0c)!important}
+@media(max-width:760px){body.player-mode:has(#player.player-layout-v24:not(.hidden)) main{padding:7px!important}}
