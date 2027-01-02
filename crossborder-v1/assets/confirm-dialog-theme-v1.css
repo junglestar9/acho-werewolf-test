@@ -136,3 +136,11 @@ dialog:is(.effect-card-dialog,.projection-editor-dialog) button.alt{
 #achoTimingSettingsDialog::backdrop{background:rgba(0,0,0,.76)!important;backdrop-filter:blur(4px)}
 #achoTimingSettingsDialog #gameTimingSave{background:var(--acho-confirm-action)!important;color:#fff0d0!important;border-color:#c5a36b!important}
 #achoTimingSettingsDialog #gameTimingReset{background:#171820!important;color:#d2c7b4!important;border-color:rgba(190,157,100,.55)!important}
+
+/* Preserve the existing single-panel action dialog: inner parked controls are not extra cards. */
+#player .player-action-section[data-task-period] :is(#roleActionPopup,#wolfActionPopup,#scentHunterActionPopup){
+ background:var(--acho-confirm-bg)!important;border-color:var(--acho-confirm-border)!important;
+}
+#player #playerLiveTaskDialog .player-task-in-modal{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
