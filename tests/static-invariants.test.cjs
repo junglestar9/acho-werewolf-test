@@ -492,3 +492,10 @@ test('player-side rebel chat omits the linkable player ID while host records ret
  assert(state.includes('return rebelled?{...m,player_id:null,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"}:m;'));
  assert(state.includes('if(rebelled)return {...m,seat:0,sender_name:"反水者",sender_type:"wolf_rebel"}'));
 });
+
+test('host usage history includes conflict rulings without exposing them to players', () => {
+  const hostFilter='.eq("audience","host").or("event_type.like.awakening_%,event_type.like.effect_card_%,event_type.eq.player_action_submitted,event_type.eq.conflict_rule_applied")';
+  assert.ok(state.includes(hostFilter),'authorized host usage history must include conflict rulings');
+  assert.equal(state.split('event_type.eq.conflict_rule_applied').length-1,1,'conflict event filter must be host-only');
+  assert.match(state,/q=q\.gte\("created_at",new Date\(gameStartMs\)\.toISOString\(\)\)/);
+});
