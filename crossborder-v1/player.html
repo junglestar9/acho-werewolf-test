@@ -3369,12 +3369,12 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const verticalSlider=$('psSeatRowGap');if(verticalSlider)verticalSlider.title=maxRowGap-minimumRowGap<.75?'当前铭牌已占满可用高度，缩小铭牌可增大间距':'';
   const horizontalSlider=$('psSeatGap');if(horizontalSlider)horizontalSlider.title=gap+.75<requestedGap?'已达到当前铭牌大小允许的左右间距':'';
   const leftInset=Math.max(0,(available-(columns*seatWidth+(columns-1)*gap))/2);
-  const map=normalizeSeatRowPositions(settings.seatRowPositions)[String(count)]||{},rowPlans=[];
+  const map=normalizeSeatRowPositions(settings.seatRowPositions),rowPlans=[],gridWidth=columns*seatWidth+(columns-1)*gap;
   [...host.querySelectorAll('.ps-seat-row')].forEach((row,rowIndex)=>{
    row.style.justifyContent='flex-start';const seats=[...row.querySelectorAll('.ps-seat')];
    seats.forEach((seat,i)=>{seat.style.marginLeft=i===0?leftInset.toFixed(2)+'px':''});
    const key=rowIndex===0?'top':'bottom',rw=seats.length*seatWidth+Math.max(0,seats.length-1)*gap,baseX=(width-available)/2+leftInset+rw/2,baseY=rowIndex===0?top+seatHeight/2:height-bottom-seatHeight/2,pos=map[key];
-   rowPlans.push({row,key,baseX,baseY,x:pos?clampLayout(pos.x/100*width,rw/2,width-rw/2):baseX,y:pos?clampLayout(pos.y/100*height,seatHeight/2,height-seatHeight/2):baseY});
+   rowPlans.push({row,key,baseX,baseY,x:pos?clampLayout(pos.x/100*width,gridWidth/2,width-gridWidth/2)-(gridWidth-rw)/2:baseX,y:pos?clampLayout(pos.y/100*height,seatHeight/2,height-seatHeight/2):baseY});
   });
   if(rowPlans.length===2){const [a,b]=rowPlans,sep=seatHeight+minimumRowGap,half=seatHeight/2;
    if(b.y-a.y<sep){if(projectionDrag?.kind==='row'&&projectionDrag.key==='top')a.y=clampLayout(b.y-sep,half,height-half-sep);
@@ -3390,10 +3390,10 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   host.style.setProperty('--ps-safe-top',top.toFixed(1)+'px');
   host.style.setProperty('--ps-safe-bottom',bottom.toFixed(1)+'px');updateLayoutEditorHandles();
  }
- // Per-player-count row templates. Coordinates are percentages of the preview.
+ // A single row template is shared by every player count. Coordinates are percentages of the preview.
  function normalizeSeatRowPositions(raw){
   const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
-  for(const [count,layout] of Object.entries(raw)){if(!/^(?:[1-9]|1\d|20)$/.test(count))continue;if(layout===null){out[count]=null;continue}if(!layout||typeof layout!=='object'||Array.isArray(layout))continue;const map={};for(const [row,pos] of Object.entries(layout)){if(!['top','bottom'].includes(row)||!pos||pos.x==null||pos.y==null||!Number.isFinite(Number(pos.x))||!Number.isFinite(Number(pos.y)))continue;map[row]={x:Math.max(0,Math.min(100,Number(pos.x))),y:Math.max(0,Math.min(100,Number(pos.y)))}}out[count]=map}
+  for(const row of ['top','bottom']){const pos=raw[row];if(pos===null){out[row]=null;continue}if(!pos||pos.x==null||pos.y==null||!Number.isFinite(Number(pos.x))||!Number.isFinite(Number(pos.y)))continue;out[row]={x:Math.max(0,Math.min(100,Number(pos.x))),y:Math.max(0,Math.min(100,Number(pos.y)))}}
   return out;
  }
  const clampLayout=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -3442,10 +3442,11 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   if(projectionEditorOrigin){const {parent,next}=projectionEditorOrigin;if(parent?.isConnected)parent.insertBefore(root,next?.parentNode===parent?next:null);projectionEditorOrigin=null;requestAnimationFrame(updateSeatGroupGeometry)}
  }
  $('psLayoutEditorOpen')?.addEventListener('click',openProjectionLayoutEditor);
- $('psLayoutEditorClose')?.addEventListener('click',()=>$('psLayoutEditorDialog').close());
- $('psLayoutEditorApply')?.addEventListener('click',async()=>{finishProjectionDrag();await save();$('psLayoutEditorDialog').close()});
+ function closeProjectionLayoutEditor(){restoreProjectionLayoutEditor();$('psLayoutEditorDialog').close()}
+ $('psLayoutEditorClose')?.addEventListener('click',closeProjectionLayoutEditor);
+ $('psLayoutEditorApply')?.addEventListener('click',async()=>{finishProjectionDrag();await save();closeProjectionLayoutEditor()});
  $('psLayoutEditorDialog')?.addEventListener('close',restoreProjectionLayoutEditor);
- $('psLayoutResetSeats')?.addEventListener('click',()=>{const count=String(root.querySelectorAll('.ps-seat').length);if(Number(count)>0){settings.seatRowPositions={...normalizeSeatRowPositions(settings.seatRowPositions),[count]:null};updateSeatGroupGeometry();save()}});
+ $('psLayoutResetSeats')?.addEventListener('click',()=>{const count=String(root.querySelectorAll('.ps-seat').length);if(Number(count)>0){settings.seatRowPositions={top:null,bottom:null};updateSeatGroupGeometry();save()}});
  for(const [id,kind,key] of [['psLayoutSeatGap','gap','seatGap'],['psLayoutSeatSize','size','seatSize'],['psLayoutTitleWidth','title','width'],['psLayoutInfoWidth','info','width'],['psLayoutInfoHeight','info','height']]){
   $(id)?.addEventListener('input',e=>{const value=Number(e.target.value);if(kind==='size')settings.seatSize=normalizeSeatSize(value);else if(kind==='gap')settings.seatGap=normalizeSeatGap(value);else if(kind==='title')settings.title={...defaults.title,...settings.title,[key]:value};else settings.infoFrame={...defaults.infoFrame,...settings.infoFrame,[key]:value};apply();save()});
  }
@@ -3461,16 +3462,18 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
   const d=projectionDrag;if(!d||e.pointerId!==d.pointer)return;const el=getLayoutEditorTarget(d.kind,d.key),b=editorTargetRect(d.kind,el),r=root.getBoundingClientRect();if(!b||!r.width||!r.height)return;
   if(d.kind==='row'&&String(root.querySelectorAll('.ps-seat').length)!==d.count){finishProjectionDrag();return}
   const halfX=Math.min(50,b.width/r.width*50),halfY=Math.min(50,b.height/r.height*50);
-  let x=clampLayout((e.clientX-r.left)/r.width*100-d.dx,halfX,100-halfX),y=clampLayout((e.clientY-r.top)/r.height*100-d.dy,halfY,100-halfY);
-  const xs=[50],ys=[50];
+  const topRow=editorTargetRect('row',getLayoutEditorTarget('row','top')),missing=d.kind==='row'?Math.max(0,((topRow?.width||b.width)-b.width)/r.width*50):0;
+  const maxX=Math.max(halfX,100-halfX-2*missing);
+  let x=clampLayout((e.clientX-r.left)/r.width*100-d.dx,halfX,maxX),y=clampLayout((e.clientY-r.top)/r.height*100-d.dy,halfY,100-halfY);
+  const xs=[d.kind==='row'?50-missing:50],ys=[50];
   for(const other of [ ...root.querySelectorAll('.ps-seat-row'),$('psTableTitleImage'),root.querySelector('.ps-info-panel')]){
-   if(!other||other===el||getComputedStyle(other).display==='none')continue;const q=other.classList.contains('ps-seat-row')?editorTargetRect('row',other):other.getBoundingClientRect();if(!q?.width||!q.height)continue;xs.push((q.left+q.width/2-r.left)/r.width*100);ys.push((q.top+q.height/2-r.top)/r.height*100);
+   if(!other||other===el||getComputedStyle(other).display==='none')continue;const q=other.classList.contains('ps-seat-row')?editorTargetRect('row',other):other.getBoundingClientRect();if(!q?.width||!q.height)continue;xs.push((q.left+q.width/2-r.left)/r.width*100);if(d.kind==='row'&&other.classList.contains('ps-seat-row'))xs.push((q.left+b.width/2-r.left)/r.width*100);ys.push((q.top+q.height/2-r.top)/r.height*100);
   }
   const near=(values,value,pixels,min,max)=>{let best=null,dist=8/pixels*100;for(const n of values){const delta=Math.abs(n-value);if(n>=min&&n<=max&&delta<dist){dist=delta;best=n}}return best};
   let minY=halfY,maxY=100-halfY;if(d.kind==='row'){const other=getLayoutEditorTarget('row',d.key==='top'?'bottom':'top'),q=editorTargetRect('row',other);if(q){const minimum=100* Math.max(2,r.height*.03)/r.height;if(d.key==='top')maxY=Math.max(minY,Math.min(maxY,(q.top-r.top)/r.height*100-halfY-minimum));else minY=Math.min(maxY,Math.max(minY,(q.bottom-r.top)/r.height*100+halfY+minimum));}y=clampLayout(y,minY,maxY)}
-  const nx=near(xs,x,r.width,halfX,100-halfX),ny=near(ys,y,r.height,minY,maxY);if(nx!=null)x=nx;if(ny!=null)y=ny;setLayoutGuide('x',nx);setLayoutGuide('y',ny);
+  const nx=near(xs,x,r.width,halfX,maxX),ny=near(ys,y,r.height,minY,maxY);if(nx!=null)x=nx;if(ny!=null)y=ny;setLayoutGuide('x',nx);setLayoutGuide('y',ny);
   x=layoutRound(x);y=layoutRound(y);d.moved=true;
-  if(d.kind==='row'){const positions=normalizeSeatRowPositions(settings.seatRowPositions),map={...(positions[d.count]||{}),[d.key]:{x,y}};settings.seatRowPositions={...positions,[d.count]:map};updateSeatGroupGeometry()}
+  if(d.kind==='row'){const positions=normalizeSeatRowPositions(settings.seatRowPositions);settings.seatRowPositions={...positions,[d.key]:{x:layoutRound(x+missing),y}};updateSeatGroupGeometry()}
   else if(d.kind==='title'){settings.title={...defaults.title,...settings.title,x,y};root.style.setProperty('--ps-title-x',x+'%');root.style.setProperty('--ps-title-y',y+'%');$('psTitleX').value=x;$('psTitleY').value=y;updateLayoutEditorHandles()}
   else{settings.infoFrame={...defaults.infoFrame,...settings.infoFrame,x,y};root.style.setProperty('--ps-info-x',x+'%');root.style.setProperty('--ps-info-y',y+'%');updateLayoutEditorHandles()}
   e.preventDefault();
@@ -3608,7 +3611,7 @@ function status(t){const el=$('psStatus');if(el)el.textContent=t}
  const guardUnsavedNavigation=()=>{if(cloudPresetDirty||localSaveFailed)showUnsavedDialog()};document.querySelectorAll('a[href]').forEach(link=>link.addEventListener('click',e=>{if(cloudPresetDirty||localSaveFailed){e.preventDefault();showUnsavedDialog()}}));window.addEventListener('pagehide',()=>{});$('psCloudLoad').addEventListener('click',loadCloudPreset);$('psCreatePreset').addEventListener('click',createCloudPreset);$('psCreatePresetCancel').addEventListener('click',()=>{$('psCreatePresetDialog').close();$('psNewPresetName').value=''});$('psCloudDelete').addEventListener('click',deleteCloudPreset);$('psDeletePresetConfirm').addEventListener('click',confirmDeleteCloudPreset);$('psDeletePresetCancel').addEventListener('click',()=>{$('psDeletePresetDialog').close();pendingDeletePreset=null});$('psCloudPresetSelect').addEventListener('change',async()=>{const select=$('psCloudPresetSelect');if(select.value==='__create_new__'){select.value=selectedCloudPresetId||CLOUD_PRESET_ID;$('psCreatePresetDialog').showModal();$('psNewPresetName').focus();return}selectedCloudPresetId=select.value;selectedCloudPresetName=select.selectedOptions[0]?.textContent||select.value;try{await loadBg();hostCredentials();await broadcastDefaultAvatarsToRoom(window.__achoProjectionAvatarUrls||[])}catch(error){if(!String(error.message||'').includes('请先进入主持端'))cloudStatus('切换预设后同步头像失败：'+error.message)}});
 
  $('psSave').textContent='立即保存';$('psSave').addEventListener('click',()=>{if(cloudPresetAutoSaveTimer){clearTimeout(cloudPresetAutoSaveTimer);cloudPresetAutoSaveTimer=0}cloudPresetRetryCount=0;saveCloudPreset()});$('psUnsavedSave').addEventListener('click',async()=>{await saveCloudPreset();if(!cloudPresetDirty&&!localSaveFailed)$('psUnsavedDialog').close()});$('psUnsavedStay').addEventListener('click',()=>$('psUnsavedDialog').close());
- $('psReset').addEventListener('click',()=>$('psResetConfirmDialog').showModal());$('psResetCancel').addEventListener('click',()=>$('psResetConfirmDialog').close());$('psResetConfirm').addEventListener('click',async()=>{$('psResetConfirmDialog').close();settings={...defaults,seatRowPositions:Object.fromEntries(Object.keys(settings.seatRowPositions||{}).map(k=>[k,null])),infoFrame:{...defaults.infoFrame},layout:{...defaults.layout}};apply();root.classList.remove('night-mode','dawn-mode');await Promise.all(['unified','day','night','plate','plateBg','danmakuFrame','infoFrame','titleImage'].map(delAsset));['psUnifiedFile','psDayFile','psNightFile','psPlateFile','psPlateBgFile','psDanmakuFrameFile','psInfoFrameFile','psTitleImageFile'].forEach(id=>$(id).value='');try{localStorage.removeItem(KEY)}catch(_){}await loadBg();apply();status('已恢复默认设置，背景与铭牌已清除。')});
+ $('psReset').addEventListener('click',()=>$('psResetConfirmDialog').showModal());$('psResetCancel').addEventListener('click',()=>$('psResetConfirmDialog').close());$('psResetConfirm').addEventListener('click',async()=>{$('psResetConfirmDialog').close();settings={...defaults,seatRowPositions:{top:null,bottom:null},infoFrame:{...defaults.infoFrame},layout:{...defaults.layout}};apply();root.classList.remove('night-mode','dawn-mode');await Promise.all(['unified','day','night','plate','plateBg','danmakuFrame','infoFrame','titleImage'].map(delAsset));['psUnifiedFile','psDayFile','psNightFile','psPlateFile','psPlateBgFile','psDanmakuFrameFile','psInfoFrameFile','psTitleImageFile'].forEach(id=>$(id).value='');try{localStorage.removeItem(KEY)}catch(_){}await loadBg();apply();status('已恢复默认设置，背景与铭牌已清除。')});
  let transitionTimer=0,transitionUrl='';
  async function demo(kind){
   if(settings.bgMode!=='daynight'){status('请先将背景模式切换为「白天 / 黑夜分别设置」，并上传两张背景图。');return}
