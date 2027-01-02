@@ -1,3 +1,4 @@
+import { flameTargetBlocked,endFlameGrace } from "./flame-grace.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isWolfFactionMember, getFactionAlignment, evaluateFactionVictory } from "./acho-werewolf-effects/faction-runtime.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
@@ -760,6 +761,7 @@ Deno.serve(async req=>{
     usedCards.push({...card,usedCount:1,usedAt,usedUsageId:usageId,targetSeat:target.seat,targetName:target.name});
     privateState.effectCards=nextCards;privateState.usedEffectCards=usedCards;privateState.effectCardsUsed=used+1;
     actor.privateState=privateState;actor.effectCards=nextCards;
+    const flameExpiryEvents:any[]=[];endFlameGrace(e,target,"other_death",flameExpiryEvents);
     target.alive=false;target.eliminatedRound=Number(e.round||1);
     // 神罚直接出局：同步夜间死亡历史，供复活、视奸等功能统一识别。
     const currentRound=Number(e.round||1);
@@ -794,7 +796,7 @@ Deno.serve(async req=>{
     if(factionVictory){hs.screenScene="victory";hs.screenTitle="本局胜利";hs.screenMessage=factionVictory.reason;hs.winner=factionVictory.winner;hs.winReason=factionVictory.reason;}
     const terminalPlayerUpdates:any[]=[{player_id:actor.id,private_state:privateState},{player_id:target.id,is_alive:false}];
     if(factionVictory)clearTransientAwakeningSplitCards(e,dbps,terminalPlayerUpdates,hs);
-    const events=[
+    const events=[...flameExpiryEvents,
      {audience:"host",event_type:"effect_card_used",payload:{usageId,cardId,cardName:card.name||"神罚",cardCode:"SHENFA",playerId:actor.id,playerSeat:actor.seat,playerName:actor.name,effect:"direct_elimination",targetPlayerId:target.id,targetSeat:target.seat,targetName:target.name,outcome:"success",round:Number(e.round||1)}},
      {audience:"host",event_type:"player_eliminated",payload:{playerId:target.id,seat:target.seat,name:target.name,reason:"神罚",round:Number(e.round||1),sourcePlayerId:actor.id,sourceSeat:actor.seat}},
      {audience:"player_private",recipient_player_id:actor.id,event_type:"effect_card_executed",payload:{usageId,cardId,cardName:card.name||"神罚",effect:"direct_elimination",targetSeat:target.seat,targetName:target.name,message:"shenfa_executed"}},
@@ -1231,7 +1233,7 @@ if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()
    if(!actorIsWolf||(actor.factionAlias==="反水者"&&livingWolfFaction.length!==1))return out({error:"faction_member_cannot_attack",message:"当前阵营身份不能执行夜枭袭击。"},403);
    const deadline=e.wolfRunoff?e.wolfRunoffDeadline:e.wolfTurnDeadline;
    if(!deadline||Date.now()>Number(deadline))return out({error:"wolf_turn_expired"},409);
-   if(!target)return out({error:"invalid_target"},400);
+   if(!target||flameTargetBlocked(e,target))return out({error:"invalid_target"},400);
    if(e.wolfRunoff&&!(e.wolfRunoffCandidates||[]).includes(target.id))return out({error:"target_not_in_runoff"},400);
    if(isWolfFactionMember(target)&&target.id!==actor.id)return out({error:"cannot_attack_teammate"},400);
    if(target.id===actor.id&&(e.rules||{}).wolfSelfAttack===false)return out({error:"wolf_self_attack_disabled"},403);
@@ -1314,7 +1316,7 @@ if(actingRole==="seer"||actingRole==="witch"){if(!e.roleTurnDeadline||Date.now()
   }else if(action==="witch_poison"){
    if(used.poison&&!usingStolenPotion)return out({error:"witch_poison_already_used"},409);
    if(actions.some((a:any)=>a.playerId===actor.id&&(a.type==="witch_save"||a.type==="witch_poison")))return out({error:"witch_action_already_used_this_night"},409);
-   if(!target||target.id===actor.id)return out({error:"invalid_target"},400);
+   if(!target||target.id===actor.id||flameTargetBlocked(e,target))return out({error:"invalid_target"},400);
    if(currentWolfTargetId&&target.id===currentWolfTargetId)return out({error:"target_already_attacked_by_wolves",message:"该玩家今晚已被夜枭袭击，不能再选择为毒药目标。"},409);
    if(usingStolenPotion){
     privateState.stolenPotion={...stolenPotion,used:true,usedAt:new Date().toISOString()};

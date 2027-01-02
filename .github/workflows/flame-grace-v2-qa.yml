@@ -1,0 +1,16 @@
+name: Flame grace v2 isolated regression
+on:
+  push:
+    branches: [qa/flame-grace-v2-20270102]
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          for fn in host day resolve player state; do node --check "backend/acho-werewolf-$fn/index.ts"; done
+      - run: node --test tests/static-invariants.test.cjs tests/main-release.test.cjs tests/flame-grace-v2.test.cjs
