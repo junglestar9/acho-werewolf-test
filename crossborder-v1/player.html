@@ -2309,6 +2309,12 @@ function showPlayerIdentityReveal(roleName,publicState){
 }
 function renderPlayerInventory(d){
  const me=d.me||{},phase=String(d.publicState?.phase||"");
+ // Visual-only phase artwork follows the same public state used by the operation controls.
+ const taskSection=document.querySelector("#player .player-action-section");
+ if(taskSection){
+  const period=["day","voting","runoff"].includes(phase)?"day":["night","opening"].includes(phase)?"night":phase==="hunter"?(taskSection.dataset.taskPeriod||(d.publicState?.dayFlow?"day":"night")):"";
+  if(period)taskSection.dataset.taskPeriod=period;else delete taskSection.dataset.taskPeriod;
+ }
  const usageBox=$("playerEffectUsageRecords"),usageRows=Array.isArray(d.playerUsageRecords)?d.playerUsageRecords:[];const escapeHtml=value=>esc(String(value??""));
  if(usageBox){usageBox.hidden=!usageRows.length;usageBox.innerHTML=usageRows.length?'<div class="player-section-heading" style="margin-top:14px"><h3>📜 我的效果卡使用记录</h3></div>'+usageRows.map(row=>{const q=row.payload||{},stamp=row.created_at?new Date(row.created_at).toLocaleString():"";const result=q.outcome==="success"?"使用成功":q.outcome==="failed"?"使用失败":"已提交";const target=q.targetSeat?'<div>目标：'+escapeHtml(String(q.targetSeat))+'号 '+escapeHtml(String(q.targetName||"玩家"))+'</div>':"";return '<div class="phase-controls" style="margin:8px 0"><strong>'+escapeHtml(String(q.cardName||"效果卡"))+'</strong><div>结果：'+result+'</div>'+target+'<small class="muted">'+escapeHtml(stamp)+'</small></div>'}).join(""):""}
  const skills=Array.isArray(me.awakeningSkills)?me.awakeningSkills:[];
@@ -5377,4 +5383,14 @@ body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.ent
  body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) .lobby-intro::after{height:20px!important;min-height:20px!important;flex-basis:20px!important}
  body:has(#home.entry-mode:not(.hidden) #playerEntryPanel:not(.hidden)) #home.entry-mode:not(.hidden) #playerEntryPanel .lobby-fields input{height:44px!important}
 }
+</style>
+
+<style id="player-current-task-sky-art">
+#player .player-action-section[data-task-period]{position:relative;isolation:isolate;border-color:transparent!important;box-shadow:none!important;background-color:#0b141d!important;background-repeat:no-repeat!important;background-size:cover!important;background-position:38% 22%!important;color:#fff0cf}
+#player .player-action-section[data-task-period="day"]{background-image:linear-gradient(0deg,rgba(4,9,13,.35),rgba(4,9,13,.30)),radial-gradient(ellipse at 24% 32%,rgba(4,9,13,.16),transparent 54%),url("assets/player-task-day.png")!important}
+#player .player-action-section[data-task-period="night"]{background-image:linear-gradient(0deg,rgba(4,9,13,.10),rgba(4,9,13,.04)),url("assets/player-task-night.png")!important}
+#player .player-action-section[data-task-period]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;border:20px solid transparent;border-image-source:url("assets/player-task-frame.png");border-image-slice:140 155;border-image-width:20px;border-image-repeat:stretch}
+#player .player-action-section[data-task-period="day"] .day-flow-card{background:linear-gradient(145deg,rgba(10,15,22,.42),rgba(10,15,22,.58))!important;border-color:rgba(181,139,69,.56)!important;text-shadow:0 2px 4px #0009}
+#player .player-action-section[data-task-period="night"] #roleActionPopup,#player .player-action-section[data-task-period="night"] #scentHunterActionPopup{background:linear-gradient(145deg,rgba(14,20,30,.82),rgba(10,16,24,.88))!important}
+@media(max-width:760px){#player .player-action-section[data-task-period]{background-position:22% 20%!important}#player .player-action-section[data-task-period]::after{border-width:15px;border-image-width:15px}}
 </style>
