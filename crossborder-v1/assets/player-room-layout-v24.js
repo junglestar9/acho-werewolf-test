@@ -8,7 +8,7 @@
  root.classList.add('player-layout-v24');
  const logo=document.createElement('img');logo.src='assets/entry-gothic/lobby-title.png';logo.alt='狼声夜宴';logo.className='player-room-brand';logo.width=1910;logo.height=823;head.querySelector('h2').replaceWith(logo);head.insertBefore(info,$('playerExit'));
  root.insertBefore(section,identity);
- const current=document.createElement('div');current.className='player-live-task';current.innerHTML='<div class="task-eyebrow">当前任务</div><h2 id="playerTaskActualTitle">等待开局</h2><div id="playerTaskActualClock" hidden>剩余 <b></b> <span>秒</span></div><button type="button" id="playerTaskLaunch" hidden>开始操作</button><div id="playerTaskActualResult" hidden></div>';
+ const current=document.createElement('div');current.className='player-live-task';current.innerHTML='<div class="task-eyebrow">当前任务</div><h2 id="playerTaskActualTitle">等待开局</h2><div id="playerTaskActualNote" hidden></div><div id="playerTaskActualClock" hidden>剩余 <b></b> <span>秒</span></div><button type="button" id="playerTaskLaunch" hidden>开始操作</button><div id="playerTaskActualResult" hidden></div>';
  section.prepend(current);
  const profile=document.createElement('div');profile.className='player-compact-profile';profile.innerHTML='<div class="player-actual-avatar"><img alt="当前头像" hidden><span>玩家</span></div><div class="player-profile-text"><strong id="playerDisplayName">玩家</strong><button id="playerAvatarToggle" type="button" class="alt" aria-expanded="false" aria-controls="playerAvatarBox">更换头像</button></div>';
  side.prepend(profile);$('playerAvatarBox').classList.add('player-avatar-collapsed');
@@ -20,12 +20,13 @@
  let moved=[],pending=[],currentKey='',openedKey='',clockTimer=null,state=null,previousVote=null,previousPhase='',lastContext='';
  const restore=()=>{for(const {node,marker} of moved){if(marker.parentNode){marker.replaceWith(node)}node.classList.remove('player-task-in-modal')}moved=[];root.querySelectorAll('.player-task-parked').forEach(n=>n.classList.remove('player-task-parked'))};
  const park=()=>{for(const item of pending){if(item.node.isConnected&&!item.profile)item.node.classList.add('player-task-parked')}};
- const remount=()=>{restore();for(const item of pending){const node=item.node;if(!node.isConnected)continue;const marker=document.createComment('player-task-position');node.before(marker);node.classList.add('player-task-in-modal');mount.append(node);moved.push({node,marker})}};
+ const remount=()=>{restore();for(const item of pending){const node=item.node;if(!node.isConnected)continue;const marker=document.createComment('player-task-position');node.before(marker);node.classList.add('player-task-in-modal');mount.append(node);moved.push({node,marker})}if(pending.some(x=>x.profile)){const node=$('playerCardRuleModal');if(node){const marker=document.createComment('player-card-rule-position');node.before(marker);dialog.append(node);moved.push({node,marker})}}};
  const close=()=>{if(dialog.open)dialog.close();else{restore();park()}};
- const open=()=>{if(!currentKey||!pending.length||root.classList.contains('hidden'))return;remount();if(!dialog.open)dialog.showModal();openedKey=currentKey};
+ const open=()=>{if(!currentKey||!pending.length||root.classList.contains('hidden')||document.querySelector('#identityRevealModal:not(.hidden)'))return;remount();if(!dialog.open)dialog.showModal();openedKey=currentKey};
  launch.addEventListener('click',open);dialog.querySelector('.player-modal-x').addEventListener('click',close);$('playerLiveTaskClose').addEventListener('click',close);
  dialog.addEventListener('close',()=>{if(dialog.open)return;restore();park()});
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
+ document.addEventListener('click',e=>{if(e.target.closest?.('#identityRevealConfirm'))queueMicrotask(()=>{if(currentKey&&openedKey!==currentKey)open()})});
  const clockText=(n,minutes)=>minutes?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):String(n);
  const tick=()=>{if(!state||root.classList.contains('hidden')){clock.hidden=true;ring.hidden=true;if(dialog.open)close();return}const n=state.deadline?Math.max(0,Math.ceil((state.deadline-(state.paused?state.sample:Date.now()+state.offset))/1000)):0;clock.hidden=!state.deadline;clock.querySelector('b').textContent=clockText(n,state.minutes);clock.querySelector('span').hidden=state.minutes;ring.hidden=!state.deadline;ring.querySelector('b').textContent=clockText(n,false);ring.classList.toggle('preparing',state.preparing);ring.style.setProperty('--progress',Math.min(100,100*n/Math.max(1,state.duration))+'%');clock.classList.toggle('preparing',state.preparing);};
  const beforeActions=()=>{restore()};
@@ -38,7 +39,7 @@
   // Use the existing room status text; move the nickname into the dedicated profile only.
   if(p.status!=='ended'){const stage=p.status==='waiting'?'等待中':d.paused?'已暂停':phase==='opening'?'开局操作':phase==='night'?'第 '+(p.round||1)+' 夜':phase==='hunter'?'游侠反击':phase==='runoff'?'第 '+(p.round||1)+' 天 · 加投':phase==='voting'?'第 '+(p.round||1)+' 天 · 投票':'第 '+(p.round||1)+' 天 · 白天';info.textContent='房间 '+roomCode+' · '+m.seat+' 号 · '+stage}
   const nodes=[],add=(node,profile=false)=>{if(node&&!nodes.some(x=>x.node===node))nodes.push({node,profile})};
-  let title='等待主持人',label='开始操作',deadline=0,duration=10,preparing=false,minutes=false,kind='';
+  let title='等待主持人',label='开始操作',note='',deadline=0,duration=10,preparing=false,minutes=false,kind='';
   const nowMs=Number(now)||Date.now(),alive=m.alive!==false,round=Number(p.round||1),flow=p.dayFlow||{};
   const opening=$('playerOpeningTimer'),ownIntro=phase==='night'&&d.pendingRole&&Number(d.roleIntroDeadline)>nowMs&&[d.role,d.copiedRole,d.stolenRoleSkill].includes(d.pendingRole);
   const role=$('roleActionPopup'),wolf=$('wolfActionPopup'),hunter=$('hunterCountdown'),scent=$('scentHunterActionPopup');
@@ -60,7 +61,7 @@
     if(alive){add($('dayVoteSeats')?.closest('.day-flow-card'));add($('dayAbstain'))}
     previousVote={round,target:Number(d.myVoteTargetSeat||0),submitted:!!d.submittedVote,eliminated:new Set((p.players||[]).filter(x=>x.alive===false).map(x=>Number(x.seat)))};
   }
-  else if(phase==='day'){if(flow.stage==='speech'){title=Number(flow.currentSeat)===Number(m.seat)?'轮到你发言':'个人发言';deadline=Number(flow.deadline||0);duration=20}else if(flow.stage==='discussion'){title='公讨时间';deadline=Number(flow.deadline||0);duration=300;minutes=true}else if(flow.stage==='speech_complete'){title='发言结束'}else title='白天阶段'}
+  else if(phase==='day'){if(flow.stage==='speech'){title=Number(flow.currentSeat)===Number(m.seat)?'轮到你发言':'个人发言';const speaker=(p.players||[]).find(x=>Number(x.seat)===Number(flow.currentSeat));note=String(flow.currentSeat||'')+' 号 · '+(speaker?.name||'玩家')+' 正在发言';deadline=Number(flow.deadline||0);duration=20}else if(flow.stage==='discussion'){title='公讨时间';deadline=Number(flow.deadline||0);duration=300;minutes=true}else if(flow.stage==='speech_complete'){title='发言结束'}else title='白天阶段'}
   else if(phase==='night'){title=alive?'今夜无需行动':'已出局'}
   else if(phase==='hunter'){title='等待游侠行动'}
   // Only show elimination confirmed by the public state after the preceding observed ballot.
@@ -74,12 +75,19 @@
   previousPhase=phase;
   // Preserve all independently authorized effect controls (revive, divine punishment, voyeur, legacy).
   // They remain rendered by their existing handlers, even when no profession action is required.
+  if(p.status==='in_game'&&!d.paused){
+     for(const id of ['playerYihuaTargetArea','playerReviveControls','playerShenfaControls','playerVoyeurControls','playerLegacyControls']){const node=$(id);if(node&&!node.hidden&&node.children.length)add(node)}
+     if(!kind&&nodes.length){kind='effect';title='效果卡操作';label='打开效果卡操作'}
+  }
+  root.querySelectorAll('#playerInventory .text-player-card>small').forEach(el=>{const t=el.textContent;el.dataset.tone=/失败|失效|未成功/.test(t)?'failure':/等待|待决定|尚未|持有中/.test(t)?'waiting':/成功|已触发|已交换|已使用|已启用/.test(t)?'success':'neutral'});
+  const actionBox=$('actions');if(actionBox){actionBox.classList.toggle('player-actions-empty',!actionBox.children.length);actionBox.classList.toggle('player-day-summary-only',phase==='day'&&['speech','discussion'].includes(flow.stage));}
+  const taskNote=$('playerTaskActualNote');taskNote.textContent=note;taskNote.hidden=!note;
   const key=nodes.length?context+'|'+round+'|'+kind+'|'+deadline:'';
   if(currentKey!==key&&dialog.open)dialog.close();
   currentKey=key;pending=nodes;modalTitle.textContent=title;$('playerTaskActualTitle').textContent=title;launch.textContent=label;launch.hidden=!key;
   state={deadline,duration,preparing,minutes,paused:!!d.paused,offset:nowMs-Date.now(),sample:nowMs};tick();
   if(!clockTimer)clockTimer=setInterval(tick,150);
-  if(key){if(dialog.open||openedKey!==key)open();else park()}
+  if(key){if(document.querySelector('#identityRevealModal:not(.hidden)'))park();else if(dialog.open||openedKey!==key)open();else park()}
   else{restore();if(dialog.open)dialog.close()}
  }
  // The existing player renderer calls these hooks; no API calls or game-state mutations occur here.
